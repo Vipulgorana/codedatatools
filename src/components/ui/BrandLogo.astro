@@ -1,0 +1,51 @@
+---
+/**
+ * CodeDataTools logo (docs/DESIGN.md §3.7). Geometry from src/brand/logo-paths.ts, generated
+ * verbatim from design/brand-assets/logo-original.svg. Tile colour follows the active theme
+ * (dark tiles in light mode, white in dark mode); the mint centre never changes.
+ *
+ * - variant "lockup": symbol + live-text wordmark (header 24px/18px, footer 20px/16px).
+ * - variant "symbol": icon only; needs an accessible name unless decorative.
+ */
+import { LOGO_VIEWBOX, LOGO_TILE_PATHS, LOGO_CENTER_PATH } from '../../brand/logo-paths';
+
+interface Props {
+  variant?: 'lockup' | 'symbol';
+  size?: 'header' | 'footer';
+  /** Symbol-only: accessible name. Omit with decorative=true when adjacent text names it. */
+  label?: string;
+  decorative?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'lockup',
+  size = 'header',
+  label = 'CodeDataTools',
+  decorative = false,
+  class: className,
+} = Astro.props;
+const px = size === 'header' ? 24 : 20;
+const wordmarkClass = size === 'header' ? 'text-[18px] leading-6' : 'text-[16px] leading-6';
+const symbolHidden = variant === 'lockup' || decorative;
+---
+
+<span class:list={['inline-flex items-center gap-sm text-on-surface', className]}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox={LOGO_VIEWBOX}
+    width={px}
+    height={px}
+    focusable="false"
+    class="shrink-0"
+    {...(symbolHidden ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': label })}
+  >
+    {LOGO_TILE_PATHS.map((d) => (
+      <path class="cdt-logo-tile" d={d} />
+    ))}
+    <path class="cdt-logo-center" d={LOGO_CENTER_PATH}></path>
+  </svg>
+  {variant === 'lockup' && (
+    <span class:list={['font-semibold tracking-tight', wordmarkClass]}>CodeDataTools</span>
+  )}
+</span>

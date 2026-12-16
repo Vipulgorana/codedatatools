@@ -1,0 +1,19 @@
+---
+// Homepage (Prompt 08). Indexable only in production AND with ≥1 published tool (site-pages.ts).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeView from '../components/discovery/HomeView.astro';
+import { getActiveRegistry } from '../layout/dev-discovery';
+import { guideSummaries, homePage } from '../seo/site-pages';
+
+const seo = homePage();
+const guides = await guideSummaries();
+const { registry: activeRegistry, draftIds } = await getActiveRegistry();
+---
+
+<BaseLayout
+  seo={seo}
+  breadcrumb={false}
+  registryOverride={draftIds.size ? activeRegistry : undefined}
+>
+  <HomeView registry={activeRegistry} guides={guides} draftIds={draftIds} />
+</BaseLayout>

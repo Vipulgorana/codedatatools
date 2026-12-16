@@ -1,0 +1,114 @@
+# Risks, Assumptions and Open Questions
+
+Authoritative for: risk register, assumptions and unresolved questions. Decisions themselves: DECISIONS.md.
+
+## Decision deadlines by prompt (founder — T0.3)
+| Must be decided before | Decision |
+|---|---|
+| **Prompt 03** | Licence and repository visibility (public vs private) — affects licence file, GitHub Issues links, Actions minutes. *Default if undecided: private repo, "All rights reserved", decision revisited before Prompt 23.* |
+| ~~Prompt 04~~ | **Resolved:** ADR-005 Material Symbols; D1 contrast corrections approved and implemented; screenshots in `design/mockups/`; logo source supplied |
+| Prompt 08 (resolved) | ADR-019 records founder approval of the category slug pattern and names. |
+| Prompt 07 (resolved) | ADR-004 records the founder’s choice of React. ADR-035 keeps discovery interactions in plain TypeScript. |
+| Prompt 08 | Q6 contact / security / request-tool mechanism; D3 homepage H1 |
+| Prompt 09 | D7 palette recent searches |
+| Prompt 10 | D10 mobile action bar; D8 Share semantics |
+| Prompt 11 | D4 minifier option toggles |
+| Prompt 13 | ADR-028 research timing; D13 deferrals (JSON Repair, JSON to TypeScript); split of Prompt 13 (TASKS.md) |
+| Prompt 15 | ADR-016 encoder/decoder pages |
+| Prompt 16 | D13 HTML Minifier deferral |
+| Prompt 23 | Q5 legal review; D14 launch timing |
+| Prompt 25 | ADR-012 ad isolation; Q3 consent |
+
+## Risk register
+| ID | Risk | Likelihood | Impact | Mitigation / owner |
+|---|---|---|---|---|
+| K1 | **Commercial: competing against long-established incumbents with a small catalogue**; organic traffic may take many months; no keyword data yet | High | High | Keyword/competitor research (Q1) before wave ordering; focus on differentiated correctness; do not spend on infra/ads until traction data exists |
+| K2 | **AdSense not approved** or approved with low RPM; tool sites with thin content are often rejected | Medium | High | Launch with substantive docs/guides; no revenue assumptions in planning; consider alternatives only after data |
+| K3 | **Privacy vs ads conflict**: ad scripts can read editor contents (SECURITY.md §4) | Certain if ads on tool pages | High (trust, legal) | ADR-012 decision; honest wording; possibly ads off editor pages |
+| K4 | Consent/regulatory requirements (GDPR/ePrivacy, UK, US state laws) once ads/analytics exist | High (when R3) | Medium–High | Certified CMP, legal review (Q5) |
+| T1 | Island framework JS cost misses Lighthouse ≥95 on tool pages | Medium | Medium | ADR-004 spike with measured budgets |
+| T2 | CodeMirror + large files: memory/jank on mobile | Medium | Medium | Benchmarks (ADR-010/023), degradation modes, hard limits |
+| T3 | Heavy third-party libraries (Prettier standalone, HTML minifiers, XML parsers) blow budgets or don't run in workers | High for wave 2–3 | Medium | Lazy-load per tool; evaluate before task; drop/defer tools rather than ship broken |
+| T4 | `DOMParser` unavailable in workers → XML/HTML tools need JS parsers with their own correctness risks | Certain | Medium | Library evaluation + conformance fixtures |
+| T5 | Trailing-slash/HTML handling on Workers static assets causes duplicate URLs or redirects | Medium | Medium (SEO) | ADR-015 verification in T1.9a; CI check of canonical vs served |
+| T6 | CSP incompatibility (CodeMirror style injection, Astro inline scripts) forces `unsafe-inline` | Medium | Low–Medium | Verify in T2.5; document exceptions |
+| T7 | Heuristic tools (JSON Repair, HTML Minifier, SQL Minifier) produce subtly wrong output → reputational damage | Medium | High | **Mitigated for JSON Repair (Prompt 13D):** conservative deterministic fixes only, ambiguous constructs rejected cleanly, per-line change log + strict `scanJson` revalidation. HTML/SQL Minifiers remain pending Prompts 14/16. |
+| T8 | Content quality bottleneck: genuine per-tool docs for 40 tools need expert review time | High | High (SEO/AEO, AdSense) | Waves; publish fewer tools; reviewer field required |
+| T9 | AI-assisted development drifts from conventions or fabricates results | Medium | Medium | AGENTS.md rules, CI gates, review of reports |
+| T10 | Dependency vulnerabilities / supply chain | Medium | Medium | AGENTS R3, audit, pinning, minimal deps |
+| T11 | Single-maintainer bus factor | High | Medium | Docs-first approach, ADRs, tests |
+| T12 | Mockup–catalogue mismatch (217 tools shown vs 40) leads to UI that looks empty | Medium | Low–Medium | Design check of small-count states in T1.4a |
+| T13 | Schedule: full roadmap is ~845–1,365 h vs earlier provisional 148–259 h (TASKS.md §Estimates) | High | High | Re-estimate after Prompt 12; consider D14/D13 scope options |
+| T14 | Building all 40 tools before keyword validation (research at Prompt 26) | Medium | High | ADR-028 |
+| T15 | AI-generated code passes tests that assert mocks rather than behaviour | Medium | Medium | AGENTS R15, independent fixtures, review |
+| T16 | Unverified whether `_headers`/`_redirects` are still applied if listed in `.assetsignore`; currently not ignored, so they are publicly readable (harmless content) | Low | Low | Verify on first preview deploy (Prompt 07) |
+| T17 | `pnpm audit --prod`: 3 **moderate** advisories in `css-what@7.0.0` (patched ≥8.1.0) via astro@7.5.1 → svgo@4.1.0 → css-select@6.0.0 (re-reviewed Prompt 04). Exposure: svgo runs only at build time when `.svg` files are imported as components; the project imports none (logo/icons are generated path data), and nothing reaches browsers. Advisories concern untrusted/deeply nested selectors — not a input we supply. CI gate stays high+. | Low | Low | Do not force a css-what override (major version jump could break svgo). Upgrade when Astro/svgo ship a fix; re-check each dependency update |
+| T21 | `light-dark()` unsupported in older browsers | Low | Low (mitigated) | **Mitigated in Prompt 05:** `@supports not (color: light-dark(...))` block supplies light-theme values for every token (sync enforced by test). Such browsers get light theme only; verify in Prompt 22 matrix |
+| T25 | Readiness automation can be satisfied by a trivial test file and a rubber-stamp review | Medium | High | ADR-032: human review against TOOLS.md §6 cards, generated per-tool E2E (Prompt 07+), Prompt 12/19 audits; reviewer name recorded in content |
+| T26 | Production deploy without `PUBLIC_SITE_ENV=production` ships a fully noindex site (safe failure, but silent) | Medium | Medium | Prompt 23 deploy workflow sets the variable explicitly and runs `check:seo` in production mode before upload |
+| T27 | `@astrojs/react` emits its client entry (≈68 KB gzip) into dist/ on every build even with no islands; never referenced or downloaded (E2E asserts no React script requests) | Certain | Low | Discovery uses plain TypeScript (ADR-035). The workspace fixture loads the React runtime via its external mount (ADR-036). |
+| T28 | E2E runs Chromium only (local + CI); Firefox/WebKit untested | Medium | Medium | Add matrix in Prompt 22; manual Safari check before launch |
+| T29 | Manual accessibility checks (screen readers, 200/400 % zoom, forced colors) not yet performed for the layout | Medium | Medium | Checklist below; perform in Prompt 22 and before launch |
+| T30 | Tailwind v4 resolves sizing utilities with spacing names (`max-w-2xl` = 32 px) because spacing tokens are named xs…4xl | Medium | Medium | Unit test forbids `(max-|min-)?(w|h)/size-{xs…4xl}` in src; use explicit widths or container tokens |
+| T31 | Inline SVG icon per card repeats path data (fixture /tools ≈25 KB gzip dev HTML for 40 cards) | Medium | Low | Measure production HTML when tools publish; switch to an SVG sprite (`<use>`) only if it becomes material |
+| T32 | Mobile homepage lists all featured cards (Stitch mobile shows 6 + "Show more" disclosure) | Certain | Low | Design difference recorded; add disclosure if founder wants exact parity |
+| T33 | Palette and directory filtering are client-side only; without JS the triggers fall back to /tools (full list) | Low | Low | Acceptable progressive enhancement |
+| T34 | "compress json" returns 1 result vs 3 illustrative rows in the Stitch palette (AND semantics) | Certain | Low | Intentional; revisit with usability feedback, not by loosening ranking blindly |
+| T35 | localStorage history is per-browser and unencrypted; it contains only tool IDs/timestamps, but a shared computer reveals which tools were used | Low | Low | Clear history/favorites controls on the homepage; documented in the privacy policy (Prompt 23) |
+| T36 | Search benchmark is Node on a desktop CPU (i7-9700); low-end mobile will be slower | Medium | Low | p95 3.5 ms at 500 tools leaves ample headroom; re-measure with Chromium CPU throttling in Prompt 22 |
+| T24 | Catalogue metadata (aliases, short descriptions, related tools, featured flags) was written from TOOLS.md and Stitch screens without keyword research | Medium | Low–Medium | Review in Prompt 19 / with ADR-028 research; all are one-file edits |
+| T22 | Inline logo SVG repeated in header + footer | Low (measured) | Low | **Measured Prompt 07:** full page HTML 24 KB raw / 6.9 KB gzip including both logos; acceptable, no change |
+| T23 | Self-hosted fonts load with `swap` without metric-matched fallbacks → possible CLS | Low (mitigated) | Low–Medium | **Mitigated in Prompt 12:** Latin WOFF2 fonts preloaded in `BaseLayout.astro` (≤2 fonts) with `Inter Fallback` / `JetBrains Mono Fallback` `size-adjust` metrics; Lighthouse CLS = `0` on `/`, `/tools`, `/json-tools`, `/json-minifier`, `/guides/json-minification` |
+| T18 | Local Node 24.14.0 is below `eslint-plugin-astro`'s declared engine (≥24.16.0); works with a warning | Medium | Low | Upgrade local Node to ≥24.16 and bump `.node-version` (CI follows it) |
+| T19 | CodeDataTools is a nested Git repo inside the unrelated `Config Manager/` repository; the parent may show it as untracked | Medium | Low | Founder may add `CodeDataTools/` to the parent's ignore rules or move the folder; not changed by agents |
+| T20 | TypeScript 7 (native) cannot be adopted until typescript-eslint and @astrojs/check support it | Certain | Low | Re-check when those packages widen peer ranges |
+
+## Prompt 10–12 verification notes
+- **W1 (measured Prompt 12):** In `dist/`, `MinifierWorkspace` is 121.4 KiB gzip, React client is 65.8 KiB gzip, and worker bundle is 2.1 KiB gzip. Discovery routes load ~5–6 KiB JS (0 React/CodeMirror). Lighthouse Perf = 100 / CLS = 0 across tested routes.
+- **W2 (mitigated Prompt 12):** Undo history turns off >1,000,000 chars; isolated 20 MiB upload → process → Reset drops main-thread `JSHeapUsedSize` from 24.95 MiB → 4.78 MiB after GC, though browser/V8 reclamation timing varies under repeated multi-file runs.
+- **W3 (mitigated):** External-script mounting (ADR-036) + shadow-root CodeMirror styles pass strict CSP (`0` violations).
+- **W4 (partially resolved):** Automated 5-project suite (Chromium, Pixel 7, Firefox, Desktop WebKit, iPhone 13 emulation) passes; physical iOS Safari & manual NVDA/VoiceOver screen-reader verification remain open for Prompt 22 before production launch.
+
+## Assumptions (documented, non-blocking)
+| ID | Assumption |
+|---|---|
+| A1 | Stitch screenshots exist in the Stitch UI and can be exported manually (MCP returned none). |
+| A2 | The 40-tool catalogue and category set are provisional and may change after research. |
+| A3 | English-only launch; global audience; USD for `offers.priceCurrency`. |
+| A4 | No user accounts or premium features before R3; premium would require a new architecture ADR. |
+| A5 | Supported browsers: last 2 major versions of evergreen browsers (TESTING.md §4.8). |
+| A6 | Free Cloudflare/GitHub tiers suffice initially (verify limits at T1.9a). |
+| A7 | Debounce 300 ms and other UX constants are starting points, tuned with testing. |
+
+## Design questions (D-series)
+| ID | Question | Default until answered |
+|---|---|---|
+| D1 | Input boundary contrast fix | Darker input border token |
+| D2 | Tablet layouts (no mockups) | DESIGN.md §4 defaults |
+| D3 | Homepage H1 "Free Online Developer Tools" conflicts with spec's "no Free messaging" | Keep approved H1 |
+| D4 | Minifier options toggles | Resolved by founder in Prompt 11: manual first use, optional auto-process, lossless output only |
+| D5 | Shadow values (spec vs HTML) | Spec values |
+| D6 | Logo mint `#05FCC0` vs token `#10B981` | Keep both as specified |
+| D7 | Palette "Recent searches" persists typed queries (privacy) | Show recent tools instead |
+| D8 | "Share" button semantics | Share page URL only |
+| D9 | Stitch homepage JSON-LD includes `SearchAction` without a search URL | Omit SearchAction |
+| D10 | Mobile actions pinned above keyboard (spec) vs inline (mockup) | Sticky bottom bar when editor focused |
+| D11 | Processing/stale/toast/404/guide/legal page designs missing | DESIGN.md [P] defaults, reviewed in T1.4a |
+| D12 | Dark `primary-hover` not specified | `#93C5FD` pending approval |
+| D13 | Defer JSON Repair, HTML Minifier, JSON to TypeScript (TOOLS.md deferral table) | Not deferred; built last within their prompts |
+| D14 | Earlier production launch with ~13 tools vs launch at Prompt 23 | Launch at Prompt 23 (founder roadmap) |
+| D15 | Standalone wordmark/lockup SVG (e.g. for OG image): original letter counters are white-filled paths, so dark/transparent variants need letter+counter paths combined with `fill-rule="evenodd"` (geometry-preserving but a structural change) or a designer-supplied file | No lockup SVG; header/footer use symbol + live text (matches Stitch). Needed before an OG image is produced (Prompt 06) |
+| D16 | Original logo contains a C2PA content-credentials block | **Resolved (Prompt 05):** original preserved with its manifest; derivatives don't copy it and are documented in `design/brand-assets/DERIVATIVES.md` |
+
+## Open questions (Q-series)
+| ID | Question | Impact |
+|---|---|---|
+| Q1 | Keyword & competitor research: which tools/intents first, combined vs separate pages | Wave order, ADR-016, content priorities |
+| Q2 | Is a premium tier planned within 12 months? | Would require accounts/backend ADR; affects nothing in Phase 1 |
+| Q3 | Current AdSense consent/CMP and placement policy requirements; iframe isolation compatibility | ADR-012 |
+| Q4 | AI crawler policy in robots.txt | Default allow |
+| Q5 | Legal review of privacy policy/terms (jurisdiction of operator) | Launch blocker for R1 |
+| Q6 | Contact/security mailbox and request/bug channel | security.txt, footer pages |
+| Q7 | Analytics need at launch (default: none) | ADR-011 |
+
+Prompt 13I–13J (2026-12-16): Founder-approved and published all 12 JSON tools (`json-minifier` + 11 approved JSON tools) alongside the 2 existing guides (`21` production pages across `json-tools`, `xml-tools`, `yaml-tools`; `28` remaining incomplete tools stay `draft` and excluded). Verified all static, unit (`1,287`), 5-browser JSON E2E, workspace/fixture E2E, production/preview SEO checks, search benchmarks, and Lighthouse `13.8.0` (`Perf 99–100`, `A11y 100`, `BP 100`, `SEO 100`, `CLS 0.0000`). Remaining open before production launch: Prompts 14–18 remaining categories, manual SR/real-iOS testing (T29), legal pages (Q5), preview deployment (T1.9a), and Search Console/full keyword validation (ADR-028 / Q1).

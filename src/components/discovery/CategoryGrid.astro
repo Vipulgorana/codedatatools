@@ -1,0 +1,18 @@
+---
+/** Category tiles: 2 columns on mobile (Stitch screen 2), 3 at md, 4 at lg. */
+import type { CategorySummary } from '../../layout/discovery';
+import CategoryTile from './CategoryTile.astro';
+
+interface Props {
+  summaries: readonly CategorySummary[];
+}
+const { summaries } = Astro.props;
+---
+
+<ul class="grid grid-cols-2 gap-sm md:grid-cols-3 md:gap-md lg:grid-cols-4">
+  {summaries.map((s) => (
+    <li>
+      <CategoryTile summary={s} />
+    </li>
+  ))}
+</ul>

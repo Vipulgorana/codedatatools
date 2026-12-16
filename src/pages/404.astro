@@ -1,0 +1,25 @@
+---
+/**
+ * Served by Cloudflare with HTTP 404 for unmatched routes (not_found_handling: "404-page").
+ * Always noindex, no canonical. Search is added in Prompt 09.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import { errorSeo } from '../seo/meta';
+
+const seo = errorSeo({
+  title: 'Page not found',
+  description: 'The requested page does not exist on CodeDataTools.',
+});
+---
+
+<BaseLayout seo={seo} breadcrumb={false}>
+  <h1 class="text-headline-lg-mobile md:text-headline-lg">Page not found</h1>
+  <p class="text-body-md text-on-surface-secondary">
+    This page does not exist. It may have moved or the address may be mistyped.
+  </p>
+  <p>
+    <TextLink href="/">Go to the homepage</TextLink> or{' '}
+    <TextLink href="/tools">browse all tools</TextLink>.
+  </p>
+</BaseLayout>

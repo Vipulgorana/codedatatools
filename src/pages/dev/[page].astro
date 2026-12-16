@@ -1,0 +1,190 @@
+---
+/**
+ * TEMPORARY development-only component showcase (Prompt 04). getStaticPaths returns no paths in
+ * production builds, so nothing is emitted to dist/ (verified by scripts/check-build.mjs).
+ * Remove once Prompt 08 pages exercise every primitive.
+ */
+import '../../styles/global.css';
+import BrandLogo from '../../components/ui/BrandLogo.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Button from '../../components/ui/Button.astro';
+import IconButton from '../../components/ui/IconButton.astro';
+import TextLink from '../../components/ui/TextLink.astro';
+import TextInput from '../../components/ui/TextInput.astro';
+import Select from '../../components/ui/Select.astro';
+import Checkbox from '../../components/ui/Checkbox.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Card from '../../components/ui/Card.astro';
+import Separator from '../../components/ui/Separator.astro';
+import Container from '../../components/ui/Container.astro';
+import SectionHeading from '../../components/ui/SectionHeading.astro';
+import StatusMessage from '../../components/ui/StatusMessage.astro';
+import { icons, type IconName } from '../../icons/material-symbols';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { page: 'showcase' } }] : [];
+}
+
+const iconNames = Object.keys(icons) as IconName[];
+const schemes = ['light', 'dark'] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Component showcase — development only</title>
+  </head>
+  <body class="bg-surface-muted">
+    <Container width="tool" as="main" class="py-xl">
+      <h1 class="text-headline-lg">Component showcase (dev only)</h1>
+      <p class="text-body-sm text-on-surface-secondary">
+        Both themes rendered side by side via color-scheme. Keyboard: Tab through to check focus
+        rings.
+      </p>
+      <div class="mt-xl grid gap-xl xl:grid-cols-2">
+        {schemes.map((scheme) => (
+          <section
+            class:list={[
+              scheme,
+              'flex flex-col gap-xl rounded-lg border border-border bg-surface p-xl text-on-surface',
+            ]}
+            aria-label={`${scheme} theme`}
+          >
+            <SectionHeading>{scheme === 'light' ? 'Light' : 'Dark'} theme</SectionHeading>
+
+            <div class="flex flex-wrap items-center gap-xl">
+              <BrandLogo />
+              <BrandLogo size="footer" />
+              <BrandLogo variant="symbol" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-sm">
+              <Button variant="primary" icon="compress">
+                Minify JSON
+              </Button>
+              <Button variant="primary" disabled>
+                Disabled
+              </Button>
+              <Button>Secondary</Button>
+              <Button aria-pressed="true">Selected</Button>
+              <Button variant="ghost" icon="content_copy" size="sm">
+                Copy
+              </Button>
+              <Button href="#">Link button</Button>
+              <IconButton icon="dark_mode" label="Toggle theme" />
+              <IconButton icon="star" label="Favorite JSON Minifier" aria-pressed="true" />
+              <IconButton icon="menu" label="Open navigation menu" disabled />
+            </div>
+
+            <p class="text-body-md">
+              Inline <TextLink href="#">text link</TextLink>,{' '}
+              <TextLink href="#" variant="nav">
+                nav link
+              </TextLink>
+              ,
+              <TextLink href="#" variant="nav" aria-current="page">
+                current page
+              </TextLink>
+              .
+            </p>
+
+            <div class="grid gap-md sm:grid-cols-2">
+              <TextInput
+                id={`${scheme}-search`}
+                label="Search tools"
+                hideLabel
+                search
+                placeholder="Search tools by name or task…"
+              />
+              <TextInput
+                id={`${scheme}-name`}
+                label="Root element name"
+                hint="Used for JSON to XML."
+              />
+              <TextInput
+                id={`${scheme}-err`}
+                label="Indent"
+                value="abc"
+                error="Enter a number between 1 and 8."
+              />
+              <TextInput id={`${scheme}-dis`} label="Disabled field" disabled value="Read only" />
+              <Select
+                id={`${scheme}-indent`}
+                label="Indentation"
+                options={[
+                  { value: '2', label: '2 spaces' },
+                  { value: '4', label: '4 spaces' },
+                  { value: 'tab', label: 'Tab' },
+                ]}
+                value="2"
+              />
+              <div class="flex flex-col gap-sm">
+                <Checkbox id={`${scheme}-auto`} label="Auto-process on input" boxed checked />
+                <Checkbox id={`${scheme}-ascii`} label="Escape non-ASCII characters" />
+                <Checkbox id={`${scheme}-off`} label="Disabled option" disabled />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-sm">
+              <Badge tone="numeric">40 tools</Badge>
+              <Badge>Read-only</Badge>
+              <Badge tone="info">Browser-based</Badge>
+              <Badge tone="success">Valid JSON</Badge>
+              <Badge tone="warning">Large file (18.4 MB)</Badge>
+              <Badge tone="error">Invalid JSON (1 error)</Badge>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <StatusMessage
+                tone="error"
+                title="Syntax error at Line 6, Column 18 — Trailing comma"
+              >
+                Unexpected comma after <code class="font-mono text-mono-sm">"tls": true,</code>{' '}
+                before closing brace.
+              </StatusMessage>
+              <StatusMessage tone="warning" title="Output is out of date" />
+              <StatusMessage tone="success" title="Valid JSON" />
+              <StatusMessage tone="info" title="Processed locally in your browser." />
+            </div>
+
+            <div class="grid gap-md sm:grid-cols-2">
+              <Card href="#">
+                <h3 class="text-title-md">JSON Minifier</h3>
+                <p class="text-body-sm text-on-surface-secondary">
+                  Remove unnecessary whitespace from JSON data.
+                </p>
+              </Card>
+              <Card tone="secondary">
+                <h3 class="text-title-md">Static card</h3>
+                <p class="text-body-sm text-on-surface-secondary">Secondary surface.</p>
+              </Card>
+            </div>
+
+            <div class="rounded-md border border-border bg-editor p-md font-mono text-mono-md text-on-editor">
+              {'{"service":"codedatatools-edge","version":"2.4.0"}'}
+            </div>
+
+            <aside
+              aria-label="Advertisement"
+              class="flex min-h-[100px] items-center justify-center rounded-md border border-dashed border-border bg-surface-secondary text-label-sm text-on-surface-muted lg:min-h-24"
+            >
+              Advertisement slot (reserved height preview)
+            </aside>
+
+            <Separator />
+            <div class="flex flex-wrap gap-md text-on-surface-secondary">
+              {iconNames.map((n) => (
+                <span class="flex flex-col items-center gap-xs text-label-sm" title={n}>
+                  <Icon name={n} size={20} />
+                </span>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </Container>
+  </body>
+</html>

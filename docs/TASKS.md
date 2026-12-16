@@ -1,0 +1,153 @@
+# Implementation Tasks
+
+Authoritative for: task order, dependencies, prompt mapping, estimates and status. The founder's prompt sequence (`docs/check_list.txt`, Prompts 00–26) is the governing roadmap; tasks below are grouped by prompt. Status: `[ ]` todo · `[~]` in progress · `[x]` done (only with the Definition of Done met — AGENTS.md §3).
+
+Tests, accessibility, security and documentation are part of every task (AGENTS R17). The audit prompts (12, 19–22) verify, they do not substitute.
+
+Legacy phase names used in other docs: **Phase 0** = Prompts 00–02, **Phase 1** = Prompts 03–09 (foundation), **Phase 2** = Prompts 10–12 (workspace + JSON Minifier), later phases = Prompts 13+. Release labels R0–R3 are defined in PRD.md §5.
+
+Effort unit: developer-days (d) of ~6 productive hours, one experienced developer with AI assistance. See §Estimates.
+
+## Prompt 00–02 — Discovery, architecture, audit
+- [x] T0.1 Stitch discovery (read-only), project `5490626456366120637`. *(Prompt 00)*
+- [x] T0.2 Documentation set. *(Prompt 01)*
+- [x] T0.5 Architecture audit and corrections — `docs/ARCHITECTURE_AUDIT.md`. *(Prompt 02)*
+- [ ] T0.3 Founder decisions — see RISKS.md "Decision deadlines by prompt". Only the Prompt 03 items block Prompt 03.
+- [ ] T0.4 Export Stitch screenshots (PNG, 12 screens) to `docs/design/stitch/` (manual, Stitch UI). Needed by Prompt 04.
+
+## Prompt 03 — Repository initialization and dependencies
+| ID | Task | Depends on | Effort |
+|---|---|---|---|
+| [x] T1.1 | Astro (static, `build.format: 'file'`, `trailingSlash: 'never'`, `inlineStylesheets: 'never'`), TS strictest, pnpm, ESLint/Prettier, Vitest, Wrangler config, `.gitignore`/`.editorconfig`/`.env.example`/`.node-version`, licence `UNLICENSED`. **No island framework (ADR-004).** Versions: ADR-029. | T0.3 | 1 d est. / ~0.5 h actual agent time |
+| [x] T1.2 | `ci.yml`: frozen install, check, lint, test, build, prod audit (high+); actions pinned by SHA; no secrets | T1.1 | 0.5 d est. |
+
+Prompt 03 deviations: Playwright deferred to Prompt 07 (first UI to test end-to-end); scripts for checks not yet implemented (`check:registry`, `check:seo`, `test:e2e`) are **omitted** rather than added as always-failing stubs, so CI stays green-meaningful — each is added to CI in its prompt. Verified: `pnpm install --frozen-lockfile`, `check`, `lint`, `test` (3 tests), `build`, `astro dev` (HTTP 200), `wrangler deploy --dry-run`, `wrangler dev` (`/`→200, `/index`→307, `/nope`→404, headers applied). CI workflow itself has not run (no remote).
+
+## Prompt 04 — Design system and reusable components
+| [x] T1.3 | Tailwind v4 tokens (`light-dark()`), self-hosted fonts, reduced motion, focus styles (ADR-030) | T1.1 | 1 d |
+| [x] T1.4 | Icons vendored (ADR-005/030), BrandLogo + favicons + apple-touch icon generated from original with verification tests | T1.3, T0.4 | 1 d |
+| [~] T1.4a | Founder confirmations: D1 approved (input borders/contrast/warning). Still open: small-count states, tablet defaults, D15 wordmark | T0.3 | founder |
+| [ ] T1.6 | Island framework spike React vs Preact (ADR-004) — **moved to start of Prompt 07** (no island exists yet; founder kept installation out of Prompt 04) | — | 1–2 d |
+| [x] T1.7a | Primitives: Button, IconButton, TextLink, TextInput, Select, Checkbox, Badge, Card, Separator, Container, SectionHeading, StatusMessage, Icon, BrandLogo. Breadcrumb, ToolCard, CategoryTile, skip link → Prompt 07/08 with layouts (need routing data) | T1.3, T1.4 | 1.5 d |
+
+Prompt 04 results: 96 unit tests (token contrast, brand-asset geometry, component a11y contracts, config); `check`, `lint`, `test`, `build`, `check:build` pass; zero client JavaScript in build; dev showcase at `/dev/showcase` (dev server only) visually checked via headless Edge screenshot in both themes. Pixel comparison against `design/mockups/` is pending real pages (Prompts 07–08). Actual agent time ≈ 1.25 h.
+
+## Prompt 05 — Tool Registry and routing
+| [x] T1.5 | Registry types, 10 categories, 40 draft tools (one file each), queries, validation, `[slug].astro` + minimal `/tools`, lazy engine contract, `check:registry` in CI, build-time validation, draft-leak check in `check:build` (ADR-031) | T1.1 | 2–3 d est. / ≈1 h agent time |
+
+Prompt 05 results: 126 unit tests (5 in `check:registry`); `check`, `lint`, `test`, `check:registry`, `build`, `check:build` pass; production build emits `index.html` and `tools.html` only (no tool/category pages: nothing published). Verified by temporary experiments (reverted): publishing without engine/docs fails `astro build` with 6 errors; with stub engine + content the build emits `/json-minifier` and `/json-tools` with correct canonical and breadcrumb; a planted draft link fails `check:build`.
+
+**Adding a tool (workflow, verified):** 1) `src/registry/tools/<id>.ts` (`status: 'draft'`); 2) `src/engines/<module>/index.ts` (+ `worker.ts`) with tests; 3) `src/content/tools/<id>.md`; 4) set `engine`, `seo`, `references`, `lastMeaningfulModified`, `status: 'published'`, and add it to a task group if its category has them. No page, navigation or count edits.
+
+## Prompt 06 — SEO and AEO infrastructure
+Completed (≈1.5 h agent time): SEO engine, SeoHead/JsonLd, content collections, readiness gates, sitemap/robots/redirects, 404, guide route, `check:seo` in CI (preview + production). 151 unit tests. Fixture experiment (reverted) verified indexable output, 301/307/404 behaviour and build failures for unapproved/placeholder content. Production registry unchanged: 40 drafts, 0 published. ADR-032.
+| [x] T1.8 | `src/seo/` meta + JSON-LD (ADR-025), sitemap, robots, 404, content collection schemas (ADR-022), `check:seo` incl. initial-HTML content checks and link checker | T1.5 | 2–3 d |
+
+## Prompt 07 — Global layout and theme management
+Completed (≈1.5 h agent time): BaseLayout, Header, Footer, MobileMenu (in Header), ThemeToggle, Breadcrumb, SkipLink; all pages on BaseLayout; React integration (dev probe only); Playwright + axe suite (42 tests × desktop/mobile) served by Wrangler with CSP/third-party/console guards (guard verified to fail on an injected inline script). T1.6 spike superseded by founder decision (ADR-004 closed). T1.9a preview **deployment** not done (no Cloudflare credentials/authorization); local Wrangler serving covers routing/headers verification.
+| [x] T1.7b | BaseLayout, Header (desktop + mobile drawer), Footer (single responsive), focus-not-obscured scroll padding | T1.7a, T1.5 | 2 d |
+| [x] T1.10 | Theme toggle island + no-flash script + CSP hash automation | T1.7b, ADR-004 decided | 1 d |
+| [ ] T1.9a (deferred: needs Cloudflare account + authorization) | **Preview deployment pipeline** (wrangler config, `_headers`, preview workflow, noindex, verify ADR-015/404 behaviour). Recommended here so later prompts test against real hosting; production stays in Prompt 23. | T1.8 | 1–1.5 d |
+
+## Prompt 08 — Homepage, directory and categories
+Completed (≈2 h agent time): ADR-019 finalised; discovery components and views; readiness gating; dev fixture catalogue + 26 fixture E2E tests; 50 production E2E tests; 170 unit tests. Bugs found and fixed by tests/visual review: missing space in "14 tools" badge, `max-w-2xl` colliding with the `2xl` spacing token (32 px), underlined CTA link, "All 1 tools" plural.
+| [x] T1.13 | Home, `/tools` (full list, client filters, view toggle), category branch of `[slug]`, about/privacy/terms/contact stubs (noindex until final), small-count states | T1.7b, T1.8 | 3 d |
+
+## Prompt 09 — Search, favorites, recent tools
+Completed (≈2.5 h agent time): search lib + index, command palette, header/home/mobile triggers, favorites, recently used, directory controls, mobile featured limit; 191 unit, 58 production E2E, 54 fixture E2E tests; search benchmark. No dependency changes. Bugs found during the work: `max-w-md` spacing collision (caught by the guard test), palette arrow-key race in tests, SEO checker over-matching path-specific noindex.
+| [x] T1.11 | Storage lib, Favorites & Recently used islands | T1.5, ADR-004 | 1 d |
+| [x] T1.12 | Search index endpoint, ranker (ADR-006), Command palette (combobox a11y, focus management) | T1.5, T1.7b | 3 d |
+
+## Prompt 10 — Reusable workspace and processing engine
+Completed 2026-12-15: contracts/controller/runner/worker host, CodeMirror 6 editors (shadow root, CSP-safe), ToolLayout + AdSlot (inactive), dev fixture + production-CSP E2E, measurements, build guard. Limits remain PROVISIONAL. See ADR-036.
+
+**Onboarding verification — conditional pass.** Local Chromium runs passed 58 production-page tests, 54 discovery fixture tests and 51 workspace behavior tests. Four workspace screenshot cases and five desktop measurements also passed. T2.1 can start with the ADR-009 tokenizer evaluation. The founder subsequently approved D4 in Prompt 11. See DESIGN.md §8c for visual differences and RISKS.md W1–W4 for the remaining release checks.
+| [x] T2.2 | Workspace controller (state machine, staleness, revisions, debounce) + tests | ADR-004 | 2 d |
+| [x] T2.3 | Runner + `exposeEngine` + per-engine worker entries (ADR-024), cancel/terminate, progress | T2.2 | 1–2 d |
+| [x] T2.5 | Editor factory (CodeMirror 6): wrap, read-only, jump-to, expand, CSP-compatible styles, a11y labels, Tab-escape | T1.3 | 2–3 d |
+| [x] T2.6 | `transform` renderer only (ARCHITECTURE.md §5.6): action bar, options, panels, status bar, diagnostics banner, mobile tabs, copy/download/upload, live region, resize separator with non-drag alternative | T2.2–T2.5, T1.4a | 4–5 d |
+
+## Prompt 11 — JSON Minifier reference implementation
+| [x] T2.1 | Tokenizer reuse evaluation (ADR-009 amendment) then engine + full test matrix (TOOLS.md §5.7) | T1.1 | 3–4 d |
+| [x] T2.4 | Benchmarks → ADR-010/023 thresholds + registry limits | T2.1, T2.3 | 1–2 d |
+| [x] T2.7 | Tool page layout: docs article, related tools, AdSlot (disabled), breadcrumbs | T1.8, T2.6 | 1 d |
+| [x] T2.8 | Content: JSON Minifier docs + guides `json-minification`, `fix-invalid-json` (approved; published in Prompt 12) | T2.1 | 2–3 d |
+| [x] T2.9 | E2E (TOOLS.md §5.5a contract), security, axe, visual comparison, 3-engine matrix (manual SR/iOS check remains open in RISKS.md) | T2.6–T2.8 | 2 d |
+
+Prompt 11 results: ADR-009 evaluation kept the iterative single-pass scanner (`src/engines/json-minify/`); 328 engine tests pass (318 JSONTestSuite cases, nested property invariants, error-code/location coverage, doc-code parity). End-to-end 4× CPU-throttled Chromium benchmarks validated 256 KiB worker threshold, 1 MiB soft/preview/highlight-undo cap, 20 MiB hard limit, 30 s timeout (`docs/TESTING.md`). Five-project Playwright (`chromium`, `chromium-mobile`, `firefox`, `webkit`, `mobile`) + axe WCAG 2.2 AA + strict CSP pass on `/json-minifier` (`pnpm test:e2e:minifier`). `json-minifier` and both guides remain `draft` pending founder review.
+
+## Prompt 12 — Reference implementation audit
+| [x] T2.10 | Audit against TOOLS.md §5 and budgets; fix findings; publish on preview (noindex); record perf baseline | T2.9 | 1–2 d |
+
+Prompt 12 results (2026-12-16): Audited `json-minify` scanner/tests, workspace lifecycle, strict CSP, privacy, visual mockups and scalability to 217+ tools. Resolved three material findings: (1) reduced 20 MiB 4×-CPU-throttled wall time from 1,280 ms → 732 ms (drift 631 → 421 ms) via `utf8ByteLength` ASCII fast path, native-first `decodeUtf8`, upload check skip and flat chunk joining; (2) eliminated Lighthouse CLS regressions on `/json-minifier` (0.6495 → 0, Perf 77 → 100) and `/guides/json-minification` (0.2197 → 0, Perf 89 → 100) using static workspace height reservation plus font preloads and metric-matched fallbacks; (3) fixed the intermittent mobile palette axe race by waiting for `.cdt-search-dialog` animations before analysis. Corrected `20 MiB` wording in `json-minifier.md` to "application-enforced input limit", flipped `TEMPLATE_READY.tool`/`guide` to `true`, and published only `json-minifier`, `json-minification` and `fix-invalid-json` (39 remaining tools kept as `draft`). Preview build passes with `noindex` protection (`docs/TESTING.md §13`, `docs/TOOLS.md §4` DoD). Ready to start Prompt 13.
+
+## Prompts 13–18 — Tool waves
+Each tool: TOOLS.md §4 process and §6 card; templates introduced only when first needed. Order follows the founder's prompts; within each prompt implement S tools first.
+| Prompt | Tools | New templates | Effort (see §Estimates) |
+|---|---|---|---|
+| [x] 13 JSON | **Completed all 12 JSON tools (`13A–13E`, 2026-12-16):** `json-minifier` published; `11` remaining JSON tools (`Formatter`, `Validator`, `Escape`, `Unescape`, `to CSV`, `to YAML`, `to XML`, `Viewer`, `Diff`, `to TypeScript`, `Repair`) implemented & audited as `draft` | `compare`, `tree` | 30–52 d |
+
+Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited as `draft`, 2026-12-16):
+- **Shared infra:** `WorkspaceHost.astro`, `workspaceLoaders` (`registry.ts`), `initShareButton` (`share.ts`), `scanJson` (minify/format/validate modes), `parseJsonAst` (`json-shared/ast.ts`), `textLocation` (`location.ts`), and `ToolWorkspace` extensions (`inlineOnDesktop`, `outputMode: 'report'`, `outputLanguage`, `infos` log). Zero runtime dependencies added (`ADR-039`).
+- **13A–13D implementations:** `json-formatter` (2/4/tab inline toolbar, 10/20 MiB limits), `json-validator` (report panel, 100k depth), `json-escape`/`json-unescape` (RFC 8259 §7 single-pass, surrogate handling), `json-to-csv` (RFC 4180 dot flattening, `CSV_FORMULA_INJECTION` warning + prefix guard), `json-to-yaml` (YAML 1.2 block/literal, ambiguity quoting, zero `!!`), `json-to-xml` (`<root>`/`<item>`, entity escape, `@attr`/`#text`, `XML_KEY_SANITIZED`, XML 1.0 char guard), `json-viewer` (WAI-ARIA tree, 500-row bounded window, search, JSONPath copy), `json-diff` (dual editors, exact-text vs big-int-safe numeric normalization, occurrence-paired duplicates, non-color indicators), `json-to-typescript` (strict `tsc`-verified interfaces/types, collisions/reserved words/precision warning), and `json-repair` (conservative rules, ambiguous refusal, line-by-line change log + `scanJson` revalidation).
+- **13E category audit:** Audited SEO metadata uniqueness, alias uniqueness, doc-example parity, isolated 12-tool published fixture routing/breadcrumbs/search, route bundle isolation (`0` React/CM on discovery; `1.25–5.74 KiB` gzip per JSON island), and live `astro dev` routes. Ready for Prompt 14 (pending founder publication review of JSON drafts).
+| 14 XML & SQL | XML Formatter/Minifier/Validator/to JSON, SQL Formatter/Minifier | — | 15–26 d |
+| 15 Encoding | Base64 Enc/Dec, URL Enc/Dec, JWT Decoder | — | 5–9 d |
+| 16 HTML & CSS | HTML Formatter, HTML Minifier*, Entity Enc/Dec, CSS Formatter/Minifier | — | 12–24 d |
+| 17 Generators & text | UUID, Password, Random String, Case Converter, Word Counter, Text Diff | `generate`, `stats` | 9–15 d |
+| 18 YAML & advanced | YAML Formatter, YAML→JSON, Regex Tester, Unix Timestamp, Cron | `regex`, `form-convert` | 14–24 d |
+*Deferral recommended (TOOLS.md deferral table, RISKS.md D13).
+**Recommendation (AUD-02):** Prompt 13 contains three of the four highest-risk tools (Diff, TypeScript, Repair). Consider splitting it (13a: simple JSON tools; 13b: Viewer/Diff/TypeScript/Repair after Prompts 15 and 17) so that simple, high-reuse tools ship first. Founder decision; not applied.
+
+## Prompts 19–22 — Audits
+| 19 | Technical documentation & guides audit (AEO.md §6 checklist for every published tool) | 3–5 d |
+| 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview) | 2–4 d |
+| 21 | SEO & AEO audit (SEO.md §10 on preview, Rich Results spot checks) | 2–3 d |
+| 22 | Accessibility (manual SR/keyboard pass across templates), performance (TESTING.md §6), full regression matrix | 4–6 d |
+
+## Prompt 23 — Cloudflare production deployment
+| T1.9b | Production environment, custom domain, `www` redirect, headers, rollback test, launch checklist (DEPLOYMENT.md §10) | T1.9a, Prompts 19–22 | 1–2 d |
+Legal pages final content (RISKS.md Q5) must be complete before this prompt.
+
+## Prompt 24 — Analytics and search indexing
+Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
+
+## Prompt 25 — AdSense and consent
+Gated on ADR-012 decision, approval and consent requirements (RISKS.md Q3). AdSlot live states, CSP changes, consent, with/without-ads evaluation. 3–6 d excluding approval wait.
+
+## Prompt 26 — Keyword research and catalogue expansion
+Ongoing. ADR-028 recommends a first research pass before Prompt 13.
+
+## Estimates (revised in audit, AUD-03)
+Arithmetic from the tables above (low–high, ×6 h/d):
+
+| Block | Days | Hours |
+|---|---|---|
+| Prompts 03–12 (foundation + JSON Minifier) | ~40–51 | ~240–305 |
+| Prompts 13–18 (39 tools incl. new templates) | ~85–150 | ~510–900 |
+| Prompts 19–25 (audits, deploy, indexing, ads) | ~15–27 | ~95–160 |
+| **Total, full 40-tool catalogue** | **~140–228** | **~845–1,365** |
+| Option: launch after foundation + ~13 small/medium tools (Prompts 13a/15/17 subset, ~20–30 d) + audits/deploy | ~75–108 | ~450–650 |
+
+The earlier provisional 148–259-hour figure covers roughly Prompts 03–12 only; it is not achievable for the full roadmap at production quality. Assumptions: one developer; AI assistance speeds code writing but not verification, content review or manual accessibility testing; no rework from late design changes; external waits (AdSense approval, legal review, keyword research) excluded. Main uncertainty: L-sized tools and documentation review. Re-estimate after Prompt 12 from measured velocity.
+
+Parallelisable (if a second person or founder time is available): content writing/review and guides; keyword research (ADR-028); legal pages; Stitch screenshot export and design confirmations; manual accessibility testing.
+
+---
+
+## Recovery Checkpoints — Prompts 13F–13J (JSON Category Completion)
+- **Baseline verified:** 40 registered tools (`json-minifier` published + `2` published guides; `11` implemented JSON drafts; `28` remaining incomplete tools).
+- **Checkpoint 13F (Done, 2026-12-16):**
+  - **13F.1 Development discovery (`pnpm dev` only):** Added `src/layout/dev-discovery.ts` (`isEligibleDevTool`, `getActiveRegistry`) promoting the 12 complete JSON tools in `import.meta.env.DEV` with dev-only `Draft` badges across Home, `/tools`, `/json-tools`, `/yaml-tools`, `/xml-tools`, `/search-index.json` + Command Palette, Favorites, Recently Used, Tool H1, and Related Tools; excluded all 28 incomplete tools; verified preview/production `dist/` leaks zero drafts or `Draft` markup.
+  - **13F.2–13F.3 Functional & independent correctness:** Fixed CSV flattened/literal column collision (`a.b` vs `a.b (2)`), Diff extreme-exponent precision via `BigInt` + `summary` cap consistency, Viewer WAI-ARIA `ArrowDown`/`ArrowUp` DOM focus movement, and JSON Repair's `50` inline displayed / `10,000` tracked repair limit (`REPAIR_CHANGE_LIMIT`) + undoable `"Apply repaired JSON to input"`. Added pinned test-only `devDependencies` `yaml@2.9.1` (ISC) and `sax@1.6.1` (BlueOak-1.0.0) for independent YAML 1.2 and XML 1.0 oracle tests.
+  - **13F.4 Performance & security:** Profiled 4× CPU-throttled Chromium benchmarks across all 12 tools; fixed $O(n^2)$ shape-name loop in `json-to-typescript` (`9,565 ms` → `478 ms` for `1 MiB` arrays); verified strict CSP, XSS inertness, URL/storage privacy, and zero React/CodeMirror on discovery pages.
+- **Checkpoint 13G (Done, 2026-12-16):**
+  - Audited all 12 tools across `320`, `390`, `768`, `1024`, `1280`, `1440` px widths, light & dark modes, 200% zoom reflow, `prefers-reduced-motion`, and WCAG 2.2 AA (`@axe-core/playwright`).
+  - Fixed mobile `<Message>` action wrapping (`src/islands/workspace/parts.tsx`), omitted irrelevant output/percentage expansion stats on report-mode tools (`json-validator`), and added `Limit exceeded` badge distinction (`src/islands/workspace/ToolWorkspace.tsx`). Organized screenshots captured per tool under `playwright-report/review-13g/<tool-id>/`.
+- **Checkpoint 13H (Done — At Mandatory Founder Approval Gate, 2026-12-16):**
+  - Audited all 12 tool SEO titles, descriptions, H1s, definitions, examples, FAQs, canonicals, JSON-LD, breadcrumbs, and internal links; fixed `json-to-xml` meta description length (`173` → `153` chars, resolving a `check:seo` blocker) and tightened 5 remaining draft titles/descriptions within ideal `<= 60 / <= 160` targets without altering published `json-minifier` or approved guides.
+  - **Next action:** Present the Founder Review Package and **STOP** for explicit founder approval of the `11` draft JSON tools (plus any proposed guide link updates) before executing **13I (Approved Registry Publication)** and **13J (Final Regression, Lighthouse & Handover)** — do NOT proceed to Prompt 14 without approval.
+- **Checkpoint 13I (Done, 2026-12-16 — Founder Approval Recorded):**
+  - Published all 11 founder-approved JSON tools (`status: 'published'`, `lastMeaningfulModified: '2026-12-16'`) and approved their documentation entries (`review: { status: 'approved', reviewer: 'Founder', date: '2026-12-16' }`). Registry totals: `12` published tools (`json-tools` `12`, plus `xml-tools` `1` and `yaml-tools` `1` via `secondaryCategories`), `2` published guides, `28` remaining drafts excluded cleanly (`21` built routes). Approved guides (`json-minification.md`, `fix-invalid-json.md`) kept unchanged per scope.
+- **Checkpoint 13J (Done, 2026-12-16 — Prompt 14 Handover Ready):**
+  - Verified clean post-publication regression (`check`, `lint`, `check:registry`, `1,287` unit/integration tests, preview & production `build`/`check:build`/`check:seo`, `60/60` production E2Es, 5-browser `test:e2e:json-tools`, `test:e2e:workspace`, `test:e2e:fixtures`, `bench:search`, `pnpm audit --prod`), plus Lighthouse `13.8.0` across all 18 production routes (`100` Perf on all 12 tools + `99–100` discovery, `100` A11y/BP/SEO, `CLS 0.0000`) and restored preview `noindex` build in `dist/`. **Prompt 14 (XML and SQL utilities) prerequisites verified — stop here.**

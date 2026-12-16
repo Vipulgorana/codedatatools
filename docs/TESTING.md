@@ -1,0 +1,212 @@
+# Testing and Acceptance
+
+Authoritative for: test layers, tools, quality gates, performance measurement method and budgets. Release targets themselves: PRD.md §6 / ADR-014.
+
+## 1. Principles
+- Tests prove the claims made in docs and UI (AEO.md §3).
+- Engines get the deepest testing; UI gets behaviour tests, not snapshot sprawl.
+- A failing test is never skipped or weakened to pass CI (AGENTS R14). Quarantine requires an issue link and owner.
+
+## 2. Tooling (ADR-021)
+Vitest · fast-check · Playwright (Chromium, Firefox, WebKit; Pixel- and iPhone-class emulation) · `@axe-core/playwright` · Lighthouse CI (lab) · custom `scripts/check-seo.ts` and `scripts/check-links.ts` over `dist/`.
+
+## 3. Commands (contract; created in T1.1)
+| Command | Contents |
+|---|---|
+| `pnpm check` | `astro check` (type-checks `.astro` and `.ts`; plain `tsc` cannot resolve `.astro` imports — ADR-030) |
+| `pnpm check:build` | Built-output gate: no dev pages, inline code, external resources, or pages/links for draft tools (`scripts/check-build.mjs`) |
+| `pnpm check:seo` | SEO rules over the built `dist/` (`scripts/seo-rules.mjs`): titles, descriptions, canonicals, robots per environment, headings, internal links (broken/trailing-slash/.html/draft), JSON-LD validity and allowed types, sitemap ⇔ indexable pages, robots.txt, `_headers`, `_redirects`, static docs on published tool pages. Run after `pnpm build`; set `PUBLIC_SITE_ENV=production` to check a production build. CI runs both modes. Rules have positive/negative fixture tests (`tests/seo/`). |
+| `pnpm test:e2e` | Builds, serves `dist/` with Wrangler (real routing, 404, `_headers` CSP) and runs Playwright (desktop 1280 + Pixel 7) with axe WCAG 2.2 A/AA checks in light and dark. Every test fails on CSP violations, page/console errors or third-party requests (`tests/e2e/fixtures.ts`). |
+| `pnpm test:e2e:fixtures` | Discovery layouts with the dev-only full fixture catalogue (`/dev/preview/*`, served by `astro dev`): counts, grouping, related categories, 320–1440 px reflow, axe in light/dark, keyboard focus, screenshots to `test-results/fixture-shots/` |
+| `pnpm bench:search` | Search ranking/index-size measurements on synthetic 40/217/500-tool catalogues (prints results; not part of `pnpm test`) |
+| `pnpm check:registry` | Real-registry validation + catalogue oracle (`tests/registry/catalogue.test.ts`); fixtures-based rule tests run in `pnpm test` |
+| `pnpm lint` | ESLint (typescript-eslint strict, astro recommended, innerHTML/outerHTML/insertAdjacentHTML/`set:html`/eval bans) + Prettier check. `jsx-a11y` deferred until islands exist and it supports ESLint 10 (ADR-029). |
+| `pnpm test` | Vitest unit + integration (+ property tests with fixed seed in CI; random seed nightly) |
+| `pnpm check:registry` | Registry validation (ARCHITECTURE.md §4.2) |
+| `pnpm build` | Production static build |
+| `pnpm check:seo` | SEO.md §10 rules + link check on `dist/` |
+| `pnpm test:e2e` | Playwright incl. axe on built site (`astro preview` or wrangler dev) |
+| `pnpm lhci` | Lighthouse CI on representative URLs |
+
+## 4. Test layers
+
+### 4.1 Unit
+- Engines: full matrices in TOOLS.md (JSON Minifier §5.7).
+- `lib/`: storage (corrupt values, quota errors, private mode), byte counter, search ranker (alias cases from Stitch palette: "compress json" → JSON Minifier first), registry selectors.
+- `seo/`: meta and JSON-LD builders.
+
+### 4.2 Integration
+- Registry validation against fixtures with deliberate errors (duplicate slug, broken reference, draft linked from published, reserved path collision).
+- Workspace controller: staleness, revision ordering (late results discarded), debounce, cancel, worker fallback; run in Vitest with a fake runner.
+- Content collection schema: every published tool has valid content; example outputs regenerated equal stored generated data.
+
+### 4.3 End-to-end (Playwright, against built output)
+Per published tool (generated from registry): page loads, H1 present, process valid sample, invalid input shows error with location, empty state, copy (clipboard permission granted in test context) and download contents, stale output disables copy, keyboard-only run, mobile viewport tab behaviour.
+Global: theme toggle persists and no flash (check `html.dark` before first paint via script order), command palette keyboard flow and focus return, favorites/recents persistence and clearing, 404 returns status 404 (wrangler dev), directory filters without JS (JS disabled project).
+
+### 4.4 Security tests
+- Payload corpus: `<script>`/`<img onerror>` strings as input to every tool → appear as text, no DOM injection (assert no new script/img elements, no dialogs).
+- `__proto__`/`constructor.prototype` payloads for object-building engines → `Object.prototype` unchanged.
+- XML/YAML bombs → bounded time/memory, error message.
+- ReDoS patterns in Regex Tester → timeout message, page remains responsive.
+- CSP: listen for `securitypolicyviolation`; any event fails the test.
+- Network: during tool use, assert zero requests except same-origin static assets (Playwright request interception) — enforces SECURITY.md §2.
+- `pnpm audit --prod` (fail on high/critical), lockfile integrity, Actions pinned by SHA (lint).
+
+### 4.5 Large-input & performance-correctness
+Fixture generators (not committed): 1/10/50 MB JSON, 100k depth, 10 MB single string. Assert: worker path taken above threshold, progress events, cancel works, UI thread long tasks stay within budget (Playwright `PerformanceObserver` for long tasks), memory errors handled. Benchmarks (T2.4) run separately and produce the ADR-010 numbers; they are **not** pass/fail tests.
+
+### 4.6 Accessibility
+Automated: axe on every page type and every workspace state (empty, valid, invalid, stale, processing, palette open, mobile tabs) in light and dark → 0 serious/critical violations.
+Manual (each release, documented checklist in PR): keyboard-only full flows; NVDA + Firefox and VoiceOver + Safari (macOS/iOS) for workspace status announcements, error banner, palette combobox, tabs; 200 % and 400 % zoom/reflow at 320 CSS px; Windows high-contrast/forced-colors; `prefers-reduced-motion`; target sizes; contrast of any new token pairs (DESIGN.md §6.1).
+
+### 4.7 SEO tests
+`pnpm check:seo` (SEO.md §10), sitemap ↔ pages equivalence, robots per environment, redirect table checks, JSON-LD shape tests, Lighthouse SEO = 100 on indexable page types.
+
+### 4.8 Browser compatibility
+Support target: last 2 major versions of Chrome, Edge, Firefox, Safari (macOS/iOS), Samsung Internet; documented in README once set. Features needing checks: Clipboard API (Safari/Firefox permission differences), `Intl.Segmenter` (Word Counter), `crypto.randomUUID`, module workers, `showSaveFilePicker` **not** used (Blob download only). E2E runs on all three Playwright engines; real-device spot checks on iOS Safari before release.
+
+### 4.9 Regression
+Every fixed bug gets a failing test first. JSONTestSuite and corpora run on every PR.
+
+## 5. Visual fidelity
+Playwright screenshots of the pages corresponding to Stitch screens 1–12 at 1280 and 390 px, light/dark, reviewed manually against Stitch exports (requires screenshots exported from Stitch — DESIGN.md §1). Visual diffs are review aids, not hard gates (font rendering differs across OSes).
+
+## 6. Performance measurement
+**Lab config (documented, reproducible):** Lighthouse CI, mobile preset (simulated throttling as Lighthouse default), 3 runs median, against production build served by `wrangler dev` or preview deployment, URLs: `/`, `/tools`, `/json-tools`, `/json-minifier`, one guide. Record Lighthouse version in results.
+
+**Budgets (gzip, proposals — confirmed or revised with recorded numbers after the T1.6 spike; never silently loosened):**
+| Page type | Initial JS | CSS | Deferred (after first paint / on interaction) |
+|---|---|---|---|
+| Home, directory, category, guide | ≤ 30 KB if Preact; with React the framework runtime alone may exceed this — budget set from spike data | ≤ 20 KB | Palette + search index on open |
+| JSON Minifier (reference tool) | ≤ 60 KB (Preact) / spike-derived (React), excluding editor + engine | ≤ 25 KB | CodeMirror + engine chunk: budget recorded after T2.5; must not block LCP element (H1/description) |
+| Complex tool pages (formatters using Prettier, diff, XML) | Same initial budget as above | ≤ 25 KB | Tool library chunk loaded on page load *after* first paint; size recorded per tool; tools whose library makes INP > 200 ms in lab are not published |
+Fonts: ≤ 2 preloaded files on any page.
+
+**Two kinds of performance, measured separately:** (1) *page-load* — LCP/CLS/TBT in Lighthouse, CWV in the field; (2) *tool performance* — time to interactive editor, processing time per input size (benchmark script, T2.4), main-thread long tasks during processing. A page can score 95+ while processing is slow; both are reported.
+
+**Field:** once traffic exists, CrUX/Search Console CWV at p75 (ADR-014). Lab ≠ field; both reported.
+
+**With vs without ads:** when ads are enabled (R3), run the same suite twice (`ads.enabled=false/true`) and publish both results in the release notes; ads must not push CLS above 0.1.
+
+## 7. CI gates
+The current GitHub workflow runs type checking, lint, registry validation, unit tests, build and SEO checks in both environments, production-page Chromium E2E with axe, and the high-severity dependency audit. Run the discovery and workspace fixture suites locally as well. The planned release matrix follows.
+
+PR (required): check, lint, test, check:registry, build, check:seo, e2e for **changed tools + global smoke pages** (Chromium + mobile emulation), axe on the same set, audit, bundle-size report. Main/nightly: full E2E for all published tools on Chromium/Firefox/WebKit, property tests with random seed, Lighthouse CI, external reference link check (non-blocking report). This split keeps PR time flat as the catalogue grows (ARCHITECTURE.md §11).
+
+## 8. Requirement → test matrix (release-blocking status)
+| Requirement | Scope | Method | Expected result | Blocks release? |
+|---|---|---|---|---|
+| Processing correctness | Every engine | Unit fixtures from specs (RFCs, JSONTestSuite, WHATWG entities, RFC 4648 vectors…) — fixtures independent of our implementation | All pass | Yes |
+| Invariants | Engines with invariants | fast-check properties (fixed seed in PR, random nightly) | All pass; failing seeds become regression fixtures | Yes |
+| Malformed input | Every engine | Unit: each error code with exact line/col | Correct code + location, no exception | Yes |
+| Unicode | Text-processing engines | Unit: BOM, astral chars, surrogates, CJK, invalid UTF-8 files | Defined behaviour per tool card | Yes |
+| Large files / exhaustion | Tools with worker path | E2E with generated fixtures; long-task observer | Worker used above threshold; UI responsive; clear limit errors | Yes |
+| Error reporting UX | Workspace | E2E + manual SR | Banner announced, jump works | Yes |
+| Cancellation & stale output | Workspace | Integration (fake runner) + E2E | TOOLS.md §5.5a contract | Yes |
+| Mobile behaviour | Tool + global pages | Playwright mobile emulation + iOS Safari spot check | Tabs, drawer, no horizontal scroll at 320 px | Yes (emulation); spot check before production launch |
+| Cross-browser | All published | Nightly 3-engine E2E | Pass | Yes for production launch |
+| Accessibility (automated) | All page types/states | axe | 0 serious/critical | Yes |
+| Accessibility (manual) | Templates + palette + nav | Checklist §4.6 | Checklist signed in PR | Yes for production launch |
+| Security | All tools | §4.4 payloads, CSP listener, network assertion, audit | No injection, no violations, no external requests, no high/critical vulns | Yes |
+| SEO | All built pages | `check:seo` | 0 errors | Yes |
+| Build output | `dist/` | Draft-exclusion, count, inline-code and bundle checks | Pass | Yes |
+| Deployment regression | Preview + production | Post-deploy smoke (status codes, headers, 404, redirects) | Pass | Yes (production deploy rolls back on failure) |
+| Performance (lab) | 5 representative URLs | Lighthouse CI §6 | ≥95 perf, 100 SEO (no ads) | Yes for production launch |
+| Performance (field) | Production | CrUX/Search Console | ADR-014 thresholds | No (monitored; triggers work) |
+
+Tests that only assert mocked return values or unreviewed snapshots do not satisfy any row (AGENTS R15).
+
+## 9. Manual accessibility checklist (layout, Prompt 07 — pending, RISKS T29)
+- [ ] NVDA + Firefox, VoiceOver + Safari: landmarks, skip link, theme toggle name/state announcement, menu expanded/collapsed.
+- [ ] 200 % and 400 % browser zoom: no loss of content or functionality; header remains usable.
+- [ ] Windows High Contrast / forced-colors: focus ring, icons and borders visible.
+- [ ] Keyboard-only: full traversal, visible focus everywhere, nothing hidden under the sticky header.
+- [ ] Real touch device: menu and toggle targets comfortable.
+Automated coverage today: axe (light/dark, desktop/mobile), keyboard flows, focus not obscured, 320–1440 px reflow, ≥24 px targets, no-JS behaviour.
+
+## 10. Search benchmark (`pnpm bench:search`, Prompt 09)
+Synthetic catalogues = the 40 fixture tools repeated with unique names (real field lengths); 12 representative queries × 200 runs after warm-up; Node v24.14.0, Windows x64, Intel i7-9700 (8 cores). Measured 2026-12-15:
+
+| Tools | prepare | query median | p95 | max | index raw / gzip |
+|---|---|---|---|---|---|
+| 40 | 0.73 ms | 0.019 ms | 0.068 ms | 0.87 ms | 17.8 / 5.6 KB |
+| 217 | 2.17 ms | 0.119 ms | 1.18 ms | 2.19 ms | 62.0 / 7.7 KB |
+| 500 | 3.20 ms | 0.373 ms | 3.52 ms | 5.68 ms | 132.9 / 10.7 KB |
+
+(An earlier run showed a 76 ms max outlier at 500 tools, attributed to GC/scheduling; medians and p95 were stable.) Not browser or mobile numbers — see RISKS T36.
+
+Client JavaScript (gzip, production build, Prompt 09): homepage initial ≈ 6 KB (theme 0.5, menu 0.4, toggle 0.55, palette trigger + favorites 1.7, shared DOM/search 1.9, home sections 0.75, index loader 0.2); /tools initial ≈ 6.2 KB (directory 1.0 instead of home sections); first palette open adds 2.0 KB + the index JSON (5.6 KB gzip at 40 tools). No React runtime on any page.
+
+## 11. Workspace suite (`pnpm test:e2e:workspace`, Prompt 10)
+Builds the fixture site into `dist-fixtures` (`PUBLIC_CDT_FIXTURES=1`), serves it with Wrangler and production headers, runs desktop + mobile: all workspace states, delayed-response and cancellation races, stale-output export blocking, timeout/crash/throw recovery, upload (BOM, invalid UTF-8, oversize), clipboard failure, theme sync, tabs, splitter, ad slot placement, privacy (no storage/requests with content), CSP, axe light/dark. Unit tests: `tests/unit/workspace-*.test.ts`. Measurements: `CDT_PERF=1` (perf.spec.ts); screenshots: `CDT_SHOTS=1` (shots.spec.ts). The discovery fixture suite starts its own foreground Astro server on port 4398 using `--ignore-lock`. Playwright owns that instance and refuses to reuse an occupied test port.
+
+## 12. JSON Minifier candidate
+
+Run `pnpm test:e2e:minifier` after installing Playwright Chromium, Firefox and WebKit. The isolated fixture build serves the real slug with Wrangler over loopback HTTPS. The TLS exception in Playwright is for Wrangler's local certificate. Production headers and the CSP monitor are active. Chromium captures the visual references because Playwright's WebKit screenshot preparation injects an inline style. WebKit still runs the interaction, shadow editor, worker and axe checks.
+
+The byte-preserving JSONTestSuite corpus at revision `1ef36fa01286573e846ac449e8683f8833c5b26a` covers 95 required accepts, 188 required rejections and 35 implementation-dependent cases. Expected outcomes for each file are encoded in the engine suite. The deterministic generator checks 800 whitespace and token combinations.
+
+Three scanner runs per size in Chromium with 4× CPU throttling used arrays of short objects containing duplicate names and exponent-form numbers. Invalid documents ended in a mismatched closing delimiter. Times below are median milliseconds, excluding upload, editor rendering and worker transfer.
+
+| Size | Valid | Malformed |
+|---|---:|---:|
+| 1 KiB | 1 | 1 |
+| 256 KiB | 22 | 26 |
+| 1 MiB | 86 | 116 |
+| 5 MiB | 482 | 561 |
+| 10 MiB | 984 | 1079 |
+| 20 MiB | 1975 | 2336 |
+
+The separate browser benchmark (`tests/e2e-minifier/limits.spec.ts`) uploads arrays of string records under 4× CPU-throttled Chromium, processes each document and resets the workspace. Baseline JS heap was 3.15 MB (`3,151,292` B); measurements (single run per size/state, 2026-12-16):
+
+| Size | Valid wall / drift | Valid heap (used → after reset) | Invalid wall / drift | Invalid heap (used → after reset) |
+|---|---:|---:|---:|---:|
+| 1 KiB | 84 ms / 85 ms | 4.6 → 5.1 MB | 23 ms / 21 ms | 5.4 → 5.7 MB |
+| 256 KiB | 75 ms / 78 ms | 6.4 → 6.7 MB | 39 ms / 36 ms | 7.2 → 7.4 MB |
+| 1 MiB | 162 ms / 98 ms | 8.4 → 8.5 MB | 132 ms / 33 ms | 8.7 → 8.8 MB |
+| 5 MiB | 325 ms / 171 ms | 14.5 → 14.6 MB | 258 ms / 86 ms | 14.9 → 15.0 MB |
+| 10 MiB | 496 ms / 236 ms | 26.0 → 26.1 MB | 432 ms / 173 ms | 26.6 → 26.7 MB |
+| 20 MiB | 856 ms / 430 ms | 48.5 → 48.6 MB | 746 ms / 333 ms | 49.3 → 49.4 MB |
+
+The 30 s worker timeout is a recovery ceiling. Compare measurements within the same browser profile.
+
+## 13. Prompt 12 audit & reproducible performance baseline (2026-12-16)
+Audited the reference implementation before preview publication of `json-minifier` and guides `json-minification` / `fix-invalid-json` (39 remaining tools kept as `draft`):
+
+- **20 MiB main-thread bottleneck fixes:** Added a fast ASCII regex check in `utf8ByteLength`, decoded uploads with native `TextDecoder('utf-8', { fatal: true })` before falling back to `firstInvalidUtf8Offset`, skipped duplicate size validation on already-checked file uploads, and built flat chunk-joined strings in the scanner worker. Under 4× CPU-throttled Chromium (`limits.spec.ts`), 20 MiB valid processing improved from `1,280 ms` wall / `631 ms` max timer drift (session baseline) to **`732 ms` wall / `421 ms` drift** (-42.8% wall), 10 MiB valid improved `497 ms / 236 ms` → **`394 ms / 114 ms`**, and 5 MiB valid drift dropped `190 ms` → **`97 ms`**. Remaining 20 MiB drift (~224–421 ms under 4× throttle) reflects unavoidable structured clone serialization + CodeMirror `doc.toString()` over 20 MiB strings (~50–100 ms unthrottled).
+- **Memory & heap measurement limitations:** CDP `JSHeapUsedSize` in the escalating multi-iteration `limits.spec.ts` loop remains near the loop's high-water mark (`48.5 → 48.6 MB`) due to V8 OldSpace / incremental retention across repeated uploads in one tab; an isolated single 20 MiB upload → process → Reset run (`CollectGarbage`) drops main-thread `JSHeapUsedSize` from `24.95 MiB` → `4.78 MiB`. CDP `JSHeapUsedSize` excludes Web Worker heap and native DOM/CodeMirror buffers and is a lab diagnostic, not a security guarantee.
+- **Mobile palette axe flake fix:** Awaited `.cdt-search-dialog` `getAnimations()` completion in `tests/e2e-fixtures/search-prefs-fixture.spec.ts` so axe never evaluates blended opacity during the 150 ms `cdt-pop` animation.
+- **Lab Core Web Vitals & bundle baseline (local preview `dist/` served by Wrangler 4.173.1 over HTTP/HTTPS; no field CrUX data exists pre-launch):**
+  - Lighthouse 13.8.0 (mobile preset, preview HTTP server — SEO score `66` reflects expected preview `noindex`): `/` (`Perf 100`, `A11y 100`, `BP 100`, `FCP 973 ms`, `LCP 973 ms`, `TBT 0 ms`, `CLS 0`), `/tools` (`Perf 100`, `A11y 100`, `LCP 1715 ms`, `CLS 0`), `/json-tools` (`Perf 100`, `LCP 1063 ms`, `CLS 0`), `/json-minifier` (**Perf `100`** up from `77`, `LCP 1124 ms`, `TBT 0 ms`, **CLS `0`** down from `0.6495` after adding the static SSR placeholder), `/guides/json-minification` (**Perf `100`** up from `89`, `LCP 979 ms`, `TBT 0 ms`, **CLS `0`** down from `0.2197` after preloading Latin WOFF2 fonts and adding metric-matched fallback `@font-face` rules).
+  - Playwright Chromium (`1280×900`, unthrottled local HTTPS): cold FCP/LCP `128–160 ms`, warm FCP/LCP `40–52 ms`, Sample → Minify interactive transition `14.7 ms`; `perf.spec.ts`: editor init median `65.2 ms`, worker main-thread max drift `1 ms`, 1 MiB typing `17 ms` avg / `0` long tasks.
+  - Built bundles (`dist/_astro/`): shared CSS `7.8 KB` gzip (`34.2 KB` raw); discovery initial JS ~`5–6 KB` gzip (0 React/editor bytes); `/json-minifier` adds React client (`65.8 KB` gzip) + workspace/CodeMirror chunk (`121.4 KB` gzip) + lazy worker (`2.1 KB` gzip). `pnpm bench:search` (Node v24.14.0): 40 / 217 / 500 synthetic tools → query p95 `0.060` / `1.487` / `3.681 ms`, index gzip `5.6` / `7.7` / `10.7 KB`.
+
+## 14. Prompt 13 shared workspace & JSON Formatter baseline (2026-12-16)
+- **Shared infrastructure & cold desktop CLS fix:** Extracted `WorkspaceHost.astro`, `src/islands/workspace/registry.ts` (dynamic per-tool island imports), `src/lib/share.ts` (in `ToolLayout.astro`), and `src/engines/json-shared/scan.ts`. Adding a `var(--cdt-split, 50%)` CSS fallback in `ToolWorkspace.tsx` plus tuned SSR skeleton heights resolved the intermittent Prompt 12 cold desktop CLS regression on `/json-minifier` (`0.2203` → `0.0002` across 5/5 cold desktop runs).
+- **Bundle comparison vs. Prompt 12 (`dist/_astro/`):** `ToolWorkspace` `120.7 KiB` gzip (`375,581` B raw, vs `121.4 KiB` prior), React client `65.8 KiB` gzip, `JsonMinifier` `1.19 KiB` gzip + worker `2.57 KiB`, `JsonFormatter` `1.34 KiB` gzip + worker `2.70 KiB`, `ToolLayout` share module `0.30 KiB` gzip; discovery routes keep `0` React/editor bytes.
+- **Lighthouse 13.8.0 (fixture HTTP Wrangler, mobile preset):** `/json-formatter` (`Perf 100`, `A11y 100`, `BP 100`, `FCP 1134 ms`, `LCP 1134 ms`, `TBT 7 ms`, `CLS 0`), `/json-minifier` (`Perf 100`, `A11y 100`, `BP 100`, `FCP 1126 ms`, `LCP 1126 ms`, `TBT 3 ms`, `CLS 0`).
+- **4× CPU-throttled Chromium JSON Formatter benchmark (`tests/e2e-formatter/limits.spec.ts`):**
+  - `1 KiB` valid `85 ms / 85 ms` drift (invalid `24 / 23`), `128 KiB` `16 / 27` (`44 / 45`), `512 KiB` `151 / 72` (`91 / 21`), `1 MiB` `86 / 17` (`75 / 10`), `5 MiB` `294 / 158` (`252 / 116`), `10 MiB` (`hardBytes`) `468 ms / 216 ms` drift (`330 / 101`).
+  - Adversarial resource guards: `2,501` nesting (`INPUT_TOO_DEEP`) `35 ms / 53 ms` drift; `8.2 MiB` compact array expanding past `20 MiB` (`OUTPUT_TOO_LARGE`) `861 ms / 63 ms` drift; `864 KB` 4-byte emoji payload `111 ms / 89 ms` drift.
+  - Heap (`JSHeapUsedSize` baseline `1.65 MiB` → `27.0 MiB` at `10 MiB` → `27.0 MiB` in multi-run loop; same CDP multi-iteration retention caveat documented in §13).
+
+## 15. Prompt 13E JSON category audit & 12-tool bundle baseline (2026-12-16)
+- **Full JSON category coverage:** All 12 JSON tools (`json-minifier` published; 11 remaining tools implemented cleanly as `draft` pending founder review) verified by unit/property/compiler tests (`tests/unit/json-category-audit.test.ts`), `check`, `lint`, `check:registry`, preview + production `build`/`check:seo`, `check:build`, 5-browser Playwright + axe WCAG 2.2 AA (`pnpm test:e2e:json-tools`: `30/30` passing across Chromium, Pixel 7, Firefox, WebKit, iPhone 13), and desktop/mobile screenshot inspections.
+- **Measured `dist-fixtures/_astro/` bundle sizes (gzip):**
+  - Shared runtime: CodeMirror chunk (`parts.*.js`) `115.8 KiB` (`351,765` B raw), React runtime (`client.*.js`) `67.4 KiB`, `ToolWorkspace` `6.68 KiB`, `scan.js` `2.70 KiB`, `ast.js` `2.25 KiB`, shared CSS `8.24 KiB`.
+  - Per-tool route-lazy islands: `JsonMinifier` `1.25 KiB`, `JsonValidator` `1.29 KiB`, `JsonFormatter` `1.41 KiB`, `JsonEscape` `1.80 KiB`, `JsonUnescape` `2.30 KiB`, `JsonToCsv` `2.77 KiB`, `JsonToYaml` `2.78 KiB`, `JsonToXml` `3.18 KiB`, `JsonToTypeScript` `3.39 KiB`, `JsonRepair` `4.16 KiB`, `JsonDiff` `5.62 KiB`, `JsonViewer` `5.74 KiB`; per-engine workers `0.97–5.47 KiB` gzip. Discovery routes continue loading `0` React or CodeMirror bytes.
+
+## 16. Prompts 13F–13H dev discovery, independent oracles & 4× CPU benchmarks (2026-12-16)
+- **Independent test-only parser verification (AGENTS R3):** Pinned `yaml@2.9.1` (ISC, already present in `pnpm-lock.yaml`) and `sax@1.6.1` (BlueOak-1.0.0, strict XML 1.0 streaming parser) strictly as `devDependencies` with zero production runtime increase. Verified YAML 1.2 ambiguity quoting & multiline fidelity against `YAML.parseDocument(..., { strict: true })`, XML 1.0 well-formedness & sanitized-name collisions via `sax.parser(true)`, CSV flattened/literal column collision preservation (`a.b` vs `a.b (2)`), Diff extreme exponent precision (`1e9007199254740992` vs `1e9007199254740993`) via `BigInt` canonical normalization, Repair `50` inline displayed / `10,000` tracked repair cap (`REPAIR_CHANGE_LIMIT`) + undoable `"Apply repaired JSON to input"`, and Viewer WAI-ARIA `ArrowDown`/`ArrowUp` DOM focus tracking.
+- **4× CPU-throttled Chromium benchmarks (`dist-fixtures/` via Wrangler HTTPS, `review-13g.spec.ts`):**
+  - Replaced an $O(n^2)$ shape-name collision loop in `src/engines/json-to-typescript/index.ts` (`allocShapeName`) and added an integer fast-path length guard: `1 MiB` uniform array generation dropped from **`9,565 ms` → `478 ms`** (~20× speedup), while `2 MiB` dense arrays hit the `200,000`-node AST cap cleanly in `419 ms`.
+  - Measured `~2 MiB` (`2,097,087` B) wall times under 4× throttling across tools: Minifier `887 ms`, Formatter `452 ms`, Validator `395 ms`, Escape `577 ms`, Unescape `444 ms`, CSV `605 ms`, YAML `500 ms`, XML `736 ms`, Repair `553 ms`, Viewer (AST + tree build) `2,940 ms`; Diff (`184 KiB`) `672 ms`. JS heap remained stable around ~`12 MB` baseline with zero third-party network requests or localStorage payload leakage.
+- **Automated vs. manual accessibility scope:** Playwright + `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`), light/dark themes, multi-width horizontal overflow checks (`320`–`1440` px), `200%` zoom reflow (`640px`), `prefers-reduced-motion`, and organized screenshots (`playwright-report/review-13g/<tool-id>/`) all passed (`0` violations). Screen-reader verification (NVDA + Firefox, VoiceOver + Safari) and physical mobile device testing remain manual pre-launch checks (§9).
+
+## 17. Phase 13I–13J post-publication Lighthouse & production bundle baseline (2026-12-16)
+- **Registry state:** `12` published JSON tools, `2` published technical guides, `3` active categories (`/json-tools` `12`, `/xml-tools` `1`, `/yaml-tools` `1`), `28` remaining incomplete tools kept `draft` and excluded (`21` built routes).
+- **Lighthouse `13.8.0` (mobile preset, `PUBLIC_SITE_ENV=production` build served locally by Wrangler HTTP — lab measurements only; no field CrUX data exists pre-launch):**
+  - All `12` published JSON tools (`/json-minifier`, `/json-formatter`, `/json-validator`, `/json-escape`, `/json-unescape`, `/json-to-csv`, `/json-to-yaml`, `/json-to-xml`, `/json-viewer`, `/json-diff`, `/json-to-typescript`, `/json-repair`): **Performance `100`**, **Accessibility `100`**, **Best Practices `100`**, **SEO `100`**, **`CLS 0.0000`**, `TBT 2–24 ms`, `LCP 1083–1133 ms`.
+  - Discovery & guide routes: `/` (`Perf 100`, `A11y 100`, `BP 100`, `SEO 100`, `LCP 1000 ms`, `TBT 0 ms`, `CLS 0.0000`), `/tools` (`Perf 99`, `A11y 100`, `BP 100`, `SEO 100`, `LCP 1855 ms`, `TBT 0 ms`, `CLS 0.0000`), `/json-tools`, `/xml-tools`, `/yaml-tools`, `/guides/json-minification` (all `Perf 100`, `A11y 100`, `BP 100`, `SEO 100`, `TBT 0 ms`, `CLS 0.0000`).
+- **Production `dist/_astro/` bundles (gzip):** shared CSS `8,274 B`; discovery initial JS `340–1,972 B` per module (`0` React/CodeMirror/worker bytes); shared workspace React `67,413 B` + CodeMirror `115,956 B` + `ToolWorkspace` `6,863 B`; per-tool islands `1,248–5,831 B`, workers `1,021–5,615 B`. `pnpm bench:search` (Node v24.14.0): 40 / 217 / 500 tools query `p95` `0.068` / `1.166` / `3.359 ms`.

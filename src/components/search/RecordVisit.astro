@@ -1,0 +1,23 @@
+---
+/**
+ * Records a REAL visit to a published tool page in "Recently used" (tool ID + timestamp only).
+ * Rendered only on tool pages; nothing is recorded anywhere else.
+ */
+interface Props {
+  toolId: string;
+}
+const { toolId } = Astro.props;
+---
+
+<span hidden data-record-visit={toolId}></span>
+
+<script>
+  import { recordVisit } from '../../lib/prefs';
+  import { notifyPrefsChanged, storage } from '../../client/dom';
+
+  const id = document.querySelector<HTMLElement>('[data-record-visit]')?.dataset['recordVisit'];
+  if (id) {
+    recordVisit(storage(), id, Date.now());
+    notifyPrefsChanged();
+  }
+</script>

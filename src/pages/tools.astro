@@ -1,0 +1,14 @@
+---
+// /tools — All Tools directory (Prompt 08). Indexable only in production with ≥1 published tool.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DirectoryView from '../components/discovery/DirectoryView.astro';
+import { getActiveRegistry } from '../layout/dev-discovery';
+import { directoryPage } from '../seo/site-pages';
+
+const seo = directoryPage();
+const { registry: activeRegistry, draftIds } = await getActiveRegistry();
+---
+
+<BaseLayout seo={seo} registryOverride={draftIds.size ? activeRegistry : undefined}>
+  <DirectoryView registry={activeRegistry} draftIds={draftIds} />
+</BaseLayout>

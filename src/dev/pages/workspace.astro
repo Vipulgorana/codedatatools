@@ -1,0 +1,45 @@
+---
+/**
+ * DEV-ONLY fixture page (/dev/workspace). Injected by integrations/fixture-routes.mjs ONLY for
+ * `astro dev` and builds with PUBLIC_CDT_FIXTURES=1 — it does not exist in the production build,
+ * so its script, CodeMirror and fixture engine never enter production output.
+ */
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { infoSeo } from '../../seo/meta';
+
+const seo = infoSeo({
+  title: 'Workspace fixture',
+  description: 'Development-only fixture for the reusable tool workspace.',
+  path: '/dev/workspace',
+  ready: false,
+});
+---
+
+<ToolLayout
+  seo={seo}
+  toolId="fixture-tool"
+  toolName="Fixture Tool"
+  description="Development-only workspace fixture."
+>
+  <div slot="workspace" data-workspace-root>
+    <div
+      class="h-[420px] rounded-md border border-border bg-surface-secondary"
+      aria-hidden="true"
+    ></div>
+  </div>
+  <section class="flex flex-col gap-sm" aria-labelledby="fixture-docs">
+    <h2 id="fixture-docs" class="text-headline-md">
+      About this fixture
+    </h2>
+    <p class="text-body-md text-on-surface-secondary">
+      Documentation renders in static HTML below the workspace and the inactive ad slot.
+    </p>
+  </section>
+  <script>
+    import FixtureWorkspace from '../FixtureWorkspace';
+    import { mountWorkspace } from '../../islands/workspace/mount';
+
+    const root = document.querySelector<HTMLElement>('[data-workspace-root]');
+    if (root) mountWorkspace(root, FixtureWorkspace);
+  </script>
+</ToolLayout>

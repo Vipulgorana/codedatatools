@@ -1,0 +1,46 @@
+---
+/**
+ * Global footer (DESIGN.md §5.2): brand column + registry-driven link columns + bottom row.
+ * Columns without published destinations are omitted (no placeholder links, no GitHub link).
+ */
+import type { FooterColumn } from '../../layout/navigation';
+import BrandLogo from '../ui/BrandLogo.astro';
+import TextLink from '../ui/TextLink.astro';
+
+interface Props {
+  columns: FooterColumn[];
+}
+const { columns } = Astro.props;
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="mt-auto border-t border-border bg-surface-secondary">
+  <div class="mx-auto max-w-tool px-lg py-2xl lg:px-xl">
+    <div class="grid grid-cols-2 gap-xl border-b border-border pb-xl md:grid-cols-4">
+      <div class="col-span-2 flex flex-col gap-sm md:col-span-1">
+        <BrandLogo size="footer" />
+        <p class="text-label-md text-on-surface">Less interface. More utility.</p>
+        <p class="text-body-sm text-on-surface-secondary">
+          Online developer utilities for everyday technical tasks.
+        </p>
+      </div>
+      {columns.map((c) => (
+        <div class="flex flex-col gap-sm">
+          <h2 class="text-label-md text-on-surface">{c.heading}</h2>
+          <ul class="flex flex-col gap-xs text-body-sm">
+            {c.links.map((l) => (
+              <li>
+                <TextLink href={l.href} variant="subtle">
+                  {l.label}
+                </TextLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="pt-lg text-label-sm text-on-surface-muted">
+      © {year} CodeDataTools (codedatatools.com)
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,33 @@
+---
+/** Static badge. Status tones always carry an icon AND text (WCAG 1.4.1); text is the slot. */
+import Icon from './Icon.astro';
+import type { IconName } from '../../icons/material-symbols';
+import { badgeTones, type BadgeTone } from './variants';
+
+interface Props {
+  tone?: BadgeTone;
+  /** Overrides the default status icon; pass `null` for none (neutral/numeric only). */
+  icon?: IconName | null;
+  class?: string;
+}
+
+const defaultIcons: Partial<Record<BadgeTone, IconName>> = {
+  success: 'check_circle',
+  warning: 'warning',
+  error: 'error',
+  info: 'info',
+};
+const { tone = 'neutral', icon, class: className } = Astro.props;
+const iconName = icon === null ? undefined : (icon ?? defaultIcons[tone]);
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm',
+    badgeTones[tone],
+    className,
+  ]}
+>
+  {iconName && <Icon name={iconName} size={14} />}
+  <slot />
+</span>

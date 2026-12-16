@@ -1,0 +1,40 @@
+---
+/** Published technical guides as cards (homepage) or a link list (category pages). */
+import TextLink from '../ui/TextLink.astro';
+
+export interface GuideSummary {
+  slug: string;
+  title: string;
+  description: string;
+  relatedToolIds: readonly string[];
+}
+interface Props {
+  guides: readonly GuideSummary[];
+  variant?: 'cards' | 'links';
+}
+const { guides, variant = 'cards' } = Astro.props;
+---
+
+{variant === 'cards' ? (
+  <ul class="grid grid-cols-1 gap-md md:grid-cols-3">
+    {guides.map((g) => (
+      <li>
+        <a
+          href={`/guides/${g.slug}`}
+          class="flex h-full flex-col gap-xs rounded-md border border-border bg-surface p-md hover:border-border-strong hover:bg-surface-secondary"
+        >
+          <h3 class="text-title-md text-on-surface">{g.title}</h3>
+          <span class="text-body-sm text-on-surface-secondary">{g.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : (
+  <ul class="flex flex-col gap-xs">
+    {guides.map((g) => (
+      <li>
+        <TextLink href={`/guides/${g.slug}`}>{g.title}</TextLink>
+      </li>
+    ))}
+  </ul>
+)}

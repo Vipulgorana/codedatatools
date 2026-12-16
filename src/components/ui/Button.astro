@@ -1,0 +1,38 @@
+---
+/** Text button or link-styled-as-button. Renders <a> when href is given, otherwise <button>. */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from '../../icons/material-symbols';
+import { buttonClass, type ButtonSize, type ButtonVariant } from './variants';
+
+type Props = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: IconName;
+  href?: string;
+  class?: string;
+} & Omit<HTMLAttributes<'button'>, 'class'>;
+
+const {
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  href,
+  class: className,
+  type = 'button',
+  ...rest
+} = Astro.props;
+const classes = [buttonClass(variant, size), className];
+---
+
+{href ? (
+  <a href={href} class:list={classes}>
+    {icon && <Icon name={icon} size={18} />}
+    <slot />
+  </a>
+) : (
+  <button type={type} class:list={classes} {...rest}>
+    {icon && <Icon name={icon} size={18} />}
+    <slot />
+  </button>
+)}

@@ -1,0 +1,26 @@
+---
+/**
+ * Favorite toggle (aria-pressed). Behaviour wired globally by SearchPalette's script. Hidden
+ * without JavaScript (it cannot work without storage access). Never placed inside a link.
+ */
+import Icon from '../ui/Icon.astro';
+import { iconButtonClass } from '../ui/variants';
+
+interface Props {
+  toolId: string;
+  toolName: string;
+  class?: string;
+}
+const { toolId, toolName, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[iconButtonClass, 'cdt-js-only cdt-fav', className]}
+  aria-pressed="false"
+  aria-label={`Add ${toolName} to favorites`}
+  data-favorite-toggle={toolId}
+  data-tool-name={toolName}
+>
+  <Icon name="star" size={18} />
+</button>

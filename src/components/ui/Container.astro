@@ -1,0 +1,14 @@
+---
+/** Page-width container: tool 1440px, content 1200px, article 896px; gutter 16px → 24px at lg. */
+interface Props {
+  width?: 'tool' | 'content' | 'article';
+  as?: 'div' | 'main' | 'section';
+  class?: string;
+}
+const { width = 'content', as: Tag = 'div', class: className } = Astro.props;
+const widths = { tool: 'max-w-tool', content: 'max-w-content', article: 'max-w-article' } as const;
+---
+
+<Tag class:list={['mx-auto w-full px-lg lg:px-xl', widths[width], className]}>
+  <slot />
+</Tag>

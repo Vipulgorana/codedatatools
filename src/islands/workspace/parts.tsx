@@ -1,0 +1,208 @@
+/** Small presentational pieces of the workspace (no processing logic). */
+import {
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import type { IconName } from '../../icons/material-symbols';
+import { buttonClass, statusTones, type StatusTone } from '../../components/ui/variants';
+import { Icon } from './Icon';
+
+export function ToolbarButton(props: {
+  icon: IconName;
+  children: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  /** Why the button is unavailable (announced to assistive tech). */
+  reason?: string;
+  pressed?: boolean;
+  variant?: 'ghost' | 'secondary';
+}) {
+  const { icon, children, onClick, disabled, reason, pressed, variant = 'ghost' } = props;
+  return (
+    <button
+      type="button"
+      className={buttonClass(variant, 'sm')}
+      aria-disabled={disabled ? 'true' : undefined}
+      aria-pressed={pressed}
+      onClick={() => {
+        if (!disabled) onClick();
+      }}
+    >
+      <Icon name={icon} size={16} />
+      <span>{children}</span>
+      {disabled && reason && <span className="sr-only"> (unavailable: {reason})</span>}
+    </button>
+  );
+}
+
+export function Message(props: {
+  tone: StatusTone;
+  title: string;
+  role?: 'alert' | 'status';
+  children?: ReactNode;
+  actions?: ReactNode;
+}) {
+  const { box, icon } = statusTones[props.tone];
+  return (
+    <div
+      role={props.role}
+      className={`flex flex-wrap items-start gap-md rounded-md border border-border px-md py-sm ${box}`}
+    >
+      <Icon name={icon} size={20} className="mt-0.5 shrink-0" />
+      <div className="flex min-w-[min(100%,18rem)] flex-1 flex-col gap-xs">
+        <p className="text-title-md">{props.title}</p>
+        {props.children && <div className="text-body-sm">{props.children}</div>}
+      </div>
+      {props.actions && <div className="flex flex-wrap items-center gap-sm">{props.actions}</div>}
+    </div>
+  );
+}
+
+const PRESETS = [50, 30, 70] as const;
+export const SPLIT_MIN = 25;
+export const SPLIT_MAX = 75;
+
+/**
+ * Window-splitter (WAI-ARIA APG). Keyboard: ←/→ ±5, Home/End = min/max, Enter = reset 50/50.
+ * Pointer: drag, OR a plain click cycles 50 → 30 → 70 (the single-pointer alternative required by
+ * WCAG 2.5.7 Dragging Movements).
+ */
+export function SplitSeparator(props: {
+  value: number;
+  onChange: (value: number) => void;
+  containerRef: RefObject<HTMLElement | null>;
+}) {
+  const { value, onChange, containerRef } = props;
+  const drag = useRef<{ startX: number; moved: boolean } | null>(null);
+  const clamp = (v: number) => Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Math.round(v)));
+
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const next =
+      e.key === 'ArrowLeft'
+        ? value - 5
+        : e.key === 'ArrowRight'
+          ? value + 5
+          : e.key === 'Home'
+            ? SPLIT_MIN
+            : e.key === 'End'
+              ? SPLIT_MAX
+              : e.key === 'Enter'
+                ? 50
+                : null;
+    if (next === null) return;
+    e.preventDefault();
+    onChange(clamp(next));
+  }
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { startX: e.clientX, moved: false };
+  }
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    const box = containerRef.current?.getBoundingClientRect();
+    if (!d || !box) return;
+    if (Math.abs(e.clientX - d.startX) > 3) d.moved = true;
+    if (d.moved) onChange(clamp(((e.clientX - box.left) / box.width) * 100));
+  }
+  function onPointerUp() {
+    const d = drag.current;
+    drag.current = null;
+    if (d && !d.moved)
+      onChange(
+        PRESETS[(PRESETS.indexOf(value as (typeof PRESETS)[number]) + 1) % PRESETS.length] ?? 50,
+      );
+  }
+
+  return (
+    // A focusable separator with aria-valuenow is an interactive widget (APG "window splitter"); the
+    // jsx-a11y rules do not model that role, hence the targeted disables.
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize input and output panels"
+      aria-valuenow={value}
+      aria-valuemin={SPLIT_MIN}
+      aria-valuemax={SPLIT_MAX}
+      aria-valuetext={`Input ${value}%, output ${100 - value}%`}
+      // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => (drag.current = null)}
+      className="group hidden cursor-col-resize touch-none items-stretch justify-center lg:flex"
+      data-split-separator
+    >
+      <span className="w-1 rounded-full bg-border-input group-hover:bg-primary group-focus-visible:bg-primary" />
+    </div>
+  );
+}
+
+export type PanelId = 'input' | 'output';
+
+/** Input/Output tabs for narrow viewports (never side-by-side below lg). WAI-ARIA tabs pattern. */
+export function PanelTabs(props: {
+  active: PanelId;
+  onChange: (id: PanelId) => void;
+  inputLabel: string;
+  outputLabel: string;
+}) {
+  const refs = useRef<Record<PanelId, HTMLButtonElement | null>>({ input: null, output: null });
+  const order: PanelId[] = ['input', 'output'];
+
+  function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    const i = order.indexOf(props.active);
+    const next =
+      e.key === 'ArrowRight'
+        ? order[(i + 1) % 2]
+        : e.key === 'ArrowLeft'
+          ? order[(i + 1) % 2]
+          : e.key === 'Home'
+            ? 'input'
+            : e.key === 'End'
+              ? 'output'
+              : undefined;
+    if (!next) return;
+    e.preventDefault();
+    props.onChange(next);
+    refs.current[next]?.focus();
+  }
+  const tab = (id: PanelId, label: string) => (
+    <button
+      key={id}
+      ref={(el) => {
+        refs.current[id] = el;
+      }}
+      role="tab"
+      id={`ws-tab-${id}`}
+      type="button"
+      aria-selected={props.active === id}
+      aria-controls={`ws-panel-${id}`}
+      tabIndex={props.active === id ? 0 : -1}
+      onClick={() => props.onChange(id)}
+      onKeyDown={onKeyDown}
+      className={`min-h-9 flex-1 rounded-sm px-md py-sm text-label-md ${
+        props.active === id
+          ? 'border border-border bg-surface text-on-surface'
+          : 'text-on-surface-secondary'
+      }`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div
+      role="tablist"
+      aria-label="Editor panels"
+      className="flex rounded-md border border-border bg-surface-secondary p-xs lg:hidden"
+    >
+      {tab('input', props.inputLabel)}
+      {tab('output', props.outputLabel)}
+    </div>
+  );
+}

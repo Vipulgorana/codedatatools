@@ -1,0 +1,69 @@
+---
+/**
+ * Labelled text/search input. A visible or visually-hidden label is always rendered (WCAG 1.3.1,
+ * 3.3.2). Hint and error are linked via aria-describedby; error sets aria-invalid.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import { fieldClass } from './variants';
+
+type Props = {
+  id: string;
+  label: string;
+  hideLabel?: boolean;
+  hint?: string;
+  error?: string;
+  /** Leading search icon (decorative). */
+  search?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<'input'>, 'id' | 'class'>;
+
+const {
+  id,
+  label,
+  hideLabel = false,
+  hint,
+  error,
+  search = false,
+  class: className,
+  type = search ? 'search' : 'text',
+  ...rest
+} = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+const errorId = error ? `${id}-error` : undefined;
+const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+---
+
+<div class:list={['flex flex-col gap-xs', className]}>
+  <label for={id} class:list={['text-label-md text-on-surface', hideLabel && 'sr-only']}>
+    {label}
+  </label>
+  <div class="relative">
+    {search && (
+      <Icon
+        name="search"
+        size={18}
+        class="pointer-events-none absolute top-1/2 left-md -translate-y-1/2 text-on-surface-muted"
+      />
+    )}
+    <input
+      id={id}
+      type={type}
+      class:list={[fieldClass, search && 'pl-10']}
+      aria-describedby={describedBy}
+      aria-invalid={error ? 'true' : undefined}
+      {...rest}
+    />
+  </div>
+  {hint && (
+    <p id={hintId} class="text-label-sm text-on-surface-secondary">
+      {hint}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} class="flex items-center gap-xs text-label-sm text-error-fg">
+      <Icon name="error" size={16} />
+      {error}
+    </p>
+  )}
+</div>

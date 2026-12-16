@@ -1,0 +1,29 @@
+import type { ComponentType } from 'react';
+
+export interface ToolWorkspaceIslandProps {
+  name: string;
+  slug: string;
+  sample: string;
+}
+
+/**
+ * Explicit dynamic import map so Vite splits each tool island and worker into its own route-lazy
+ * chunk while sharing one Astro host (ADR-024, ADR-036).
+ */
+export const workspaceLoaders: Record<
+  string,
+  () => Promise<ComponentType<ToolWorkspaceIslandProps>>
+> = {
+  'json-minifier': () => import('./JsonMinifier').then((m) => m.JsonMinifier),
+  'json-formatter': () => import('./JsonFormatter').then((m) => m.JsonFormatter),
+  'json-validator': () => import('./JsonValidator').then((m) => m.JsonValidator),
+  'json-escape': () => import('./JsonEscape').then((m) => m.JsonEscape),
+  'json-unescape': () => import('./JsonUnescape').then((m) => m.JsonUnescape),
+  'json-to-csv': () => import('./JsonToCsv').then((m) => m.JsonToCsv),
+  'json-to-yaml': () => import('./JsonToYaml').then((m) => m.JsonToYaml),
+  'json-to-xml': () => import('./JsonToXml').then((m) => m.JsonToXml),
+  'json-viewer': () => import('./JsonViewer').then((m) => m.JsonViewer),
+  'json-diff': () => import('./JsonDiff').then((m) => m.JsonDiff),
+  'json-to-typescript': () => import('./JsonToTypeScript').then((m) => m.JsonToTypeScript),
+  'json-repair': () => import('./JsonRepair').then((m) => m.JsonRepair),
+};

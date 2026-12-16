@@ -1,0 +1,27 @@
+---
+/**
+ * Text link. "inline" links are underlined (not distinguishable by colour alone, WCAG 1.4.1);
+ * "nav" links rely on position/context and show underline on hover.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  href: string;
+  variant?: 'inline' | 'nav' | 'subtle' | 'action';
+  class?: string;
+} & Omit<HTMLAttributes<'a'>, 'class' | 'href'>;
+
+const { href, variant = 'inline', class: className, ...rest } = Astro.props;
+const variants = {
+  inline: 'text-primary underline underline-offset-2 hover:text-primary-hover',
+  nav: 'text-on-surface-secondary hover:text-on-surface hover:underline underline-offset-4 aria-[current=page]:text-primary aria-[current=page]:font-semibold',
+  subtle: 'text-on-surface-secondary underline-offset-2 hover:text-on-surface hover:underline',
+  /** Stand-alone call-to-action links ("All 40 tools →"): context makes them identifiable. */
+  action:
+    'inline-flex items-center gap-xs text-primary hover:text-primary-hover hover:underline underline-offset-2',
+} as const;
+---
+
+<a href={href} class:list={[variants[variant], 'rounded-sm', className]} {...rest}>
+  <slot />
+</a>

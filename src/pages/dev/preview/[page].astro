@@ -1,0 +1,50 @@
+---
+/**
+ * DEV-ONLY fixture previews of the discovery pages with the full intended catalogue
+ * (src/dev/fixture-registry.ts). getStaticPaths returns nothing in production builds.
+ *   /dev/preview/home · /dev/preview/tools · /dev/preview/<category-id>
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import HomeView from '../../../components/discovery/HomeView.astro';
+import DirectoryView from '../../../components/discovery/DirectoryView.astro';
+import CategoryView from '../../../components/discovery/CategoryView.astro';
+import { fixtureRegistry } from '../../../dev/fixture-registry';
+import { categorySeo, directorySeo, homeSeo } from '../../../seo/meta';
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  const reg = fixtureRegistry();
+  return ['home', 'tools', ...reg.categories.map((c) => c.id)].map((page) => ({
+    params: { page },
+  }));
+}
+
+const { page } = Astro.params;
+const reg = fixtureRegistry();
+const category = reg.categories.find((c) => c.id === page) ?? reg.categories[0];
+if (!category) throw new Error('fixture registry has no categories');
+const seo =
+  page === 'home'
+    ? homeSeo({
+        title: 'Free Online Developer Tools',
+        description: 'Fixture preview.',
+        ready: false,
+      })
+    : page === 'tools'
+      ? directorySeo({ description: 'Fixture preview.', toolPaths: [], ready: false })
+      : categorySeo({
+          category,
+          toolPaths: [],
+          ready: false,
+        });
+---
+
+<BaseLayout seo={seo} breadcrumb={page !== 'home'} registryOverride={reg}>
+  {page === 'home' ? (
+    <HomeView registry={reg} guides={[]} />
+  ) : page === 'tools' ? (
+    <DirectoryView registry={reg} />
+  ) : (
+    <CategoryView registry={reg} categoryId={page ?? ''} guides={[]} />
+  )}
+</BaseLayout>

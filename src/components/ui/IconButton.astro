@@ -1,0 +1,19 @@
+---
+/** Icon-only button. `label` is required: it becomes the accessible name (DESIGN.md §6.2). */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from '../../icons/material-symbols';
+import { iconButtonClass } from './variants';
+
+type Props = {
+  icon: IconName;
+  label: string;
+  class?: string;
+} & Omit<HTMLAttributes<'button'>, 'class' | 'aria-label'>;
+
+const { icon, label, class: className, type = 'button', ...rest } = Astro.props;
+---
+
+<button type={type} aria-label={label} class:list={[iconButtonClass, className]} {...rest}>
+  <Icon name={icon} size={18} />
+</button>

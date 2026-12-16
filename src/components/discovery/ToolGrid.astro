@@ -1,0 +1,65 @@
+---
+/**
+ * Responsive tool card grid: 1 → 2 (sm) → `columns` (lg).
+ * `mobileLimit`: cards beyond it are hidden below md (still in the HTML — same content for every
+ * device and crawler); the caller provides a "View all" link (Prompt 09 decision).
+ * `directory`: adds the data attributes the /tools filter reads.
+ */
+import type { Registry, ToolDefinition } from '../../registry/types';
+import ToolCard from './ToolCard.astro';
+
+interface Props {
+  tools: readonly ToolDefinition[];
+  columns?: 3 | 4;
+  labelFor?: ((tool: ToolDefinition) => string) | undefined;
+  showIcon?: boolean;
+  headingLevel?: 2 | 3;
+  mobileLimit?: number | undefined;
+  directory?: Registry | undefined;
+  draftIds?: ReadonlySet<string> | undefined;
+}
+const {
+  tools,
+  columns = 3,
+  labelFor,
+  showIcon = true,
+  headingLevel = 3,
+  mobileLimit,
+  directory,
+  draftIds,
+} = Astro.props;
+const catName = (id: string) => directory?.categories.find((c) => c.id === id)?.name ?? '';
+const dirAttrs = (t: ToolDefinition) =>
+  directory
+    ? {
+        'data-dir-tool': t.id,
+        'data-name': t.name,
+        'data-description': t.shortDescription,
+        'data-aliases': t.aliases.join('|'),
+        'data-categories': [t.primaryCategory, ...t.secondaryCategories].map(catName).join('|'),
+        'data-member-of': [t.primaryCategory, ...t.secondaryCategories].join('|'),
+      }
+    : {};
+---
+
+<ul
+  class:list={[
+    'cdt-tool-grid grid grid-cols-1 gap-md sm:grid-cols-2',
+    columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+  ]}
+>
+  {tools.map((t, i) => (
+    <li
+      class:list={[mobileLimit !== undefined && i >= mobileLimit && 'max-md:hidden']}
+      {...dirAttrs(t)}
+    >
+      <ToolCard
+        tool={t}
+        label={labelFor?.(t)}
+        showIcon={showIcon}
+        headingLevel={headingLevel}
+        draft={import.meta.env.DEV && draftIds?.has(t.id)}
+      />
+    </li>
+  ))}
+</ul>

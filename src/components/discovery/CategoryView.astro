@@ -1,0 +1,74 @@
+---
+/**
+ * Category page body (Stitch screen 6): H1 + count badge, intro, task-grouped tool cards,
+ * related categories (with published counts) and related published guides.
+ * The in-category filter field arrives with search (Prompt 09).
+ */
+import type { Registry } from '../../registry/types';
+import { categoryPageData } from '../../layout/discovery';
+import ToolGrid from './ToolGrid.astro';
+import GuideList, { type GuideSummary } from './GuideList.astro';
+import Badge from '../ui/Badge.astro';
+
+interface Props {
+  registry: Registry;
+  categoryId: string;
+  guides: readonly GuideSummary[];
+  draftIds?: ReadonlySet<string> | undefined;
+}
+const { registry, categoryId, guides, draftIds } = Astro.props;
+const data = categoryPageData(registry, categoryId);
+const memberIds = new Set(data.groups.flatMap((g) => g.tools.map((t) => t.id)));
+const relatedGuides = guides.filter((g) => g.relatedToolIds.some((id) => memberIds.has(id)));
+---
+
+<div class="flex flex-col gap-xs border-b border-border pb-lg">
+  <div class="flex flex-wrap items-center gap-sm">
+    <h1 class="text-headline-lg-mobile md:text-headline-lg">{data.category.name}</h1>
+    <Badge tone="numeric">{`${data.count} ${data.count === 1 ? 'tool' : 'tools'}`}</Badge>
+  </div>
+  <p class="max-w-[672px] text-body-md text-on-surface-secondary">{data.category.intro}</p>
+</div>
+
+{data.groups.map((g) => (
+  <section class="flex flex-col gap-md">
+    {g.heading ? (
+      <h2 class="border-b border-border pb-xs text-title-lg text-on-surface">{g.heading}</h2>
+    ) : (
+      <h2 class="sr-only">{data.category.name}</h2>
+    )}
+    <ToolGrid tools={g.tools} columns={4} showIcon={false} draftIds={draftIds} />
+  </section>
+))}
+
+{(data.related.length > 0 || relatedGuides.length > 0) && (
+  <div class="grid grid-cols-1 gap-xl border-t border-border pt-xl md:grid-cols-2">
+    {data.related.length > 0 && (
+      <section class="flex flex-col gap-sm" aria-labelledby="related-categories">
+        <h2 id="related-categories" class="text-headline-md">
+          Related Categories
+        </h2>
+        <ul class="flex flex-wrap gap-sm">
+          {data.related.map((r) => (
+            <li>
+              <a
+                href={`/${r.category.id}`}
+                class="inline-flex min-h-8 items-center rounded-base border border-border bg-surface-secondary px-md text-label-md text-on-surface hover:border-border-strong"
+              >
+                {r.category.name} ({r.count})
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {relatedGuides.length > 0 && (
+      <section class="flex flex-col gap-sm" aria-labelledby="category-guides">
+        <h2 id="category-guides" class="text-headline-md">
+          Technical Guides
+        </h2>
+        <GuideList guides={relatedGuides} variant="links" />
+      </section>
+    )}
+  </div>
+)}

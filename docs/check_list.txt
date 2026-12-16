@@ -1,0 +1,27 @@
+[x] Prompt 00 — Stitch MCP connection and design discovery
+[x] Prompt 01 — Phase 0 — Requirements and architecture
+[x] Prompt 02 — Architecture audit and documentation correction
+[x] Prompt 03 — Repository initialization and dependencies
+[x] Prompt 04 — Design system and reusable components
+[x] Prompt 05 — Tool Registry and routing
+[x] Prompt 06 — Centralized SEO and AEO infrastructure
+[x] Prompt 07 — Global layout and theme management
+[x] Prompt 08 — Homepage, directory and category pages
+[x] Prompt 09 — Global search, favorites and recent tools
+[x] Prompt 10 — Reusable tool workspace and processing engine
+[x] Prompt 11 — JSON Minifier reference implementation
+[x] Prompt 12 — Reference implementation quality audit
+[x] Prompt 13 — Remaining JSON utilities
+[ ] Prompt 14 — XML and SQL utilities
+[ ] Prompt 15 — Encoding and decoding utilities
+[ ] Prompt 16 — HTML and CSS utilities
+[ ] Prompt 17 — Generators and text utilities
+[ ] Prompt 18 — YAML and advanced developer utilities
+[ ] Prompt 19 — Technical documentation and guides audit
+[ ] Prompt 20 — Security and privacy audit
+[ ] Prompt 21 — SEO and AEO audit
+[ ] Prompt 22 — Accessibility, performance and regression testing
+[ ] Prompt 23 — Cloudflare production deployment
+[ ] Prompt 24 — Analytics and search indexing
+[ ] Prompt 25 — AdSense and consent integration
+[ ] Prompt 26 — Keyword research and catalogue expansion

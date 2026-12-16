@@ -1,0 +1,31 @@
+# dependencies & build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# environment & secrets — never commit (AGENTS R12)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# local tooling / editors
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+
+# test artefacts
+coverage/
+test-results/
+playwright-report/
+tests/fixtures/generated/
+blob-report/
+dist-fixtures/

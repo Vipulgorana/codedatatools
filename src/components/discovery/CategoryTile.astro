@@ -1,0 +1,26 @@
+---
+/** Category tile (Stitch screens 1–3): icon + published count, name, short description. */
+import type { CategorySummary } from '../../layout/discovery';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  summary: CategorySummary;
+}
+const { category, count } = Astro.props.summary;
+---
+
+<a
+  href={`/${category.id}`}
+  class="flex h-full flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md transition-colors duration-100 hover:border-border-strong"
+  data-category-tile={category.id}
+>
+  <span class="flex items-center justify-between text-on-surface-secondary">
+    <Icon name={category.icon} size={20} />
+    <span class="font-mono text-mono-sm text-on-surface-muted">
+      {count}
+      <span class="sr-only"> {count === 1 ? 'tool' : 'tools'}</span>
+    </span>
+  </span>
+  <h3 class="text-title-md text-on-surface">{category.name}</h3>
+  <span class="text-body-sm text-on-surface-secondary">{category.shortDescription}</span>
+</a>

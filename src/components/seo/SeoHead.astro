@@ -1,0 +1,51 @@
+---
+/**
+ * The only place page <head> SEO tags are produced (SEO.md §3). Usage:
+ *   <head><SeoHead seo={toolSeo({...})} /></head>
+ * Social image: none yet (OG image asset pending, RISKS D15) — so twitter:card is "summary".
+ */
+import type { PageSeo } from '../../seo/meta';
+import { fullTitle } from '../../seo/meta';
+import { SITE_LOCALE, SITE_NAME } from '../../seo/site';
+import { serializeJsonLd } from '../../seo/jsonld';
+import JsonLd from './JsonLd.astro';
+
+interface Props {
+  seo: PageSeo;
+}
+const { seo } = Astro.props;
+const title = fullTitle(seo.title);
+const jsonLd = serializeJsonLd(seo.jsonLd);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={seo.description} />
+{seo.canonical && <link rel="canonical" href={seo.canonical} />}
+{!seo.indexable && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content={SITE_LOCALE} />
+<meta property="og:type" content={seo.ogType} />
+<meta property="og:title" content={seo.title} />
+<meta property="og:description" content={seo.description} />
+{seo.canonical && <meta property="og:url" content={seo.canonical} />}
+<meta name="twitter:card" content="summary" />
+
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)" />
+<link
+  rel="icon"
+  type="image/svg+xml"
+  href="/brand/logo-symbol-light.svg"
+  media="(prefers-color-scheme: light)"
+/>
+<link
+  rel="icon"
+  type="image/svg+xml"
+  href="/brand/logo-symbol-dark.svg"
+  media="(prefers-color-scheme: dark)"
+/>
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+{jsonLd && <JsonLd json={jsonLd} />}

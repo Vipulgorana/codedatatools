@@ -1,0 +1,301 @@
+# Tools — Catalogue, Templates and Specifications
+
+Authoritative for: tool templates, the provisional catalogue, per-tool technical notes, the JSON Minifier reference specification and the process for adding tools. Registry types: ARCHITECTURE.md §4. Content standard: AEO.md.
+
+## 1. Rules for every tool
+1. Engine is pure TypeScript in `src/engines/<id>/` with unit tests (AGENTS R7).
+2. Behaviour claims in docs are covered by tests (AEO.md §3).
+3. No user content leaves the browser, enters a URL or is persisted (SECURITY.md).
+4. Any library used must run in a Web Worker if the tool can receive large input (note: **`DOMParser` is not available in Web Workers**, which matters for XML/HTML tools).
+5. Limits (`softBytes`, `hardBytes`, `timeoutMs`) are set from benchmarks and recorded in the registry; no guessed limits.
+6. Dependencies listed below are **candidates to evaluate** at the tool's task, not approvals (AGENTS R3).
+
+## 2. Templates
+
+Introduce a template only when at least two real tools need it.
+
+| Template | Phase | Tools | Description |
+|---|---|---|---|
+| `transform` | 1 | Formatters, minifiers, validators, converters, encoders/decoders, escape, case converter, JWT decoder (structured output panels) | One input editor → one output editor (or report), options panel, status bar, stale-output rule, worker runner |
+| `generate` | 1 (wave 1) | UUID, Password, Random String | Options form → generated list output; no input editor; Regenerate; copy all/one |
+| `compare` | 2 | JSON Diff, Text Diff | Two inputs → diff view (side-by-side ≥lg, unified <lg) |
+| `form-convert` | 2 | Unix Timestamp, Cron Parser | Small labelled inputs → structured result table; live as you type |
+| `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
+| `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
+| `tree` | 3 (specialized) | JSON Viewer | Custom renderer reusing scanner; WAI-ARIA tree; virtualised |
+| `image` | Deferred | — | Not in launch catalogue |
+
+Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
+
+**Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
+
+## 3. Provisional catalogue (40 tools, 10 categories)
+
+Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
+
+### JSON (`/json-tools`) — 12
+| Tool | Template | Cx | Engine / candidate deps | Correctness & security notes |
+|---|---|---|---|---|
+| JSON Minifier | transform | (ref) | in-house scanner (§5) | Reference implementation |
+| JSON Formatter | transform | S | same scanner, emits indentation | Lossless: preserve numbers/escapes; options indent 2/4/tab |
+| JSON Validator | transform(report) | S | same scanner | Scanner is fail-fast: reports the first error only (stated in docs); multi-error recovery is a later enhancement |
+| JSON Escape | transform | S | in-house | Define: text → JSON string literal content; document quoting option |
+| JSON Unescape | transform | S | in-house | Inverse; invalid escapes → diagnostics |
+| JSON Viewer | transform(tree) | M | scanner → lossless token tree | Tree must show raw number text; large docs need virtualisation |
+| JSON to CSV | transform | M | in-house flattener; RFC 4180 output | Nested objects/arrays flattening rules must be documented; CSV-injection warning (`=`, `+`, `-`, `@` prefixes) on download |
+| JSON to YAML | transform | M | `yaml` (candidate) | Big ints/precision through parse; YAML 1.2 output; quoting of `no`/`yes`-like strings |
+| JSON to XML | transform | M | in-house serializer | No standard mapping — document conventions (arrays, invalid XML names, attributes) |
+| JSON to TypeScript | transform | L | in-house inference | Union/optional inference, naming, reserved words; high docs effort |
+| JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
+| JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
+
+### XML (`/xml-tools`) — 4
+Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).
+| Tool | Template | Cx |
+|---|---|---|
+| XML Formatter | transform | M |
+| XML Minifier | transform | M (preserve `xml:space="preserve"`, CDATA, mixed content) |
+| XML Validator | transform(report) | M |
+| XML to JSON | transform | M (document mapping conventions; same as JSON to XML inverse where possible) |
+
+### SQL (`/sql-tools`) — 2
+| SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
+| SQL Minifier | transform | M | tokenizer (from same lib if exposed, else in-house) | Preserve string literals, quoted identifiers; comment removal rules (`--` needs newline, `/*+ hints */`) |
+
+### Encoding (`/encoding-tools`) — 5 (see ADR-016)
+| Base64 Encoder | transform | S | platform APIs | UTF-8 text vs file bytes; standard vs URL-safe (RFC 4648); line wrapping option |
+| Base64 Decoder | transform | S | platform | Invalid chars/padding diagnostics; binary output → download, not render |
+| URL Encoder | transform | S | platform | Component vs full-URL mode explained (RFC 3986) |
+| URL Decoder | transform | S | platform | Malformed `%` sequences → diagnostic, not throw |
+| JWT Decoder | transform(panels) | S | in-house base64url + JSON | **Decode only, no signature verification** — prominent notice; `exp/iat/nbf` shown as dates; warn `alg: none`; never send token anywhere |
+
+### HTML (`/html-tools`) — 4
+| HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
+| HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
+| HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
+| HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
+
+### CSS (`/css-tools`) — 2
+| CSS Formatter | transform | M | Prettier standalone CSS (candidate) | |
+| CSS Minifier | transform | M | `csso` or Lightning CSS WASM (candidates) | Must not change cascade semantics; document what is removed |
+
+### Generators (`/generator-tools`) — 3
+| UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
+| Password Generator | generate | S | `crypto.getRandomValues` + rejection sampling | No modulo bias; entropy shown as computed bits; never `Math.random`; nothing stored |
+| Random String Generator | generate | S | shared with Password | Character set options |
+
+### Text (`/text-tools`) — 3
+| Case Converter | transform | S | in-house | Unicode-aware (`toLocaleUpperCase` locale choice documented) |
+| Word Counter | stats | S | `Intl.Segmenter` | Define "word" per Segmenter; counts for chars (graphemes), bytes, lines |
+| Text Diff | compare | M | `diff` (jsdiff, candidate) | Myers diff cost on large inputs → worker + limits |
+
+### YAML (`/yaml-tools`) — 2
+| YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
+| YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
+
+### Developer utilities (`/developer-tools`) — 3
+| Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
+| Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
+| Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
+
+### Deferral recommendations (founder decision — not applied; RISKS.md D13)
+| Tool | Recommendation | Reason | Consequence if accepted |
+|---|---|---|---|
+| JSON Repair | Defer until after launch | Heuristic output can silently change meaning; needs a change-report UI and large fixture set | 39 tools; JSON category 11 |
+| HTML Minifier | Defer unless a browser-compatible library passes evaluation | Whitespace semantics are context-dependent; candidate libraries are Node-oriented/large | 38 tools |
+| JSON to TypeScript | Defer to Wave 3 end (keep in catalogue) | Highest design effort (inference rules) for one tool; mature generators exist (e.g. quicktype) but are large | Later delivery only |
+| Encoder/decoder pairs | Keep separate (ADR-016 default) until research | Distinct intent is plausible (decode errors vs encode options) but unverified; risk of near-duplicate pages mitigated by distinct docs | Possible later merge with 301s |
+Not recommended for deferral: XML tools (needed for category; risk handled by parser evaluation), Regex Tester (demand unverified like all tools, but risk is well-contained by worker timeout).
+
+### Recommended waves (pending keyword research)
+*Note: the governing order is the founder's prompt sequence (TASKS.md, Prompts 13–18, grouped by category). The waves below are a risk-ordered recommendation only (see TASKS.md AUD-02 note); "Wave" labels do not override prompt order.*
+- **Wave 0 (reference):** JSON Minifier.
+- **Wave 1 (reuse, low dependency risk):** JSON Formatter, JSON Validator, JSON Escape, JSON Unescape, Base64 Encoder/Decoder, URL Encoder/Decoder, JWT Decoder, UUID, Password, Random String, Case Converter, Word Counter. Introduces `generate` template.
+- **Wave 2:** JSON to CSV/YAML, YAML Formatter, YAML to JSON, SQL Formatter/Minifier, CSS Formatter/Minifier, HTML Entity tools, Unix Timestamp, Cron. Introduces `form-convert`.
+- **Wave 3 (high complexity):** JSON Viewer, JSON Diff, Text Diff, Regex Tester, JSON to TypeScript, JSON to XML, XML ×4, HTML Formatter, JSON Repair, HTML Minifier.
+
+## 4. Adding a tool (process)
+1. Registry file `src/registry/tools/<id>.ts` with `status: 'draft'`.
+2. Engine + unit tests (+ property tests where an invariant exists).
+3. Pick an existing template; if none fits, see §2 rule.
+4. Content entry `src/content/tools/<id>.md` per AEO.md (examples as input only; outputs computed).
+5. Benchmark → set `limits`.
+6. Publication checklist (below) → `status: 'published'`, add to a category `taskGroup`.
+
+### Publication checklist
+- [ ] Engine tests pass, including malformed-input cases; property tests where applicable.
+- [ ] Distinct search intent vs. existing tools (no near-duplicate pages).
+- [ ] Docs complete per AEO.md, technically reviewed, examples computed by engine.
+- [ ] Unique SEO title/description; JSON-LD valid; in sitemap via registry.
+- [ ] E2E: happy path, invalid input, empty, copy/download, mobile tabs, keyboard-only.
+- [ ] axe: 0 serious/critical; manual keyboard + screen-reader spot check.
+- [ ] Performance budget for the page met (TESTING.md §6).
+- [ ] Limits benchmarked and recorded.
+
+### Reusable Definition of Done for subsequent tools (Prompt 13+)
+Before flipping any additional tool from `draft` to `published`, all of the following must hold:
+1. **Engine & worker:** Pure engine module (`src/engines/<id>/index.ts`) + 3-line worker (`worker.ts`) using `exposeEngine`; deterministic independent fixtures, edge/malformed diagnostics (code + 1-based line + Unicode code-point column + UTF-16 offset), property/invariant tests, and doc-error parity tests pass (`AGENTS R7`, `R15`).
+2. **Limits & responsiveness:** Benchmark valid/invalid inputs across configured `workerThresholdBytes`, `softBytes`, and `hardBytes`; verify worker cancellation, timeout, stale-output export blocking, and Reset cleanup (`TOOLS.md §5.5a`).
+3. **Workspace & zero-CLS hydration:** Reuse existing template/workspace primitives (`ARCHITECTURE.md §5.6`, no speculative option flags); SSR mount containers must reserve layout height so client hydration stays at `CLS ≤ 0.1` (`ADR-014`).
+4. **Content & AEO:** Structured frontmatter and prose follow `docs/AEO.md §2–6`; examples hold inputs only; limits distinguish application-enforced caps from browser memory; `review` metadata records real reviewer + date.
+5. **Security & privacy:** Zero unsafe HTML, zero user content in URLs/storage/logs/requests (`AGENTS R8–R9`), strict CSP verified without warnings/violations under Wrangler production headers.
+6. **SEO, accessibility & gates:** All `AGENTS.md §3` gates (`check`, `lint`, `test`, `check:registry`, preview + production `build`/`check:seo`, `check:build`, `test:e2e`, `test:e2e:fixtures`, `test:e2e:workspace`, cross-browser E2E + axe light/dark desktop/mobile, and `pnpm audit --prod`) pass without skipped/weakened assertions (`AGENTS R14`).
+
+## 5. JSON Minifier — reference specification
+
+Route `/json-minifier` · template `transform` · category `json-tools` · Stitch screens 7–12.
+
+### 5.1 Functional requirements
+| # | Requirement | Detail |
+|---|---|---|
+| M1 | Paste | Native paste always works in the editor. "Paste" button uses `navigator.clipboard.readText()` when permitted; on denial, show inline hint "Press Ctrl/⌘+V in the editor". Never auto-read clipboard. |
+| M2 | Upload | `<input type=file accept=".json,application/json,text/plain">` + drag-and-drop on editor. Read as bytes; decode with `TextDecoder('utf-8', { fatal: true })`. Invalid UTF-8 → error `INPUT_INVALID_UTF8` (byte offset). Leading BOM stripped with info diagnostic. Files above `hardBytes` rejected before reading fully into the editor. |
+| M3 | Sample | Loads a sample defined in content; stats computed live. |
+| M4 | Clear | Empties input; output cleared; state `empty`; focus returns to input. |
+| M5 | Manual process | "Minify JSON" button; shortcut Ctrl/⌘+Enter (documented, `aria-keyshortcuts`). |
+| M6 | Auto process | Checkbox, **unchecked on first use**; debounce 300 ms [proposal]; paused above the soft input limit (ADR-036). The worker threshold controls execution mode independently. Only an explicit checkbox change is persisted (`cdt:ws:json-minifier`). |
+| M7 | Editors | CodeMirror 6, JSON highlighting, line numbers, wrap toggle (both), output read-only with "Read-only" badge, expand/fullscreen (Esc to exit). |
+| M8 | Copy | `navigator.clipboard.writeText(output)`; polite announcement "Copied minified JSON"; disabled when output empty or stale. |
+| M9 | Download | Blob `application/json`, filename `<uploaded-name>.min.json` or `minified.json`; disabled when empty/stale. |
+| M10 | Stats | `Input: X B`, `Output: Y B`, `Saved: Z B (p %)` — UTF-8 bytes of editor text (see 5.4); `p` one decimal; shown only for valid output. Units [P]: exact bytes with thousands separators below 1 MiB; above that `KiB`/`MiB` (1024-based, labelled unambiguously) with the exact byte count in an accessible description. |
+| M11 | Validation feedback | Badge (Waiting for input / Valid JSON / Invalid JSON (1 error)), error banner with message, Jump-to-location, and fix action for trailing comma (applied only on click, undoable). Duplicate-key **warning** (output still produced). |
+| M12 | Staleness | ARCHITECTURE.md §5.2 invariant. |
+| M13 | Large input | Worker above benchmarked threshold (ADR-010); determinate progress; Cancel. |
+| M14 | Mobile | Input/Output tabs (WAI-ARIA tabs); switch to Output after explicit Minify success only. |
+| M15 | Keyboard | All controls reachable; editor Tab-trap escape documented; palette and shortcuts don't conflict with editor bindings. |
+| M16 | Options | See 5.5. |
+
+### 5.2 Engine algorithm (`engines/json-minify`)
+Single pass over UTF-16 code units of the input string with an explicit container stack (no recursion → no call-stack overflow on deep nesting).
+
+- **Insignificant whitespace** = exactly U+0020, U+0009, U+000A, U+000D between tokens (RFC 8259 §2). Any other character outside strings (NBSP, U+FEFF after position 0, U+2028, etc.) → `JSON_UNEXPECTED_CHARACTER`.
+- **Structural tokens** `{ } [ ] : ,` copied; grammar enforced via stack + expected-token state (value, key, colon, comma-or-close).
+- **Strings** copied **verbatim** including original escape sequences. Validated: escapes limited to `\" \\ \/ \b \f \n \r \t \uXXXX` (4 hex digits); unescaped U+0000–U+001F → `JSON_CONTROL_CHARACTER_IN_STRING`; unterminated → `JSON_UNTERMINATED_STRING`. Whitespace inside strings is untouched.
+- **Unpaired UTF-16 surrogates in raw text** (possible from paste) cannot be encoded as UTF-8 → `INPUT_INVALID_UNICODE` (RFC 8259 §8.1 requires UTF-8). `\uD800`-style escape sequences are syntactically valid JSON and are preserved verbatim (interoperability caveat noted in docs).
+- **Numbers** validated against `-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?` and copied verbatim — no conversion, so `12345678901234567890`, `1.0`, `1e400`, `-0` are preserved.
+- **Literals** `true`, `false`, `null` exact, case-sensitive.
+- **Document**: exactly one JSON value (any type at top level, per RFC 8259); surrounding whitespace allowed; extra content → `JSON_TRAILING_CONTENT`. Empty/whitespace-only input → state `empty` (not an error).
+- **NDJSON / JSON Lines is not supported.** Input containing several newline-separated values fails with `JSON_TRAILING_CONTENT`; the error message adds "This looks like NDJSON (one JSON value per line), which this tool does not process." when the trailing content starts on a new line with `{` or `[`. Documentation may mention producing single-line records for NDJSON as a use case (minify one document at a time) but must not imply NDJSON input support. An NDJSON mode would be a separate, explicitly specified feature.
+- **Duplicate keys** are copied (order preserved). Warning `JSON_DUPLICATE_KEY` when two members of the same object have equal **decoded** names (`"a"` and `"a"` are duplicates). RFC 8259 §4: names SHOULD be unique; behaviour of receivers is unpredictable.
+- **Errors** are fail-fast (first error only) with code, message (what/where/how), `line`, `column`, `offset`.
+- **Output** built in chunks (array join or incremental string) to avoid quadratic concatenation; benchmark both.
+
+Error codes (initial): `JSON_UNEXPECTED_CHARACTER`, `JSON_UNEXPECTED_END`, `JSON_TRAILING_COMMA` (fix available), `JSON_MISSING_COMMA`, `JSON_MISSING_COLON`, `JSON_EXPECTED_KEY` (incl. single-quoted/unquoted keys), `JSON_INVALID_NUMBER` (leading zeros, `+1`, `.5`, `NaN`, `Infinity`), `JSON_INVALID_ESCAPE`, `JSON_CONTROL_CHARACTER_IN_STRING`, `JSON_UNTERMINATED_STRING`, `JSON_COMMENT_NOT_ALLOWED` (detect `//`, `/*` specifically for a helpful message), `JSON_TRAILING_CONTENT`, `INPUT_INVALID_UTF8`, `INPUT_INVALID_UNICODE`, `INPUT_TOO_LARGE`.
+
+### 5.3 Positions
+- `offset`: UTF-16 index into the editor document (CodeMirror coordinates).
+- `line`: 1-based; line breaks are `\n`, `\r\n` or `\r`.
+- `column`: 1-based count of Unicode **code points** from line start (what users count). Documented in the tool's docs. Tested with astral characters (emoji).
+
+### 5.4 Byte counting
+- Bytes = UTF-8 length of the current editor text, computed from code points (1/2/3/4 bytes) without allocating an encoded copy for large inputs; equality with `new TextEncoder().encode(s).length` is a property test.
+- CodeMirror normalises line endings in the document; therefore input bytes reflect editor text, which can differ from an uploaded file's size (CRLF → LF, BOM removed). The docs state this; the upload notice shows original file size separately.
+- Example byte counts in docs are computed by tests (AGENTS R6). Retrieved Stitch examples were verified: 75 B → 61 B, 118 B → 100 B, 74 B → 61 B, 182 B → 144 B, 432 B → 338 B.
+
+### 5.5 Approved workspace behavior (D4)
+
+Strict validation is always active. Preserve key order, duplicate members, raw numeric tokens, Unicode and original escapes. The UI offers no escape conversion, sorting or automatic repair. Input wrap starts off, output wrap starts on and both editors show line numbers.
+
+### 5.5a Behavioural contract (interaction)
+| Situation | Required behaviour | Test |
+|---|---|---|
+| Auto on, user types | Debounced run; output updates; never switches mobile tab | unit (controller) + E2E |
+| Auto off, input edited after a result | Output marked stale, dimmed, Copy/Download disabled with reason | unit + E2E |
+| Manual run while a worker run is active | Previous run terminated; new run starts; only newest result applied | integration (fake runner) + E2E large fixture |
+| Cancel | Worker terminated, state `cancelled`. Any retained output is unavailable for copy/download (ADR-036). | E2E |
+| Run fails (invalid) | Output cleared, banner with first error, badge "Invalid JSON (1 error)", focus stays in editor; banner announced via `role="alert"` | unit + E2E + manual SR |
+| Jump to error | Moves editor selection to `offset`, scrolls into view, focuses editor | E2E |
+| Trailing-comma fix | Applied only on button press as a single CodeMirror transaction (one Undo step restores the original); re-runs processing | E2E (press fix, then Ctrl/⌘+Z restores) |
+| Copy | Copies exactly the displayed current output; announces result; failure (permission) shows message, no silent fail | E2E (Chromium clipboard permission) |
+| Download | File content byte-identical to output; correct filename/MIME | E2E (download event) |
+| Empty input | State `empty`, stats `0 B`, no error | unit + E2E |
+
+### 5.6 Limits and performance
+- No fixed nesting limit (iterative). Tested to ≥100,000 depth.
+- Worker threshold, soft limit (disable auto-process/highlighting), hard limit (refuse): **benchmarked in T2.4** on the TESTING.md §6 device profile; recorded in ADR-010/023 and the registry. Memory note in docs: the browser holds the input string (UTF-16), the editor document and the output simultaneously; very large files can exceed tab memory — the tool reports `INPUT_TOO_LARGE` rather than crashing where detectable.
+- No processing-time display unless measured; never fixed strings.
+
+### 5.7 Test matrix (minimum)
+- **Conformance:** JSONTestSuite (Nicolas Seriot, MIT) — all `y_*` accepted with output that parses equal (where `JSON.parse` can represent it), all `n_*` rejected; `i_*` cases documented individually.
+- **Losslessness:** big ints, `-0`, `1.0`, `1E+2`, exponent case, escape forms (`\/`, `é` vs `é`), duplicate keys, key order, whitespace in strings, top-level scalars.
+- **Property (fast-check):** for random valid JSON values serialised with random insignificant whitespace W: `minify(W)` contains no insignificant whitespace; `minify(minify(W)) === minify(W)`; `JSON.parse(minify(W))` deep-equals `JSON.parse(W)` (generators restricted to safe numbers/unique keys for this property); byte counter equals `TextEncoder` length.
+- **Malformed:** every error code with exact line/column, including CRLF and astral-plane characters before the error.
+- **Unicode:** BOM, invalid UTF-8 file, unpaired surrogates, U+2028/2029 inside strings (valid JSON), NBSP outside strings.
+- **Scale:** generated 1 MB / 10 MB / 50 MB inputs (not committed), deep nesting 100k, long single string (10 MB); worker path, progress, cancel, stale output.
+- **E2E:** screens 7–12 states reproduced; copy/download disabled when stale; mobile tab behaviour; keyboard-only flow; axe.
+
+### 5.8 References for docs
+RFC 8259 (JSON), ECMA-404 (JSON syntax), RFC 3629 (UTF-8). Guides: `/guides/json-minification`, `/guides/fix-invalid-json` (must exist and be published before the minifier links to them).
+
+## 6. Tool specification cards
+
+Each card is the minimum spec required before the tool's implementation prompt starts. Fields: **In** inputs · **Out** outputs · **Opt** options · **How** processing approach / dependency (candidate, AGENTS R3) · **Edge** edge cases · **Err** error behaviour · **Sec** security · **Lim** limits · **Tests** acceptance tests · **Docs** documentation must state. Template per §2. Limits are always "benchmarked; recorded in registry" unless stated. A card may be refined in its prompt; changes are recorded here.
+
+### JSON
+**JSON Formatter** (`transform`) — In: JSON text/file. Out: indented JSON. Opt: indent `2` (default) / `4` / `tab` (`inlineOnDesktop: true` directly in desktop `>= 1024px` toolbar, inside `Options` on narrow viewports; no key sorting). How: shared lossless scanner (`src/engines/json-shared/scan.ts`) emitting newlines+indent and `"Duplicate key detected. All occurrences are preserved."` warnings. Edge: empty `{}`/`[]` stay inline; strings/escapes/numbers/duplicate keys untouched; iterative stack capped at `2,500` levels. Err: syntax codes matching Minifier plus `OUTPUT_TOO_LARGE` (`20 MiB` cap enforced pre-allocation). Lim: `10 MiB` hard input, `512 KiB` soft/preview limit, `128 KiB` worker threshold, `30 s` timeout. Sec: text output only. Tests: JSONTestSuite; `minify(format(x)) === minify(x)`; idempotence; exact expected outputs, nesting & expansion limits. Docs: lossless guarantee, indent options, expansion/nesting caps, no sorting.
+
+**JSON Validator** (`transform`/report) — In: JSON. Out: valid badge or first error with location; duplicate-key warnings. Opt: none. How: shared scanner in validate-only mode. Edge: top-level scalars valid; BOM; NDJSON message. Err: first error only (stated). Tests: JSONTestSuite y/n; each error code location. Docs: RFC 8259 strictness (no comments/trailing commas), first-error limitation, what "valid" does not mean (no schema).
+
+**JSON Escape** (`transform`) — In: arbitrary text. Out: JSON string literal body (opt: with surrounding quotes). Opt: wrap in quotes; escape non-ASCII; escape `/`. How: in-house per RFC 8259 §7. Edge: lone surrogates → `\uDXXX` escapes; control chars → `\u00XX` or short forms. Tests: `JSON.parse('"'+out+'"') === input` property (for well-formed Unicode). Docs: difference from Unescape and from JS string escaping.
+
+**JSON Unescape** (`transform`) — In: JSON string literal (with/without quotes). Out: decoded text. How: in-house decoder (no `JSON.parse` dependence needed but may cross-check). Edge: invalid escapes, unpaired surrogate escapes (output warning; may produce lone surrogate → shown with notice). Err: `JSON_INVALID_ESCAPE` with position. Tests: round-trip with Escape. Docs: input expectations.
+
+**JSON Viewer** (`tree`, Wave 3 custom renderer) — In: JSON. Out: collapsible tree (keys, raw value text, types, counts); copy path. How: scanner → lossless token tree; virtualised list for large docs. Edge: duplicate keys shown both; big numbers shown raw. Err: invalid → banner, no tree. Sec: text nodes only. Lim: node count limit benchmarked. Tests: tree for fixtures; keyboard tree navigation (WAI-ARIA tree pattern). Docs: path syntax used for "copy path".
+
+**JSON Repair** (`transform`, deferral recommended) — In: near-JSON. Out: repaired JSON + list of every change (line/col, kind). How: `jsonrepair` candidate or in-house subset (trailing commas, single quotes, unquoted keys, comments, Python `True/None`). Edge: ambiguous input → refuse rather than guess. Err: unrepairable → explain. Tests: fixture pairs; output always validates; change list complete. Docs: heuristic nature, list of repairs performed, never for untrusted automated pipelines.
+
+**JSON Diff** (`compare`) — In: two JSON docs. Out: structural diff (added/removed/changed paths), side-by-side ≥lg, unified <lg. Opt: ignore key order (default on for objects); array comparison by index (v1). How: lossless trees; numbers compared by raw text with optional numeric equality option. Edge: duplicate keys (diff by position + warning), type changes, big numbers. Lim: worker + timeout. Tests: fixture diffs; symmetry properties. Docs: comparison semantics explicitly.
+
+**JSON to CSV** (`transform`) — In: JSON array of objects (or object → single row). Out: CSV (RFC 4180). Opt: delimiter `,`/`;`/tab; header row; flatten nested with dot paths vs JSON-encode nested; line ending. How: in-house. Edge: heterogeneous keys (union, ordered by first appearance), nested arrays, quotes/newlines in values, big numbers (raw text kept). Err: non-array/non-object input → explain expected shape. Sec: CSV injection warning + option to prefix `'` for cells starting `= + - @`. Tests: RFC 4180 fixtures; round-trip via a CSV parser in tests. Docs: flattening rules, injection note.
+
+**JSON to XML** (`transform`) — In: JSON. Out: XML 1.0. Opt: root element name; array item element name; attribute prefix convention (e.g. `@`). How: in-house serializer with escaping. Edge: keys invalid as XML names (sanitise + report), null, mixed arrays, big numbers raw. Tests: output well-formed (parsed by test XML parser); fixtures. Docs: mapping is a convention, not a standard; lossy cases listed.
+
+**JSON to YAML** (`transform`) — In: JSON. Out: YAML 1.2. Opt: indent; quote style. How: `yaml` library (candidate) from lossless tree to preserve number text where possible. Edge: strings like `yes`, `no`, `on`, `null`, `1e3` must be quoted; multiline strings; big numbers. Tests: YAML output parsed back equals source (for safe numbers); quoting fixtures. Docs: YAML 1.2 target, 1.1-parser caveats.
+
+**JSON to TypeScript** (`transform`, Wave 3) — In: JSON sample(s). Out: TS interfaces/types. Opt: root name; `interface` vs `type`; optional detection from arrays; readonly. How: in-house inference (or evaluated library). Edge: empty arrays (`unknown[]`), mixed types (unions), invalid identifiers (quoted keys), recursion not inferable. Tests: output compiles with `tsc` in tests; fixtures. Docs: inference rules and limits (single sample ≠ schema).
+
+### XML (shared: worker-compatible parser, DTD/external entities disabled, entity-expansion cap; well-formedness only)
+**XML Formatter** — In: XML. Out: indented XML. Opt: indent; preserve whitespace in mixed content (default on). Edge: CDATA, comments, PIs, `xml:space="preserve"`, namespaces, encoding declaration. Err: not well-formed → first error with line/col. Tests: well-formedness corpus; output re-parses to same infoset (whitespace rules aside). Docs: no schema validation; whitespace handling.
+**XML Minifier** — Out: whitespace between elements removed where not significant; comments optionally removed. Edge: mixed content and `xml:space` preserved. Tests: infoset equality fixtures. Docs: what is considered insignificant.
+**XML Validator** — Out: well-formed or first error. Docs: explicitly "well-formedness check, not DTD/XSD validation". Tests: W3C XML conformance subset (licence check) or curated fixtures.
+**XML to JSON** — Opt: attribute prefix, text key, always-array option. Edge: mixed content, namespaces, repeated elements → arrays. Tests: fixtures; documented mapping inverse of JSON to XML where possible.
+
+### SQL
+**SQL Formatter** — In: SQL. Out: formatted SQL. Opt: dialect (standard, MySQL, PostgreSQL, SQL Server, SQLite …), keyword case, indent. How: `sql-formatter` candidate. Edge: unknown syntax → formatter must not drop tokens (test: token sequence preserved ignoring whitespace). Err: library parse errors surfaced with location. Tests: token-preservation property; dialect fixtures. Docs: formatting only — not validation or execution.
+**SQL Minifier** — Out: single-line SQL. Opt: remove comments (default on, except optimizer hints `/*+ … */` kept). How: tokenizer (same lib if exposed, else in-house). Edge: `--` comments need newline conversion, string literals with quotes/escapes per dialect, quoted identifiers. Tests: token-preservation property. Docs: dialect caveats.
+
+### Encoding
+**Base64 Encoder** — In: text (UTF-8) or file bytes. Out: Base64. Opt: standard / URL-safe (RFC 4648 §5), padding, 76-char line wrap (MIME). How: platform (`btoa` on binary string is unsafe for non-Latin1 → use byte-based encoder). Edge: emoji, empty input, large files (worker). Tests: RFC 4648 test vectors. Docs: Base64 is encoding not encryption.
+**Base64 Decoder** — In: Base64 text. Out: UTF-8 text if valid, else binary download with detected size. Opt: URL-safe auto-detect; ignore whitespace. Err: invalid characters/padding with position. Sec: decoded binary never rendered (no image preview in v1). Tests: RFC vectors, invalid inputs. Docs: how invalid UTF-8 results are handled.
+**URL Encoder** — In: text. Out: percent-encoded. Opt: component mode (`encodeURIComponent`) vs full URL mode (`encodeURI`), `+` for spaces (form encoding) option. Tests: RFC 3986 reserved/unreserved fixtures. Docs: when to use which mode.
+**URL Decoder** — Out: decoded text. Opt: treat `+` as space. Err: malformed `%` sequences reported with position (no exception). Tests: malformed fixtures. Docs: double-encoding detection hint.
+**JWT Decoder** (`transform` with panels) — In: compact JWS. Out: header JSON, payload JSON, signature (raw), human dates for `exp`/`iat`/`nbf`, expiry status. Opt: none. How: base64url decode + lossless JSON display. Edge: JWE (5 parts) → "encrypted token, cannot decode", `alg: none` warning, invalid base64url. Sec: no network; no storage; notice "signature is not verified"; warn users not to paste production secrets on shared machines. Tests: RFC 7519 examples. Docs: decode ≠ verify.
+
+### HTML
+**HTML Formatter** — In: HTML. Out: formatted HTML (text). Opt: indent, wrap width. How: Prettier standalone HTML (candidate; heavy, lazy-loaded) — evaluate size/worker compatibility first. Edge: `pre`/`textarea` content, inline elements whitespace, embedded script/style. Sec: never rendered. Tests: idempotence; fixture outputs. Docs: formatting may change whitespace-sensitive inline layout — stated.
+**HTML Minifier** (deferral recommended) — see deferral table; spec to be written only if a library passes evaluation.
+**HTML Entity Encoder** — In: text. Out: entities. Opt: only `& < > " '` (minimal, default) / all non-ASCII numeric / named where available. Tests: round-trip with Decoder. Docs: which characters must be escaped in which context.
+**HTML Entity Decoder** — How: in-house HTML5 named-entity table + numeric references (no `innerHTML`/`DOMParser`). Edge: legacy entities without semicolon, invalid code points (replace per HTML spec), unknown names left as-is. Tests: WHATWG entity list fixtures. Docs: decoding rules.
+
+### CSS
+**CSS Formatter** — How: Prettier standalone CSS (candidate). Opt: indent. Edge: comments, `@media`/`@supports`, custom properties. Tests: idempotence, fixtures. Docs: no semantic changes.
+**CSS Minifier** — How: `csso` or Lightning CSS WASM (candidates, evaluate size/browser support). Opt: restructure on/off (off = safe whitespace/comment removal only, default). Edge: `/*! preserved */` comments, custom properties, `calc()` spaces. Tests: fixtures; minified output parses. Docs: what each level removes.
+
+### Generators (`generate`)
+**UUID Generator** — Out: list of UUIDs. Opt: version v4 (default) / v7; count (1–1000, limit benchmarked); uppercase; hyphens. How: `crypto.randomUUID` (v4); in-house v7 per RFC 9562 with monotonic counter within batch. Tests: format/version/variant bits; v7 ordering within batch. Docs: v4 vs v7 trade-offs.
+**Password Generator** — Out: passwords. Opt: length (8–128), character classes, exclude ambiguous, require each selected class, count. How: `crypto.getRandomValues` + rejection sampling. Sec: never `Math.random`; not stored; no network. Tests: distribution sanity (statistical, seeded where possible), class requirements, no modulo bias (unit on sampler). Docs: entropy estimate formula shown (computed).
+**Random String Generator** — Opt: charset presets/custom, length, count. Shares sampler. Tests/Docs as above, noting not for cryptographic keys unless length/charset adequate (entropy shown).
+
+### Text
+**Case Converter** (`transform`) — Opt: UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE. How: in-house; word splitting via `Intl.Segmenter` + case-boundary rules. Edge: acronyms (`HTTPServer`), digits, non-Latin scripts (no case), locale (Turkish dotless i — default locale-independent). Tests: fixture table per mode. Docs: splitting rules.
+**Word Counter** (`stats`) — Out: words, characters (graphemes), characters without spaces, bytes (UTF-8), lines, paragraphs, sentences (approximate), reading time (assumption stated). How: `Intl.Segmenter`. Edge: CJK (no spaces), emoji sequences. Tests: fixtures incl. CJK/emoji. Docs: definitions of each metric.
+**Text Diff** (`compare`) — Opt: line/word/char granularity; ignore whitespace; ignore case. How: `diff` (jsdiff) candidate in worker. Lim: timeout + size limit. Tests: fixture diffs. Docs: algorithm (Myers) and limits.
+
+### YAML (shared: `yaml` candidate, core schema, alias-count cap, no custom tags)
+**YAML Formatter** — Opt: indent; preserve comments (default on, if library supports). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.
+**YAML to JSON** — Out: JSON (array for multi-document, opt). Edge: non-string keys (stringified + warning), timestamps (kept as strings in core schema), big ints, anchors. Tests: YAML test-suite subset (licence check) / fixtures. Docs: type mapping table.
+
+### Developer utilities
+**Regex Tester** (`regex`) — In: pattern, flags, test text. Out: matches, groups (named), indices; optional replace preview. How: platform `RegExp` in worker with hard timeout; terminate on timeout. Edge: invalid pattern → error message from engine; zero-length matches; `v` flag availability per browser (feature-detect). Sec: ReDoS contained by timeout. Tests: fixtures; timeout test with catastrophic pattern. Docs: JavaScript flavour only; flag meanings.
+**Unix Timestamp Converter** (`form-convert`) — In: timestamp or date. Out: ISO 8601 UTC, local time, relative time, seconds/ms. Opt: unit (auto: ≥1e11 treated as ms — rule stated), time zone (Intl). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented.
+**Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 optional only if implemented). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly.

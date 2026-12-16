@@ -1,0 +1,148 @@
+---
+/**
+ * Global header (DESIGN.md §5.1; Stitch screens 1–2, 7–8). Sticky; 60px desktop / 56px mobile.
+ * Desktop (≥ md): logo · primary nav · theme toggle. Mobile: logo · theme toggle · menu button,
+ * nav in a disclosure panel below the bar. Without JavaScript the panel is simply visible.
+ * Search (desktop field-style trigger, mobile icon), Favorites and Recently Used open the shared
+ * command palette (Prompt 09). Search triggers are links to /tools, so they still work without JS.
+ */
+import type { NavLink } from '../../layout/navigation';
+import BrandLogo from '../ui/BrandLogo.astro';
+import Icon from '../ui/Icon.astro';
+import TextLink from '../ui/TextLink.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { iconButtonClass } from '../ui/variants';
+
+interface Props {
+  nav: NavLink[];
+  /** Path of the current page, for aria-current. */
+  currentPath: string;
+}
+const { nav, currentPath } = Astro.props;
+const placeholder = 'Search tools...';
+const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-surface">
+  <div class="mx-auto flex min-h-14 max-w-tool items-center justify-between gap-lg px-lg md:min-h-15 lg:px-xl">
+    <div class="flex min-w-0 items-center gap-xl">
+      <a href="/" class="rounded-sm" aria-label="CodeDataTools home">
+        <BrandLogo />
+      </a>
+      <nav aria-label="Primary" class="hidden md:block">
+        <ul class="flex items-center gap-lg">
+          {nav.map((l) => (
+            <li>
+              <TextLink
+                href={l.href}
+                variant="nav"
+                class="text-label-md"
+                aria-current={isCurrent(l.href) ? 'page' : undefined}
+              >
+                {l.label}
+              </TextLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+    <a
+      href="/tools"
+      data-search-open="all"
+      class="hidden h-9 max-w-[448px] min-w-0 flex-1 items-center gap-sm rounded-base border border-border-input bg-surface-secondary px-md text-body-sm text-on-surface-muted hover:border-on-surface-muted sm:flex"
+    >
+      <Icon name="search" size={18} />
+      <span class="flex-1 truncate">{placeholder}</span>
+      <kbd
+        class="hidden rounded-sm border border-border bg-surface px-xs font-mono text-mono-sm lg:inline"
+        data-shortcut-hint
+      >
+        ⌘K
+      </kbd>
+    </a>
+    <div class="flex shrink-0 items-center gap-xs">
+      <button
+        type="button"
+        data-search-open="favorites"
+        class="cdt-js-only hidden min-h-9 items-center gap-xs rounded-base px-sm text-label-md text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface lg:inline-flex"
+      >
+        <Icon name="star" size={18} />
+        Favorites
+      </button>
+      <button
+        type="button"
+        data-search-open="recent"
+        class="cdt-js-only hidden min-h-9 items-center gap-xs rounded-base px-sm text-label-md text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface lg:inline-flex"
+      >
+        <Icon name="history" size={18} />
+        Recently Used
+      </button>
+      <a
+        href="/tools"
+        data-search-open="all"
+        aria-label="Search tools"
+        class:list={[iconButtonClass, 'sm:hidden']}
+      >
+        <Icon name="search" size={18} />
+      </a>
+      <ThemeToggle />
+      <button
+        type="button"
+        class:list={[iconButtonClass, 'cdt-js-only md:hidden']}
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-button
+      >
+        <Icon name="menu" size={18} class="cdt-menu-closed-icon" />
+        <Icon name="close" size={18} class="cdt-menu-open-icon" />
+      </button>
+    </div>
+  </div>
+  <nav
+    id="mobile-nav"
+    aria-label="Primary (mobile)"
+    class="cdt-mobile-nav border-t border-border bg-surface-secondary md:hidden"
+    data-mobile-nav
+  >
+    <ul class="flex flex-col px-lg py-sm">
+      {nav.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            class="flex min-h-11 items-center rounded-sm text-label-lg text-on-surface aria-[current=page]:text-primary"
+            aria-current={isCurrent(l.href) ? 'page' : undefined}
+          >
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // Disclosure pattern (not a modal): Escape closes and returns focus; closes on desktop resize.
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  if (button && panel) {
+    const setOpen = (open: boolean, restoreFocus = false) => {
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      panel.toggleAttribute('data-open', open);
+      if (open) panel.querySelector<HTMLAnchorElement>('a')?.focus();
+      else if (restoreFocus) button.focus();
+    };
+    setOpen(false);
+    button.addEventListener('click', () =>
+      setOpen(button.getAttribute('aria-expanded') !== 'true'),
+    );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true')
+        setOpen(false, true);
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>

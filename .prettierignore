@@ -1,0 +1,12 @@
+dist/
+.astro/
+.wrangler/
+node_modules/
+pnpm-lock.yaml
+tests/fixtures/json-suite/test_parsing/
+# Documentation is hand-formatted; do not reflow it.
+*.md
+docs/
+playwright-report/
+test-results/
+dist-fixtures/

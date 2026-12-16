@@ -1,0 +1,30 @@
+---
+/**
+ * Bordered card. With `href` the whole card is one link (title text = accessible name);
+ * interactive controls (e.g. a favourite star) must be placed as siblings, never inside the link.
+ */
+interface Props {
+  href?: string;
+  as?: 'div' | 'article' | 'li' | 'section';
+  tone?: 'surface' | 'secondary';
+  class?: string;
+}
+
+const { href, as: Tag = 'div', tone = 'surface', class: className } = Astro.props;
+const classes = [
+  'block rounded-md border border-border p-md',
+  tone === 'surface' ? 'bg-surface' : 'bg-surface-secondary',
+  href && 'transition-colors duration-100 hover:border-border-strong hover:bg-surface-secondary',
+  className,
+];
+---
+
+{href ? (
+  <a href={href} class:list={classes}>
+    <slot />
+  </a>
+) : (
+  <Tag class:list={classes}>
+    <slot />
+  </Tag>
+)}

@@ -1,0 +1,943 @@
+/**
+ * Reusable formatter/minifier workspace (React island). Deliberately NOT a universal framework:
+ * one input → one output, a primary action, a few options, diagnostics, stats — exactly what
+ * JSON Minifier (Prompt 11) needs. A tool supplies `config` + `createWorker` (+ optional inline engine).
+ *
+ * Privacy: user text lives only in the two CodeMirror documents and transient controller/worker
+ * memory. Nothing is persisted, logged, put in URLs or sent over the network.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { badgeTones, buttonClass, type BadgeTone } from '../../components/ui/variants';
+import type { IconName } from '../../icons/material-symbols';
+import type { Diagnostic, Engine } from '../../workspace/contracts';
+import {
+  canExport,
+  createController,
+  isStale,
+  type WorkspaceState,
+} from '../../workspace/controller';
+import { checkFileSize, decodeUtf8 } from '../../workspace/files';
+import { formatBytes, formatDuration, formatPercent } from '../../workspace/format';
+import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
+import { createRunner, fromWebWorker } from '../../workspace/runner';
+import { utf8ByteLength } from '../../workspace/utf8';
+import { CodeEditor, type EditorHandle } from './CodeEditor';
+import { useDarkMode, useMediaQuery, useWorkspaceState } from './hooks';
+import { Icon } from './Icon';
+import { Message, PanelTabs, SplitSeparator, ToolbarButton, type PanelId } from './parts';
+
+export type OptionSpec =
+  | { type: 'checkbox'; id: string; label: string; default: boolean }
+  | {
+      type: 'select';
+      id: string;
+      label: string;
+      default: string;
+      choices: readonly { value: string; label: string }[];
+      /** When true, render the select directly in the desktop (>= 1024px) processing toolbar instead of Options. */
+      inlineOnDesktop?: boolean;
+    };
+
+export interface WorkspaceConfig {
+  toolName: string;
+  inputLabel: string;
+  outputLabel: string;
+  language: 'json' | 'plain';
+  /** Output editor language when different from `language` (e.g. JSON input → YAML/CSV/XML output). */
+  outputLanguage?: 'json' | 'plain';
+  /** 'editor' (default) renders read-only CodeMirror; 'report' renders plain text summary without an output editor. */
+  outputMode?: 'editor' | 'report';
+  sampleInput: string;
+  processLabel: string;
+  processIcon?: IconName;
+  validLabel: string;
+  invalidLabel: string;
+  autoPreferenceKey?: string;
+  downloadName: string;
+  downloadUploadedSuffix?: string;
+  downloadMime: string;
+  accept: string;
+  inputPlaceholder: string;
+  outputPlaceholder: string;
+  acceptOutputLabel?: string;
+  dataHandlingHref?: string;
+  options: readonly OptionSpec[];
+  /** Overrides for the PROVISIONAL limits (src/workspace/limits.ts). */
+  limits?: Partial<WorkspaceLimits>;
+}
+
+export interface ToolWorkspaceProps<O> {
+  onReset?: () => void;
+  config: WorkspaceConfig;
+  /** Must create the tool's own module worker (a static `new URL(…, import.meta.url)` in the tool island). */
+  createWorker: () => Worker;
+  /** Optional main-thread engine for inputs ≤ limits.workerThresholdBytes. */
+  inlineEngine?: Engine<O>;
+}
+
+type Notice = { tone: 'success' | 'error' | 'info'; text: string };
+const LOCAL_NOTE = 'Processed locally in your browser. Your input is not uploaded to our servers.';
+
+function renderBytes(bytes: number) {
+  const formatted = formatBytes(bytes);
+  return bytes >= 1024 * 1024 ? (
+    <>
+      {formatted}
+      <span className="sr-only"> ({bytes.toLocaleString('en-US')} bytes)</span>
+    </>
+  ) : (
+    formatted
+  );
+}
+
+function badgeFor(
+  state: WorkspaceState,
+  config: WorkspaceConfig,
+): { tone: BadgeTone; icon: IconName; text: string } {
+  const errors = Math.max(1, state.diagnostics.filter((d) => d.severity === 'error').length);
+  switch (state.status) {
+    case 'empty':
+      return { tone: 'neutral', icon: 'info', text: 'Waiting for input' };
+    case 'dirty':
+      return {
+        tone: 'neutral',
+        icon: 'info',
+        text: state.auto && !state.autoSuspended ? 'Updating…' : 'Edited — not processed',
+      };
+    case 'processing':
+      return { tone: 'info', icon: 'info', text: 'Processing…' };
+    case 'success':
+      return { tone: 'success', icon: 'check_circle', text: config.validLabel };
+    case 'invalid': {
+      const limitCode = state.diagnostics.find(
+        (d) =>
+          d.severity === 'error' &&
+          (d.code === 'INPUT_TOO_LARGE' ||
+            d.code === 'INPUT_TOO_COMPLEX' ||
+            d.code === 'INPUT_TOO_DEEP' ||
+            d.code === 'OUTPUT_TOO_LARGE'),
+      );
+      return {
+        tone: 'error',
+        icon: 'error',
+        text: limitCode
+          ? `Limit exceeded (${errors} error${errors === 1 ? '' : 's'})`
+          : `${config.invalidLabel} (${errors} error${errors === 1 ? '' : 's'})`,
+      };
+    }
+    case 'cancelled':
+      return { tone: 'warning', icon: 'warning', text: 'Cancelled' };
+    case 'failed':
+      return { tone: 'error', icon: 'error', text: 'Failed' };
+  }
+}
+
+function defaultOptions(specs: readonly OptionSpec[]): Record<string, boolean | string> {
+  return Object.fromEntries(specs.map((s) => [s.id, s.default]));
+}
+
+export function ToolWorkspace<O>({
+  config,
+  createWorker,
+  inlineEngine,
+  onReset,
+}: ToolWorkspaceProps<O>) {
+  // A plain stable {current} holder (not useRef) so the controller's lazy getter can read it.
+  const [editorIn] = useState<{ current: EditorHandle | null }>(() => ({ current: null }));
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [uploadedName, setUploadedName] = useState<string>();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const limits = useMemo<WorkspaceLimits>(
+    () => ({ ...PROVISIONAL_LIMITS, ...config.limits }),
+    [config.limits],
+  );
+
+  // The controller reads the editor lazily (getInput), only from event handlers/timers — never during render.
+  const [controller] = useState(() => {
+    const runner = createRunner({
+      createWorker: () => fromWebWorker(createWorker()),
+      // The engine's option type is private to the tool; the controller only forwards them.
+      inline: inlineEngine as Engine<unknown> | undefined,
+      workerThresholdBytes: limits.workerThresholdBytes,
+      timeoutMs: limits.timeoutMs,
+    });
+    return createController({
+      ...(config.autoPreferenceKey && {
+        isBlank: (input: string) => /^\uFEFF?[\x20\t\r\n]*$/.test(input),
+      }),
+      getInput: () => editorIn.current?.getText() ?? '',
+      runner,
+      limits,
+      auto: (() => {
+        if (!config.autoPreferenceKey) return true;
+        try {
+          return localStorage.getItem(config.autoPreferenceKey) === 'true';
+        } catch {
+          return false;
+        }
+      })(),
+      options: defaultOptions(config.options),
+    });
+  });
+  useEffect(() => () => controller.dispose(), [controller]);
+
+  const state = useWorkspaceState(controller);
+  const dark = useDarkMode();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+
+  const [optionValues, setOptionValues] = useState(() => defaultOptions(config.options));
+  const [wrapInput, setWrapInput] = useState(false);
+  const [wrapOutput, setWrapOutput] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [split, setSplit] = useState(50);
+  const [tab, setTab] = useState<PanelId>('input');
+  const [history, setHistory] = useState({ canUndo: false, canRedo: false });
+  const [cursor, setCursor] = useState({ line: 1, column: 1 });
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [degraded, setDegraded] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [switchAfterRun, setSwitchAfterRun] = useState(false);
+
+  const stale = isStale(state);
+  const exportable = canExport(state);
+  const processing = state.status === 'processing';
+  const badge = badgeFor(state, config);
+  const firstError = state.diagnostics.find((d) => d.severity === 'error');
+  const warnings = state.diagnostics.filter((d) => d.severity === 'warning');
+  const infos = state.diagnostics.filter((d) => d.severity === 'info');
+  const exportReason = stale ? 'output is out of date' : 'nothing to export yet';
+  const toolbarOptions = isDesktop
+    ? config.options.filter((o) => o.type === 'select' && o.inlineOnDesktop)
+    : [];
+  const popoverOptions = isDesktop
+    ? config.options.filter((o) => !(o.type === 'select' && o.inlineOnDesktop))
+    : config.options;
+  const renderOption = (o: OptionSpec, inline = false) =>
+    o.type === 'checkbox' ? (
+      <label key={o.id} className="flex min-h-8 items-center gap-sm text-body-sm">
+        <input
+          type="checkbox"
+          className="size-4"
+          checked={optionValues[o.id] === true}
+          onChange={(e) => setOption(o.id, e.target.checked)}
+        />
+        {o.label}
+      </label>
+    ) : (
+      <label
+        key={o.id}
+        className={
+          inline
+            ? 'inline-flex min-h-8 items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface'
+            : 'flex flex-col gap-xs text-label-md'
+        }
+      >
+        <span className={inline ? 'text-on-surface-secondary' : undefined}>{o.label}</span>
+        <select
+          className={
+            inline
+              ? 'rounded-sm bg-surface py-xs text-label-md text-on-surface'
+              : 'rounded-base border border-border-input bg-surface px-md py-sm text-body-sm'
+          }
+          value={String(optionValues[o.id])}
+          onChange={(e) => setOption(o.id, e.target.value)}
+        >
+          {o.choices.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+
+  useEffect(() => {
+    gridRef.current?.style.setProperty('--cdt-split', `${split}%`); // CSSOM: allowed by CSP
+  }, [split]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const id = window.setTimeout(() => setNotice(null), 6000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
+
+  // After an explicit manual run succeeds on a narrow screen, show the output (never while typing).
+  if (switchAfterRun && !processing) {
+    setSwitchAfterRun(false);
+    if (state.status === 'success' && !isDesktop) setTab('output');
+  }
+
+  const notify = (tone: Notice['tone'], text: string) => setNotice({ tone, text });
+
+  function loadText(text: string, sourceName?: string, skipSizeCheck = false) {
+    if (!skipSizeCheck && utf8ByteLength(text) > limits.hardBytes) {
+      notify(
+        'error',
+        `That text is larger than the ${formatBytes(limits.hardBytes)} limit and was not loaded.`,
+      );
+      return;
+    }
+    setUploadedName(undefined);
+    editorIn.current?.setText(text);
+    setTab('input');
+    if (sourceName) notify('info', `Loaded ${sourceName}.`);
+  }
+
+  async function readFile(file: File) {
+    const tooLarge = checkFileSize(file.size, limits.hardBytes); // before reading anything
+    if (tooLarge) return notify('error', tooLarge.message);
+    try {
+      const decoded = decodeUtf8(new Uint8Array(await file.arrayBuffer()));
+      if (!decoded.ok) return notify('error', decoded.message);
+      loadText(decoded.text, undefined, true);
+      setUploadedName(file.name);
+      notify(
+        'info',
+        decoded.bomRemoved
+          ? `Loaded ${file.name} (${file.size.toLocaleString()} bytes, byte order mark removed).`
+          : `Loaded ${file.name} (${file.size.toLocaleString()} bytes).`,
+      );
+    } catch {
+      notify('error', 'The file could not be read.');
+    }
+  }
+
+  async function paste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) return notify('info', 'The clipboard is empty.');
+      loadText(text);
+    } catch {
+      notify(
+        'error',
+        'The browser blocked clipboard access. Click in the editor and press Ctrl/⌘+V instead.',
+      );
+    }
+  }
+
+  async function copy() {
+    if (!exportable || state.output === null) return;
+    try {
+      await navigator.clipboard.writeText(state.output);
+      notify('success', 'Copied the output to the clipboard.');
+    } catch {
+      notify('error', 'Copying was blocked by the browser. Select the output and press Ctrl/⌘+C.');
+    }
+  }
+
+  function download() {
+    if (!exportable || state.output === null) return;
+    const url = URL.createObjectURL(new Blob([state.output], { type: config.downloadMime }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download =
+      uploadedName && config.downloadUploadedSuffix
+        ? uploadedName.replace(/\.[^.]+$/i, '') + config.downloadUploadedSuffix
+        : config.downloadName;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify('success', `Downloaded ${a.download}.`);
+  }
+
+  function runNow() {
+    setSwitchAfterRun(true);
+    controller.process();
+  }
+
+  function jump(d: Diagnostic) {
+    setTab('input');
+    window.requestAnimationFrame(() => editorIn.current?.jumpTo(d.offset));
+  }
+
+  function applyFix(d: Diagnostic) {
+    if (!d.fix) return;
+    editorIn.current?.applyEdits(d.fix.edits);
+    controller.process();
+    notify('info', `Applied: ${d.fix.label}. Use Undo to revert.`);
+  }
+
+  function setOption(id: string, value: boolean | string) {
+    const next = { ...optionValues, [id]: value };
+    setOptionValues(next);
+    controller.setOptions(next);
+  }
+
+  const editorHeight = expanded
+    ? 'h-[min(85dvh,1000px)]'
+    : onReset
+      ? 'h-[min(52dvh,460px)]'
+      : 'h-[320px] lg:h-[420px]';
+  const panelBase = 'flex min-w-0 flex-col rounded-md border border-border bg-editor';
+  const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
+  const omitLargePreview =
+    config.autoPreferenceKey !== undefined && (state.stats?.outputBytes ?? 0) > limits.softBytes;
+  const statsClass = stale ? 'opacity-60' : '';
+  const toolbar =
+    'flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs';
+  const historyButtons = (
+    <>
+      <ToolbarButton
+        icon="undo"
+        onClick={() => editorIn.current?.undo()}
+        disabled={!history.canUndo}
+        reason="nothing to undo"
+      >
+        Undo
+      </ToolbarButton>
+      <ToolbarButton
+        icon="redo"
+        onClick={() => editorIn.current?.redo()}
+        disabled={!history.canRedo}
+        reason="nothing to redo"
+      >
+        Redo
+      </ToolbarButton>
+    </>
+  );
+  const panelRole = isDesktop ? { role: 'group' as const } : { role: 'tabpanel' as const };
+
+  return (
+    <section
+      aria-labelledby="ws-heading"
+      className="flex flex-col gap-md"
+      data-workspace
+      data-status={state.status}
+      data-stale={stale ? 'true' : 'false'}
+    >
+      <h2 id="ws-heading" className="sr-only">
+        {config.toolName} workspace
+      </h2>
+
+      <div
+        role="group"
+        aria-label="Processing"
+        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
+      >
+        <button
+          type="button"
+          className={buttonClass('primary', 'md')}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          aria-disabled={state.isEmpty || processing ? 'true' : undefined}
+          onClick={() => {
+            if (!state.isEmpty && !processing) runNow();
+          }}
+          data-action="process"
+        >
+          <Icon name={config.processIcon ?? 'compress'} size={18} />
+          {processing ? 'Processing…' : config.processLabel}
+        </button>
+        {onReset && !isDesktop && (
+          <>
+            <ToolbarButton
+              icon="content_copy"
+              onClick={() => void copy()}
+              disabled={!exportable}
+              reason={exportReason}
+            >
+              Copy
+            </ToolbarButton>
+            <ToolbarButton
+              icon="download"
+              onClick={download}
+              disabled={!exportable}
+              reason={exportReason}
+            >
+              Download
+            </ToolbarButton>
+          </>
+        )}
+        {processing && (
+          <button
+            type="button"
+            className={buttonClass('secondary', 'md')}
+            onClick={() => controller.cancel()}
+            data-action="cancel"
+          >
+            <Icon name="close" size={18} />
+            Cancel
+          </button>
+        )}
+        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+          <input
+            type="checkbox"
+            className="size-4"
+            checked={state.auto}
+            onChange={(e) => {
+              controller.setAuto(e.target.checked);
+              if (config.autoPreferenceKey) {
+                try {
+                  localStorage.setItem(config.autoPreferenceKey, String(e.target.checked));
+                } catch {
+                  /* The current session still uses the selected preference. */
+                }
+              }
+            }}
+          />
+          <span>Auto-process on input</span>
+        </label>
+        {toolbarOptions.map((o) => renderOption(o, true))}
+        {(popoverOptions.length > 0 || onReset) && (
+          <details className="relative ml-auto">
+            <summary className={`${buttonClass('secondary', 'sm')} list-none`}>
+              <Icon name="tune" size={16} />
+              Options
+              <Icon name="keyboard_arrow_down" size={16} />
+            </summary>
+            <div className="absolute right-0 z-10 mt-xs flex min-w-[260px] flex-col gap-sm rounded-md border border-border bg-surface p-md shadow-overlay">
+              {popoverOptions.map((o) => renderOption(o, false))}
+              {onReset && (
+                <>
+                  <p className="text-body-sm text-on-surface-secondary">
+                    Clears input, output and editor undo history for this session.
+                  </p>
+                  <button
+                    type="button"
+                    className={buttonClass('secondary', 'sm')}
+                    onClick={onReset}
+                  >
+                    Reset and discard undo history
+                  </button>
+                </>
+              )}
+            </div>
+          </details>
+        )}
+      </div>
+
+      {state.autoSuspended && (
+        <Message
+          tone="warning"
+          title="Automatic processing is paused for this large input"
+          role="status"
+        >
+          Press “{config.processLabel}” to process it (automatic processing pauses above{' '}
+          {formatBytes(limits.softBytes)}).
+        </Message>
+      )}
+      {degraded && (
+        <Message
+          tone="info"
+          title="Syntax highlighting and undo history are off for this large input"
+          role="status"
+        />
+      )}
+
+      {state.status === 'invalid' && firstError && (
+        <Message
+          tone="error"
+          role="alert"
+          title={`Error at line ${firstError.line}, column ${firstError.column}`}
+          actions={
+            <>
+              <button
+                type="button"
+                className={buttonClass('secondary', 'sm')}
+                onClick={() => jump(firstError)}
+              >
+                Jump to line {firstError.line}, col {firstError.column}
+              </button>
+              {firstError.fix && (
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  onClick={() => applyFix(firstError)}
+                >
+                  {firstError.fix.label} (undoable)
+                </button>
+              )}
+            </>
+          }
+        >
+          {firstError.message}
+        </Message>
+      )}
+      {state.status === 'failed' && state.failure && (
+        <Message
+          tone="error"
+          role="alert"
+          title="Processing failed"
+          actions={
+            <button type="button" className={buttonClass('secondary', 'sm')} onClick={runNow}>
+              Try again
+            </button>
+          }
+        >
+          {state.failure.message}
+        </Message>
+      )}
+      {state.status === 'cancelled' && (
+        <Message tone="warning" role="status" title="Processing was cancelled">
+          The output below (if any) is out of date.
+        </Message>
+      )}
+      {warnings.length > 0 && state.status === 'success' && (
+        <Message
+          tone="warning"
+          role="status"
+          title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
+          actions={
+            config.acceptOutputLabel &&
+            exportable &&
+            state.output !== null &&
+            warnings.some((w) => w.code === 'REPAIR_APPLIED') ? (
+              <button
+                type="button"
+                className={buttonClass('secondary', 'sm')}
+                data-action="accept-repaired"
+                onClick={() => {
+                  const text = state.output;
+                  if (text === null) return;
+                  editorIn.current?.applyEdits([
+                    { from: 0, to: editorIn.current.getText().length, insert: text },
+                  ]);
+                  controller.process();
+                  notify('info', 'Applied repaired JSON to input. Use Undo to revert.');
+                }}
+              >
+                {config.acceptOutputLabel}
+              </button>
+            ) : undefined
+          }
+        >
+          <ul className="list-disc pl-lg">
+            {warnings.map((w, i) => (
+              <li key={`${w.code}-${i}`}>
+                {w.message}{' '}
+                <button type="button" className="underline" onClick={() => jump(w)}>
+                  Line {w.line}, col {w.column}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Message>
+      )}
+      {infos.length > 0 && state.status === 'success' && (
+        <Message
+          tone="info"
+          role="status"
+          title={`${infos.length} change${infos.length === 1 ? '' : 's'} / notice${infos.length === 1 ? '' : 's'}`}
+        >
+          <ul className="list-disc pl-lg">
+            {infos.map((info, i) => (
+              <li key={`${info.code}-${i}`}>
+                {info.message}{' '}
+                <button type="button" className="underline" onClick={() => jump(info)}>
+                  Line {info.line}, col {info.column}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Message>
+      )}
+      {notice && (
+        <div
+          role="status"
+          data-notice={notice.tone}
+          className="text-label-md text-on-surface-secondary"
+        >
+          {notice.text}
+        </div>
+      )}
+
+      <PanelTabs
+        active={tab}
+        onChange={setTab}
+        inputLabel={config.inputLabel}
+        outputLabel={config.outputLabel}
+      />
+
+      <div
+        ref={gridRef}
+        className="grid grid-cols-1 gap-md lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)] lg:gap-0"
+        data-panels
+      >
+        <div
+          {...panelRole}
+          {...(isDesktop
+            ? { 'aria-label': config.inputLabel }
+            : { id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' })}
+          className={`${panelBase} ${hideInactive('input')} ${dragOver ? 'outline-2 outline-primary' : ''}`}
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes('Files')) {
+              e.preventDefault();
+              setDragOver(true);
+            }
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDropCapture={(e) => {
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            e.preventDefault();
+            e.stopPropagation(); // keep CodeMirror's own file-drop handler (no size check) out of it
+            setDragOver(false);
+            void readFile(file);
+          }}
+          data-panel="input"
+        >
+          <div className={toolbar}>
+            <span className="mr-auto text-label-md text-on-surface max-lg:hidden">
+              {config.inputLabel}
+            </span>
+            <ToolbarButton icon="content_paste" onClick={() => void paste()}>
+              Paste
+            </ToolbarButton>
+            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+              Upload
+            </ToolbarButton>
+            <ToolbarButton icon="description" onClick={() => loadText(config.sampleInput)}>
+              Sample
+            </ToolbarButton>
+            <ToolbarButton
+              icon="delete"
+              onClick={() => {
+                editorIn.current?.setText('');
+                editorIn.current?.focus();
+              }}
+              disabled={state.isEmpty}
+              reason="the input is already empty"
+            >
+              Clear
+            </ToolbarButton>
+            {onReset ? (
+              <details className="relative">
+                <summary className={`${buttonClass('ghost', 'sm')} list-none`}>
+                  <Icon name="history" size={16} />
+                  <span>History</span>
+                </summary>
+                <div className="absolute left-0 z-10 mt-xs flex items-center gap-xs rounded-md border border-border bg-surface p-xs shadow-overlay lg:right-0 lg:left-auto">
+                  {historyButtons}
+                </div>
+              </details>
+            ) : (
+              historyButtons
+            )}
+            <ToolbarButton
+              icon="wrap_text"
+              pressed={wrapInput}
+              onClick={() => setWrapInput((w) => !w)}
+            >
+              Wrap
+            </ToolbarButton>
+            <input
+              ref={fileRef}
+              type="file"
+              accept={config.accept}
+              className="sr-only"
+              tabIndex={-1}
+              aria-label={`Upload a file into ${config.inputLabel}`}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = ''; // allow re-selecting the same file
+                if (file) void readFile(file);
+              }}
+            />
+          </div>
+          <div className={`relative overflow-hidden rounded-b-md ${editorHeight}`}>
+            <CodeEditor
+              ref={editorIn}
+              errorOffset={firstError?.offset}
+              label={config.inputLabel}
+              language={config.language}
+              wrap={wrapInput}
+              dark={dark}
+              placeholder={config.inputPlaceholder}
+              highlightMaxChars={limits.highlightMaxChars}
+              onChange={(info) => controller.edit(info)}
+              onCursor={setCursor}
+              onHistory={setHistory}
+              onSubmit={runNow}
+              onDegraded={setDegraded}
+            />
+          </div>
+        </div>
+
+        <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+
+        <div
+          {...panelRole}
+          {...(isDesktop
+            ? { 'aria-label': config.outputLabel }
+            : { id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' })}
+          className={`${panelBase} ${hideInactive('output')}`}
+          data-panel="output"
+        >
+          <div className={toolbar}>
+            <div className="mr-auto flex items-center gap-sm">
+              <span className="text-label-md text-on-surface max-lg:hidden">
+                {config.outputLabel}
+              </span>
+              <span className="rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+                Read-only
+              </span>
+              {stale && (
+                <span
+                  className={`rounded-sm border px-xs text-label-sm ${badgeTones.warning}`}
+                  data-stale-badge
+                >
+                  Out of date
+                </span>
+              )}
+            </div>
+            {(!onReset || isDesktop) && (
+              <>
+                <ToolbarButton
+                  icon="content_copy"
+                  onClick={() => void copy()}
+                  disabled={!exportable}
+                  reason={exportReason}
+                >
+                  Copy
+                </ToolbarButton>
+                <ToolbarButton
+                  icon="download"
+                  onClick={download}
+                  disabled={!exportable}
+                  reason={exportReason}
+                >
+                  Download
+                </ToolbarButton>
+              </>
+            )}
+            {config.outputMode !== 'report' && (
+              <ToolbarButton
+                icon="wrap_text"
+                pressed={wrapOutput}
+                onClick={() => setWrapOutput((w) => !w)}
+              >
+                Wrap
+              </ToolbarButton>
+            )}
+            <ToolbarButton
+              icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
+              pressed={expanded}
+              onClick={() => setExpanded((x) => !x)}
+            >
+              {expanded ? 'Collapse' : 'Expand'}
+            </ToolbarButton>
+          </div>
+          <div
+            className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'opacity-60' : ''}`}
+            data-output-wrap
+          >
+            {omitLargePreview ? (
+              <p className="p-md text-body-md">
+                The output exceeds the preview limit. Copy or download the full result after
+                processing.
+              </p>
+            ) : config.outputMode === 'report' ? (
+              <div
+                role="region"
+                aria-label={config.outputLabel}
+                data-report-output
+                className="h-full overflow-y-auto p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap text-on-editor"
+              >
+                {state.output ??
+                  (state.status === 'invalid'
+                    ? 'Invalid input — see the error banner above for line, column, and location jump.\nNote: RFC 8259 syntax validation only (does not validate against JSON Schema).'
+                    : config.outputPlaceholder)}
+              </div>
+            ) : (
+              <CodeEditor
+                label={config.outputLabel}
+                language={config.outputLanguage ?? config.language}
+                readOnly
+                wrap={wrapOutput}
+                dark={dark}
+                placeholder={
+                  state.status === 'invalid'
+                    ? 'Fix the input error to generate output.'
+                    : config.outputPlaceholder
+                }
+                highlightMaxChars={limits.highlightMaxChars}
+                value={state.output ?? ''}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border bg-surface-secondary px-md py-sm"
+        data-status-bar
+      >
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <span
+            className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm ${badgeTones[badge.tone]}`}
+            data-badge
+          >
+            <Icon name={badge.icon} size={14} />
+            {badge.text}
+          </span>
+        </div>
+        {processing && state.progress && state.progress.total > 0 && (
+          <progress
+            aria-label="Processing progress"
+            className="h-2 w-32"
+            value={state.progress.done}
+            max={state.progress.total}
+          />
+        )}
+        <dl
+          className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${statsClass}`}
+          data-stats
+        >
+          <div className="flex gap-xs">
+            <dt>Input:</dt>
+            <dd>
+              {state.isEmpty ? '0 B' : state.stats ? renderBytes(state.stats.inputBytes) : '—'}
+            </dd>
+          </div>
+          {config.outputMode !== 'report' && (
+            <>
+              <div className="flex gap-xs">
+                <dt>Output:</dt>
+                <dd>
+                  {state.isEmpty
+                    ? '0 B'
+                    : state.stats?.outputBytes != null
+                      ? renderBytes(state.stats.outputBytes)
+                      : '—'}
+                </dd>
+              </div>
+              {state.stats?.savedBytes != null && state.stats.savedPercent != null && (
+                <div className="flex gap-xs">
+                  <dt>{state.stats.savedBytes >= 0 ? 'Saved:' : 'Larger by:'}</dt>
+                  <dd>
+                    {renderBytes(Math.abs(state.stats.savedBytes))} (
+                    {formatPercent(Math.abs(state.stats.savedPercent))})
+                  </dd>
+                </div>
+              )}
+            </>
+          )}
+          {state.stats && (
+            <div className="flex gap-xs">
+              <dt>Time:</dt>
+              <dd>{formatDuration(state.stats.durationMs)}</dd>
+            </div>
+          )}
+        </dl>
+        <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
+          Ln {cursor.line}, Col {cursor.column}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-secondary">
+        <p className="inline-flex items-center gap-xs">
+          <Icon name="lock" size={16} />
+          {LOCAL_NOTE}
+        </p>
+        {config.dataHandlingHref && (
+          <a
+            href={config.dataHandlingHref}
+            className="text-primary underline underline-offset-2 hover:text-primary-hover"
+          >
+            Data handling
+          </a>
+        )}
+      </div>
+    </section>
+  );
+}

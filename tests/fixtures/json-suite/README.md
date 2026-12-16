@@ -1,0 +1,1 @@
+Source: Nicolas Seriot’s JSONTestSuite, revision 1ef36fa01286573e846ac449e8683f8833c5b26a, test_parsing directory. Licence included. Keep the bytes intact. The tests enumerate every file. Implementation-dependent numeric and escaped-surrogate cases are accepted verbatim, as are the nested array and leading UTF-8 BOM. Invalid byte sequences and UTF-16 encodings are rejected.

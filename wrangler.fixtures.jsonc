@@ -1,0 +1,7 @@
+// Serves dist-fixtures/ (fixture build) locally for tests. NOT a deploy target.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "codedatatools-fixtures",
+  "compatibility_date": "2026-11-14",
+  "assets": { "directory": "./dist-fixtures", "not_found_handling": "404-page" },
+}

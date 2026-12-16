@@ -1,0 +1,101 @@
+---
+/**
+ * Global command palette shell (Stitch screen 5) + triggers. Static <dialog> markup; the behaviour
+ * module (src/client/palette.ts) and the search index load lazily on first open.
+ * Triggers: any [data-search-open] element (values: all | favorites | recent) and Ctrl/Cmd+K.
+ * Also initialises favorite toggles site-wide (shared preference wiring).
+ */
+import Icon from '../ui/Icon.astro';
+import BrandLogo from '../ui/BrandLogo.astro';
+---
+
+<dialog
+  id="cdt-search"
+  aria-labelledby="cdt-search-label"
+  class="cdt-search-dialog m-0 w-full max-w-[672px] rounded-lg border border-border-strong bg-surface p-0 text-on-surface shadow-overlay"
+  data-palette
+>
+  <div class="flex items-center gap-md border-b border-border px-lg py-md">
+    <Icon name="search" size={20} class="text-on-surface-muted" />
+    <label id="cdt-search-label" for="cdt-search-input" class="sr-only">
+      Search tools
+    </label>
+    <input
+      id="cdt-search-input"
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="true"
+      aria-controls="cdt-search-results"
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      placeholder="Search tools by name or task…"
+      class="min-w-0 flex-1 border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none"
+      data-palette-input
+    />
+    <button
+      type="button"
+      class="rounded-sm border border-border bg-surface-secondary px-sm py-xs font-mono text-mono-sm text-on-surface-muted"
+      aria-label="Close search"
+      data-palette-close
+    >
+      Esc
+    </button>
+  </div>
+  <div
+    id="cdt-search-results"
+    role="listbox"
+    aria-label="Search results"
+    class="max-h-[60vh] overflow-y-auto px-sm"
+    data-palette-results
+  ></div>
+  <p class="sr-only" aria-live="polite" data-palette-status></p>
+  <div
+    class="hidden items-center justify-between border-t border-border bg-surface-secondary px-lg py-sm font-mono text-mono-sm text-on-surface-muted sm:flex"
+    aria-hidden="true"
+  >
+    <span class="flex gap-lg">
+      <span>↑↓ Navigate</span>
+      <span>↵ Open tool</span>
+      <span>Esc Close</span>
+    </span>
+    <BrandLogo variant="symbol" decorative />
+  </div>
+</dialog>
+
+<script>
+  import { initFavoriteToggles } from '../../client/favorites';
+  import type { PaletteMode } from '../../client/palette';
+
+  initFavoriteToggles();
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-palette]');
+  let mod: Promise<typeof import('../../client/palette')> | undefined;
+  const open = async (mode: PaletteMode, opener: Element | null) => {
+    if (!dialog) return;
+    mod ??= import('../../client/palette');
+    (await mod).openPalette(dialog, mode, opener);
+  };
+  const isEditing = (t: EventTarget | null) =>
+    t instanceof Element && !!t.closest('[data-editor], [contenteditable="true"], textarea');
+
+  document.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.altKey || e.shiftKey) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (isEditing(e.target) || dialog?.open) return; // leave editor shortcuts alone
+      e.preventDefault();
+      void open('all', document.activeElement);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element | null)?.closest<HTMLElement>('[data-search-open]');
+    if (!t) return;
+    e.preventDefault(); // no-JS fallback for link triggers is /tools
+    const m = t.dataset['searchOpen'];
+    void open(m === 'favorites' || m === 'recent' ? m : 'all', t);
+  });
+  // Platform-appropriate shortcut hint.
+  if (!/Mac|iPhone|iPad/.test(navigator.platform))
+    for (const k of document.querySelectorAll('[data-shortcut-hint]')) k.textContent = 'Ctrl K';
+</script>

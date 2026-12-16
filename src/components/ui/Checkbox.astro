@@ -1,0 +1,30 @@
+---
+/**
+ * Native checkbox inside its label (whole row is the hit target, ≥ 32px tall). Uses accent-color,
+ * so the checked state keeps the platform's checkmark (not colour alone).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  id: string;
+  label: string;
+  /** "boxed" matches the Stitch "Auto-process on input" control. */
+  boxed?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<'input'>, 'id' | 'class' | 'type'>;
+
+const { id, label, boxed = false, class: className, ...rest } = Astro.props;
+---
+
+<label
+  for={id}
+  class:list={[
+    'inline-flex min-h-8 cursor-pointer items-center gap-sm text-label-md text-on-surface select-none',
+    boxed && 'rounded-base border border-border-input bg-surface px-md',
+    'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60',
+    className,
+  ]}
+>
+  <input id={id} type="checkbox" class="size-4 shrink-0 cursor-pointer" {...rest} />
+  <span>{label}</span>
+</label>

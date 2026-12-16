@@ -1,0 +1,271 @@
+# Architecture Decision Records
+
+Status values: **Accepted** (build against it), **Proposed** (default to follow; confirm during the named task), **Open** (needs founder/owner decision; impact stated). Changing an Accepted ADR requires a new ADR that supersedes it.
+
+Compatibility facts below were checked against official documentation on 2026-12-15 (sources at end). Package versions are intentionally **not** stated; T1.1 pins the then-current stable releases and records them in the lockfile.
+
+---
+
+## ADR-001 Static output, no backend — Accepted
+**Decision.** Astro with `output: 'static'`. No server runtime, database, auth or server-side processing in the initial release.
+**Why.** Every catalogue tool can run in the browser; static HTML is the best fit for crawlability, CWV and cost.
+**Consequences.** Anything needing a server (premium accounts, URL fetching, shared links) requires a new ADR. Search, favorites and recents are client-side.
+
+## ADR-002 Hosting: Cloudflare Workers Static Assets (assets-only) — Accepted
+**Decision.** Deploy `dist/` as an assets-only Worker (`assets.directory = "./dist"`, no `main`), `not_found_handling = "404-page"`, `_headers` and `_redirects` files in the output.
+**Why.** Cloudflare documents this as the path for static Astro sites; the Astro Cloudflare adapter is not needed for static output. No per-request compute cost for static assets.
+**Alternative considered.** Cloudflare Pages — Cloudflare now recommends Workers for new projects. GitHub Pages — no `_headers`, weaker header control.
+**Consequences.** No bindings in a purely static build (fine). Trailing-slash behaviour depends on Workers `html_handling`; see ADR-015.
+
+## ADR-003 Tailwind CSS v4 with Stitch tokens as `@theme` — Accepted
+**Decision.** Tailwind v4 via `@tailwindcss/vite` (the officially documented Astro route). Port the Stitch `tailwind.config` tokens 1:1 into CSS `@theme` variables in `src/styles/global.css`. Light/dark implemented with CSS variables, not duplicated `light-*`/`dark-*` utility classes.
+**Why.** Stitch HTML uses the Tailwind Play CDN (runtime JIT, unsuitable for production) and duplicates every colour as `light-x dark:dark-x`. Semantic variables (`bg-surface`, `text-on-surface`) halve class noise and make dark mode a single switch.
+**Consequences.** Utility names differ from Stitch HTML (`bg-light-surface` → `bg-surface`). Mapping table in DESIGN.md §3.
+
+## ADR-004 Interactive islands: React — **Closed (founder, Prompt 07)**
+**Final decision:** React 19 via `@astrojs/react`; Preact not adopted (the planned spike was superseded by the founder decision). Islands only where justified: the theme toggle and mobile menu are static Astro components with ~1 KB of bundled vanilla script, because hydrating React for them would add the React client runtime (≈66 KB gzip measured) to every page. First real React islands: search/favorites (Prompt 09) and tool workspaces (Prompt 10).
+*Original text kept below for history.*
+
+### (superseded) React (approved baseline) vs Preact
+*Amended by audit finding AUD-01: the Phase 0 text made Preact the default, which silently replaced a founder-approved stack item.*
+**Approved baseline.** React, as proposed by the founder. Tool workspace logic is a framework-free TypeScript controller (`src/workspace/`) either way, so the UI binding stays thin and replaceable.
+**Recommendation (not yet approved).** Evaluate Preact (`@astrojs/preact`) as a lower-JS alternative. The interactive surface is small (workspace, command palette, favorite/theme buttons) and CodeMirror 6 is framework-agnostic, so React's ecosystem advantage barely applies, while its runtime is a fixed JS cost on every page that hydrates an island.
+**Spike (T1.6, Prompt 04/07 boundary).** Build the same minimal island (theme toggle + workspace shell) in both; record shipped JS (gzip) per page type and lab INP. Do not guess numbers. Founder chooses using the recorded data.
+**Interim rule.** Prompt 03 does not install any island framework integration; static Astro components need none.
+**Consequences.** Components must avoid framework-specific libraries beyond the chosen one. Static UI (header, footer, cards, docs) stays plain `.astro` with zero hydration regardless. Performance budgets in TESTING.md §6 are stated per option.
+
+## ADR-005 Icons: Material Symbols as build-time inline SVG — Accepted (founder, Prompt 04; implementation ADR-030)
+**Decision.** Do **not** use Lucide. Use Material Symbols Outlined glyphs (the set used in every approved screen), inlined as SVG at build time from a vetted package/subset. No icon web font.
+**Why.** Lucide would visibly change the approved design (violates "do not redesign"). The Stitch HTML loads the Material Symbols variable font with `display=block` — a render-blocking, large font that causes invisible icons and layout shift. Inline SVG is zero-request and accessible (`aria-hidden` by default).
+**Open sub-question.** Package choice and licence check (Material Symbols are Apache-2.0 per Google; verify at T1.4).
+
+## ADR-006 Search: in-house ranker, Fuse.js deferred — Accepted (implemented Prompt 09, ADR-035; benchmarks TESTING.md §10)
+**Decision.** Build-time `search-index.json` (id, name, slug, aliases, category, short description). The command palette lazy-loads it on first open and ranks with a small tested function: exact > prefix > token prefix on name, then aliases, then category, then description substring.
+**Why.** With 40–500 short records, the main requirement is alias matching ("compress json" → JSON Minifier, shown in the Stitch palette), which a deterministic ranker does well. Fuse.js adds a dependency and fuzzy-score tuning for marginal typo tolerance.
+**Revisit when.** Telemetry-free usability testing shows typo failures, or the catalogue exceeds ~500 records.
+
+## ADR-007 Registry split: metadata vs executable code vs content — Accepted
+**Decision.** Three separate layers keyed by tool `id`:
+1. `src/registry/tools/*.ts` — typed, serialisable metadata only (no engine imports).
+2. `src/engines/<id>/` — pure processing code, loaded by dynamic `import()` from the tool page only.
+3. `src/content/tools/<id>.md(x)` — human-written documentation (Astro content collection, schema-validated).
+**Why.** Directory/category/search pages must never bundle engines; content must stay human-authored (AEO.md) and reviewable separately from code.
+See ARCHITECTURE.md §4.
+
+## ADR-008 Root-level tool and category slugs — Accepted
+**Decision.** Keep the approved URLs: `/json-minifier`, `/json-tools`. One dynamic route `src/pages/[slug].astro` resolves a slug to either a tool or a category from the registry. Registry validation fails the build on any collision between tool slugs, category slugs and reserved paths (`tools`, `guides`, `about`, `privacy`, `terms`, `cookies`, `contact`, `changelog`, `request-tool`, `report-bug`, `404`, `sitemap.xml`, `robots.txt`, asset folders).
+
+## ADR-009 JSON Minifier engine: in-house single-pass scanner — Accepted
+**Decision.** No dependency. Iterative (explicit stack, no recursion) RFC 8259 scanner that validates and copies tokens verbatim while dropping insignificant whitespace. Spec in TOOLS.md §5.
+**Why.** Losslessness (numbers, escapes, duplicate keys, order) is impossible with `JSON.parse`/`stringify`; the grammar is small enough to own and fuzz-test.
+**Amendment (AUD-14).** Before writing the scanner, T2.1 evaluates reusing a maintained tokenizer that exposes raw token text and offsets (candidates: Microsoft `jsonc-parser` scanner, `@humanwhocodes/momoa`). Acceptance criteria for reuse: strict RFC 8259 mode (no comments/trailing commas accepted), raw number and string text available, iterative (no recursion depth limit), passes JSONTestSuite `y_`/`n_` cases, acceptable size. If no candidate meets all criteria, the in-house scanner is built. Record the evaluation result here.
+
+T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeError when parsing 100,000 nested arrays. Their lexers expose spans but require a separate grammar validator. The iterative implementation below the existing workspace contract preserves raw slices, decodes only member names for duplicate detection and adds no runtime dependency.
+
+## ADR-010 Worker threshold set by benchmark — Accepted
+**Decision.** The engine runs on the main thread below a threshold and in a Web Worker above it. The Stitch spec's `256 KB` is a **provisional placeholder only**. T2.4 benchmarks on a documented mid-range mobile profile and sets the threshold so main-thread work stays under a 50 ms long-task budget. The value and benchmark method are recorded here.
+**JSON Minifier (T2.4):** 256 KiB inline threshold. Three 4× CPU-throttled Chromium scanner runs on dense object arrays took 22–24 ms at 256 KiB for valid input and 24–30 ms for malformed input. At 1 MiB valid runs took 83–90 ms. The tool registry supplies its 1 MiB auto-process limit, 20 MiB hard limit and 30 s worker timeout. See TESTING.md for end-to-end costs.
+
+## ADR-011 Analytics: none in-page at launch — Accepted
+**Decision.** Launch with Google Search Console (no page script) and Cloudflare's server-side request metrics only. No GA4 at launch. Optional later: cookieless Cloudflare Web Analytics, after SECURITY.md review. GA4 only with a consent platform and an approved event schema containing no user content.
+**Why.** Any in-page third-party script can read editor contents (SECURITY.md §4). Launch-time analytics value does not justify that exposure or consent complexity.
+
+## ADR-012 Advertising: deferred and isolated by policy — Open
+**Decision so far.** Ads are not a launch prerequisite. `AdSlot` is built with a `disabled` state (renders nothing, reserves nothing) so ads can be enabled by config later.
+**Open question (blocking ads only).** AdSense script runs in the page origin and can technically read any DOM content, including editors. Options:
+- (a) Ads only on pages without editors (guides, directory) — lowest risk, lower revenue.
+- (b) Ads on tool pages with honest disclosure ("third-party ad scripts run on this page"), no absolute privacy claim.
+- (c) Run editors in a cross-origin sandboxed iframe — strongest isolation, significant complexity, must be checked against AdSense policies.
+**Impact.** Determines privacy copy, CSP and revenue model. Owner: founder. Must be decided before Prompt 25.
+
+## ADR-013 Theme handling — Accepted
+**Decision.** `<html class="dark">` strategy. Preference `system | light | dark` in `localStorage` key `cdt:theme`; default `system`. A tiny inline head script (CSP-hashed) applies the class before first paint. Toggle cycles light/dark (system restored via a later settings control). Theme never changes URLs.
+
+## ADR-014 Performance targets — Accepted
+**Decision.** **Release gates** (PRD): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at p75, Lighthouse Performance ≥ 95 (no ads, documented config), SEO = 100. **Stretch targets** from the Stitch spec (LCP ≤ 1.5 s, INP ≤ 150 ms, CLS ≤ 0.05) are tracked but not release-blocking. Resolves the conflict between the PRD and Stitch spec.
+
+## ADR-015 URL formatting: no trailing slash — Accepted (deployment behaviour verified in T1.9a)
+**Decision.** Canonical URLs have no trailing slash except `/`. Astro `trailingSlash: 'never'` with `build.format: 'file'` (emits `json-minifier.html`). Workers static assets `html_handling` left at its documented default `auto-trailing-slash`, which serves `file.html` at `/file` and redirects other variants to the canonical form.
+**Note (AUD-11).** Cloudflare documents these canonicalising redirects as **307** (temporary), not 301. Acceptable because every page also carries a self-referencing canonical tag and internal links never use the variant forms; T1.9a confirms behaviour on a preview deployment and the SEO checker forbids non-canonical internal links. If a permanent redirect is later required, add explicit `_redirects` rules.
+
+## ADR-016 Paired encoder/decoder tools: one page or two — Open
+**Conflict.** Provisional catalogue lists Base64 Encoder, Base64 Decoder, URL Encoder, URL Decoder, HTML Entity Encoder/Decoder as separate tools; approved mockups show combined "Base64 Encoder & Decoder" and "URL Encoder & Decoder"; the Stitch spec lists `/base64-decoder`.
+**Planning default (until keyword research).** Separate tools sharing one engine and one template, each with distinct documentation focused on its direction (decoding errors and malformed input vs. encoding options). Each page offers a "Switch to decoder/encoder" link carrying no user input. If research shows users search the pair as one intent, merge into one canonical page and 301 the other. The combined mockup card is then a design adjustment to confirm.
+**Impact.** Catalogue count (40 vs 37), slugs, content effort. Owner: founder after keyword research.
+
+## ADR-017 Counts come only from the registry — Accepted
+The Stitch mockups' "217 tools / 20 categories" and badge "214 tools" are illustrative. Production renders counts computed from published registry entries. Launch will show ~40 tools / 10 categories, and the homepage "Show more"/category overflow UI must handle small counts gracefully.
+
+## ADR-018 `/tools` without pagination below 120 tools — Accepted
+The mockup shows 10 pages of tools. With ≤120 published tools, `/tools` renders the complete list on one page (crawlable, better UX, no pagination SEO edge cases); grid/list toggle and filters are client-side progressive enhancements over that list. Introduce `/tools/page/N` (self-canonical, plain `<a>` links) only above the threshold.
+
+## ADR-019 Category slug pattern `<topic>-tools` — **Accepted (founder, Prompt 08)**
+**Final category URLs** (validated unique, no collision with tools/reserved paths — registry validation + tests):
+| Category | URL |
+|---|---|
+| JSON Tools | /json-tools |
+| XML Tools | /xml-tools |
+| SQL Tools | /sql-tools |
+| Encoding Tools | /encoding-tools |
+| HTML Tools | /html-tools |
+| CSS Tools | /css-tools |
+| Generators | /generator-tools |
+| Text Tools | /text-tools |
+| YAML Tools | /yaml-tools |
+| Developer Utilities | /developer-tools |
+Naming note: display names "Generators" and "Developer Utilities" intentionally differ from their slugs (slugs keep the `-tools` pattern). A category URL is live only while it has ≥1 published tool.
+
+### (original proposal)
+Use the Stitch spec pattern (`/json-tools`, `/xml-tools`, `/encoding-tools`, `/text-tools`, …), not mockup variants (`/encoding-decoding`, `/developer-utilities`). Launch categories: `json-tools`, `xml-tools`, `sql-tools`, `encoding-tools`, `html-tools`, `css-tools`, `generator-tools`, `text-tools`, `yaml-tools`, `developer-tools`. Founder to confirm `generator-tools` and `developer-tools` wording.
+
+## ADR-020 Sitemap and robots generated from the registry — Accepted
+Custom endpoints (`sitemap.xml.ts`, `robots.txt.ts`) instead of a sitemap integration, so inclusion and `lastmod` follow `publicationStatus`, `indexable` and `lastMeaningfulModified` exactly.
+
+## ADR-021 Test tooling — Accepted
+Vitest (unit/integration), fast-check (property tests for engines; dev-only), Playwright (E2E, Chromium/Firefox/WebKit + mobile emulation), `@axe-core/playwright` (a11y), a custom built-HTML SEO/link checker script (no crawler service).
+
+## ADR-022 Tool content format — Accepted
+Per-tool content is an Astro content collection entry with a typed schema: structured fields for examples (input only — outputs and byte counts are computed at build/test time by the real engine), FAQ items, references (URL + title), plus Markdown body sections. MDX only if a section needs an interactive component.
+
+## ADR-023 Large-input editor strategy — Confirmed (Prompt 12)
+Prompt 11–12 verified dropping highlighting and input undo history above 1,000,000 UTF-16 units, omitting the output preview editor above 1 MiB (export remains available via Copy/Download), and an application-enforced 20 MiB hard input limit (`256 KiB` worker threshold, `30 s` timeout). Explicit Reset remounts both editors and disposes controller and worker, dropping main-thread `JSHeapUsedSize` from `24.95 MiB` → `4.78 MiB` in an isolated 20 MiB reset run (without guaranteeing immediate or cryptographic reclamation). Prompt 12 also added static workspace skeleton sizing (`MinifierWorkspace.astro`) and metric-matched font fallbacks + preloads (`BaseLayout.astro`/`global.css`) to hold lab CLS at `0` under Lighthouse.
+
+Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchmarked, likely in the low-MB range), disable syntax highlighting/line-wrapping features that degrade, and above a hard ceiling show a "too large to display" output panel that still offers Copy/Download of the computed result. No values assumed here; record measured thresholds.
+
+## ADR-024 One worker entry per engine — Accepted (supersedes the "generic engine-host" design in ARCHITECTURE.md §5.4)
+**Problem (AUD-06).** Vite's documented default `worker.format` is `'iife'`; IIFE worker bundles cannot load code-split chunks at runtime, so one generic worker that `import()`s engines by key would either bundle every engine or require `worker.format: 'es'`.
+**Decision.** Each engine that may run off-thread has a 3-line entry `src/engines/<id>/worker.ts` calling a shared `exposeEngine(engine)` helper; the runner creates it with `new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })`. Each worker bundle contains only its engine. Revisit only if per-tool boilerplate becomes a burden.
+
+## ADR-025 Structured data scope — Accepted
+**Decision (AUD-07).** Tool pages emit `BreadcrumbList` only. `WebApplication`/`SoftwareApplication` markup is **not** emitted: Google's software-app rich result requires `aggregateRating` or `review`, which we will not fabricate, so the markup would produce Search Console errors without benefit. Home keeps `WebSite` + `Organization`; categories/directory `BreadcrumbList` (+ `CollectionPage`/`ItemList` as plain schema.org, no rich-result expectation); guides `TechArticle`. Revisit only if genuine user ratings ever exist.
+
+## ADR-026 Counting rules — Accepted
+**Decision (AUD-08).** "Total tools" = number of unique published tools. A category's count = published tools whose primary **or** secondary categories include it, so category counts may sum to more than the total; the UI never presents a sum of category counts as the total. Directory and category listings show each tool once per listing. All counts derive from registry selectors (ADR-017).
+
+## ADR-027 No inlined CSS/JS in production HTML — Proposed (verify in Prompt 03/04)
+**Decision (AUD-18).** Set Astro `build.inlineStylesheets: 'never'` (Astro's default `'auto'` inlines small stylesheets, which would violate `style-src 'self'`). Verify in the built output that no inline `<script>`/`<style>` exist except the hashed theme-init script (SECURITY.md §7); the SEO/build checker fails on unexpected inline code.
+
+## ADR-028 Timing of keyword and competitor research — Open (founder; recommended before Prompt 13)
+**Context (AUD-04).** The founder roadmap places keyword research at Prompt 26, after all 40 tools are built (Prompts 13–18). Building the whole catalogue before validating demand risks spending most of the effort on low-value pages and locks in decisions such as ADR-016 (paired encoder/decoder pages).
+**Recommendation.** Run a lightweight research pass (no paid tools required to start: Search Console is unavailable pre-launch, so use keyword tools' free tiers and SERP inspection) in parallel with Prompts 10–12, before Prompt 13, to order Prompts 13–18 and decide ADR-016. Prompt 26 remains the ongoing expansion step.
+**Impact if not adopted.** Catalogue order stays as provisional; ADR-016 defaults apply.
+
+## ADR-029 Toolchain versions and repository setup (Prompt 03) — Accepted
+**Founder decisions applied:** private repository, proprietary code (`UNLICENSED`), no remote.
+**Repository.** Separate local Git repo initialised in `CodeDataTools/` (branch `main`) because the enclosing `Config Manager/` folder is an unrelated repository containing other projects and data files. Nothing committed or pushed.
+**Installed (exact pins, `pnpm-lock.yaml`), 2026-12-15:**
+| Package | Version | Kind | Note |
+|---|---|---|---|
+| astro | 7.5.1 | runtime | Requires Node ≥ 22.23.4; bundles Vite 8 |
+| tailwindcss / @tailwindcss/vite | 4.3.5 | runtime (build) | Official Vite-plugin route |
+| typescript | 6.0.3 | dev | **Not 7.x**: typescript-eslint requires `<6.1.0` and @astrojs/check `^5 || ^6` |
+| @astrojs/check | 0.9.12 | dev | |
+| eslint / @eslint/js | 10.17.0 / 10.0.1 | dev | Flat config via `eslint/config` `defineConfig` |
+| typescript-eslint | 8.75.0 | dev | 8.76.0 rejected by pnpm's minimum-release-age policy; older release pinned instead of adding policy exclusions |
+| eslint-plugin-astro | 3.2.3 | dev | Declares Node ^22.22.3 \|\| ^24.16.0 (engine warning on 24.14) |
+| globals | 17.15.0 | dev | |
+| prettier / prettier-plugin-astro | 3.10.3 / 1.1.2 | dev | |
+| vitest | 5.1.2 | dev | |
+| wrangler | 4.173.1 | dev | Local `wrangler dev` / `--dry-run` only |
+| pnpm | 12.29.0 | tool | Via Corepack; `allowBuilds` limited to `esbuild`, `workerd` |
+**Deferred:** React/Preact (ADR-004), CodeMirror, Playwright, axe, fast-check, Lighthouse CI, `eslint-plugin-jsx-a11y` (6.10.2 does not support ESLint 10; reconsider with islands in Prompt 07), Fuse.js, all processing libraries.
+**Config.** `tsconfig` extends `astro/tsconfigs/strictest`; Astro `output: 'static'`, `site: 'https://codedatatools.com'`, `trailingSlash: 'never'`, `build.format: 'file'`, `build.inlineStylesheets: 'never'` (ADR-027) — guarded by a unit test. `public/.assetsignore` intentionally not created (open check, RISKS.md T16).
+
+## ADR-030 Design-system implementation (Prompt 04) — Accepted
+- **ADR-005 resolved (founder):** Material Symbols, vendored. 38 outlined icons from `@material-symbols/svg-400@0.51.0` (Apache-2.0) extracted by `scripts/vendor-icons.mjs` into `src/icons/material-symbols.ts` (path data) + licence file. **Not a dependency.** Rendered as inline SVG by `Icon.astro`.
+- **Theme tokens:** each colour defined once with CSS `light-dark()`; scheme comes from `color-scheme` (system default with no JavaScript; `.light`/`.dark` class overrides on `<html>` in Prompt 07). Avoids duplicated light/dark blocks and keeps CSP strict (no inline theme script required for system preference). Components use semantic utilities (`bg-surface`), never `dark:` variants. Browser requirement: `light-dark()` support (current evergreen browsers; older browsers fall back to no colour → mitigated in RISKS T21).
+- **Fonts:** Inter and JetBrains Mono variable WOFF2 (Latin subset, OFL-1.1) self-hosted from `@fontsource-variable/*` tarballs (copied, not installed).
+- **Contrast corrections (founder-approved):** see DESIGN.md §6.1 table "Prompt 04 corrections".
+- **Logo:** inline SVG in `BrandLogo.astro` (fills via CSS classes so it follows the theme); static symbol files for favicons. All geometry generated verbatim from the original by `scripts/build-brand-assets.mjs`.
+- **Type checking:** `pnpm check` = `astro check` only. Plain `tsc --noEmit` cannot resolve `.astro` imports; `astro check` type-checks `.ts` files as well (verified: it reported errors in test files). Supersedes the `tsc` part of TESTING.md §3.
+- **Build output gate:** `scripts/check-build.mjs` (`pnpm check:build`, in CI) fails on dev pages in `dist/`, inline `<script>`/`<style>`/`style=""`, external resources and Google Fonts references.
+
+## ADR-031 Registry implementation (Prompt 05) — Accepted
+- **No schema library.** Types are plain TypeScript (`satisfies ToolDefinition` in each tool file) plus a small runtime validator for values TypeScript cannot guarantee (status/privacy literals from untyped edits, references, URL space). Zod or similar would duplicate the types for no current benefit; revisit if registry data ever comes from JSON/CMS.
+- **One file per tool, auto-discovered** with `import.meta.glob('./tools/*.ts', { eager: true })`; the file name must equal the tool id (checked at load). Adding a tool never edits shared code.
+- **Drafts carry no fabricated data:** no `engine`, `seo`, `references` or dates until they exist. All 40 catalogue tools are `draft`.
+- **Unified `[slug]` route** with `buildSlugRoutes()`; validation is called from `getStaticPaths` so `astro build` fails on invalid configuration (verified by a temporary publish experiment: six specific errors, exit 1).
+- **Reserved URL space** = `BASE_RESERVED` + every top-level file in `src/pages/` and `public/` (computed, so new static pages are protected automatically).
+- **Deviation:** `/tools` page exists now as a minimal noindex template with an empty state (needed to prove directory counts); final design in Prompt 08.
+- **Founder decisions applied (Prompt 05):** symbol + live-text wordmark retained, lockup deferred (D15); original logo and its C2PA metadata preserved, derivatives documented in `design/brand-assets/DERIVATIVES.md` (D16 resolved: derivatives do not copy the manifest); dark `primary-hover #93C5FD` approved (D12); 100 px mobile ad slot approved provisionally; `light-dark()` fallback added (T21).
+
+## ADR-032 SEO/AEO infrastructure (Prompt 06) — Accepted
+- **Safe-by-default environment:** builds are preview (noindex everywhere, `X-Robots-Tag`, empty sitemap) unless `PUBLIC_SITE_ENV=production`.
+- **Preview indexing prevention corrected:** robots.txt never `Disallow: /` (Google can't read `noindex` on blocked URLs). Supersedes DEPLOYMENT/SEO text that prescribed `Disallow` for previews.
+- **Indexable = production ∧ TEMPLATE_READY[type] ∧ content ready.** Minimal templates stay noindex even if a tool is published. One page manifest (`src/seo/site-pages.ts`) feeds both page heads and the sitemap.
+- **Functional readiness ≠ file existence:** a published tool also needs (a) engine `*.test.ts` acceptance tests (registry validation), (b) content with `review.status: approved`, named reviewer and date, (c) no placeholder markers — the last two enforced at build time. Human review against the TOOLS.md §6 card and per-tool E2E (Prompt 07+) remain the real quality gate; automation only blocks obvious non-readiness.
+- **Structured data:** BreadcrumbList (tools, categories, directory, guides), WebSite + Organization (home: name/url/logo only), CollectionPage/ItemList, TechArticle (guides, author = organisation). No SoftwareApplication (ADR-025), no SearchAction, no FAQPage/HowTo.
+- **JSON-LD + CSP:** emitted as a non-executable `application/ld+json` data block via the single allowed `set:html` (`JsonLd.astro`, ESLint exception scoped to that file); CSP unchanged.
+- **Redirects:** `_redirects` generated at build from published tools' `previousSlugs` (301), validated for conflicts, live sources, missing destinations, chains, loops.
+- **No new dependencies:** Astro content collections + `astro/zod`; regex-based checker over our own HTML. YAML dates are normalised (unquoted dates parse as Date objects).
+- **Deferred:** OG image (D15), `/guides` and legal/about page designs, Search Console (Prompt 24), `llms.txt` (not required).
+
+## ADR-033 Global layout & theme (Prompt 07) — Accepted
+- **Theme before first paint without weakening CSP:** `public/theme-init.js` (≈0.5 KB gzip) loaded synchronously from `<head>` (allowed by `script-src 'self'`; no hash, no `unsafe-inline`). "System" = no class; CSS `light-dark()` follows OS changes live without JS. Explicit choices add `.light`/`.dark`.
+- **No inlined scripts:** Vite `build.assetsInlineLimit: 0` — Astro otherwise inlined the small header scripts as `<script type="module">`, which violates CSP (caught by `check:build`).
+- **Progressive enhancement:** without JS the mobile nav is visible and the toggle/menu button are hidden (`html.js` set by theme-init).
+- **Navigation shows only working destinations** (registry-driven): today "All Tools" (+ "Guides" once published). Search, Favorites, Recently Used, Categories overview and legal links appear when their prompts ship them.
+- **Dependencies added:** react 19.3.1, react-dom 19.3.1, @astrojs/react 7.1.10; dev: @types/react 19.3.3 (19.3.4 rejected by pnpm minimum-release-age policy — older pinned, no bypass), @types/react-dom 19.3.0, @playwright/test 1.66.0, @axe-core/playwright 4.14.1, eslint-plugin-react-hooks 7.1.1, eslint-plugin-jsx-a11y-x 0.2.1 (ESLint-10-compatible fork; `eslint-plugin-jsx-a11y` 6.10.2 still lacks ESLint 10 support).
+
+## ADR-034 Discovery pages (Prompt 08) — Accepted
+- Homepage, `/tools` and category pages are final templates (`HomeView`, `DirectoryView`, `CategoryView` + ToolCard/ToolGrid/CategoryTile/CategoryGrid/GuideList/EmptyState), static Astro only — zero hydration.
+- **Indexability:** TEMPLATE_READY home/directory/category = true, but home and `/tools` also require ≥1 published tool; categories exist only with published members. Verified: empty catalogue → noindex, empty sitemap; one published fixture tool → /, /tools, /json-tools indexable and in the sitemap; the tool page stays noindex until its workspace template ships.
+- **No fabricated popularity:** "Featured" = editorial registry flag; nothing is labelled popular; no illustrative counts (217/20).
+- **/tools:** grouped by primary category (each tool once), alphabetical within groups, jump list of category anchors (works without JS). Filter/sort/favorites/view-toggle controls are deferred to Prompt 09 rather than shipped non-functional.
+- **Registry additions:** `icon` on every tool and category (Material Symbols, monochrome), `intro` on categories (factual, 1–2 sentences).
+- **Dev-only fixture catalogue:** `src/dev/fixture-registry.ts` (all 40 tools as published) used only by `/dev/preview/*` (no production paths) and tests; a unit test forbids imports from non-dev code. Suite: `pnpm test:e2e:fixtures` (astro dev).
+- **React chunk:** the dev showcase island was removed (React proven by a server-render unit test instead). `@astrojs/react` still emits its client entry (≈68 KB gzip) on every build; no page references it and there is no simple supported switch to suppress it, so no workaround was added (RISKS T27).
+- **Tagline** "Less interface. More utility." placed in the footer brand column (the approved homepage mockup has no slot for it; recorded design addition).
+
+## ADR-035 Search, favorites, recently used (Prompt 09) — Accepted
+- **No React for these features.** The palette, directory controls, favorites and history are plain TypeScript over static HTML (DOM built with createElement/textContent only). React's client runtime (≈68 KB gzip) would cost ~10× the whole feature set; React remains the choice for tool workspaces (Prompt 10).
+- **Search engine:** `src/lib/search.ts`, deterministic tiers (100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name words · 60 all terms prefix alias words · 40 name + category words · 30 anywhere incl. description); multi-term AND; NFKD/diacritic/punctuation normalisation; ties: shorter name, then alphabetical. No typo tolerance or Fuse.js — measured p95 ≤ 3.5 ms at 500 tools (TESTING.md §10), no failure case requiring fuzziness found.
+- **Index:** `/search-index.json` built from published metadata only (id, name, path, short description, aliases, category names, icon + used icon paths); `X-Robots-Tag: noindex`; fetched lazily on first palette open (or on the homepage only when stored favorites/history exist).
+- **Palette:** native `<dialog>` + `showModal()` (inert background, Escape), combobox/listbox with aria-activedescendant, polite result-count announcements, focus returned to the opener; Ctrl/⌘+K ignored during IME composition and inside textareas/contenteditable/[data-editor]. Triggers are links to /tools (no-JS fallback).
+- **Storage schema (v1, IDs only):** `cdt:favorites {v:1,ids}` ≤100 · `cdt:recent {v:1,items:[{id,t}]}` ≤10, most recent first · `cdt:directory {v:1,view}`. Corrupt/foreign data → empty; quota/disabled storage → no throw; every display filters by currently published IDs. Cross-tab sync via the `storage` event; same-tab via `cdt:prefs-changed`.
+- **Recently used** is recorded only by real tool-page visits (`RecordVisit`), never inferred or seeded.
+- **Directory:** grouped-by-category remains default; filter/category/sort(A–Z, Z–A)/favorites-only/grid-list operate on the static list; no URL parameters (no indexable variants).
+- **Mobile homepage:** 6 featured cards visible + "View all N tools" link; remaining cards stay in the HTML (hidden < md) for content parity.
+- **SEO checker fix:** `_headers` production rule now inspects only the site-wide `/*` block (path-specific noindex for the JSON index is legitimate).
+
+## ADR-036 Workspace architecture and CSP-safe mounting (Prompt 10) — Accepted
+- **Mounting:** Astro `client:*` islands emit an inline bootstrap <script> and <style>, which `script-src 'self'` / `style-src 'self'` block (verified: 3 CSP violations in the fixture build). Workspaces are therefore mounted by an external bundled script (`src/islands/workspace/mount.ts` → `createRoot`) into a static placeholder. CSP is unchanged.
+- **CodeMirror styles:** style-mod uses constructable stylesheets only for ShadowRoot roots (document roots get a blocked <style>). Each editor mounts inside an open shadow root; `--cdt-*` custom properties inherit, so themes need no reconfiguration (only `EditorView.darkTheme` is synced). Verified: zero `securitypolicyviolation` events under production headers.
+- **State model:** framework-free controller (`src/workspace/controller.ts`) read by `useSyncExternalStore`. Status: empty · dirty · processing · success · invalid · cancelled · failed. Input revision vs output revision: output is *stale* when they differ; copy/download require `status==='success'` and not stale. Auto-processing is debounced (300 ms) and pauses above the soft limit.
+- **Worker protocol (ADR-024):** one worker entry per engine calling `exposeEngine`. `{type:'run',runId,input,options}` → `{type:'result'|'error'|'progress',runId,…}`. Runner keeps one active run; a new run, cancel, timeout or crash terminates the worker (engines are synchronous), responses with another runId or from a dropped worker are ignored, malformed responses fail the run.
+- **Limits (PROVISIONAL until Prompt 11 benchmarks):** hard 20 MiB, soft 1 MiB, worker threshold 256 KiB, timeout 30 s, debounce 300 ms, highlight cap 1,000,000 chars.
+- **Programmatic edits** (Sample, Clear, applying a fix) use `isolateHistory('full')` so Undo reverts exactly that action (found by E2E).
+- **Fixtures:** `/dev/workspace` is injected only for `astro dev` or `PUBLIC_CDT_FIXTURES=1` builds (`integrations/fixture-routes.mjs`); `pnpm test:e2e:workspace` builds to `dist-fixtures` and serves it with the production `_headers`. `check:build` fails if fixture code ships or if a non-published-tool page can reach an editor chunk.
+
+---
+
+### Sources consulted (2026-12-15)
+- Cloudflare Workers — Astro framework guide: https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/
+- Cloudflare Workers — Static Assets & SSG/404 routing: https://developers.cloudflare.com/workers/static-assets/ , https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/
+- Cloudflare Workers — Static assets configuration/bindings: https://developers.cloudflare.com/workers/static-assets/binding/
+- Tailwind CSS — Install with Astro: https://tailwindcss.com/docs/installation/framework-guides/astro
+- Astro — Styles and CSS: https://docs.astro.build/en/guides/styling/
+- Cloudflare Workers — HTML handling: https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/ (audit)
+- Google Search Central — Software App structured data: https://developers.google.com/search/docs/appearance/structured-data/software-app (audit)
+- Google — Build and submit a sitemap (lastmod accuracy; priority/changefreq ignored): https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap (Prompt 06)
+- Google — Block search indexing with noindex (must not be blocked by robots.txt): https://developers.google.com/search/docs/crawling-indexing/block-indexing (Prompt 06)
+- Google — Breadcrumb structured data (≥2 items; last item may omit `item`): https://developers.google.com/search/docs/appearance/structured-data/breadcrumb (Prompt 06)
+- Google — Site names (WebSite structured data on the home page): https://developers.google.com/search/docs/appearance/site-names (Prompt 06)
+- Vite — Worker options (`worker.format` default `'iife'`): https://v4.vite.dev/config/worker-options (audit; confirm against current Vite docs at Prompt 10)
+
+## ADR-037 JSON Minifier workspace defaults — Accepted (founder, Prompt 11)
+
+D4 and M6 use manual processing on first use. Persist only explicit auto-process choices. The input starts unwrapped, output wrapped and line numbers visible. Preserve Unicode and escape spelling with strict validation always active. Content review and publication require separate approval.
+
+## ADR-038 Shared transform host, JSON scanner & Formatter limits — Accepted (Prompt 13)
+
+- **Shared transform mounting:** `[slug].astro` uses `WorkspaceHost.astro` + `workspaceLoaders` (`src/islands/workspace/registry.ts` dynamic imports) and `ToolLayout.astro` wires `initShareButton` (`src/lib/share.ts`) so each `transform` tool isolates its worker and island chunk without copying Astro mount files.
+- **Shared JSON scanner (`src/engines/json-shared/scan.ts`):** Both `json-minify` and `json-format` share one iterative RFC 8259 scanner.
+- **Distinct Formatter resource limits:** Because formatting expands compact or nested JSON (up to quadratic indent growth), JSON Formatter enforces a `10 MiB` input limit, `512 KiB` soft/preview limit, `128 KiB` worker threshold, `2,500`-level nesting cap (`INPUT_TOO_DEEP`), and a pre-allocation `20 MiB` formatted-output cap (`OUTPUT_TOO_LARGE`).
+- **Accessibility & CLS fixes:** `CodeEditor.tsx` sets `tabindex="0"` on `.cm-content` so horizontal-overflow `.cm-scroller` passes WCAG `scrollable-region-focusable`; `ToolWorkspace.tsx` defaults `var(--cdt-split, 50%)` to eliminate first-paint vertical snapping on desktop.
+
+## ADR-039 Lossless JSON AST, zero-dependency Prompt 13 serializers & extended workspace modes — Accepted (Prompt 13A–13E)
+
+- **Shared iterative AST (`src/engines/json-shared/ast.ts`) & location (`location.ts`):** Converters, Viewer, Diff, and TypeScript inference use one iterative lossless RFC 8259 parser instead of `JSON.parse()` so arbitrary-precision numbers, raw decimal spelling, duplicate object keys, and exact key order remain intact without stack recursion overflow.
+- **Zero-dependency evaluation (`yaml`, `jsonrepair`):** Evaluated vs. in-house lossless implementations (AGENTS R3, TOOLS §1 Rule 6). For JSON → YAML (`json-to-yaml`), an in-house YAML 1.2 block emitter directly over `JsonAstNode` preserves raw numbers/key order, quotes YAML 1.1/1.2 ambiguous strings, emits zero unsafe `!!` tags, and costs `2.78 KiB` gzip (+ worker) instead of pulling the `yaml` package (~50 KiB) before YAML parsing is needed in Prompt 18. For JSON Repair (`json-repair`), a deterministic conservative character scanner fixes only well-defined near-JSON constructs, refuses missing values/ambiguous tokens, lists every edit line by line, and revalidates 100% of candidate output with strict `scanJson`.
+- **Workspace extensions (`ToolWorkspace.tsx` & specialized islands):** Added `outputMode?: 'editor' | 'report'`, `outputLanguage?: 'json' | 'plain'`, generic uploaded extension suffixes (`downloadUploadedSuffix`), and `info` diagnostic change banners (`Line X, col Y` jump buttons) so Validator, CSV, YAML, XML, TypeScript, and Repair reuse `ToolWorkspace`. `JsonViewer.tsx` (`tree`, WAI-ARIA tree with 500-row bounded rendering) and `JsonDiff.tsx` (`compare`, dual CodeMirror editors with serialized worker comparison) ship as dedicated islands reusing `CodeEditor`, `parts.tsx`, and `createRunner` with zero changes to `src/workspace/`.

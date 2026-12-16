@@ -1,0 +1,14 @@
+---
+/**
+ * INACTIVE advertisement slot (ADR-012: ads are not a launch prerequisite). Renders only a hidden,
+ * zero-height marker so the layout contract is testable: the slot sits BELOW the whole workspace,
+ * never between editors or inside toolbars. Loading / filled / unfilled / consent states and the
+ * reserved box arrive with Prompt 25; until then nothing is loaded, reserved or styled.
+ */
+interface Props {
+  placement: 'below-workspace';
+}
+const { placement } = Astro.props;
+---
+
+<div hidden data-ad-slot={placement}></div>

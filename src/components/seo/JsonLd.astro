@@ -1,0 +1,15 @@
+---
+/**
+ * SECURITY.md §3 exception (documented): JSON-LD is a non-executable data block, so CSP
+ * script-src does not apply and no CSP change is needed. The raw text must not be HTML-escaped,
+ * hence set:html — allowed ONLY here and ONLY with serializeJsonLd() output, which escapes
+ * < > & U+2028 U+2029 so no value can close the <script> element.
+ */
+interface Props {
+  /** Output of serializeJsonLd() — never pass anything else. */
+  json: string;
+}
+const { json } = Astro.props;
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

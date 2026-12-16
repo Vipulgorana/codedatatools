@@ -1,0 +1,75 @@
+---
+/**
+ * Shared document shell: SEO head (from PageSeo — no metadata here), theme init before first
+ * paint, skip link, header, <main id="main">, footer. Static: no hydrated islands by default.
+ */
+import '../styles/global.css';
+import type { PageSeo } from '../seo/meta';
+import type { Registry } from '../registry/types';
+import { registry } from '../registry';
+import { buildNavigation } from '../layout/navigation';
+import { publishedGuides } from '../seo/site-pages';
+import SeoHead from '../components/seo/SeoHead.astro';
+import SkipLink from '../components/layout/SkipLink.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Breadcrumb from '../components/layout/Breadcrumb.astro';
+import Container from '../components/ui/Container.astro';
+import SearchPalette from '../components/search/SearchPalette.astro';
+
+interface Props {
+  seo: PageSeo;
+  width?: 'tool' | 'content' | 'article';
+  /** Show the visible breadcrumb from seo.breadcrumb (same data as the JSON-LD). */
+  breadcrumb?: boolean;
+  /** Dev-only fixture previews pass a fixture registry; production always uses the real one. */
+  registryOverride?: Registry | undefined;
+}
+const { seo, width = 'content', breadcrumb = true, registryOverride } = Astro.props;
+const activeRegistry = registryOverride ?? registry;
+const nav = buildNavigation(activeRegistry, {
+  guidesPublished: (await publishedGuides()).length,
+});
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-search-index={
+    registryOverride && Astro.url.pathname.startsWith('/dev/')
+      ? '/dev/search-index-fixture.json'
+      : undefined
+  }
+>
+  <head>
+    <SeoHead seo={seo} />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/inter-latin-wght.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/jetbrains-mono-latin-wght.woff2"
+      crossorigin
+    />
+    <!-- Synchronous, same-origin (CSP script-src 'self'): applies the saved theme before first paint. -->
+    <script is:inline src="/theme-init.js"></script>
+  </head>
+  <body class="flex min-h-dvh flex-col bg-surface text-on-surface">
+    <SkipLink />
+    <Header nav={nav.primary} currentPath={seo.path} />
+    <main id="main" tabindex="-1" class="flex-1 outline-none">
+      <Container width={width} class="flex flex-col gap-lg py-xl">
+        {breadcrumb && <Breadcrumb items={seo.breadcrumb} />}
+        <slot />
+      </Container>
+    </main>
+    <Footer columns={nav.footer} />
+    <SearchPalette />
+  </body>
+</html>

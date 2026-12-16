@@ -1,0 +1,141 @@
+---
+/**
+ * Unified flat route for tools (/json-minifier) and categories (/json-tools) — ADR-008.
+ * Category pages: final design (Prompt 08, CategoryView). Tool pages: minimal body until the
+ * workspace (Prompts 10–11). Indexability via src/seo/readiness.ts. Drafts never reach this file.
+ */
+import { getEntry } from 'astro:content';
+import { registry } from '../registry';
+import type { Registry } from '../registry/types';
+import { assertValidRegistry } from '../registry/project-env';
+import { getRelatedTools } from '../registry/queries';
+import { buildSlugRoutes, type SlugPageData } from '../registry/routes';
+import { getActiveRegistry } from '../layout/dev-discovery';
+import { assertToolContentReady, categoryPage, guideSummaries, toolPage } from '../seo/site-pages';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLayout from '../layouts/ToolLayout.astro';
+import Button from '../components/ui/Button.astro';
+import ToolDocumentation from '../components/content/ToolDocumentation.astro';
+import WorkspaceHost from '../components/content/WorkspaceHost.astro';
+import { absoluteUrl } from '../seo/site';
+import { loadEngine } from '../registry/engines';
+import type { Engine } from '../workspace/contracts';
+import CategoryView from '../components/discovery/CategoryView.astro';
+
+export async function getStaticPaths() {
+  assertValidRegistry(registry); // invalid configuration fails the build
+  const { registry: activeRegistry, draftIds } = await getActiveRegistry();
+  const routes = buildSlugRoutes(activeRegistry);
+  for (const r of routes) {
+    if (r.props.kind === 'tool') {
+      if (!import.meta.env.DEV || !draftIds.has(r.props.tool.id)) {
+        // Functional readiness: published tools need approved, placeholder-free content.
+        assertToolContentReady(r.props.tool, await getEntry('tools', r.props.tool.id));
+      }
+    }
+  }
+  if (import.meta.env.DEV || process.env.PUBLIC_CDT_FIXTURES === '1') {
+    for (const tool of activeRegistry.tools) {
+      if (!tool.engine || routes.some((r) => r.params.slug === tool.slug)) continue;
+      const category = activeRegistry.categories.find((c) => c.id === tool.primaryCategory);
+      if (!category) throw new Error(`Missing category for ${tool.id}.`);
+      const seo = toolPage(tool);
+      if (!seo.canonical) throw new Error(`Missing canonical for ${tool.id}.`);
+      routes.push({
+        params: { slug: tool.slug },
+        props: {
+          kind: 'tool',
+          tool,
+          category,
+          related: getRelatedTools(activeRegistry, tool.id),
+          canonical: seo.canonical,
+          breadcrumb: seo.breadcrumb,
+        },
+      });
+    }
+  }
+  return routes.map((r) => ({
+    ...r,
+    props: {
+      ...r.props,
+      ...(import.meta.env.DEV ? { devRegistry: activeRegistry, devDraftIds: [...draftIds] } : {}),
+    },
+  }));
+}
+
+type Props = SlugPageData & { devRegistry?: Registry; devDraftIds?: string[] };
+const page = Astro.props;
+const activeRegistry = import.meta.env.DEV && page.devRegistry ? page.devRegistry : registry;
+const draftSet = new Set(import.meta.env.DEV && page.devDraftIds ? page.devDraftIds : []);
+const seo = page.kind === 'tool' ? toolPage(page.tool) : categoryPage(page.category.id);
+const entry = page.kind === 'tool' ? await getEntry('tools', page.tool.id) : undefined;
+const guides = page.kind === 'category' ? await guideSummaries() : [];
+const exampleToolId = page.kind === 'tool' ? page.tool.id : '';
+const exampleModule =
+  page.kind === 'tool' && page.tool.engine
+    ? ((await loadEngine(page.tool.engine.module)) as { engine: Engine })
+    : undefined;
+const exampleOutput = exampleModule
+  ? (input: string) => {
+      const result = exampleModule.engine(input, undefined, { progress: () => undefined });
+      if (!result.ok || result.output === undefined)
+        throw new Error(`Invalid documentation example for ${exampleToolId}.`);
+      return result.output;
+    }
+  : undefined;
+---
+
+{page.kind === 'tool' ? (
+  <ToolLayout
+    seo={seo}
+    toolId={page.tool.id}
+    toolName={page.tool.name}
+    description={page.tool.shortDescription}
+    registryOverride={import.meta.env.DEV && draftSet.size ? activeRegistry : undefined}
+    isDraft={import.meta.env.DEV && draftSet.has(page.tool.id)}
+  >
+    <Fragment slot="actions">
+      <Button
+        variant="secondary"
+        size="sm"
+        icon="share"
+        class="cdt-js-only"
+        data-share={absoluteUrl('/' + page.tool.slug)}
+      >
+        <span data-share-label>Share</span>
+      </Button>
+      <span role="status" class="sr-only" data-share-status></span>
+    </Fragment>
+    <Fragment slot="workspace">
+      {entry && page.tool.engine && (
+        <WorkspaceHost
+          id={page.tool.id}
+          name={page.tool.name}
+          slug={page.tool.slug}
+          sample={entry.data.examples[0]?.input ?? ''}
+        />
+      )}
+    </Fragment>
+    {entry && (
+      <ToolDocumentation
+        tool={page.tool}
+        entry={entry}
+        related={page.related}
+        exampleOutput={exampleOutput}
+        draftIds={draftSet}
+      />
+    )}
+  </ToolLayout>
+) : (
+  <BaseLayout
+    seo={seo}
+    registryOverride={import.meta.env.DEV && draftSet.size ? activeRegistry : undefined}
+  >
+    <CategoryView
+      registry={activeRegistry}
+      categoryId={page.category.id}
+      guides={guides}
+      draftIds={draftSet}
+    />
+  </BaseLayout>
+)}

@@ -1,0 +1,283 @@
+/**
+ * CodeMirror 6 editor (React wrapper). Mounted inside a SHADOW ROOT on purpose: style-mod only
+ * uses constructable `adoptedStyleSheets` (CSSOM — allowed by CSP `style-src 'self'`) when the
+ * root is a ShadowRoot; on the document root it injects a <style> element, which our CSP blocks
+ * and a static site cannot nonce. CSS variables inherit into the shadow tree, so theming works.
+ * (ADR-036.) User text lives only in the CodeMirror document — never persisted or sent anywhere.
+ */
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  redo,
+  redoDepth,
+  undo,
+  undoDepth,
+  isolateHistory,
+} from '@codemirror/commands';
+import { json } from '@codemirror/lang-json';
+import { syntaxHighlighting } from '@codemirror/language';
+import { Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
+import {
+  EditorView,
+  drawSelection,
+  Decoration,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+  placeholder as cmPlaceholder,
+} from '@codemirror/view';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import type { TextEdit } from '../../workspace/contracts';
+import { cdtHighlight, cdtTheme } from './editor-theme';
+
+export interface EditorHandle {
+  /** Document text exactly as the engine receives it (line breaks normalised to "\n"). */
+  getText(): string;
+  /** Replaces the whole document (one undoable step in editable editors). */
+  setText(text: string): void;
+  /** Applies non-overlapping edits as ONE transaction (one undo step). */
+  applyEdits(edits: readonly TextEdit[]): void;
+  undo(): void;
+  redo(): void;
+  /** Moves the cursor to a UTF-16 offset, scrolls it into view and focuses the editor. */
+  jumpTo(offset: number): void;
+  focus(): void;
+}
+
+export interface CodeEditorProps {
+  label: string;
+  language: 'json' | 'plain';
+  errorOffset?: number | undefined;
+  readOnly?: boolean;
+  wrap: boolean;
+  dark: boolean;
+  placeholder?: string;
+  /** Above this many UTF-16 units syntax highlighting is dropped (ADR-023, provisional). */
+  highlightMaxChars: number;
+  /** Read-only editors: the text to show (controlled from outside). */
+  value?: string;
+  onChange?: (info: { length: number }) => void;
+  onCursor?: (pos: { line: number; column: number }) => void;
+  onHistory?: (h: { canUndo: boolean; canRedo: boolean }) => void;
+  onSubmit?: () => void;
+  onDegraded?: (degraded: boolean) => void;
+  ref?: Ref<EditorHandle>;
+}
+
+export function CodeEditor({ ref, ...props }: CodeEditorProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const callbacks = useRef(props);
+  const wrapCompartment = useRef(new Compartment());
+  const darkCompartment = useRef(new Compartment());
+  const languageCompartment = useRef(new Compartment());
+  const undoHistory = useRef(new Compartment());
+  const diagnostic = useRef(new Compartment());
+  const degraded = useRef(false);
+  // Initial configuration is captured once; later changes flow through the compartments below.
+  const [init] = useState(() => ({
+    label: props.label,
+    language: props.language,
+    readOnly: props.readOnly ?? false,
+    placeholder: props.placeholder,
+    value: props.value ?? '',
+    wrap: props.wrap,
+    dark: props.dark,
+    highlightMaxChars: props.highlightMaxChars,
+  }));
+
+  useEffect(() => {
+    callbacks.current = props;
+  });
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    const mount = document.createElement('div');
+    mount.style.height = '100%';
+    shadow.append(mount);
+
+    const languageExtension: Extension = init.language === 'json' ? json() : [];
+    const extensions: Extension[] = [
+      cdtTheme,
+      diagnostic.current.of([]),
+      syntaxHighlighting(cdtHighlight, { fallback: false }),
+      lineNumbers(),
+      drawSelection(),
+      highlightActiveLine(),
+      highlightActiveLineGutter(),
+      languageCompartment.current.of(languageExtension),
+      wrapCompartment.current.of(init.wrap ? EditorView.lineWrapping : []),
+      darkCompartment.current.of(EditorView.darkTheme.of(init.dark)),
+      EditorView.contentAttributes.of({
+        'aria-label': init.label,
+        tabindex: '0',
+        spellcheck: 'false',
+        autocorrect: 'off',
+        autocapitalize: 'off',
+      }),
+      init.placeholder ? cmPlaceholder(init.placeholder) : [],
+      EditorView.updateListener.of((update) => {
+        const cb = callbacks.current;
+        if (update.docChanged) {
+          cb.onChange?.({ length: update.state.doc.length });
+          const tooBig = update.state.doc.length > init.highlightMaxChars;
+          if (tooBig !== degraded.current) {
+            degraded.current = tooBig;
+            cb.onDegraded?.(tooBig);
+            if (tooBig && !init.readOnly) cb.onHistory?.({ canUndo: false, canRedo: false });
+            // Dispatching inside an update is not allowed; reconfigure right after it.
+            queueMicrotask(() =>
+              viewRef.current?.dispatch({
+                effects: [
+                  languageCompartment.current.reconfigure(tooBig ? [] : languageExtension),
+                  ...(!init.readOnly
+                    ? [undoHistory.current.reconfigure(tooBig ? [] : history())]
+                    : []),
+                ],
+              }),
+            );
+          }
+        }
+        if (update.docChanged || update.selectionSet) {
+          const head = update.state.selection.main.head;
+          const line = update.state.doc.lineAt(head);
+          // Column counts Unicode code points (what people count), not UTF-16 units.
+          cb.onCursor?.({
+            line: line.number,
+            column:
+              head -
+              line.from +
+              1 -
+              (line.text.slice(0, head - line.from).match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)
+                ?.length ?? 0),
+          });
+        }
+        if (!init.readOnly && !degraded.current && update.docChanged) {
+          cb.onHistory?.({
+            canUndo: undoDepth(update.state) > 0,
+            canRedo: redoDepth(update.state) > 0,
+          });
+        }
+      }),
+    ];
+    if (init.readOnly) {
+      extensions.push(EditorState.readOnly.of(true)); // stays focusable/selectable; aria-readonly set by CM
+    } else {
+      extensions.push(
+        undoHistory.current.of(history()),
+        Prec.high(
+          keymap.of([
+            {
+              key: 'Mod-Enter',
+              run: () => {
+                callbacks.current.onSubmit?.();
+                return true;
+              },
+            },
+          ]),
+        ),
+        keymap.of([...defaultKeymap, ...historyKeymap]),
+      );
+    }
+
+    const view = new EditorView({
+      state: EditorState.create({ doc: init.value, extensions }),
+      parent: mount,
+    });
+    viewRef.current = view;
+    return () => {
+      view.destroy();
+      mount.remove();
+      viewRef.current = null;
+    };
+  }, [init]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const pos = props.errorOffset;
+    const mark =
+      pos === undefined
+        ? []
+        : EditorView.decorations.of(
+            Decoration.set([
+              Decoration.line({ class: 'cm-error-line' }).range(
+                view.state.doc.lineAt(Math.min(pos, view.state.doc.length)).from,
+              ),
+            ]),
+          );
+    view.dispatch({ effects: diagnostic.current.reconfigure(mark) });
+  }, [props.errorOffset]);
+  // Controlled value (read-only output editor).
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || props.value === undefined) return;
+    if (view.state.doc.toString() === props.value) return;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: props.value },
+      selection: { anchor: 0 },
+      annotations: Transaction.addToHistory.of(false),
+    });
+  }, [props.value]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: wrapCompartment.current.reconfigure(props.wrap ? EditorView.lineWrapping : []),
+    });
+  }, [props.wrap]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: darkCompartment.current.reconfigure(EditorView.darkTheme.of(props.dark)),
+    });
+  }, [props.dark]);
+
+  useImperativeHandle(
+    ref,
+    (): EditorHandle => ({
+      getText: () => viewRef.current?.state.doc.toString() ?? '',
+      setText(text) {
+        const view = viewRef.current;
+        if (!view) return;
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: text },
+          selection: { anchor: 0 },
+          scrollIntoView: true,
+          annotations: isolateHistory.of('full'), // never merged into the previous typing group
+        });
+      },
+      applyEdits(edits) {
+        viewRef.current?.dispatch({
+          changes: edits.map((e) => ({ from: e.from, to: e.to, insert: e.insert })),
+          annotations: isolateHistory.of('full'),
+        });
+      },
+      undo() {
+        const view = viewRef.current;
+        if (view) undo(view);
+      },
+      redo() {
+        const view = viewRef.current;
+        if (view) redo(view);
+      },
+      jumpTo(offset) {
+        const view = viewRef.current;
+        if (!view) return;
+        const anchor = Math.max(0, Math.min(offset, view.state.doc.length));
+        view.dispatch({
+          selection: { anchor, head: Math.min(anchor + 1, view.state.doc.length) },
+          effects: EditorView.scrollIntoView(anchor, { y: 'center' }),
+        });
+        view.focus();
+      },
+      focus: () => viewRef.current?.focus(),
+    }),
+    [],
+  );
+
+  return <div ref={hostRef} data-editor className="block h-full w-full" />;
+}

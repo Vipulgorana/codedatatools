@@ -1,0 +1,34 @@
+---
+/**
+ * Visible breadcrumb. Takes the SAME `seo.breadcrumb` array that produces BreadcrumbList JSON-LD,
+ * so the two cannot diverge (SEO.md §5). Renders nothing for fewer than 2 items.
+ */
+import type { Crumb } from '../../seo/jsonld';
+import TextLink from '../ui/TextLink.astro';
+
+interface Props {
+  items: readonly Crumb[];
+}
+const { items } = Astro.props;
+---
+
+{items.length >= 2 && (
+  <nav aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-xs text-label-sm text-on-surface-muted">
+      {items.map((c, i) =>
+        i === items.length - 1 ? (
+          <li aria-current="page" class="text-on-surface">
+            {c.name}
+          </li>
+        ) : (
+          <li class="flex items-center gap-xs">
+            <TextLink href={c.path} variant="subtle">
+              {c.name}
+            </TextLink>
+            <span aria-hidden="true">/</span>
+          </li>
+        ),
+      )}
+    </ol>
+  </nav>
+)}

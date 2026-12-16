@@ -1,0 +1,4 @@
+* text=auto eol=lf
+tests/fixtures/json-suite/test_parsing/* binary
+*.png binary
+*.woff2 binary

@@ -1,0 +1,33 @@
+---
+/**
+ * Inline status/banner (icon + title + text). Use `live` only for messages that appear after page
+ * load: error → role="alert", others → role="status". Static messages need no live role.
+ */
+import Icon from './Icon.astro';
+import { statusTones, type StatusTone } from './variants';
+
+interface Props {
+  tone?: StatusTone;
+  title: string;
+  live?: boolean;
+  class?: string;
+}
+const { tone = 'info', title, live = false, class: className } = Astro.props;
+const role = live ? (tone === 'error' ? 'alert' : 'status') : undefined;
+const { box, icon } = statusTones[tone];
+---
+
+<div
+  role={role}
+  class:list={['flex gap-sm rounded-md border border-border px-md py-sm', box, className]}
+>
+  <Icon name={icon} size={20} class="mt-0.5" />
+  <div class="flex flex-col gap-xs">
+    <p class="text-title-md">{title}</p>
+    {Astro.slots.has('default') && (
+      <div class="text-body-sm">
+        <slot />
+      </div>
+    )}
+  </div>
+</div>

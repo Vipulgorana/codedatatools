@@ -1,0 +1,31 @@
+---
+/**
+ * Material Symbols icon rendered as inline SVG (ADR-005). Decorative by default (aria-hidden);
+ * pass `label` only when the icon is the sole content conveying meaning.
+ */
+import { icons, ICON_VIEWBOX, type IconName } from '../../icons/material-symbols';
+
+interface Props {
+  name: IconName;
+  /** Rendered pixel size (square). Defaults to 1em so it follows surrounding text. */
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size, label, class: className } = Astro.props;
+const dimension = size ?? '1em';
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={ICON_VIEWBOX}
+  width={dimension}
+  height={dimension}
+  fill="currentColor"
+  focusable="false"
+  class:list={['inline-block shrink-0 align-middle', className]}
+  {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}
+>
+  <path d={icons[name]}></path>
+</svg>

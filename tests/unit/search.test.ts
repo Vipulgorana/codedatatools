@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import {
+  highlightRanges,
+  normalize,
+  prepare,
+  search,
+  terms,
+  type SearchRecord,
+} from '../../src/lib/search';
+import { buildSearchIndex } from '../../src/search/index-data';
+import { fixtureRegistry } from '../../src/dev/fixture-registry';
+import { registry } from '../../src/registry';
+
+const rec = (name: string, o: Partial<SearchRecord> = {}): SearchRecord => ({
+  id: name.toLowerCase().replace(/\W+/g, '-'),
+  name,
+  path: '/x',
+  description: '',
+  aliases: [],
+  categories: [],
+  ...o,
+});
+
+const catalogue = prepare([
+  rec('JSON Minifier', {
+    aliases: ['compress json', 'minify json'],
+    categories: ['JSON Tools'],
+    description: 'Remove whitespace from JSON data.',
+  }),
+  rec('JSON Formatter', {
+    aliases: ['pretty print json'],
+    categories: ['JSON Tools'],
+    description: 'Pretty-print JSON.',
+  }),
+  rec('JSON to CSV', { categories: ['JSON Tools'], description: 'Convert JSON arrays to CSV.' }),
+  rec('CSS Minifier', {
+    aliases: ['compress css'],
+    categories: ['CSS Tools'],
+    description: 'Reduce the size of CSS.',
+  }),
+  rec('Base64 Decoder', {
+    aliases: ['decode base64'],
+    categories: ['Encoding Tools'],
+    description: 'Decode Base64 to text.',
+  }),
+  rec('Unix Timestamp Converter', {
+    aliases: ['epoch converter'],
+    categories: ['Developer Utilities'],
+    description: 'Convert epoch time.',
+  }),
+]);
+const names = (q: string) => search(catalogue, q).map((h) => h.record.name);
+
+describe('normalisation', () => {
+  it('lower-cases, strips diacritics and punctuation, collapses whitespace', () => {
+    expect(normalize('  JSON—Minifier!! ')).toBe('json minifier');
+    expect(normalize('Résumé  café')).toBe('resume cafe');
+    expect(terms('  base64   DECODER ')).toEqual(['base64', 'decoder']);
+    expect(terms('  ...  ')).toEqual([]);
+  });
+});
+
+describe('ranking', () => {
+  it('empty or punctuation-only queries return nothing', () => {
+    expect(search(catalogue, '')).toEqual([]);
+    expect(search(catalogue, ' -- ')).toEqual([]);
+  });
+
+  it('exact name beats name prefix beats alias beats word matches', () => {
+    expect(search(catalogue, 'json minifier')[0]).toMatchObject({ score: 100 });
+    expect(names('json mini')[0]).toBe('JSON Minifier'); // name prefix (90)
+    const alias = search(catalogue, 'compress json')[0];
+    expect(alias).toMatchObject({ score: 80, alias: 'compress json' });
+    expect(alias?.record.name).toBe('JSON Minifier');
+  });
+
+  it('multi-term queries are AND, order-independent, prefix per term', () => {
+    expect(names('minifier css')).toEqual(['CSS Minifier']);
+    expect(names('min json')).toEqual(['JSON Minifier']);
+    expect(names('json zzz')).toEqual([]);
+  });
+
+  it('matches aliases, categories and descriptions with lower scores', () => {
+    expect(search(catalogue, 'epoch')[0]).toMatchObject({ score: 75, alias: 'epoch converter' });
+    expect(search(catalogue, 'encoding')[0]?.score).toBe(40);
+    expect(search(catalogue, 'arrays')[0]).toMatchObject({ score: 30 });
+  });
+
+  it('is deterministic: ties break by shorter name, then alphabetically', () => {
+    expect(names('json')).toEqual(['JSON to CSV', 'JSON Minifier', 'JSON Formatter']);
+    expect(names('json')).toEqual(names('JSON'));
+  });
+
+  it('respects the limit', () => {
+    expect(search(catalogue, 'json', 2)).toHaveLength(2);
+  });
+});
+
+describe('highlighting', () => {
+  it('returns ranges of word prefixes in the ORIGINAL text', () => {
+    expect(highlightRanges('JSON Minifier', 'json min')).toEqual([
+      [0, 4],
+      [5, 8],
+    ]);
+    expect(highlightRanges('Café Tools', 'cafe')).toEqual([[0, 4]]);
+    expect(highlightRanges('JSON', '')).toEqual([]);
+  });
+});
+
+describe('search index payload', () => {
+  it('production index includes only published tools and categories with published members', () => {
+    const idx = buildSearchIndex(registry);
+    expect(idx.tools).toHaveLength(12);
+    expect(idx.categories.map((c) => c.id)).toEqual(['json-tools', 'xml-tools', 'yaml-tools']);
+  });
+
+  it('fixture index has only metadata fields (no drafts, engines or docs)', () => {
+    const idx = buildSearchIndex(fixtureRegistry());
+    expect(idx.tools).toHaveLength(40);
+    expect(Object.keys(idx.tools[0] ?? {}).sort()).toEqual(
+      [
+        'aliases',
+        'categories',
+        'categoryLabel',
+        'description',
+        'icon',
+        'id',
+        'name',
+        'path',
+      ].sort(),
+    );
+    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(14);
+    const json = JSON.stringify(idx);
+    expect(json).not.toMatch(/"status"|"engine"|"seo"|"references"/);
+  });
+
+  it('palette alias example from Stitch: "compress json" → JSON Minifier first', () => {
+    const idx = buildSearchIndex(fixtureRegistry());
+    const hits = search(prepare(idx.tools), 'compress json');
+    expect(hits[0]?.record.id).toBe('json-minifier');
+  });
+});

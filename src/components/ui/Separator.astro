@@ -1,0 +1,14 @@
+---
+/** Decorative divider. Use `semantic` only when it marks a thematic break in content. */
+interface Props {
+  semantic?: boolean;
+  class?: string;
+}
+const { semantic = false, class: className } = Astro.props;
+---
+
+{semantic ? (
+  <hr class:list={['border-0 border-t border-border', className]} />
+) : (
+  <div aria-hidden="true" class:list={['border-t border-border', className]} />
+)}

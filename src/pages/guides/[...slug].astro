@@ -1,0 +1,77 @@
+---
+/**
+ * Guides: /guides/<slug> for published guides, and /guides (index) only when ≥1 guide is
+ * published — no placeholder pages. MINIMAL body; noindex until TEMPLATE_READY.guide.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import { registry } from '../../registry';
+import { isPublished } from '../../registry/queries';
+import type { ToolDefinition } from '../../registry/types';
+import { guidePage, guidesIndexPage, publishedGuides } from '../../seo/site-pages';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TextLink from '../../components/ui/TextLink.astro';
+
+export async function getStaticPaths() {
+  const guides = await publishedGuides();
+  const toolIds = new Set(registry.tools.map((t) => t.id));
+  for (const g of guides)
+    for (const id of g.data.relatedToolIds)
+      if (!toolIds.has(id)) throw new Error(`guide "${g.id}": unknown related tool "${id}"`);
+  if (guides.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { guide: undefined, guides } },
+    ...guides.map((g) => ({ params: { slug: g.id }, props: { guide: g, guides } })),
+  ];
+}
+
+interface Props {
+  guide: CollectionEntry<'guides'> | undefined;
+  guides: CollectionEntry<'guides'>[];
+}
+const { guide, guides } = Astro.props;
+const seo = guide ? guidePage(guide) : guidesIndexPage();
+const Content = guide ? (await render(guide)).Content : undefined;
+const relatedTools: ToolDefinition[] = guide
+  ? guide.data.relatedToolIds
+      .map((id) => registry.tools.find((t) => t.id === id))
+      .filter((t): t is ToolDefinition => t !== undefined && isPublished(t))
+  : [];
+---
+
+<BaseLayout seo={seo} width="article">
+  {guide && Content ? (
+    <article class="flex flex-col gap-md">
+      <h1 class="text-headline-lg-mobile md:text-headline-lg">{guide.data.title}</h1>
+      <p class="text-body-sm text-on-surface-muted">
+        Updated <time datetime={guide.data.dateModified}>{guide.data.dateModified}</time>
+      </p>
+      <div class="cdt-prose flex flex-col gap-md text-body-md">
+        <Content />
+      </div>
+      {relatedTools.length > 0 && (
+        <section class="flex flex-col gap-sm">
+          <h2 class="text-headline-md">Related tools</h2>
+          <ul>
+            {relatedTools.map((t) => (
+              <li>
+                <TextLink href={`/${t.slug}`}>{t.name}</TextLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  ) : (
+    <>
+      <h1 class="text-headline-lg-mobile md:text-headline-lg">Technical Guides</h1>
+      <ul class="flex flex-col gap-sm">
+        {guides.map((g) => (
+          <li>
+            <TextLink href={`/guides/${g.id}`}>{g.data.title}</TextLink>
+            <p class="text-body-sm text-on-surface-secondary">{g.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</BaseLayout>

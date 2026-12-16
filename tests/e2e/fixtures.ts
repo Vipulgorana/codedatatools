@@ -1,0 +1,50 @@
+import { test as base, expect } from '@playwright/test';
+
+/**
+ * Every test fails on CSP violations, uncaught page errors and console errors, and on any request
+ * to a third-party origin (SECURITY.md §2/§8).
+ */
+export const test = base.extend<{ guard: undefined }>({
+  guard: [
+    async ({ page, baseURL }, use) => {
+      const problems: string[] = [];
+      await page.addInitScript(() => {
+        document.addEventListener('securitypolicyviolation', (e) => {
+          (window as unknown as { __csp: string[] }).__csp ??= [];
+          (window as unknown as { __csp: string[] }).__csp.push(
+            `${e.violatedDirective} ${e.blockedURI}`,
+          );
+        });
+      });
+      page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+      page.on('console', (m) => {
+        if (m.type() === 'error' && !/404 \(Not Found\)/.test(m.text()))
+          problems.push(`console: ${m.text()}`);
+      });
+      page.on('request', (r) => {
+        const url = new URL(r.url());
+        if (!['localhost', '127.0.0.1'].includes(url.hostname) && url.protocol.startsWith('http'))
+          problems.push(`third-party request: ${r.url()}`);
+      });
+      await use(undefined);
+      const csp = await page
+        .evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? [])
+        .catch(() => []);
+      expect([...problems, ...csp.map((c) => `CSP: ${c}`)], `on ${baseURL}`).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+export const PAGES = [
+  '/',
+  '/tools',
+  '/json-tools',
+  '/json-minifier',
+  '/guides',
+  '/guides/json-minification',
+  '/guides/fix-invalid-json',
+  '/no-such-page',
+] as const;

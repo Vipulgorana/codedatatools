@@ -1,0 +1,63 @@
+---
+/**
+ * Tool card (DESIGN.md §5.4; Stitch screens 1, 4, 6). The card is one link (tool name = accessible
+ * name); the favorite star is a SIBLING button positioned over the corner, never inside the link.
+ */
+import type { ToolDefinition } from '../../registry/types';
+import Icon from '../ui/Icon.astro';
+import Badge from '../ui/Badge.astro';
+import FavoriteButton from '../search/FavoriteButton.astro';
+
+interface Props {
+  tool: ToolDefinition;
+  /** Optional mono label (e.g. primary category on mixed listings). */
+  label?: string | undefined;
+  showIcon?: boolean;
+  headingLevel?: 2 | 3;
+  /** Show the favorite star. */
+  favoritable?: boolean;
+  /** Dev-only Draft badge; never rendered in production/preview builds. */
+  draft?: boolean | undefined;
+}
+const {
+  tool,
+  label,
+  showIcon = true,
+  headingLevel = 3,
+  favoritable = true,
+  draft = false,
+} = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<div class="relative h-full">
+  <a
+    href={`/${tool.slug}`}
+    class:list={[
+      'group flex h-full flex-col gap-xs rounded-md border border-border bg-surface p-md transition-colors duration-100 hover:border-border-strong hover:bg-surface-secondary',
+      favoritable && 'html-js:pr-12',
+    ]}
+    data-tool-card={tool.id}
+  >
+    <span class="flex items-start justify-between gap-sm">
+      <span class="flex min-w-0 items-center gap-sm">
+        {showIcon && <Icon name={tool.icon} size={20} class="text-on-surface-secondary" />}
+        <Heading class="text-title-md text-on-surface">{tool.name}</Heading>
+      </span>
+      {(label || (import.meta.env.DEV && draft)) && (
+        <span class="flex shrink-0 items-center gap-xs">
+          {import.meta.env.DEV && draft && (
+            <Badge tone="neutral" icon={null}>
+              Draft
+            </Badge>
+          )}
+          {label && <span class="font-mono text-mono-sm text-on-surface-muted">{label}</span>}
+        </span>
+      )}
+    </span>
+    <span class="text-body-sm text-on-surface-secondary">{tool.shortDescription}</span>
+  </a>
+  {favoritable && (
+    <FavoriteButton toolId={tool.id} toolName={tool.name} class="absolute top-sm right-sm" />
+  )}
+</div>

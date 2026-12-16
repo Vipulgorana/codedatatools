@@ -1,0 +1,443 @@
+@import 'tailwindcss';
+
+/*
+ * CodeDataTools design tokens — single source (docs/DESIGN.md §3).
+ * Provenance per value: [R] retrieved from Stitch · [C] contrast correction (founder-approved, Prompt 04)
+ * · [P] proposed. Each colour is defined ONCE with light-dark(); the active scheme comes from
+ * `color-scheme` (system by default; `.light` / `.dark` on <html> override — wired in Prompt 07).
+ */
+
+/* ---------- Fonts (self-hosted, OFL-1.1; see public/fonts/LICENSE-*) ---------- */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-wght.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Metric-matched fallbacks keep line metrics stable until local WOFF2 files finish swapping (RISKS T23). */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Roboto');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Consolas'), local('Cascadia Mono'), local('Courier New');
+  size-adjust: 109%;
+  ascent-override: 93%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+/* ---------- Theme switching ---------- */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light dark;
+}
+/* On <html> (Prompt 07 theme setting) or on any subtree (dev showcase). light-dark() resolves
+   per element, so tokens follow the nearest color-scheme. */
+.light {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
+/* ---------- Semantic colour tokens (light, dark) ---------- */
+:root {
+  --cdt-primary: light-dark(#2563eb, #60a5fa); /* [R] */
+  --cdt-on-primary: light-dark(#ffffff, #0b0f14); /* [R] */
+  --cdt-primary-hover: light-dark(#1d4ed8, #93c5fd); /* [R] light · [P] dark (D12) */
+  --cdt-primary-container: light-dark(#eef0ff, #172554); /* [R] */
+  --cdt-on-primary-container: light-dark(#002a78, #dbeafe); /* [R] */
+
+  --cdt-surface: light-dark(#ffffff, #0b0f14); /* [R] */
+  --cdt-on-surface: light-dark(#111827, #f1f5f9); /* [R] */
+  --cdt-surface-secondary: light-dark(#f8fafc, #111827); /* [R] */
+  --cdt-on-surface-secondary: light-dark(
+    #5f6f86,
+    #94a3b8
+  ); /* [C] light was #64748B (4.34:1 on muted) */
+  --cdt-surface-muted: light-dark(#f1f5f9, #1e293b); /* [R] */
+  --cdt-on-surface-muted: light-dark(#627188, #94a3b8); /* [R] */
+  --cdt-editor: light-dark(#ffffff, #0d1117); /* [R] */
+  --cdt-on-editor: light-dark(#111827, #f1f5f9); /* [R] */
+
+  --cdt-border: light-dark(#e2e8f0, #263244); /* [R] structural/decorative only */
+  --cdt-border-strong: light-dark(#cbd5e1, #334155); /* [R] structural/decorative only */
+  --cdt-border-input: light-dark(#768599, #64748b); /* [C] form-control boundary ≥3:1 */
+
+  /* Status: *-fg for text/icons (≥4.5:1), containers [R] for banners/badges. */
+  --cdt-success-fg: light-dark(#15803d, #4ade80); /* [R] light · [C] dark */
+  --cdt-error-fg: light-dark(#b91c1c, #f87171); /* [C] #DC2626 was 4.41:1 on muted; dark [C] */
+  --cdt-warning-fg: light-dark(#b45309, #fbbf24); /* [C] #D97706 was 3.19:1 as text */
+  --cdt-success-container: light-dark(#f0fdf4, #052e16); /* [R] */
+  --cdt-on-success-container: light-dark(#14532d, #bbf7d0); /* [R] */
+  --cdt-error-container: light-dark(#fef2f2, #450a0a); /* [R] */
+  --cdt-on-error-container: light-dark(#7f1d1d, #fecaca); /* [R] */
+  --cdt-warning-container: light-dark(#fffbeb, #451a03); /* [R] */
+  --cdt-on-warning-container: light-dark(#78350f, #fde68a); /* [R] */
+
+  --cdt-logo-tile: light-dark(#111827, #ffffff); /* [R] logo spec */
+  --cdt-logo-center: #05fcc0; /* [R] logo spec — never themed */
+  /* Editor syntax colours [C] — each ≥ 4.5:1 on editor + surface-secondary in both themes. */
+  --cdt-hl-property: light-dark(#1d4ed8, #93c5fd);
+  --cdt-hl-string: light-dark(#0f766e, #5eead4);
+  --cdt-hl-number: light-dark(#b45309, #fbbf24);
+  --cdt-hl-atom: light-dark(#6d28d9, #c4b5fd);
+  --cdt-hl-punct: light-dark(#475569, #94a3b8);
+
+  --cdt-focus-ring: var(--cdt-primary); /* [R] pattern */
+
+  /* Elevation [R] — two layers so each theme gets its exact spec shadow. */
+  --cdt-shadow-overlay:
+    0 4px 16px light-dark(rgb(15 23 42 / 0.08), transparent),
+    0 4px 20px light-dark(transparent, rgb(0 0 0 / 0.45));
+}
+
+/* Fallback for browsers without light-dark() (RISKS T21): light theme only, so text and
+   surfaces never resolve to "no colour". Kept in sync by tests/unit/design-tokens.test.ts. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --cdt-primary: #2563eb;
+    --cdt-on-primary: #ffffff;
+    --cdt-primary-hover: #1d4ed8;
+    --cdt-primary-container: #eef0ff;
+    --cdt-on-primary-container: #002a78;
+    --cdt-surface: #ffffff;
+    --cdt-on-surface: #111827;
+    --cdt-surface-secondary: #f8fafc;
+    --cdt-on-surface-secondary: #5f6f86;
+    --cdt-surface-muted: #f1f5f9;
+    --cdt-on-surface-muted: #627188;
+    --cdt-editor: #ffffff;
+    --cdt-on-editor: #111827;
+    --cdt-border: #e2e8f0;
+    --cdt-border-strong: #cbd5e1;
+    --cdt-border-input: #768599;
+    --cdt-success-fg: #15803d;
+    --cdt-error-fg: #b91c1c;
+    --cdt-warning-fg: #b45309;
+    --cdt-success-container: #f0fdf4;
+    --cdt-on-success-container: #14532d;
+    --cdt-error-container: #fef2f2;
+    --cdt-on-error-container: #7f1d1d;
+    --cdt-warning-container: #fffbeb;
+    --cdt-on-warning-container: #78350f;
+    --cdt-logo-tile: #111827;
+    --cdt-hl-property: #1d4ed8;
+    --cdt-hl-string: #0f766e;
+    --cdt-hl-number: #b45309;
+    --cdt-hl-atom: #6d28d9;
+    --cdt-hl-punct: #475569;
+    --cdt-shadow-overlay: 0 4px 16px rgb(15 23 42 / 0.08);
+  }
+}
+
+/* ---------- Tailwind theme mapping (utilities: bg-surface, text-on-surface, …) ---------- */
+@theme inline {
+  --color-primary: var(--cdt-primary);
+  --color-on-primary: var(--cdt-on-primary);
+  --color-primary-hover: var(--cdt-primary-hover);
+  --color-primary-container: var(--cdt-primary-container);
+  --color-on-primary-container: var(--cdt-on-primary-container);
+  --color-surface: var(--cdt-surface);
+  --color-on-surface: var(--cdt-on-surface);
+  --color-surface-secondary: var(--cdt-surface-secondary);
+  --color-on-surface-secondary: var(--cdt-on-surface-secondary);
+  --color-surface-muted: var(--cdt-surface-muted);
+  --color-on-surface-muted: var(--cdt-on-surface-muted);
+  --color-editor: var(--cdt-editor);
+  --color-on-editor: var(--cdt-on-editor);
+  --color-border: var(--cdt-border);
+  --color-border-strong: var(--cdt-border-strong);
+  --color-border-input: var(--cdt-border-input);
+  --color-success-fg: var(--cdt-success-fg);
+  --color-error-fg: var(--cdt-error-fg);
+  --color-warning-fg: var(--cdt-warning-fg);
+  --color-success-container: var(--cdt-success-container);
+  --color-on-success-container: var(--cdt-on-success-container);
+  --color-error-container: var(--cdt-error-container);
+  --color-on-error-container: var(--cdt-on-error-container);
+  --color-warning-container: var(--cdt-warning-container);
+  --color-on-warning-container: var(--cdt-on-warning-container);
+  --color-brand-mint: #10b981; /* [R] sparse brand accent (not the logo centre) */
+  --shadow-overlay: var(--cdt-shadow-overlay);
+}
+
+@theme {
+  /* Typography [R] */
+  --font-sans:
+    'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, 'SFMono-Regular', 'Cascadia Mono',
+    Consolas, monospace;
+
+  --text-headline-lg: 30px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 24px;
+  --text-headline-lg-mobile--line-height: 30px;
+  --text-headline-lg-mobile--letter-spacing: -0.02em;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: -0.005em;
+  --text-title-md--font-weight: 600;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 22px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.01em;
+  --text-label-sm--font-weight: 500;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 18px;
+
+  /* Spacing [R] — named steps on the 4/8 scale (p-xs … p-4xl). Numeric Tailwind spacing stays available. */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+  --spacing-4xl: 64px;
+
+  /* Radius [R] — Stitch "DEFAULT 6px" is exposed as rounded-base. */
+  --radius-sm: 4px;
+  --radius-base: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Layout widths [R] (prose [I] from Stitch max-w-4xl) */
+  --container-tool: 1440px;
+  --container-content: 1200px;
+  --container-article: 896px;
+
+  /* Motion [R] */
+  --ease-state: ease-out;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background-color: var(--cdt-surface);
+    color: var(--cdt-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* WCAG 2.4.11: keep focused elements clear of the 60px sticky header (Prompt 07). */
+    scroll-padding-top: 72px;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cdt-focus-ring);
+    outline-offset: 2px;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--cdt-primary);
+  }
+  ::selection {
+    background-color: var(--cdt-primary-container);
+    color: var(--cdt-on-primary-container);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Logo fills (themed via tokens; geometry untouched) ---------- */
+.cdt-logo-tile {
+  fill: var(--cdt-logo-tile);
+}
+.cdt-logo-center {
+  fill: var(--cdt-logo-center);
+}
+
+/* ---------- Markdown documentation bodies (tool docs, guides) ---------- */
+.cdt-prose {
+  line-height: 1.65;
+}
+.cdt-prose h2 {
+  font-size: var(--text-headline-md);
+  line-height: var(--text-headline-md--line-height);
+  font-weight: 600;
+  margin-top: var(--spacing-lg);
+  color: var(--cdt-on-surface);
+}
+.cdt-prose h3 {
+  font-size: var(--text-title-lg);
+  line-height: var(--text-title-lg--line-height);
+  font-weight: 600;
+  margin-top: var(--spacing-sm);
+  color: var(--cdt-on-surface);
+}
+.cdt-prose p,
+.cdt-prose li {
+  color: var(--cdt-on-surface-secondary);
+}
+.cdt-prose strong {
+  font-weight: 600;
+  color: var(--cdt-on-surface);
+}
+.cdt-prose ul,
+.cdt-prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-left: var(--spacing-xl);
+}
+.cdt-prose ul {
+  list-style: disc;
+}
+.cdt-prose ol {
+  list-style: decimal;
+}
+.cdt-prose a {
+  color: var(--cdt-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cdt-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  color: var(--cdt-on-surface);
+  background: var(--cdt-surface-secondary);
+  border: 1px solid var(--cdt-border);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+}
+.cdt-prose pre {
+  overflow-x: auto;
+  border: 1px solid var(--cdt-border);
+  border-radius: var(--radius-md);
+  background: var(--cdt-surface-secondary);
+  padding: var(--spacing-md);
+}
+
+/* ---------- Theme toggle & mobile menu (progressive enhancement; html.js set by theme-init.js) ---------- */
+.cdt-theme-icon-light,
+.cdt-theme-icon-dark,
+.cdt-menu-open-icon {
+  display: none;
+}
+html[data-theme-pref='light'] .cdt-theme-icon-system,
+html[data-theme-pref='dark'] .cdt-theme-icon-system,
+[aria-expanded='true'] > .cdt-menu-closed-icon {
+  display: none;
+}
+html[data-theme-pref='light'] .cdt-theme-icon-light,
+html[data-theme-pref='dark'] .cdt-theme-icon-dark,
+[aria-expanded='true'] > .cdt-menu-open-icon {
+  display: inline-block;
+}
+/* Without JavaScript: no toggle/menu button, and the mobile nav panel stays visible. */
+html:not(.js) .cdt-theme-toggle,
+html:not(.js) .cdt-js-only {
+  display: none;
+}
+html.js .cdt-mobile-nav:not([data-open]) {
+  display: none;
+}
+
+/* ---------- Search palette, favorites, directory views (Prompt 09) ---------- */
+@custom-variant html-js (&:where(.js *));
+.cdt-search-dialog {
+  margin-inline: auto;
+  margin-top: min(12vh, 64px);
+  max-height: calc(100dvh - 2 * min(12vh, 64px));
+  width: calc(100% - 2 * var(--spacing-lg));
+}
+.cdt-search-dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+.cdt-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  border-radius: var(--radius-base);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--cdt-on-surface);
+  min-height: 44px;
+}
+.cdt-option[aria-selected='true'] {
+  background: var(--cdt-primary-container);
+  color: var(--cdt-on-primary-container);
+}
+.cdt-option[aria-selected='true'] span {
+  color: inherit;
+}
+.cdt-mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+.cdt-fav[aria-pressed='true'] {
+  color: var(--cdt-warning-fg);
+}
+[data-directory][data-view='list'] .cdt-tool-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cdt-search-dialog[open] {
+    animation: cdt-pop var(--default-transition-duration, 150ms) cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+@keyframes cdt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

@@ -1,0 +1,22 @@
+---
+/** Honest empty state for listings with no published content (no fake items, no counts). */
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<div
+  class="flex flex-col items-start gap-sm rounded-md border border-dashed border-border bg-surface-secondary p-xl"
+  data-empty-state
+>
+  <Icon name="info" size={20} class="text-on-surface-secondary" />
+  <p class="text-title-md text-on-surface">{title}</p>
+  {Astro.slots.has('default') && (
+    <div class="text-body-sm text-on-surface-secondary">
+      <slot />
+    </div>
+  )}
+</div>

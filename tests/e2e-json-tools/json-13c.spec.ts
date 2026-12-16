@@ -1,0 +1,84 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test, expect } from '../e2e/fixtures';
+
+test('json-viewer: accessible tree navigation, search, path copy, CSP, screenshots and axe', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(60_000);
+  const isChromium = info.project.name.startsWith('chromium');
+  if (isChromium) {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
+
+  const res = await page.goto('/json-viewer');
+  expect(res?.status()).toBe(200);
+  expect(res?.headers()['content-security-policy']).toContain("style-src 'self'");
+  await expect(page.locator('h1')).toHaveText('JSON Viewer');
+
+  const ws = page.locator('[data-workspace]');
+  await page.getByRole('button', { name: 'Sample', exact: true }).click();
+  await page.getByRole('button', { name: 'View JSON Tree', exact: true }).click();
+  await expect(ws).toHaveAttribute('data-status', 'success');
+  await page.getByRole('button', { name: 'Expand level' }).click();
+  await page.getByRole('button', { name: 'Expand level' }).click();
+  await expect(ws.locator('[data-json-tree]')).toContainText('90071992547409931234');
+
+  // Filter + Copy path
+  await page.getByLabel('Filter JSON tree').fill('price');
+  const priceItem = page.getByRole('treeitem').filter({ hasText: 'price' }).first();
+  await priceItem.click();
+  await expect(ws.locator('[data-node-inspector]')).toContainText('$.items[0].price');
+  if (isChromium) {
+    await page.getByRole('button', { name: 'Copy path' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('$.items[0].price');
+  }
+  await page.getByLabel('Filter JSON tree').fill('');
+
+  if (info.project.name === 'chromium' || info.project.name === 'chromium-mobile') {
+    await page.screenshot({
+      path: `test-results/json-13c/${info.project.name}-viewer.png`,
+      fullPage: true,
+    });
+  }
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+});
+
+test('json-diff: two independent editors, structural comparison, step navigation, CSP and axe', async ({
+  page,
+}, info) => {
+  test.setTimeout(60_000);
+  expect((await page.goto('/json-diff'))?.status()).toBe(200);
+  await expect(page.locator('h1')).toHaveText('JSON Diff');
+
+  const ws = page.locator('[data-workspace]');
+  await page.getByRole('button', { name: 'Sample pair' }).click();
+  await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();
+  await expect(ws).toHaveAttribute('data-status', 'success');
+  await expect(ws.locator('[data-diff-results]')).toContainText('+ Added');
+  await expect(ws.locator('[data-diff-results]')).toContainText('~ Changed');
+  await expect(ws.locator('[data-diff-results]')).toContainText('$.precision');
+
+  await page.getByLabel('Numeric comparison mode').selectOption('numeric-value');
+  await expect(ws.locator('[data-diff-results]')).not.toContainText('$.precision');
+
+  if (info.project.name === 'chromium' || info.project.name === 'chromium-mobile') {
+    await page.screenshot({
+      path: `test-results/json-13c/${info.project.name}-diff.png`,
+      fullPage: true,
+    });
+  }
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+});

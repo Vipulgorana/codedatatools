@@ -1,0 +1,53 @@
+---
+/**
+ * Light → Dark → System toggle (ADR-013). Static HTML + a small bundled script (no hydration).
+ * Hidden without JavaScript (the `js` class is set by /theme-init.js); system theme still works.
+ * The visible icon follows html[data-theme-pref], which theme-init.js sets before first paint.
+ */
+import Icon from '../ui/Icon.astro';
+import { iconButtonClass } from '../ui/variants';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Color theme: System. Switch to Light"
+  class:list={[iconButtonClass, 'cdt-theme-toggle']}
+>
+  <Icon name="contrast" size={18} class="cdt-theme-icon-system" />
+  <Icon name="light_mode" size={18} class="cdt-theme-icon-light" />
+  <Icon name="dark_mode" size={18} class="cdt-theme-icon-dark" />
+</button>
+
+<script>
+  import { applyPref, nextPref, readPref, toggleLabel, writePref } from '../../lib/theme';
+
+  const storage = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  })();
+  const root = document.documentElement;
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    let pref = readPref(storage);
+    button.setAttribute('aria-label', toggleLabel(pref));
+    button.addEventListener('click', () => {
+      pref = nextPref(pref);
+      applyPref(root, pref);
+      writePref(storage, pref);
+      button.setAttribute('aria-label', toggleLabel(pref));
+    });
+  }
+
+  // Keep several tabs in sync.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== 'cdt:theme') return;
+    const pref = readPref(storage);
+    applyPref(root, pref);
+    for (const b of document.querySelectorAll('[data-theme-toggle]'))
+      b.setAttribute('aria-label', toggleLabel(pref));
+  });
+</script>

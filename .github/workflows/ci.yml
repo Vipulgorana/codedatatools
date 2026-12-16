@@ -1,0 +1,82 @@
+# CI gates (TESTING.md §3/§7). Still to be added as their tooling lands:
+# lhci (Prompt 22); Firefox/WebKit nightly matrix (Prompt 22).
+# No secrets or external services are required.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable pnpm (version from package.json packageManager)
+        run: corepack enable
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm check
+
+      - name: Lint and formatting
+        run: pnpm lint
+
+      - name: Registry validation
+        run: pnpm check:registry
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build (preview mode — the default; everything noindex)
+        run: pnpm build
+
+      - name: Build output checks (no dev pages, inline code, external resources, drafts)
+        run: pnpm check:build
+
+      - name: SEO checks on preview build
+        run: pnpm check:seo
+
+      - name: Build (production mode)
+        run: pnpm build
+        env:
+          PUBLIC_SITE_ENV: production
+
+      - name: SEO checks on production build
+        run: pnpm check:seo && pnpm check:build
+        env:
+          PUBLIC_SITE_ENV: production
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: E2E + accessibility (Playwright + axe, served by Wrangler)
+        run: pnpm test:e2e
+
+      - name: JSON Minifier candidate (strict CSP, three browser engines)
+        run: pnpm test:e2e:minifier review.spec.ts
+
+      - name: Dependency audit (production, high+)
+        run: pnpm audit --prod --audit-level high

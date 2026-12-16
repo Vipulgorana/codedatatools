@@ -1,0 +1,47 @@
+---
+/**
+ * Reusable CSP-safe React workspace host for transform tools (ADR-036).
+ * Reserves layout height before hydration to keep CLS near zero and dynamically loads only
+ * the matching tool island module at runtime.
+ */
+interface Props {
+  id: string;
+  name: string;
+  slug: string;
+  sample: string;
+}
+const { id, name, slug, sample } = Astro.props;
+---
+
+<div data-workspace-mount data-tool-id={id} data-name={name} data-slug={slug} data-sample={sample}>
+  <div class="flex flex-col gap-md" aria-hidden="true">
+    <div class="flex min-h-[88px] items-center rounded-md border border-border bg-surface-secondary p-sm sm:min-h-[50px]">
+      <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+    </div>
+    <div class="h-[40px] rounded-md border border-border bg-surface-secondary lg:hidden"></div>
+    <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1fr)_8px_minmax(0,1fr)] lg:gap-0">
+      <div class="h-[calc(39px+min(52dvh,460px))] rounded-md border border-border bg-editor"></div>
+      <div class="hidden lg:block"></div>
+      <div class="hidden h-[calc(39px+min(52dvh,460px))] rounded-md border border-border bg-editor lg:block"></div>
+    </div>
+    <div class="min-h-[44px] rounded-md border border-border bg-surface-secondary px-md py-sm"></div>
+    <div class="min-h-[20px]"></div>
+  </div>
+</div>
+<noscript>Enable JavaScript to use the editors.</noscript>
+<script>
+  import { createElement } from 'react';
+  import { mountWorkspace } from '../../islands/workspace/mount';
+  import { workspaceLoaders } from '../../islands/workspace/registry';
+
+  const host = document.querySelector<HTMLElement>('[data-workspace-mount]');
+  if (host) {
+    const { toolId = '', name = '', slug = '', sample = '' } = host.dataset;
+    const load = workspaceLoaders[toolId];
+    if (load) {
+      void load().then((Component) =>
+        mountWorkspace(host, () => createElement(Component, { name, slug, sample })),
+      );
+    }
+  }
+</script>

@@ -1,0 +1,166 @@
+---
+/**
+ * Homepage body (Stitch screens 1–3). Hero (+ search entry) → Recently used → Favorites →
+ * featured tools → categories → guides. Recently used / Favorites ship hidden and are filled
+ * client-side from this browser's own stored tool IDs (src/client/home-personal.ts).
+ * With an empty catalogue an honest empty state replaces listings.
+ */
+import type { Registry } from '../../registry/types';
+import { homeData } from '../../layout/discovery';
+import ToolGrid from './ToolGrid.astro';
+import CategoryGrid from './CategoryGrid.astro';
+import EmptyState from './EmptyState.astro';
+import GuideList, { type GuideSummary } from './GuideList.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import TextLink from '../ui/TextLink.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  registry: Registry;
+  guides: readonly GuideSummary[];
+  draftIds?: ReadonlySet<string> | undefined;
+}
+const { registry, guides, draftIds } = Astro.props;
+const data = homeData(registry);
+const MOBILE_FEATURED = 6;
+const clearClass =
+  'cdt-js-only min-h-8 rounded-sm px-sm text-label-sm text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface';
+---
+
+<section class="flex flex-col gap-md border-b border-border pb-xl" aria-labelledby="home-title">
+  <h1 id="home-title" class="text-headline-lg-mobile md:text-headline-lg">
+    Free Online Developer Tools
+  </h1>
+  <p class="text-body-md text-on-surface-secondary">Free online tools for code, text and data.</p>
+  {data.total > 0 && (
+    <a
+      href="/tools"
+      data-search-open="all"
+      class="flex min-h-12 max-w-[672px] items-center gap-md rounded-md border border-border-input bg-surface px-md text-body-md text-on-surface-muted hover:border-on-surface-muted"
+    >
+      <Icon name="search" size={20} />
+      <span class="flex-1">Search tools by name or task…</span>
+      <kbd
+        class="hidden rounded-sm border border-border bg-surface-secondary px-xs font-mono text-mono-sm md:inline"
+        data-shortcut-hint
+      >
+        ⌘K
+      </kbd>
+    </a>
+  )}
+  {data.quickLinks.length > 0 && (
+    <nav aria-label="Quick access" class="flex flex-wrap items-center gap-xs">
+      <span class="text-label-sm text-on-surface-muted">Quick access:</span>
+      {data.quickLinks.map((t) => (
+        <a
+          href={`/${t.slug}`}
+          class="inline-flex min-h-8 items-center gap-xs rounded-sm border border-border bg-surface-secondary px-sm text-label-sm text-on-surface hover:border-border-strong"
+        >
+          <span>{t.name}</span>
+          {import.meta.env.DEV && draftIds?.has(t.id) && (
+            <span class="rounded-sm border border-border bg-surface px-xs font-mono text-mono-sm text-on-surface-muted">
+              Draft
+            </span>
+          )}
+        </a>
+      ))}
+    </nav>
+  )}
+</section>
+
+<section
+  id="recent"
+  class="flex flex-col gap-sm"
+  aria-labelledby="recent-title"
+  hidden
+  data-recent-section
+>
+  <div class="flex items-center justify-between">
+    <h2 id="recent-title" class="text-label-md text-on-surface-secondary">
+      Recently used
+    </h2>
+    <button type="button" class={clearClass} data-clear-recent>
+      Clear history
+    </button>
+  </div>
+  <ul class="grid grid-cols-1 gap-xs sm:grid-cols-2 lg:grid-cols-4"></ul>
+</section>
+
+<section
+  id="favorites"
+  class="flex flex-col gap-sm"
+  aria-labelledby="favorites-title"
+  hidden
+  data-favorites-section
+>
+  <div class="flex items-center justify-between">
+    <h2 id="favorites-title" class="text-label-md text-on-surface-secondary">
+      Favorites
+    </h2>
+    <button type="button" class={clearClass} data-clear-favorites>
+      Clear favorites
+    </button>
+  </div>
+  <ul class="grid grid-cols-1 gap-xs sm:grid-cols-2 lg:grid-cols-4"></ul>
+</section>
+
+{data.total === 0 ? (
+  <EmptyState title="Tools are being prepared">
+    <p>
+      No tools are published yet. Each tool is released only after its processing engine, tests and
+      documentation are complete.
+    </p>
+  </EmptyState>
+) : (
+  <>
+    {data.featured.length > 0 && (
+      <section class="flex flex-col gap-md" aria-labelledby="featured-title">
+        <SectionHeading id="featured-title">
+          Featured Tools
+          <TextLink slot="action" href="/tools" variant="action" class="text-label-md">
+            {data.total === 1 ? 'View the tool' : `All ${data.total} tools`}{' '}
+            <Icon name="arrow_forward" size={16} />
+          </TextLink>
+        </SectionHeading>
+        <ToolGrid tools={data.featured} mobileLimit={MOBILE_FEATURED} draftIds={draftIds} />
+        {data.featured.length > MOBILE_FEATURED && (
+          <TextLink href="/tools" variant="action" class="text-label-lg md:hidden">
+            {`View all ${data.total} tools`} <Icon name="arrow_forward" size={16} />
+          </TextLink>
+        )}
+      </section>
+    )}
+    {data.categories.length > 0 && (
+      <section class="flex flex-col gap-md" aria-labelledby="categories-title" id="categories">
+        <SectionHeading id="categories-title">
+          Browse by Category
+          <span slot="action" class="font-mono text-mono-sm text-on-surface-muted">
+            {`${data.categories.length} ${data.categories.length === 1 ? 'category' : 'categories'}`}
+          </span>
+        </SectionHeading>
+        <CategoryGrid summaries={data.categories} />
+      </section>
+    )}
+  </>
+)}
+
+{guides.length > 0 && (
+  <section
+    class="flex flex-col gap-md border-t border-border pt-xl"
+    aria-labelledby="guides-title"
+    id="guides"
+  >
+    <SectionHeading id="guides-title">
+      Technical Guides
+      <TextLink slot="action" href="/guides" variant="action" class="text-label-md">
+        All guides
+      </TextLink>
+    </SectionHeading>
+    <GuideList guides={guides} />
+  </section>
+)}
+
+<script>
+  import { initHomePersonal } from '../../client/home-personal';
+  initHomePersonal();
+</script>

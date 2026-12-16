@@ -1,0 +1,18 @@
+---
+/** Section heading with optional trailing action (e.g. "All guides" link) via the `action` slot. */
+interface Props {
+  level?: 2 | 3;
+  id?: string;
+  class?: string;
+}
+const { level = 2, id, class: className } = Astro.props;
+const Tag = level === 2 ? 'h2' : 'h3';
+const size = level === 2 ? 'text-headline-md' : 'text-title-lg';
+---
+
+<div class:list={['flex items-center justify-between gap-md', className]}>
+  <Tag id={id} class:list={[size, 'text-on-surface']}>
+    <slot />
+  </Tag>
+  {Astro.slots.has('action') && <slot name="action" />}
+</div>
