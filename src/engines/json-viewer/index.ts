@@ -15,6 +15,15 @@ export const JSON_VIEWER_WARNING_CODES = JSON_WARNING_CODES;
 
 export type ViewerNodeKind = 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
 
+export const VIEWER_KIND_NAMES: readonly ViewerNodeKind[] = [
+  'object',
+  'array',
+  'string',
+  'number',
+  'boolean',
+  'null',
+];
+
 export interface ViewerTreeNode {
   id: number;
   parentId: number | null;
@@ -36,11 +45,86 @@ export interface ViewerTreeData {
   nodeCount: number;
 }
 
+/**
+ * Columnar representation of the lossless JSON tree using typed index arrays and lazy paths.
+ * Avoids eager per-node JS objects, child arrays, `[i]` labels, and `JSON.stringify`/`JSON.parse`
+ * across the Web Worker boundary on near-limit node counts.
+ */
+export interface PackedViewerTree {
+  rootId: number;
+  nodeCount: number;
+  maxDepthSeen: number;
+  parentId: Int32Array;
+  depth: Uint16Array;
+  kind: Uint8Array;
+  duplicate: Uint8Array;
+  offset: Int32Array;
+  firstChild: Int32Array;
+  nextSibling: Int32Array;
+  childCount: Int32Array;
+  /** Non-negative index for array elements; `-1` for root and object keys (stored in `keys`). */
+  arrayIndex: Int32Array;
+  keys: (string | null)[];
+  /** Primitive text for scalar nodes; `null` for containers (formatted lazily via `childCount`). */
+  values: (string | null)[];
+}
+
+export type PackedViewerResult =
+  | { ok: true; tree: PackedViewerTree; diagnostics: Diagnostic[] }
+  | { ok: false; diagnostics: Diagnostic[] };
+
 export type ViewerTreeResult =
   | { ok: true; tree: ViewerTreeData; diagnostics: Diagnostic[] }
   | { ok: false; diagnostics: Diagnostic[] };
 
+const KIND_INDEX: Record<ViewerNodeKind, number> = {
+  object: 0,
+  array: 1,
+  string: 2,
+  number: 3,
+  boolean: 4,
+  null: 5,
+};
+
 const IDENT_KEY_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+export function getPackedKind(tree: PackedViewerTree, id: number): ViewerNodeKind {
+  return VIEWER_KIND_NAMES[tree.kind[id] ?? 0] ?? 'null';
+}
+
+export function getPackedKeyLabel(tree: PackedViewerTree, id: number): string {
+  const idx = tree.arrayIndex[id] ?? -1;
+  if (idx >= 0) return `[${idx}]`;
+  return tree.keys[id] ?? 'root';
+}
+
+export function getPackedValueText(tree: PackedViewerTree, id: number): string {
+  const stored = tree.values[id];
+  if (stored !== null && stored !== undefined) return stored;
+  const k = tree.kind[id];
+  const n = tree.childCount[id] ?? 0;
+  if (k === 0) return `{${n} ${n === 1 ? 'key' : 'keys'}}`;
+  if (k === 1) return `[${n} ${n === 1 ? 'item' : 'items'}]`;
+  return '';
+}
+
+export function getPackedPath(tree: PackedViewerTree, id: number): string {
+  if (id === tree.rootId) return '$';
+  const segments: string[] = [];
+  let cur = id;
+  while (cur >= 0 && cur !== tree.rootId) {
+    const arrIdx = tree.arrayIndex[cur] ?? -1;
+    if (arrIdx >= 0) {
+      segments.push(`[${arrIdx}]`);
+    } else {
+      const key = tree.keys[cur] ?? '';
+      segments.push(IDENT_KEY_RE.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`);
+    }
+    cur = tree.parentId[cur] ?? -1;
+  }
+  segments.push('$');
+  return segments.reverse().join('');
+}
 
 function childJsonPath(parentPath: string, keyOrIndex: string | number): string {
   if (typeof keyOrIndex === 'number') return `${parentPath}[${keyOrIndex}]`;
@@ -49,10 +133,10 @@ function childJsonPath(parentPath: string, keyOrIndex: string | number): string 
 }
 
 /**
- * Builds an indexed lossless tree from JSON text preserving raw numeric spelling, original key
- * order, duplicate object keys, and exact JSONPath addresses without DOM allocation.
+ * Builds a compact columnar tree directly from AST nodes without allocating per-node JS objects,
+ * child arrays, or eager JSONPath strings.
  */
-export function buildJsonViewerTree(input: string, ctx?: EngineContext): ViewerTreeResult {
+export function buildPackedViewerTree(input: string, ctx?: EngineContext): PackedViewerResult {
   const parsed = parseJsonAst(
     input,
     { maxDepth: VIEWER_MAX_DEPTH, maxNodes: VIEWER_MAX_NODES },
@@ -60,64 +144,66 @@ export function buildJsonViewerTree(input: string, ctx?: EngineContext): ViewerT
   );
   if (!parsed.ok) return parsed;
 
-  const nodes: ViewerTreeNode[] = [];
-  const createNode = (
-    parentId: number | null,
-    depth: number,
-    keyLabel: string,
-    path: string,
+  const count = parsed.nodeCount;
+  const parentId = new Int32Array(count);
+  const depth = new Uint16Array(count);
+  const kind = new Uint8Array(count);
+  const duplicate = new Uint8Array(count);
+  const offset = new Int32Array(count);
+  const firstChild = new Int32Array(count).fill(-1);
+  const nextSibling = new Int32Array(count).fill(-1);
+  const childCount = new Int32Array(count);
+  const arrayIndex = new Int32Array(count).fill(-1);
+  const keys = new Array<string | null>(count).fill(null);
+  const values = new Array<string | null>(count).fill(null);
+
+  let nextId = 0;
+  const allocNode = (
+    pId: number,
+    d: number,
+    key: string | null,
+    arrIdx: number,
     ast: JsonAstNode,
-    isDuplicateKey: boolean,
+    isDup: boolean,
   ): number => {
-    const id = nodes.length;
-    let valueText: string;
-    if (ast.kind === 'string') valueText = JSON.stringify(ast.value);
+    const id = nextId++;
+    parentId[id] = pId;
+    depth[id] = d;
+    kind[id] = KIND_INDEX[ast.kind];
+    duplicate[id] = isDup ? 1 : 0;
+    offset[id] = ast.offset;
+    arrayIndex[id] = arrIdx;
+    keys[id] = key;
+    if (ast.kind === 'string') values[id] = JSON.stringify(ast.value);
     else if (ast.kind === 'number' || ast.kind === 'boolean' || ast.kind === 'null') {
-      valueText = ast.raw;
+      values[id] = ast.raw;
     } else if (ast.kind === 'object') {
-      valueText = `{${ast.members.length} ${ast.members.length === 1 ? 'key' : 'keys'}}`;
+      childCount[id] = ast.members.length;
     } else {
-      valueText = `[${ast.items.length} ${ast.items.length === 1 ? 'item' : 'items'}]`;
+      childCount[id] = ast.items.length;
     }
-    nodes.push({
-      id,
-      parentId,
-      depth,
-      keyLabel,
-      path,
-      kind: ast.kind,
-      valueText,
-      childIds: [],
-      isDuplicateKey,
-      offset: ast.offset,
-    });
     return id;
   };
 
-  const rootId = createNode(null, 0, 'root', '$', parsed.root, false);
+  const rootId = allocNode(-1, 0, 'root', -1, parsed.root, false);
   const stack: { id: number; ast: JsonAstNode }[] = [{ id: rootId, ast: parsed.root }];
 
   while (stack.length > 0) {
     const cur = stack.pop();
     if (!cur) break;
-    const parent = nodes[cur.id];
-    if (!parent) continue;
+    const parentDepth = depth[cur.id] ?? 0;
 
     if (cur.ast.kind === 'object') {
       const seenKeys = new Set<string>();
       const pendingChildren: { id: number; ast: JsonAstNode }[] = [];
+      let prevSiblingId = -1;
       for (const m of cur.ast.members) {
         const isDup = seenKeys.has(m.key);
         seenKeys.add(m.key);
-        const childId = createNode(
-          cur.id,
-          parent.depth + 1,
-          m.key,
-          childJsonPath(parent.path, m.key),
-          m.value,
-          isDup,
-        );
-        parent.childIds.push(childId);
+        const childId = allocNode(cur.id, parentDepth + 1, m.key, -1, m.value, isDup);
+        if (prevSiblingId === -1) firstChild[cur.id] = childId;
+        else nextSibling[prevSiblingId] = childId;
+        prevSiblingId = childId;
         if (m.value.kind === 'object' || m.value.kind === 'array') {
           pendingChildren.push({ id: childId, ast: m.value });
         }
@@ -128,18 +214,14 @@ export function buildJsonViewerTree(input: string, ctx?: EngineContext): ViewerT
       }
     } else if (cur.ast.kind === 'array') {
       const pendingChildren: { id: number; ast: JsonAstNode }[] = [];
+      let prevSiblingId = -1;
       for (let idx = 0; idx < cur.ast.items.length; idx++) {
         const item = cur.ast.items[idx];
         if (!item) continue;
-        const childId = createNode(
-          cur.id,
-          parent.depth + 1,
-          `[${idx}]`,
-          childJsonPath(parent.path, idx),
-          item,
-          false,
-        );
-        parent.childIds.push(childId);
+        const childId = allocNode(cur.id, parentDepth + 1, null, idx, item, false);
+        if (prevSiblingId === -1) firstChild[cur.id] = childId;
+        else nextSibling[prevSiblingId] = childId;
+        prevSiblingId = childId;
         if (item.kind === 'object' || item.kind === 'array') {
           pendingChildren.push({ id: childId, ast: item });
         }
@@ -153,20 +235,88 @@ export function buildJsonViewerTree(input: string, ctx?: EngineContext): ViewerT
 
   return {
     ok: true,
-    tree: { rootId, nodes, maxDepthSeen: parsed.maxDepthSeen, nodeCount: nodes.length },
+    tree: {
+      rootId,
+      nodeCount: nextId,
+      maxDepthSeen: parsed.maxDepthSeen,
+      parentId,
+      depth,
+      kind,
+      duplicate,
+      offset,
+      firstChild,
+      nextSibling,
+      childCount,
+      arrayIndex,
+      keys,
+      values,
+    },
     diagnostics: parsed.diagnostics,
   };
 }
 
 /**
- * Worker-compatible engine returning serialized tree data for the JSON Viewer island
- * (and a concise text tree outline when invoked directly for build-time doc examples).
+ * Builds an indexed lossless tree from JSON text preserving raw numeric spelling, original key
+ * order, duplicate object keys, and exact JSONPath addresses without DOM allocation.
  */
-export const engine: Engine<{ format?: 'json-tree' | 'outline' } | undefined> = (
+export function buildJsonViewerTree(input: string, ctx?: EngineContext): ViewerTreeResult {
+  const packedRes = buildPackedViewerTree(input, ctx);
+  if (!packedRes.ok) return packedRes;
+  const p = packedRes.tree;
+  const nodes: ViewerTreeNode[] = new Array<ViewerTreeNode>(p.nodeCount);
+  const paths = new Array<string>(p.nodeCount);
+
+  for (let id = 0; id < p.nodeCount; id++) {
+    const pId = p.parentId[id] ?? -1;
+    const path =
+      pId < 0
+        ? '$'
+        : childJsonPath(
+            paths[pId] ?? '$',
+            (p.arrayIndex[id] ?? -1) >= 0 ? (p.arrayIndex[id] ?? 0) : (p.keys[id] ?? ''),
+          );
+    paths[id] = path;
+    const childIds: number[] = [];
+    let cid = p.firstChild[id] ?? -1;
+    while (cid >= 0) {
+      childIds.push(cid);
+      cid = p.nextSibling[cid] ?? -1;
+    }
+    nodes[id] = {
+      id,
+      parentId: pId >= 0 ? pId : null,
+      depth: p.depth[id] ?? 0,
+      keyLabel: getPackedKeyLabel(p, id),
+      path,
+      kind: getPackedKind(p, id),
+      valueText: getPackedValueText(p, id),
+      childIds,
+      isDuplicateKey: (p.duplicate[id] ?? 0) === 1,
+      offset: p.offset[id] ?? 0,
+    };
+  }
+
+  return {
+    ok: true,
+    tree: { rootId: p.rootId, nodes, maxDepthSeen: p.maxDepthSeen, nodeCount: p.nodeCount },
+    diagnostics: packedRes.diagnostics,
+  };
+}
+
+/**
+ * Worker-compatible engine returning packed tree buffers for the interactive JSON Viewer island,
+ * JSON-serialized tree data when requested (`format: 'json-tree'`), or a text outline for docs.
+ */
+export const engine: Engine<{ format?: 'packed-tree' | 'json-tree' | 'outline' } | undefined> = (
   input,
   options,
   ctx,
 ) => {
+  if (options?.format === 'packed-tree') {
+    const res = buildPackedViewerTree(input, ctx);
+    if (!res.ok) return res;
+    return { ok: true, output: '', data: res.tree, diagnostics: res.diagnostics };
+  }
   const res = buildJsonViewerTree(input, ctx);
   if (!res.ok) return res;
   if (options?.format === 'json-tree') {

@@ -2,9 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   buildJsonViewerTree,
+  buildPackedViewerTree,
   engine,
+  getPackedKeyLabel,
+  getPackedPath,
+  getPackedValueText,
   JSON_VIEWER_ERROR_CODES,
   JSON_VIEWER_WARNING_CODES,
+  type PackedViewerTree,
   VIEWER_MAX_DEPTH,
 } from './index';
 
@@ -74,6 +79,25 @@ describe('json-viewer', () => {
     const md = readFileSync('src/content/tools/json-viewer.md', 'utf8');
     for (const code of [...JSON_VIEWER_ERROR_CODES, ...JSON_VIEWER_WARNING_CODES]) {
       expect(md).toContain(`code: ${code}`);
+    }
+  });
+
+  it('packed-tree mode matches buildJsonViewerTree paths, duplicate flags, and values identically', () => {
+    const sample = '{"":"empty","a.b":1,"arr":[10,{"q\\"r":90071992547409931234}],"arr":"dup"}';
+    const full = buildJsonViewerTree(sample, ctx);
+    const packedRes = engine(sample, { format: 'packed-tree' }, ctx);
+    const directPacked = buildPackedViewerTree(sample, ctx);
+    expect(full.ok).toBe(true);
+    expect(packedRes.ok).toBe(true);
+    expect(directPacked.ok).toBe(true);
+    if (!full.ok || !packedRes.ok || !directPacked.ok) return;
+    const packed = packedRes.data as PackedViewerTree;
+    expect(packed.nodeCount).toBe(full.tree.nodeCount);
+    for (let id = 0; id < packed.nodeCount; id++) {
+      expect(getPackedPath(packed, id)).toBe(full.tree.nodes[id]?.path);
+      expect(getPackedKeyLabel(packed, id)).toBe(full.tree.nodes[id]?.keyLabel);
+      expect(getPackedValueText(packed, id)).toBe(full.tree.nodes[id]?.valueText);
+      expect((packed.duplicate[id] ?? 0) === 1).toBe(full.tree.nodes[id]?.isDuplicateKey);
     }
   });
 });

@@ -206,3 +206,26 @@ export function PanelTabs(props: {
     </div>
   );
 }
+
+const LOCAL_PROCESSING_NOTE =
+  'Processed locally in your browser. Your input is not uploaded to our servers.';
+
+/** Shared workspace footer displaying local-only privacy notice and in-page data-handling anchor. */
+export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: string | undefined }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-secondary">
+      <p className="inline-flex items-center gap-xs">
+        <Icon name="lock" size={16} />
+        {LOCAL_PROCESSING_NOTE}
+      </p>
+      {dataHandlingHref && (
+        <a
+          href={dataHandlingHref}
+          className="text-primary underline underline-offset-2 hover:text-primary-hover"
+        >
+          Data handling
+        </a>
+      )}
+    </div>
+  );
+}

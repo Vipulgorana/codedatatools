@@ -1,5 +1,11 @@
-# CI gates (TESTING.md §3/§7). Still to be added as their tooling lands:
-# lhci (Prompt 22); Firefox/WebKit nightly matrix (Prompt 22).
+# CI gates (TESTING.md §3/§7).
+# - `verify` runs on every PR + push to main: static gates, preview + production builds/SEO,
+#   production discovery E2E (Wrangler + CSP + axe), shared workspace E2E, and all 12 JSON tools
+#   on Chromium desktop + mobile.
+# - `cross-browser` runs on push to main, nightly schedule, and workflow_dispatch to test Firefox,
+#   Desktop WebKit, and iPhone 13 emulation without slowing every PR with ~1 GB browser downloads
+#   and 5-project serialization (~8-12 min saved per PR; Playwright WebKit on Linux + Windows).
+# - Still scheduled for Prompt 22: automated lhci and manual screen-reader/physical-iOS checks.
 # No secrets or external services are required.
 name: CI
 
@@ -7,12 +13,15 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -37,6 +46,9 @@ jobs:
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
+
+      - name: Dependency audit (production, high+)
+        run: pnpm audit --prod --audit-level high
 
       - name: Type check
         run: pnpm check
@@ -64,19 +76,60 @@ jobs:
         env:
           PUBLIC_SITE_ENV: production
 
-      - name: SEO checks on production build
+      - name: SEO and build checks on production build
         run: pnpm check:seo && pnpm check:build
         env:
           PUBLIC_SITE_ENV: production
 
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Install Chromium for PR + push E2E
+        run: pnpm exec playwright install --with-deps chromium
 
-      - name: E2E + accessibility (Playwright + axe, served by Wrangler)
+      - name: E2E + accessibility on built production/preview routes (Wrangler + axe)
         run: pnpm test:e2e
 
-      - name: JSON Minifier candidate (strict CSP, three browser engines)
-        run: pnpm test:e2e:minifier review.spec.ts
+      - name: Build shared test fixtures (dist-fixtures/) once
+        run: node scripts/build-fixtures.mjs
 
-      - name: Dependency audit (production, high+)
-        run: pnpm audit --prod --audit-level high
+      - name: Shared workspace E2E (desktop + mobile Chromium, production CSP)
+        run: pnpm exec playwright test --config playwright.workspace.config.ts
+
+      - name: JSON Minifier & JSON Formatter E2E (Chromium desktop + mobile)
+        run: >-
+          pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=chromium --project=chromium-mobile &&
+          pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=chromium --project=chromium-mobile
+
+      - name: All 12 JSON tools E2E (CSP, privacy, XSS, axe, functional flows — Chromium desktop + mobile)
+        run: pnpm exec playwright test --config playwright.json-tools.config.ts --project=chromium --project=chromium-mobile
+
+  cross-browser:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable pnpm (version from package.json packageManager)
+        run: corepack enable
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared test fixtures (dist-fixtures/)
+        run: node scripts/build-fixtures.mjs
+
+      - name: Install Firefox & WebKit for cross-browser matrix
+        run: pnpm exec playwright install --with-deps firefox webkit
+
+      - name: JSON Minifier & JSON Formatter cross-browser E2E (Firefox, WebKit, iPhone 13)
+        run: >-
+          pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=firefox --project=webkit --project=mobile &&
+          pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=firefox --project=webkit --project=mobile
+
+      - name: All 12 JSON tools cross-browser E2E (Firefox, WebKit, iPhone 13)
+        run: pnpm exec playwright test --config playwright.json-tools.config.ts --project=firefox --project=webkit --project=mobile

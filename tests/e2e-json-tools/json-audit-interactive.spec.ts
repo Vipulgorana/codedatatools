@@ -43,6 +43,16 @@ test('all 12 JSON tools: zero third-party requests, URL privacy, XSS inertness, 
     await page.getByRole('button', { name: tool.action, exact: true }).click();
     await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
 
+    const dataHandlingLink = page
+      .locator('[data-workspace]')
+      .getByRole('link', { name: 'Data handling', exact: true });
+    await expect(dataHandlingLink, `${tool.id} missing Data handling link`).toBeVisible();
+    const dhHref = await dataHandlingLink.getAttribute('href');
+    expect(dhHref, `${tool.id} invalid Data handling anchor`).toMatch(/^#[a-z0-9-]+$/);
+    if (dhHref) {
+      await expect(page.locator(dhHref), `${tool.id} target ${dhHref} missing`).toBeAttached();
+    }
+
     // URL must never carry user input or output
     expect(page.url()).not.toContain('?');
     expect(await page.evaluate(() => location.hash)).toBe('');

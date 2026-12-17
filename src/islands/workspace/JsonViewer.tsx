@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import viewerTool from '../../registry/tools/json-viewer';
-import { engine, type ViewerTreeData, type ViewerTreeNode } from '../../engines/json-viewer';
+import {
+  engine,
+  getPackedKeyLabel,
+  getPackedKind,
+  getPackedPath,
+  getPackedValueText,
+  type PackedViewerTree,
+  type ViewerNodeKind,
+} from '../../engines/json-viewer';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
 import { formatBytes, formatDuration } from '../../workspace/format';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
@@ -11,15 +19,33 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
-import { PanelTabs, SplitSeparator, ToolbarButton, type PanelId } from './parts';
+import { PanelTabs, SplitSeparator, ToolbarButton, WorkspaceFooter, type PanelId } from './parts';
 
 const VISIBLE_STEP = 500;
 const AUTO_KEY = 'cdt:ws:json-viewer';
 
 interface FlatRow {
-  node: ViewerTreeNode;
+  id: number;
+  parentId: number;
+  firstChild: number;
+  depth: number;
+  keyLabel: string;
+  kind: ViewerNodeKind;
+  valueText: string;
+  isDuplicateKey: boolean;
   hasChildren: boolean;
   isExpanded: boolean;
+}
+
+function isPackedViewerTree(value: unknown): value is PackedViewerTree {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v['rootId'] === 'number' &&
+    typeof v['nodeCount'] === 'number' &&
+    v['parentId'] instanceof Int32Array &&
+    v['firstChild'] instanceof Int32Array
+  );
 }
 
 /**
@@ -50,7 +76,7 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
   const [status, setStatus] = useState<
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
   >('empty');
-  const [tree, setTree] = useState<ViewerTreeData | null>(null);
+  const [tree, setTree] = useState<PackedViewerTree | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [failureMsg, setFailureMsg] = useState<string | null>(null);
   const [stats, setStats] = useState<{
@@ -127,7 +153,7 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
     setFailureMsg(null);
 
     void runner
-      .run(text, { format: 'json-tree' }, { inputBytes: bytes, onProgress: () => undefined })
+      .run(text, { format: 'packed-tree' }, { inputBytes: bytes, onProgress: () => undefined })
       .promise.then((outcome) => {
         if (myRun !== runIdRef.current) return;
         if (outcome.kind === 'cancelled') {
@@ -141,21 +167,21 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
         }
         const res = outcome.result;
         setDiagnostics(res.diagnostics);
-        if (!res.ok || !res.output) {
+        if (!res.ok || !isPackedViewerTree(res.data)) {
           setStatus('invalid');
           setTree(null);
           return;
         }
-        const parsedTree = JSON.parse(res.output) as ViewerTreeData;
-        setTree(parsedTree);
+        const packedTree = res.data;
+        setTree(packedTree);
         setTreeRev(rev);
-        setExpandedIds(new Set([parsedTree.rootId]));
-        setSelectedId(parsedTree.rootId);
+        setExpandedIds(new Set([packedTree.rootId]));
+        setSelectedId(packedTree.rootId);
         setVisibleCap(VISIBLE_STEP);
         setStats({
           bytes,
-          nodes: parsedTree.nodeCount,
-          depth: parsedTree.maxDepthSeen,
+          nodes: packedTree.nodeCount,
+          depth: packedTree.maxDepthSeen,
           ms: outcome.durationMs,
         });
         setStatus('success');
@@ -185,20 +211,22 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
 
   const flatRows = useMemo<FlatRow[]>(() => {
     if (!tree) return [];
-    const { nodes, rootId } = tree;
+    const { nodeCount, rootId, parentId, firstChild, nextSibling, depth, duplicate } = tree;
     let visibleBySearch: Set<number> | null = null;
     if (normalizedQuery) {
       visibleBySearch = new Set<number>();
-      for (const n of nodes) {
-        if (
-          n.keyLabel.toLowerCase().includes(normalizedQuery) ||
-          n.valueText.toLowerCase().includes(normalizedQuery) ||
-          n.path.toLowerCase().includes(normalizedQuery)
-        ) {
-          let cur: number | null = n.id;
-          while (cur !== null && !visibleBySearch.has(cur)) {
+      for (let id = 0; id < nodeCount; id++) {
+        const keyLower = getPackedKeyLabel(tree, id).toLowerCase();
+        const valLower = getPackedValueText(tree, id).toLowerCase();
+        const hit =
+          keyLower.includes(normalizedQuery) ||
+          valLower.includes(normalizedQuery) ||
+          getPackedPath(tree, id).toLowerCase().includes(normalizedQuery);
+        if (hit) {
+          let cur = id;
+          while (cur >= 0 && !visibleBySearch.has(cur)) {
             visibleBySearch.add(cur);
-            cur = nodes[cur]?.parentId ?? null;
+            cur = parentId[cur] ?? -1;
           }
         }
       }
@@ -206,26 +234,51 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
 
     const rows: FlatRow[] = [];
     const stack: number[] = [rootId];
+    const tmpChildren: number[] = [];
     while (stack.length > 0 && rows.length < visibleCap) {
       const id = stack.pop();
       if (id === undefined) break;
-      const node = nodes[id];
-      if (!node) continue;
       if (visibleBySearch && !visibleBySearch.has(id)) continue;
-      const hasChildren = node.childIds.length > 0;
+      const fc = firstChild[id] ?? -1;
+      const hasChildren = fc >= 0;
       const isExpanded = visibleBySearch ? hasChildren : expandedIds.has(id);
-      rows.push({ node, hasChildren, isExpanded });
+      rows.push({
+        id,
+        parentId: parentId[id] ?? -1,
+        firstChild: fc,
+        depth: depth[id] ?? 0,
+        keyLabel: getPackedKeyLabel(tree, id),
+        kind: getPackedKind(tree, id),
+        valueText: getPackedValueText(tree, id),
+        isDuplicateKey: (duplicate[id] ?? 0) === 1,
+        hasChildren,
+        isExpanded,
+      });
       if (hasChildren && isExpanded) {
-        for (let i = node.childIds.length - 1; i >= 0; i--) {
-          const cid = node.childIds[i];
-          if (cid !== undefined) stack.push(cid);
+        tmpChildren.length = 0;
+        let cid = fc;
+        while (cid >= 0) {
+          tmpChildren.push(cid);
+          cid = nextSibling[cid] ?? -1;
+        }
+        for (let i = tmpChildren.length - 1; i >= 0; i--) {
+          const nextId = tmpChildren[i];
+          if (nextId !== undefined) stack.push(nextId);
         }
       }
     }
     return rows;
   }, [tree, expandedIds, normalizedQuery, visibleCap]);
 
-  const selectedNode = tree ? (tree.nodes[selectedId] ?? tree.nodes[tree.rootId]) : undefined;
+  const selectedNode = useMemo(() => {
+    if (!tree || tree.nodeCount === 0) return undefined;
+    const id = selectedId >= 0 && selectedId < tree.nodeCount ? selectedId : tree.rootId;
+    return {
+      id,
+      path: getPackedPath(tree, id),
+      valueText: getPackedValueText(tree, id),
+    };
+  }, [tree, selectedId]);
   const firstError = diagnostics.find((d) => d.severity === 'error');
   const warnings = diagnostics.filter((d) => d.severity !== 'error');
 
@@ -242,9 +295,11 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
     if (!tree) return;
     const next = new Set(expandedIds);
     for (const id of [...expandedIds]) {
-      const n = tree.nodes[id];
-      if (!n) continue;
-      for (const c of n.childIds) next.add(c);
+      let cid = tree.firstChild[id] ?? -1;
+      while (cid >= 0) {
+        next.add(cid);
+        cid = tree.nextSibling[cid] ?? -1;
+      }
       if (next.size > VISIBLE_STEP) break;
     }
     setExpandedIds(next);
@@ -260,27 +315,27 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
   function handleTreeKey(e: KeyboardEvent<HTMLDivElement>, idx: number, row: FlatRow) {
     if (e.key === 'ArrowDown' && idx + 1 < flatRows.length) {
       e.preventDefault();
-      const nextId = flatRows[idx + 1]?.node.id;
+      const nextId = flatRows[idx + 1]?.id;
       if (nextId !== undefined) selectAndFocus(nextId);
     } else if (e.key === 'ArrowUp' && idx > 0) {
       e.preventDefault();
-      const prevId = flatRows[idx - 1]?.node.id;
+      const prevId = flatRows[idx - 1]?.id;
       if (prevId !== undefined) selectAndFocus(prevId);
     } else if (e.key === 'ArrowRight' && row.hasChildren) {
       e.preventDefault();
-      if (!row.isExpanded) toggleExpand(row.node.id);
-      else if (row.node.childIds[0] !== undefined) selectAndFocus(row.node.childIds[0]);
+      if (!row.isExpanded) toggleExpand(row.id);
+      else if (row.firstChild >= 0) selectAndFocus(row.firstChild);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      if (row.hasChildren && row.isExpanded) toggleExpand(row.node.id);
-      else if (row.node.parentId !== null) selectAndFocus(row.node.parentId);
+      if (row.hasChildren && row.isExpanded) toggleExpand(row.id);
+      else if (row.parentId >= 0) selectAndFocus(row.parentId);
     } else if (e.key === 'Home' && flatRows[0]) {
       e.preventDefault();
-      selectAndFocus(flatRows[0].node.id);
+      selectAndFocus(flatRows[0].id);
     } else if (e.key === 'End' && flatRows.length > 0) {
       e.preventDefault();
       const last = flatRows[flatRows.length - 1];
-      if (last) selectAndFocus(last.node.id);
+      if (last) selectAndFocus(last.id);
     }
   }
 
@@ -515,20 +570,19 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
                   data-json-tree
                 >
                   {flatRows.map((row, idx) => {
-                    const n = row.node;
-                    const isSel = selectedNode?.id === n.id;
+                    const isSel = selectedNode?.id === row.id;
                     return (
                       <div
-                        key={n.id}
-                        data-node-id={n.id}
+                        key={row.id}
+                        data-node-id={row.id}
                         role="treeitem"
-                        aria-level={n.depth + 1}
+                        aria-level={row.depth + 1}
                         aria-selected={isSel}
                         aria-expanded={row.hasChildren ? row.isExpanded : undefined}
                         tabIndex={isSel ? 0 : -1}
                         onClick={() => {
-                          setSelectedId(n.id);
-                          if (row.hasChildren) toggleExpand(n.id);
+                          setSelectedId(row.id);
+                          if (row.hasChildren) toggleExpand(row.id);
                         }}
                         onKeyDown={(e) => handleTreeKey(e, idx, row)}
                         className={`flex cursor-pointer items-center gap-xs rounded-sm px-xs py-0.5 ${isSel ? 'bg-primary-container text-on-primary-container' : 'hover:bg-surface-secondary'}`}
@@ -536,15 +590,15 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
                         <span
                           className={`shrink-0 select-none ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
                         >
-                          {'  '.repeat(n.depth)}
+                          {'  '.repeat(row.depth)}
                           {row.hasChildren ? (row.isExpanded ? '▾ ' : '▸ ') : '· '}
                         </span>
                         <span
                           className={`font-semibold ${isSel ? 'text-on-primary-container' : 'text-primary'}`}
                         >
-                          {n.keyLabel}
+                          {row.keyLabel}
                         </span>
-                        {n.isDuplicateKey && (
+                        {row.isDuplicateKey && (
                           <span
                             className={`rounded-sm border px-1 text-label-sm ${badgeTones.warning}`}
                           >
@@ -561,21 +615,21 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
                         <span
                           className={`truncate ${isSel ? 'text-on-primary-container' : 'text-on-editor'}`}
                         >
-                          {n.valueText}
+                          {row.valueText}
                         </span>
                         <span
                           className={`ml-auto shrink-0 text-label-sm ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
                         >
-                          {n.kind}
+                          {row.kind}
                         </span>
                       </div>
                     );
                   })}
-                  {tree.nodes.length > flatRows.length && flatRows.length >= visibleCap && (
+                  {tree.nodeCount > flatRows.length && flatRows.length >= visibleCap && (
                     <div className="flex items-center justify-between border-t border-border p-sm text-body-sm">
                       <span>
                         Showing {flatRows.length.toLocaleString('en-US')} of{' '}
-                        {tree.nodes.length.toLocaleString('en-US')} nodes
+                        {tree.nodeCount.toLocaleString('en-US')} nodes
                       </span>
                       <button
                         type="button"
@@ -633,6 +687,8 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
           Ln {cursor.line}, Col {cursor.column} · Undo: {history.canUndo ? 'ready' : 'none'}
         </span>
       </div>
+
+      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
   );
 }

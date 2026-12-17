@@ -90,9 +90,13 @@ Fonts: ≤ 2 preloaded files on any page.
 **With vs without ads:** when ads are enabled (R3), run the same suite twice (`ads.enabled=false/true`) and publish both results in the release notes; ads must not push CLS above 0.1.
 
 ## 7. CI gates
-The current GitHub workflow runs type checking, lint, registry validation, unit tests, build and SEO checks in both environments, production-page Chromium E2E with axe, and the high-severity dependency audit. Run the discovery and workspace fixture suites locally as well. The planned release matrix follows.
+The GitHub Actions workflow (`.github/workflows/ci.yml`) splits PR verification from the full multi-engine matrix so PR turnaround stays fast without sacrificing regression coverage:
 
-PR (required): check, lint, test, check:registry, build, check:seo, e2e for **changed tools + global smoke pages** (Chromium + mobile emulation), axe on the same set, audit, bundle-size report. Main/nightly: full E2E for all published tools on Chromium/Firefox/WebKit, property tests with random seed, Lighthouse CI, external reference link check (non-blocking report). This split keeps PR time flat as the catalogue grows (ARCHITECTURE.md §11).
+- **`verify` (every PR + push to `main`):** frozen install on Node `24.24.0` (`.node-version`), production dependency audit (`high+`), `pnpm check`, `pnpm lint`, `pnpm check:registry`, `pnpm test` (with `tests/setup/astro-content-sync.ts` ensuring clean-checkout Astro content sync), preview & production `pnpm build` + `check:build` + `check:seo`, Chromium `test:e2e` (built routes under Wrangler with CSP & axe), a single `dist-fixtures/` build, shared workspace E2E (`playwright.workspace.config.ts`), `json-minifier` + `json-formatter` Chromium desktop/mobile E2E, and all 12 JSON tools (`playwright.json-tools.config.ts --project=chromium --project=chromium-mobile`).
+- **`cross-browser` (`push` to `main`, daily cron, and `workflow_dispatch`; skipped on PRs):** installs Playwright Firefox & WebKit and runs `firefox`, `webkit` (Desktop Safari), and `mobile` (iPhone 13 emulation) for Minifier, Formatter, and all 12 JSON tools against `dist-fixtures/`. Keeping Firefox/WebKit off PRs avoids ~1 GB browser binary installs and ~8–12 min of serialized multi-engine runs per PR commit while catching WebKit/Firefox regressions automatically on `main` and nightly runs.
+- **On-demand gated suites:** heavy 4× CPU-throttled CDP benchmarks (`limits.spec.ts`, `viewer-bench.spec.ts` via `CDT_VIEWER_BENCH=1`), `bench:search`, visual screenshot sweeps (`CDT_SHOTS=1` / `CDT_AUDIT_13G=1`), and automated Lighthouse CI (`lhci`, scheduled for Prompt 22).
+
+PR (required target architecture): check, lint, test, check:registry, build, check:seo, e2e for **changed tools + global smoke pages** (Chromium + mobile emulation), axe on the same set, audit, bundle-size report. Main/nightly: full E2E for all published tools on Chromium/Firefox/WebKit, property tests with random seed, Lighthouse CI, external reference link check (non-blocking report). This split keeps PR time flat as the catalogue grows (ARCHITECTURE.md §11).
 
 ## 8. Requirement → test matrix (release-blocking status)
 | Requirement | Scope | Method | Expected result | Blocks release? |
@@ -210,3 +214,22 @@ Audited the reference implementation before preview publication of `json-minifie
   - All `12` published JSON tools (`/json-minifier`, `/json-formatter`, `/json-validator`, `/json-escape`, `/json-unescape`, `/json-to-csv`, `/json-to-yaml`, `/json-to-xml`, `/json-viewer`, `/json-diff`, `/json-to-typescript`, `/json-repair`): **Performance `100`**, **Accessibility `100`**, **Best Practices `100`**, **SEO `100`**, **`CLS 0.0000`**, `TBT 2–24 ms`, `LCP 1083–1133 ms`.
   - Discovery & guide routes: `/` (`Perf 100`, `A11y 100`, `BP 100`, `SEO 100`, `LCP 1000 ms`, `TBT 0 ms`, `CLS 0.0000`), `/tools` (`Perf 99`, `A11y 100`, `BP 100`, `SEO 100`, `LCP 1855 ms`, `TBT 0 ms`, `CLS 0.0000`), `/json-tools`, `/xml-tools`, `/yaml-tools`, `/guides/json-minification` (all `Perf 100`, `A11y 100`, `BP 100`, `SEO 100`, `TBT 0 ms`, `CLS 0.0000`).
 - **Production `dist/_astro/` bundles (gzip):** shared CSS `8,274 B`; discovery initial JS `340–1,972 B` per module (`0` React/CodeMirror/worker bytes); shared workspace React `67,413 B` + CodeMirror `115,956 B` + `ToolWorkspace` `6,863 B`; per-tool islands `1,248–5,831 B`, workers `1,021–5,615 B`. `pnpm bench:search` (Node v24.14.0): 40 / 217 / 500 tools query `p95` `0.068` / `1.166` / `3.359 ms`.
+
+## 18. Prompt 14.0 corrective checkpoint & reproducible JSON Viewer benchmark protocol (2026-12-17)
+- **Clean-checkout Vitest determinism:** `tests/setup/astro-content-sync.ts` runs Astro CLI `sync` during Vitest `globalSetup` and copies `node_modules/.astro/data-store.json` to `.astro/data-store.json`, guaranteeing `getEntry(...)` works from a fresh checkout with zero prior build/dev caches (`3×` consecutive wiped runs passed `1,287/1,287`, then `1,288/1,288` after adding packed-tree unit coverage).
+- **URL vs. HTML count reconciliation:** Production `dist/` emits `21` `.html` files consisting of `20` indexable URLs matching `dist/sitemap.xml` plus `dist/404.html` (`<meta name="robots" content="noindex, nofollow">`, no canonical link, excluded from sitemap). `JsonViewer.tsx` and `JsonDiff.tsx` also now share `WorkspaceFooter` (`Data handling` → `#limits-and-resource-protection`) with the 10 `ToolWorkspace` tools.
+- **JSON Viewer reproducible benchmark protocol (`tests/e2e-json-tools/viewer-bench.spec.ts`, gated behind `CDT_VIEWER_BENCH=1`):** Runs against `dist-fixtures/` served over Wrangler HTTPS in Playwright Chromium with CDP `Emulation.setCPUThrottlingRate({ rate: 4 })`. Each case executes `3` measured runs (run `1` = cold for that shape, runs `2–3` = warm), recording wall time to terminal `data-status`, `16 ms` interval `maxDrift` responsiveness, `HeapProfiler.collectGarbage` peak/post-reset `JSHeapUsedSize` (`MiB`), plus `3` mid-flight `Cancel` runs on the `450k`-node array.
+- **Before vs. after bottleneck fix (`EngineResult.data` + columnar `PackedViewerTree`, eliminating worker `JSON.stringify`, synchronous main-thread `JSON.parse`, `450k` per-node objects/`childIds`/`[i]`/`path` strings):**
+
+| Case | Bytes | Before cold / median / worst (ms) | Before drift med / worst (ms) | Before peak heap (MiB) | After cold / median / worst (ms) | After drift med / worst (ms) | After peak heap (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `small-2KiB-nested` | 1,907 | 120 / 18 / 120 | 0 / 0 | 6.41 | 87 / 39 / 87 | 0 / 0 | 6.38 |
+| `medium-256KiB-worker` | 262,037 | 282 / 182 / 282 | 141 / 164 | 19.05 | 161 / 161 / 176 | 91 / 107 | 12.76 |
+| `large-2MiB-objects` | 2,097,065 | 922 / 982 / 1,013 | 87 / 583 | 92.93 | 234 / 228 / 234 | 55 / 58 | 32.15 |
+| `near-limit-9.5MiB-strings` | 9,931,625 | 264 / 267 / 273 | 92 / 99 | 125.12 | 252 / 250 / 252 | 88 / 111 | 64.31 |
+| `near-limit-450k-nodes` | 900,001 | 2,332 / 2,182 / 2,332 | 1,365 / 1,684 | 287.36 | 369 / 369 / 389 | 96 / 104 | 84.44 |
+| `deep-2400-nesting` | 14,401 | 114 / 114 / 116 | 0 / 0 | 307.51 | 35 / 35 / 40 | 0 / 0 | 87.88 |
+| `guard-500k1-nodes` (`invalid`) | 1,000,003 | 120 / 121 / 121 | 14 / 20 | 308.00 | 141 / 127 / 141 | 10 / 21 | 88.36 |
+| `invalid-9.5MiB-eof` | 9,961,336 | 365 / 363 / 365 | 83 / 85 | 308.25 | 336 / 352 / 405 | 80 / 88 | 88.60 |
+
+  Cancellation latency (`Cancel` on `450k`-node array, 3 runs): `[42, 33, 32] ms` before → `[142, 40, 43] ms` after. Baseline `JSHeapUsedSize` `3.53 MiB` before / `3.54 MiB` after; cumulative end-of-loop OldSpace heap dropped `308.31 MiB → 88.64 MiB` (CDP `JSHeapUsedSize` reflects single-tab V8 OldSpace retention across 27 sequential parses and excludes Web Worker heaps).

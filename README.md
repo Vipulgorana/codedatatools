@@ -4,7 +4,7 @@
 
 CodeDataTools (`https://codedatatools.com`) is a static-first platform of free, browser-based developer utilities for code, text and data. The goal is to compete on correctness, speed, accessibility, privacy and genuinely useful technical documentation — not on catalogue size or promotional copy.
 
-**JSON Category Complete (Prompts 11–13J) — Prompt 14 (XML and SQL utilities) is next.** All `12` JSON tools (`json-minifier`, `json-formatter`, `json-validator`, `json-escape`, `json-unescape`, `json-to-csv`, `json-to-yaml`, `json-to-xml`, `json-viewer`, `json-diff`, `json-to-typescript`, `json-repair`) and `2` supporting technical guides are approved and published (`21` built routes across `/`, `/tools`, `/json-tools`, `/xml-tools`, `/yaml-tools`, `/guides`, guides, and JSON tools), while the remaining `28` non-JSON tools stay `draft` and excluded from production builds and search indexes. In `pnpm dev`, complete draft implementations (when present) appear automatically with dev-only `Draft` badges via `src/layout/dev-discovery.ts`.
+**JSON Category Published (Prompts 11–13J) — Prompt 14.0 Corrective Checkpoint Complete Locally (awaiting hosted CI pass before Prompt 14 XML/SQL).** All `12` JSON tools (`json-minifier`, `json-formatter`, `json-validator`, `json-escape`, `json-unescape`, `json-to-csv`, `json-to-yaml`, `json-to-xml`, `json-viewer`, `json-diff`, `json-to-typescript`, `json-repair`) and `2` supporting technical guides are approved and published (`20` indexable routes in `sitemap.xml` across `/`, `/tools`, `/json-tools`, `/xml-tools`, `/yaml-tools`, `/guides`, guides, and JSON tools, plus `404.html` `noindex` = `21` built `.html` files), while the remaining `28` non-JSON tools stay `draft` and excluded from production builds and search indexes. Legal pages (`/about`, `/privacy`, `/terms`, `/contact`) are not yet built (deferred to Prompt 23 / `Q5`). In `pnpm dev`, complete draft implementations (when present) appear automatically with dev-only `Draft` badges via `src/layout/dev-discovery.ts`.
 
 ## Documentation map
 
@@ -41,7 +41,7 @@ Google Stitch project **CodeDataTools**, ID `5490626456366120637` (12 approved s
 
 ## Getting started
 
-**Requirements:** Node.js ≥ 22.23.4 (Astro's requirement). Pinned in `.node-version` (`24.14.0`); Node ≥ 24.16 is recommended because `eslint-plugin-astro` declares it (works on 24.14 with an engine warning). pnpm `12.29.0` via Corepack (pinned by `packageManager` in `package.json`).
+**Requirements:** Node.js `^22.23.4 || ^24.16.0 || >=26.3.0` (`package.json` `engines`, matching `astro` + `eslint-plugin-astro`). Pinned in `.node-version` to verified Node 24 LTS `24.24.0`. pnpm `12.29.0` via Corepack (pinned by `packageManager` in `package.json`).
 
 ```bash
 corepack enable            # once per machine (may need an elevated shell on Windows)
@@ -73,4 +73,4 @@ Environment variables: see `.env.example`. **Builds are preview (noindex everywh
 
 Production-equivalent Lighthouse `13.8.0` baselines run cleanly in 13J across all `12` published JSON tools (`100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO, `CLS 0.0000`) and discovery/guide pages (`99–100` Performance / `100` A11y/BP/SEO); Lighthouse CI automation remains scheduled for Prompt 22.
 
-Licence: proprietary, all rights reserved (`"license": "UNLICENSED"`). Private repository; no remote configured.
+Licence: proprietary, all rights reserved (`"license": "UNLICENSED"`). Private repository (`origin/main` configured).

@@ -24,8 +24,10 @@ export interface Diagnostic {
 
 export interface EngineResult {
   ok: boolean;
-  /** Required when ok. Absent/ignored when not ok (invalid input clears output). */
+  /** Required when ok (may be '' when structured `data` carries the payload). */
   output?: string;
+  /** Optional structured payload passed directly across structured clone without JSON round-tripping. */
+  data?: unknown;
   diagnostics: Diagnostic[];
 }
 

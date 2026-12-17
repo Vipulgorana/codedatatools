@@ -16,7 +16,7 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { ToolbarButton } from './parts';
+import { ToolbarButton, WorkspaceFooter } from './parts';
 
 const AUTO_KEY = 'cdt:ws:json-diff';
 
@@ -490,6 +490,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           )}
         </div>
       )}
+
+      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
   );
 }

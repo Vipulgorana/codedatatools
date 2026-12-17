@@ -24,7 +24,14 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
-import { Message, PanelTabs, SplitSeparator, ToolbarButton, type PanelId } from './parts';
+import {
+  Message,
+  PanelTabs,
+  SplitSeparator,
+  ToolbarButton,
+  WorkspaceFooter,
+  type PanelId,
+} from './parts';
 
 export type OptionSpec =
   | { type: 'checkbox'; id: string; label: string; default: boolean }
@@ -76,7 +83,6 @@ export interface ToolWorkspaceProps<O> {
 }
 
 type Notice = { tone: 'success' | 'error' | 'info'; text: string };
-const LOCAL_NOTE = 'Processed locally in your browser. Your input is not uploaded to our servers.';
 
 function renderBytes(bytes: number) {
   const formatted = formatBytes(bytes);
@@ -924,20 +930,7 @@ export function ToolWorkspace<O>({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-secondary">
-        <p className="inline-flex items-center gap-xs">
-          <Icon name="lock" size={16} />
-          {LOCAL_NOTE}
-        </p>
-        {config.dataHandlingHref && (
-          <a
-            href={config.dataHandlingHref}
-            className="text-primary underline underline-offset-2 hover:text-primary-hover"
-          >
-            Data handling
-          </a>
-        )}
-      </div>
+      <WorkspaceFooter dataHandlingHref={config.dataHandlingHref} />
     </section>
   );
 }
