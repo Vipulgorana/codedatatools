@@ -72,3 +72,25 @@ Script names are the planned contract; T1.1 creates them. Until a script exists,
 ## 5. Adding a new tool (summary)
 
 Follow `docs/TOOLS.md §4 "Adding a tool"`. In short: registry entry (draft) → engine + tests → choose existing template → content file per `docs/AEO.md` → flip to `published` only when the publication checklist passes.
+
+## 6. Git, pull request and approval workflow
+
+Standing founder authorization (2026-12-17), applying to every implementation prompt unless the prompt says otherwise. It refines the "no commit, push … without authorization" default in `docs/PROMPT_GENERATION_RULES.md`.
+
+**Authorized without per-step approval, only after the §3 checks relevant to the task pass locally:**
+
+1. **Branch.** Create one task-specific branch from the latest `origin/main`, named `prompt-<id>-<short-kebab-summary>` (e.g. `prompt-14.0-ci-baseline-repair`, `prompt-14-xml-sql-tools`). Never commit directly to `main`.
+2. **Commit.** Commit only files relevant to the current prompt (R2). Small, logical commits; message starts with `Prompt <id>:` and states what changed. Never commit secrets (R12), generated fixtures, benchmark/probe files or `dist*/` output.
+3. **Push.** Push the branch to `origin`. No force-push except to your own unmerged task branch; never rewrite `main` history.
+4. **Pull request.** Open a PR against `main` with: prompt/task IDs, summary of changes, local check results (the §4 report), known gaps, and any conflicts found under §1a. Mark it draft if any required check is incomplete.
+5. **Monitor CI.** Watch the PR's GitHub Actions run to completion. Fix failures with new commits on the same branch (R14: never skip, weaken or delete a failing test). Report the final hosted CI result; a task is not done (§3) until hosted CI is green.
+
+**Still requires explicit, manual founder approval (never infer it from this section, a PR comment or CI result):**
+
+- Merging any PR into `main` (the founder merges).
+- Production deployment, including any Cloudflare deploy, environment or secret change.
+- DNS or domain changes.
+- Content publication (flipping a tool/guide to `published`, making a route indexable, or anything that goes live to users or search engines).
+- Destructive operations: deleting branches other than your own merged task branch, force-pushing shared branches, history rewrites, deleting data, files outside the task's scope, releases or tags, and changes to repository settings or branch protection.
+
+If a task needs one of these, stop at the open PR and state the pending approval in the report.
