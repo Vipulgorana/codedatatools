@@ -280,3 +280,29 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. *Editor highlighting (`@codemirror/lang-xml` + `@codemirror/lang-sql` vs. `@codemirror/language` `StreamLanguage`):* `@codemirror/language` (`6.13.1`) is already in runtime `dependencies` and exports `StreamLanguage`. Lightweight CSP-safe stream tokenizers in `src/islands/workspace/editor-languages.ts` highlight XML and SQL inside the existing shadow-root `CodeEditor` using existing palette CSS variables (`--cdt-hl-*`), adding 0 new dependencies and degrading cleanly above `highlightMaxChars`.
 
 **Decision & authorization boundary:** Implement in-house pure TypeScript XML and SQL engines plus `@codemirror/language` `StreamLanguage` definitions with **zero new runtime or dev dependencies**, remaining strictly inside existing founder-approved dependency scope until explicit founder review in PR.
+
+## ADR-041 Prompt 16 HTML & CSS formatter/minifier dependency evaluation — Proposed (Prompt 16)
+
+**Context (`AGENTS R3`, `TOOLS.md §3 & §6`, Prompt 16B–16D).** Adopting any external runtime package requires explicit founder sign-off. We evaluated existing candidates on disk and npm against size, worker compatibility, spec fidelity, and security before implementing HTML Formatter, CSS Formatter, and CSS Minifier:
+
+1. **Prettier standalone HTML & CSS (`prettier@3.10.3`, MIT, currently `devDependencies` only):**
+   - *Measured on-disk sizes in `node_modules/prettier/`:* `standalone.mjs` `82.9 KiB` raw / `27.4 KiB` gzip + `plugins/html.mjs` `168.5 KiB` raw / `50.9 KiB` gzip = **`78.3 KiB` gzip** (`251.4 KiB` raw) for HTML; `standalone.mjs` + `plugins/postcss.mjs` (`160.9 KiB` raw / `46.9 KiB` gzip) = **`74.3 KiB` gzip** (`243.8 KiB` raw) for CSS. Both are pure JS/ESM Web Worker-compatible and DOM-free (`angular-html-parser` / PostCSS value parser).
+   - *Trade-off & authorization:* Promoting `prettier` to runtime `dependencies` adds ~74–78 KiB gzip per route and requires explicit founder approval under `AGENTS R3`.
+   - *In-house alternative shipped (`16B`–`16C`):* Pure TypeScript HTML5 tokenizer/formatter (`~3–5 KiB` gzip) and CSS tokenizer/formatter (`~3 KiB` gzip) handling indentation (`2`/`4`/`tab`), HTML wrap-width attribute wrapping, void elements, `<pre>`/`<textarea>`/`<script>`/`<style>` preservation, CSS comments/`@media`/`@supports`/`@layer`/custom properties/cascade order preservation, and strict idempotence with **0 new runtime dependencies**. (Installed dev `prettier` remains unused at runtime and serves solely as a dev/lint oracle.)
+
+2. **CSS Minifier — `csso` vs. `lightningcss-wasm` vs. in-house safe minifier:**
+   - *`csso` (`5.0.5`, MIT, pure JS + `css-tree`):* Bundled browser footprint ~40–50 KiB gzip; AST structural optimizer runs synchronously in Web Workers, but `5.0.x` lags newer CSS Nesting / relative colors / `@scope` grammar and requires runtime dependency approval.
+   - *`lightningcss-wasm` (Apache-2.0, Rust WASM):* Excellent modern CSS coverage and native speed on huge files, but adds ~300–500 KiB gzip `.wasm` payload + async `initWasm()` initialization, exceeding mobile/tool JS+WASM budgets and requiring runtime dependency approval.
+   - *In-house safe CSS minifier shipped (`16C`):* `~3–4 KiB` gzip, zero runtime dependencies. Default `restructure: false` strips only non-bang comments (`/*! ... */` always kept) and insignificant whitespace while preserving `--custom-properties`, exact `calc()` math spacing, strings, `url(...)`, and rule/declaration cascade order verbatim. Optional conservative structural compaction (`restructure: true`) drops empty rulesets and redundant trailing semicolons before `}` without reordering rules across cascade boundaries, and validates brace/paren/string balance. Founder may still authorize `csso` or `lightningcss-wasm` later if full AST restructuring (selector merging / property shorthand collapsing) is desired.
+
+**Decision & authorization boundary:** Keep zero unapproved runtime dependencies in `package.json`; use lazy-loaded in-house HTML/CSS engines + `@codemirror/language` `StreamLanguage` definitions, and surface `Prettier standalone`, `csso`, and `lightningcss-wasm` trade-offs above for founder approval.
+
+## ADR-042 HTML Minifier deferral (`RISKS.md D13`) — Proposed (Prompt 16D)
+
+**Context (`RISKS.md D13 & T7`, `TOOLS.md §3`).** Evaluated candidates for browser-local HTML minification:
+- **`html-minifier-terser` (MIT):** Unpacks to ~2–3 MiB across Node-oriented transitive deps (`clean-css`, `terser`, `commander`, `entities`), has no native browser bundle profile, and requires Node core polyfills inside Web Workers.
+- **`htmlnano` / PostHTML ecosystem:** Composes multiple heavy Node-oriented plugins (`cssnano`, `terser`, `svgo`), unsuitable for lean client worker bundles.
+- **`@minify-html/wasm` (MIT):** Rust WASM asset requiring async WASM binary loading and new unapproved runtime dependency approval.
+- **In-house heuristic HTML minifier:** Unacceptable silent correctness risk (`RISKS.md T7`): inline element whitespace sensitivity (`display: inline`/`inline-flex` vs grid/flex), optional HTML5 omitted closing tags, conditional IE/CMS comments, and embedded JS/CSS context rules cannot be minified safely via regex or naive token compaction.
+
+**Decision:** **Defer `html-minifier`** for Prompt 16 under `RISKS.md D13`. Retain `src/registry/tools/html-minifier.ts` as an unimplemented `draft` (per Prompt 13 no-unapproved-removal rule; `src/layout/dev-discovery.ts` automatically excludes incomplete drafts from `pnpm dev` and `dist/`), reducing the active non-deferred catalogue target to **39 non-deferred tools** (`38` excluding `json-repair` if counted per `D13`; **28 implemented** after Prompt 16) until founder approves either deferral removal or a browser-safe WASM dependency.

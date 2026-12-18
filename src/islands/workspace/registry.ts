@@ -39,4 +39,5 @@ export const workspaceLoaders: Record<
   'jwt-decoder': () => import('./JwtDecoder').then((m) => m.JwtDecoder),
   'html-entity-encoder': () => import('./HtmlEntityEncoder').then((m) => m.HtmlEntityEncoder),
   'html-entity-decoder': () => import('./HtmlEntityDecoder').then((m) => m.HtmlEntityDecoder),
+  'html-formatter': () => import('./HtmlFormatter').then((m) => m.HtmlFormatter),
 };

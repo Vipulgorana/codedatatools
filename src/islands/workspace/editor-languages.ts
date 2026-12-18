@@ -6,7 +6,7 @@ import { json } from '@codemirror/lang-json';
 import { StreamLanguage } from '@codemirror/language';
 import type { Extension } from '@codemirror/state';
 
-export type EditorLanguage = 'json' | 'xml' | 'sql' | 'plain';
+export type EditorLanguage = 'json' | 'xml' | 'sql' | 'html' | 'css' | 'plain';
 
 interface XmlState {
   inComment: boolean;
@@ -270,9 +270,80 @@ const sqlStream = StreamLanguage.define<SqlState>({
   },
 });
 
+interface CssState {
+  inComment: boolean;
+  quote: '"' | "'" | null;
+}
+
+const cssStream = StreamLanguage.define<CssState>({
+  startState: () => ({ inComment: false, quote: null }),
+  token(stream, state) {
+    if (state.inComment) {
+      while (!stream.eol()) {
+        if (stream.match('*/')) {
+          state.inComment = false;
+          return 'comment';
+        }
+        stream.next();
+      }
+      return 'comment';
+    }
+    if (stream.eatSpace()) return null;
+    if (stream.match('/*')) {
+      state.inComment = true;
+      while (!stream.eol()) {
+        if (stream.match('*/')) {
+          state.inComment = false;
+          return 'comment';
+        }
+        stream.next();
+      }
+      return 'comment';
+    }
+    if (state.quote) {
+      while (!stream.eol()) {
+        const ch = stream.next();
+        if (ch === '\\') stream.next();
+        else if (ch === state.quote) {
+          state.quote = null;
+          return 'string';
+        }
+      }
+      return 'string';
+    }
+    const ch = stream.peek();
+    if (ch === '"' || ch === "'") {
+      state.quote = stream.next() as '"' | "'";
+      while (!stream.eol()) {
+        const c = stream.next();
+        if (c === '\\') stream.next();
+        else if (c === state.quote) {
+          state.quote = null;
+          return 'string';
+        }
+      }
+      return 'string';
+    }
+    if (stream.match(/^--[A-Za-z0-9_-]+/)) return 'propertyName';
+    if (stream.match(/^@[A-Za-z-]+/)) return 'keyword';
+    if (
+      stream.match(/^#[0-9a-fA-F]{3,8}\b/) ||
+      stream.match(/^-?\d+(?:\.\d+)?(?:%|px|rem|em|vh|vw|vmin|vmax|deg|rad|turn|s|ms|fr)?/)
+    ) {
+      return 'number';
+    }
+    if (stream.match(/^[A-Za-z-]+(?=\s*:)/)) return 'propertyName';
+    if (stream.match(/^[.#]?[A-Za-z_][A-Za-z0-9_-]*/)) return 'tagName';
+    if (stream.match(/^[{}():;,>+~*=/]/)) return 'punctuation';
+    stream.next();
+    return null;
+  },
+});
+
 export function getLanguageExtension(language: EditorLanguage): Extension {
   if (language === 'json') return json();
-  if (language === 'xml') return xmlStream;
+  if (language === 'xml' || language === 'html') return xmlStream;
+  if (language === 'css') return cssStream;
   if (language === 'sql') return sqlStream;
   return [];
 }
