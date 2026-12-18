@@ -68,6 +68,8 @@ const PAIRED_TOOLS: Record<string, { targetId: string; label: string }> = {
   'base64-decoder': { targetId: 'base64-encoder', label: 'Switch to Encoder' },
   'url-encoder': { targetId: 'url-decoder', label: 'Switch to Decoder' },
   'url-decoder': { targetId: 'url-encoder', label: 'Switch to Encoder' },
+  'html-entity-encoder': { targetId: 'html-entity-decoder', label: 'Switch to Decoder' },
+  'html-entity-decoder': { targetId: 'html-entity-encoder', label: 'Switch to Encoder' },
 };
 
 type Props = SlugPageData & { devRegistry?: Registry; devDraftIds?: string[] };
