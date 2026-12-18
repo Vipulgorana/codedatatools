@@ -49,8 +49,8 @@ export interface GenerateRunOutput {
   ok: true;
   items: string[];
   /** Optional summary badges (e.g. entropy bits / charset pool size). */
-  metrics?: { label: string; value: string }[];
-  warning?: string;
+  metrics?: { label: string; value: string }[] | undefined;
+  warning?: string | undefined;
 }
 
 export interface GenerateRunError {
