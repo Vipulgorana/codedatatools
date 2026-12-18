@@ -36,4 +36,5 @@ export const workspaceLoaders: Record<
   'base64-decoder': () => import('./Base64Decoder').then((m) => m.Base64Decoder),
   'url-encoder': () => import('./UrlEncoder').then((m) => m.UrlEncoder),
   'url-decoder': () => import('./UrlDecoder').then((m) => m.UrlDecoder),
+  'jwt-decoder': () => import('./JwtDecoder').then((m) => m.JwtDecoder),
 };
