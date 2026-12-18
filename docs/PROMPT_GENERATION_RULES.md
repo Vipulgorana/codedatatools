@@ -7,7 +7,7 @@ This is a planning guide. A handoff does not authorize execution. In planning mo
 - One concise paste-ready block. Avoid repeated project history, decorative formatting, redundant blank lines, inflated praise and long progress logs. Do not create a historical prompt archive.
 - Preserve numbered phases, original acceptance criteria and design decisions. State any additions, removals, deferrals or dependencies explicitly. The previous Formatter-only prompt narrowed 13 accidentally. Always account for all eleven tools in 13.
 - Separate founder decisions from agent ideas. Only claim approval where evidence covers the current revision. Keep unapproved tools and content draft. Do not infer a grant from "looks good", a test fixture or a prior assistant's review.
-- Ask only for genuine decisions under the repository instructions. Continue independent authorized work when a specific item is blocked. No commit, push, deployment, account change, ad activation, DNS or Stitch write without authorization.
+- Ask only for genuine decisions under the repository instructions. Continue independent authorized work when a specific item is blocked. Standing founder authorization (`AGENTS.md §6`) permits task branch creation, commits, pushes, PRs, and CI monitoring once local Definition of Done checks pass; merge into `main`, production deployment, DNS, content publication, ad activation, and destructive operations require explicit manual founder approval. Do not modify Stitch exports.
 - Use repository scripts and pinned dependencies. Inspect applicable ADRs before adding a package. Prefer targeted changes and measurable results. Never bypass CSP, weaken tests or remove coverage to pass.
 
 ## Reusable prompt skeleton

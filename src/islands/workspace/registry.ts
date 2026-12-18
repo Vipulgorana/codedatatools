@@ -49,4 +49,6 @@ export const workspaceLoaders: Record<
   'case-converter': () => import('./CaseConverter').then((m) => m.CaseConverter),
   'word-counter': () => import('./WordCounter').then((m) => m.WordCounter),
   'text-diff': () => import('./TextDiff').then((m) => m.TextDiff),
+  'yaml-formatter': () => import('./YamlFormatter').then((m) => m.YamlFormatter),
+  'yaml-to-json': () => import('./YamlToJson').then((m) => m.YamlToJson),
 };

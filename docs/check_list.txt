@@ -15,7 +15,7 @@
 [x] Prompt 14 — XML and SQL utilities
 [x] Prompt 15 — Encoding and decoding utilities
 [x] Prompt 16 — HTML and CSS utilities
-[ ] Prompt 17 — Generators and text utilities
+[x] Prompt 17 — Generators and text utilities
 [ ] Prompt 18 — YAML and advanced developer utilities
 [ ] Prompt 19 — Technical documentation and guides audit
 [ ] Prompt 20 — Security and privacy audit

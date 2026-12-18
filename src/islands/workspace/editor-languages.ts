@@ -6,7 +6,7 @@ import { json } from '@codemirror/lang-json';
 import { StreamLanguage } from '@codemirror/language';
 import type { Extension } from '@codemirror/state';
 
-export type EditorLanguage = 'json' | 'xml' | 'sql' | 'html' | 'css' | 'plain';
+export type EditorLanguage = 'json' | 'xml' | 'sql' | 'html' | 'css' | 'yaml' | 'plain';
 
 interface XmlState {
   inComment: boolean;
@@ -340,10 +340,65 @@ const cssStream = StreamLanguage.define<CssState>({
   },
 });
 
+const yamlStream = StreamLanguage.define<{ inString: '"' | "'" | null }>({
+  startState: () => ({ inString: null }),
+  token(stream, state) {
+    if (state.inString) {
+      while (!stream.eol()) {
+        const ch = stream.next();
+        if (state.inString === '"' && ch === '\\') stream.next();
+        else if (ch === state.inString) {
+          state.inString = null;
+          return 'string';
+        }
+      }
+      return 'string';
+    }
+    if (stream.sol()) {
+      if (stream.match(/^---(?=\s|$)/) || stream.match(/^\.\.\.(?=\s|$)/)) return 'meta';
+    }
+    if (stream.eatSpace()) return null;
+    if (stream.peek() === '#') {
+      stream.skipToEnd();
+      return 'comment';
+    }
+    const ch = stream.peek();
+    if (ch === '"' || ch === "'") {
+      state.inString = stream.next() as '"' | "'";
+      while (!stream.eol()) {
+        const c = stream.next();
+        if (state.inString === '"' && c === '\\') stream.next();
+        else if (c === state.inString) {
+          state.inString = null;
+          return 'string';
+        }
+      }
+      return 'string';
+    }
+    if (stream.match(/^[&*][^\s[\]{},:]+/)) return 'atom';
+    if (stream.match(/^!(?:![A-Za-z0-9_-]+|[A-Za-z0-9:_-]*)/)) return 'keyword';
+    if (stream.match(/^[A-Za-z0-9_.-]+(?=\s*:(?:\s|$))/)) return 'propertyName';
+    if (
+      stream.match(
+        /^[-+]?(?:0x[0-9a-fA-F]+|0o[0-7]+|[0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?)(?=\s|$|[,\]{}])/,
+      )
+    ) {
+      return 'number';
+    }
+    if (stream.match(/^(?:true|True|TRUE|false|False|FALSE|null|Null|NULL|~)(?=\s|$|[,\]{}])/)) {
+      return 'atom';
+    }
+    if (stream.match(/^[-[\]}{:,|>&*]/)) return 'punctuation';
+    stream.next();
+    return null;
+  },
+});
+
 export function getLanguageExtension(language: EditorLanguage): Extension {
   if (language === 'json') return json();
   if (language === 'xml' || language === 'html') return xmlStream;
   if (language === 'css') return cssStream;
   if (language === 'sql') return sqlStream;
+  if (language === 'yaml') return yamlStream;
   return [];
 }
