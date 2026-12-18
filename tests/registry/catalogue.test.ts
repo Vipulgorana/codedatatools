@@ -90,6 +90,12 @@ describe('real catalogue', () => {
       'json-unescape',
       'json-validator',
       'json-viewer',
+      'sql-formatter',
+      'sql-minifier',
+      'xml-formatter',
+      'xml-minifier',
+      'xml-to-json',
+      'xml-validator',
     ]);
   });
 
