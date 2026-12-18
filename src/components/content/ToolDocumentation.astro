@@ -83,7 +83,8 @@ const relatedGuides = d.relatedGuideIds
       <figure class="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
         <figcaption class="flex flex-wrap items-baseline justify-between gap-sm">
           <span class="text-title-md text-on-surface">{ex.title}</span>
-          {ex.outputBytes !== undefined &&
+          {tool.io.input.length > 0 &&
+            ex.outputBytes !== undefined &&
             ex.savedBytes !== undefined &&
             ex.savedPercent !== undefined && (
               <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">
@@ -96,8 +97,10 @@ const relatedGuides = d.relatedGuideIds
         <div class:list={['grid grid-cols-1 gap-md', ex.output !== undefined && 'md:grid-cols-2']}>
           <div class="flex min-w-0 flex-col gap-xs">
             <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
-              <span>Input</span>
-              <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
+              <span>{tool.io.input.length === 0 ? 'Settings' : 'Input'}</span>
+              {tool.io.input.length > 0 && (
+                <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
+              )}
             </div>
             <pre
               tabindex="0"

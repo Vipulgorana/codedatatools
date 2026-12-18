@@ -4,29 +4,65 @@
  * Reserves layout height before hydration to keep CLS near zero and dynamically loads only
  * the matching tool island module at runtime.
  */
+import type { TemplateId } from '../../registry/types';
+
 interface Props {
   id: string;
   name: string;
   slug: string;
   sample: string;
+  template?: TemplateId;
 }
-const { id, name, slug, sample } = Astro.props;
+const { id, name, slug, sample, template = 'transform' } = Astro.props;
 ---
 
 <div data-workspace-mount data-tool-id={id} data-name={name} data-slug={slug} data-sample={sample}>
-  <div class="flex flex-col gap-md" aria-hidden="true">
-    <div class="flex min-h-[88px] items-center rounded-md border border-border bg-surface-secondary p-sm sm:min-h-[50px]">
-      <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+  {template === 'generate' ? (
+    <div class="flex flex-col gap-md" aria-hidden="true">
+      <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
+        <span class="text-body-sm text-on-surface-muted">Loading generator…</span>
+      </div>
+      <div class="min-h-[120px] rounded-md border border-border bg-surface-secondary p-md"></div>
+      <div class="h-[260px] rounded-md border border-border bg-editor"></div>
+      <div class="min-h-[20px]"></div>
     </div>
-    <div class="h-[40px] rounded-md border border-border bg-surface-secondary lg:hidden"></div>
-    <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1fr)_8px_minmax(0,1fr)] lg:gap-0">
-      <div class="h-[calc(39px+min(52dvh,460px))] rounded-md border border-border bg-editor"></div>
-      <div class="hidden lg:block"></div>
-      <div class="hidden h-[calc(39px+min(52dvh,460px))] rounded-md border border-border bg-editor lg:block"></div>
+  ) : template === 'stats' ? (
+    <div class="flex flex-col gap-md" aria-hidden="true">
+      <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
+        <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+      </div>
+      <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div class="h-[calc(39px+min(48dvh,380px))] rounded-md border border-border bg-editor"></div>
+        <div class="min-h-[280px] rounded-md border border-border bg-surface-secondary"></div>
+      </div>
+      <div class="min-h-[20px]"></div>
     </div>
-    <div class="min-h-[44px] rounded-md border border-border bg-surface-secondary px-md py-sm"></div>
-    <div class="min-h-[20px]"></div>
-  </div>
+  ) : template === 'compare' ? (
+    <div class="flex flex-col gap-md" aria-hidden="true">
+      <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
+        <span class="text-body-sm text-on-surface-muted">Loading compare workspace…</span>
+      </div>
+      <div class="grid grid-cols-1 gap-md lg:grid-cols-2">
+        <div class="h-[calc(39px+min(40dvh,340px))] rounded-md border border-border bg-editor"></div>
+        <div class="h-[calc(39px+min(40dvh,340px))] rounded-md border border-border bg-editor"></div>
+      </div>
+      <div class="min-h-[20px]"></div>
+    </div>
+  ) : (
+    <div class="flex flex-col gap-md" aria-hidden="true">
+      <div class="flex min-h-[88px] items-center rounded-md border border-border bg-surface-secondary p-sm sm:min-h-[50px]">
+        <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+      </div>
+      <div class="h-[40px] rounded-md border border-border bg-surface-secondary lg:hidden"></div>
+      <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1fr)_8px_minmax(0,1fr)] lg:gap-0">
+        <div class="h-[calc(39px+min(52dvh,460px))] rounded-md border border-border bg-editor"></div>
+        <div class="hidden lg:block"></div>
+        <div class="hidden h-[calc(39px+min(52dvh,460px))] rounded-md border border-border bg-editor lg:block"></div>
+      </div>
+      <div class="min-h-[44px] rounded-md border border-border bg-surface-secondary px-md py-sm"></div>
+      <div class="min-h-[20px]"></div>
+    </div>
+  )}
 </div>
 <noscript>Enable JavaScript to use the editors.</noscript>
 <script>
