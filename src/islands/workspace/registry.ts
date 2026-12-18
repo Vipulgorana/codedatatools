@@ -42,4 +42,11 @@ export const workspaceLoaders: Record<
   'html-formatter': () => import('./HtmlFormatter').then((m) => m.HtmlFormatter),
   'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
   'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
+  'uuid-generator': () => import('./UuidGenerator').then((m) => m.UuidGenerator),
+  'password-generator': () => import('./PasswordGenerator').then((m) => m.PasswordGenerator),
+  'random-string-generator': () =>
+    import('./RandomStringGenerator').then((m) => m.RandomStringGenerator),
+  'case-converter': () => import('./CaseConverter').then((m) => m.CaseConverter),
+  'word-counter': () => import('./WordCounter').then((m) => m.WordCounter),
+  'text-diff': () => import('./TextDiff').then((m) => m.TextDiff),
 };

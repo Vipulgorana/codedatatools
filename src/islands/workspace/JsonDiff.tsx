@@ -13,10 +13,11 @@ import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { utf8ByteLength } from '../../workspace/utf8';
-import { CodeEditor, type EditorHandle } from './CodeEditor';
+import { CompareEditors } from './CompareEditors';
+import { type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { ToolbarButton, WorkspaceFooter } from './parts';
+import { WorkspaceFooter } from './parts';
 
 const AUTO_KEY = 'cdt:ws:json-diff';
 
@@ -316,84 +317,27 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
-          data-panel="left"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <span className="mr-auto text-label-md text-on-surface">Left JSON (Original)</span>
-            <input
-              ref={leftFileRef}
-              type="file"
-              aria-label="Upload Left JSON file"
-              accept=".json,application/json,text/plain"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => void handleFileUpload('left', e.target.files?.[0])}
-            />
-            <ToolbarButton icon="upload" onClick={() => leftFileRef.current?.click()}>
-              Upload Left
-            </ToolbarButton>
-            <ToolbarButton icon="delete" onClick={() => leftRef.current?.setText('')}>
-              Clear Left
-            </ToolbarButton>
-          </div>
-          <div className="h-[min(40dvh,340px)]">
-            <CodeEditor
-              ref={leftRef}
-              label="Left JSON (Original)"
-              language="json"
-              wrap={wrap}
-              dark={dark}
-              placeholder="Paste original JSON…"
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={() => scheduleIfAuto()}
-              onSubmit={() => runCompare()}
-            />
-          </div>
-        </div>
-
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
-          data-panel="right"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <span className="mr-auto text-label-md text-on-surface">Right JSON (Modified)</span>
-            <input
-              ref={rightFileRef}
-              type="file"
-              aria-label="Upload Right JSON file"
-              accept=".json,application/json,text/plain"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => void handleFileUpload('right', e.target.files?.[0])}
-            />
-            <ToolbarButton icon="upload" onClick={() => rightFileRef.current?.click()}>
-              Upload Right
-            </ToolbarButton>
-            <ToolbarButton icon="delete" onClick={() => rightRef.current?.setText('')}>
-              Clear Right
-            </ToolbarButton>
-            <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
-              Wrap
-            </ToolbarButton>
-          </div>
-          <div className="h-[min(40dvh,340px)]">
-            <CodeEditor
-              ref={rightRef}
-              label="Right JSON (Modified)"
-              language="json"
-              wrap={wrap}
-              dark={dark}
-              placeholder="Paste modified JSON…"
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={() => scheduleIfAuto()}
-              onSubmit={() => runCompare()}
-            />
-          </div>
-        </div>
-      </div>
+      <CompareEditors
+        leftRef={leftRef}
+        rightRef={rightRef}
+        leftFileRef={leftFileRef}
+        rightFileRef={rightFileRef}
+        leftLabel="Left JSON (Original)"
+        rightLabel="Right JSON (Modified)"
+        leftUploadAriaLabel="Upload Left JSON file"
+        rightUploadAriaLabel="Upload Right JSON file"
+        leftPlaceholder="Paste original JSON…"
+        rightPlaceholder="Paste modified JSON…"
+        accept=".json,application/json,text/plain"
+        language="json"
+        wrap={wrap}
+        dark={dark}
+        highlightMaxChars={limits.highlightMaxChars}
+        onToggleWrap={() => setWrap((w) => !w)}
+        onUpload={(target, file) => void handleFileUpload(target, file)}
+        onChange={() => scheduleIfAuto()}
+        onSubmit={() => runCompare()}
+      />
 
       {summary && (
         <div

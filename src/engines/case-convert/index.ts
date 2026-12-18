@@ -1,0 +1,230 @@
+import type { Engine, EngineContext, EngineResult } from '../../workspace/contracts';
+import { utf8ByteLength } from '../../workspace/utf8';
+
+export type CaseMode =
+  'upper' | 'lower' | 'title' | 'sentence' | 'camel' | 'pascal' | 'snake' | 'kebab' | 'constant';
+
+export interface CaseConvertOptions {
+  mode?: CaseMode;
+}
+
+export const CASE_HARD_BYTES = 10 * 1024 * 1024;
+const CASE_MODES: ReadonlySet<CaseMode> = new Set([
+  'upper',
+  'lower',
+  'title',
+  'sentence',
+  'camel',
+  'pascal',
+  'snake',
+  'kebab',
+  'constant',
+]);
+
+const wordSegmenter = new Intl.Segmenter('und', { granularity: 'word' });
+const sentenceSegmenter = new Intl.Segmenter('und', { granularity: 'sentence' });
+const graphemeSegmenter = new Intl.Segmenter('und', { granularity: 'grapheme' });
+
+const IS_UPPER_RE = /^\p{Lu}$/u;
+const IS_LOWER_RE = /^\p{Ll}$/u;
+const IS_DIGIT_RE = /^\p{Nd}$/u;
+const IS_LETTER_RE = /^\p{L}$/u;
+
+/** Splits a word-like identifier into sub-tokens respecting acronyms (HTTPServer), camelCase, and digits. */
+function splitSubTokens(segment: string): string[] {
+  const out: string[] = [];
+  for (const rawPart of segment.split(/_+|\p{Pc}+/u)) {
+    const chars = Array.from(graphemeSegmenter.segment(rawPart), (s) => s.segment);
+    if (chars.length === 0) continue;
+    let current = chars[0] ?? '';
+
+    for (let i = 1; i < chars.length; i++) {
+      const prev = chars[i - 1] ?? '';
+      const ch = chars[i] ?? '';
+      const next = chars[i + 1] ?? '';
+
+      const prevLower = IS_LOWER_RE.test(prev);
+      const prevUpper = IS_UPPER_RE.test(prev);
+      const prevDigit = IS_DIGIT_RE.test(prev);
+      const prevLetter = IS_LETTER_RE.test(prev);
+
+      const chUpper = IS_UPPER_RE.test(ch);
+      const chDigit = IS_DIGIT_RE.test(ch);
+      const chLetter = IS_LETTER_RE.test(ch);
+      const nextLower = next ? IS_LOWER_RE.test(next) : false;
+
+      const boundary =
+        (prevLower && chUpper) ||
+        (prevUpper && chUpper && nextLower) ||
+        (prevLetter && chDigit) ||
+        (prevDigit && chLetter);
+
+      if (boundary) {
+        if (current.length > 0) out.push(current);
+        current = ch;
+      } else {
+        current += ch;
+      }
+    }
+    if (current.length > 0) out.push(current);
+  }
+  return out;
+}
+
+function tokenizeLineForIdentifier(line: string): string[] {
+  const out: string[] = [];
+  for (const seg of wordSegmenter.segment(line)) {
+    if (!seg.isWordLike) continue;
+    for (const sub of splitSubTokens(seg.segment)) {
+      if (sub.length > 0) out.push(sub);
+    }
+  }
+  return out;
+}
+
+function capitalizeFirst(word: string): string {
+  const graphemes = Array.from(graphemeSegmenter.segment(word), (s) => s.segment);
+  if (graphemes.length === 0) return '';
+  const first = graphemes[0] ?? '';
+  const rest = graphemes.slice(1).join('');
+  return first.toUpperCase() + rest.toLowerCase();
+}
+
+function toTitleCase(input: string): string {
+  let out = '';
+  for (const seg of wordSegmenter.segment(input)) {
+    if (!seg.isWordLike) {
+      out += seg.segment;
+    } else {
+      out += capitalizeFirst(seg.segment);
+    }
+  }
+  return out;
+}
+
+function toSentenceCase(input: string): string {
+  let out = '';
+  for (const sent of sentenceSegmenter.segment(input)) {
+    const chars = Array.from(graphemeSegmenter.segment(sent.segment), (s) => s.segment);
+    let expectCap = true;
+    for (const ch of chars) {
+      if (expectCap && IS_LETTER_RE.test(ch)) {
+        out += ch.toUpperCase();
+        expectCap = false;
+      } else {
+        out += ch.toLowerCase();
+        if (
+          ch === '.' ||
+          ch === '!' ||
+          ch === '?' ||
+          ch === '。' ||
+          ch === '！' ||
+          ch === '？' ||
+          ch === '\n'
+        ) {
+          expectCap = true;
+        } else if (expectCap && IS_DIGIT_RE.test(ch)) {
+          expectCap = false;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function convertIdentifierLines(input: string, joiner: (tokens: string[]) => string): string {
+  return input
+    .split(/(\r\n|\r|\n)/)
+    .map((part, idx) => {
+      if (idx % 2 === 1) return part; // preserve original newline style
+      const tokens = tokenizeLineForIdentifier(part);
+      return tokens.length === 0 ? '' : joiner(tokens);
+    })
+    .join('');
+}
+
+export function convertCase(
+  input: string,
+  options: CaseConvertOptions = {},
+  ctx?: EngineContext,
+): EngineResult {
+  const bytes = utf8ByteLength(input);
+  if (bytes > CASE_HARD_BYTES) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'INPUT_TOO_LARGE',
+          message: `Input is ${bytes.toLocaleString('en-US')} bytes; the limit is 10 MiB.`,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  if (input.length === 0) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CASE_EMPTY_INPUT',
+          message: 'Enter or paste text to convert.',
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+
+  const mode: CaseMode = options.mode && CASE_MODES.has(options.mode) ? options.mode : 'camel';
+  ctx?.progress(0, 1);
+
+  let output = '';
+  switch (mode) {
+    case 'upper':
+      output = input.toUpperCase();
+      break;
+    case 'lower':
+      output = input.toLowerCase();
+      break;
+    case 'title':
+      output = toTitleCase(input);
+      break;
+    case 'sentence':
+      output = toSentenceCase(input);
+      break;
+    case 'camel':
+      output = convertIdentifierLines(input, (tokens) =>
+        tokens.map((t, i) => (i === 0 ? t.toLowerCase() : capitalizeFirst(t))).join(''),
+      );
+      break;
+    case 'pascal':
+      output = convertIdentifierLines(input, (tokens) => tokens.map(capitalizeFirst).join(''));
+      break;
+    case 'snake':
+      output = convertIdentifierLines(input, (tokens) =>
+        tokens.map((t) => t.toLowerCase()).join('_'),
+      );
+      break;
+    case 'kebab':
+      output = convertIdentifierLines(input, (tokens) =>
+        tokens.map((t) => t.toLowerCase()).join('-'),
+      );
+      break;
+    case 'constant':
+      output = convertIdentifierLines(input, (tokens) =>
+        tokens.map((t) => t.toUpperCase()).join('_'),
+      );
+      break;
+  }
+
+  ctx?.progress(1, 1);
+  return { ok: true, output, diagnostics: [] };
+}
+
+export const engine: Engine<CaseConvertOptions | undefined> = (input, options, ctx) =>
+  convertCase(input, options ?? {}, ctx);
