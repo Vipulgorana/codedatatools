@@ -80,6 +80,11 @@ describe('real catalogue', () => {
     ).toEqual([
       'base64-decoder',
       'base64-encoder',
+      'css-formatter',
+      'css-minifier',
+      'html-entity-decoder',
+      'html-entity-encoder',
+      'html-formatter',
       'json-diff',
       'json-escape',
       'json-formatter',

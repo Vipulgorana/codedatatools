@@ -32,7 +32,8 @@
     "test:e2e:workspace": "node scripts/build-fixtures.mjs && playwright test --config playwright.workspace.config.ts",
     "test:e2e:json-tools": "node scripts/build-fixtures.mjs && playwright test --config playwright.json-tools.config.ts",
     "test:e2e:xml-sql": "node scripts/build-fixtures.mjs && playwright test --config playwright.xml-sql.config.ts",
-    "test:e2e:encoding": "node scripts/build-fixtures.mjs && playwright test --config playwright.encoding.config.ts"
+    "test:e2e:encoding": "node scripts/build-fixtures.mjs && playwright test --config playwright.encoding.config.ts",
+    "test:e2e:html-css": "node scripts/build-fixtures.mjs && playwright test --config playwright.html-css.config.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.10",

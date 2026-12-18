@@ -37,4 +37,9 @@ export const workspaceLoaders: Record<
   'url-encoder': () => import('./UrlEncoder').then((m) => m.UrlEncoder),
   'url-decoder': () => import('./UrlDecoder').then((m) => m.UrlDecoder),
   'jwt-decoder': () => import('./JwtDecoder').then((m) => m.JwtDecoder),
+  'html-entity-encoder': () => import('./HtmlEntityEncoder').then((m) => m.HtmlEntityEncoder),
+  'html-entity-decoder': () => import('./HtmlEntityDecoder').then((m) => m.HtmlEntityDecoder),
+  'html-formatter': () => import('./HtmlFormatter').then((m) => m.HtmlFormatter),
+  'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
+  'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
 };

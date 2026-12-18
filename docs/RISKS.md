@@ -15,7 +15,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | Prompt 11 | D4 minifier option toggles |
 | Prompt 13 | ADR-028 research timing; D13 deferrals (JSON Repair, JSON to TypeScript); split of Prompt 13 (TASKS.md) |
 | Prompt 15 | ADR-016 encoder/decoder pages |
-| Prompt 16 | D13 HTML Minifier deferral |
+| Prompt 16 (recorded) | `ADR-041` / `ADR-042`: D13 HTML Minifier deferred pending founder dependency sign-off |
 | Prompt 23 | Q5 legal review; D14 launch timing |
 | Prompt 25 | ADR-012 ad isolation; Q3 consent |
 
@@ -28,11 +28,11 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | K4 | Consent/regulatory requirements (GDPR/ePrivacy, UK, US state laws) once ads/analytics exist | High (when R3) | Medium–High | Certified CMP, legal review (Q5) |
 | T1 | Island framework JS cost misses Lighthouse ≥95 on tool pages | Medium | Medium | ADR-004 spike with measured budgets |
 | T2 | CodeMirror + large files: memory/jank on mobile | Medium | Medium | Benchmarks (ADR-010/023), degradation modes, hard limits |
-| T3 | Heavy third-party libraries (Prettier standalone, HTML minifiers, XML parsers) blow budgets or don't run in workers | High for wave 2–3 | Medium | Lazy-load per tool; evaluate before task; drop/defer tools rather than ship broken |
-| T4 | `DOMParser` unavailable in workers → XML/HTML tools need JS parsers with their own correctness risks | Certain | Medium | **Mitigated for Prompt 14 XML:** iterative XML 1.0 + Namespaces parser avoids `DOMParser`, disables DTD/external entities, passes `sax@1.6.1` oracle parity; HTML tools remain pending Prompt 16 |
+| T3 | Heavy third-party libraries (Prettier standalone, HTML minifiers, XML parsers) blow budgets or don't run in workers | High for wave 2–3 | Medium | **Mitigated for Prompt 14/16 shipped tools:** shipped zero-dep in-house XML/SQL/HTML/CSS engines (`1.17–4.06 KiB` gzip); deferred `html-minifier` cleanly per `ADR-042` rather than adding bulky runtime/WASM deps |
+| T4 | `DOMParser` unavailable in workers → XML/HTML tools need JS parsers with their own correctness risks | Certain | Medium | **Mitigated for Prompt 14 XML & Prompt 16 HTML:** iterative XML 1.0 + Namespaces parser and WHATWG entity + HTML5 formatter run without `DOMParser`/`innerHTML`, disable DTD/external entities, and pass independent oracle tests |
 | T5 | Trailing-slash/HTML handling on Workers static assets causes duplicate URLs or redirects | Medium | Medium (SEO) | ADR-015 verification in T1.9a; CI check of canonical vs served |
 | T6 | CSP incompatibility (CodeMirror style injection, Astro inline scripts) forces `unsafe-inline` | Medium | Low–Medium | Verify in T2.5; document exceptions |
-| T7 | Heuristic tools (JSON Repair, HTML Minifier, SQL Minifier) produce subtly wrong output → reputational damage | Medium | High | **Mitigated for JSON Repair (Prompt 13D):** conservative deterministic fixes only, ambiguous constructs rejected cleanly, per-line change log + strict `scanJson` revalidation. HTML/SQL Minifiers remain pending Prompts 14/16. |
+| T7 | Heuristic tools (JSON Repair, HTML Minifier, SQL Minifier) produce subtly wrong output → reputational damage | Medium | High | **Mitigated for JSON Repair (13D), SQL Minifier (14C), & CSS Minifier (16C):** conservative deterministic transforms / `restructure` off by default with strict validation. `html-minifier` deferred (`ADR-042`). |
 | T8 | Content quality bottleneck: genuine per-tool docs for 40 tools need expert review time | High | High (SEO/AEO, AdSense) | Waves; publish fewer tools; reviewer field required |
 | T9 | AI-assisted development drifts from conventions or fabricates results | Medium | Medium | AGENTS.md rules, CI gates, review of reports |
 | T10 | Dependency vulnerabilities / supply chain | Medium | Medium | AGENTS R3, audit, pinning, minimal deps |
