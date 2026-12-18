@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'URL Decoder Online – Decode Percent-Encoded URLs',
     description:
-      'Decode RFC 3986 percent-encoded URLs and UTF-8 query parameters locally. Diagnoses malformed % sequences by position without throwing errors and detects double-encoding.',
+      'Decode RFC 3986 percent-encoded URLs and UTF-8 query strings locally. Diagnoses malformed % sequences by position and hints at double-encoding.',
   },
   references: [
     {

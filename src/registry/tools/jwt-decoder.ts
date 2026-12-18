@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JWT Decoder Online – Inspect Token Header & Claims',
     description:
-      'Decode compact JWS headers, payload claims, raw Base64URL signatures, and exp/iat/nbf expiry timestamps locally. Clearly flags alg: none, 5-part JWEs, and unverified status.',
+      'Decode JWT headers, payload claims, raw signature bytes, and exp/iat/nbf timestamps locally. Flags alg: none, 5-part JWEs, and unverified status.',
   },
   references: [
     {
