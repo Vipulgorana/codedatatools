@@ -22,6 +22,7 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
+import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
 import {
@@ -49,9 +50,9 @@ export interface WorkspaceConfig {
   toolName: string;
   inputLabel: string;
   outputLabel: string;
-  language: 'json' | 'plain';
+  language: EditorLanguage;
   /** Output editor language when different from `language` (e.g. JSON input → YAML/CSV/XML output). */
-  outputLanguage?: 'json' | 'plain';
+  outputLanguage?: EditorLanguage;
   /** 'editor' (default) renders read-only CodeMirror; 'report' renders plain text summary without an output editor. */
   outputMode?: 'editor' | 'report';
   sampleInput: string;

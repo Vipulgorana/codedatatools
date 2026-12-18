@@ -39,10 +39,16 @@ export const cdtTheme = EditorView.theme({
 });
 
 export const cdtHighlight = HighlightStyle.define([
-  { tag: t.propertyName, color: 'var(--cdt-hl-property)' },
+  { tag: [t.propertyName, t.tagName, t.keyword], color: 'var(--cdt-hl-property)' },
   { tag: t.string, color: 'var(--cdt-hl-string)' },
-  { tag: t.number, color: 'var(--cdt-hl-number)' },
-  { tag: [t.bool, t.null], color: 'var(--cdt-hl-atom)' },
-  { tag: [t.separator, t.squareBracket, t.brace, t.punctuation], color: 'var(--cdt-hl-punct)' },
+  { tag: [t.number, t.attributeName], color: 'var(--cdt-hl-number)' },
+  {
+    tag: [t.bool, t.null, t.atom, t.processingInstruction],
+    color: 'var(--cdt-hl-atom)',
+  },
+  {
+    tag: [t.separator, t.squareBracket, t.brace, t.punctuation, t.comment],
+    color: 'var(--cdt-hl-punct)',
+  },
   { tag: t.invalid, color: 'var(--cdt-error-fg)', textDecoration: 'underline wavy' },
 ]);

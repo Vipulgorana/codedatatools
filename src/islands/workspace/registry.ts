@@ -26,4 +26,10 @@ export const workspaceLoaders: Record<
   'json-diff': () => import('./JsonDiff').then((m) => m.JsonDiff),
   'json-to-typescript': () => import('./JsonToTypeScript').then((m) => m.JsonToTypeScript),
   'json-repair': () => import('./JsonRepair').then((m) => m.JsonRepair),
+  'xml-formatter': () => import('./XmlFormatter').then((m) => m.XmlFormatter),
+  'xml-minifier': () => import('./XmlMinifier').then((m) => m.XmlMinifier),
+  'xml-validator': () => import('./XmlValidator').then((m) => m.XmlValidator),
+  'xml-to-json': () => import('./XmlToJson').then((m) => m.XmlToJson),
+  'sql-formatter': () => import('./SqlFormatter').then((m) => m.SqlFormatter),
+  'sql-minifier': () => import('./SqlMinifier').then((m) => m.SqlMinifier),
 };

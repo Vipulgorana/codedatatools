@@ -5,17 +5,6 @@
  * and a static site cannot nonce. CSS variables inherit into the shadow tree, so theming works.
  * (ADR-036.) User text lives only in the CodeMirror document — never persisted or sent anywhere.
  */
-import {
-  defaultKeymap,
-  history,
-  historyKeymap,
-  redo,
-  redoDepth,
-  undo,
-  undoDepth,
-  isolateHistory,
-} from '@codemirror/commands';
-import { json } from '@codemirror/lang-json';
 import { syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
 import {
@@ -28,8 +17,19 @@ import {
   lineNumbers,
   placeholder as cmPlaceholder,
 } from '@codemirror/view';
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  redo,
+  redoDepth,
+  undo,
+  undoDepth,
+  isolateHistory,
+} from '@codemirror/commands';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { TextEdit } from '../../workspace/contracts';
+import { getLanguageExtension, type EditorLanguage } from './editor-languages';
 import { cdtHighlight, cdtTheme } from './editor-theme';
 
 export interface EditorHandle {
@@ -48,7 +48,7 @@ export interface EditorHandle {
 
 export interface CodeEditorProps {
   label: string;
-  language: 'json' | 'plain';
+  language: EditorLanguage;
   errorOffset?: number | undefined;
   readOnly?: boolean;
   wrap: boolean;
@@ -100,7 +100,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
     mount.style.height = '100%';
     shadow.append(mount);
 
-    const languageExtension: Extension = init.language === 'json' ? json() : [];
+    const languageExtension: Extension = getLanguageExtension(init.language);
     const extensions: Extension[] = [
       cdtTheme,
       diagnostic.current.of([]),

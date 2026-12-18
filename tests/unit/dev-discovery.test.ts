@@ -6,7 +6,7 @@ import { registry } from '../../src/registry';
 import { buildSearchIndex } from '../../src/search/index-data';
 
 describe('dev-only discovery promotion (13F.1)', () => {
-  it('identifies the 12 JSON tools as eligible and excludes the 28 incomplete tools', () => {
+  it('identifies all 18 implemented tools (12 JSON, 4 XML, 2 SQL) as eligible and excludes the 22 incomplete tools', () => {
     const eligible = registry.tools.filter((t) => {
       const hasEngine = Boolean(
         t.engine?.module && existsSync(`src/engines/${t.engine.module}/index.ts`),
@@ -16,9 +16,11 @@ describe('dev-only discovery promotion (13F.1)', () => {
       const hasContent = existsSync(docPath) && readFileSync(docPath, 'utf8').trim().length > 0;
       return isEligibleDevTool(t, { hasEngine, hasWorkspace, hasContent });
     });
-    expect(eligible.map((t) => t.id)).toHaveLength(12);
-    expect(eligible.every((t) => t.primaryCategory === 'json-tools')).toBe(true);
-    expect(registry.tools.filter((t) => !eligible.includes(t))).toHaveLength(28);
+    expect(eligible.map((t) => t.id)).toHaveLength(18);
+    expect(
+      eligible.every((t) => ['json-tools', 'xml-tools', 'sql-tools'].includes(t.primaryCategory)),
+    ).toBe(true);
+    expect(registry.tools.filter((t) => !eligible.includes(t))).toHaveLength(22);
   });
 
   it('excludes drafts that lack engine, workspace, documentation or SEO metadata', () => {

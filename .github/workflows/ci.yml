@@ -101,6 +101,9 @@ jobs:
       - name: All 12 JSON tools E2E (CSP, privacy, XSS, axe, functional flows — Chromium desktop + mobile)
         run: pnpm exec playwright test --config playwright.json-tools.config.ts --project=chromium --project=chromium-mobile
 
+      - name: Six XML & SQL tools E2E (CSP, privacy, XSS, axe, functional flows — Chromium desktop + mobile)
+        run: pnpm exec playwright test --config playwright.xml-sql.config.ts --project=chromium --project=chromium-mobile
+
   cross-browser:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -131,5 +134,7 @@ jobs:
           pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=firefox --project=webkit --project=mobile &&
           pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=firefox --project=webkit --project=mobile
 
-      - name: All 12 JSON tools cross-browser E2E (Firefox, WebKit, iPhone 13)
-        run: pnpm exec playwright test --config playwright.json-tools.config.ts --project=firefox --project=webkit --project=mobile
+      - name: All 12 JSON tools & 6 XML/SQL tools cross-browser E2E (Firefox, WebKit, iPhone 13)
+        run: >-
+          pnpm exec playwright test --config playwright.json-tools.config.ts --project=firefox --project=webkit --project=mobile &&
+          pnpm exec playwright test --config playwright.xml-sql.config.ts --project=firefox --project=webkit --project=mobile
