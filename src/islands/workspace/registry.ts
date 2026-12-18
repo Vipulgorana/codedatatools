@@ -48,4 +48,5 @@ export const workspaceLoaders: Record<
     import('./RandomStringGenerator').then((m) => m.RandomStringGenerator),
   'case-converter': () => import('./CaseConverter').then((m) => m.CaseConverter),
   'word-counter': () => import('./WordCounter').then((m) => m.WordCounter),
+  'text-diff': () => import('./TextDiff').then((m) => m.TextDiff),
 };
