@@ -107,6 +107,9 @@ jobs:
       - name: Five Encoding & Decoding tools E2E (CSP, privacy, XSS, binary I/O, JWT warnings, axe — Chromium desktop + mobile)
         run: pnpm exec playwright test --config playwright.encoding.config.ts --project=chromium --project=chromium-mobile
 
+      - name: Five HTML & CSS tools E2E (CSP, privacy, XSS, entity modes, inert markup, safe minification, axe — Chromium desktop + mobile)
+        run: pnpm exec playwright test --config playwright.html-css.config.ts --project=chromium --project=chromium-mobile
+
   cross-browser:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -137,8 +140,9 @@ jobs:
           pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=firefox --project=webkit --project=mobile &&
           pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=firefox --project=webkit --project=mobile
 
-      - name: All 12 JSON, 6 XML/SQL, & 5 Encoding tools cross-browser E2E (Firefox, WebKit, iPhone 13)
+      - name: All 12 JSON, 6 XML/SQL, 5 Encoding, & 5 HTML/CSS tools cross-browser E2E (Firefox, WebKit, iPhone 13)
         run: >-
           pnpm exec playwright test --config playwright.json-tools.config.ts --project=firefox --project=webkit --project=mobile &&
           pnpm exec playwright test --config playwright.xml-sql.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test --config playwright.encoding.config.ts --project=firefox --project=webkit --project=mobile
+          pnpm exec playwright test --config playwright.encoding.config.ts --project=firefox --project=webkit --project=mobile &&
+          pnpm exec playwright test --config playwright.html-css.config.ts --project=firefox --project=webkit --project=mobile

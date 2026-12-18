@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'CSS Minifier Online – Compress CSS Safely',
     description:
-      'Minify CSS stylesheets locally in your browser without structural reordering. Preserves /*! */ license comments, CSS custom properties, @media keyword spaces, and calc() math spacing.',
+      'Minify CSS locally in your browser without structural reordering. Preserves /*! */ license banners, custom properties, @media spacing, and calc().',
   },
   references: [
     {

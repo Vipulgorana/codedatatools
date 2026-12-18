@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Entity Decoder Online – Unescape HTML Entities',
     description:
-      'Decode all 2,125 WHATWG HTML5 named entities and numeric references into inert plain text locally. Handles legacy semicolon-less entities safely without innerHTML.',
+      'Decode all 2,125 WHATWG HTML5 named entities and numeric references into plain text locally. Handles legacy entities safely without innerHTML.',
   },
   references: [
     {

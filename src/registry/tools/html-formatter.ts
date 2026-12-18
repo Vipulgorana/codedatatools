@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Formatter Online – Beautify & Indent HTML',
     description:
-      'Format and indent HTML5 documents locally in your browser. Preserves pre, textarea, script, and style blocks verbatim with configurable indent and attribute wrapping.',
+      'Format and indent HTML5 documents locally in your browser. Preserves pre, textarea, script, and style blocks with configurable indent and wrap width.',
   },
   references: [
     {

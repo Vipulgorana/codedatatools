@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'CSS Formatter Online – Beautify & Indent CSS',
     description:
-      'Format and beautify CSS locally in your browser with configurable indentation. Preserves comments, @media queries, CSS custom properties, calc() spacing, and declaration order.',
+      'Format and beautify CSS locally in your browser with 2-space, 4-space, or tab indent. Preserves comments, @media rules, custom properties, and order.',
   },
   references: [
     {

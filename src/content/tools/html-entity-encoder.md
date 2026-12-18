@@ -44,3 +44,4 @@ review:
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input / `20 MiB` output cap).
+

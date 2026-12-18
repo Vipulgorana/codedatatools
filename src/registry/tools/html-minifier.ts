@@ -1,6 +1,7 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until engine, content, SEO fields and references exist.
+// Spec: docs/TOOLS.md §6. Deferred per ADR-042 / RISKS.md D13 pending founder sign-off on
+// a browser-compatible dependency (no engine, SEO, or references; excluded from dev/prod routes).
 export default {
   id: 'html-minifier',
   slug: 'html-minifier',
