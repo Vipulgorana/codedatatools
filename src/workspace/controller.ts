@@ -40,6 +40,7 @@ export interface WorkspaceState {
   inputRevision: number;
   outputRevision: number | null;
   output: string | null;
+  outputData: unknown | null;
   diagnostics: Diagnostic[];
   stats: RunStats | null;
   failure: { code: FailureCode; message: string } | null;
@@ -73,6 +74,7 @@ export interface Controller {
   cancel(): void;
   setAuto(auto: boolean): void;
   setOptions(options: unknown): void;
+  setBinaryInput(file: { name: string; bytes: Uint8Array } | null): void;
   dispose(): void;
 }
 
@@ -88,6 +90,7 @@ export function createController(deps: ControllerDeps): Controller {
   const listeners = new Set<() => void>();
   let timer: unknown;
   let activeRunId: RunId | null = null;
+  let binaryInput: { name: string; bytes: Uint8Array } | null = null;
   let disposed = false;
   let state: WorkspaceState = {
     status: 'empty',
@@ -97,6 +100,7 @@ export function createController(deps: ControllerDeps): Controller {
     inputRevision: 0,
     outputRevision: null,
     output: null,
+    outputData: null,
     diagnostics: [],
     stats: null,
     failure: null,
@@ -143,6 +147,7 @@ export function createController(deps: ControllerDeps): Controller {
         isEmpty: true,
         status: 'empty',
         output: null,
+        outputData: null,
         outputRevision: null,
         diagnostics: [],
         stats: null,
@@ -167,10 +172,11 @@ export function createController(deps: ControllerDeps): Controller {
 
   function process(): void {
     clearTimer();
-    if (disposed || state.isEmpty) return;
-    const input = deps.getInput();
-    const inputBytes = utf8ByteLength(input);
-    if (input.length === 0 || deps.isBlank?.(input)) {
+    if (disposed || (state.isEmpty && !binaryInput)) return;
+    const activeBinary = binaryInput;
+    const input = activeBinary ? '' : deps.getInput();
+    const inputBytes = activeBinary ? activeBinary.bytes.length : utf8ByteLength(input);
+    if (!activeBinary && (input.length === 0 || deps.isBlank?.(input))) {
       invalidate(0);
       return;
     }
@@ -188,7 +194,15 @@ export function createController(deps: ControllerDeps): Controller {
     }
     const revision = state.inputRevision;
     const started = now();
-    const { runId, promise } = runner.run(input, state.options, {
+    const runOptions = activeBinary
+      ? {
+          ...(typeof state.options === 'object' && state.options !== null
+            ? (state.options as Record<string, unknown>)
+            : {}),
+          binaryBytes: activeBinary.bytes,
+        }
+      : state.options;
+    const { runId, promise } = runner.run(input, runOptions, {
       inputBytes,
       onProgress: (done, total) => {
         if (activeRunId === runId) set({ progress: { done, total } });
@@ -214,11 +228,20 @@ export function createController(deps: ControllerDeps): Controller {
         const { result } = outcome;
         if (result.ok) {
           const output = result.output ?? '';
-          const outputBytes = utf8ByteLength(output);
+          const outputData = result.data ?? null;
+          const dataObj =
+            typeof outputData === 'object' && outputData !== null
+              ? (outputData as Record<string, unknown>)
+              : null;
+          const outputBytes =
+            dataObj && typeof dataObj['outputByteLength'] === 'number'
+              ? (dataObj['outputByteLength'] as number)
+              : utf8ByteLength(output);
           const savedBytes = inputBytes - outputBytes;
           set({
             status: 'success',
             output,
+            outputData,
             outputRevision: revision,
             diagnostics: result.diagnostics,
             progress: null,
@@ -234,6 +257,7 @@ export function createController(deps: ControllerDeps): Controller {
           set({
             status: 'invalid',
             output: null,
+            outputData: null,
             outputRevision: null,
             diagnostics: result.diagnostics,
             progress: null,
@@ -271,16 +295,27 @@ export function createController(deps: ControllerDeps): Controller {
     },
     setOptions(options) {
       state = { ...state, options };
-      if (state.isEmpty) set({});
-      else invalidate(Math.max(1, deps.getInput().length));
+      if (state.isEmpty && !binaryInput) set({});
+      else
+        invalidate(
+          binaryInput ? Math.max(1, binaryInput.bytes.length) : Math.max(1, deps.getInput().length),
+        );
+    },
+    setBinaryInput(file) {
+      binaryInput = file;
+      if (file) {
+        invalidate(Math.max(1, file.bytes.length));
+      }
     },
     dispose() {
       clearTimer();
       activeRunId = null;
+      binaryInput = null;
       runner.dispose();
       state = {
         ...state,
         output: null,
+        outputData: null,
         outputRevision: null,
         diagnostics: [],
         stats: null,
