@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { CASE_HARD_BYTES, convertCase, engine } from './index';
+
+describe('Case Converter', () => {
+  it('converts identifiers across all 9 modes and splits acronyms, camel boundaries, and digits cleanly', () => {
+    const sample = 'HTTPServer v2API_config';
+    expect(convertCase(sample, { mode: 'upper' }).output).toBe('HTTPSERVER V2API_CONFIG');
+    expect(convertCase(sample, { mode: 'lower' }).output).toBe('httpserver v2api_config');
+    expect(convertCase(sample, { mode: 'title' }).output).toBe('Httpserver V2api_config');
+    expect(convertCase(sample, { mode: 'sentence' }).output).toBe('Httpserver v2api_config');
+    expect(convertCase(sample, { mode: 'camel' }).output).toBe('httpServerV2ApiConfig');
+    expect(convertCase(sample, { mode: 'pascal' }).output).toBe('HttpServerV2ApiConfig');
+    expect(convertCase(sample, { mode: 'snake' }).output).toBe('http_server_v_2_api_config');
+    expect(convertCase(sample, { mode: 'kebab' }).output).toBe('http-server-v-2-api-config');
+    expect(convertCase(sample, { mode: 'constant' }).output).toBe('HTTP_SERVER_V_2_API_CONFIG');
+  });
+
+  it('handles multi-line identifier batches, apostrophes in Title/Sentence, and Unicode caseless scripts', () => {
+    const multi = 'hello world\nXMLHttpRequest';
+    expect(convertCase(multi, { mode: 'snake' }).output).toBe('hello_world\nxml_http_request');
+
+    expect(convertCase("don't stop believing", { mode: 'title' }).output).toBe(
+      "Don't Stop Believing",
+    );
+    expect(convertCase('HELLO WORLD. second SENTENCE!', { mode: 'sentence' }).output).toBe(
+      'Hello world. Second sentence!',
+    );
+
+    // Caseless scripts (Japanese) do not fail and preserve script tokens alongside ASCII
+    expect(convertCase('日本語 testCase', { mode: 'snake' }).output).toBe('日本語_test_case');
+  });
+
+  it('uses locale-independent Unicode case mapping by default (not Turkish dotless-i)', () => {
+    expect(convertCase('i_index', { mode: 'constant' }).output).toBe('I_INDEX');
+    expect(convertCase('I_INDEX', { mode: 'lower' }).output).toBe('i_index');
+  });
+
+  it('handles digits cleanly and rejects empty or oversized input', () => {
+    expect(convertCase('12345', { mode: 'camel' }).output).toBe('12345');
+    const empty = engine('', { mode: 'camel' }, { progress: () => undefined });
+    expect(empty.ok).toBe(false);
+    if (!empty.ok) expect(empty.diagnostics[0]?.code).toBe('CASE_EMPTY_INPUT');
+
+    const big = convertCase('a'.repeat(CASE_HARD_BYTES + 1));
+    expect(big.ok).toBe(false);
+    if (!big.ok) expect(big.diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');
+  });
+});

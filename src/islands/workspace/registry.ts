@@ -46,4 +46,6 @@ export const workspaceLoaders: Record<
   'password-generator': () => import('./PasswordGenerator').then((m) => m.PasswordGenerator),
   'random-string-generator': () =>
     import('./RandomStringGenerator').then((m) => m.RandomStringGenerator),
+  'case-converter': () => import('./CaseConverter').then((m) => m.CaseConverter),
+  'word-counter': () => import('./WordCounter').then((m) => m.WordCounter),
 };
