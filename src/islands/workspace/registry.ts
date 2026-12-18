@@ -54,4 +54,5 @@ export const workspaceLoaders: Record<
   'unix-timestamp-converter': () =>
     import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
+  'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),
 };
