@@ -10,7 +10,9 @@ examples:
     input: '<?xml version="1.0" encoding="UTF-8"?><catalog xmlns:ns="urn:ex"><ns:item id="1"><name>Widget</name><note><![CDATA[raw <text> & amp]]></note></ns:item></catalog>'
     note: XML declaration, namespace prefixes, attributes, and CDATA stay intact while element structure indents.
   - title: Preserve mixed content and xml:space="preserve" conservatively
-    input: '<doc><p>Hello <b>world</b> and <i>team</i>!</p><pre xml:space="preserve">  line 1\n  line 2</pre></doc>'
+    input: |
+      <doc><p>Hello <b>world</b> and <i>team</i>!</p><pre xml:space="preserve">  line 1
+        line 2</pre></doc>
     note: Whitespace inside mixed inline content or xml:space="preserve" regions is never trimmed or re-wrapped.
 options:
   - name: Indentation (2 spaces / 4 spaces / Tab)

@@ -7,10 +7,23 @@ steps:
   - Compare UTF-8 input vs. output byte sizes in the status bar, then Copy or Download.
 examples:
   - title: Minify formatted XML while preserving leaf text and mixed content
-    input: '<doc>\n  <!-- keep comment -->\n  <item   a="1"  b="2" >\n    <msg>  keep spaces  </msg>\n    <p>Hello <b>world</b> <i>again</i></p>\n  </item>\n</doc>'
+    input: |
+      <doc>
+        <!-- keep comment -->
+        <item   a="1"  b="2" >
+          <msg>  keep spaces  </msg>
+          <p>Hello <b>world</b> <i>again</i></p>
+        </item>
+      </doc>
     note: Indentation between element-only container tags disappears, while spaces inside <msg> and <p> stay unchanged.
   - title: Preserve xml:space="preserve" and CDATA sections verbatim
-    input: '<root>\n  <code xml:space="preserve">\n    let x = 1;\n  </code>\n  <raw><![CDATA[  <a>keep</a>  ]]></raw>\n</root>'
+    input: |
+      <root>
+        <code xml:space="preserve">
+          let x = 1;
+        </code>
+        <raw><![CDATA[  <a>keep</a>  ]]></raw>
+      </root>
     note: Protected whitespace regions are never collapsed.
 options:
   - name: Remove comments

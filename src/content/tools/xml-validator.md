@@ -6,7 +6,11 @@ steps:
   - Review the validation report (root tag, element count, attribute count, depth) or click Jump to line/column on errors.
 examples:
   - title: Check XML 1.0 well-formedness and namespaces
-    input: '<?xml version="1.0" encoding="UTF-8"?>\n<catalog xmlns:bk="urn:books">\n  <bk:book id="101"><title>Clean XML</title></bk:book>\n</catalog>'
+    input: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <catalog xmlns:bk="urn:books">
+        <bk:book id="101"><title>Clean XML</title></bk:book>
+      </catalog>
     note: Well-formed documents report element counts, attributes, and nesting depth clearly separated from schema checks.
   - title: Validate comments, CDATA, and numeric character references
     input: '<entry><!-- safe comment --><value>&#x03A9; &amp; &lt;ok&gt;</value><![CDATA[raw <tag>]]></entry>'
