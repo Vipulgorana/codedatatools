@@ -40,4 +40,6 @@ export const workspaceLoaders: Record<
   'html-entity-encoder': () => import('./HtmlEntityEncoder').then((m) => m.HtmlEntityEncoder),
   'html-entity-decoder': () => import('./HtmlEntityDecoder').then((m) => m.HtmlEntityDecoder),
   'html-formatter': () => import('./HtmlFormatter').then((m) => m.HtmlFormatter),
+  'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
+  'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
 };
