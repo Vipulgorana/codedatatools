@@ -1,4 +1,5 @@
 import type { Diagnostic, EngineContext, EngineResult } from '../../workspace/contracts';
+import { firstLoneSurrogateOffset } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 
 export const BASE64_ENCODE_HARD_BYTES = 10 * 1024 * 1024;
@@ -51,24 +52,6 @@ function diagnosticAt(
 ): Diagnostic {
   const loc = textLocation(input, offset);
   return { severity, code, message, ...loc };
-}
-
-/** Returns UTF-16 offset of the first unpaired surrogate, or -1 when input is valid UTF-16. */
-export function firstLoneSurrogateOffset(input: string): number {
-  for (let i = 0; i < input.length; i++) {
-    const code = input.charCodeAt(i);
-    if (code >= 0xd800 && code <= 0xdbff) {
-      const next = input.charCodeAt(i + 1);
-      if (next >= 0xdc00 && next <= 0xdfff) {
-        i++;
-      } else {
-        return i;
-      }
-    } else if (code >= 0xdc00 && code <= 0xdfff) {
-      return i;
-    }
-  }
-  return -1;
 }
 
 function wrapLines(raw: string, width: number): string {
