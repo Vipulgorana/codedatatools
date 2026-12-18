@@ -51,4 +51,6 @@ export const workspaceLoaders: Record<
   'text-diff': () => import('./TextDiff').then((m) => m.TextDiff),
   'yaml-formatter': () => import('./YamlFormatter').then((m) => m.YamlFormatter),
   'yaml-to-json': () => import('./YamlToJson').then((m) => m.YamlToJson),
+  'unix-timestamp-converter': () =>
+    import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
 };
