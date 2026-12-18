@@ -22,3 +22,21 @@ export function utf8ByteLength(s: string): number {
   }
   return bytes;
 }
+
+/** Returns UTF-16 offset of the first unpaired surrogate, or -1 when valid UTF-16. */
+export function firstLoneSurrogateOffset(input: string): number {
+  for (let i = 0; i < input.length; i++) {
+    const code = input.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = input.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        i++;
+      } else {
+        return i;
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return i;
+    }
+  }
+  return -1;
+}

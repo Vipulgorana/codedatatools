@@ -63,10 +63,28 @@ export async function getStaticPaths() {
   }));
 }
 
+const PAIRED_TOOLS: Record<string, { targetId: string; label: string }> = {
+  'base64-encoder': { targetId: 'base64-decoder', label: 'Switch to Decoder' },
+  'base64-decoder': { targetId: 'base64-encoder', label: 'Switch to Encoder' },
+  'url-encoder': { targetId: 'url-decoder', label: 'Switch to Decoder' },
+  'url-decoder': { targetId: 'url-encoder', label: 'Switch to Encoder' },
+};
+
 type Props = SlugPageData & { devRegistry?: Registry; devDraftIds?: string[] };
 const page = Astro.props;
 const activeRegistry = import.meta.env.DEV && page.devRegistry ? page.devRegistry : registry;
 const draftSet = new Set(import.meta.env.DEV && page.devDraftIds ? page.devDraftIds : []);
+const switchSpec = page.kind === 'tool' ? PAIRED_TOOLS[page.tool.id] : undefined;
+const switchCandidate = switchSpec
+  ? activeRegistry.tools.find((t) => t.id === switchSpec.targetId)
+  : undefined;
+const switchLink =
+  switchSpec &&
+  switchCandidate &&
+  (switchCandidate.status === 'published' ||
+    (process.env.PUBLIC_CDT_FIXTURES === '1' && Boolean(switchCandidate.engine)))
+    ? { href: '/' + switchCandidate.slug, label: switchSpec.label }
+    : undefined;
 const seo = page.kind === 'tool' ? toolPage(page.tool) : categoryPage(page.category.id);
 const entry = page.kind === 'tool' ? await getEntry('tools', page.tool.id) : undefined;
 const guides = page.kind === 'category' ? await guideSummaries() : [];
@@ -95,6 +113,11 @@ const exampleOutput = exampleModule
     isDraft={import.meta.env.DEV && draftSet.has(page.tool.id)}
   >
     <Fragment slot="actions">
+      {switchLink && (
+        <Button variant="secondary" size="sm" icon="swap_horiz" href={switchLink.href}>
+          {switchLink.label}
+        </Button>
+      )}
       <Button
         variant="secondary"
         size="sm"

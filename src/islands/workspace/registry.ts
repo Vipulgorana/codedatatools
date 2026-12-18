@@ -32,4 +32,9 @@ export const workspaceLoaders: Record<
   'xml-to-json': () => import('./XmlToJson').then((m) => m.XmlToJson),
   'sql-formatter': () => import('./SqlFormatter').then((m) => m.SqlFormatter),
   'sql-minifier': () => import('./SqlMinifier').then((m) => m.SqlMinifier),
+  'base64-encoder': () => import('./Base64Encoder').then((m) => m.Base64Encoder),
+  'base64-decoder': () => import('./Base64Decoder').then((m) => m.Base64Decoder),
+  'url-encoder': () => import('./UrlEncoder').then((m) => m.UrlEncoder),
+  'url-decoder': () => import('./UrlDecoder').then((m) => m.UrlDecoder),
+  'jwt-decoder': () => import('./JwtDecoder').then((m) => m.JwtDecoder),
 };

@@ -91,7 +91,11 @@ describe('Prompt 14 — XML & SQL category audit', () => {
   it('isolated 18-tool fixture yields valid XML/SQL category routing and search discovery', () => {
     const published18: Registry = {
       categories: registry.categories,
-      tools: registry.tools.map((t) => (t.engine ? { ...t, status: 'published' as const } : t)),
+      tools: registry.tools.map((t) =>
+        t.engine && ['json-tools', 'xml-tools', 'sql-tools'].includes(t.primaryCategory)
+          ? { ...t, status: 'published' as const }
+          : t,
+      ),
     };
     const routes = buildSlugRoutes(published18);
     for (const id of PROMPT_14_IDS) {

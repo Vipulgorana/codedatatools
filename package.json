@@ -31,7 +31,8 @@
     "bench:search": "vitest run --config vitest.perf.config.ts --silent=false",
     "test:e2e:workspace": "node scripts/build-fixtures.mjs && playwright test --config playwright.workspace.config.ts",
     "test:e2e:json-tools": "node scripts/build-fixtures.mjs && playwright test --config playwright.json-tools.config.ts",
-    "test:e2e:xml-sql": "node scripts/build-fixtures.mjs && playwright test --config playwright.xml-sql.config.ts"
+    "test:e2e:xml-sql": "node scripts/build-fixtures.mjs && playwright test --config playwright.xml-sql.config.ts",
+    "test:e2e:encoding": "node scripts/build-fixtures.mjs && playwright test --config playwright.encoding.config.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.10",

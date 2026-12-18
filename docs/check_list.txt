@@ -12,7 +12,7 @@
 [x] Prompt 11 — JSON Minifier reference implementation
 [x] Prompt 12 — Reference implementation quality audit
 [x] Prompt 13 — Remaining JSON utilities
-[ ] Prompt 14 — XML and SQL utilities
+[x] Prompt 14 — XML and SQL utilities
 [ ] Prompt 15 — Encoding and decoding utilities
 [ ] Prompt 16 — HTML and CSS utilities
 [ ] Prompt 17 — Generators and text utilities

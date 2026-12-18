@@ -78,6 +78,8 @@ describe('real catalogue', () => {
     expect(
       registry.tools.filter((t) => t.engine || t.seo || t.references.length).map((t) => t.id),
     ).toEqual([
+      'base64-decoder',
+      'base64-encoder',
       'json-diff',
       'json-escape',
       'json-formatter',
@@ -90,8 +92,11 @@ describe('real catalogue', () => {
       'json-unescape',
       'json-validator',
       'json-viewer',
+      'jwt-decoder',
       'sql-formatter',
       'sql-minifier',
+      'url-decoder',
+      'url-encoder',
       'xml-formatter',
       'xml-minifier',
       'xml-to-json',

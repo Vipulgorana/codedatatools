@@ -55,6 +55,12 @@ export interface WorkspaceConfig {
   outputLanguage?: EditorLanguage;
   /** 'editor' (default) renders read-only CodeMirror; 'report' renders plain text summary without an output editor. */
   outputMode?: 'editor' | 'report';
+  /** When true, whitespace-only input is passed to the engine instead of being treated as empty. */
+  allowWhitespaceOnly?: boolean;
+  /** When true, uploaded/dropped files pass raw file bytes to the engine without UTF-8/newline alteration. */
+  binaryUpload?: boolean;
+  binaryDownloadName?: string;
+  binaryDownloadUploadedSuffix?: string;
   sampleInput: string;
   processLabel: string;
   processIcon?: IconName;
@@ -153,6 +159,7 @@ export function ToolWorkspace<O>({
   const [editorIn] = useState<{ current: EditorHandle | null }>(() => ({ current: null }));
   const gridRef = useRef<HTMLDivElement>(null);
   const [uploadedName, setUploadedName] = useState<string>();
+  const [binaryFile, setBinaryFile] = useState<{ name: string; bytes: Uint8Array } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const limits = useMemo<WorkspaceLimits>(
     () => ({ ...PROVISIONAL_LIMITS, ...config.limits }),
@@ -169,9 +176,10 @@ export function ToolWorkspace<O>({
       timeoutMs: limits.timeoutMs,
     });
     return createController({
-      ...(config.autoPreferenceKey && {
-        isBlank: (input: string) => /^\uFEFF?[\x20\t\r\n]*$/.test(input),
-      }),
+      ...(config.autoPreferenceKey &&
+        !config.allowWhitespaceOnly && {
+          isBlank: (input: string) => /^\uFEFF?[\x20\t\r\n]*$/.test(input),
+        }),
       getInput: () => editorIn.current?.getText() ?? '',
       runner,
       limits,
@@ -207,12 +215,24 @@ export function ToolWorkspace<O>({
 
   const stale = isStale(state);
   const exportable = canExport(state);
+  const binaryOutputData =
+    typeof state.outputData === 'object' &&
+    state.outputData !== null &&
+    (state.outputData as { isBinary?: unknown }).isBinary === true &&
+    (state.outputData as { bytes?: unknown }).bytes instanceof Uint8Array
+      ? (state.outputData as { bytes: Uint8Array }).bytes
+      : null;
+  const isBinaryOutput = binaryOutputData !== null;
+  const copyable = exportable && !isBinaryOutput;
   const processing = state.status === 'processing';
   const badge = badgeFor(state, config);
   const firstError = state.diagnostics.find((d) => d.severity === 'error');
   const warnings = state.diagnostics.filter((d) => d.severity === 'warning');
   const infos = state.diagnostics.filter((d) => d.severity === 'info');
   const exportReason = stale ? 'output is out of date' : 'nothing to export yet';
+  const copyReason = isBinaryOutput
+    ? 'binary output cannot be copied as text; use Download'
+    : exportReason;
   const toolbarOptions = isDesktop
     ? config.options.filter((o) => o.type === 'select' && o.inlineOnDesktop)
     : [];
@@ -276,6 +296,13 @@ export function ToolWorkspace<O>({
 
   const notify = (tone: Notice['tone'], text: string) => setNotice({ tone, text });
 
+  function clearBinaryFile() {
+    if (binaryFile === null) return false;
+    controller.setBinaryInput(null);
+    setBinaryFile(null);
+    return true;
+  }
+
   function loadText(text: string, sourceName?: string, skipSizeCheck = false) {
     if (!skipSizeCheck && utf8ByteLength(text) > limits.hardBytes) {
       notify(
@@ -284,6 +311,7 @@ export function ToolWorkspace<O>({
       );
       return;
     }
+    clearBinaryFile();
     setUploadedName(undefined);
     editorIn.current?.setText(text);
     setTab('input');
@@ -294,7 +322,22 @@ export function ToolWorkspace<O>({
     const tooLarge = checkFileSize(file.size, limits.hardBytes); // before reading anything
     if (tooLarge) return notify('error', tooLarge.message);
     try {
-      const decoded = decodeUtf8(new Uint8Array(await file.arrayBuffer()));
+      const rawBytes = new Uint8Array(await file.arrayBuffer());
+      if (config.binaryUpload) {
+        controller.setBinaryInput(null);
+        editorIn.current?.setText('');
+        const fileObj = { name: file.name, bytes: rawBytes };
+        setBinaryFile(fileObj);
+        setUploadedName(file.name);
+        setTab('input');
+        controller.setBinaryInput(fileObj);
+        notify(
+          'info',
+          `Loaded ${file.name} (${rawBytes.length.toLocaleString('en-US')} raw bytes).`,
+        );
+        return;
+      }
+      const decoded = decodeUtf8(rawBytes);
       if (!decoded.ok) return notify('error', decoded.message);
       loadText(decoded.text, undefined, true);
       setUploadedName(file.name);
@@ -323,7 +366,7 @@ export function ToolWorkspace<O>({
   }
 
   async function copy() {
-    if (!exportable || state.output === null) return;
+    if (!copyable || state.output === null) return;
     try {
       await navigator.clipboard.writeText(state.output);
       notify('success', 'Copied the output to the clipboard.');
@@ -333,14 +376,28 @@ export function ToolWorkspace<O>({
   }
 
   function download() {
-    if (!exportable || state.output === null) return;
-    const url = URL.createObjectURL(new Blob([state.output], { type: config.downloadMime }));
+    if (!exportable) return;
+    const blob = binaryOutputData
+      ? new Blob([binaryOutputData as Uint8Array<ArrayBuffer>], {
+          type: 'application/octet-stream',
+        })
+      : state.output !== null
+        ? new Blob([state.output], { type: config.downloadMime })
+        : null;
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
+    const fallbackName = binaryOutputData
+      ? (config.binaryDownloadName ?? 'decoded.bin')
+      : config.downloadName;
+    const uploadedSuffix = binaryOutputData
+      ? config.binaryDownloadUploadedSuffix
+      : config.downloadUploadedSuffix;
     a.download =
-      uploadedName && config.downloadUploadedSuffix
-        ? uploadedName.replace(/\.[^.]+$/i, '') + config.downloadUploadedSuffix
-        : config.downloadName;
+      uploadedName && uploadedSuffix
+        ? uploadedName.replace(/\.[^.]+$/i, '') + uploadedSuffix
+        : fallbackName;
     document.body.append(a);
     a.click();
     a.remove();
@@ -426,9 +483,9 @@ export function ToolWorkspace<O>({
           type="button"
           className={buttonClass('primary', 'md')}
           aria-keyshortcuts="Control+Enter Meta+Enter"
-          aria-disabled={state.isEmpty || processing ? 'true' : undefined}
+          aria-disabled={(state.isEmpty && !binaryFile) || processing ? 'true' : undefined}
           onClick={() => {
-            if (!state.isEmpty && !processing) runNow();
+            if ((!state.isEmpty || binaryFile) && !processing) runNow();
           }}
           data-action="process"
         >
@@ -440,8 +497,8 @@ export function ToolWorkspace<O>({
             <ToolbarButton
               icon="content_copy"
               onClick={() => void copy()}
-              disabled={!exportable}
-              reason={exportReason}
+              disabled={!copyable}
+              reason={copyReason}
             >
               Copy
             </ToolbarButton>
@@ -699,10 +756,14 @@ export function ToolWorkspace<O>({
             <ToolbarButton
               icon="delete"
               onClick={() => {
+                const hadBinary = clearBinaryFile();
+                setUploadedName(undefined);
+                const wasEmptyText = (editorIn.current?.getText().length ?? 0) === 0;
                 editorIn.current?.setText('');
+                if (hadBinary && wasEmptyText) controller.edit({ length: 0 });
                 editorIn.current?.focus();
               }}
-              disabled={state.isEmpty}
+              disabled={state.isEmpty && !binaryFile}
               reason="the input is already empty"
             >
               Clear
@@ -742,21 +803,43 @@ export function ToolWorkspace<O>({
             />
           </div>
           <div className={`relative overflow-hidden rounded-b-md ${editorHeight}`}>
-            <CodeEditor
-              ref={editorIn}
-              errorOffset={firstError?.offset}
-              label={config.inputLabel}
-              language={config.language}
-              wrap={wrapInput}
-              dark={dark}
-              placeholder={config.inputPlaceholder}
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={(info) => controller.edit(info)}
-              onCursor={setCursor}
-              onHistory={setHistory}
-              onSubmit={runNow}
-              onDegraded={setDegraded}
-            />
+            {binaryFile && (
+              <div
+                role="region"
+                aria-label="Loaded binary file"
+                data-binary-input
+                className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
+              >
+                <p className="font-mono text-mono-sm text-on-surface">
+                  File loaded: <strong>{binaryFile.name}</strong> (
+                  {formatBytes(binaryFile.bytes.length)} ·{' '}
+                  {binaryFile.bytes.length.toLocaleString('en-US')} raw bytes)
+                </p>
+                <p className="text-body-sm text-on-surface-secondary">
+                  Encoding raw uploaded bytes verbatim without UTF-8 decoding, BOM stripping, or
+                  newline changes. Click Clear or Sample to return to text input.
+                </p>
+              </div>
+            )}
+            <div className={binaryFile ? 'hidden' : 'h-full'}>
+              <CodeEditor
+                ref={editorIn}
+                errorOffset={firstError?.offset}
+                label={config.inputLabel}
+                language={config.language}
+                wrap={wrapInput}
+                dark={dark}
+                placeholder={config.inputPlaceholder}
+                highlightMaxChars={limits.highlightMaxChars}
+                onChange={(info) => {
+                  if (binaryFile === null) controller.edit(info);
+                }}
+                onCursor={setCursor}
+                onHistory={setHistory}
+                onSubmit={runNow}
+                onDegraded={setDegraded}
+              />
+            </div>
           </div>
         </div>
 
@@ -792,8 +875,8 @@ export function ToolWorkspace<O>({
                 <ToolbarButton
                   icon="content_copy"
                   onClick={() => void copy()}
-                  disabled={!exportable}
-                  reason={exportReason}
+                  disabled={!copyable}
+                  reason={copyReason}
                 >
                   Copy
                 </ToolbarButton>
@@ -807,7 +890,7 @@ export function ToolWorkspace<O>({
                 </ToolbarButton>
               </>
             )}
-            {config.outputMode !== 'report' && (
+            {config.outputMode !== 'report' && !isBinaryOutput && (
               <ToolbarButton
                 icon="wrap_text"
                 pressed={wrapOutput}
@@ -828,7 +911,23 @@ export function ToolWorkspace<O>({
             className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'opacity-60' : ''}`}
             data-output-wrap
           >
-            {omitLargePreview ? (
+            {binaryOutputData ? (
+              <div
+                role="region"
+                aria-label={config.outputLabel}
+                data-binary-output
+                className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
+              >
+                <p className="font-mono text-mono-sm text-on-surface">
+                  Binary data ({formatBytes(binaryOutputData.length)} ·{' '}
+                  {binaryOutputData.length.toLocaleString('en-US')} bytes)
+                </p>
+                <p className="text-body-sm text-on-surface-secondary">
+                  Decoded bytes are not valid UTF-8 text. Binary payloads and images are never
+                  rendered or previewed for security. Use Download to save the raw bytes as a file.
+                </p>
+              </div>
+            ) : omitLargePreview ? (
               <p className="p-md text-body-md">
                 The output exceeds the preview limit. Copy or download the full result after
                 processing.
@@ -893,7 +992,13 @@ export function ToolWorkspace<O>({
           <div className="flex gap-xs">
             <dt>Input:</dt>
             <dd>
-              {state.isEmpty ? '0 B' : state.stats ? renderBytes(state.stats.inputBytes) : '—'}
+              {binaryFile
+                ? renderBytes(binaryFile.bytes.length)
+                : state.isEmpty
+                  ? '0 B'
+                  : state.stats
+                    ? renderBytes(state.stats.inputBytes)
+                    : '—'}
             </dd>
           </div>
           {config.outputMode !== 'report' && (

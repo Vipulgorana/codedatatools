@@ -112,3 +112,5 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | Q7 | Analytics need at launch (default: none) | ADR-011 |
 
 Prompt 14 XML & SQL implementation (2026-12-18): Implemented all 4 XML tools (`xml-formatter`, `xml-minifier`, `xml-validator`, `xml-to-json`) and 2 SQL tools (`sql-formatter`, `sql-minifier`) with zero new dependencies (`ADR-040`), keeping all 6 tools and their documentation as `draft` pending founder review (`18` implemented, `12` published, `28` drafts, `22` remaining unimplemented). Hosted PR CI verification and founder publication approval remain before Prompt 15.
+
+Prompt 15 Encoding & Decoding implementation (2026-12-18): Implemented all 5 encoding tools (`base64-encoder`, `base64-decoder`, `url-encoder`, `url-decoder`, `jwt-decoder`) with zero new dependencies, keeping all 5 tools and docs as `draft` behind dev review mode (`40` registered, `23` implemented, `12` published, `28` drafts, `17` remaining unimplemented). Separate paired pages with header `"Switch to Encoder/Decoder"` links follow `ADR-016` pending Semrush/GKP keyword pairing evidence (`ADR-028`).
