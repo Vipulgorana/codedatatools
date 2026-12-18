@@ -53,4 +53,5 @@ export const workspaceLoaders: Record<
   'yaml-to-json': () => import('./YamlToJson').then((m) => m.YamlToJson),
   'unix-timestamp-converter': () =>
     import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
+  'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
 };
