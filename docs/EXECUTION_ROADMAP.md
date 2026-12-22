@@ -36,7 +36,7 @@ Source: CodeDataTools_End_to_End_Development_Roadmap.pdf, handbook sections 07â€
 | 15 | Encoding and decoding, five utilities | Target 23 |
 | 16 | HTML and CSS, six utilities | Target 29 |
 | 17 | Generators and text, six utilities | Target 35 |
-| 18 | YAML and advanced utilities, five utilities | Target 40 |
+| 18 | YAML and advanced utilities, five utilities | Target 39 of 40 registered (`html-minifier` deferred per ADR-042) |
 | 19 | Content, guide and link audit, reviewer sign-off, resolve required site pages | Pending |
 | 20 | Privacy, CSP, safe rendering, dependencies and resource review | Pending |
 | 21 | SEO/AEO, metadata, canonical URLs, sitemap parity and indexability | Pending |

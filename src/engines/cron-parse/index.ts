@@ -1,0 +1,662 @@
+import type { Engine, EngineContext, EngineResult } from '../../workspace/contracts';
+import { parseDocConfigInput } from '../random-shared';
+
+export interface CronOptions {
+  timeZone?: string;
+  count?: number;
+  nowMs?: number;
+}
+
+export interface CronFieldBreakdown {
+  id: 'minute' | 'hour' | 'dayOfMonth' | 'month' | 'dayOfWeek';
+  label: string;
+  raw: string;
+  values: number[];
+  wildcard: boolean;
+}
+
+export interface CronParseData {
+  expression: string;
+  normalized: string;
+  description: string;
+  posixOrSemantics: boolean;
+  timeZone: string;
+  fields: CronFieldBreakdown[];
+  nextRuns: string[];
+  note?: string;
+}
+
+const SHORTCUTS: Record<string, string> = {
+  '@yearly': '0 0 1 1 *',
+  '@annually': '0 0 1 1 *',
+  '@monthly': '0 0 1 * *',
+  '@weekly': '0 0 * * 0',
+  '@daily': '0 0 * * *',
+  '@midnight': '0 0 * * *',
+  '@hourly': '0 * * * *',
+};
+
+const MONTH_NAMES: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+const DOW_NAMES: Record<string, number> = {
+  sun: 0,
+  mon: 1,
+  tue: 2,
+  wed: 3,
+  thu: 4,
+  fri: 5,
+  sat: 6,
+};
+
+const DAYS_IN_MONTH_MAX: Record<number, number> = {
+  1: 31,
+  2: 29,
+  3: 31,
+  4: 30,
+  5: 31,
+  6: 30,
+  7: 31,
+  8: 31,
+  9: 30,
+  10: 31,
+  11: 30,
+  12: 31,
+};
+
+function parseFieldAtom(
+  atom: string,
+  min: number,
+  max: number,
+  names?: Record<string, number>,
+  normalize7To0 = false,
+): number | null {
+  const lower = atom.toLowerCase();
+  let val: number;
+  if (names && lower in names) {
+    val = names[lower] ?? -1;
+  } else if (/^\d+$/.test(atom)) {
+    val = Number.parseInt(atom, 10);
+  } else {
+    return null;
+  }
+  if (normalize7To0 && val === 7) val = 0;
+  if (val < min || val > max) return null;
+  return val;
+}
+
+function parseCronField(
+  raw: string,
+  min: number,
+  max: number,
+  label: string,
+  names?: Record<string, number>,
+  isDow = false,
+):
+  { ok: true; values: number[]; wildcard: boolean } | { ok: false; code: string; message: string } {
+  // Explicitly reject Quartz tokens (`?`, `L`, `W`, `#`) rather than silently misinterpreting
+  if (/[?LW#]/i.test(raw)) {
+    return {
+      ok: false,
+      code: 'CRON_UNSUPPORTED_DIALECT',
+      message: `Unsupported Quartz token in ${label} field ("${raw}"). Only 5-field POSIX cron syntax is supported (no ?, L, W, or #).`,
+    };
+  }
+
+  const wildcard = raw === '*';
+  const set = new Set<number>();
+
+  for (const part of raw.split(',')) {
+    if (!part) {
+      return {
+        ok: false,
+        code: 'CRON_INVALID_FIELD',
+        message: `Empty list item in ${label} field ("${raw}").`,
+      };
+    }
+
+    const slashParts = part.split('/');
+    if (slashParts.length > 2) {
+      return {
+        ok: false,
+        code: 'CRON_INVALID_FIELD',
+        message: `Multiple "/" step separators in ${label} field ("${part}").`,
+      };
+    }
+    const base = slashParts[0] ?? '';
+    let step = 1;
+    if (slashParts.length === 2) {
+      const stepStr = slashParts[1] ?? '';
+      if (!/^\d+$/.test(stepStr)) {
+        return {
+          ok: false,
+          code: 'CRON_INVALID_FIELD',
+          message: `Invalid step "${stepStr}" in ${label} field.`,
+        };
+      }
+      step = Number.parseInt(stepStr, 10);
+      if (step < 1) {
+        return {
+          ok: false,
+          code: 'CRON_INVALID_FIELD',
+          message: `Step in ${label} field must be >= 1.`,
+        };
+      }
+    }
+
+    let rangeStart = min;
+    let rangeEnd = isDow ? 6 : max;
+
+    if (base === '*') {
+      // keep full range
+    } else if (base.includes('-')) {
+      const bounds = base.split('-');
+      if (bounds.length !== 2 || !bounds[0] || !bounds[1]) {
+        return {
+          ok: false,
+          code: 'CRON_INVALID_FIELD',
+          message: `Invalid range "${base}" in ${label} field.`,
+        };
+      }
+      const a = parseFieldAtom(bounds[0], min, max, names, isDow);
+      const b = parseFieldAtom(bounds[1], min, max, names, isDow);
+      if (a === null || b === null) {
+        return {
+          ok: false,
+          code: 'CRON_INVALID_FIELD',
+          message: `Value out of range [${min}..${max}] in ${label} field ("${base}").`,
+        };
+      }
+      if (a > b) {
+        return {
+          ok: false,
+          code: 'CRON_INVALID_FIELD',
+          message: `Descending or wrap-around range "${base}" in ${label} field is invalid.`,
+        };
+      }
+      rangeStart = a;
+      rangeEnd = b;
+    } else {
+      const single = parseFieldAtom(base, min, max, names, isDow);
+      if (single === null) {
+        return {
+          ok: false,
+          code: 'CRON_INVALID_FIELD',
+          message: `Invalid value "${base}" in ${label} field (expected ${min}–${max}).`,
+        };
+      }
+      rangeStart = single;
+      rangeEnd = slashParts.length === 2 ? (isDow ? 6 : max) : single;
+    }
+
+    for (let v = rangeStart; v <= rangeEnd; v += step) {
+      set.add(v);
+    }
+  }
+
+  return { ok: true, values: [...set].sort((a, b) => a - b), wildcard };
+}
+
+function describeSchedule(fields: readonly CronFieldBreakdown[], posixOr: boolean): string {
+  const [minF, hourF, domF, monF, dowF] = fields;
+  if (!minF || !hourF || !domF || !monF || !dowF) return '';
+
+  const monthNames = [
+    '',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const dowNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  const timeStr = (() => {
+    if (minF.wildcard && hourF.wildcard) return 'Every minute';
+    if (minF.raw.startsWith('*/')) {
+      return hourF.wildcard
+        ? `Every ${minF.raw.slice(2)} minutes`
+        : `Every ${minF.raw.slice(2)} minutes during hour(s) ${hourF.raw}`;
+    }
+    if (minF.values.length === 1 && hourF.wildcard) {
+      return `At minute :${String(minF.values[0]).padStart(2, '0')} of every hour`;
+    }
+    if (minF.values.length === 1 && hourF.values.length === 1) {
+      return `At ${String(hourF.values[0]).padStart(2, '0')}:${String(minF.values[0]).padStart(2, '0')}`;
+    }
+    return `At minute(s) ${minF.raw} during hour(s) ${hourF.raw}`;
+  })();
+
+  const dayStr = (() => {
+    if (domF.wildcard && dowF.wildcard) return '';
+    if (!domF.wildcard && dowF.wildcard) return `on day ${domF.raw} of month`;
+    if (domF.wildcard && !dowF.wildcard) {
+      const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
+      return `on ${label}`;
+    }
+    const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
+    return posixOr
+      ? `on day ${domF.raw} of month OR on ${label} (POSIX union)`
+      : `on day ${domF.raw} and ${label}`;
+  })();
+
+  const monthStr = monF.wildcard
+    ? ''
+    : `in ${monF.values.map((m) => monthNames[m] ?? String(m)).join(', ')}`;
+
+  return [timeStr, dayStr, monthStr].filter(Boolean).join(', ');
+}
+
+interface ZonedParts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  weekday: number;
+}
+
+const WEEKDAY_SHORT: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function readZonedParts(fmt: Intl.DateTimeFormat, ms: number): ZonedParts {
+  const parts = fmt.formatToParts(new Date(ms));
+  let year = 0;
+  let month = 1;
+  let day = 1;
+  let hour = 0;
+  let minute = 0;
+  let weekday = 0;
+  for (const p of parts) {
+    if (p.type === 'year') year = Number.parseInt(p.value, 10);
+    else if (p.type === 'month') month = Number.parseInt(p.value, 10);
+    else if (p.type === 'day') day = Number.parseInt(p.value, 10);
+    else if (p.type === 'hour') hour = Number.parseInt(p.value, 10) % 24;
+    else if (p.type === 'minute') minute = Number.parseInt(p.value, 10);
+    else if (p.type === 'weekday') weekday = WEEKDAY_SHORT[p.value] ?? 0;
+  }
+  return { year, month, day, hour, minute, weekday };
+}
+
+export function parseCronExpression(
+  input: string,
+  options: CronOptions = {},
+  ctx?: EngineContext,
+): EngineResult {
+  const raw = input.trim();
+  if (raw.length === 0) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CRON_EMPTY_INPUT',
+          message: 'Enter a 5-field POSIX cron expression (e.g. "*/15 9-17 * * 1-5" or "@daily").',
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  if (raw.length > 256) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'INPUT_TOO_LARGE',
+          message: 'Cron expression must be 256 characters or fewer.',
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+
+  const normalized = SHORTCUTS[raw.toLowerCase()] ?? raw.replace(/\s+/g, ' ');
+  if (normalized.startsWith('@')) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CRON_UNSUPPORTED_DIALECT',
+          message: `Unsupported cron shortcut "${raw}". Supported shortcuts: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly.`,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+
+  const parts = normalized.split(' ');
+  if (parts.length === 6 || parts.length === 7) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CRON_UNSUPPORTED_DIALECT',
+          message: `Found ${parts.length} fields (Quartz/AWS style with seconds or year). This tool supports standard 5-field POSIX expressions only (minute hour day-of-month month day-of-week).`,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  if (parts.length !== 5) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CRON_INVALID_FIELD_COUNT',
+          message: `Expected 5 space-separated fields (minute hour day-of-month month day-of-week), found ${parts.length}.`,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+
+  const [mRaw = '', hRaw = '', domRaw = '', monRaw = '', dowRaw = ''] = parts;
+  const fMin = parseCronField(mRaw, 0, 59, 'minute');
+  if (!fMin.ok) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: fMin.code,
+          message: fMin.message,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  const fHour = parseCronField(hRaw, 0, 23, 'hour');
+  if (!fHour.ok) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: fHour.code,
+          message: fHour.message,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  const fDom = parseCronField(domRaw, 1, 31, 'day-of-month');
+  if (!fDom.ok) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: fDom.code,
+          message: fDom.message,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  const fMon = parseCronField(monRaw, 1, 12, 'month', MONTH_NAMES);
+  if (!fMon.ok) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: fMon.code,
+          message: fMon.message,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  const fDow = parseCronField(dowRaw, 0, 7, 'day-of-week', DOW_NAMES, true);
+  if (!fDow.ok) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: fDow.code,
+          message: fDow.message,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+
+  // Verify calendar feasibility when DOW is wildcard (e.g. `0 0 31 2 *` is impossible)
+  if (fDow.wildcard) {
+    const possible = fMon.values.some((m) =>
+      fDom.values.some((d) => d <= (DAYS_IN_MONTH_MAX[m] ?? 31)),
+    );
+    if (!possible) {
+      return {
+        ok: false,
+        diagnostics: [
+          {
+            severity: 'error',
+            code: 'CRON_IMPOSSIBLE_SCHEDULE',
+            message: `Day-of-month ${domRaw} never exists in month(s) ${monRaw}.`,
+            line: 1,
+            column: 1,
+            offset: 0,
+          },
+        ],
+      };
+    }
+  }
+
+  const count = Math.min(25, Math.max(1, Math.trunc(options.count ?? 5)));
+  const timeZone =
+    options.timeZone && options.timeZone !== 'local'
+      ? options.timeZone
+      : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+  let fmtParts: Intl.DateTimeFormat;
+  let fmtDisplay: Intl.DateTimeFormat;
+  try {
+    fmtParts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'short',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    });
+    fmtDisplay = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'shortOffset',
+    });
+  } catch {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'CRON_INVALID_TIMEZONE',
+          message: `Unknown IANA timezone "${timeZone}".`,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+
+  const minSet = new Set(fMin.values);
+  const hourSet = new Set(fHour.values);
+  const domSet = new Set(fDom.values);
+  const monSet = new Set(fMon.values);
+  const dowSet = new Set(fDow.values);
+
+  // POSIX rule: if both DOM and DOW are restricted (non-wildcard), match DOM OR DOW; else intersection.
+  const posixOr = !fDom.wildcard && !fDow.wildcard;
+  const fields: CronFieldBreakdown[] = [
+    {
+      id: 'minute',
+      label: 'Minute (0–59)',
+      raw: mRaw,
+      values: fMin.values,
+      wildcard: fMin.wildcard,
+    },
+    { id: 'hour', label: 'Hour (0–23)', raw: hRaw, values: fHour.values, wildcard: fHour.wildcard },
+    {
+      id: 'dayOfMonth',
+      label: 'Day of Month (1–31)',
+      raw: domRaw,
+      values: fDom.values,
+      wildcard: fDom.wildcard,
+    },
+    {
+      id: 'month',
+      label: 'Month (1–12)',
+      raw: monRaw,
+      values: fMon.values,
+      wildcard: fMon.wildcard,
+    },
+    {
+      id: 'dayOfWeek',
+      label: 'Day of Week (0–6, Sun=0)',
+      raw: dowRaw,
+      values: fDow.values,
+      wildcard: fDow.wildcard,
+    },
+  ];
+
+  const baseMs = options.nowMs ?? Date.now();
+  // Start strictly at next whole minute boundary
+  let cursorMs = Math.floor(baseMs / 60_000) * 60_000 + 60_000;
+  const maxCursorMs = cursorMs + 8 * 366 * 86_400_000;
+  const nextRuns: string[] = [];
+
+  while (nextRuns.length < count && cursorMs <= maxCursorMs) {
+    const z = readZonedParts(fmtParts, cursorMs);
+
+    if (!monSet.has(z.month)) {
+      const stepMins = z.minute > 0 ? 60 - z.minute : z.day < 28 ? 6 * 60 : 60;
+      cursorMs += stepMins * 60_000;
+      continue;
+    }
+
+    const dayMatches = posixOr
+      ? domSet.has(z.day) || dowSet.has(z.weekday)
+      : (fDom.wildcard || domSet.has(z.day)) && (fDow.wildcard || dowSet.has(z.weekday));
+
+    if (!dayMatches) {
+      const stepMins = z.hour < 22 ? 60 - z.minute : 15 - (z.minute % 15);
+      cursorMs += stepMins * 60_000;
+      continue;
+    }
+
+    if (!hourSet.has(z.hour)) {
+      const stepMins = 15 - (z.minute % 15);
+      cursorMs += stepMins * 60_000;
+      continue;
+    }
+
+    if (minSet.has(z.minute)) {
+      nextRuns.push(fmtDisplay.format(new Date(cursorMs)));
+    }
+    cursorMs += 60_000;
+  }
+
+  const description = describeSchedule(fields, posixOr);
+  const note =
+    nextRuns.length < count
+      ? `Found ${nextRuns.length} run(s) within the 8-year lookahead window.`
+      : posixOr
+        ? 'POSIX union active: triggers when day-of-month OR day-of-week matches.'
+        : undefined;
+
+  const data: CronParseData = {
+    expression: raw,
+    normalized,
+    description,
+    posixOrSemantics: posixOr,
+    timeZone,
+    fields,
+    nextRuns,
+    ...(note ? { note } : {}),
+  };
+
+  ctx?.progress(1, 1);
+  return {
+    ok: true,
+    output: [`Description: ${description}`, `Timezone: ${timeZone}`, ...nextRuns].join('\n'),
+    data,
+    diagnostics: [],
+  };
+}
+
+export const engine: Engine<CronOptions | undefined> = (input, options, ctx) => {
+  if (!options && (input.startsWith('{') || input.includes('expression='))) {
+    const cfg = parseDocConfigInput(input);
+    const expr = cfg['expression'] ?? input;
+    return parseCronExpression(
+      expr,
+      {
+        ...(cfg['timeZone'] ? { timeZone: cfg['timeZone'] } : {}),
+        ...(cfg['count'] ? { count: Number(cfg['count']) } : {}),
+      },
+      ctx,
+    );
+  }
+  return parseCronExpression(input, options ?? {}, ctx);
+};
