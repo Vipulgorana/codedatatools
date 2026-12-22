@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (43 tools, 10 categories)
+## 3. Provisional catalogue (47 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
 
@@ -63,12 +63,16 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
 | SQL Minifier | transform | M | tokenizer (from same lib if exposed, else in-house) | Preserve string literals, quoted identifiers; comment removal rules (`--` needs newline, `/*+ hints */`) |
 
-### Encoding (`/encoding-tools`) — 5 (see ADR-016)
+### Encoding (`/encoding-tools`) — 9, of which 4 are drafts (see ADR-016, ADR-051)
 | Base64 Encoder | transform | S | platform APIs | UTF-8 text vs file bytes; standard vs URL-safe (RFC 4648); line wrapping option |
 | Base64 Decoder | transform | S | platform | Invalid chars/padding diagnostics; binary output → download, not render |
 | URL Encoder | transform | S | platform | Component vs full-URL mode explained (RFC 3986) |
 | URL Decoder | transform | S | platform | Malformed `%` sequences → diagnostic, not throw |
 | JWT Decoder | transform(panels) | S | in-house base64url + JSON | **Decode only, no signature verification** — prominent notice; `exp/iat/nbf` shown as dates; warn `alg: none`; never send token anywhere |
+| Image to Base64 (draft) | transform | M | in-house (ADR-051) | Type from the bytes; preview in `<img>` only |
+| Base64 to Image (draft) | transform (own output panel) | M | in-house (ADR-051) | SVG through a `data:` address; no preview above 50 million pixels |
+| Binary Translator (draft) | transform | S | in-house (ADR-051) | UTF-8, not one character per byte; error positions |
+| Hex to Text (draft) | transform | S | in-house (ADR-051) | Accepts `0x`, `\x`, colons, commas and spaces |
 
 ### HTML (`/html-tools`) — 5
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
@@ -275,6 +279,10 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **URL Encoder** — In: text. Out: percent-encoded. Opt: component mode (`encodeURIComponent`) vs full URL mode (`encodeURI`), `+` for spaces (form encoding) option. Tests: RFC 3986 reserved/unreserved fixtures. Docs: when to use which mode.
 **URL Decoder** — Out: decoded text. Opt: treat `+` as space. Err: malformed `%` sequences reported with position (no exception). Tests: malformed fixtures. Docs: double-encoding detection hint.
 **JWT Decoder** (`transform` with panels) — In: compact JWS. Out: header JSON, payload JSON, signature (raw), human dates for `exp`/`iat`/`nbf`, expiry status. Opt: none. How: base64url decode + lossless JSON display. Edge: JWE (5 parts) → "encrypted token, cannot decode", `alg: none` warning, invalid base64url. Sec: no network; no storage; notice "signature is not verified"; warn users not to paste production secrets on shared machines. Tests: RFC 7519 examples. Docs: decode ≠ verify.
+**Image to Base64** (`transform`) — In: image file or SVG code. Out: data URI (default), Base64, HTML tag or CSS rule. How: in-house; type and size from the header. Edge: wrong file extension, unsupported file, huge dimensions. Lim: 10 MiB. Sec: SECURITY.md §3. Tests: real images of every format. Docs: size increase, when not to inline.
+**Base64 to Image** (`transform` with its own output panel) — In: Base64, data URI, `<img>` tag or CSS `url()`. Out: image preview and a file with the right extension. Edge: missing padding (warning), declared type that differs from the bytes (warning), more than one image, data that is not an image. Lim: 15 MiB. Sec: SECURITY.md §3. Tests: hostile SVG in every browser. Docs: accepted formats.
+**Binary Translator** (`transform`) — In: text or binary digits. Out: the other one. Opt: direction (auto by default), separator, invalid bytes (error or replace). Edge: groups of 7 bits, missing digits, invalid UTF-8. Lim: 10 MiB. Tests: round trip, positions. Docs: how letters become bits.
+**Hex to Text** (`transform`) — In: hex digits or text. Out: the other one. Opt: direction, separator, uppercase, invalid bytes. Edge: prefixes, odd digit count, invalid UTF-8. Lim: 10 MiB. Tests: round trip, positions. Docs: accepted formats.
 
 ### HTML
 **HTML Formatter** — In: HTML. Out: formatted HTML (text). Opt: indent, wrap width. How: Prettier standalone HTML (candidate; heavy, lazy-loaded) — evaluate size/worker compatibility first. Edge: `pre`/`textarea` content, inline elements whitespace, embedded script/style. Sec: never rendered. Tests: idempotence; fixture outputs. Docs: formatting may change whitespace-sensitive inline layout — stated.

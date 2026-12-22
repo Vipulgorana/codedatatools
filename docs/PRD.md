@@ -54,7 +54,7 @@ Non-users for v1: teams needing accounts, saved history, APIs, or collaboration.
 | F10 | Custom 404 with search and category links | SEO.md |
 | F11 | Ad slot component (disabled at launch) | ADR-012 |
 
-Out of scope v1: accounts, server processing, URL-fetch input, shareable result links, workflow builder, image tools, i18n (structure-ready only), PWA/offline.
+Out of scope v1: accounts, server processing, URL-fetch input, shareable result links, workflow builder, image editing or conversion tools (the Base64 image pair is allowed, ADR-051), i18n (structure-ready only), PWA/offline.
 
 "Request a tool" and "Report a bug" pages: **open** — they need a delivery mechanism (mailto or GitHub Issues link; no backend). Default: link to GitHub Issues templates if the repo is public, otherwise `mailto:`. RISKS.md Q6.
 

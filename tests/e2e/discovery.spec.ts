@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-/** Production build (real registry: 42 published tools + 2 guides; html-minifier is the only draft). */
+/** Production build (real registry: 42 published tools + 2 guides; five tools are drafts). */
 test.describe('discovery pages — published catalogue', () => {
   test('homepage: approved hero, 11 featured cards, 10 categories, preview noindex, no Draft badges', async ({
     page,

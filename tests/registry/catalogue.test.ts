@@ -33,6 +33,10 @@ const EXPECTED: Record<string, string[]> = {
     'URL Encoder',
     'URL Decoder',
     'JWT Decoder',
+    'Image to Base64',
+    'Base64 to Image',
+    'Binary Translator',
+    'Hex to Text',
   ],
   'html-tools': [
     'HTML Formatter',
@@ -53,9 +57,18 @@ const EXPECTED: Record<string, string[]> = {
   ],
 };
 
+/** html-minifier is deferred (ADR-042). The others wait for the founder's content approval. */
+const DRAFTS = [
+  'base64-to-image',
+  'binary-translator',
+  'hex-to-text',
+  'html-minifier',
+  'image-to-base64',
+];
+
 describe('real catalogue', () => {
-  it('contains exactly the 43 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(43);
+  it('contains exactly the 47 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(47);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -72,10 +85,7 @@ describe('real catalogue', () => {
   });
 
   it('publishes only approved tools while keeping unapproved tools as drafts', () => {
-    // html-minifier is deferred (ADR-042).
-    expect(registry.tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual([
-      'html-minifier',
-    ]);
+    expect(registry.tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual(DRAFTS);
     expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
       'base64-decoder',
       'base64-encoder',
@@ -125,7 +135,7 @@ describe('real catalogue', () => {
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
     expect(slugs).toHaveLength(42 + 10);
-    for (const id of ['html-minifier']) expect(slugs).not.toContain(id);
+    for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
     expect(getTotalCount(registry)).toBe(42);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
