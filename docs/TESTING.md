@@ -303,3 +303,18 @@ Audited the reference implementation before preview publication of `json-minifie
   - JSON to YAML (published): date-like strings and `<<`/`=` were left unquoted, so YAML 1.1 parsers would change their type.
 - **Reference links:** `scripts/check-references.mjs` runs weekly and on demand. It has not completed a run yet, because the audit environment could not reach the reference hosts.
 - **Not covered:** human technical review (AEO.md §3.7), manual screen-reader checks and legal pages.
+
+## 25. Prompt 20 security & privacy audit (2026-12-22)
+
+- **Scope:** all `39` implemented tools (`12` published, `27` drafts) against SECURITY.md and §4.4. Publication status is unchanged.
+- **Hostile input:** about `94,500` generated inputs of 32 KiB, plus structured cases, looking for exceptions and for time that grows faster than the input. Problems found and fixed, each with a regression test:
+  - YAML Formatter and YAML to JSON reread the whole collection for every line of a multi-line `[…]` or `{…}`. 64 KiB took `6–9 s` on the main thread; ordinary pretty-printed JSON was affected too. Now about `10 ms`.
+  - CSS Formatter reread the current line for every token (`4.7 s` at 128 KiB, now `37 ms`).
+  - JSON Repair recomputed the line and column from the start of the input for every repair (`1.9 s` at 64 KiB, now `6 ms`).
+  - Regex Tester could return gigabytes of overlapping captures, or build a replacement of any size, before its limits applied. Both now stop at 2 MiB (`REGEX_CAPTURE_LIMIT`, `REGEX_OUTPUT_TOO_LARGE`).
+  - The YAML, CSS and JSON Repair changes gave identical results to the previous code on `10.8` million random inputs. The new replacement code matched `String.prototype.replace` on `180,000`.
+- **Safe rendering:** `tests/e2e-workspace/security-privacy.spec.ts` feeds script and image payloads to every tool. The ESLint ban on `insertAdjacentHTML` did not apply to `.tsx` files, because a later rule entry replaced it; the list is now shared and covers more methods.
+- **Privacy:** the same spec checks requests, URL, local and session storage, cookies, IndexedDB, caches, history state and console for every tool. No leak was found. Five tool pages used wording that SECURITY.md §6 rules out; they now use the approved wording, enforced by a unit test.
+- **Headers:** `tests/e2e/headers.spec.ts` checks every header in `public/_headers` on each page type and data file.
+- **Dependencies:** `pnpm audit` reports `0` high or critical and `3` moderate advisories (RISKS.md T17). All `12` runtime packages are used, all `700` lockfile entries come from the registry with integrity hashes, and all Actions are pinned by commit.
+- **Not covered:** the real Cloudflare host (T38), repository settings (T39), `security.txt` (Q6) and the legal pages (Q5).

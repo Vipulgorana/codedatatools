@@ -22,13 +22,14 @@ Trust boundaries: user ↔ page; page ↔ third-party scripts (same origin = **n
 ## 3. Threats and mitigations
 | Threat | Vector | Mitigation |
 |---|---|---|
-| XSS via tool output | Rendering formatted HTML/XML/Markdown output as markup | Outputs are text only: CodeMirror documents or `textContent`. No `innerHTML`/`set:html`/`dangerouslySetInnerHTML` with user data (AGENTS R9); lint rule bans them outside an allowlist. HTML tools never preview-render user HTML in v1. |
+| XSS via tool output | Rendering formatted HTML/XML/Markdown output as markup | Outputs are text only: CodeMirror documents or `textContent`. No `innerHTML`/`set:html`/`dangerouslySetInnerHTML` with user data (AGENTS R9); lint rules ban them, and every other markup-parsing DOM method, in all `.ts`, `.tsx` and `.astro` files outside an allowlist. HTML tools never preview-render user HTML in v1. |
 | JSON-LD injection | Registry/content strings inside `<script type="application/ld+json">` | **Documented R9 exception:** only `src/components/seo/JsonLd.astro` may use `set:html`, only with `serializeJsonLd()` output, which escapes `< > &` and U+2028/2029; unit test with `</script>` payloads; `check:seo` rejects any unescaped `</script` inside JSON-LD. |
 | XSS via content/registry | Markdown in content files | Content is repo-controlled and reviewed; Markdown rendered at build time; raw HTML in Markdown disallowed by lint except allowlisted elements. |
 | Malicious XML | Entity expansion ("billion laughs"), external entities/DTD fetch | Parser configured with DTD processing off / entity-expansion limits; no network access from parsers; tests with known attack payloads; worker + timeout + size limits. `DOMParser` not used in workers. |
 | Malicious YAML | Alias/anchor expansion bombs, custom tags | Library configured with alias-count limits and core schema only (no custom tags/types); tests with bomb payloads. (JS YAML parsers do not execute code, but verify the chosen library's options.) |
 | Prototype pollution | Converting user JSON/YAML/XML into objects with `__proto__`/`constructor` keys | Engines that build objects use `Object.create(null)` or `Map`; never `Object.assign`/deep-merge user data into shared objects; tests with `__proto__` payloads. The JSON Minifier builds no objects. |
-| ReDoS | Regex Tester user patterns; any internal regex over user input | Regex Tester runs in a worker with hard timeout → `terminate()`. Internal regexes over user input reviewed for super-linear patterns (lint: `eslint-plugin-regexp` candidate). |
+| ReDoS | Regex Tester user patterns; any internal regex over user input | Regex Tester runs in a worker with hard timeout → `terminate()`. Captured text and replacement previews are capped at 2 MiB, because lookaheads and `` $` `` templates can multiply the input. Internal regexes over user input reviewed for super-linear patterns (lint: `eslint-plugin-regexp` candidate). |
+| Main-thread freeze | Input that makes an engine rescan text it has already read | Small inputs run on the main thread without a timeout, so engines must stay close to linear. `tests/unit/security-audit.test.ts` holds the inputs that once took seconds. |
 | Memory exhaustion / tab crash | Huge inputs, deep nesting, diff of large texts | Benchmarked soft/hard limits per tool; iterative parsers; worker isolation so the UI stays responsive; clear `INPUT_TOO_LARGE` errors. |
 | Malicious files | Uploading binaries, huge files, wrong encodings | Size check before reading; strict UTF-8 decoding; files never executed, rendered or uploaded. |
 | Clipboard abuse | Page writing unexpected clipboard content | Write only exact output on explicit Copy. |
@@ -92,7 +93,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 The local static build also serves `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` from `public/_headers`. HSTS is a deployment step after HTTPS verification (DEPLOYMENT.md §3).
 
 ## 8. Security testing
-See TESTING.md §4.4: payload corpus tests (XSS strings rendered as text, `__proto__`, XML/YAML bombs, ReDoS patterns), CSP violation monitoring in E2E (fail on any `securitypolicyviolation` event), network assertion in E2E (no requests other than same-origin static assets during tool use), dependency audit.
+See TESTING.md §4.4: payload corpus tests (XSS strings rendered as text, `__proto__`, XML/YAML bombs, ReDoS patterns), CSP violation monitoring in E2E (fail on any `securitypolicyviolation` event), network assertion in E2E (no requests other than same-origin static assets during tool use), dependency audit. Checks that apply to every tool are in `tests/unit/security-audit.test.ts` and `tests/e2e-workspace/security-privacy.spec.ts`; results of the Prompt 20 audit are in TESTING.md §25.
 
 ## 9. Vulnerability reporting
 Publish `/.well-known/security.txt` with a contact address (decision on address: RISKS.md Q6).
