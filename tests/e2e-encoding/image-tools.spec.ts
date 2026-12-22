@@ -6,6 +6,10 @@ import type { AddressInfo } from 'node:net';
 import { expect, test } from '../e2e/fixtures';
 import { IMAGES } from '../fixtures/images';
 
+// While it records a trace, Playwright requests a replaced blob: image again from inside the page
+// (Network.loadNetworkResource). `connect-src 'self'` blocks that, and the guard fixture fails the test.
+test.use({ trace: 'off' });
+
 const PNG = IMAGES[0]?.base64 ?? '';
 const workspace = (page: Page) => page.locator('[data-workspace]');
 const preview = (page: Page) => page.locator('[data-image-preview]');
