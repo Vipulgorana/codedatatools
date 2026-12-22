@@ -123,7 +123,11 @@ export type InfoPageId = (typeof INFO_PAGE_IDS)[number];
 /** Throws when a legal or site page is missing, unapproved or contains placeholders. */
 export async function infoEntry(id: InfoPageId): Promise<CollectionEntry<'pages'>> {
   const entry = await getEntry('pages', id);
-  const problems = contentProblems(entry?.data.review, [entry?.body ?? '']);
+  const { lead, highlights } = entry?.data ?? {};
+  const problems = contentProblems(entry?.data.review, [
+    entry?.body ?? '',
+    JSON.stringify({ lead, highlights }),
+  ]);
   if (!entry || problems.length)
     throw new Error(`page "${id}" is not ready: ${problems.join('; ')}`);
   return entry;

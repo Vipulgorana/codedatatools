@@ -4,7 +4,7 @@
  * interactive controls (e.g. a favourite star) must be placed as siblings, never inside the link.
  */
 interface Props {
-  href?: string;
+  href?: string | undefined;
   as?: 'div' | 'article' | 'li' | 'section';
   tone?: 'surface' | 'secondary';
   class?: string;

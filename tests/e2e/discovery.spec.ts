@@ -61,6 +61,27 @@ test.describe('discovery pages — published catalogue', () => {
     expect((await request.get('/html-minifier')).status()).toBe(404);
   });
 
+  test('legal and site pages: section links work and nothing widens a 320px page', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const path of ['/privacy', '/terms', '/about', '/contact']) {
+      await page.goto(path);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const targets = await page
+        .locator('nav[aria-labelledby="contents"] a')
+        .evaluateAll((links) =>
+          links.map((a) => !!document.getElementById((a as HTMLAnchorElement).hash.slice(1))),
+        );
+      expect(targets.length > 0, path).toBe(path === '/privacy' || path === '/terms');
+      expect(targets, path).not.toContain(false);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('/json-minifier and /json-formatter automatically render category breadcrumbs, related tools and guides', async ({
     page,
   }) => {

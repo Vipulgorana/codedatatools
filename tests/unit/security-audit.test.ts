@@ -220,6 +220,19 @@ describe('Prompt 20 — privacy', () => {
     expect(callers).toEqual(['src/client/index-loader.ts']);
   });
 
+  it('names every stored preference in the privacy policy', () => {
+    const policy = readFileSync('src/content/pages/privacy.md', 'utf8');
+    const keys = new Set(
+      source.flatMap((f) =>
+        [...readFileSync(f, 'utf8').matchAll(/'(cdt:(?:ws:|[a-z-]+))/g)].map((m) => m[1] ?? ''),
+      ),
+    );
+    expect(keys).toContain('cdt:theme');
+    expect(
+      [...keys].filter((k) => !k.endsWith('-changed') && !policy.includes(`\`${k}\``)),
+    ).toEqual([]);
+  });
+
   it('makes no privacy claim that SECURITY.md §6 rules out', () => {
     const banned =
       /\b(leaves?|leaving) (your|the) (device|browser|computer|machine)|100 ?% (private|secure|safe)|completely (private|secure|anonymous)/i;
