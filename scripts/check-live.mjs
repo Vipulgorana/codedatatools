@@ -1,0 +1,122 @@
+// Post-deploy smoke test (DEPLOYMENT.md §5, §10): compares a deployed host with the local dist/.
+// Usage: pnpm check:live <https://host> <preview|production>
+// Run it after building dist/ in the same mode. It only sends GET requests.
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const PRODUCTION_HOST = 'codedatatools.com';
+
+/** The headers every response must carry: the first `/*` block of public/_headers. */
+export function globalHeaders(text) {
+  const block = /^\/\*\r?\n((?:[ \t]+.+(?:\r?\n|$))+)/m.exec(text)?.[1];
+  if (!block) throw new Error('no /* block in _headers');
+  return block
+    .trimEnd()
+    .split(/\r?\n/)
+    .map((line) => {
+      const at = line.indexOf(':');
+      return [line.slice(0, at).trim().toLowerCase(), line.slice(at + 1).trim()];
+    });
+}
+
+/** Paths of every page in the sitemap. */
+export function sitemapPaths(xml) {
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+}
+
+/** @returns {Promise<string[]>} every difference between the host and what dist/ should serve. */
+export async function checkLive({ origin, env, headers, paths, robots, fetch: get = fetch }) {
+  const errors = [];
+  const request = async (url) => {
+    try {
+      const res = await get(url, { redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+      return { status: res.status, headers: res.headers, text: await res.text() };
+    } catch (e) {
+      errors.push(`${url}: no response (${e?.cause?.code ?? e?.name ?? 'error'})`);
+      return undefined;
+    }
+  };
+  const expectStatus = (path, res, status) => {
+    if (res.status !== status) errors.push(`${path}: HTTP ${res.status}, expected ${status}`);
+  };
+
+  const missing = '/no-such-page';
+  for (const path of [...paths, missing]) {
+    const res = await request(origin + path);
+    if (!res) continue;
+    expectStatus(path, res, path === missing ? 404 : 200);
+    for (const [name, value] of headers) {
+      const actual = res.headers.get(name);
+      if (actual !== value) errors.push(`${path}: ${name} is ${JSON.stringify(actual)}`);
+    }
+    const noindex = /noindex/.test(res.headers.get('x-robots-tag') ?? '');
+    if (env === 'preview' && !noindex) errors.push(`${path}: preview page can be indexed`);
+    if (env === 'production' && noindex) errors.push(`${path}: production sends noindex`);
+    const metaNoindex = /<meta name="robots" content="noindex/.test(res.text);
+    if (env === 'production' && path !== missing && metaNoindex)
+      errors.push(`${path}: production page has a noindex tag`);
+  }
+
+  for (const [path, body] of [
+    ['/robots.txt', robots],
+    ['/sitemap.xml', undefined],
+    ['/.well-known/security.txt', undefined],
+  ]) {
+    const res = await request(origin + path);
+    if (!res) continue;
+    expectStatus(path, res, 200);
+    if (body !== undefined && res.text.trim() !== body.trim())
+      errors.push(
+        `${path}: differs from the build (check Cloudflare's managed robots.txt setting)`,
+      );
+  }
+
+  const redirects = [[`${origin}/tools/`, '/tools', [301, 307, 308]]];
+  if (env === 'production' && new URL(origin).hostname === PRODUCTION_HOST) {
+    redirects.push(
+      [`http://${PRODUCTION_HOST}/tools`, '/tools', [301, 308]],
+      [`https://www.${PRODUCTION_HOST}/tools`, '/tools', [301, 308]],
+    );
+  }
+  for (const [from, to, allowed] of redirects) {
+    const res = await request(from);
+    if (!res) continue;
+    const location = res.headers.get('location');
+    const target = location ? new URL(location, from).href : 'nothing';
+    if (!allowed.includes(res.status) || target !== origin + to)
+      errors.push(`${from}: HTTP ${res.status} to ${target}, expected ${origin}${to}`);
+  }
+  return errors;
+}
+
+async function main() {
+  const [url, env] = process.argv.slice(2);
+  if (!url || !['preview', 'production'].includes(env)) {
+    console.error('Usage: pnpm check:live <https://host> <preview|production>');
+    process.exit(2);
+  }
+  const options = {
+    origin: new URL(url).origin,
+    env,
+    headers: globalHeaders(readFileSync('public/_headers', 'utf8')),
+    paths: sitemapPaths(readFileSync('dist/sitemap.xml', 'utf8')),
+    robots: readFileSync('dist/robots.txt', 'utf8'),
+  };
+  // A preview build has an empty sitemap, so check the main templates instead.
+  if (options.paths.length === 0)
+    options.paths = ['/', '/tools', '/json-tools', '/json-minifier', '/guides'];
+  // A new deployment can take a short time to reach every location.
+  let errors = [];
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    errors = await checkLive(options);
+    if (errors.length === 0) break;
+    if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, 10_000));
+  }
+  if (errors.length) {
+    console.error(`check:live failed (${env}, ${options.origin}):\n- ${errors.join('\n- ')}`);
+    process.exit(1);
+  }
+  console.log(`check:live passed (${env}, ${options.origin}): ${options.paths.length} pages`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();

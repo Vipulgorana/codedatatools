@@ -9,10 +9,10 @@ Target: $0 infrastructure beyond the domain registration. Cloudflare Workers sta
 | Env | Trigger | URL | Indexing |
 |---|---|---|---|
 | Local | `pnpm dev` / `pnpm preview` / `wrangler dev` | localhost | n/a |
-| Preview | Pull request | Worker preview URL (versioned preview or separate `codedatatools-preview` Worker) | **Not indexable**: every page `noindex` + `X-Robots-Tag: noindex, nofollow` (added by the build integration); robots.txt does not block, so the directives stay visible (ADR-032) |
-| Production | Merge to `main` (with manual approval environment) | https://codedatatools.com | Allowed |
+| Preview | Started by hand (`deploy.yml`, target `preview`) | `codedatatools-preview` Worker on `workers.dev` | **Not indexable**: every page `noindex` + `X-Robots-Tag: noindex, nofollow` (added by the build integration); robots.txt does not block, so the directives stay visible (ADR-032) |
+| Production | Started by hand from `main` (`deploy.yml`, target `production`), founder only | https://codedatatools.com | Allowed |
 
-Preview URLs require the Worker's `workers.dev`/preview URL setting to be enabled; production traffic uses only the custom domain. No paid-plan feature is required by anything in this document (verify at Prompt 23 against current plan docs; static asset requests are not billed as Worker invocations per Cloudflare's static-assets docs at time of writing).
+Merging to `main` deploys nothing. The preview URL is public to anyone who has the link. The preview is its own Worker, so it can be deployed before production exists and can never replace it (ADR-048). Production has `workers_dev` and `preview_urls` off, so it is reachable only through the custom domain. Static asset requests are [free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) (checked 2026-12-22), and nothing here needs a paid plan.
 
 Build-time env var `PUBLIC_SITE_ENV=production|preview` controls robots, noindex header injection and canonical host. No runtime secrets exist (static site). `.dev.vars`/`.env*` are git-ignored.
 
@@ -21,60 +21,74 @@ Build-time env var `PUBLIC_SITE_ENV=production|preview` controls robots, noindex
 - Attach the Worker via **Custom Domain** for apex `codedatatools.com`; redirect `www` → apex with a Cloudflare redirect rule (301, preserve path, drop nothing).
 - HTTPS: Cloudflare-managed certificate; "Always Use HTTPS" on; HSTS via header (SECURITY.md §7) after verification.
 - DNS TXT for Search Console domain verification.
-- Email: `security@codedatatools.com` is published in security.txt, so it needs a provider or forwarding (MX records) before launch (RISKS.md Q6); add SPF/DMARC even if no mail is sent (`v=spf1 -all`, `p=reject`) to prevent spoofing.
+- Email: `security@codedatatools.com` is published in security.txt and `support@codedatatools.com` in the legal page drafts, and the founder confirmed on 2026-12-22 that both receive mail (RISKS.md Q6). Keep their MX records when changing DNS; publish SPF and DMARC records that match the mail provider in use, to prevent spoofing. `v=spf1 -all` is right only if no mail is ever sent from the domain, and replies from `support@` would break it.
 
-## 4. Wrangler configuration (illustrative)
-```jsonc
-// wrangler.jsonc
-{
-  "name": "codedatatools",
-  "compatibility_date": "<set at T1.9a>",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page"
-    // "html_handling" omitted → documented default "auto-trailing-slash" (ADR-015)
-  }
-}
-```
+## 4. Wrangler configuration
+- `wrangler.jsonc`: the production Worker `codedatatools`. The custom domain is connected in the Cloudflare dashboard, not in this file. A deploy with no routes in the file leaves the dashboard's domain alone (read in the source of Wrangler 4.176.0; confirm on the second production deploy).
+- `wrangler.preview.jsonc`: the preview Worker `codedatatools-preview`.
+- Both serve `./dist` with `not_found_handling: "404-page"`. `html_handling` is omitted, so the documented default `auto-trailing-slash` applies (ADR-015).
 - No `main` (assets-only Worker); Astro Cloudflare adapter not used (static output).
 - `public/_headers` and `public/_redirects` are copied to `dist/`; `.assetsignore` excludes non-public build artefacts.
 
-### `_headers` (production, launch)
-```text
-/*
-  Content-Security-Policy: <SECURITY.md §7>
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cross-Origin-Opener-Policy: same-origin
+### `_headers`
+`public/_headers` is the source: the security headers from SECURITY.md §7 on every path, `immutable` caching for `/_astro/*`, one week for `/fonts/*` and `/brand/*` (their names are not hashed), and revalidation for `search-index.json`. Preview builds add `X-Robots-Tag: noindex, nofollow` to `/*`.
 
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+**HSTS is not in the file yet.** After HTTPS works on the apex and on `www`, add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the `/*` block and to the expected list in `tests/e2e/headers.spec.ts`, then deploy again. Browsers remember it for a year, so do not add it before every subdomain in use serves HTTPS.
 
-/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-```
-HTML, `sitemap.xml`, `robots.txt`, `search-index.json`: default revalidating cache (no long `max-age`) so deploys take effect immediately; confirm Workers static-asset default caching behaviour at T1.9a and set explicit `Cache-Control: public, max-age=0, must-revalidate` if needed.
-Preview build adds `X-Robots-Tag: noindex, nofollow` to `/*`.
+HTML, `sitemap.xml` and `robots.txt` use Cloudflare's default caching. Confirm on the first preview that a new deploy shows immediately; set `Cache-Control: public, max-age=0, must-revalidate` if it does not.
 
 ## 5. CI/CD (GitHub Actions)
-`ci.yml` (PR + main): checkout (SHA-pinned actions) → pnpm install `--frozen-lockfile` → TESTING.md §7 gates → upload `dist/` artefact.
-`deploy.yml`:
-- PR: build with `PUBLIC_SITE_ENV=preview` → `wrangler versions upload` / preview deploy → comment preview URL.
-- `main`: build production → environment `production` (required reviewer) → `wrangler deploy` → post-deploy smoke test (`/`, `/json-minifier`, `/sitemap.xml`, a 404 path expects 404, headers present).
-Secrets: `CLOUDFLARE_API_TOKEN` (scoped: Workers Scripts edit, single account), `CLOUDFLARE_ACCOUNT_ID` in the `production`/`preview` environments only.
+`ci.yml` (PR + main) runs the TESTING.md §7 gates. `deploy.yml` deploys, and only when someone starts it (Actions → Deploy → Run workflow).
 
-Alternative: Cloudflare Workers Builds (Git integration) — simpler but splits quality gates from deploy; we keep GitHub Actions so deploy only happens after all gates pass.
+What `deploy.yml` does, in order:
+1. Stops if the secrets are missing. For production it also stops unless it runs from `main` and `codedatatools.com` was typed to confirm.
+2. Stops unless `ci.yml` passed for the same commit. For production, a pull request run does not count, because it skips the cross-browser and Lighthouse jobs.
+3. Builds in the matching mode, then runs `check:seo` and `check:build`.
+4. Production only: stops unless `/privacy`, `/terms`, `/about` and `/contact` are in the build.
+5. Runs `wrangler deploy` and writes the version ID to the run summary.
+6. Runs `pnpm check:live`: status codes, security headers, indexing, robots.txt, sitemap, security.txt and redirects. On preview it then runs the whole `tests/e2e` suite against the deployed URL, including the CSP and accessibility tests.
+
+A failed live check does not undo the deploy. Roll back (§7) if visitors are affected.
+
+**Why not a required reviewer?** GitHub offers required reviewers for private repositories only on Enterprise, and environment secrets for private repositories only from Pro ([GitHub docs](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), checked 2026-12-22). This repository is private and on neither (RISKS.md T39). The manual start is the approval instead. It guards against accidents, not against someone with write access: any workflow in the repository can read repository secrets, so keep write access limited (RISKS.md T41).
+
+### One-time setup (founder)
+1. Create or open the Cloudflare account and turn on two-factor sign-in. Open **Workers & Pages** once and choose the account's `workers.dev` subdomain.
+2. Create an API token limited to this one account with **Workers Scripts: Edit** and, if Wrangler asks for it, **Account Settings: Read**. No zone or DNS permission is needed, because the domain is connected by hand.
+3. In GitHub: Settings → Secrets and variables → Actions → New repository secret. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put them in a file, issue or chat.
+
+### First preview
+Run the workflow with target `preview`. Then test the rollback once (§7).
+
+### First production deploy
+1. Finish the parts of §10 that do not need the live site.
+2. Run the workflow from `main` with target `production`, the confirmation text, and **the domain is not connected yet** ticked. The Worker now exists but has no public address.
+3. In Cloudflare: open the Worker → Settings → Domains & Routes and add the custom domain `codedatatools.com`. Turn on Always Use HTTPS and add the `www` redirect (§3).
+4. Run the workflow again without the tick, so that the live check runs.
+5. Add HSTS (§4) in its own pull request and deploy again.
 
 ## 6. Asset versioning & caching
 Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copied with hashed names or versioned paths. HTML never cached long. No service worker.
 
 ## 7. Rollback
-- Every deploy creates a Worker version; rollback via `wrangler rollback` (or dashboard) to the previous version — document exact command at T1.9a after verifying current Wrangler CLI behaviour.
-- Git: revert commit → normal pipeline.
-- Keep the last known-good `dist/` artefact (Actions retention ≥ 30 days).
+Every deploy creates a Worker version, and a rollback puts an earlier version back in place, assets included. The first deploy has nothing to roll back to.
+
+**Dashboard (fastest):** Workers & Pages → the Worker → Deployments → the three dots beside the last good version → Rollback.
+
+**Command line,** signed in with `wrangler login` or with the two values from §5 set in the shell:
+```text
+pnpm exec wrangler deployments list --config wrangler.jsonc
+pnpm exec wrangler rollback <version-id> --config wrangler.jsonc --message "why"
+```
+Use `--config wrangler.preview.jsonc` for the preview Worker. The version ID is also in the summary of each Deploy run, with its commit.
+
+Afterwards:
+1. Check that the pages load. To run `pnpm check:live https://codedatatools.com production`, first check out and build the commit you rolled back to, because the check compares the site with `dist/`.
+2. Revert the bad commit on `main` through a pull request. Otherwise the next deploy brings the problem back.
+
+Limits: only the 100 most recent versions can be restored, and versions older than 30 days may be deleted ([Cloudflare docs](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/), checked 2026-12-22). For anything older, revert in Git and deploy. A rollback does not change the domain, DNS or redirect rules, and it does not undo HSTS in browsers that already received it.
+
+**Rollback test on preview:** deploy twice from different commits, roll back to the first version, confirm that the first commit's content is served, then deploy again. Record the date here: _not done yet_.
 
 ## 8. Monitoring
 - Uptime: free external HTTP check on `/` and `/json-minifier` (provider TBD; must not send page content anywhere — it only fetches public URLs).
@@ -88,11 +102,13 @@ Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics p
 
 ## 10. Launch checklist (production)
 - [ ] All CI gates green on `main`.
+- [ ] Manual device and screen reader checks done (TESTING.md §9).
 - [ ] Preview manually reviewed against Stitch screens.
 - [ ] 404 returns 404; `www` and `http` redirect correctly; trailing-slash behaviour matches ADR-015.
-- [ ] Headers and CSP verified on production (no violations in console).
+- [ ] Headers and CSP verified on production (no violations in console), HSTS added.
 - [ ] robots.txt allows crawl; sitemap lists only published pages.
-- [ ] Privacy policy, terms, about, contact published.
-- [ ] `security@codedatatools.com` receives a test message from an outside address, and `/.well-known/security.txt` returns 200.
+- [ ] Privacy policy, terms, about, contact published (drafts and missing facts: `docs/legal/README.md`).
+- [ ] `security@codedatatools.com` and `support@codedatatools.com` each receive a test message from an outside address, and `/.well-known/security.txt` returns 200.
+- [ ] Rich Results Test run on one tool page, one guide and one category page.
 - [ ] Search Console verified, sitemap submitted.
 - [ ] Rollback tested once on preview.

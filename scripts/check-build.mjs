@@ -49,6 +49,9 @@ for (const f of files) {
     // JSON-LD data blocks are not executed, so CSP script-src does not apply to them.
     if (/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>/i.test(html))
       errors.push(`${r}: inline executable <script> (CSP script-src 'self')`);
+    const placeholder = html.match(/\[\[[A-Z]+_[A-Z_]+\]\]/)?.[0];
+    if (placeholder)
+      errors.push(`${r}: unfilled placeholder ${placeholder} (docs/legal/README.md)`);
     if (/<style[\s>]/i.test(html)) errors.push(`${r}: inline <style> (ADR-027)`);
     if (/\sstyle="/i.test(html)) errors.push(`${r}: style="" attribute (CSP style-src 'self')`);
     for (const m of html.matchAll(/\b(?:src|href)="(https?:\/\/[^"]+)"/g)) {

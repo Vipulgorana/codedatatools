@@ -67,10 +67,11 @@ Without `corepack enable`, prefix commands with `corepack`, e.g. `corepack pnpm 
 | `pnpm lint` / `pnpm format` | ESLint + Prettier check / write |
 | `pnpm test` | Vitest unit tests |
 | `pnpm cf:dev` / `pnpm cf:dry-run` | Serve `dist/` with Wrangler locally / validate deploy config (no deploy) |
+| `pnpm check:live <url> <preview\|production>` | Compare a deployed host with `dist/` (DEPLOYMENT.md §5) |
 
 Tool metadata lives in `src/registry/tools/`. See [the publication process](docs/TOOLS.md#4-adding-a-tool-process). The original logo is in `design/brand-assets/` and the approved screen exports are in `design/mockups/`. The component showcase is available at `/dev/showcase` on the dev server.
 
-Environment variables: see `.env.example`. **Builds are preview (noindex everywhere) unless `PUBLIC_SITE_ENV=production`.** There are no runtime secrets; deployment credentials live only in GitHub environment secrets (DEPLOYMENT.md §5). Set `ASTRO_TELEMETRY_DISABLED=1` to opt out of Astro telemetry locally (CI does).
+Environment variables: see `.env.example`. **Builds are preview (noindex everywhere) unless `PUBLIC_SITE_ENV=production`.** There are no runtime secrets; deployment credentials live only in GitHub repository secrets (DEPLOYMENT.md §5). Set `ASTRO_TELEMETRY_DISABLED=1` to opt out of Astro telemetry locally (CI does).
 
 Production-equivalent Lighthouse `13.8.0` baselines run cleanly in 13J across all `12` published JSON tools (`100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO, `CLS 0.0000`) and discovery/guide pages (`99–100` Performance / `100` A11y/BP/SEO). Since Prompt 22, `pnpm lhci` gates five representative pages in CI (`docs/TESTING.md §6`).
 

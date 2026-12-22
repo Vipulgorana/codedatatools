@@ -47,7 +47,7 @@ Completed (≈1.5 h agent time): SEO engine, SeoHead/JsonLd, content collections
 Completed (≈1.5 h agent time): BaseLayout, Header, Footer, MobileMenu (in Header), ThemeToggle, Breadcrumb, SkipLink; all pages on BaseLayout; React integration (dev probe only); Playwright + axe suite (42 tests × desktop/mobile) served by Wrangler with CSP/third-party/console guards (guard verified to fail on an injected inline script). T1.6 spike superseded by founder decision (ADR-004 closed). T1.9a preview **deployment** not done (no Cloudflare credentials/authorization); local Wrangler serving covers routing/headers verification.
 | [x] T1.7b | BaseLayout, Header (desktop + mobile drawer), Footer (single responsive), focus-not-obscured scroll padding | T1.7a, T1.5 | 2 d |
 | [x] T1.10 | Theme toggle island + no-flash script + CSP hash automation | T1.7b, ADR-004 decided | 1 d |
-| [ ] T1.9a (deferred: needs Cloudflare account + authorization) | **Preview deployment pipeline** (wrangler config, `_headers`, preview workflow, noindex, verify ADR-015/404 behaviour). Recommended here so later prompts test against real hosting; production stays in Prompt 23. | T1.8 | 1–1.5 d |
+| [~] T1.9a (workflow, config and checks written in Prompt 23; first deploy needs the Cloudflare account + authorization) | **Preview deployment pipeline** (wrangler config, `_headers`, preview workflow, noindex, verify ADR-015/404 behaviour). Recommended here so later prompts test against real hosting; production stays in Prompt 23. | T1.8 | 1–1.5 d |
 
 ## Prompt 08 — Homepage, directory and categories
 Completed (≈2 h agent time): ADR-019 finalised; discovery components and views; readiness gating; dev fixture catalogue + 26 fixture E2E tests; 50 production E2E tests; 170 unit tests. Bugs found and fixed by tests/visual review: missing space in "14 tools" badge, `max-w-2xl` colliding with the `2xl` spacing token (32 px), underlined CTA link, "All 1 tools" plural.
@@ -101,13 +101,15 @@ Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited 
 
 ## Prompts 19–22 — Audits
 | [~] 19 | Technical documentation & guides audit (AEO.md §6 checklist), run on all 39 implemented tools and both guides so drafts are ready for review. Automated checks and corrections done 2026-12-22 (`docs/TESTING.md §24`); reviewer for the 27 drafts: Vips (founder); open: his review and publication approval, first run of the reference link check, troubleshooting prose for 9 published JSON tools | 3–5 d |
-| [~] 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview), run on all 39 implemented tools. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §25`); open: CSP and headers on the real host (moved to Prompt 23, no deploy is authorized), a working `security@codedatatools.com` mailbox before launch (Q6) | 2–4 d |
+| [~] 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview), run on all 39 implemented tools. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §25`); open: CSP and headers on the real host (Prompt 23) | 2–4 d |
 | [~] 21 | SEO & AEO audit (SEO.md §10 on preview, Rich Results spot checks), run on all 39 implemented tools, both guides and the discovery pages. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §26`); open: Rich Results Test on a public URL (moved to Prompt 23, no deploy is authorized), thin XML and YAML category pages (RISKS.md T40), social sharing image (D15) | 2–3 d |
 | [~] 22 | Accessibility (manual SR/keyboard pass across templates), performance (TESTING.md §6), full regression matrix, run on all 39 implemented tools, both guides and the discovery pages. Audit, fixes, regression tests and the Lighthouse CI gate done 2026-12-22 (`docs/TESTING.md §27`); open: screen readers, a physical iPhone and a real contrast theme (`docs/TESTING.md §9`), needed before launch | 4–6 d |
 
 ## Prompt 23 — Cloudflare production deployment
 | T1.9b | Production environment, custom domain, `www` redirect, headers, rollback test, launch checklist (DEPLOYMENT.md §10) | T1.9a, Prompts 19–22 | 1–2 d |
-Legal pages final content (RISKS.md Q5) must be complete before this prompt.
+Legal pages final content (RISKS.md Q5) must be complete before the production deploy.
+
+**Prepared 2026-12-22, nothing deployed:** manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** Cloudflare account and secrets, domain and DNS, legal review, manual device checks (TESTING.md §9), publication of the 27 drafts, production approval.
 
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
