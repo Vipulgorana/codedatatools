@@ -62,12 +62,12 @@ describe('dev-only discovery promotion (13F.1)', () => {
 
   it('marks promoted drafts in search index only when draftIds are provided', () => {
     const prodIdx = buildSearchIndex(registry);
-    expect(prodIdx.tools).toHaveLength(41);
+    expect(prodIdx.tools).toHaveLength(42);
     expect(prodIdx.tools.every((t) => t.draft === undefined)).toBe(true);
 
     const draftIds = new Set(['json-formatter']);
     const devIdx = buildSearchIndex(registry, draftIds);
-    expect(devIdx.tools).toHaveLength(41);
+    expect(devIdx.tools).toHaveLength(42);
     expect(devIdx.tools.find((t) => t.id === 'json-minifier')?.draft).toBeUndefined();
     expect(devIdx.tools.find((t) => t.id === 'json-formatter')?.draft).toBe(true);
   });

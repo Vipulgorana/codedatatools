@@ -61,8 +61,8 @@ export const categories = [
     name: 'HTML Tools',
     icon: 'html',
     intro:
-      'Utilities for formatting HTML markup and for converting characters to and from HTML entities.',
-    shortDescription: 'Format HTML and convert HTML entities.',
+      'Utilities for formatting HTML markup, previewing pages and converting characters to and from HTML entities.',
+    shortDescription: 'Format and preview HTML, and convert HTML entities.',
   },
   {
     id: 'css-tools',

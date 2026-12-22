@@ -14,7 +14,7 @@ export default {
   io: { input: ['html'], output: ['report'] },
   relatedToolIds: ['html-formatter', 'html-entity-decoder', 'css-formatter'],
   featured: false,
-  status: 'draft',
+  status: 'published',
   lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'html-preview', worker: 'never' },
   seo: {
-    title: 'HTML Viewer Online – Preview HTML and Inline CSS',
+    title: 'HTML Viewer Online – Preview HTML and CSS',
     description:
       'Paste HTML or open an .html file and see how it looks, at full or phone width. Scripts, forms and remote files are blocked, and nothing is uploaded.',
   },

@@ -13,7 +13,7 @@ export default {
   aliases: ['html beautifier', 'pretty print html', 'indent html'],
   template: 'transform',
   io: { input: ['html'], output: ['html'] },
-  relatedToolIds: ['html-entity-encoder', 'html-entity-decoder', 'css-formatter'],
+  relatedToolIds: ['html-viewer', 'html-entity-encoder', 'html-entity-decoder', 'css-formatter'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-22',
