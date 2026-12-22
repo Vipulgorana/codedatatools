@@ -14,7 +14,7 @@ export default {
   io: { input: ['text', 'binary'], output: ['text'] },
   relatedToolIds: ['base64-encoder', 'random-string-generator', 'uuid-generator'],
   featured: false,
-  status: 'draft',
+  status: 'published',
   lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {

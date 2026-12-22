@@ -99,7 +99,7 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
     }
   });
 
-  it('isolated fixture of all JSON tools (12 published, 1 draft) yields valid breadcrumbs, routes, and search discovery', () => {
+  it('isolated fixture of all JSON tools (12 from Prompt 13 and CSV to JSON) yields valid breadcrumbs, routes, and search discovery', () => {
     const jsonCat = registry.categories.find((c) => c.id === 'json-tools');
     expect(jsonCat).toBeDefined();
     if (!jsonCat) return;

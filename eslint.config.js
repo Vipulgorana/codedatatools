@@ -14,6 +14,10 @@ const bannedCall = (name) => ({
 });
 // One shared list: a later `no-restricted-syntax` entry replaces an earlier one, it does not extend it.
 const unsafeHtmlSyntax = [
+  {
+    selector: 'CallExpression[callee.property.name=/^setAttribute/] > Literal[value=/^srcdoc$/i]',
+    message: 'srcdoc renders markup; use HtmlPreviewFrame (ADR-050).',
+  },
   bannedCall('insertAdjacentHTML'),
   bannedCall('createContextualFragment'),
   bannedCall('setHTMLUnsafe'),
@@ -32,6 +36,11 @@ const unsafeHtmlSyntax = [
   },
 ];
 
+const srcdocAttribute = {
+  selector: 'JSXAttribute[name.name=/^srcdoc$/i]',
+  message: 'srcdoc renders markup; use HtmlPreviewFrame (ADR-050).',
+};
+
 export default defineConfig(
   { ignores: ['dist/', 'dist-fixtures/', '.astro/', '.wrangler/', 'node_modules/'] },
   js.configs.recommended,
@@ -48,8 +57,9 @@ export default defineConfig(
         'error',
         { property: 'innerHTML', message: 'Use textContent or DOM APIs (AGENTS R9).' },
         { property: 'outerHTML', message: 'Use DOM APIs (AGENTS R9).' },
+        { property: 'srcdoc', message: 'Use HtmlPreviewFrame (ADR-050).' },
       ],
-      'no-restricted-syntax': ['error', ...unsafeHtmlSyntax],
+      'no-restricted-syntax': ['error', ...unsafeHtmlSyntax, srcdocAttribute],
       'astro/no-set-html-directive': 'error',
     },
   },
@@ -60,5 +70,10 @@ export default defineConfig(
     // SECURITY.md §3: the only permitted set:html — JSON-LD data block fed by serializeJsonLd().
     files: ['src/components/seo/JsonLd.astro'],
     rules: { 'astro/no-set-html-directive': 'off' },
+  },
+  {
+    // ADR-050: the only file that may give user HTML to a frame. Every other ban still applies.
+    files: ['src/islands/workspace/HtmlPreviewFrame.tsx'],
+    rules: { 'no-restricted-syntax': ['error', ...unsafeHtmlSyntax] },
   },
 );

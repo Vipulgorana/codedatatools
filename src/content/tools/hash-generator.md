@@ -37,7 +37,9 @@ faq:
     answer: No. The raw bytes are hashed, including any byte order mark and the original line endings.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases
@@ -48,7 +50,7 @@ review:
 
 ## Hash lengths
 
-| Algorithm | Hex characters | Status |
+| Algorithm | Hex length | Status |
 | --- | --- | --- |
 | MD5 | 32 | Broken for security |
 | SHA-1 | 40 | Broken for security |

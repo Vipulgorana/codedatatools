@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (42 tools, 10 categories)
+## 3. Provisional catalogue (43 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
 
@@ -43,7 +43,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Unescape | transform | S | in-house | Inverse; invalid escapes → diagnostics |
 | JSON Viewer | transform(tree) | M | scanner → lossless token tree | Tree must show raw number text; large docs need virtualisation |
 | JSON to CSV | transform | M | in-house flattener; RFC 4180 output | Nested objects/arrays flattening rules must be documented; CSV-injection warning (`=`, `+`, `-`, `@` prefixes) on download |
-| CSV to JSON | transform | M | in-house RFC 4180 parser (ADR-049) | Draft. Type detection must not change values: leading zeros and long numbers stay strings |
+| CSV to JSON | transform | M | in-house RFC 4180 parser (ADR-049) | Type detection must not change values: leading zeros and long numbers stay strings |
 | JSON to YAML | transform | M | `yaml` (candidate) | Big ints/precision through parse; YAML 1.2 output; quoting of `no`/`yes`-like strings |
 | JSON to XML | transform | M | in-house serializer | No standard mapping — document conventions (arrays, invalid XML names, attributes) |
 | JSON to TypeScript | transform | L | in-house inference | Union/optional inference, naming, reserved words; high docs effort |
@@ -70,8 +70,9 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | URL Decoder | transform | S | platform | Malformed `%` sequences → diagnostic, not throw |
 | JWT Decoder | transform(panels) | S | in-house base64url + JSON | **Decode only, no signature verification** — prominent notice; `exp/iat/nbf` shown as dates; warn `alg: none`; never send token anywhere |
 
-### HTML (`/html-tools`) — 4
+### HTML (`/html-tools`) — 5
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
+| HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Draft. Static preview in a locked frame; no scripts and no remote files |
 | HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
@@ -98,7 +99,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
-| Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Draft. Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
+| Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
 
 ### Deferral recommendations (founder decision — not applied; RISKS.md D13)
 | Tool | Recommendation | Reason | Consequence if accepted |
@@ -298,6 +299,8 @@ Each card is the minimum spec required before the tool's implementation prompt s
 ### YAML (shared: `yaml` candidate, core schema, alias-count cap, no custom tags)
 **YAML Formatter** — Opt: indent; preserve comments (default on, if library supports). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.
 **YAML to JSON** — Out: JSON (array for multi-document, opt). Edge: non-string keys (stringified + warning), timestamps (kept as strings in core schema), big ints, anchors. Tests: YAML test-suite subset (licence check) / fixtures. Docs: type mapping table.
+
+**HTML Viewer** (`transform` with its own preview panel, because only one tool needs it) — In: HTML text or file. Out: rendered static page. Opt: phone width (390 px). How: `srcdoc` frame, rules in ADR-050. Edge: fragments, pages with their own CSP, large pages. Lim: 2 MiB. Sec: SECURITY.md §3 exception. Tests: hostile page in every browser. Docs: what is shown and what is blocked.
 
 ### Developer utilities
 **Regex Tester** (`regex`) — In: pattern, flags, test text. Out: matches, groups (named), indices; optional replace preview. How: platform `RegExp` in worker with hard timeout; terminate on timeout. Edge: invalid pattern → error message from engine; zero-length matches; `v` flag availability per browser (feature-detect). Sec: ReDoS contained by timeout. Tests: fixtures; timeout test with catastrophic pattern. Docs: JavaScript flavour only; flag meanings.

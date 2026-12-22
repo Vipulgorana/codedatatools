@@ -34,7 +34,13 @@ const EXPECTED: Record<string, string[]> = {
     'URL Decoder',
     'JWT Decoder',
   ],
-  'html-tools': ['HTML Formatter', 'HTML Minifier', 'HTML Entity Encoder', 'HTML Entity Decoder'],
+  'html-tools': [
+    'HTML Formatter',
+    'HTML Viewer',
+    'HTML Minifier',
+    'HTML Entity Encoder',
+    'HTML Entity Decoder',
+  ],
   'css-tools': ['CSS Formatter', 'CSS Minifier'],
   'generator-tools': ['UUID Generator', 'Password Generator', 'Random String Generator'],
   'text-tools': ['Case Converter', 'Word Counter', 'Text Diff'],
@@ -48,8 +54,8 @@ const EXPECTED: Record<string, string[]> = {
 };
 
 describe('real catalogue', () => {
-  it('contains exactly the 42 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(42);
+  it('contains exactly the 43 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(43);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -66,11 +72,10 @@ describe('real catalogue', () => {
   });
 
   it('publishes only approved tools while keeping unapproved tools as drafts', () => {
-    // html-minifier is deferred (ADR-042). The other two await content review (Prompt 26).
+    // html-minifier is deferred (ADR-042). html-viewer awaits content review (ADR-050).
     expect(registry.tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual([
-      'csv-to-json',
-      'hash-generator',
       'html-minifier',
+      'html-viewer',
     ]);
     expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
       'base64-decoder',
@@ -79,6 +84,8 @@ describe('real catalogue', () => {
       'cron-expression-parser',
       'css-formatter',
       'css-minifier',
+      'csv-to-json',
+      'hash-generator',
       'html-entity-decoder',
       'html-entity-encoder',
       'html-formatter',
@@ -117,14 +124,13 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(39 + 10);
-    for (const id of ['csv-to-json', 'hash-generator', 'html-minifier'])
-      expect(slugs).not.toContain(id);
+    expect(slugs).toHaveLength(41 + 10);
+    for (const id of ['html-minifier', 'html-viewer']) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(39);
+    expect(getTotalCount(registry)).toBe(41);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
-      'json-tools': 14,
+      'json-tools': 15,
       'xml-tools': 5,
       'sql-tools': 2,
       'encoding-tools': 5,
@@ -133,9 +139,9 @@ describe('real catalogue', () => {
       'generator-tools': 3,
       'text-tools': 3,
       'yaml-tools': 3,
-      'developer-tools': 3,
+      'developer-tools': 4,
     });
-    expect(toSearchRecords(registry)).toHaveLength(39);
+    expect(toSearchRecords(registry)).toHaveLength(41);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

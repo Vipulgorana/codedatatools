@@ -12,7 +12,7 @@ export default {
   aliases: ['guid generator', 'uuid v4', 'uuid v7'],
   template: 'generate',
   io: { input: [], output: ['text'] },
-  relatedToolIds: ['random-string-generator', 'password-generator'],
+  relatedToolIds: ['random-string-generator', 'password-generator', 'hash-generator'],
   featured: true,
   status: 'published',
   lastMeaningfulModified: '2026-12-22',

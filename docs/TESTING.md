@@ -368,7 +368,7 @@ Audited the reference implementation before preview publication of `json-minifie
 
 ## 28. Prompt 26 CSV to JSON and Hash Generator (2026-12-22)
 
-- **Scope:** two draft tools (ADR-049). Published pages, routes and counts are unchanged.
+- **Scope:** two new tools (ADR-049), published in the registry on 2026-12-22.
 - **Engines:** `src/engines/csv-to-json/index.test.ts` and `src/engines/hash-generate/index.test.ts`. Digests are compared with published vectors and `node:crypto` at every length from `0` to `300` bytes and at `1 MiB`.
 - **Browser:** `tests/e2e-json-tools/csv-to-json.spec.ts` and `tests/e2e-yaml-advanced/hash-generator.spec.ts` run the built pages with the real CSP: results, options, errors, raw file bytes, no third-party requests, no sideways scroll at 320 px, axe.
 - **Benchmarks** (`tests/perf/csv-hash.perf.ts`, Node 22.24 in a Linux container, median of 5):

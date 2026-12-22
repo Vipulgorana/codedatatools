@@ -15,7 +15,7 @@ export default {
   io: { input: ['csv'], output: ['json'] },
   relatedToolIds: ['json-to-csv', 'json-formatter', 'json-validator'],
   featured: false,
-  status: 'draft',
+  status: 'published',
   lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {

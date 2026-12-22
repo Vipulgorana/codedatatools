@@ -389,7 +389,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** The hash code is for checksums only. It is not constant-time and must not be reused for keys, signatures or passwords. Speed and limits are in `TESTING.md §28`; larger files than 10 MiB would need a streaming design. Both tools stay `draft` until the founder approves their content.
 
-## ADR-050 HTML Viewer: showing pasted HTML safely — Proposed (Prompt 26; needs founder approval before any code)
+## ADR-050 HTML Viewer: showing pasted HTML safely — Accepted (founder, 2026-12-22; Prompt 26)
 
 **Context.** "html viewer" has about 49,500 US searches a month (`SEO_RESEARCH.md`). `SECURITY.md §3` says HTML tools never render user HTML. Showing a page someone pasted means it could run scripts in our origin, load trackers, or imitate a login form.
 
@@ -400,15 +400,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 | Setup | One route-level header change | Second host, DNS and its own headers | None |
 | Can run the page's JavaScript | No | Possible later | No |
 
-**Recommendation: A**, static preview only, with all of these rules:
+**Decision: A**, static preview only, with all of these rules:
 1. The preview is an `<iframe>` with an empty `sandbox` attribute: no scripts, forms, pop-ups, downloads or access to our page. No sandbox permission may be added without a new ADR.
-2. HTML enters only through `srcdoc`, set as a DOM property in one allowlisted file. `innerHTML` stays banned.
-3. The document starts with our own policy, before any user markup: `default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:`. Remote images, stylesheets and fonts do not load, and the page says so. There is no switch to allow them.
+2. HTML enters only through `srcdoc`, in one file (`HtmlPreviewFrame.tsx`). A lint rule and a unit test ban it everywhere else, and `innerHTML` stays banned.
+3. The document starts with our own policy, before any user markup: `default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:`. Remote images, stylesheets and fonts do not load, and the page says so. There is no switch to allow them. The engine also disarms `<link>`, `<iframe>`, `<frame>`, `<a>` and `<area>` start tags (`src/engines/html-preview/index.ts` explains how).
 4. `/html-viewer` alone gets `style-src 'self' 'unsafe-inline'` and `frame-src 'none'`. A `srcdoc` frame inherits the policy of its page, so inline styles would otherwise be blocked. `script-src 'self'` does not change.
 5. The preview updates only when the user presses the button, has a visible "Preview" label and border, and never fills the window, so that pasted content cannot pass for our interface.
 6. The pasted HTML is never stored, put in a link or shared.
 7. The privacy text stays the approved wording in `SECURITY.md §6`.
 
-**Evidence.** A throwaway test in Chromium 2026-12-22 rendered one hostile page with a script, `onerror`, remote and relative images, stylesheet, video, SVG image, object, nested frame, `<base>`, preload, prefetch, preconnect, meta refresh, form and links. With the current site policy alone, relative resources still made requests to our own host and inline styles were lost. With rules 1, 3 and 4, styles worked and the test server received no request, either on load or after clicking the form button and links. DNS lookups were not observed. Firefox and WebKit were not tested; they must pass the same test before release.
+**Evidence.** A throwaway test in Chromium 2026-12-22 rendered one hostile page with a script, `onerror`, remote and relative images, stylesheet, video, SVG image, object, nested frame, `<base>`, preload, prefetch, preconnect, meta refresh, form and links. With the current site policy alone, relative resources still made requests to our own host and inline styles were lost. With rules 1, 3 and 4, styles worked and the test server received no request, either on load or after clicking the form button and links. DNS lookups were not observed.
 
-**Consequences.** Pages that depend on JavaScript or remote files will look incomplete. If inline styles were ever injected into `/html-viewer` itself, the policy there would no longer stop them. If ads are later enabled on tool pages (`ADR-012`), this page must stay without them, because `frame-src 'none'` and the clear boundary around the preview both depend on it. Option B becomes the choice if running JavaScript is ever wanted.
+**Correction while building (same day).** Counting raw connections instead of requests showed a gap: full Chromium still opened a connection to the other host for prerender hints, frames and clicked links, although the policy stopped every request. That alone shows a tracker the visitor's address. The tag changes in rule 3 close it; the same `27` vectors then opened none. `tests/e2e-html-css/html-viewer.spec.ts` now repeats this with more cases in Chromium, Firefox and WebKit. It must pass in all of them before the tool is published.
+
+**Consequences.** Pages that depend on JavaScript or remote files will look incomplete. Links do nothing, including links within the page. If inline styles were ever injected into `/html-viewer` itself, the policy there would no longer stop them. If ads are later enabled on tool pages (`ADR-012`), this page must stay without them, because `frame-src 'none'` and the clear boundary around the preview both depend on it. Option B becomes the choice if running JavaScript is ever wanted.

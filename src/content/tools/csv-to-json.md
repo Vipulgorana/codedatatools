@@ -73,7 +73,9 @@ faq:
     answer: Not directly. An .xlsx file is a compressed package rather than text. Save the sheet as CSV UTF-8 in Excel first, then upload that file.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases
