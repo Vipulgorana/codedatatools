@@ -73,7 +73,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 - **W1 (measured Prompt 12):** In `dist/`, `MinifierWorkspace` is 121.4 KiB gzip, React client is 65.8 KiB gzip, and worker bundle is 2.1 KiB gzip. Discovery routes load ~5–6 KiB JS (0 React/CodeMirror). Lighthouse Perf = 100 / CLS = 0 across tested routes.
 - **W2 (mitigated Prompt 12):** Undo history turns off >1,000,000 chars; isolated 20 MiB upload → process → Reset drops main-thread `JSHeapUsedSize` from 24.95 MiB → 4.78 MiB after GC, though browser/V8 reclamation timing varies under repeated multi-file runs.
 - **W3 (mitigated):** External-script mounting (ADR-036) + shadow-root CodeMirror styles pass strict CSP (`0` violations).
-- **W4 (partially resolved):** Automated 5-project suite (Chromium, Pixel 7, Firefox, Desktop WebKit, iPhone 13 emulation) passes; a physical iPhone and NVDA/VoiceOver remain open before production launch (TESTING.md §9).
+- **W4 (partially resolved):** Automated 5-project suite (Chromium, Pixel 7, Firefox, Desktop WebKit, iPhone 13 emulation) passes; the founder reported the iPhone and screen reader checks done on 2026-12-22 (T28, T29). A real Windows contrast theme remains open (TESTING.md §9).
 
 ## Assumptions (documented, non-blocking)
 | ID | Assumption |

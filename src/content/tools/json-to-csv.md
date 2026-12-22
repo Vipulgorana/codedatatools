@@ -95,6 +95,14 @@ review:
 - **Nulls and types:** Plain CSV stores text only; `null`, empty strings, and missing fields all become empty cells, and numbers/booleans are no longer type-tagged once parsed into spreadsheets unless preserved as text.
 - **Duplicate keys:** Rather than silently dropping repeated members, JSON to CSV warns with `JSON_DUPLICATE_KEY` and emits disambiguated columns (`key (2)`).
 
+## Common errors and troubleshooting
+
+- **All records end up in one cell:** The array is inside another object, as in `{"items":[...]}`, so the outer object becomes the only row. Paste just the array.
+- **Array of values or of arrays refused (`CSV_UNSUPPORTED_SHAPE`):** `[1,2]` and `[[1,2],[3,4]]` have no field names. Turn each item into an object, such as `{"value":1}`.
+- **One JSON object per line refused (`JSON_TRAILING_CONTENT`):** Put commas between the lines and wrap them in `[` and `]`.
+- **Negative numbers begin with an apostrophe:** The formula prefix option also applies to values such as `-5`. Turn it off when the file is meant for another program instead of a spreadsheet.
+- **`007` opens as `7`:** The CSV contains `007`, but the spreadsheet read the column as numbers. Import that column as text.
+
 ## Limits and resource protection
 
 - **Local Web Worker conversion:** Inputs above `128 KiB` run in a local Web Worker with **Cancel** and a `30 s` timeout.

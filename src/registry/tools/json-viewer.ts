@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-formatter', 'json-diff', 'json-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-16',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,

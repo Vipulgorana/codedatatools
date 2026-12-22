@@ -311,12 +311,12 @@ Audited the reference implementation before preview publication of `json-minifie
 ## 24. Prompt 19 documentation audit (2026-12-22)
 
 - **Scope:** all `39` implemented tools (`12` published, `27` drafts) and both guides against AEO.md §2, §3 and §6. Publication status is unchanged.
-- **Automated (`tests/unit/documentation-audit.test.ts`):** required sections, `3–6` FAQs, engine codes against the documented error reference, copied passages between tools, and guide references. `9` published JSON tools without a troubleshooting section are listed there explicitly, pending founder review of new prose.
+- **Automated (`tests/unit/documentation-audit.test.ts`):** required sections, `3–6` FAQs, engine codes against the documented error reference, copied passages between tools, and guide references. The `9` published JSON tools that had no troubleshooting section got one later the same day (§30).
 - **Engine defects found by comparing documentation with behaviour, each with a regression test:**
   - Cron: `JUL`, `WED` and any range containing them were rejected as Quartz `L`/`W` tokens; ranges ending on Sunday (`5-7`, `FRI-SUN`) were rejected, and `0-7` matched Sunday only.
   - YAML to JSON: `012` and `5.` were copied into the output, which is not valid RFC 8259 JSON. An unquoted value with a second `: ` was accepted by both YAML tools although YAML forbids it.
   - JSON to YAML (published): date-like strings and `<<`/`=` were left unquoted, so YAML 1.1 parsers would change their type.
-- **Reference links:** `scripts/check-references.mjs` runs weekly and on demand. It has not completed a run yet, because the audit environment could not reach the reference hosts.
+- **Reference links:** `scripts/check-references.mjs` runs weekly and on demand. The latest run (2026-12-22) checked `60` pages: `58` reachable, `0` dead, and `2` MySQL manual pages that refuse the checker.
 - **Not covered:** human technical review (AEO.md §3.7), manual screen-reader checks and legal pages.
 
 ## 25. Prompt 20 security & privacy audit (2026-12-22)
@@ -392,5 +392,12 @@ Audited the reference implementation before preview publication of `json-minifie
   - `__cf_bm` and `cf_clearance` were described as one thing. The first is for bot detection, the second records a passed challenge.
   - Closing the tab was said to remove the text, and workers to prevent freezing. Neither is guaranteed.
 - **Regression tests:** `tests/unit/legal-pages.test.ts` runs every example in the Terms through its engine. `tests/e2e/legal.spec.ts` covers old section links, Share, blocked storage, table scrolling by keyboard, page scripts, reflow at seven widths and axe in both themes. With a marker in the input, no request address, header or body contained it. `tests/e2e-workspace/security-privacy.spec.ts` checks storage, cookies, IndexedDB, caches and addresses for every tool.
-- **Known and not changed:** the JSON Repair page says that it "lists every change line by line", and its own error reference gives the limit of `50`.
+- **Known at the time, corrected in §30:** the JSON Repair page said that it "lists every change line by line", while its own error reference gives the limit of `50`.
 - **Not covered:** screen readers, physical devices and the Cloudflare account settings.
+
+## 30. JSON troubleshooting sections (2026-12-22)
+
+- **Scope:** the nine published JSON tools that had none: Diff, Escape, Repair, to CSV, to TypeScript, to XML, to YAML, Unescape and Viewer. The documentation audit now requires the section on every tool, without exceptions.
+- **Method:** each engine was run on typical mistakes first, and the sections describe what it did. `tests/unit/json-troubleshooting.test.ts` repeats those cases, so a change in behaviour fails the test.
+- **Corrected on the JSON Repair page:** it claimed to list every change (the limit is `50`), and its error reference listed `.5` under the wrong code.
+- **Not covered:** advice about other programs, such as importing a CSV column as text, has no automated test.

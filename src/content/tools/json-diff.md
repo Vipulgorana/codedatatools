@@ -87,6 +87,13 @@ review:
 - **Duplicate keys:** Never silently overwritten; both occurrences are kept and compared in order with a `JSON_DUPLICATE_KEY` warning.
 - **Numeric precision:** Large numbers such as `90071992547409931234` vs `90071992547409920000` are never converted to 53-bit IEEE-754 floats, so both numeric modes compare all significant digits accurately.
 
+## Common errors and troubleshooting
+
+- **Most of an array is reported as changed:** Items are compared by position. One item inserted at the start shifts every later index, so `[1,2,3]` against `[0,1,2,3]` gives three changes and one addition. Sort both arrays the same way first if their order has no meaning.
+- **Identical objects differ:** **Ignore key order** is probably unchecked. With it off, a member in another position is listed as removed and added again.
+- **`1.0` and `1` are flagged:** Set **Numbers** to numeric value. The string `"1"` and the number `1` still differ in that mode, because their types differ.
+- **"Left JSON:" or "Right JSON:" before an error (`DIFF_LEFT_INVALID`, `DIFF_RIGHT_INVALID`):** That side is not valid JSON, and the line and column belong to that side. An empty side counts as invalid too.
+
 ## Limits and resource protection
 
 - **Local Web Worker execution:** Combined inputs larger than `128 KiB` run in a local Web Worker with **Cancel** and a `30 s` timeout.
