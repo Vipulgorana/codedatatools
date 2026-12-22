@@ -26,7 +26,7 @@ Vitest · fast-check · Playwright (Chromium, Firefox, WebKit; Pixel- and iPhone
 | `pnpm build` | Production static build |
 | `pnpm check:seo` | SEO.md §10 rules + link check on `dist/` |
 | `pnpm test:e2e` | Playwright incl. axe on built site (`astro preview` or wrangler dev) |
-| `pnpm lhci` | Lighthouse CI on representative URLs |
+| `pnpm lhci` | Lighthouse gate on five representative URLs of a production build in `dist/` (`scripts/lighthouse.mjs`, §6). Build with `PUBLIC_SITE_ENV=production` first |
 
 ## 4. Test layers
 
@@ -73,7 +73,7 @@ Every fixed bug gets a failing test first. JSONTestSuite and corpora run on ever
 Playwright screenshots of the pages corresponding to Stitch screens 1–12 at 1280 and 390 px, light/dark, reviewed manually against Stitch exports (requires screenshots exported from Stitch — DESIGN.md §1). Visual diffs are review aids, not hard gates (font rendering differs across OSes).
 
 ## 6. Performance measurement
-**Lab config (documented, reproducible):** Lighthouse CI, mobile preset (simulated throttling as Lighthouse default), 3 runs median, against production build served by `wrangler dev` or preview deployment, URLs: `/`, `/tools`, `/json-tools`, `/json-minifier`, one guide. Record Lighthouse version in results.
+**Lab config (documented, reproducible):** `pnpm lhci` (Lighthouse `13.9.1`, ADR-047), mobile preset (simulated throttling as Lighthouse default), 3 runs median, against a production build served by `wrangler dev`. Gates: Performance ≥ 95, Accessibility, Best Practices and SEO = 100, LCP ≤ 2.5 s, CLS ≤ 0.1. Only a run without a measurement is repeated, never a low score. URLs: `/`, `/tools`, `/json-tools`, `/json-minifier`, one guide. Record Lighthouse version in results.
 
 **Budgets (gzip, proposals — confirmed or revised with recorded numbers after the T1.6 spike; never silently loosened):**
 | Page type | Initial JS | CSS | Deferred (after first paint / on interaction) |
@@ -94,7 +94,8 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) splits PR verification 
 
 - **`verify` (every PR + push to `main`):** frozen install on Node `24.24.0` (`.node-version`), production dependency audit (`high+`), `pnpm check`, `pnpm lint`, `pnpm check:registry`, `pnpm test` (with `tests/setup/astro-content-sync.ts` ensuring clean-checkout Astro content sync), preview & production `pnpm build` + `check:build` + `check:seo`, Chromium `test:e2e` (built routes under Wrangler with CSP & axe), a single `dist-fixtures/` build, shared workspace E2E (`playwright.workspace.config.ts`), `json-minifier` + `json-formatter` Chromium desktop/mobile E2E, all 12 JSON tools (`playwright.json-tools.config.ts --project=chromium --project=chromium-mobile`), and all 6 XML/SQL draft tools (`playwright.xml-sql.config.ts --project=chromium --project=chromium-mobile`).
 - **`cross-browser` (`push` to `main`, daily cron, and `workflow_dispatch`; skipped on PRs):** installs Playwright Firefox & WebKit and runs `firefox`, `webkit` (Desktop Safari), and `mobile` (iPhone 13 emulation) for Minifier, Formatter, all 12 JSON tools, and all 6 XML/SQL tools against `dist-fixtures/`. Keeping Firefox/WebKit off PRs avoids ~1 GB browser binary installs and ~8–12 min of serialized multi-engine runs per PR commit while catching WebKit/Firefox regressions automatically on `main` and nightly runs.
-- **On-demand gated suites:** heavy 4× CPU-throttled CDP benchmarks (`limits.spec.ts`, `viewer-bench.spec.ts` via `CDT_VIEWER_BENCH=1`), `bench:search`, visual screenshot sweeps (`CDT_SHOTS=1` / `CDT_AUDIT_13G=1`), and automated Lighthouse CI (`lhci`, scheduled for Prompt 22).
+- **`lighthouse` (same triggers as `cross-browser`):** production build and `pnpm lhci` (§6).
+- **On-demand gated suites:** heavy 4× CPU-throttled CDP benchmarks (`limits.spec.ts`, `viewer-bench.spec.ts` via `CDT_VIEWER_BENCH=1`), `bench:search`, visual screenshot sweeps (`CDT_SHOTS=1` / `CDT_AUDIT_13G=1`).
 
 PR (required target architecture): check, lint, test, check:registry, build, check:seo, e2e for **changed tools + global smoke pages** (Chromium + mobile emulation), axe on the same set, audit, bundle-size report. Main/nightly: full E2E for all published tools on Chromium/Firefox/WebKit, property tests with random seed, Lighthouse CI, external reference link check (non-blocking report). This split keeps PR time flat as the catalogue grows (ARCHITECTURE.md §11).
 
@@ -121,13 +122,25 @@ PR (required target architecture): check, lint, test, check:registry, build, che
 
 Tests that only assert mocked return values or unreviewed snapshots do not satisfy any row (AGENTS R15).
 
-## 9. Manual accessibility checklist (layout, Prompt 07 — pending, RISKS T29)
-- [ ] NVDA + Firefox, VoiceOver + Safari: landmarks, skip link, theme toggle name/state announcement, menu expanded/collapsed.
-- [ ] 200 % and 400 % browser zoom: no loss of content or functionality; header remains usable.
-- [ ] Windows High Contrast / forced-colors: focus ring, icons and borders visible.
-- [ ] Keyboard-only: full traversal, visible focus everywhere, nothing hidden under the sticky header.
-- [ ] Real touch device: menu and toggle targets comfortable.
-Automated coverage today: axe (light/dark, desktop/mobile), keyboard flows, focus not obscured, 320–1440 px reflow, ≥24 px targets, no-JS behaviour.
+## 9. Manual checks before launch (RISKS T28, T29)
+Prompt 22 automated what a browser can emulate: 320 px reflow (400 % zoom), text spacing, forced colors, keyboard focus and target sizes (`tests/e2e-workspace/accessibility.spec.ts`). The checks below need real devices and people. They block the production launch, not development.
+
+**iPhone, Safari** (about 10 minutes, on `/json-minifier` and `/json-diff`):
+- [ ] Tap Sample, then the main button. The output tab opens and Copy puts the result on the clipboard.
+- [ ] Type in the editor with the on-screen keyboard. The cursor stays visible and the page does not zoom in.
+- [ ] Upload a file from Files, then Download the result.
+- [ ] Open and close the menu, search and Options. Switch the theme. Rotate the phone.
+
+**Screen reader** (NVDA + Firefox on Windows, VoiceOver + Safari on macOS or iOS, about 20 minutes each):
+- [ ] Landmarks, headings and the skip link are announced on `/` and `/json-minifier`.
+- [ ] The theme button, menu button and search results announce their name, state and selection.
+- [ ] After Sample and the main button, "Valid JSON" is announced. After Copy, "Copied the output to the clipboard." is announced.
+- [ ] After breaking the input, the error with line and column is announced, and Jump moves to that line.
+- [ ] Tab leaves the editor. In `/json-viewer` the arrow keys read level, name and expanded or collapsed.
+
+**Windows contrast theme:** repeat one tool page with a real theme (Settings → Accessibility → Contrast themes); Chromium emulation is covered.
+
+Record the date, device, version and result here.
 
 ## 10. Search benchmark (`pnpm bench:search`, Prompt 09)
 Synthetic catalogues = the 40 fixture tools repeated with unique names (real field lengths); 12 representative queries × 200 runs after warm-up; Node v24.14.0, Windows x64, Intel i7-9700 (8 cores). Measured 2026-12-15:
@@ -333,3 +346,20 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Static host:** `tests/e2e/seo.spec.ts` follows every internal link under Wrangler and checks status, canonical, redirects from duplicate URL forms, the noindex 404, robots.txt, the sitemap type, and a tool page without JavaScript.
 - **Kept as is:** the JSON Minifier title (`64`) and description (`166`) are founder-approved. They pass the limits and give a warning.
 - **Not covered:** Google's Rich Results Test and URL Inspection need a public URL (Prompt 23). No new keyword data was collected (`ADR-028`).
+
+## 27. Prompt 22 accessibility, performance & regression audit (2026-12-22)
+
+- **Scope:** all `39` implemented tools (`12` published, `27` drafts), both guides and the discovery pages, against §4.6, §6 and DESIGN.md §6. Publication status is unchanged.
+- **Problems found and fixed.** Regression tests are in `tests/e2e-workspace/accessibility.spec.ts` (`54` tests). `19` of them were also run against the previous build, and all `19` failed there.
+  - Contrast: out-of-date output was dimmed to 60 % opacity, which put its text below 4.5:1 in all `30` workspaces that marked it. It now loses its colour instead (DESIGN.md §5.8).
+  - Out-of-date results: JSON Diff, Text Diff, Word Counter and Regex Tester kept showing old results after an edit without saying so, and the last three still let you copy them. They are now marked, and copying waits for a fresh result (ARCHITECTURE.md §5.2).
+  - Announcements: messages such as "Copied" and result counts were inserted together with their live region, which screen readers often do not announce. The regions now stay in the page.
+  - Forced colors: pressed buttons, regex flags, the selected tree row, the active difference, the search selection, the splitter and the editor's error line were invisible, and so was focus on the Regex Tester fields.
+  - Focus was lost after Cancel, Reset, Try again and Apply fix. Options and History popovers now close on Escape and when focus leaves them.
+  - Keyboard: scrollable results in Text Diff, Regex Tester and the JSON Validator report had no tab stop of their own, so reaching them by keyboard depended on the browser. The JSON Viewer tree could not be reached when a filter hid the selected row.
+  - JSON Viewer rows had no indentation, because the spaces collapsed. Rows were 22 px high and are now 24 px. The splitter has a 24 × 24 px target.
+  - Text Diff showed insertions by colour alone and scrolled sideways at 320 px. Three control names did not contain their visible text (WCAG 2.5.3).
+- **Lighthouse `13.9.1`** (production build, local Wrangler, two full `pnpm lhci` runs after the fixes): Performance `99–100` on all five URLs; Accessibility, Best Practices and SEO `100`; CLS `0`. In the last run LCP was `976–1,146 ms` and TBT `0 ms`, except `119 ms` on `/json-minifier`. Before the fixes, `10` published pages scored `98–100` for Performance and `100` for the rest, with LCP `0.9–1.8 s`. Lighthouse sometimes fails to record a page load (`NO_NAVSTART`); the script repeats such a run.
+- **Search under 4× CPU throttling** (Chromium 159 in a Linux container, same catalogues and queries as §10): p95 `0.9` / `3.3` / `12.5 ms` and index preparation `5.5` / `15.6` / `29.1 ms` at `40` / `217` / `500` tools. This is a slowed desktop CPU, not a phone.
+- **Dependency audit:** no high or critical advisories. Three moderate ones in `css-what` (build-time only, through `astro` → `svgo`) were already present.
+- **Not covered:** screen readers, a physical iPhone and a real Windows contrast theme (§9). Forced-colors tests run in Chromium only. Field data needs traffic (ADR-014).

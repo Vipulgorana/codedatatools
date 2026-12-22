@@ -60,6 +60,7 @@ Without `corepack enable`, prefix commands with `corepack`, e.g. `corepack pnpm 
 | `pnpm test:e2e` | Build + Playwright/axe end-to-end tests against Wrangler (first run: `pnpm exec playwright install chromium`) |
 | `pnpm test:e2e:fixtures` | Discovery-page layout tests with the dev-only full catalogue fixture |
 | `pnpm test:e2e:workspace` | Build `dist-fixtures/` and exercise the workspace under the production CSP with Wrangler |
+| `pnpm lhci` | Lighthouse gate on a production build (`PUBLIC_SITE_ENV=production pnpm build` first) |
 | `pnpm bench:search` | Search performance measurements (synthetic 40/217/500 tools) |
 | `pnpm check:registry` | Validate the tool/category registry against the filesystem |
 | `pnpm brand:build` | Regenerate logo variants from `design/brand-assets/logo-original.svg` (add `--png <sharp entry>` for the apple-touch icon) |
@@ -71,6 +72,6 @@ Tool metadata lives in `src/registry/tools/`. See [the publication process](docs
 
 Environment variables: see `.env.example`. **Builds are preview (noindex everywhere) unless `PUBLIC_SITE_ENV=production`.** There are no runtime secrets; deployment credentials live only in GitHub environment secrets (DEPLOYMENT.md §5). Set `ASTRO_TELEMETRY_DISABLED=1` to opt out of Astro telemetry locally (CI does).
 
-Production-equivalent Lighthouse `13.8.0` baselines run cleanly in 13J across all `12` published JSON tools (`100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO, `CLS 0.0000`) and discovery/guide pages (`99–100` Performance / `100` A11y/BP/SEO); Lighthouse CI automation remains scheduled for Prompt 22.
+Production-equivalent Lighthouse `13.8.0` baselines run cleanly in 13J across all `12` published JSON tools (`100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO, `CLS 0.0000`) and discovery/guide pages (`99–100` Performance / `100` A11y/BP/SEO). Since Prompt 22, `pnpm lhci` gates five representative pages in CI (`docs/TESTING.md §6`).
 
 Licence: proprietary, all rights reserved (`"license": "UNLICENSED"`). Private repository (`origin/main` configured).

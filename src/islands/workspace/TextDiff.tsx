@@ -12,7 +12,15 @@ import { CompareEditors } from './CompareEditors';
 import type { EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { Message, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  Announcer,
+  focusMainAction,
+  Message,
+  StaleBadge,
+  StatusRegion,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 const AUTO_KEY = 'cdt:ws:text-diff';
 
@@ -215,6 +223,15 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
     [visibleRows],
   );
 
+  // The results below stay visible after an edit, so they must say when they are out of date.
+  const stale = diffData !== null && status !== 'success';
+  const announcement = stale
+    ? 'Comparison is out of date'
+    : diffData
+      ? `Added: ${diffData.summary.added}. Removed: ${diffData.summary.removed}. Changed: ${diffData.summary.changed}. Unchanged: ${diffData.summary.unchanged}.`
+      : '';
+  const exportReason = stale ? 'diff is out of date' : 'no diff output';
+
   function stepDiff(delta: -1 | 1) {
     if (changedIndices.length === 0) return;
     const pos = changedIndices.indexOf(activeDiffIdx);
@@ -230,6 +247,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
       className="flex flex-col gap-md"
       data-workspace
       data-status={status}
+      data-stale={stale ? 'true' : 'false'}
     >
       <div
         role="group"
@@ -239,8 +257,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
         <button
           type="button"
           className={buttonClass('primary', 'md')}
-          onClick={() => runCompare()}
-          disabled={status === 'processing'}
+          onClick={() => status !== 'processing' && runCompare()}
+          aria-disabled={status === 'processing' ? 'true' : undefined}
           data-action="process"
         >
           <Icon name="difference" size={18} />
@@ -251,17 +269,20 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           <button
             type="button"
             className={buttonClass('secondary', 'md')}
-            onClick={() => runner.cancel()}
+            onClick={() => {
+              runner.cancel();
+              focusMainAction();
+            }}
           >
             Cancel
           </button>
         )}
 
-        <label className="inline-flex min-h-8 items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
+        <label className="inline-flex min-h-8 max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
           <span className="text-on-surface-secondary">Granularity</span>
           <select
             aria-label="Diff granularity"
-            className="rounded-sm bg-surface py-xs text-label-md text-on-surface"
+            className="min-w-0 rounded-sm bg-surface py-xs text-label-md text-on-surface"
             value={granularity}
             onChange={(e) => {
               const g = e.target.value as DiffGranularity;
@@ -341,6 +362,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             setCopyNote(null);
             setStatus('empty');
             setSession((s) => s + 1);
+            focusMainAction();
           }}
         >
           Reset
@@ -348,7 +370,10 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
       </div>
 
       {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
-      {!errorMsg && warningMsg && <Message tone="warning" role="status" title={warningMsg} />}
+      <StatusRegion>
+        {!errorMsg && warningMsg && <Message tone="warning" title={warningMsg} />}
+      </StatusRegion>
+      <Announcer message={announcement} />
 
       <CompareEditors
         leftRef={leftRef}
@@ -378,17 +403,14 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           data-diff-results
         >
           <div className="flex flex-wrap items-center gap-md">
-            <div
-              role="status"
-              aria-live="polite"
-              className="font-mono text-mono-sm text-on-surface"
-            >
+            {stale && <StaleBadge />}
+            <div className="font-mono text-mono-sm text-on-surface">
               Added: {diffData.summary.added} · Removed: {diffData.summary.removed} · Changed:{' '}
               {diffData.summary.changed} · Unchanged: {diffData.summary.unchanged}
               {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
             </div>
 
-            <label className="inline-flex items-center gap-xs text-label-md">
+            <label className="inline-flex min-h-8 items-center gap-xs text-label-md">
               <input
                 type="checkbox"
                 className="size-4"
@@ -401,16 +423,16 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             <div className="ml-auto flex flex-wrap items-center gap-xs">
               <ToolbarButton
                 icon="content_copy"
-                disabled={!unifiedOutput}
-                reason="no diff output"
+                disabled={!unifiedOutput || stale}
+                reason={exportReason}
                 onClick={() => void handleCopyDiff()}
               >
                 Copy diff
               </ToolbarButton>
               <ToolbarButton
                 icon="download"
-                disabled={!unifiedOutput}
-                reason="no diff output"
+                disabled={!unifiedOutput || stale}
+                reason={exportReason}
                 onClick={handleDownloadDiff}
               >
                 Download
@@ -434,11 +456,9 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             </div>
           </div>
 
-          {copyNote && (
-            <p role="status" aria-live="polite" className="text-label-md text-primary">
-              {copyNote}
-            </p>
-          )}
+          <p role="status" className={copyNote ? 'text-label-md text-primary' : 'sr-only'}>
+            {copyNote}
+          </p>
 
           {visibleRows.length === 0 ? (
             <p className="text-body-md text-on-surface-secondary">
@@ -448,7 +468,9 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             <>
               {/* Desktop (>= lg): side-by-side escaped line columns */}
               <ul
-                className="hidden max-h-[420px] flex-col gap-xs overflow-y-auto lg:flex"
+                className={`hidden max-h-[420px] flex-col gap-xs overflow-y-auto lg:flex ${stale ? 'grayscale' : ''}`}
+                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                tabIndex={0} // scrollable, so it needs keyboard access
                 aria-label="Side-by-side text diff"
                 data-diff-view="side-by-side"
               >
@@ -460,6 +482,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                       key={`sbs-${idx}`}
                       data-diff-kind={row.kind}
                       data-active-diff={active ? 'true' : 'false'}
+                      aria-current={active ? 'true' : undefined}
                       className={`grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-start gap-sm rounded-base border p-xs font-mono text-mono-sm ${
                         active
                           ? 'border-primary bg-primary-container/20'
@@ -498,7 +521,9 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
               {/* Mobile / tablet (< lg): stacked unified diff */}
               <ul
-                className="flex max-h-[420px] flex-col gap-xs overflow-y-auto lg:hidden"
+                className={`flex max-h-[420px] flex-col gap-xs overflow-y-auto lg:hidden ${stale ? 'grayscale' : ''}`}
+                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                tabIndex={0}
                 aria-label="Unified text diff"
                 data-diff-view="unified"
               >
@@ -509,6 +534,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                     <li
                       key={`uni-${idx}`}
                       data-diff-kind={row.kind}
+                      data-active-diff={active ? 'true' : 'false'}
+                      aria-current={active ? 'true' : undefined}
                       className={`flex flex-col gap-xs rounded-base border p-xs font-mono text-mono-sm [overflow-wrap:anywhere] ${
                         active
                           ? 'border-primary bg-primary-container/20'
@@ -536,7 +563,11 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           ) : (
             /* Word / Character inline token diff rendered strictly as escaped text spans */
             <div
-              className="max-h-[420px] overflow-y-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+              role="region"
+              aria-label="Inline text diff"
+              // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+              tabIndex={0}
+              className={`max-h-[420px] overflow-y-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor ${stale ? 'grayscale' : ''}`}
               data-diff-view={diffData.granularity}
             >
               {diffData.ops.map((op, idx) => {
@@ -554,7 +585,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                 return (
                   <ins
                     key={idx}
-                    className="rounded-xs bg-success-container px-0.5 text-on-success-container no-underline"
+                    className="rounded-xs bg-success-container px-0.5 text-on-success-container underline"
                   >
                     {op.value}
                   </ins>

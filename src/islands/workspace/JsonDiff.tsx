@@ -17,7 +17,7 @@ import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { WorkspaceFooter } from './parts';
+import { Announcer, focusMainAction, StaleBadge, WorkspaceFooter } from './parts';
 
 const AUTO_KEY = 'cdt:ws:json-diff';
 
@@ -197,6 +197,14 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     [visibleEntries],
   );
 
+  // The results below stay visible after an edit, so they must say when they are out of date.
+  const stale = summary !== null && status !== 'success';
+  const announcement = stale
+    ? 'Comparison is out of date'
+    : summary
+      ? `Added: ${summary.added}. Removed: ${summary.removed}. Changed: ${summary.changed}. Unchanged: ${summary.unchanged}. ${diagnostics.find((d) => d.severity !== 'error')?.message ?? ''}`
+      : '';
+
   function stepDiff(delta: -1 | 1) {
     if (changedIndices.length === 0) return;
     const pos = changedIndices.indexOf(activeDiffIdx);
@@ -212,6 +220,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       className="flex flex-col gap-md"
       data-workspace
       data-status={status}
+      data-stale={stale ? 'true' : 'false'}
     >
       <div
         role="group"
@@ -221,8 +230,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         <button
           type="button"
           className={buttonClass('primary', 'md')}
-          onClick={() => runCompare()}
-          disabled={status === 'processing'}
+          onClick={() => status !== 'processing' && runCompare()}
+          aria-disabled={status === 'processing' ? 'true' : undefined}
           data-action="process"
         >
           <Icon name="difference" size={18} />
@@ -232,16 +241,19 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           <button
             type="button"
             className={buttonClass('secondary', 'md')}
-            onClick={() => runner.cancel()}
+            onClick={() => {
+              runner.cancel();
+              focusMainAction();
+            }}
           >
             Cancel
           </button>
         )}
-        <label className="inline-flex min-h-8 items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
+        <label className="inline-flex min-h-8 max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
           <span className="text-on-surface-secondary">Numbers</span>
           <select
-            aria-label="Numeric comparison mode"
-            className="rounded-sm bg-surface py-xs text-label-md text-on-surface"
+            aria-label="Numbers: numeric comparison mode"
+            className="min-w-0 rounded-sm bg-surface py-xs text-label-md text-on-surface"
             value={numericMode}
             onChange={(e) => {
               const mode = e.target.value as DiffNumericMode;
@@ -302,15 +314,18 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             setErrorMsg(null);
             setStatus('empty');
             setSession((s) => s + 1);
+            focusMainAction();
           }}
         >
           Reset
         </button>
       </div>
 
+      <Announcer message={announcement} />
+
       {(errorMsg || diagnostics.some((d) => d.severity !== 'error')) && (
         <div
-          role={errorMsg ? 'alert' : 'status'}
+          role={errorMsg ? 'alert' : undefined}
           className={`rounded-md border px-md py-sm text-body-sm ${errorMsg ? badgeTones.error : badgeTones.warning}`}
         >
           {errorMsg ?? diagnostics.find((d) => d.severity !== 'error')?.message}
@@ -345,16 +360,13 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           data-diff-results
         >
           <div className="flex flex-wrap items-center gap-md">
-            <div
-              role="status"
-              aria-live="polite"
-              className="font-mono text-mono-sm text-on-surface"
-            >
+            {stale && <StaleBadge />}
+            <div className="font-mono text-mono-sm text-on-surface">
               Added: {summary.added} · Removed: {summary.removed} · Changed: {summary.changed} ·
               Unchanged: {summary.unchanged}
               {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
             </div>
-            <label className="inline-flex items-center gap-xs text-label-md">
+            <label className="inline-flex min-h-8 items-center gap-xs text-label-md">
               <input
                 type="checkbox"
                 className="size-4"
@@ -389,7 +401,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             </p>
           ) : (
             <ul
-              className="flex max-h-[380px] flex-col gap-xs overflow-y-auto"
+              className={`flex max-h-[380px] flex-col gap-xs overflow-y-auto ${stale ? 'grayscale' : ''}`}
               aria-label="Diff entries"
             >
               {visibleEntries.map((entry, idx) => {
@@ -403,6 +415,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
                   >
                     <button
                       type="button"
+                      aria-current={isActive ? 'true' : undefined}
                       onClick={() => setActiveDiffIdx(idx)}
                       className={`grid w-full cursor-pointer grid-cols-1 gap-sm rounded-base border p-sm text-left font-mono text-mono-sm lg:grid-cols-[auto_minmax(140px,1fr)_minmax(0,1fr)_minmax(0,1fr)] ${isActive ? 'border-primary bg-primary-container text-on-primary-container' : 'border-border bg-surface hover:bg-surface-secondary'}`}
                     >

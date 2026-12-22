@@ -9,7 +9,7 @@ import type { IconName } from '../../icons/material-symbols';
 import { formatBytes } from '../../workspace/format';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { Icon } from './Icon';
-import { Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 export type GenerateOptionValue = string | number | boolean;
 export type GenerateOptionValues = Record<string, GenerateOptionValue>;
@@ -92,9 +92,11 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
     initialResult.ok ? 'success' : 'invalid',
   );
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const [runs, setRuns] = useState(0);
   const [copiedRow, setCopiedRow] = useState<number | null>(null);
 
   function executeGenerate(nextValues: GenerateOptionValues) {
+    setRuns((n) => n + 1);
     setCopyFeedback(null);
     setCopiedRow(null);
     const res = config.generate(nextValues);
@@ -288,7 +290,18 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
       </fieldset>
 
       {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
-      {!errorMsg && warning && <Message tone="warning" role="status" title={warning} />}
+      <StatusRegion>
+        {!errorMsg && warning && <Message tone="warning" title={warning} />}
+      </StatusRegion>
+      <Announcer
+        message={
+          copyFeedback ??
+          // The trailing space alternates so that generating the same number again is announced again.
+          (items.length > 0
+            ? `Generated ${items.length} item${items.length === 1 ? '' : 's'}${runs % 2 ? '\u00a0' : ''}`
+            : '')
+        }
+      />
       {!errorMsg && config.securityNote && (
         <p className="flex items-start gap-xs rounded-base border border-border bg-surface-secondary px-md py-xs text-body-sm text-on-surface-secondary">
           <Icon name="info" size={16} className="mt-0.5 shrink-0" />
@@ -298,11 +311,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
 
       {(metrics.length > 0 || items.length > 0) && (
         <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
-          <span
-            role="status"
-            aria-live="polite"
-            className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones.success}`}
-          >
+          <span className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones.success}`}>
             Generated {items.length} item{items.length === 1 ? '' : 's'}
           </span>
           <span className="font-mono tabular-nums">{formatBytes(totalBytes)}</span>
@@ -312,9 +321,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
             </span>
           ))}
           {copyFeedback && (
-            <span role="status" aria-live="polite" className="ml-auto text-label-md text-primary">
-              {copyFeedback}
-            </span>
+            <span className="ml-auto text-label-md text-primary">{copyFeedback}</span>
           )}
         </div>
       )}
@@ -346,7 +353,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
                 <button
                   type="button"
                   className={buttonClass('ghost', 'sm')}
-                  aria-label={`Copy item ${idx + 1}`}
+                  aria-label={copiedRow === idx ? `Copied item ${idx + 1}` : `Copy item ${idx + 1}`}
                   onClick={() => void copyText(item, `Copied item ${idx + 1}`, idx)}
                 >
                   <Icon name={copiedRow === idx ? 'check_circle' : 'content_copy'} size={16} />

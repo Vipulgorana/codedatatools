@@ -1,0 +1,255 @@
+/**
+ * Prompt 22 — accessibility of every implemented tool in the states that page-level axe runs miss:
+ * out-of-date results, messages, forced colors, focus after a control disappears, and 320 px.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from '../e2e/fixtures';
+
+const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
+  const src = readFileSync(`src/registry/tools/${f}`, 'utf8');
+  return /^ {2}engine: /m.test(src) ? [f.replace(/\.ts$/, '')] : [];
+});
+const FORM_ONLY = new Set([
+  'uuid-generator',
+  'password-generator',
+  'random-string-generator',
+  'unix-timestamp-converter',
+  'cron-expression-parser',
+]);
+
+// Axe must measure settled colours, not a theme transition in progress.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+const workspace = (page: Page) => page.locator('[data-workspace]');
+const mainAction = (page: Page) => workspace(page).locator('[data-action="process"]');
+
+async function runSample(page: Page, id: string): Promise<void> {
+  await page.goto(`/${id}`);
+  await expect(workspace(page)).toBeVisible();
+  const sample = workspace(page).getByRole('button', { name: /^Sample/ });
+  if (await sample.count()) await sample.first().click();
+  await mainAction(page).click();
+  await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+}
+
+async function violations(page: Page): Promise<string[]> {
+  await page.evaluate(() => window.scrollTo(0, 0)); // the sticky header must not cover a target
+  const result = await new AxeBuilder({ page })
+    .options({ rules: { 'label-content-name-mismatch': { enabled: true } } })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`);
+}
+
+/** Scrollable content that a keyboard user cannot reach. Chrome hides this by focusing scrollers itself. */
+const unreachableScrollers = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-workspace] *')]
+      .filter((e) => {
+        const overflow = getComputedStyle(e).overflowY;
+        return (
+          (overflow === 'auto' || overflow === 'scroll') &&
+          e.offsetParent !== null &&
+          e.tabIndex < 0 &&
+          !e.querySelector('button, a[href], input, select, [tabindex="0"]')
+        );
+      })
+      .map((e) => e.className),
+  );
+
+test('the list covers every implemented tool', () => {
+  expect(TOOLS).toHaveLength(39);
+});
+
+for (const id of TOOLS) {
+  test(`${id}: result and out-of-date states are accessible`, async ({ page }) => {
+    // Records live regions that enter the page with text in them: screen readers do not announce those.
+    await page.addInitScript(() => {
+      const late: string[] = [];
+      (window as unknown as { __late: string[] }).__late = late;
+      new MutationObserver((records) => {
+        if (!document.querySelector('[data-workspace]')) return;
+        for (const node of records.flatMap((r) => [...r.addedNodes])) {
+          if (!(node instanceof Element) || node.matches('[data-workspace]')) continue;
+          for (const e of [node, ...node.querySelectorAll('[role="status"]')])
+            if (e.matches('[role="status"]') && !e.querySelector('[data-workspace]')) {
+              const text = e.textContent?.trim();
+              if (text && !node.querySelector('[data-workspace]')) late.push(text);
+            }
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await runSample(page, id);
+    const copy = workspace(page).getByRole('button', { name: /^Copy/ });
+    if (await copy.count()) await copy.first().click();
+    expect(await unreachableScrollers(page)).toEqual([]);
+    expect(await violations(page)).toEqual([]);
+
+    if (!FORM_ONLY.has(id)) {
+      await workspace(page).locator('.cm-content').first().click();
+      await page.keyboard.type('x');
+      await expect(workspace(page)).toHaveAttribute('data-stale', 'true');
+      if (id !== 'json-viewer')
+        await expect(workspace(page).locator('[data-stale-badge]')).toBeVisible();
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        expect(await violations(page), colorScheme).toEqual([]);
+      }
+    }
+    expect(await page.evaluate(() => (window as unknown as { __late: string[] }).__late)).toEqual(
+      [],
+    );
+
+    await page.setViewportSize({ width: 320, height: 256 }); // 1280 × 1024 at 400 % zoom
+    const sideScroll = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+    expect(await sideScroll()).toBeLessThanOrEqual(0);
+    await page.evaluate(() => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+      );
+      document.adoptedStyleSheets = [sheet];
+    });
+    expect(await sideScroll(), 'with WCAG 1.4.12 text spacing').toBeLessThanOrEqual(0);
+  });
+}
+
+test.describe('focus stays put when the focused control disappears', () => {
+  test('cancelling a run', async ({ page }) => {
+    await page.goto('/dev/workspace');
+    await workspace(page).locator('.cm-content').first().click();
+    await page.keyboard.insertText('slow @@delay:5000');
+    await mainAction(page).click();
+    await workspace(page).getByRole('button', { name: 'Cancel' }).press('Enter');
+    await expect(mainAction(page)).toBeFocused();
+  });
+
+  for (const id of ['json-minifier', 'jwt-decoder'])
+    test(`resetting ${id} from its Options popover`, async ({ page }) => {
+      await runSample(page, id);
+      await workspace(page).locator('summary', { hasText: 'Options' }).press('Enter');
+      await page.getByRole('button', { name: /^Reset/ }).press('Enter');
+      await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
+      await expect(mainAction(page)).toBeFocused();
+    });
+
+  for (const id of ['json-viewer', 'json-diff', 'text-diff', 'word-counter', 'regex-tester'])
+    test(`resetting ${id}`, async ({ page }) => {
+      await runSample(page, id);
+      await workspace(page)
+        .getByRole('button', { name: /^Reset/ })
+        .press('Enter');
+      await expect(mainAction(page)).toBeFocused();
+    });
+});
+
+test('a toolbar popover closes on Escape and when focus leaves it', async ({ page }) => {
+  await runSample(page, 'json-minifier');
+  const popover = workspace(page).locator('details', { hasText: 'Options' });
+  const summary = popover.locator('summary');
+  await summary.press('Enter');
+  await popover.getByRole('button').focus();
+  await page.keyboard.press('Escape');
+  await expect(popover).not.toHaveAttribute('open');
+  await expect(summary).toBeFocused();
+  await summary.press('Enter');
+  await popover.getByRole('button').focus();
+  await page.keyboard.press('Tab');
+  await expect(popover).not.toHaveAttribute('open');
+});
+
+test('JSON Viewer: nesting is visible and the tree stays reachable while filtered', async ({
+  page,
+}) => {
+  await runSample(page, 'json-viewer');
+  const rows = page.getByRole('treeitem');
+  const labelLeft = (i: number) =>
+    rows
+      .nth(i)
+      .locator('span')
+      .nth(1)
+      .evaluate((e) => e.getBoundingClientRect().left);
+  expect(await labelLeft(1)).toBeGreaterThan(await labelLeft(0));
+
+  await rows.nth(1).click(); // select a row, then filter it out
+  await page.getByLabel('Filter JSON tree').fill('items');
+  await expect(rows.locator(':scope[aria-selected="true"]')).toHaveCount(0);
+  await expect(page.locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
+
+  await page.getByLabel('Filter JSON tree').fill('no such key');
+  await expect(page.getByRole('status').filter({ hasText: 'No match' })).toBeVisible();
+});
+
+test('results that are out of date cannot be exported', async ({ page }) => {
+  for (const [id, name] of [
+    ['text-diff', /^Copy diff/],
+    ['word-counter', /^Copy summary/],
+    ['regex-tester', /^Copy matches/],
+  ] as const) {
+    await runSample(page, id);
+    const copy = workspace(page).getByRole('button', { name });
+    await expect(copy).not.toHaveAttribute('aria-disabled');
+    await workspace(page).locator('.cm-content').first().click();
+    await page.keyboard.type('x');
+    await expect(copy).toHaveAttribute('aria-disabled', 'true');
+    await expect(copy).toHaveAccessibleName(/out of date/);
+  }
+});
+
+test('text diff does not show insertions by colour alone', async ({ page }) => {
+  await runSample(page, 'text-diff');
+  await page.getByLabel('Diff granularity').selectOption('word');
+  await expect(page.locator('ins').first()).toHaveCSS('text-decoration-line', 'underline');
+  await expect(page.locator('del').first()).toHaveCSS('text-decoration-line', 'line-through');
+});
+
+test('forced colors: selected and pressed states, focus and the error line stay visible', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  const background = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((e) => getComputedStyle(e).backgroundColor);
+
+  await runSample(page, 'json-viewer');
+  expect(await background('[role="treeitem"][aria-selected="true"]')).not.toBe(
+    await background('[role="treeitem"][aria-selected="false"]'),
+  );
+  await runSample(page, 'json-diff');
+  expect(await background('[data-active-diff="true"]')).not.toBe(
+    await background('[data-active-diff="false"]'),
+  );
+
+  await runSample(page, 'regex-tester');
+  expect(await background('[aria-pressed="true"]')).not.toBe(
+    await background('[aria-pressed="false"]'),
+  );
+  await page.getByLabel(/^Replacement template/).focus();
+  await expect(page.getByLabel(/^Replacement template/)).toHaveCSS('outline-style', 'solid');
+  await page.locator('#cdt-regex-pattern').focus();
+  await expect(page.locator('div:has(> #cdt-regex-pattern)')).toHaveCSS('outline-style', 'solid');
+
+  await page.goto('/json-minifier');
+  await workspace(page).locator('.cm-content').first().click();
+  await page.keyboard.insertText('{"a":}');
+  await mainAction(page).click();
+  await expect(page.locator('.cm-error-line')).toHaveCSS('outline-style', 'solid');
+});
+
+test('the panel splitter has a 24 × 24 target that changes the split', async ({ page }) => {
+  await runSample(page, 'json-minifier');
+  const splitter = page.getByRole('separator', { name: /Resize/ });
+  const box = await splitter.boundingBox();
+  if (!box) throw new Error('splitter is not visible');
+  const before = await splitter.getAttribute('aria-valuenow');
+  await page.mouse.click(box.x + box.width / 2 + 11, box.y + box.height / 2);
+  await expect(splitter).not.toHaveAttribute('aria-valuenow', before ?? '');
+});

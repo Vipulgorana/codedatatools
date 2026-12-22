@@ -26,9 +26,13 @@ import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
 import {
+  Disclosure,
+  focusMainAction,
   Message,
   PanelTabs,
   SplitSeparator,
+  StaleBadge,
+  StatusRegion,
   ToolbarButton,
   WorkspaceFooter,
   type PanelId,
@@ -419,6 +423,7 @@ export function ToolWorkspace<O>({
     if (!d.fix) return;
     editorIn.current?.applyEdits(d.fix.edits);
     controller.process();
+    editorIn.current?.focus(); // the button that was pressed disappears
     notify('info', `Applied: ${d.fix.label}. Use Undo to revert.`);
   }
 
@@ -437,7 +442,7 @@ export function ToolWorkspace<O>({
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
   const omitLargePreview =
     config.autoPreferenceKey !== undefined && (state.stats?.outputBytes ?? 0) > limits.softBytes;
-  const statsClass = stale ? 'opacity-60' : '';
+  const statsClass = stale ? 'grayscale' : '';
   const toolbar =
     'flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs';
   const historyButtons = (
@@ -516,7 +521,10 @@ export function ToolWorkspace<O>({
           <button
             type="button"
             className={buttonClass('secondary', 'md')}
-            onClick={() => controller.cancel()}
+            onClick={() => {
+              controller.cancel();
+              focusMainAction();
+            }}
             data-action="cancel"
           >
             <Icon name="close" size={18} />
@@ -543,50 +551,118 @@ export function ToolWorkspace<O>({
         </label>
         {toolbarOptions.map((o) => renderOption(o, true))}
         {(popoverOptions.length > 0 || onReset) && (
-          <details className="relative ml-auto">
-            <summary className={`${buttonClass('secondary', 'sm')} list-none`}>
-              <Icon name="tune" size={16} />
-              Options
-              <Icon name="keyboard_arrow_down" size={16} />
-            </summary>
-            <div className="absolute right-0 z-10 mt-xs flex min-w-[260px] flex-col gap-sm rounded-md border border-border bg-surface p-md shadow-overlay">
-              {popoverOptions.map((o) => renderOption(o, false))}
-              {onReset && (
-                <>
-                  <p className="text-body-sm text-on-surface-secondary">
-                    Clears input, output and editor undo history for this session.
-                  </p>
-                  <button
-                    type="button"
-                    className={buttonClass('secondary', 'sm')}
-                    onClick={onReset}
-                  >
-                    Reset and discard undo history
-                  </button>
-                </>
-              )}
-            </div>
-          </details>
+          <Disclosure
+            variant="secondary"
+            className="ml-auto"
+            panelClassName="right-0 flex min-w-[260px] flex-col gap-sm p-md"
+            label={
+              <>
+                <Icon name="tune" size={16} />
+                Options
+                <Icon name="keyboard_arrow_down" size={16} />
+              </>
+            }
+          >
+            {popoverOptions.map((o) => renderOption(o, false))}
+            {onReset && (
+              <>
+                <p className="text-body-sm text-on-surface-secondary">
+                  Clears input, output and editor undo history for this session.
+                </p>
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  onClick={() => {
+                    onReset();
+                    focusMainAction();
+                  }}
+                >
+                  Reset and discard undo history
+                </button>
+              </>
+            )}
+          </Disclosure>
         )}
       </div>
 
-      {state.autoSuspended && (
-        <Message
-          tone="warning"
-          title="Automatic processing is paused for this large input"
-          role="status"
-        >
-          Press “{config.processLabel}” to process it (automatic processing pauses above{' '}
-          {formatBytes(limits.softBytes)}).
-        </Message>
-      )}
-      {degraded && (
-        <Message
-          tone="info"
-          title="Syntax highlighting and undo history are off for this large input"
-          role="status"
-        />
-      )}
+      <StatusRegion>
+        {state.autoSuspended && (
+          <Message tone="warning" title="Automatic processing is paused for this large input">
+            Press “{config.processLabel}” to process it (automatic processing pauses above{' '}
+            {formatBytes(limits.softBytes)}).
+          </Message>
+        )}
+        {degraded && (
+          <Message
+            tone="info"
+            title="Syntax highlighting and undo history are off for this large input"
+          />
+        )}
+
+        {state.status === 'cancelled' && (
+          <Message tone="warning" title="Processing was cancelled">
+            The output below (if any) is out of date.
+          </Message>
+        )}
+        {warnings.length > 0 && state.status === 'success' && (
+          <Message
+            tone="warning"
+            title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
+            actions={
+              config.acceptOutputLabel &&
+              exportable &&
+              state.output !== null &&
+              warnings.some((w) => w.code === 'REPAIR_APPLIED') ? (
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  data-action="accept-repaired"
+                  onClick={() => {
+                    const text = state.output;
+                    if (text === null) return;
+                    editorIn.current?.applyEdits([
+                      { from: 0, to: editorIn.current.getText().length, insert: text },
+                    ]);
+                    controller.process();
+                    editorIn.current?.focus();
+                    notify('info', 'Applied repaired JSON to input. Use Undo to revert.');
+                  }}
+                >
+                  {config.acceptOutputLabel}
+                </button>
+              ) : undefined
+            }
+          >
+            <ul className="list-disc pl-lg">
+              {warnings.map((w, i) => (
+                <li key={`${w.code}-${i}`}>
+                  {w.message}{' '}
+                  <button type="button" className="underline" onClick={() => jump(w)}>
+                    Line {w.line}, col {w.column}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Message>
+        )}
+        {infos.length > 0 && state.status === 'success' && (
+          <Message
+            tone="info"
+            title={`${infos.length} change${infos.length === 1 ? '' : 's'} / notice${infos.length === 1 ? '' : 's'}`}
+          >
+            <ul className="list-disc pl-lg">
+              {infos.map((info, i) => (
+                <li key={`${info.code}-${i}`}>
+                  {info.message}{' '}
+                  <button type="button" className="underline" onClick={() => jump(info)}>
+                    Line {info.line}, col {info.column}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Message>
+        )}
+      </StatusRegion>
 
       {state.status === 'invalid' && firstError && (
         <Message
@@ -623,7 +699,14 @@ export function ToolWorkspace<O>({
           role="alert"
           title="Processing failed"
           actions={
-            <button type="button" className={buttonClass('secondary', 'sm')} onClick={runNow}>
+            <button
+              type="button"
+              className={buttonClass('secondary', 'sm')}
+              onClick={() => {
+                runNow();
+                focusMainAction();
+              }}
+            >
               Try again
             </button>
           }
@@ -631,79 +714,13 @@ export function ToolWorkspace<O>({
           {state.failure.message}
         </Message>
       )}
-      {state.status === 'cancelled' && (
-        <Message tone="warning" role="status" title="Processing was cancelled">
-          The output below (if any) is out of date.
-        </Message>
-      )}
-      {warnings.length > 0 && state.status === 'success' && (
-        <Message
-          tone="warning"
-          role="status"
-          title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
-          actions={
-            config.acceptOutputLabel &&
-            exportable &&
-            state.output !== null &&
-            warnings.some((w) => w.code === 'REPAIR_APPLIED') ? (
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                data-action="accept-repaired"
-                onClick={() => {
-                  const text = state.output;
-                  if (text === null) return;
-                  editorIn.current?.applyEdits([
-                    { from: 0, to: editorIn.current.getText().length, insert: text },
-                  ]);
-                  controller.process();
-                  notify('info', 'Applied repaired JSON to input. Use Undo to revert.');
-                }}
-              >
-                {config.acceptOutputLabel}
-              </button>
-            ) : undefined
-          }
-        >
-          <ul className="list-disc pl-lg">
-            {warnings.map((w, i) => (
-              <li key={`${w.code}-${i}`}>
-                {w.message}{' '}
-                <button type="button" className="underline" onClick={() => jump(w)}>
-                  Line {w.line}, col {w.column}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Message>
-      )}
-      {infos.length > 0 && state.status === 'success' && (
-        <Message
-          tone="info"
-          role="status"
-          title={`${infos.length} change${infos.length === 1 ? '' : 's'} / notice${infos.length === 1 ? '' : 's'}`}
-        >
-          <ul className="list-disc pl-lg">
-            {infos.map((info, i) => (
-              <li key={`${info.code}-${i}`}>
-                {info.message}{' '}
-                <button type="button" className="underline" onClick={() => jump(info)}>
-                  Line {info.line}, col {info.column}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Message>
-      )}
-      {notice && (
-        <div
-          role="status"
-          data-notice={notice.tone}
-          className="text-label-md text-on-surface-secondary"
-        >
-          {notice.text}
-        </div>
-      )}
+      <div
+        role="status"
+        data-notice={notice?.tone}
+        className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
+      >
+        {notice?.text}
+      </div>
 
       <PanelTabs
         active={tab}
@@ -769,15 +786,18 @@ export function ToolWorkspace<O>({
               Clear
             </ToolbarButton>
             {onReset ? (
-              <details className="relative">
-                <summary className={`${buttonClass('ghost', 'sm')} list-none`}>
-                  <Icon name="history" size={16} />
-                  <span>History</span>
-                </summary>
-                <div className="absolute left-0 z-10 mt-xs flex items-center gap-xs rounded-md border border-border bg-surface p-xs shadow-overlay lg:right-0 lg:left-auto">
-                  {historyButtons}
-                </div>
-              </details>
+              <Disclosure
+                variant="ghost"
+                panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
+                label={
+                  <>
+                    <Icon name="history" size={16} />
+                    <span>History</span>
+                  </>
+                }
+              >
+                {historyButtons}
+              </Disclosure>
             ) : (
               historyButtons
             )}
@@ -861,14 +881,7 @@ export function ToolWorkspace<O>({
               <span className="rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
                 Read-only
               </span>
-              {stale && (
-                <span
-                  className={`rounded-sm border px-xs text-label-sm ${badgeTones.warning}`}
-                  data-stale-badge
-                >
-                  Out of date
-                </span>
-              )}
+              {stale && <StaleBadge />}
             </div>
             {(!onReset || isDesktop) && (
               <>
@@ -908,7 +921,7 @@ export function ToolWorkspace<O>({
             </ToolbarButton>
           </div>
           <div
-            className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'opacity-60' : ''}`}
+            className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
             data-output-wrap
           >
             {binaryOutputData ? (
@@ -935,6 +948,9 @@ export function ToolWorkspace<O>({
             ) : config.outputMode === 'report' ? (
               <div
                 role="region"
+                // Scrolls when long, so it must be reachable by keyboard (Safari does not do this itself).
+                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                tabIndex={0}
                 aria-label={config.outputLabel}
                 data-report-output
                 className="h-full overflow-y-auto p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap text-on-editor"

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
-import { Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 
 export type FormFieldSpec =
   | {
@@ -257,18 +257,19 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
         </div>
       </form>
 
+      <Announcer
+        message={output.ok ? (copyNote ?? ['Valid', output.info].filter(Boolean).join('. ')) : ''}
+      />
       {!output.ok ? (
         <Message tone="error" role="alert" title={output.message} />
       ) : (
         <div className="flex flex-col gap-md" data-panel="output">
-          {output.info && <Message tone="info" role="status" title={output.info} />}
+          {output.info && <Message tone="info" title={output.info} />}
 
           <div className="rounded-md border border-border bg-surface-secondary">
             <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border px-md py-xs">
               <span className="text-label-md text-on-surface">{config.resultHeading}</span>
               <span
-                role="status"
-                aria-live="polite"
                 className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones.success}`}
               >
                 {copyNote ?? 'Valid'}
@@ -296,7 +297,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     <button
                       type="button"
                       className={buttonClass('ghost', 'sm')}
-                      aria-label={`Copy ${row.label}`}
+                      aria-label={`${copiedId === row.id ? 'Copied' : 'Copy'} ${row.label}`}
                       onClick={() => void copyText(row.value, row.id, `Copied ${row.label}`)}
                     >
                       <Icon

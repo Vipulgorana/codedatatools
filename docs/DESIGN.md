@@ -164,7 +164,7 @@ Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Downl
 Gaps vs. spec [I]: no line numbers, no error banner, no stale state, no processing state, menu button has no drawer, actions not pinned outside the virtual keyboard region (spec §8 requires pinning). [P] Use a sticky bottom action bar for Minify/Copy when an editor is focused; requires design confirmation.
 
 ### 5.8 Processing, stale, large-file states — **not designed** [missing]
-[P] Processing: status badge "Processing… n %" with determinate `<progress>` when byte progress is known, **Cancel** button (secondary), editors remain usable; output area keeps previous result dimmed + "Out of date". Stale: dimmed output (opacity 60 % [P]), label "Output is out of date — press Minify JSON", Copy/Download disabled with `aria-disabled` + tooltip text. Large file warning: warning badge "Large file (18.4 MB)" exists in component sheet [R].
+[P] Processing: status badge "Processing… n %" with determinate `<progress>` when byte progress is known, **Cancel** button (secondary), editors remain usable; output area keeps previous result without colour + "Out of date". Stale: greyscale output [P] (60 % opacity failed the 4.5:1 text contrast, Prompt 22), label "Output is out of date — press Minify JSON", Copy/Download disabled with `aria-disabled` + tooltip text. Large file warning: warning badge "Large file (18.4 MB)" exists in component sheet [R].
 
 ### 5.9 Advertisement slot [R screens 7–11; 12 shows absence]
 Placement: directly below the complete workspace (after status/local note), never between editors, inside toolbars, in error banners, or styled like Copy/Download.
@@ -220,6 +220,8 @@ Focus indicator: 2px `primary` outline + 2px offset on every focusable element (
 - Status changes announced via a polite live region (valid/invalid/stats); errors via `role="alert"` [R for banner].
 - Editors: labelled (`aria-label="Input JSON editor"` [R]); documented escape from Tab capture.
 - Icons decorative (`aria-hidden`) with text labels; icon-only buttons have `aria-label` [R].
+- Forced colors (Windows contrast themes): any state shown only by a background also needs system colours; the shared rules are in `global.css`.
+- Status messages: use `StatusRegion` or `Announcer` (`parts.tsx`), so that the live region exists before its text.
 - Skip link to main content on every page (missing in all Stitch screens).
 - Mobile tabs follow WAI-ARIA tabs pattern with arrow keys (Stitch script lacks arrow keys).
 - Heading hierarchy: one H1; directory tool names use `h3` under category `h2` (Stitch uses `h2` per card on /tools).
