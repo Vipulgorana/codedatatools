@@ -28,7 +28,7 @@ review:
 
 Small data jobs come up all day: a config file that will not parse, two API responses that should match but do not, a timestamp in the wrong unit. The job takes a minute, but the data is often something you would rather not paste into a stranger's server.
 
-CodeDataTools is built around that problem. The tools do their work in your browser, so using one does not mean handing over the data. The [Privacy Policy](/privacy#check-it-yourself) shows how to check this for yourself.
+CodeDataTools is built around that problem. The tools do their work in your browser, so using one does not mean handing over the data. The [Privacy Policy](/privacy#see-for-yourself) shows how to check this for yourself.
 
 ## Built for awkward data
 
