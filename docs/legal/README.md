@@ -37,4 +37,5 @@
 
 - Replace every placeholder and record the reviewer and date.
 - Build the four routes, add them to the footer, sitemap and tests, and get the founder's publication approval (AGENTS.md §6).
+- Check the Network Error Logging headers (`NEL`, `Report-To`) on the production host. Cloudflare adds them on the preview, and they let browsers report failed connections to Cloudflare. If production sends them too, turn them off or name them in the hosting section.
 - Check the text again if analytics (Prompt 24) or ads (Prompt 25) are added. Both change the privacy policy.
