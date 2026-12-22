@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkLive, globalHeaders, sitemapPaths } from '../../scripts/check-live.mjs';
+import { checkLive, globalHeaders, routeHeaders, sitemapPaths } from '../../scripts/check-live.mjs';
 
 const ROBOTS = 'User-agent: *\nAllow: /\n';
 const headers = globalHeaders(readFileSync('public/_headers', 'utf8')) as [string, string][];
@@ -48,6 +48,21 @@ describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
     expect(sitemapPaths('<loc>https://codedatatools.com/</loc><loc>https://x.y/a/b</loc>')).toEqual(
       ['/', '/a/b'],
     );
+  });
+
+  it('expects a route-level policy only on its own route', async () => {
+    const routes = routeHeaders(readFileSync('public/_headers', 'utf8'));
+    expect(Object.keys(routes)).toEqual(['/html-viewer']);
+    const errors = await checkLive({
+      origin: await host(),
+      env: 'production',
+      headers,
+      routes,
+      paths: ['/', '/html-viewer'],
+      robots: ROBOTS,
+    });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('/html-viewer: content-security-policy is');
   });
 
   it('passes a correct production host and a correct preview host', async () => {

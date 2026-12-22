@@ -19,6 +19,9 @@ export const test = base.extend<{ guard: undefined }>({
       page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
       page.on('console', (m) => {
         // HTTP/2 and HTTP/3 send no reason phrase, so a deployed host gives "404 ()".
+        // HTML Viewer's frame allows no scripts (ADR-050), so the script injected above is refused there.
+        if (/^Blocked script execution in 'about:srcdoc' because .* sandboxed/.test(m.text()))
+          return;
         if (m.type() === 'error' && !/404 \((Not Found)?\)/.test(m.text()))
           problems.push(`console: ${m.text()}`);
       });

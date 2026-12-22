@@ -110,7 +110,7 @@ describe('highlighting', () => {
 describe('search index payload', () => {
   it('production index includes only published tools and categories with published members', () => {
     const idx = buildSearchIndex(registry);
-    expect(idx.tools).toHaveLength(39);
+    expect(idx.tools).toHaveLength(41);
     expect(idx.tools.some((t) => t.id === 'html-minifier')).toBe(false);
     expect(idx.categories.map((c) => c.id)).toEqual([
       'json-tools',
@@ -128,7 +128,7 @@ describe('search index payload', () => {
 
   it('fixture index has only metadata fields (no drafts, engines or docs)', () => {
     const idx = buildSearchIndex(fixtureRegistry());
-    expect(idx.tools).toHaveLength(40);
+    expect(idx.tools).toHaveLength(43);
     expect(Object.keys(idx.tools[0] ?? {}).sort()).toEqual(
       [
         'aliases',
@@ -141,7 +141,7 @@ describe('search index payload', () => {
         'path',
       ].sort(),
     );
-    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(14);
+    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(15);
     const json = JSON.stringify(idx);
     expect(json).not.toMatch(/"status"|"engine"|"seo"|"references"/);
   });

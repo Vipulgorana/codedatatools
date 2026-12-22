@@ -19,13 +19,30 @@ export function globalHeaders(text) {
     });
 }
 
+/** Routes that replace a global header (`! Name`, then the new value), such as ADR-050's CSP. */
+export function routeHeaders(text) {
+  const routes = {};
+  for (const [, path, block] of text.matchAll(/^(\/[^\s*]*)\r?\n((?:[ \t]+.+(?:\r?\n|$))+)/gm)) {
+    const lines = block.trimEnd().split(/\r?\n/);
+    const dropped = lines.flatMap((l) => /^\s*! (\S+)$/.exec(l)?.[1]?.toLowerCase() ?? []);
+    for (const line of lines) {
+      const at = line.indexOf(':');
+      const name = line.slice(0, at).trim().toLowerCase();
+      if (at > 0 && dropped.includes(name))
+        routes[path] = { ...routes[path], [name]: line.slice(at + 1).trim() };
+    }
+  }
+  return routes;
+}
+
 /** Paths of every page in the sitemap. */
 export function sitemapPaths(xml) {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 }
 
 /** @returns {Promise<string[]>} every difference between the host and what dist/ should serve. */
-export async function checkLive({ origin, env, headers, paths, robots, fetch: get = fetch }) {
+export async function checkLive(options) {
+  const { origin, env, headers, routes = {}, paths, robots, fetch: get = fetch } = options;
   const errors = [];
   const request = async (url) => {
     try {
@@ -47,7 +64,8 @@ export async function checkLive({ origin, env, headers, paths, robots, fetch: ge
     expectStatus(path, res, path === missing ? 404 : 200);
     for (const [name, value] of headers) {
       const actual = res.headers.get(name);
-      if (actual !== value) errors.push(`${path}: ${name} is ${JSON.stringify(actual)}`);
+      if (actual !== (routes[path]?.[name] ?? value))
+        errors.push(`${path}: ${name} is ${JSON.stringify(actual)}`);
     }
     const noindex = /noindex/.test(res.headers.get('x-robots-tag') ?? '');
     if (env === 'preview' && !noindex) errors.push(`${path}: preview page can be indexed`);
@@ -95,10 +113,12 @@ async function main() {
     console.error('Usage: pnpm check:live <https://host> <preview|production>');
     process.exit(2);
   }
+  const headerFile = readFileSync('public/_headers', 'utf8');
   const options = {
     origin: new URL(url).origin,
     env,
-    headers: globalHeaders(readFileSync('public/_headers', 'utf8')),
+    headers: globalHeaders(headerFile),
+    routes: routeHeaders(headerFile),
     paths: sitemapPaths(readFileSync('dist/sitemap.xml', 'utf8')),
     robots: readFileSync('dist/robots.txt', 'utf8'),
   };

@@ -13,7 +13,7 @@ export default {
   aliases: ['random text generator', 'random token generator'],
   template: 'generate',
   io: { input: [], output: ['text'] },
-  relatedToolIds: ['password-generator', 'uuid-generator'],
+  relatedToolIds: ['password-generator', 'uuid-generator', 'hash-generator'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-22',

@@ -22,6 +22,7 @@ export const categories = [
         heading: 'Convert JSON',
         toolIds: [
           'json-to-csv',
+          'csv-to-json',
           'json-to-xml',
           'json-to-yaml',
           'json-to-typescript',
@@ -98,8 +99,8 @@ export const categories = [
     name: 'Developer Utilities',
     icon: 'terminal',
     intro:
-      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and explaining cron schedules.',
-    shortDescription: 'Test regular expressions, convert timestamps and parse cron expressions.',
+      'Utilities for testing JavaScript regular expressions, converting Unix timestamps, explaining cron schedules and calculating hashes.',
+    shortDescription: 'Test regular expressions, convert timestamps, parse cron and hash files.',
   },
 ] as const satisfies readonly CategoryDefinition[];
 

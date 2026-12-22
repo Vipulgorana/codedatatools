@@ -20,6 +20,7 @@ export const workspaceLoaders: Record<
   'json-escape': () => import('./JsonEscape').then((m) => m.JsonEscape),
   'json-unescape': () => import('./JsonUnescape').then((m) => m.JsonUnescape),
   'json-to-csv': () => import('./JsonToCsv').then((m) => m.JsonToCsv),
+  'csv-to-json': () => import('./CsvToJson').then((m) => m.CsvToJson),
   'json-to-yaml': () => import('./JsonToYaml').then((m) => m.JsonToYaml),
   'json-to-xml': () => import('./JsonToXml').then((m) => m.JsonToXml),
   'json-viewer': () => import('./JsonViewer').then((m) => m.JsonViewer),
@@ -40,6 +41,7 @@ export const workspaceLoaders: Record<
   'html-entity-encoder': () => import('./HtmlEntityEncoder').then((m) => m.HtmlEntityEncoder),
   'html-entity-decoder': () => import('./HtmlEntityDecoder').then((m) => m.HtmlEntityDecoder),
   'html-formatter': () => import('./HtmlFormatter').then((m) => m.HtmlFormatter),
+  'html-viewer': () => import('./HtmlViewer').then((m) => m.HtmlViewer),
   'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
   'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
   'uuid-generator': () => import('./UuidGenerator').then((m) => m.UuidGenerator),
@@ -54,5 +56,6 @@ export const workspaceLoaders: Record<
   'unix-timestamp-converter': () =>
     import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
+  'hash-generator': () => import('./HashGenerator').then((m) => m.HashGenerator),
   'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),
 };

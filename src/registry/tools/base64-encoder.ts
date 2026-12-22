@@ -13,7 +13,7 @@ export default {
   aliases: ['encode base64', 'text to base64', 'base64url encoder', 'file to base64'],
   template: 'transform',
   io: { input: ['text', 'binary'], output: ['base64'] },
-  relatedToolIds: ['base64-decoder', 'url-encoder', 'jwt-decoder'],
+  relatedToolIds: ['base64-decoder', 'url-encoder', 'jwt-decoder', 'hash-generator'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-22',

@@ -124,6 +124,8 @@ Order weighs visible demand, how many competitors offer it, fit with existing te
 
 HTML Minifier stays deferred (ADR-042). JSON Editor (9,900 US/mo for "json editor online" above) is better tested as an extension of JSON Viewer.
 
+**Founder decision 2026-12-22:** 1 and 3 are built and published in the registry; 2 is built as a draft with the approved safety design (ADR-050). The others are not approved.
+
 ### Next measurement
 
 Get US and India volumes and KD for the eight shortlist names, plus uuid generator, jwt decoder, epoch converter and html formatter, from Google Keyword Planner or Semrush. After launch, replace this list with Search Console queries in positions 4 to 20.

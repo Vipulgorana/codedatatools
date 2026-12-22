@@ -33,10 +33,11 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(39);
+  expect(TOOLS).toHaveLength(42);
 });
 
-for (const id of TOOLS) {
+// HTML Viewer renders its input on purpose; tests/e2e-html-css/html-viewer.spec.ts covers it (ADR-050).
+for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
   test(`${id}: hostile input stays text and private`, async ({ page }) => {
     const sent: string[] = [];
     const logged: string[] = [];

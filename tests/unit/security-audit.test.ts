@@ -256,6 +256,29 @@ describe('Prompt 20 — headers and supply chain', () => {
     expect(csp(headers)).not.toMatch(/unsafe-|https?:|\*/);
   });
 
+  it('relaxes the CSP on one route only, for inline styles only (ADR-050)', () => {
+    const policies = [...headers.matchAll(/^\s*Content-Security-Policy: (.+)$/gm)];
+    const [site = [], viewer = []] = policies.map((m) => m[1]?.trim().split('; ') ?? []);
+    expect(policies).toHaveLength(2);
+    expect(headers).toMatch(
+      /^\/html-viewer\n {2}! Content-Security-Policy\n {2}Content-Security-Policy: .+$/m,
+    );
+    expect(viewer.filter((d) => !site.includes(d))).toEqual([
+      "style-src 'self' 'unsafe-inline'",
+      "frame-src 'none'",
+    ]);
+    expect(site.filter((d) => !viewer.includes(d))).toEqual(["style-src 'self'"]);
+  });
+
+  it('gives user HTML to a frame in one file, with an empty sandbox (ADR-050)', () => {
+    const users = files('src', /\.(tsx|astro)$/).filter((f) =>
+      /srcdoc=|\bsandbox=/i.test(readFileSync(f, 'utf8')),
+    );
+    expect(users).toEqual(['src/islands/workspace/HtmlPreviewFrame.tsx']);
+    const frame = readFileSync('src/islands/workspace/HtmlPreviewFrame.tsx', 'utf8');
+    expect(frame.match(/sandbox=\S+/g)).toEqual(['sandbox=""']);
+  });
+
   it('pins every GitHub Action to a commit and grants read-only permissions', () => {
     for (const f of files('.github/workflows', /\.ya?ml$/)) {
       const yml = readFileSync(f, 'utf8');

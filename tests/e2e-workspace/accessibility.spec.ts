@@ -60,7 +60,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(39);
+  expect(TOOLS).toHaveLength(42);
 });
 
 for (const id of TOOLS) {

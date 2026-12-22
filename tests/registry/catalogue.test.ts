@@ -1,6 +1,6 @@
 /**
  * The REAL registry (also run by `pnpm check:registry`). Expected catalogue is copied from
- * docs/TOOLS.md §3 (provisional 40-tool catalogue) as an independent oracle.
+ * docs/TOOLS.md §3 (catalogue table) as an independent oracle.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -18,6 +18,7 @@ const EXPECTED: Record<string, string[]> = {
     'JSON Repair',
     'JSON Diff',
     'JSON to CSV',
+    'CSV to JSON',
     'JSON to XML',
     'JSON to YAML',
     'JSON to TypeScript',
@@ -33,17 +34,28 @@ const EXPECTED: Record<string, string[]> = {
     'URL Decoder',
     'JWT Decoder',
   ],
-  'html-tools': ['HTML Formatter', 'HTML Minifier', 'HTML Entity Encoder', 'HTML Entity Decoder'],
+  'html-tools': [
+    'HTML Formatter',
+    'HTML Viewer',
+    'HTML Minifier',
+    'HTML Entity Encoder',
+    'HTML Entity Decoder',
+  ],
   'css-tools': ['CSS Formatter', 'CSS Minifier'],
   'generator-tools': ['UUID Generator', 'Password Generator', 'Random String Generator'],
   'text-tools': ['Case Converter', 'Word Counter', 'Text Diff'],
   'yaml-tools': ['YAML Formatter', 'YAML to JSON'],
-  'developer-tools': ['Regex Tester', 'Unix Timestamp Converter', 'Cron Expression Parser'],
+  'developer-tools': [
+    'Regex Tester',
+    'Unix Timestamp Converter',
+    'Cron Expression Parser',
+    'Hash Generator',
+  ],
 };
 
 describe('real catalogue', () => {
-  it('contains exactly the 40 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(40);
+  it('contains exactly the 43 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(43);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -60,9 +72,10 @@ describe('real catalogue', () => {
   });
 
   it('publishes only approved tools while keeping unapproved tools as drafts', () => {
-    // Deferred by ADR-042; the founder approved the other 39 (2026-12-16 and 2026-12-22).
+    // html-minifier is deferred (ADR-042). html-viewer awaits content review (ADR-050).
     expect(registry.tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual([
       'html-minifier',
+      'html-viewer',
     ]);
     expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
       'base64-decoder',
@@ -71,6 +84,8 @@ describe('real catalogue', () => {
       'cron-expression-parser',
       'css-formatter',
       'css-minifier',
+      'csv-to-json',
+      'hash-generator',
       'html-entity-decoder',
       'html-entity-encoder',
       'html-formatter',
@@ -107,15 +122,15 @@ describe('real catalogue', () => {
     ]);
   });
 
-  it('the draft stays invisible: routes, counts and search exclude html-minifier', () => {
+  it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(39 + 10);
-    expect(slugs).not.toContain('html-minifier');
+    expect(slugs).toHaveLength(41 + 10);
+    for (const id of ['html-minifier', 'html-viewer']) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(39);
-    // Primary members minus the draft, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
+    expect(getTotalCount(registry)).toBe(41);
+    // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
-      'json-tools': 14,
+      'json-tools': 15,
       'xml-tools': 5,
       'sql-tools': 2,
       'encoding-tools': 5,
@@ -124,9 +139,9 @@ describe('real catalogue', () => {
       'generator-tools': 3,
       'text-tools': 3,
       'yaml-tools': 3,
-      'developer-tools': 3,
+      'developer-tools': 4,
     });
-    expect(toSearchRecords(registry)).toHaveLength(39);
+    expect(toSearchRecords(registry)).toHaveLength(41);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

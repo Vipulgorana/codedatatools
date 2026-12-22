@@ -29,11 +29,11 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (40 tools, 10 categories)
+## 3. Provisional catalogue (43 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
 
-### JSON (`/json-tools`) — 12
+### JSON (`/json-tools`) — 13
 | Tool | Template | Cx | Engine / candidate deps | Correctness & security notes |
 |---|---|---|---|---|
 | JSON Minifier | transform | (ref) | in-house scanner (§5) | Reference implementation |
@@ -43,6 +43,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Unescape | transform | S | in-house | Inverse; invalid escapes → diagnostics |
 | JSON Viewer | transform(tree) | M | scanner → lossless token tree | Tree must show raw number text; large docs need virtualisation |
 | JSON to CSV | transform | M | in-house flattener; RFC 4180 output | Nested objects/arrays flattening rules must be documented; CSV-injection warning (`=`, `+`, `-`, `@` prefixes) on download |
+| CSV to JSON | transform | M | in-house RFC 4180 parser (ADR-049) | Type detection must not change values: leading zeros and long numbers stay strings |
 | JSON to YAML | transform | M | `yaml` (candidate) | Big ints/precision through parse; YAML 1.2 output; quoting of `no`/`yes`-like strings |
 | JSON to XML | transform | M | in-house serializer | No standard mapping — document conventions (arrays, invalid XML names, attributes) |
 | JSON to TypeScript | transform | L | in-house inference | Union/optional inference, naming, reserved words; high docs effort |
@@ -69,8 +70,9 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | URL Decoder | transform | S | platform | Malformed `%` sequences → diagnostic, not throw |
 | JWT Decoder | transform(panels) | S | in-house base64url + JSON | **Decode only, no signature verification** — prominent notice; `exp/iat/nbf` shown as dates; warn `alg: none`; never send token anywhere |
 
-### HTML (`/html-tools`) — 4
+### HTML (`/html-tools`) — 5
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
+| HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Draft. Static preview in a locked frame; no scripts and no remote files |
 | HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
@@ -93,10 +95,11 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
-### Developer utilities (`/developer-tools`) — 3
+### Developer utilities (`/developer-tools`) — 4
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
+| Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
 
 ### Deferral recommendations (founder decision — not applied; RISKS.md D13)
 | Tool | Recommendation | Reason | Consequence if accepted |
@@ -248,6 +251,8 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 **JSON to CSV** (`transform`) — In: JSON array of objects (or object → single row). Out: CSV (RFC 4180). Opt: delimiter `,`/`;`/tab; header row; flatten nested with dot paths vs JSON-encode nested; line ending. How: in-house. Edge: heterogeneous keys (union, ordered by first appearance), nested arrays, quotes/newlines in values, big numbers (raw text kept). Err: non-array/non-object input → explain expected shape. Sec: CSV injection warning + option to prefix `'` for cells starting `= + - @`. Tests: RFC 4180 fixtures; round-trip via a CSV parser in tests. Docs: flattening rules, injection note.
 
+**CSV to JSON** (`transform`) — In: CSV text or file. Out: JSON array of objects, or of arrays. Opt: delimiter (auto, `,`, `;`, tab, `|`); first row is header; detect numbers, booleans and null; empty cells as null; indent. How: in-house. Edge: quoted delimiters and line breaks, uneven rows, blank or repeated headers (renamed, with a warning), numbers JSON cannot hold exactly (kept as strings). Err: unclosed or misplaced quote with position. Tests: RFC 4180 fixtures; round-trip with JSON to CSV. Docs: type rules, delimiter detection.
+
 **JSON to XML** (`transform`) — In: JSON. Out: XML 1.0. Opt: root element name; array item element name; attribute prefix convention (e.g. `@`). How: in-house serializer with escaping. Edge: keys invalid as XML names (sanitise + report), null, mixed arrays, big numbers raw. Tests: output well-formed (parsed by test XML parser); fixtures. Docs: mapping is a convention, not a standard; lossy cases listed.
 
 **JSON to YAML** (`transform`) — In: JSON. Out: YAML 1.2. Opt: indent; quote style. How: `yaml` library (candidate) from lossless tree to preserve number text where possible. Edge: strings like `yes`, `no`, `on`, `null`, `1e3` must be quoted; multiline strings; big numbers. Tests: YAML output parsed back equals source (for safe numbers); quoting fixtures. Docs: YAML 1.2 target, 1.1-parser caveats.
@@ -295,7 +300,10 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **YAML Formatter** — Opt: indent; preserve comments (default on, if library supports). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.
 **YAML to JSON** — Out: JSON (array for multi-document, opt). Edge: non-string keys (stringified + warning), timestamps (kept as strings in core schema), big ints, anchors. Tests: YAML test-suite subset (licence check) / fixtures. Docs: type mapping table.
 
+**HTML Viewer** (`transform` with its own preview panel, because only one tool needs it) — In: HTML text or file. Out: rendered static page. Opt: phone width (390 px). How: `srcdoc` frame, rules in ADR-050. Edge: fragments, pages with their own CSP, large pages. Lim: 2 MiB. Sec: SECURITY.md §3 exception. Tests: hostile page in every browser. Docs: what is shown and what is blocked.
+
 ### Developer utilities
 **Regex Tester** (`regex`) — In: pattern, flags, test text. Out: matches, groups (named), indices; optional replace preview. How: platform `RegExp` in worker with hard timeout; terminate on timeout. Edge: invalid pattern → error message from engine; zero-length matches; `v` flag availability per browser (feature-detect). Sec: ReDoS contained by timeout. Tests: fixtures; timeout test with catastrophic pattern. Docs: JavaScript flavour only; flag meanings.
 **Unix Timestamp Converter** (`form-convert`) — In: timestamp or date. Out: ISO 8601 UTC, local time, relative time, seconds/ms. Opt: unit (auto: ≥1e11 treated as ms — rule stated), time zone (Intl). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented.
 **Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 optional only if implemented). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly.
+**Hash Generator** (`transform`) — In: text (UTF-8) or any file (raw bytes). Out: digest as hex or Base64. Opt: algorithm (SHA-256 default, SHA-384, SHA-512, SHA-1, MD5), format. How: in-house, synchronous. Edge: empty input, lone surrogates (rejected), CRLF in files kept. Lim: 10 MiB. Tests: published vectors and `node:crypto` comparison. Docs: hashing is not encryption; not for passwords.
