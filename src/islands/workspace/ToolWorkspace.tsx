@@ -6,7 +6,7 @@
  * Privacy: user text lives only in the two CodeMirror documents and transient controller/worker
  * memory. Nothing is persisted, logged, put in URLs or sent over the network.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { badgeTones, buttonClass, type BadgeTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
@@ -65,6 +65,12 @@ export interface WorkspaceConfig {
   binaryUpload?: boolean;
   binaryDownloadName?: string;
   binaryDownloadUploadedSuffix?: string;
+  /** Replaces the explanation in the panel of an uploaded file (needs `binaryUpload`). */
+  renderBinaryInput?: (bytes: Uint8Array) => ReactNode;
+  /** Replaces the "binary data" text in the output panel. `data` is the engine's `data`. */
+  renderBinaryOutput?: (data: unknown) => ReactNode;
+  /** File type of a binary result, when the engine knows it. */
+  binaryFileType?: (data: unknown) => { extension: string; mime: string };
   sampleInput: string;
   processLabel: string;
   processIcon?: IconName;
@@ -381,9 +387,10 @@ export function ToolWorkspace<O>({
 
   function download() {
     if (!exportable) return;
+    const fileType = binaryOutputData ? config.binaryFileType?.(state.outputData) : undefined;
     const blob = binaryOutputData
       ? new Blob([binaryOutputData as Uint8Array<ArrayBuffer>], {
-          type: 'application/octet-stream',
+          type: fileType?.mime ?? 'application/octet-stream',
         })
       : state.output !== null
         ? new Blob([state.output], { type: config.downloadMime })
@@ -399,9 +406,9 @@ export function ToolWorkspace<O>({
       ? config.binaryDownloadUploadedSuffix
       : config.downloadUploadedSuffix;
     a.download =
-      uploadedName && uploadedSuffix
+      (uploadedName && uploadedSuffix
         ? uploadedName.replace(/\.[^.]+$/i, '') + uploadedSuffix
-        : fallbackName;
+        : fallbackName) + (fileType ? `.${fileType.extension}` : '');
     document.body.append(a);
     a.click();
     a.remove();
@@ -835,10 +842,12 @@ export function ToolWorkspace<O>({
                   {formatBytes(binaryFile.bytes.length)} ·{' '}
                   {binaryFile.bytes.length.toLocaleString('en-US')} raw bytes)
                 </p>
-                <p className="text-body-sm text-on-surface-secondary">
-                  Encoding raw uploaded bytes verbatim without UTF-8 decoding, BOM stripping, or
-                  newline changes. Click Clear or Sample to return to text input.
-                </p>
+                {config.renderBinaryInput?.(binaryFile.bytes) ?? (
+                  <p className="text-body-sm text-on-surface-secondary">
+                    Encoding raw uploaded bytes verbatim without UTF-8 decoding, BOM stripping, or
+                    newline changes. Click Clear or Sample to return to text input.
+                  </p>
+                )}
               </div>
             )}
             <div className={binaryFile ? 'hidden' : 'h-full'}>
@@ -935,10 +944,13 @@ export function ToolWorkspace<O>({
                   Binary data ({formatBytes(binaryOutputData.length)} ·{' '}
                   {binaryOutputData.length.toLocaleString('en-US')} bytes)
                 </p>
-                <p className="text-body-sm text-on-surface-secondary">
-                  Decoded bytes are not valid UTF-8 text. Binary payloads and images are never
-                  rendered or previewed for security. Use Download to save the raw bytes as a file.
-                </p>
+                {config.renderBinaryOutput?.(state.outputData) ?? (
+                  <p className="text-body-sm text-on-surface-secondary">
+                    Decoded bytes are not valid UTF-8 text. Binary payloads and images are never
+                    rendered or previewed for security. Use Download to save the raw bytes as a
+                    file.
+                  </p>
+                )}
               </div>
             ) : omitLargePreview ? (
               <p className="p-md text-body-md">

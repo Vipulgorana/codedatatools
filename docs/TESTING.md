@@ -394,3 +394,18 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Regression tests:** `tests/unit/legal-pages.test.ts` runs every example in the Terms through its engine. `tests/e2e/legal.spec.ts` covers old section links, Share, blocked storage, table scrolling by keyboard, page scripts, reflow at seven widths and axe in both themes. With a marker in the input, no request address, header or body contained it. `tests/e2e-workspace/security-privacy.spec.ts` checks storage, cookies, IndexedDB, caches and addresses for every tool.
 - **Known and not changed:** the JSON Repair page says that it "lists every change line by line", and its own error reference gives the limit of `50`.
 - **Not covered:** screen readers, physical devices and the Cloudflare account settings.
+
+## 30. Prompt 26 image, binary and hex tools (2026-12-22)
+
+- **Scope:** Image to Base64, Base64 to Image, Binary Translator and Hex to Text (ADR-051). All four are drafts.
+- **Engines:** `index.test.ts` in `src/engines/{image-shared,image-encode,base64-image,binary-text,hex-text}`. Image tests use real files made with ImageMagick and FFmpeg (`tests/fixtures/images.ts`).
+- **Browser:** `tests/e2e-encoding/image-tools.spec.ts` and `binary-hex.spec.ts` run the built pages with the real CSP: previews, output formats, downloads, errors, 320 px and axe. One test loads an SVG with scripts, stylesheets, frames and links to a listening server in both image tools and expects no script, no connection and no navigation.
+- **Benchmarks** (`tests/perf/image-bytes.perf.ts`, Node 22.24 in a Linux container, median of 5):
+
+| Input | Image to Base64 | Base64 to Image | Binary to text | Hex to text |
+|---|---:|---:|---:|---:|
+| 128 KiB | 7.2 ms | 2.3 ms | 6.8 ms | 5.3 ms |
+| 10 MiB | 572 ms | 209 ms | 434 ms | 434 ms |
+
+- For Base64 to Image the rows are the Base64 of a 96 KiB and a 10 MiB image. Text of 2 MiB takes 104 ms to binary and 76 ms to hex.
+- **Not covered:** phones and other browsers were not benchmarked. The 50 million pixel preview limit was chosen, not measured.

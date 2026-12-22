@@ -87,8 +87,8 @@ describe('Prompt 15 — Encoding & decoding category audit', () => {
     }
   });
 
-  it('isolated 24-tool fixture yields valid encoding-tools category routing and search discovery', () => {
-    const published24: Registry = {
+  it('isolated 28-tool fixture yields valid encoding-tools category routing and search discovery', () => {
+    const published28: Registry = {
       categories: registry.categories,
       tools: registry.tools.map((t) =>
         t.engine &&
@@ -97,11 +97,11 @@ describe('Prompt 15 — Encoding & decoding category audit', () => {
           : { ...t, status: 'draft' as const },
       ),
     };
-    const routes = buildSlugRoutes(published24);
+    const routes = buildSlugRoutes(published28);
     for (const id of PROMPT_15_IDS) {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'encoding-tools')).toBe(true);
-    expect(toSearchRecords(published24)).toHaveLength(24);
+    expect(toSearchRecords(published28)).toHaveLength(28);
   });
 });
