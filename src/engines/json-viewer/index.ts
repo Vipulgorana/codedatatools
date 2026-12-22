@@ -108,6 +108,41 @@ export function getPackedValueText(tree: PackedViewerTree, id: number): string {
   return '';
 }
 
+/**
+ * The node and everything below it as compact JSON: source number spelling, member order and
+ * duplicate keys are kept. Compact, because indenting deep trees could grow without a useful bound.
+ */
+export function getPackedJson(tree: PackedViewerTree, rootId: number): string {
+  const out: string[] = [];
+  const closers: string[] = [];
+  let id = rootId;
+  while (true) {
+    if (id !== rootId && (tree.arrayIndex[id] ?? -1) < 0) {
+      out.push(JSON.stringify(tree.keys[id] ?? ''), ':');
+    }
+    const isObject = tree.kind[id] === KIND_INDEX.object;
+    if (!isObject && tree.kind[id] !== KIND_INDEX.array) {
+      out.push(tree.values[id] ?? 'null');
+    } else {
+      const child = tree.firstChild[id] ?? -1;
+      if (child >= 0) {
+        out.push(isObject ? '{' : '[');
+        closers.push(isObject ? '}' : ']');
+        id = child;
+        continue;
+      }
+      out.push(isObject ? '{}' : '[]');
+    }
+    while (id !== rootId && (tree.nextSibling[id] ?? -1) < 0) {
+      out.push(closers.pop() ?? '');
+      id = tree.parentId[id] ?? rootId;
+    }
+    if (id === rootId) return out.join('');
+    out.push(',');
+    id = tree.nextSibling[id] ?? rootId;
+  }
+}
+
 export function getPackedPath(tree: PackedViewerTree, id: number): string {
   if (id === tree.rootId) return '$';
   const segments: string[] = [];

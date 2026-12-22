@@ -35,6 +35,24 @@ describe('Case Converter', () => {
     expect(convertCase('I_INDEX', { mode: 'lower' }).output).toBe('i_index');
   });
 
+  // The ASCII and the Unicode path must split words at the same kinds of boundary.
+  it.each([
+    ['HTTPServer', 'http_server', 'ÉÀÜServer', 'éàü_server'],
+    ['fooBar', 'foo_bar', 'fööBär', 'föö_bär'],
+    ['v2API', 'v_2_api', 'é2ÀPI', 'é_2_àpi'],
+    ['aB1c', 'a_b_1_c', 'éÀ1ç', 'é_à_1_ç'],
+    ['x_Y__z', 'x_y_z', 'é_À__ç', 'é_à_ç'],
+  ])('splits %s and its accented form alike', (ascii, asciiOut, accented, accentedOut) => {
+    expect(convertCase(ascii, { mode: 'snake' }).output).toBe(asciiOut);
+    expect(convertCase(accented, { mode: 'snake' }).output).toBe(accentedOut);
+  });
+
+  it('keeps CR LF line endings in sentence case', () => {
+    expect(convertCase('one TWO\r\nthree. FOUR', { mode: 'sentence' }).output).toBe(
+      'One two\r\nThree. Four',
+    );
+  });
+
   it('handles digits cleanly and rejects empty or oversized input', () => {
     expect(convertCase('12345', { mode: 'camel' }).output).toBe('12345');
     const empty = engine('', { mode: 'camel' }, { progress: () => undefined });

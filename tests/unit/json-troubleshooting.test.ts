@@ -11,11 +11,7 @@ import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
 import { engine as toXml } from '../../src/engines/json-to-xml';
 import { engine as toYaml } from '../../src/engines/json-to-yaml';
 import { engine as unescape } from '../../src/engines/json-unescape';
-import {
-  buildPackedViewerTree,
-  getPackedPath,
-  getPackedValueText,
-} from '../../src/engines/json-viewer';
+import { buildPackedViewerTree, getPackedJson, getPackedPath } from '../../src/engines/json-viewer';
 import type { EngineResult } from '../../src/workspace/contracts';
 
 const ctx = { progress: () => undefined };
@@ -191,11 +187,11 @@ describe('JSON Unescape troubleshooting', () => {
 });
 
 describe('JSON Viewer troubleshooting', () => {
-  it('summarises containers and gives duplicate keys the same path', () => {
-    const r = buildPackedViewerTree('{"o":{"x":1,"y":2},"a":1,"a":2}');
+  it('copies containers as compact JSON and gives duplicate keys the same path', () => {
+    const r = buildPackedViewerTree('{"o": {"x": 1, "y": 2},"a":1,"a":2}');
     if (!r.ok) throw new Error('expected a tree');
     const ids = Array.from({ length: r.tree.nodeCount }, (_, id) => id);
-    expect(ids.map((id) => getPackedValueText(r.tree, id))).toContain('{2 keys}');
+    expect(ids.map((id) => getPackedJson(r.tree, id))).toContain('{"x":1,"y":2}');
     expect(ids.filter((id) => getPackedPath(r.tree, id) === '$.a')).toHaveLength(2);
   });
   it('refuses one value per line', () => {

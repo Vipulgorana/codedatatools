@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import viewerTool from '../../registry/tools/json-viewer';
 import {
   engine,
+  getPackedJson,
   getPackedKeyLabel,
   getPackedKind,
   getPackedPath,
@@ -284,7 +285,6 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
     return {
       id,
       path: getPackedPath(tree, id),
-      valueText: getPackedValueText(tree, id),
     };
   }, [tree, selectedId]);
   // One row must always be reachable with Tab, also when the selected row is filtered out or collapsed.
@@ -679,7 +679,9 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
                     <button
                       type="button"
                       className={buttonClass('secondary', 'sm')}
-                      onClick={() => void copyText(selectedNode.valueText, 'node value')}
+                      onClick={() =>
+                        tree && void copyText(getPackedJson(tree, selectedNode.id), 'node value')
+                      }
                     >
                       Copy value
                     </button>

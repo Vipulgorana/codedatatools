@@ -32,6 +32,17 @@ test('json-viewer: accessible tree navigation, search, path copy, CSP, screensho
   if (isChromium) {
     await page.getByRole('button', { name: 'Copy path' }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('$.items[0].price');
+
+    // Copy value on a container copies its content, not the "{n keys}" summary.
+    await page.getByRole('searchbox', { name: 'Filter JSON tree' }).fill('');
+    await page.getByRole('treeitem').first().click();
+    await page.getByRole('button', { name: 'Copy value' }).click();
+    await expect
+      .poll(async () => {
+        const text = await page.evaluate(() => navigator.clipboard.readText());
+        return text.startsWith('{') ? Object.keys(JSON.parse(text) as object) : text;
+      })
+      .toContain('items');
   }
   await page.getByLabel('Filter JSON tree').fill('');
 
