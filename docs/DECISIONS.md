@@ -336,7 +336,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Context (`AGENTS R3`, `TOOLS.md §6`, Prompt 18C).** External packages (`cron-parser`, `croner`, `cronstrue`) add ~15–150 KiB gzipped runtime payloads (especially with IANA timezone helpers) and require founder authorization under `AGENTS R3`. Meanwhile browser-native `Intl.DateTimeFormat` already ships full IANA timezone + DST tables cleanly.
 - **Decision & scope:** Ship an **in-house 5-field POSIX cron parser, plain-English explainer, and DST-aware run calculator (`src/engines/cron-parse/`, ~4 KiB gzip, 0 new runtime deps)** supporting commas/ranges/steps, `JAN–DEC`, `SUN–SAT` (`7` = `0`), `@hourly`/`@daily`/`@weekly`/`@monthly`/`@yearly`, POSIX DOM-or-DOW union semantics, and calendar impossibility checks. Explicitly reject 6/7-field expressions and Quartz tokens (`?`, `L`, `W`, `#`) with `CRON_UNSUPPORTED_DIALECT` rather than shipping untested heuristics. The founder can still authorize `croner` later for full Quartz support.
 
-## ADR-047 Lighthouse gate: `lighthouse` with a small script vs. `@lhci/cli` — Proposed (Prompt 22)
+## ADR-047 Lighthouse gate: `lighthouse` with a small script vs. `@lhci/cli` — Accepted (founder, 2026-12-22; Prompt 22)
 
 **Context (`AGENTS R3`, `ADR-021`, `TESTING.md §6`).** The documented Lighthouse gate needs Lighthouse itself; no platform API or existing dependency provides its scores. `@lhci/cli@0.18.0` adds a server, an upload client and `express`, `inquirer` and `open`, none of which this project uses, and it pins an older Lighthouse (`13.9.0`).
 
@@ -344,7 +344,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** No stored history or report server; CI logs hold the numbers. Reconsider `@lhci/cli` if trends over time become useful.
 
-## ADR-048 Deployment: manually started workflow and a separate preview Worker — Proposed (Prompt 23)
+## ADR-048 Deployment: manually started workflow and a separate preview Worker — Accepted (founder, 2026-12-22; Prompt 23)
 
 **Context.** DEPLOYMENT.md planned a deploy on every merge, held by a GitHub `production` environment with a required reviewer. GitHub offers required reviewers for private repositories only on Enterprise, and environment secrets for them only from Pro. The founder declined Pro and a public repository (RISKS.md T39). The planned `wrangler versions upload` for previews also fails for a Worker that does not exist yet.
 

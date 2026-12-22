@@ -2,7 +2,7 @@
 
 Effective [[EFFECTIVE_DATE]]
 
-These terms apply when you use codedatatools.com, which CodeDataTools ("we") runs from India. If you do not agree with them, please do not use the site.
+These terms apply when you use CodeDataTools (codedatatools.com), run by Vipul G ("we"), an individual based in India. If you do not agree with them, please do not use the site.
 
 ## Using the tools
 
@@ -28,7 +28,7 @@ To the extent the law allows, we are not liable for indirect or consequential lo
 
 ## Site content
 
-The site's name, logo, design, text and code belong to CodeDataTools or its licensors. You may link to any page and quote short passages with a link. Fonts and icons are used under their own open licences.
+The site's name, logo, design, text and code belong to Vipul G or to licensors. You may link to any page and quote short passages with a link. Fonts and icons are used under their own open licences.
 
 ## Links to other sites
 
@@ -44,4 +44,4 @@ These terms are governed by the laws of India. If you are a consumer, you also k
 
 ## Contact
 
-CodeDataTools, India, [support@codedatatools.com](mailto:support@codedatatools.com)
+Vipul G, India, [support@codedatatools.com](mailto:support@codedatatools.com)

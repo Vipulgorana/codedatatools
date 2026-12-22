@@ -2,7 +2,7 @@
 
 Effective [[EFFECTIVE_DATE]]
 
-CodeDataTools ("we") runs codedatatools.com from India. This policy explains what happens to your data when you use the site.
+CodeDataTools (codedatatools.com) is run by Vipul G ("we"), an individual based in India. This policy explains what happens to your data when you use the site.
 
 ## What you type, paste or open in a tool
 
@@ -48,4 +48,4 @@ If this policy changes, we will update this page and its date. We will update it
 
 ## Contact
 
-CodeDataTools, India, [support@codedatatools.com](mailto:support@codedatatools.com)
+Vipul G, India, [support@codedatatools.com](mailto:support@codedatatools.com)

@@ -101,7 +101,7 @@ Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited 
 
 ## Prompts 19–22 — Audits
 | [~] 19 | Technical documentation & guides audit (AEO.md §6 checklist), run on all 39 implemented tools and both guides so drafts are ready for review. Automated checks and corrections done 2026-12-22 (`docs/TESTING.md §24`); reviewer for the 27 drafts: Vips (founder); open: his review and publication approval, first run of the reference link check, troubleshooting prose for 9 published JSON tools | 3–5 d |
-| [~] 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview), run on all 39 implemented tools. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §25`); open: CSP and headers on the real host (moved to Prompt 23, no deploy is authorized), a working `security@codedatatools.com` mailbox before launch (Q6) | 2–4 d |
+| [~] 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview), run on all 39 implemented tools. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §25`); open: CSP and headers on the real host (Prompt 23) | 2–4 d |
 | [~] 21 | SEO & AEO audit (SEO.md §10 on preview, Rich Results spot checks), run on all 39 implemented tools, both guides and the discovery pages. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §26`); open: Rich Results Test on a public URL (moved to Prompt 23, no deploy is authorized), thin XML and YAML category pages (RISKS.md T40), social sharing image (D15) | 2–3 d |
 | [~] 22 | Accessibility (manual SR/keyboard pass across templates), performance (TESTING.md §6), full regression matrix, run on all 39 implemented tools, both guides and the discovery pages. Audit, fixes, regression tests and the Lighthouse CI gate done 2026-12-22 (`docs/TESTING.md §27`); open: screen readers, a physical iPhone and a real contrast theme (`docs/TESTING.md §9`), needed before launch | 4–6 d |
 
@@ -109,7 +109,7 @@ Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited 
 | T1.9b | Production environment, custom domain, `www` redirect, headers, rollback test, launch checklist (DEPLOYMENT.md §10) | T1.9a, Prompts 19–22 | 1–2 d |
 Legal pages final content (RISKS.md Q5) must be complete before the production deploy.
 
-**Prepared 2026-12-22, nothing deployed:** manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048 (Proposed). **Open, all with the founder:** preview approval, Cloudflare account and secrets, domain and DNS, legal review, `security@` and `support@` mailboxes, manual device checks (TESTING.md §9), publication of the 27 drafts, production approval.
+**Prepared 2026-12-22, nothing deployed:** manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** Cloudflare account and secrets, domain and DNS, legal review, manual device checks (TESTING.md §9), publication of the 27 drafts, production approval.
 
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.

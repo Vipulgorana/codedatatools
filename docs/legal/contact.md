@@ -1,6 +1,6 @@
 # Contact
 
-CodeDataTools is run from India.
+CodeDataTools is run by Vipul G, based in India.
 
 ## Questions, bugs and tool requests
 
