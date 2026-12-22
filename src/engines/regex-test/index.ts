@@ -7,7 +7,7 @@
  *    (ReDoS) hits the hard worker termination timeout without freezing the UI thread.
  *  - Uses `new RegExp(pattern, flags)` directly — never `eval` or `new Function`.
  *  - Caps pattern length (8 KiB), test text input (512 KiB), returned match count
- *    (1,000), and replacement preview size (2 MiB).
+ *    (1,000), total captured text (2 Mi characters) and replacement preview size (2 MiB).
  *  - Returns named capture groups as an ordered entry list rather than a dynamic
  *    plain object so `(?<__proto__>...)` never triggers prototype key hazards.
  */
@@ -21,6 +21,8 @@ export const REGEX_TIMEOUT_MS = 2500;
 export const REGEX_PATTERN_MAX_CHARS = 8192;
 export const REGEX_MAX_MATCHES = 1000;
 export const REGEX_MAX_OUTPUT_BYTES = 2 * 1024 * 1024;
+/** Captured text returned across all matches; overlapping captures can repeat the input per match. */
+export const REGEX_MAX_CAPTURE_CHARS = 2 * 1024 * 1024;
 
 const CANONICAL_FLAG_ORDER = ['g', 'i', 'm', 's', 'u', 'v', 'y'] as const;
 export type SupportedRegexFlag = (typeof CANONICAL_FLAG_ORDER)[number];
@@ -251,11 +253,23 @@ export function runRegexTest(
   const unicodeAware = re.unicode || re.unicodeSets;
   const matches: RegexMatchEntry[] = [];
   let truncated = false;
+  let capturedChars = 0;
+  let captureLimited = false;
+  /** False when the match would exceed the capture budget; it is then left out. */
+  const addMatch = (m: RegExpExecArray): boolean => {
+    for (const part of m) capturedChars += (part as string | undefined)?.length ?? 0;
+    if (capturedChars > REGEX_MAX_CAPTURE_CHARS) {
+      captureLimited = true;
+      return false;
+    }
+    matches.push(buildMatchEntry(matches.length + 1, m, hasIndices));
+    return true;
+  };
 
   if (!globalMode) {
     const m = re.exec(text);
     if (m) {
-      matches.push(buildMatchEntry(1, m, hasIndices));
+      addMatch(m);
     }
   } else {
     re.lastIndex = 0;
@@ -265,7 +279,7 @@ export function runRegexTest(
         truncated = true;
         break;
       }
-      matches.push(buildMatchEntry(matches.length + 1, m, hasIndices));
+      if (!addMatch(m)) break;
       if (m[0].length === 0) {
         if (re.lastIndex >= text.length) break;
         re.lastIndex = advanceZeroLengthIndex(text, re.lastIndex, unicodeAware);
@@ -273,8 +287,33 @@ export function runRegexTest(
     }
   }
 
+  const captureLimit: Diagnostic = {
+    severity: 'warning',
+    code: 'REGEX_CAPTURE_LIMIT',
+    message: `Showing the first ${matches.length.toLocaleString('en-US')} matches: the captured text exceeds the 2 MiB limit. Narrow your capture groups or shorten the test text.`,
+    line: 1,
+    column: 1,
+    offset: 0,
+  };
+  if (captureLimited && matches.length === 0) {
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          ...captureLimit,
+          severity: 'error',
+          message:
+            'The first match captures more than 2 MiB of text. Narrow your capture groups or shorten the test text.',
+        },
+      ],
+    };
+  }
+
   const diagnostics: Diagnostic[] = [];
-  if (truncated) {
+  if (captureLimited) {
+    truncated = true;
+    diagnostics.push(captureLimit);
+  } else if (truncated) {
     diagnostics.push({
       severity: 'warning',
       code: 'REGEX_MATCH_LIMIT',
@@ -290,10 +329,8 @@ export function runRegexTest(
   let replacedBytes: number | undefined;
   if (options.enableReplace) {
     const replaceRe = new RegExp(pattern, normFlags.flags);
-    const out = text.replace(replaceRe, options.replacement ?? '');
-    const outBytes = utf8ByteLength(out);
-    replacedBytes = outBytes;
-    if (outBytes > REGEX_MAX_OUTPUT_BYTES) {
+    const out = replaceBounded(text, replaceRe, options.replacement ?? '');
+    if (out === null) {
       replaceTruncated = true;
       diagnostics.push({
         severity: 'warning',
@@ -305,6 +342,7 @@ export function runRegexTest(
       });
     } else {
       replacedText = out;
+      replacedBytes = utf8ByteLength(out);
     }
   }
 
@@ -330,6 +368,76 @@ export function runRegexTest(
     data,
     diagnostics,
   };
+}
+
+/**
+ * `text.replace(re, template)` that stops at REGEX_MAX_OUTPUT_BYTES and returns null. The native
+ * call builds the whole result first, and templates such as "$`$'" grow it to gigabytes.
+ */
+export function replaceBounded(text: string, re: RegExp, template: string): string | null {
+  const unicodeAware = re.unicode || re.unicodeSets;
+  const parts: string[] = [];
+  let length = 0;
+  const add = (s: string): boolean => {
+    length += s.length;
+    if (length > REGEX_MAX_OUTPUT_BYTES) return false;
+    parts.push(s);
+    return true;
+  };
+  let last = 0;
+  re.lastIndex = 0;
+  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+    if (!add(text.slice(last, m.index)) || !expandTemplate(template, m, text, add)) return null;
+    last = m.index + m[0].length;
+    if (!re.global) break;
+    if (m[0].length === 0) re.lastIndex = advanceZeroLengthIndex(text, re.lastIndex, unicodeAware);
+  }
+  if (!add(text.slice(last))) return null;
+  const out = parts.join('');
+  return utf8ByteLength(out) > REGEX_MAX_OUTPUT_BYTES ? null : out;
+}
+
+/** ECMAScript GetSubstitution ($$, $&, $`, $', $n, $nn, $<name>), emitted piece by piece. */
+function expandTemplate(
+  template: string,
+  m: RegExpExecArray,
+  text: string,
+  add: (s: string) => boolean,
+): boolean {
+  const groupCount = m.length - 1;
+  let literalFrom = 0;
+  let i = template.indexOf('$');
+  while (i >= 0) {
+    let value: string | undefined;
+    let size = 2;
+    const next = template[i + 1] ?? '';
+    if (next === '$') value = '$';
+    else if (next === '&') value = m[0];
+    else if (next === '`') value = text.slice(0, m.index);
+    else if (next === "'") value = text.slice(m.index + m[0].length);
+    else if (next === '<' && m.groups) {
+      const close = template.indexOf('>', i + 2);
+      if (close >= 0) {
+        value = m.groups[template.slice(i + 2, close)] ?? '';
+        size = close + 1 - i;
+      }
+    } else if (next >= '0' && next <= '9') {
+      const second = template[i + 2] ?? '';
+      const two = second >= '0' && second <= '9' ? Number(next + second) : 0;
+      if (two >= 1 && two <= groupCount) {
+        value = m[two] ?? '';
+        size = 3;
+      } else if (next !== '0' && Number(next) <= groupCount) value = m[Number(next)] ?? '';
+    }
+    if (value === undefined) {
+      i = template.indexOf('$', i + 1);
+      continue;
+    }
+    if (!add(template.slice(literalFrom, i)) || !add(value)) return false;
+    literalFrom = i + size;
+    i = template.indexOf('$', literalFrom);
+  }
+  return add(template.slice(literalFrom));
 }
 
 function buildMatchEntry(

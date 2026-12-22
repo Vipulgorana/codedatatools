@@ -72,6 +72,21 @@ function hexEscape(code: number): string {
   return '\\u' + code.toString(16).padStart(4, '0');
 }
 
+/** Sets line/column (same rules as textLocation) for every change in a single pass over the input. */
+function locateChanges(input: string, changes: RepairChange[]): void {
+  let base = 0;
+  let line = 1;
+  let column = 1;
+  for (const change of [...changes].sort((a, b) => a.offset - b.offset)) {
+    const loc = textLocation(input.slice(base, change.offset), change.offset - base);
+    column = loc.line === 1 ? column + loc.column - 1 : loc.column;
+    line += loc.line - 1;
+    base = change.offset;
+    change.line = line;
+    change.column = column;
+  }
+}
+
 /**
  * Conservative, deterministic JSON heuristic repairer.
  * Applies ONLY well-defined fixes (trailing commas, `//`/`/* *\/` comments, `'...'` strings,
@@ -120,8 +135,8 @@ export function repairJsonDetailed(
   const recordChange = (offset: number, kind: RepairChange['kind'], description: string) => {
     totalChanges++;
     if (changes.length >= REPAIR_MAX_CHANGES) return;
-    const loc = textLocation(input, offset);
-    changes.push({ line: loc.line, column: loc.column, offset: loc.offset, kind, description });
+    // Line and column are filled in by locateChanges(): resolving each one here rescans the input.
+    changes.push({ line: 1, column: 1, offset, kind, description });
   };
 
   const skipWsAndComments = (): RepairReportError | null => {
@@ -442,6 +457,7 @@ export function repairJsonDetailed(
     return { ok: false, diagnostics: verified.diagnostics };
   }
 
+  locateChanges(input, changes);
   const diagnostics: Diagnostic[] = [...verified.diagnostics];
   if (totalChanges === 0) {
     diagnostics.push({
