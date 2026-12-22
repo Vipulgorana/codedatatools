@@ -101,7 +101,10 @@ test('html-viewer: a hostile page runs nothing, sends nothing and cannot leave',
   });
   await page.waitForLoadState('networkidle');
   // A request stopped by the policy still raises 'request', then fails. One with a response got out.
-  page.on('response', (r) => sent.push(r.url()));
+  // WebKit draws its media controls from in-memory `blob:` icons, which never use the network.
+  page.on('response', (r) => {
+    if (!r.url().startsWith('blob:')) sent.push(r.url());
+  });
 
   // Resources by relative URL (our own host) and by absolute URL.
   const loads = ['/leak', `${REMOTE}/leak`]
