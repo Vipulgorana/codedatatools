@@ -111,7 +111,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 |---|---|---|
 | Q1 | Keyword & competitor research: which tools/intents first, combined vs separate pages | Wave order, ADR-016, content priorities |
 | Q2 | Is a premium tier planned within 12 months? | Would require accounts/backend ADR; affects nothing in Phase 1 |
-| Q3 | Current AdSense consent/CMP and placement policy requirements; iframe isolation compatibility | ADR-012 |
+| Q3 | Current AdSense consent/CMP and placement policy requirements; iframe isolation compatibility. **Researched 2026-12-22** (ADS_RESEARCH.md): a certified CMP is needed for personalised ads in the EEA, UK and Switzerland. Open: whether Google accepts an ad page that frames its own editor (matters only for ADR-012 option c), and the legal questions on limited ads and the DPDP Rules (Q5) | ADR-012 |
 | Q4 | AI crawler policy in robots.txt | Default allow |
 | Q5 | Legal review of privacy policy/terms. Operator: an individual in India (founder, 2026-12-22). The pages are written and published in the repository without a legal review; the open questions are in `docs/legal/README.md` | Founder decides whether to launch without the review |
 | Q6 | Security contact **resolved 2026-12-22:** `security@codedatatools.com`, published in security.txt. General contact, bugs and requests: `support@codedatatools.com` (founder, 2026-12-22). The founder confirmed that both mailboxes receive mail | Footer pages |

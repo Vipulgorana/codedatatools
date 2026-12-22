@@ -78,6 +78,26 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 - (c) Run editors in a cross-origin sandboxed iframe — strongest isolation, significant complexity, must be checked against AdSense policies.
 **Impact.** Determines privacy copy, CSP and revenue model. Owner: founder. Must be decided before Prompt 25.
 
+**Recommendation (2026-12-22, Proposed, awaiting the founder).** Choose (a), limited to guide articles, and do not apply to AdSense until the site is live and has more guides. Requirements and sources: ADS_RESEARCH.md.
+
+| Option | For | Against |
+|---|---|---|
+| (a) Guides only | No ad script beside an editor. Tool pages keep their CSP and privacy wording. Smallest change | Low income at first: two short guides, and most searches are expected to land on tools. The directory in the original option (a) is mostly navigation, where Google does not allow ads, so it drops out |
+| (b) Tool pages | Ads where most visits are expected | Ad scripts can read JWTs, passwords and pasted data. Tool pages need a consent banner, a looser CSP and new privacy wording. Gives up the privacy promise the site is built on |
+| (c) Editors in a cross-origin frame | Ads on tool pages without script access to the editor | Rework of all 39 tools (clipboard, downloads, storage, sizing, accessibility). Google's rules forbid ads inside frames, and the pages read do not say whether an ad page may frame its own editor. Needs Google's confirmation first |
+| (d) Self-hosted sponsor links (new) | Plain link or image from our own origin: no third-party script, no ad cookies, no CSP change, and safe on tool pages | Sponsors must be found by hand. Links need `rel="sponsored"` and a visible label |
+
+**Why (a).** It is the only AdSense option that keeps the promise the tools are built on, and it can be reversed. Moving later from (a) to (b) is a small change; winning back trust after (b) is not. (d) can be added to (a) later and is the better way to earn from tool pages.
+
+**If (a) is accepted, Prompt 25 builds:**
+- Manual ad units on guide articles only. No Auto ads, and no ad script on any other page. A build check fails if one appears.
+- Google's own certified consent message with three buttons, consent optimization and maximum coverage off, and a "Privacy choices" link on ad pages. Restricted data processing for US visitors.
+- A permissive CSP for `/guides/*` only, through `_headers`, so ADR-002 stands. Tested first with `Content-Security-Policy-Report-Only`.
+- Site verification through `ads.txt`, not a script. `/privacy` updated before the first ad.
+- No client-side router while ads are on (ADS_RESEARCH.md §3).
+
+**Conflicts to settle with this decision (AGENTS.md §1a).** The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links". DESIGN.md §5.9 and BUSINESS_STRATEGY.md place the ad below the tool workspace, which (a) leaves empty; guide placement is not designed yet.
+
 ## ADR-013 Theme handling — Accepted
 **Decision.** `<html class="dark">` strategy. Preference `system | light | dark` in `localStorage` key `cdt:theme`; default `system`. A tiny inline head script (CSP-hashed) applies the class before first paint. Toggle cycles light/dark (system restored via a later settings control). Theme never changes URLs.
 

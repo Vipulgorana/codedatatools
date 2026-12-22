@@ -63,7 +63,7 @@ Policy:
 | Ads (R3) | Only after ADR-012 is decided: (a) ads only on editor-free pages, (b) ads on tool pages with accurate disclosure and adjusted privacy wording, or (c) editors isolated in a sandboxed cross-origin iframe (policy compatibility to be verified). |
 | Analytics | Cookieless first-party-hosted or Cloudflare Web Analytics after review; event schema reviewed: only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`), size **bucket**, never content. GA4 only with consent mode + CMP. |
 
-Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH visitors, a Google-certified CMP is required by Google's policies — must be confirmed against current AdSense requirements before R3 (RISKS.md Q3).
+Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH visitors, a Google-certified CMP is required for personalised ads, and non-personalised ads still use cookies that need consent where local law requires it. Checked 2026-12-22 (ADS_RESEARCH.md); check again before R3.
 
 ## 5. Advertising safeguards (when enabled)
 - Ad containers placed per DESIGN.md §5.9; never adjacent to Copy/Download in a way that invites mis-clicks.
