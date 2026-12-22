@@ -30,7 +30,7 @@ faq:
   - question: Why does Password Generator use rejection sampling instead of remainder (%)?
     answer: Plain modulo arithmetic (randomUint32 % poolSize) favors lower indices whenever 2^32 is not evenly divisible by poolSize. Rejection sampling discards values in the partial tail interval >= 2^32 - (2^32 % poolSize) so every character in the pool has strictly equal probability.
   - question: How is password entropy calculated?
-    answer: Displayed pool entropy uses the uniform draw formula length × log2(poolSize) bits (for example, 16 characters from 94 symbols yields ~104.9 bits). When Require each class is checked, guaranteed class slots narrow the search space slightly while still ensuring mixed-class coverage.
+    answer: Displayed pool entropy uses the uniform draw formula length × log2(poolSize) bits (for example, 16 characters drawn from the full 88-character pool gives about 103.4 bits). When Require each class is checked, guaranteed class slots narrow the search space slightly while still ensuring mixed-class coverage.
   - question: Does this tool save password history or settings?
     answer: No. Unlike text workspaces, Password Generator uses zero browser storage (localStorage or sessionStorage) and never executes Math.random(). Never generate long-term credentials on shared or untrusted computers.
 relatedGuideIds: []
@@ -42,6 +42,11 @@ review:
 
 - Generating high-entropy passwords offline for accounts, databases, or staging credentials.
 - Creating readable access codes with ambiguous glyphs excluded.
+
+## Common errors and troubleshooting
+
+- **No characters available (`EMPTY_CHARSET`):** Select at least one of the uppercase, lowercase, digits or symbols classes.
+- **A site rejects the password:** Turn off **Symbols** if the site limits special characters, and increase **Length** to make up for the smaller pool.
 
 ## Limits and resource protection
 

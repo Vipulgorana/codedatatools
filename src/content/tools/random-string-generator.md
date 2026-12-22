@@ -41,6 +41,11 @@ review:
 - Producing fixed-length hex, URL-safe, or custom-charset test strings and synthetic identifiers.
 - Checking how alphabet size and length affect bit entropy before selecting a token format.
 
+## Common errors and troubleshooting
+
+- **Empty alphabet (`EMPTY_CHARSET`):** Enter at least one character when the **Custom alphabet** preset is selected.
+- **Low-entropy warning:** The estimate is below 128 bits. Increase **Length** or choose a larger alphabet if the value must be hard to guess.
+
 ## Limits and resource protection
 
 - Runs locally with `crypto.getRandomValues()` rejection sampling (`1–512` length, `1–1,000` count per batch) and zero storage or network transmission.

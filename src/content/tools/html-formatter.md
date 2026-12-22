@@ -42,7 +42,7 @@ faq:
   - question: Can formatting HTML change whitespace-sensitive layout?
     answer: Yes, reformatting markup around inline elements or elements styled with CSS white-space rules can alter rendered spacing. HTML Formatter avoids inserting spaces between adjacent inline elements (such as <span>a</span><span>b</span>) and preserves <pre>, <textarea>, <script>, and <style> blocks verbatim, though you should always inspect inline formatting changes.
   - question: Is formatted HTML executed or rendered in a preview frame?
-    answer: Never. Both Input HTML and Formatted HTML render strictly inside inert read-only text editors without iframes, DOMParser, or script execution.
+    answer: Never. Input HTML is an editable text editor and Formatted HTML is a read-only one. Both show markup as plain text, without iframes, DOMParser, or script execution.
   - question: Is running HTML Formatter twice deterministic?
     answer: Yes. Once formatted under a given indent and wrap width, running Format HTML again produces identical output.
 relatedGuideIds: []
@@ -54,6 +54,11 @@ review:
 
 - Beautifying minified HTML exports, email templates, and SVG-heavy markup snippets for inspection.
 - Auditing unclosed comments or mismatched closing tags cleanly offline.
+
+## Common errors and troubleshooting
+
+- **Unclosed element (`HTML_UNCLOSED_TAG`):** The formatter keeps your markup and does not add the missing tag. Add it at the reported position if the element should end earlier.
+- **Unexpected closing tag (`HTML_UNEXPECTED_CLOSING_TAG`):** No matching element is open at that point, usually because tags were closed in the wrong order.
 
 ## Limits and resource protection
 

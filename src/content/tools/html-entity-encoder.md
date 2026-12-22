@@ -41,6 +41,11 @@ review:
 - Preparing markup examples, blog code snippets, and CMS payloads without raw `<tag>` injection.
 - Encoding non-ASCII typography (`©`, `—`, `€`) to ASCII-clean `&#...;` or `&named;` formats.
 
+## Common errors and troubleshooting
+
+- **Entities show up as text on the page:** The input was already escaped, so `&amp;` became `&amp;amp;`. Encode the original text only once.
+- **Accented letters were not encoded:** Minimal mode escapes only the five syntax characters. Choose **All non-ASCII (numeric)** or **Named HTML5 entities** instead.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input / `20 MiB` output cap).

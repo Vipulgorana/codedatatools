@@ -61,6 +61,12 @@ review:
 
 - **No binary or image preview:** Non-UTF-8 decoded payloads are never rendered as HTML, SVG, or `<img>` elements to avoid active content execution and browser parser edge cases.
 
+## Common errors and troubleshooting
+
+- **Whitespace error (`BASE64_WHITESPACE_NOT_ALLOWED`):** Turn on **Ignore whitespace** in Options when the value was wrapped across lines.
+- **Invalid length (`BASE64_INVALID_LENGTH`):** One leftover character cannot form a byte, so the value was probably cut off when it was copied.
+- **Wrong padding (`BASE64_INVALID_PADDING`):** `Zg=` has too few `=` characters; copy the complete value, which here is `Zg==`.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `20 MiB` input limit). Base64 payloads are never persisted or transmitted.

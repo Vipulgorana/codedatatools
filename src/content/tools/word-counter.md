@@ -37,6 +37,11 @@ review:
 - Checking UTF-8 byte budgets, multi-script CJK character limits, and social/UI grapheme constraints cleanly offline.
 - Auditing document word counts, paragraph counts, and approximate reading time without uploading drafts.
 
+## Common errors and troubleshooting
+
+- **The count differs from your word processor:** Word boundaries follow Unicode rules, and many editors split on spaces only, so hyphenated words and CJK text can give different totals.
+- **Input rejected (`INPUT_TOO_LARGE`):** Split files above `10 MiB` and add the totals together.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input cap).

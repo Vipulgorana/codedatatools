@@ -32,7 +32,7 @@ errorReference:
     description: 'Warning: output exceeds 30,000 diff hunks and was truncated to keep rendering fast.'
 faq:
   - question: What diff algorithm does Text Diff use?
-    answer: 'Text Diff runs a browser-local linear-space Myers O((N+M)D) sequence difference algorithm in a background Web Worker, capped at 2 MiB combined input, 25,000 line/word tokens (12,000 graphemes in character mode), and 4,000 Myers edit steps.'
+    answer: 'Text Diff runs a browser-local linear-space Myers O((N+M)D) sequence difference algorithm, capped at 2 MiB combined input, 25,000 line/word tokens (12,000 graphemes in character mode), and 4,000 Myers edit steps.'
   - question: When should I use Text Diff versus JSON Diff?
     answer: 'Use Text Diff for arbitrary text, Markdown, logs, code, or line-ordered diffs. Use JSON Diff when you want structural comparison across reordered object keys, typed values, or nested JSON paths.'
   - question: Is diff output safe when comparing HTML or script files?
@@ -46,6 +46,12 @@ review:
 
 - Reviewing line or word revisions across configuration files, prompts, logs, and documentation drafts offline.
 - Exporting unified `.diff` patches without sending proprietary text to external servers.
+
+## Common errors and troubleshooting
+
+- **Too many differences (`DIFF_EDIT_LIMIT_EXCEEDED`):** The two texts have little in common. Compare smaller sections, or use **Line** granularity.
+- **Too large for the chosen granularity (`DIFF_INPUT_TOO_LARGE_FOR_GRANULARITY`):** Switch from **Character** to **Word** or **Line**.
+- **Every line looks changed:** Turn on **Ignore whitespace** if only the indentation differs.
 
 ## Limits and resource protection
 

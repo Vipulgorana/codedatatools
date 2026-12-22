@@ -39,6 +39,11 @@ review:
 - Generating database primary keys (`v7`) or correlation/request IDs (`v4`) offline without installing CLI packages.
 - Preparing bulk test fixtures in canonical hyphenated or compact hex format.
 
+## Common errors and troubleshooting
+
+- **Count rejected (`UUID_INVALID_COUNT`):** Enter a whole number from 1 to 1,000.
+- **A system rejects the value:** Turn on **Include hyphens** and turn off **Uppercase hex** to get the canonical form.
+
 ## Limits and resource protection
 
 - Runs synchronously in browser memory using native Web Crypto APIs, capped at `1,000` UUIDs per batch. No values are persisted to `localStorage`, URLs, logs, or network requests.

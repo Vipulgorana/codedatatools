@@ -35,8 +35,8 @@ export default {
       url: 'https://yaml.org/spec/1.2.2/#103-core-schema',
     },
     {
-      title: 'OWASP — Deserialization / YAML Alias Bomb Prevention',
-      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html',
+      title: 'RFC 9512 — YAML Media Type (§4.2 Resource Exhaustion)',
+      url: 'https://www.rfc-editor.org/rfc/rfc9512',
     },
   ],
 } satisfies ToolDefinition;

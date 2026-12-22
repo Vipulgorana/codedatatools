@@ -52,7 +52,9 @@ faq:
   - question: Which SQL dialects are supported, and does SQL Formatter validate SQL syntax?
     answer: Supported dialects are Standard SQL, PostgreSQL, and MySQL. Formatting checks lexical boundaries (quotes, comments, balanced parentheses) and guarantees zero non-whitespace tokens are lost, but it is a formatter—not a full query parser, database engine, or schema validator. Queries never execute or connect to any database.
   - question: Are strings, dollar quotes, optimizer hints, and bind placeholders safe?
-    answer: Yes. Single-quoted literals, PostgreSQL $tag$...$tag$ blocks, MySQL /*!50001 ... */ executable comments, optimizer hints (/*+ ... */), and bind placeholders (?, $1, :name, @var) stay verbatim.
+    answer: Yes, when the matching dialect is selected. Single-quoted literals, PostgreSQL $tag$...$tag$ blocks, MySQL /*!50001 ... */ executable comments, optimizer hints (/*+ ... */), and bind placeholders (?, $1, :name, @var) stay verbatim.
+  - question: 'Which dialect should I choose for PostgreSQL functions with $$ bodies?'
+    answer: 'Choose PostgreSQL. Only the PostgreSQL dialect treats $$...$$ and $tag$...$tag$ as quoted text. Under Standard SQL or MySQL those delimiters are ordinary tokens, so spacing inside the function body can change.'
 relatedGuideIds: []
 review:
   status: draft
@@ -67,6 +69,12 @@ review:
 
 - **Supported dialects:** Standard SQL, PostgreSQL, and MySQL only. T-SQL `[bracket]` identifiers or Oracle `q'[...]'` alternative quoting are outside v1 dialect scope.
 - **Formatting vs. validation:** Formatting never executes SQL or checks table/column schemas; invalid quotes, comments, or unbalanced parentheses stop cleanly with 1-based line and column positions.
+
+## Common errors and troubleshooting
+
+- **Unterminated string (`SQL_UNTERMINATED_STRING`):** Double the quote inside a literal (`'it''s'`). Backslash escapes such as `\'` are recognised only in the MySQL dialect and in PostgreSQL `E'...'` strings.
+- **Unbalanced parentheses (`SQL_UNBALANCED_PARENS`):** The position points to the parenthesis that has no partner.
+- **A misspelled keyword is accepted:** The formatter checks quotes, comments and parentheses, not SQL grammar, so `selec` passes through unchanged.
 
 ## Limits and resource protection
 

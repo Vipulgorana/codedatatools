@@ -9,9 +9,9 @@ examples:
   - title: Named & numbered capture groups with replacement preview
     input: '{"pattern":"(?<year>\\d{4})-(\\d{2})-(\\d{2})","flags":"g","text":"2026-12-18 and 2027-01-05","replacement":"$2/$3/$<year>"}'
     note: Captures both named and numbered groups with [start..end] character ranges and previews JavaScript String.prototype.replace substitutions safely.
-  - title: Zero-length boundary matches with Unicode flag
+  - title: Whole-word matches with the Unicode flag
     input: '{"pattern":"\\b\\w+\\b","flags":"gu","text":"hello_world 123"}'
-    note: Safely advances global matching across boundaries and astral code points without infinite loops.
+    note: Uses \b word boundaries to report each complete word with its [start..end] range.
 options:
   - name: JavaScript Flags (g, i, m, s, u, v, y)
     description: Supports ECMAScript flags natively. Flags u (unicode) and v (unicodeSets) are mutually exclusive; ES2024 v is enabled when supported by the current browser engine.
@@ -30,9 +30,13 @@ errorReference:
     description: 'Truncated display after 1,000 matches to keep browser table rendering responsive.'
   - code: REGEX_OUTPUT_TOO_LARGE
     description: 'Replacement preview exceeded the 2 MiB output cap and was omitted.'
+  - code: REGEX_UNSUPPORTED_FLAG
+    description: 'The current browser does not support a selected flag, such as v in older versions.'
+  - code: INPUT_TOO_LARGE
+    description: 'Pattern exceeds 8,192 characters or test text exceeds 512 KiB.'
 faq:
   - question: Which regular expression flavor does Regex Tester use?
-    answer: 'Regex Tester uses your browser’s native ECMAScript RegExp engine. PCRE-only features such as possessive quantifiers (*+), inline mode modifiers like (?i) in older engines, or Python/Go extensions are rejected cleanly as invalid syntax.'
+    answer: 'Regex Tester uses your browser’s native ECMAScript RegExp engine. PCRE-only features such as possessive quantifiers (*+), a leading inline flag such as (?i), and Python or Go extensions are rejected as invalid syntax. Scoped modifiers such as (?i:abc) work only in browsers that support ES2025.'
   - question: How does it protect against catastrophic backtracking (ReDoS)?
     answer: 'Every pattern evaluation executes exclusively inside a dedicated Web Worker with a hard 2.5-second termination timer, never on the UI thread. If a nested quantifier pattern stalls, the tool terminates the worker and displays a timeout alert without freezing the tab.'
   - question: Are patterns or test data evaluated with eval() or sent anywhere?
@@ -46,6 +50,12 @@ review:
 
 - Debugging ECMAScript validation patterns, log parsers, and structured string extractors safely before deploying client or Node code.
 - Verifying capture group indices and string replacements offline without pasting private logs into remote servers.
+
+## Common errors and troubleshooting
+
+- **Only one match appears:** Turn on the `g` flag. Without it, JavaScript stops after the first match.
+- **Invalid pattern (`REGEX_INVALID_PATTERN`):** Enter the pattern without surrounding slashes, and set flags with the flag controls.
+- **Timeout:** Look for nested quantifiers such as `(a+)+` and rewrite them so that each character can match in only one way.
 
 ## Limits and resource protection
 

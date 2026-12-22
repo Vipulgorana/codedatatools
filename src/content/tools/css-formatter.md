@@ -53,6 +53,11 @@ review:
 - Expanding minified production `.css` bundles to inspect rules, selectors, or `@media` breakpoints offline.
 - Checking stylesheets for unclosed braces, unclosed strings, or stray parentheses before committing changes.
 
+## Common errors and troubleshooting
+
+- **Unclosed block (`CSS_UNCLOSED_BRACE`):** The reported position is the opening `{` that was never closed, not the end of the file.
+- **Unclosed string (`CSS_UNCLOSED_STRING`):** Add the missing quote, often in a `content` or `url()` value.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level block nesting limit, `1,500,000`-token limit, `20 MiB` output cap).

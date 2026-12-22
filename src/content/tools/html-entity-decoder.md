@@ -30,6 +30,8 @@ errorReference:
     description: 'Info: unknown &name; reference not present in the WHATWG list was left verbatim.'
   - code: HTML_ENTITY_MALFORMED
     description: 'Info: incomplete numeric reference such as &#; or &#x; left verbatim.'
+  - code: HTML_ENTITY_CONTROL_OR_NONCHAR
+    description: 'Info: a numeric reference produced a control character or Unicode noncharacter that HTML5 disallows; it was decoded as written.'
 faq:
   - question: Does HTML Entity Decoder execute decoded <script> tags or HTML via innerHTML?
     answer: Never. Decoding uses an in-house state machine and pure lookup map inside text-only CodeMirror editors or Web Workers. No HTML is ever inserted into a DOM node or rendered by the browser.
@@ -46,6 +48,11 @@ review:
 
 - Unescaping XML/RSS descriptions, HTML source exports, and encoded test fixtures cleanly offline.
 - Verifying legacy HTML5 entities and malformed numeric references against browser-accurate WHATWG rules.
+
+## Common errors and troubleshooting
+
+- **A URL parameter changed:** In `?a=1&copy=2` the text `&copy` is a legacy reference and decodes to `©`. Turn on **Attribute value rules** when the text came from an HTML attribute.
+- **Entities are still visible after decoding:** The text was escaped twice, for example `&amp;lt;`. Decode the output once more.
 
 ## Limits and resource protection
 

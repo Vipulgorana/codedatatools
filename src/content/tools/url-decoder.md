@@ -45,6 +45,11 @@ review:
 - Debugging double-encoded OAuth redirect URLs (`%253A`, `%252F`), broken `%` truncations, and malformed analytics query parameters.
 - Reading UTF-8 internationalized paths safely offline without exposing tokens or internal hosts to remote websites.
 
+## Common errors and troubleshooting
+
+- **Invalid escape (`URL_INVALID_PERCENT`):** A literal percent sign must be written as `%25`; otherwise check for an escape that was cut off.
+- **Invalid UTF-8 (`URL_INVALID_UTF8`):** The text was probably encoded with a legacy character set such as Windows-1252, where `é` is `%E9` instead of `%C3%A9`.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `20 MiB` input limit). URLs and credentials are never stored or sent over the network.

@@ -51,6 +51,8 @@ faq:
     answer: No. Even with Remove comments enabled, /*+ ... */ optimizer hints and MySQL /*!50001 ... */ executable comments are always retained verbatim so query plans and dialect behavior stay intact.
   - question: How does SQL Minifier handle -- line comments if Remove comments is off?
     answer: When keeping comments, a single newline is preserved immediately after each -- or # line comment so the next SQL clause is never swallowed into the comment.
+  - question: 'Does SQL Minifier change keyword case or merge statements?'
+    answer: 'No. Keywords and identifiers keep the casing you typed, and every semicolon stays in place, so a script with several statements still contains the same statements in the same order.'
 relatedGuideIds: []
 review:
   status: draft
@@ -64,6 +66,11 @@ review:
 ## Supported dialects and lexical boundaries
 
 - Supports Standard SQL, PostgreSQL (dollar quotes `$tag$`, `E'...'`, nested `/* ... */`), and MySQL (backticks, `#` comments, backslash escapes, `/*!... */`). Never executes SQL or connects to a database.
+
+## Common errors and troubleshooting
+
+- **Unterminated string or comment (`SQL_UNTERMINATED_STRING`, `SQL_UNTERMINATED_COMMENT`):** Check that the selected dialect matches the script, because escape and comment rules differ between dialects.
+- **A `#` comment was not removed:** `#` starts a comment only in the MySQL dialect. In the other dialects it is treated as an operator character.
 
 ## Limits and resource protection
 

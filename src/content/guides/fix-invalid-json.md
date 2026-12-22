@@ -2,13 +2,13 @@
 title: How to locate and fix invalid JSON
 description: Use one-based line and Unicode code-point column diagnostics to resolve common RFC 8259 JSON syntax errors quickly.
 datePublished: 2026-12-15
-dateModified: 2026-12-15
+dateModified: 2026-12-22
 status: published
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
-relatedToolIds: [json-minifier]
+relatedToolIds: [json-validator, json-repair, json-formatter, json-minifier]
 ---
 
 Strict JSON validators stop at the first syntax failure because one misplaced quote or delimiter shifts how the rest of the document parses. Fixing errors from top to bottom avoids chasing cascading false positives.
@@ -24,3 +24,7 @@ Diagnostics report a **1-based line number** (counting `\n`, `\r\n` and `\r`) an
 - **Missing colons or commas (`JSON_MISSING_COLON`, `JSON_MISSING_COMMA`):** Check the previous line for a missing `:` after a key or `,` between entries.
 - **Comments and non-standard numbers (`JSON_COMMENT_NOT_ALLOWED`, `JSON_INVALID_NUMBER`):** Strip `//` or `/* ... */` comments, leading zeros (`01`), `+` signs, `NaN` and `Infinity`.
 - **Unescaped strings (`JSON_CONTROL_CHARACTER_IN_STRING`, `JSON_INVALID_ESCAPE`):** Replace literal newlines/tabs inside strings with `\n`/`\t` and escape backslashes as `\\`.
+
+## References
+
+- [RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format](https://datatracker.ietf.org/doc/html/rfc8259)

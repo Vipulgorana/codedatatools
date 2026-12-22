@@ -90,6 +90,8 @@ faq:
     answer: Only structural indentation between container elements and extra whitespace inside tag attribute lists are removed. Mixed-content whitespace, leaf text content, CDATA, and xml:space="preserve" blocks stay intact because whitespace inside them can affect downstream rendering or parsing.
   - question: Are XML comments removed automatically?
     answer: No. Comments stay preserved by default; enable Remove comments only when you explicitly want them stripped.
+  - question: 'Does XML Minifier rewrite <item></item> as <item/>?'
+    answer: 'No. Empty elements keep the form used in the input. The two forms are equivalent in XML, but some consumers treat them differently, so the minifier only removes whitespace and, if you ask for it, comments.'
 relatedGuideIds: []
 review:
   status: draft
@@ -103,6 +105,11 @@ review:
 ## Conservative preservation rules
 
 Without a schema or DTD, it is unsafe to strip whitespace inside mixed content (`<p><b>A</b> <i>B</i></p>`) or text-bearing elements. XML Minifier preserves all such regions verbatim.
+
+## Common errors and troubleshooting
+
+- **Little size reduction:** Whitespace inside text and mixed content is kept, so documents that are mostly prose shrink only slightly.
+- **Declaration error (`XML_INVALID_DECLARATION`):** Remove any blank line or space before `<?xml`.
 
 ## Limits and resource protection
 

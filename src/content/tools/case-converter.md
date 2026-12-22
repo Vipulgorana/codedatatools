@@ -26,7 +26,7 @@ faq:
   - question: How does Case Converter split acronyms such as HTTPServer or XMLHttpRequest?
     answer: 'Using Intl.Segmenter root word segmentation combined with Unicode case-transition detection: a split occurs between lowercase and uppercase (aB), before an uppercase letter followed by lowercase inside an uppercase run (HTTPServer -> HTTP + Server), and at letter-digit transitions.'
   - question: Why is case mapping locale-independent by default?
-    answer: 'Locale-sensitive transforms such as Turkish upper/lowercasing turn lowercase "i" into dotted "İ" or dotless "ı", which breaks ASCII code identifiers like "id" or "index". Case Converter uses standard locale-independent Unicode case mapping by default while keeping non-Latin caseless scripts (such as CJK) unchanged.'
+    answer: 'Turkish casing rules uppercase "i" to "İ" and lowercase "I" to "ı", which breaks ASCII code identifiers like "id" or "index". Case Converter uses standard locale-independent Unicode case mapping by default while keeping non-Latin caseless scripts (such as CJK) unchanged.'
   - question: Does Title Case or Sentence case alter multi-line formatting?
     answer: 'UPPERCASE, lowercase, Title Case, and Sentence case preserve spaces and punctuation. Identifier modes (camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE) normalize separators per line while preserving line breaks.'
 relatedGuideIds: []
@@ -38,6 +38,11 @@ review:
 
 - Refactoring variable names, JSON field keys, CSS variables, or environment constants across lines (`CONSTANT_CASE`, `snake_case`, `kebab-case`).
 - Standardizing prose titles or sentences offline.
+
+## Common errors and troubleshooting
+
+- **Acronyms lose their capitals:** Title Case and Sentence case lowercase the rest of each word, so `HTTPServer` becomes `Httpserver`. Restore acronyms by hand afterwards.
+- **Punctuation disappears:** Identifier styles keep only words and digits. Use Title Case, Sentence case, UPPERCASE or lowercase when punctuation must stay.
 
 ## Limits and resource protection
 
