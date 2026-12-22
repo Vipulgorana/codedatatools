@@ -72,7 +72,7 @@ review:
 
 ## How to view a JSON file step by step
 
-1. Click **Upload** (or drop a `.json` file into **Input JSON**) so the file decodes directly in browser memory without leaving your computer.
+1. Click **Upload** (or drop a `.json` file into **Input JSON**) so the file is decoded in browser memory and not uploaded to our servers.
 2. Click **View JSON Tree** to inspect the root object or array. Only the root expands initially so large payloads stay responsive.
 3. Click branch rows or use `ArrowRight` / `ArrowLeft` / `ArrowUp` / `ArrowDown` keyboard shortcuts to walk nodes, or type a key name in **Filter JSON tree** to jump straight to nested matches.
 

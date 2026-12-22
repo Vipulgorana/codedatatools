@@ -59,6 +59,6 @@ review:
 
 ## Limits and resource protection
 
-- **Local Web Worker execution:** Inputs above `128 KiB` run in a background Web Worker with **Cancel** and a `30 s` timeout. Nothing leaves your browser.
+- **Local Web Worker execution:** Inputs above `128 KiB` run in a background Web Worker with **Cancel** and a `30 s` timeout. Your input is not uploaded to our servers.
 - **5 MiB input cap:** Because escaping every control or non-ASCII character to `\uXXXX` expands text up to `6×`, input is capped at `5 MiB`, auto-process pauses above `512 KiB`, and outputs above `512 KiB` skip preview rendering while remaining copyable and downloadable.
 - **Session cleanup:** Open **Options** → **Reset and discard undo history** to clear text and undo state.

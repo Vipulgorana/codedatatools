@@ -63,7 +63,7 @@ faq:
   - question: What are the input and output size limits, and why can byte counts differ from file size?
     answer: Input limits run at 256 KiB (Web Worker), 1 MiB (auto-process pauses), 1,000,000 UTF-16 characters (highlighting and undo turn off) and 20 MiB (hard limit). Independently, outputs above 1 MiB omit the preview editor while Copy and Download still export the full result. Uploaded files strip any leading UTF-8 BOM and the editor normalises CRLF line endings to LF, so stats reflect normalised editor UTF-8 text rather than raw file bytes.
   - question: Is my JSON uploaded or persisted anywhere?
-    answer: No. All validation and minification run locally in browser memory and no input or output leaves your device. Only an explicit change to the Auto-process on input checkbox is stored locally.
+    answer: No. All validation and minification run locally in browser memory, and your input is not uploaded to our servers. Only an explicit change to the Auto-process on input checkbox is stored locally.
 relatedGuideIds:
   - json-minification
   - fix-invalid-json
