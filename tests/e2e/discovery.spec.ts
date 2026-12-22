@@ -86,10 +86,10 @@ test.describe('discovery pages — published catalogue', () => {
     await page.goto('/json-diff');
     await page.goto('/privacy');
     const panel = page.locator('[data-stored-here]');
-    await expect(panel).toContainText('holding 1 entry');
+    await expect(panel).toContainText('stores 1 entry');
     await expect(panel).toContainText('cdt:recent');
-    await panel.getByRole('button', { name: 'Clear all of it' }).click();
-    await expect(panel.getByRole('status')).toHaveText(/^Cleared/);
+    await panel.getByRole('button', { name: 'Clear stored data' }).click();
+    await expect(panel.getByRole('status')).toHaveText(/^Stored data cleared/);
     await expect(panel.getByRole('status')).toBeFocused();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
   });

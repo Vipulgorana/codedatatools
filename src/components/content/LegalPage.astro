@@ -1,7 +1,8 @@
 ---
 /**
  * Privacy Policy and Terms of Use: a document layout with the facts up front, numbered sections and
- * a contents list that stays in view on wide screens. Text: src/content/pages/<id>.md.
+ * a contents list that stays in view on wide screens. Browsers with CSS scroll-target groups also
+ * mark the current section there, without JavaScript. Text: src/content/pages/<id>.md.
  */
 import { render } from 'astro:content';
 import { infoEntry, infoPage } from '../../seo/site-pages';
@@ -51,7 +52,7 @@ const linkClass =
 
     <div class="grid gap-xl lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-2xl">
       <nav aria-label="Sections" class="text-body-sm lg:sticky lg:top-[84px] lg:self-start">
-        <ol class="cdt-legal-contents">
+        <ol class="cdt-legal-contents sm:max-lg:columns-2">
           {sections.map((s) => (
             <li>
               <a href={`#${s.slug}`} class={linkClass}>
@@ -61,7 +62,7 @@ const linkClass =
           ))}
         </ol>
       </nav>
-      <div class="cdt-prose cdt-legal flex min-w-0 max-w-[760px] flex-col gap-md text-body-md">
+      <div class="cdt-prose cdt-legal flex min-w-0 max-w-[760px] flex-col gap-lg text-body-lg">
         <Content />
       </div>
     </div>

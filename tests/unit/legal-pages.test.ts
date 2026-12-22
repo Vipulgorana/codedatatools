@@ -2,49 +2,106 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { engine as jsonToCsv } from '../../src/engines/json-to-csv';
-import { repairJsonDetailed } from '../../src/engines/json-repair';
+import {
+  REPAIR_DISPLAY_CHANGE_LIMIT,
+  engine as jsonRepair,
+  repairJsonDetailed,
+} from '../../src/engines/json-repair';
+import { engine as jwtDecode } from '../../src/engines/jwt-decode';
 import { yamlToJson } from '../../src/engines/yaml-to-json';
-import { recordVisit, toggleFavorite, writeDirectoryView } from '../../src/lib/prefs';
+import {
+  FAVORITES_LIMIT,
+  RECENT_LIMIT,
+  recordVisit,
+  toggleFavorite,
+  writeDirectoryView,
+} from '../../src/lib/prefs';
+import { writePref } from '../../src/lib/theme';
 
 const page = (id: string) => readFileSync(`src/content/pages/${id}.md`, 'utf8');
 const ctx = { progress: () => undefined };
 
-describe('Terms: "Where results can surprise you"', () => {
-  it('YAML to JSON drops the leading zero of an unquoted number', () => {
-    const res = yamlToJson('zip: 02134');
-    expect(page('terms')).toContain('`zip: 02134` | `"zip": 2134`');
-    expect(res.ok && res.output).toContain('"zip": 2134');
+/** Input and output of a tool's row in the Terms table, without the code marks. */
+function example(tool: string): { input: string; output: string } {
+  const row = page('terms')
+    .split('\n')
+    .find((line) => line.startsWith(`| [${tool}]`));
+  const cells = row?.split(' | ').map((cell) => cell.replace(/^`|`$/g, ''));
+  if (!cells?.[1] || !cells[2]) throw new Error(`no example for ${tool}`);
+  return { input: cells[1], output: cells[2] };
+}
+/** The Terms show line breaks as spaces. */
+const oneLine = (output: string | undefined) => output?.trim().replace(/\s+/g, ' ');
+
+describe('Terms: tool examples', () => {
+  it('YAML to JSON gives the documented output, and quoting keeps the zero', () => {
+    const { input, output } = example('YAML to JSON');
+    const res = yamlToJson(input);
+    expect(oneLine(res.ok ? res.output : '')).toBe(output);
     const quoted = yamlToJson('zip: "02134"');
     expect(quoted.ok && quoted.output).toContain('"zip": "02134"');
   });
 
-  it('JSON to CSV writes null and an empty string the same way', () => {
-    const res = jsonToCsv('[{"a":null,"b":"","c":1}]', undefined, ctx);
-    expect(res.ok && res.output?.trim().split(/\r?\n/)[1]).toBe(',,1');
+  it('JSON to CSV gives the documented output; a missing field is empty too', () => {
+    const { input, output } = example('JSON to CSV');
+    const res = jsonToCsv(input, undefined, ctx);
+    expect(oneLine(res.output)).toBe(output);
+    const missing = jsonToCsv('[{"a":null,"b":"","c":1},{"c":2}]', undefined, ctx);
+    expect(missing.output?.trim().split(/\r?\n/)).toEqual(['a,b,c', ',,1', ',,2']);
   });
 
-  it('JSON Repair turns True into true and reports it', () => {
-    const res = repairJsonDetailed('{active: True}', { format: '2' }, ctx);
-    expect(page('terms')).toContain('`{active: True}` | `"active": true`');
-    expect(res.ok && res.output).toContain('"active": true');
-    expect(res.diagnostics.length).toBeGreaterThan(0);
+  it('JSON Repair gives the documented output and reports both corrections', () => {
+    const { input, output } = example('JSON Repair');
+    const res = repairJsonDetailed(input, { format: '2' }, ctx);
+    expect(oneLine(res.ok ? res.output : '')).toBe(output);
+    expect(res.diagnostics.filter((d) => d.code === 'REPAIR_CHANGE')).toHaveLength(2);
+  });
+
+  it('JSON Repair lists as many corrections as the Terms say, and reports the total', () => {
+    const limit = Number(/lists the first (\d+) individually/.exec(page('terms'))?.[1]);
+    expect(limit).toBe(REPAIR_DISPLAY_CHANGE_LIMIT);
+    const repair = (n: number) =>
+      jsonRepair(`[${Array(n).fill("'x'").join(',')}]`, undefined, ctx).diagnostics;
+    expect(repair(limit).map((d) => d.code)).not.toContain('REPAIR_CHANGE_LIMIT');
+    const over = repair(limit + 1);
+    expect(over.filter((d) => d.code === 'REPAIR_CHANGE')).toHaveLength(limit);
+    expect(over.find((d) => d.code === 'REPAIR_CHANGE_LIMIT')?.message).toContain(`${limit + 1}`);
+  });
+
+  it('JWT Decoder shows the claims of a forged token with the signature notice', () => {
+    const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const res = jwtDecode(
+      `${part({ alg: 'HS256' })}.${part({ sub: 'admin' })}.Zm9yZ2Vk`,
+      undefined,
+      ctx,
+    );
+    expect(res.output).toContain('"sub": "admin"');
+    expect(res.diagnostics.map((d) => d.code)).toContain('JWT_SIGNATURE_NOT_VERIFIED');
   });
 });
 
 describe('Privacy: quoted values', () => {
-  it('shows stored preferences in their real format', () => {
+  it('shows stored preferences in their real format, with the real limits', () => {
     const data = new Map<string, string>();
     const storage = {
       getItem: (k: string) => data.get(k) ?? null,
       setItem: (k: string, v: string) => void data.set(k, v),
       removeItem: (k: string) => void data.delete(k),
     };
+    writePref(storage, 'dark');
     recordVisit(storage, 'json-diff', 1766400000000);
     toggleFavorite(storage, 'json-diff');
     writeDirectoryView(storage, 'list');
-    expect(data.size).toBe(3);
-    for (const [key, value] of data)
-      expect(page('privacy')).toContain(`| \`${key}\` | \`${value}\``);
+    expect(data.size).toBe(4);
+    const rows = page('privacy').split('\n');
+    for (const [key, value] of data) {
+      const row = rows.find((line) => line.startsWith(`| \`${key}\` |`));
+      expect(row, key).toContain(`| \`${value}\` |`);
+    }
+    expect(page('privacy')).toContain(`Up to ${FAVORITES_LIMIT} tools`);
+    expect(page('privacy')).toContain(`last ${RECENT_LIMIT} tools`);
+    writePref(storage, 'system');
+    expect(data.has('cdt:theme'), 'choosing System removes the key').toBe(false);
   });
 
   it('quotes directives that the served header contains', () => {
@@ -52,5 +109,26 @@ describe('Privacy: quoted values', () => {
     expect(quoted.length).toBeGreaterThan(0);
     const served = /Content-Security-Policy: (.+)/.exec(readFileSync('public/_headers', 'utf8'));
     for (const directive of quoted) expect(served?.[1]?.split('; ')).toContain(directive);
+  });
+});
+
+describe('Privacy and Terms: shared facts', () => {
+  it('give the same operator, effective date and contact addresses', () => {
+    const facts = ['privacy', 'terms'].map((id) => {
+      const text = page(id);
+      return {
+        date: /^dateModified: (.+)$/m.exec(text)?.[1],
+        operator: /operated by ([^,]+), an individual based in (\w+)/.exec(text)?.slice(1),
+        addresses: [...new Set(text.match(/[\w.]+@[\w.]+\.com/g))].sort(),
+      };
+    });
+    expect(facts[0]?.operator).toHaveLength(2);
+    expect(facts[0]).toEqual(facts[1]);
+    expect(facts[0]?.addresses).toEqual([
+      'security@codedatatools.com',
+      'support@codedatatools.com',
+    ]);
+    const securityTxt = readFileSync('src/pages/.well-known/security.txt.ts', 'utf8');
+    expect(securityTxt).toContain('security@codedatatools.com');
   });
 });

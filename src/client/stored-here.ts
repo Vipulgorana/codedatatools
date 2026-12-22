@@ -1,7 +1,7 @@
 /**
  * Privacy Policy: shows what this site has stored in the visitor's own browser, with a button that
- * removes it. Reads and deletes `cdt:` keys only. The panel stays hidden without JavaScript or
- * storage access; the policy text is complete without it.
+ * removes it. Reads and deletes `cdt:` keys only. The panel says so when the browser blocks storage,
+ * and stays hidden without JavaScript; the policy text is complete without it.
  */
 import { el, notifyPrefsChanged } from './dom';
 
@@ -19,15 +19,15 @@ export function initStoredHere(): void {
   if (!host) return;
   const status = el('p', { role: 'status' });
   const list = el('dl', { class: 'cdt-stored-list' });
-  const clear = el('button', { type: 'button', class: 'cdt-stored-clear' }, 'Clear all of it');
+  const clear = el('button', { type: 'button', class: 'cdt-stored-clear' }, 'Clear stored data');
 
   const render = (cleared = false): void => {
     const entries = stored();
     status.textContent = entries.length
-      ? `Your browser is holding ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} from this site right now:`
+      ? `This browser stores ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} for this site:`
       : cleared
-        ? 'Cleared. Your browser is holding nothing from this site.'
-        : 'Your browser is holding nothing from this site right now.';
+        ? 'Stored data cleared. This browser stores no entries for this site.'
+        : 'This browser stores no entries for this site.';
     list.replaceChildren(
       ...entries.map(([k, v]) =>
         el('div', {}, el('dt', {}, el('code', {}, k)), el('dd', {}, el('code', {}, v))),
@@ -40,7 +40,12 @@ export function initStoredHere(): void {
   try {
     render();
   } catch {
-    return; // storage is blocked: nothing to show
+    // Blocked is not the same as empty: say that the storage could not be read.
+    status.textContent =
+      'Your browser blocks access to storage for this site, so its contents cannot be shown here. Preferences are not saved while storage is blocked.';
+    host.replaceChildren(status);
+    host.hidden = false;
+    return;
   }
   clear.addEventListener('click', () => {
     for (const [k] of stored()) window.localStorage.removeItem(k);

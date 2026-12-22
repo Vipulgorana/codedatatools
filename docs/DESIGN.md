@@ -77,6 +77,7 @@ Families: **Inter** (UI, headings, prose), **JetBrains Mono** (code, kbd, byte s
 | headline-md | 22 / 28 px | 600 | −0.015em |
 | title-lg | 18 / 24 px | 600 | −0.01em |
 | title-md | 15 / 22 px | 600 | −0.005em |
+| body-lg | 16 / 26 px | 400 | 0 |
 | body-md | 15 / 22 px | 400 | 0 |
 | body-sm | 14 / 20 px | 400 | 0 |
 | label-lg | 14 / 20 px | 500 | 0 |
@@ -84,6 +85,8 @@ Families: **Inter** (UI, headings, prose), **JetBrains Mono** (code, kbd, byte s
 | label-sm | 12 / 16 px | 500 | 0.01em |
 | mono-md | 13 / 20 px | 400 | 0 |
 | mono-sm | 12 / 18 px | 400 | 0 |
+
+`body-lg` is not from Stitch. The founder asked for it on 2026-12-22 for the long text of `/privacy` and `/terms`; nothing else uses it.
 
 Font loading [P]: self-host subsetted WOFF2 (Latin) for Inter 400/500/600 and JetBrains Mono 400; `font-display: swap`; preload Inter 400/600 only; size-adjusted fallback (`size-adjust`/`ascent-override`) to minimise CLS. Stitch loads Google Fonts CSS (render-blocking third-party request) — not used in production.
 
@@ -174,6 +177,9 @@ Mobile reservation must match the served size: 320×100 needs ≥100 px, but `mi
 
 ### 5.10 Documentation article [R]
 Sections in order (`ToolDocumentation.astro`): What does X do? · How to use X (`steps`) · Verified examples (responsive 2-col input/output cards on `md+`, `whitespace-pre-wrap [overflow-wrap:anywhere]` + `tabindex="0"` scrollable `<pre>` with computed UTF-8 byte counts) · Options (when present) · Common use cases · Validation and file handling / technical limitations · Common errors and troubleshooting + expandable full error/warning code reference (`<details>`, all codes in initial HTML) · Frequently asked questions (`<details>`, first open) · Related tools & guides (published destinations only) · Technical references. Max reading width 896 px (`max-w-article`) [I]; `.cdt-prose` uses `line-height: 1.65`, surfaced inline `<code>` pills and spaced lists. Content standard: AEO.md.
+
+### 5.10a Privacy Policy and Terms [P]
+`LegalPage.astro`: H1, introduction, facts row (effective date, domain, operator), then numbered sections (max 760 px, `body-lg`) beside a contents list that is sticky from `lg` and has two columns between `sm` and `lg`. CSS alone marks the current section (`scroll-target-group`, `:target-current`); browsers without it show plain links. Tables sit in `.cdt-table-scroll`, a focusable named region that scrolls inside the page (table min-width 680 px). Section headings contain an empty `<span id>` with the ID used before 2026-12-22, so old links keep working.
 
 ### 5.11 Directory & category [R screens 4, 6]
 Directory: H1 "All Developer Tools" + count, category tablist filter, grid/list toggle, reset filters, cards with star. Pagination shown in mockup; production omits it until ADR-018 threshold.
