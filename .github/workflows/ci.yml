@@ -1,7 +1,7 @@
 # CI gates (TESTING.md §3/§7).
-# - `verify` runs on every PR + push to main: static gates, preview + production builds/SEO,
-#   production discovery E2E (Wrangler + CSP + axe), shared workspace E2E, and all 12 JSON tools
-#   on Chromium desktop + mobile.
+# - `verify` and `tools-e2e` run side by side on every PR + push to main, on Chromium desktop +
+#   mobile. `verify`: static gates, preview + production builds/SEO and the E2E suite for the built
+#   site (Wrangler + CSP + axe). `tools-e2e`: the shared workspace suite and the per-tool suites.
 # - `cross-browser` runs on push to main, nightly schedule, and workflow_dispatch to test Firefox,
 #   Desktop WebKit, and iPhone 13 emulation without slowing every PR with ~1 GB browser downloads
 #   and 5-project serialization (~8-12 min saved per PR; Playwright WebKit on Linux + Windows).
@@ -83,39 +83,60 @@ jobs:
           PUBLIC_SITE_ENV: production
 
       - name: Install Chromium for PR + push E2E
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
 
       - name: E2E + accessibility on built production/preview routes (Wrangler + axe)
         run: pnpm test:e2e
 
-      - name: Build shared test fixtures (dist-fixtures/) once
+  tools-e2e:
+    name: tools-e2e (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # one run reports every failure
+      matrix:
+        suite: [workspace, tools]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable pnpm (version from package.json packageManager)
+        run: corepack enable
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared test fixtures (dist-fixtures/)
         run: node scripts/build-fixtures.mjs
 
-      - name: Shared workspace E2E (desktop + mobile Chromium, production CSP)
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Workspace E2E
+        if: matrix.suite == 'workspace'
         run: pnpm exec playwright test --config playwright.workspace.config.ts
 
-      - name: JSON Minifier & JSON Formatter E2E (Chromium desktop + mobile)
-        run: >-
-          pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=chromium --project=chromium-mobile &&
-          pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=chromium --project=chromium-mobile
-
-      - name: All 12 JSON tools E2E (CSP, privacy, XSS, axe, functional flows — Chromium desktop + mobile)
-        run: pnpm exec playwright test --config playwright.json-tools.config.ts --project=chromium --project=chromium-mobile
-
-      - name: Six XML & SQL tools E2E (CSP, privacy, XSS, axe, functional flows — Chromium desktop + mobile)
-        run: pnpm exec playwright test --config playwright.xml-sql.config.ts --project=chromium --project=chromium-mobile
-
-      - name: Five Encoding & Decoding tools E2E (CSP, privacy, XSS, binary I/O, JWT warnings, axe — Chromium desktop + mobile)
-        run: pnpm exec playwright test --config playwright.encoding.config.ts --project=chromium --project=chromium-mobile
-
-      - name: Five HTML & CSS tools E2E (CSP, privacy, XSS, entity modes, inert markup, safe minification, axe — Chromium desktop + mobile)
-        run: pnpm exec playwright test --config playwright.html-css.config.ts --project=chromium --project=chromium-mobile
-
-      - name: Six Generators & Text tools E2E (CSP, privacy, Web Crypto UUID/Password/String, Case, Word Counter, Myers Text Diff, axe — Chromium desktop + mobile)
-        run: pnpm exec playwright test --config playwright.generators-text.config.ts --project=chromium --project=chromium-mobile
-
-      - name: Five YAML & Advanced tools E2E (CSP, privacy, YAML aliases, Unix/DST, POSIX Cron, Worker ReDoS timeout, axe — Chromium desktop + mobile)
-        run: pnpm exec playwright test --config playwright.yaml-advanced.config.ts --project=chromium --project=chromium-mobile
+      - name: Tool E2E (every group runs even if an earlier one fails)
+        if: matrix.suite == 'tools'
+        run: |
+          failed=
+          for c in minifier formatter json-tools xml-sql encoding html-css generators-text yaml-advanced; do
+            case $c in
+              minifier) only=review.spec.ts ;;
+              formatter) only=formatter.spec.ts ;;
+              *) only= ;;
+            esac
+            echo "::group::$c"
+            pnpm exec playwright test $only --config "playwright.$c.config.ts" \
+              --project=chromium --project=chromium-mobile || failed="$failed $c"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi
 
   lighthouse:
     if: github.event_name != 'pull_request'

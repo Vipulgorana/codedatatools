@@ -10,6 +10,8 @@ const PORT = 8789;
 export default defineConfig({
   testDir: 'tests/e2e-workspace',
   fullyParallel: true,
+  // The default on a two-core CI runner is one worker, which leaves a core idle.
+  ...(process.env.CI ? { workers: 2 } : {}),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
