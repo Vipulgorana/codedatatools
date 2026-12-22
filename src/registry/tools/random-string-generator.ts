@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'random-string-generate', worker: 'never' },
   seo: {
-    title: 'Random String Generator – Custom Alphabet',
+    title: 'Random String Generator – Random Tokens',
     description:
       'Generate uniform random strings locally from preset or custom character sets using Web Crypto rejection sampling with instant entropy calculation.',
   },

@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'case-convert', worker: 'threshold' },
   seo: {
-    title: 'Case Converter Online – camelCase, UPPERCASE',
+    title: 'Case Converter – Upper, Lower & camelCase',
     description:
       'Convert text between UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE locally using Unicode word boundaries.',
   },

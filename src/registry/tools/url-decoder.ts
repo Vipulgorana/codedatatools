@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'url-decode', worker: 'threshold' },
   seo: {
-    title: 'URL Decoder Online – Decode Percent-Encoded URLs',
+    title: 'URL Decoder – Decode URLs & Query Strings',
     description:
       'Decode RFC 3986 percent-encoded URLs and UTF-8 query strings locally. Diagnoses malformed % sequences by position and hints at double-encoding.',
   },

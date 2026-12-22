@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'url-encode', worker: 'threshold' },
   seo: {
-    title: 'URL Encoder Online – Percent-Encode Text & URLs',
+    title: 'URL Encoder – Encode URLs & Query Strings',
     description:
       'Percent-encode strings and URLs locally per RFC 3986. Switch between Component (encodeURIComponent), Full URL (encodeURI), and optional + form space encoding.',
   },

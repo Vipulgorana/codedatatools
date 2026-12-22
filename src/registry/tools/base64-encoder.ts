@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'base64-encode', worker: 'threshold' },
   seo: {
-    title: 'Base64 Encoder Online – Text & File to Base64',
+    title: 'Base64 Encoder – Encode Text & Files Online',
     description:
       'Encode UTF-8 text, emoji, or binary file bytes into standard or URL-safe Base64 locally. Supports padding toggles and 76-character MIME wrapping.',
   },

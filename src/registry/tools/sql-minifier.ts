@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'sql-minify', worker: 'threshold' },
   seo: {
-    title: 'SQL Minifier Online – Compact SQL Safely Locally',
+    title: 'SQL Minifier Online – Compact SQL Queries',
     description:
       'Minify Standard SQL, PostgreSQL and MySQL in browser memory without touching literals, identifiers, PostgreSQL dollar quotes or /*+ optimizer hints */.',
   },

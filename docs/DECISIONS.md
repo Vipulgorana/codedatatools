@@ -149,6 +149,7 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 **Context (AUD-04).** The founder roadmap places keyword research at Prompt 26, after all 40 tools are built (Prompts 13–18). Building the whole catalogue before validating demand risks spending most of the effort on low-value pages and locks in decisions such as ADR-016 (paired encoder/decoder pages).
 **Recommendation.** Run a lightweight research pass (no paid tools required to start: Search Console is unavailable pre-launch, so use keyword tools' free tiers and SERP inspection) in parallel with Prompts 10–12, before Prompt 13, to order Prompts 13–18 and decide ADR-016. Prompt 26 remains the ongoing expansion step.
 **Impact if not adopted.** Catalogue order stays as provisional; ADR-016 defaults apply.
+**Update 2026-12-22 (Prompt 26).** The catalogue was built before this research. A first pass is now in `docs/SEO_RESEARCH.md` and supports keeping the ADR-016 page pairs. New tools remain a founder decision.
 
 ## ADR-029 Toolchain versions and repository setup (Prompt 03) — Accepted
 **Founder decisions applied:** private repository, proprietary code (`UNLICENSED`), no remote.

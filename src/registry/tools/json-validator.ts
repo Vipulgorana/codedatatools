@@ -28,7 +28,7 @@ export default {
   seo: {
     title: 'JSON Validator Online – Validate JSON Syntax',
     description:
-      'Validate JSON locally against RFC 8259 with exact line and column errors, duplicate-key warnings, and structural summaries. No JSON Schema or server upload.',
+      'Validate and lint JSON locally against RFC 8259 with exact line and column errors and duplicate-key warnings. No JSON Schema or server upload.',
   },
   references: [
     {
