@@ -20,6 +20,10 @@ on:
         description: 'Production only: the domain is not connected yet, so skip the live check'
         type: boolean
         default: false
+      rollback_version:
+        description: 'Roll back to this version ID instead of deploying'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -38,6 +42,7 @@ env:
 
 jobs:
   deploy:
+    if: inputs.rollback_version == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -136,3 +141,49 @@ jobs:
         env:
           E2E_BASE_URL: ${{ steps.deploy.outputs.url }}
         run: pnpm exec playwright test
+
+  rollback:
+    if: inputs.rollback_version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the request
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          VERSION: ${{ inputs.rollback_version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]; then
+            echo "::error::rollback_version must be a version ID from a Deploy run summary."
+            exit 1
+          fi
+          if [ "$TARGET" = production ] && { [ "$GITHUB_REF" != refs/heads/main ] || [ "$CONFIRM" != codedatatools.com ]; }; then
+            echo "::error::For production, run from main and type codedatatools.com in the confirm field."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable pnpm (version from package.json packageManager)
+        run: corepack enable
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Roll back
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VERSION: ${{ inputs.rollback_version }}
+        run: |
+          config=wrangler.jsonc
+          if [ "$TARGET" = preview ]; then config=wrangler.preview.jsonc; fi
+          pnpm exec wrangler rollback "$VERSION" --config "$config" --message "Rollback run $GITHUB_RUN_ID" --yes
+          pnpm exec wrangler deployments status --config "$config" | tee status.txt
+          grep -qF "$VERSION" status.txt
+          echo "Rolled $TARGET back to version \`$VERSION\`." >> "$GITHUB_STEP_SUMMARY"

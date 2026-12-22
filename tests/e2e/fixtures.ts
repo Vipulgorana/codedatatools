@@ -18,7 +18,8 @@ export const test = base.extend<{ guard: undefined }>({
       });
       page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
       page.on('console', (m) => {
-        if (m.type() === 'error' && !/404 \(Not Found\)/.test(m.text()))
+        // HTTP/2 and HTTP/3 send no reason phrase, so a deployed host gives "404 ()".
+        if (m.type() === 'error' && !/404 \((Not Found)?\)/.test(m.text()))
           problems.push(`console: ${m.text()}`);
       });
       const ownHosts = ['localhost', '127.0.0.1', new URL(baseURL ?? 'http://localhost').hostname];

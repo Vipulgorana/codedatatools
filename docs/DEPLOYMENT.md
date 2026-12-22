@@ -48,6 +48,8 @@ What `deploy.yml` does, in order:
 5. Runs `wrangler deploy` and writes the version ID to the run summary.
 6. Runs `pnpm check:live`: status codes, security headers, indexing, robots.txt, sitemap, security.txt and redirects. On preview it then runs the whole `tests/e2e` suite against the deployed URL, including the CSP and accessibility tests.
 
+To roll back instead of deploying, fill in `rollback_version` (§7).
+
 A failed live check does not undo the deploy. Roll back (§7) if visitors are affected.
 
 **Why not a required reviewer?** GitHub offers required reviewers for private repositories only on Enterprise, and environment secrets for private repositories only from Pro ([GitHub docs](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), checked 2026-12-22). This repository is private and on neither (RISKS.md T39). The manual start is the approval instead. It guards against accidents, not against someone with write access: any workflow in the repository can read repository secrets, so keep write access limited (RISKS.md T41).
@@ -73,7 +75,9 @@ Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copie
 ## 7. Rollback
 Every deploy creates a Worker version, and a rollback puts an earlier version back in place, assets included. The first deploy has nothing to roll back to.
 
-**Dashboard (fastest):** Workers & Pages → the Worker → Deployments → the three dots beside the last good version → Rollback.
+**GitHub:** Actions → Deploy → Run workflow. Choose the target and paste the version ID to return to (each Deploy run lists its own in the summary). Production also needs the confirmation text. This skips the build and the CI check.
+
+**Dashboard:** Workers & Pages → the Worker → Deployments → the three dots beside the last good version → Rollback.
 
 **Command line,** signed in with `wrangler login` or with the two values from §5 set in the shell:
 ```text
