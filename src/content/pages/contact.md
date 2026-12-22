@@ -1,25 +1,25 @@
 ---
 title: Contact CodeDataTools
-description: 'How to reach CodeDataTools with a question, bug report, tool request, security problem or privacy request.'
-lead: Found a bug, need a tool we do not have, or spotted a mistake in the documentation? Email us. CodeDataTools is run by one person, Vipul G in India, who reads the messages.
+description: 'Email addresses for CodeDataTools support, bug reports, tool suggestions, security reports and privacy requests, and what to include.'
+lead: Contact CodeDataTools by email for bug reports, corrections, tool suggestions, and security or privacy matters. Vipul G, who builds and operates the site, reads the messages.
 highlights:
-  heading: What is it about?
+  heading: Choose a topic
   items:
     - icon: error
       title: Report a bug
-      text: A tool gave a wrong result, showed a confusing error or stopped working.
+      text: A tool returns an incorrect result, shows an unclear error or stops responding.
       href: mailto:support@codedatatools.com?subject=Bug%20report
     - icon: code
-      title: Suggest a tool or a fix
-      text: Tell us which job you are trying to do, or which page needs correcting.
+      title: Suggest a tool or correction
+      text: Describe the task a new tool should handle, or the page that needs correcting.
       href: mailto:support@codedatatools.com?subject=Suggestion
     - icon: lock
-      title: Report a security problem
-      text: This goes to a separate address, security@codedatatools.com.
+      title: Report a security vulnerability
+      text: Security reports have a separate address, security@codedatatools.com.
       href: mailto:security@codedatatools.com?subject=Security%20report
     - icon: key
       title: Make a privacy request
-      text: Ask what we hold about you, or ask us to correct or delete it.
+      text: Request a copy, correction or deletion of the personal data we hold about you.
       href: mailto:support@codedatatools.com?subject=Privacy%20request
 dateModified: 2026-12-22
 review:
@@ -30,28 +30,36 @@ review:
 
 ## Email addresses
 
-The cards above open your email app. You can also write to us directly:
+Each topic above opens a new message in your email app. You can also write to these addresses directly:
 
-- **Everything except security:** [support@codedatatools.com](mailto:support@codedatatools.com)
-- **Security problems:** [security@codedatatools.com](mailto:security@codedatatools.com)
+- **Support, suggestions and privacy requests:** [support@codedatatools.com](mailto:support@codedatatools.com)
+- **Security reports:** [security@codedatatools.com](mailto:security@codedatatools.com)
 
-## How to write a bug report we can act on
+The Privacy Policy explains [how we handle support emails](/privacy#if-you-email-us).
 
-Your input never reaches us, so we cannot look up what happened. These details help us repeat the problem:
+## <span id="how-to-write-a-bug-report-we-can-act-on"></span>What to include in a bug report
 
-1. The tool you used and any options you changed
-2. Your browser and device, for example Firefox on Windows or Safari on an iPhone
-3. What you expected, and what happened instead
-4. A small made-up example that shows the problem
+We do not receive the input you enter into a tool, so we cannot look up what happened. Include the following details so that we can reproduce the problem:
 
-**Please do not send real passwords, tokens or customer data.** If the problem only happens with private data, replace the values and keep the structure.
+1. The name of the tool and any options you changed.
+2. Your browser, its version and your operating system.
+3. The result you expected and the result you got, including the text of any error message.
+4. A short fictional example that shows the problem.
+
+**Do not send passwords, tokens, production files or customer data.** If the problem occurs only with private data, replace the values and keep the structure.
 
 ## Reporting a security problem
 
-Tell us which page is affected, the steps to repeat the problem and what someone could do with it. Please give us a chance to fix it before you publish details, and do not disrupt the site or access other people's data while testing. The same address is in our [security.txt](/.well-known/security.txt) file.
+Send vulnerability reports to [security@codedatatools.com](mailto:security@codedatatools.com), and include:
+
+- the address of the affected page;
+- the steps to reproduce the problem;
+- the impact, meaning what an attacker could do.
+
+Please give us a reasonable opportunity to fix the issue before you publish details. Do not disrupt the site while testing, and do not include sensitive personal or production data in the report. The security address is also published in our [security.txt](/.well-known/security.txt) file.
 
 ## Before you write
 
-- **A tool rejects your input:** the tool's page explains its error codes and limits.
-- **You are looking for a tool:** the [All Tools page](/tools) lists every one, and you can search from any page.
-- **You have a privacy question:** the [Privacy Policy](/privacy) explains what is stored and where.
+- **Errors and limits:** the documentation on each tool page covers the tool's errors and input limits.
+- **Finding a tool:** the [All Tools](/tools) page lists every available tool, and the search in the page header covers them all.
+- **Privacy:** the [Privacy Policy](/privacy) describes what is processed and stored, and where.

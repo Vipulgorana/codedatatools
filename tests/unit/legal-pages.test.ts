@@ -1,6 +1,8 @@
-/** The Privacy Policy and Terms quote real behaviour. These tests fail when it changes. */
+/** The legal, About and Contact pages quote real behaviour. These tests fail when it changes. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { engine as csvToJson } from '../../src/engines/csv-to-json';
+import { engine as jsonFormat } from '../../src/engines/json-format';
 import { engine as jsonToCsv } from '../../src/engines/json-to-csv';
 import {
   REPAIR_DISPLAY_CHANGE_LIMIT,
@@ -8,6 +10,7 @@ import {
   repairJsonDetailed,
 } from '../../src/engines/json-repair';
 import { engine as jwtDecode } from '../../src/engines/jwt-decode';
+import { engine as xmlFormat } from '../../src/engines/xml-format';
 import { yamlToJson } from '../../src/engines/yaml-to-json';
 import {
   FAVORITES_LIMIT,
@@ -17,6 +20,8 @@ import {
   writeDirectoryView,
 } from '../../src/lib/prefs';
 import { writePref } from '../../src/lib/theme';
+import { registry } from '../../src/registry';
+import { getPublishedTools } from '../../src/registry/queries';
 
 const page = (id: string) => readFileSync(`src/content/pages/${id}.md`, 'utf8');
 const ctx = { progress: () => undefined };
@@ -130,5 +135,55 @@ describe('Privacy and Terms: shared facts', () => {
     ]);
     const securityTxt = readFileSync('src/pages/.well-known/security.txt.ts', 'utf8');
     expect(securityTxt).toContain('security@codedatatools.com');
+  });
+});
+
+describe('About: tool behaviour', () => {
+  it('JSON Formatter keeps large numbers and duplicate keys, and warns about the keys', () => {
+    const res = jsonFormat('{"a":12345678901234567890,"a":2}', undefined, ctx);
+    expect(oneLine(res.output)).toBe('{ "a": 12345678901234567890, "a": 2 }');
+    expect(res.diagnostics.map((d) => d.code)).toEqual(['JSON_DUPLICATE_KEY']);
+  });
+
+  it('YAML to JSON keeps the last duplicate and warns about it and about .nan', () => {
+    const res = yamlToJson('a: 1\na: 2\nb: .nan');
+    expect(oneLine(res.ok ? res.output : '')).toBe('{ "a": 2, "b": null }');
+    expect(res.diagnostics.map((d) => [d.severity, d.code])).toEqual([
+      ['warning', 'YAML_DUPLICATE_KEY'],
+      ['warning', 'YAML_NON_FINITE_NUMBER'],
+    ]);
+  });
+
+  it('JSON, YAML, XML and CSV syntax errors have a line and column', () => {
+    const errors = [
+      jsonFormat('{"a":1,\n "b": }', undefined, ctx),
+      yamlToJson('a: 1\nb: [1'),
+      xmlFormat('<a>\n<b></a>', undefined, ctx),
+      csvToJson('a,b\n"x,1', undefined, ctx),
+    ].map((res) => res.diagnostics.find((d) => d.severity === 'error'));
+    for (const error of errors) {
+      expect(error?.line).toBe(2);
+      expect(error?.column).toBeGreaterThan(0);
+    }
+  });
+
+  it('every tool page has limits, an error reference and technical references', () => {
+    for (const tool of getPublishedTools(registry)) {
+      const text = readFileSync(`src/content/tools/${tool.id}.md`, 'utf8');
+      expect(text, tool.id).toMatch(/^#{2,3} Limits and /m);
+      expect(text, tool.id).toMatch(/^errorReference:\n +- code:/m);
+      expect(tool.references.length, tool.id).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('About and Contact: shared facts', () => {
+  it('name the operator and addresses of the Privacy Policy', () => {
+    const operator = /operated by ([^,]+, an individual based in \w+)/.exec(page('privacy'))?.[1];
+    expect(operator).toBeTruthy();
+    expect(page('about')).toContain(operator);
+    expect(page('contact')).toContain(operator?.split(',')[0]);
+    const addresses = (id: string) => [...new Set(page(id).match(/[\w.]+@[\w.]+\.com/g))].sort();
+    expect(addresses('contact')).toEqual(addresses('privacy'));
   });
 });

@@ -1,22 +1,22 @@
 ---
 title: About CodeDataTools
-description: 'What CodeDataTools is, how its browser-based tools for code, text and data work, what they aim for, and who runs the site.'
-lead: You have a wall of minified JSON, a cron expression nobody remembers writing, or a token you need to look inside. CodeDataTools helps you deal with it in the same tab and get back to work.
+description: 'CodeDataTools is a free set of browser-based tools for code, text and data. How the tools work, how they are tested, and who operates the site.'
+lead: CodeDataTools is a free collection of tools for formatting, validating, converting, comparing and generating code, text and data. The tools run in your browser and need no account. Vipul G, an individual based in India, builds and operates the site.
 highlights:
-  heading: What to expect
+  heading: How the tools work
   items:
+    - icon: lock
+      title: Local processing
+      text: Tools process your input in the browser. It is not uploaded to our servers.
     - icon: terminal
-      title: The tool comes first
-      text: Open a page and start. The workspace is at the top, and the documentation is below it when you want it.
-    - icon: code
-      title: Your input stays with you
-      text: Tools run in your browser. Your input is not uploaded to our servers.
+      title: Tool first, documentation below
+      text: Each tool page opens with the workspace. Instructions, examples and technical references follow it.
     - icon: error
-      title: Errors that help
-      text: When input is broken, the tools aim to show where the problem is and what to do about it.
+      title: Errors with a position
+      text: For JSON, YAML, XML and CSV syntax errors, the message includes the line and column where the parser found the problem.
     - icon: description
-      title: Limits in plain sight
-      text: Each tool page says what the tool does not do, and names the standards it follows.
+      title: Documented limits
+      text: Each tool page states its limits, lists its error and warning codes, and links to the specifications or documentation it refers to.
 dateModified: 2026-12-22
 review:
   status: approved
@@ -24,32 +24,37 @@ review:
   date: 2026-12-22
 ---
 
-## Why it exists
+## Why the tools run locally
 
-Small data jobs come up all day: a config file that will not parse, two API responses that should match but do not, a timestamp in the wrong unit. The job takes a minute, but the data is often something you would rather not paste into a stranger's server.
+Debugging often involves data that you may not want, or be allowed, to send to a third party: a configuration file with internal hostnames, an API response with customer records, or an access token. CodeDataTools handles these tasks with JavaScript in the browser, so formatting a file or decoding a token does not require sending it to a server.
 
-CodeDataTools is built around that problem. The tools do their work in your browser, so using one does not mean handing over the data. The [Privacy Policy](/privacy#see-for-yourself) shows how to check this for yourself.
+You can check this in your browser's Network panel. The Privacy Policy lists [the steps](/privacy#see-for-yourself), and also covers what the site stores on your device and what our hosting provider processes.
 
-## Built for awkward data
+## How conversions handle your data
 
-Tidy examples are easy. Real files have duplicate keys, very large numbers, odd indentation and text in many scripts. We test the tools against inputs like these, and against published standards such as [RFC 8259](https://datatracker.ietf.org/doc/html/rfc8259) for JSON and [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) for Base64.
+Formatting and conversion can change data in ways that are easy to miss. Two examples show how the tools handle large numbers, duplicate keys and unsupported values:
 
-When a conversion cannot keep everything, we would rather tell you than drop it quietly. YAML to JSON, for example, warns you about duplicate keys and values that JSON cannot represent.
+- [JSON Formatter](/json-formatter) keeps the digits of large numbers as you wrote them. It also keeps duplicate keys, and shows a warning about them.
+- [YAML to JSON](/yaml-to-json) keeps only the last value of a duplicate key, because its output is a JSON object with unique keys. It warns you when this happens, and when it replaces a value that JSON does not support, such as `.nan`.
 
-## What we leave out
+Not every change produces a warning. The Terms of Use give [examples of results that may be unexpected](/terms#where-results-can-surprise-you), and each tool page describes its own conversion rules.
 
-There are no accounts and no waiting before a download. The site has a light and a dark theme, works on a phone, and is tested for keyboard use and accessibility. If something gets in your way, [tell us](/contact).
+## How the tools are tested
+
+Automated tests run on every change to the site. They include published test data where it exists: the JSON parser is tested with [JSONTestSuite](https://github.com/nst/JSONTestSuite), and the Base64 tools with the test vectors in [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648#section-10).
+
+The tests also check for accessibility problems with [axe](https://github.com/dequelabs/axe-core), in light and dark themes and at desktop and phone screen sizes. Automated checks do not find every problem. If a tool gives an incorrect result or is difficult to use with a keyboard or screen reader, please [report it](/contact).
 
 ## Built with open source
 
-The site stands on work that other people share:
+CodeDataTools uses the following open-source projects:
 
-- [CodeMirror](https://codemirror.net/) for the editors, [React](https://react.dev/) for the workspaces and [Astro](https://astro.build/) for the pages
-- [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for the type
-- [Material Symbols](https://fonts.google.com/icons) for the icons
+- [Astro](https://astro.build/) generates the pages.
+- [React](https://react.dev/) and [CodeMirror](https://codemirror.net/) provide the tool workspaces and text editors.
+- [Tailwind CSS](https://tailwindcss.com/) provides the styling framework.
+- [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) are the typefaces.
+- [Material Symbols](https://fonts.google.com/icons) provides the icons.
 
-Thank you to everyone who maintains them.
+## <span id="who-runs-it"></span>Operator and contact
 
-## Who runs it
-
-CodeDataTools is built and run by Vipul G, based in India. It is an independent project, so your message goes to the person who can fix the problem. Bug reports, corrections and ideas for new tools are all welcome on the [contact page](/contact).
+CodeDataTools is an independent project operated by Vipul G. To report a bug, correct the documentation or suggest a tool, use the addresses on the [Contact page](/contact).
