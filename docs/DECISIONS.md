@@ -70,8 +70,8 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 **Decision.** Launch with Google Search Console (no page script) and Cloudflare's server-side request metrics only. No GA4 at launch. Optional later: cookieless Cloudflare Web Analytics, after SECURITY.md review. GA4 only with a consent platform and an approved event schema containing no user content.
 **Why.** Any in-page third-party script can read editor contents (SECURITY.md §4). Launch-time analytics value does not justify that exposure or consent complexity.
 
-## ADR-012 Advertising: guide articles only — Accepted (founder, 2026-12-22; Prompt 25)
-**Decision.** Option (a), limited to guide articles: no ad script on tool pages or any other page. Ads are not a launch prerequisite. `AdSlot` is built with a `disabled` state (renders nothing, reserves nothing) so ads can be enabled by config later.
+## ADR-012 Advertising: tool pages and guide articles — Accepted (founder, 2026-12-22; Prompt 25)
+**Decision.** Option (b): ads on tool pages and guide articles, with honest disclosure. No other page loads an ad script. The founder first picked guides only and changed the choice the same day. Ads are not a launch prerequisite. `AdSlot` is built with a `disabled` state (renders nothing, reserves nothing) so ads can be enabled by config later.
 **Question.** AdSense script runs in the page origin and can technically read any DOM content, including editors. Options:
 - (a) Ads only on pages without editors (guides, directory) — lowest risk, lower revenue.
 - (b) Ads on tool pages with honest disclosure ("third-party ad scripts run on this page"), no absolute privacy claim.
@@ -87,16 +87,20 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 | (c) Editors in a cross-origin frame | Ads on tool pages without script access to the editor | Rework of all 39 tools (clipboard, downloads, storage, sizing, accessibility). Google's rules forbid ads inside frames, and the pages read do not say whether an ad page may frame its own editor. Needs Google's confirmation first |
 | (d) Self-hosted sponsor links (new) | Plain link or image from our own origin: no third-party script, no ad cookies, no CSP change, and safe on tool pages | Sponsors must be found by hand. Links need `rel="sponsored"` and a visible label |
 
-**Why (a).** It is the only AdSense option that keeps the promise the tools are built on, and it can be reversed. Moving later from (a) to (b) is a small change; winning back trust after (b) is not. (d) can be added to (a) later and is the better way to earn from tool pages.
+**Accepted trade-off.** The research recommended (a). The founder chose (b), which puts ads where most visits are expected. The cost: Google's ad script will be able to read what people type, paste or generate on those pages, including tokens and passwords. We cannot prevent that, so the site must say so and must not promise otherwise.
 
 **Prompt 25 plan (proposed; details can change when it is built):**
-- Manual ad units on guide articles only. No Auto ads, and no ad script on any other page. A build check fails if one appears.
-- Google's own certified consent message with three buttons, consent optimization and maximum coverage off, and a "Privacy choices" link on ad pages. Restricted data processing for US visitors.
-- A permissive CSP for `/guides/*` only, through `_headers`, so ADR-002 stands. Tested first with `Content-Security-Policy-Report-Only`.
-- Site verification through `ads.txt`, not a script. `/privacy` updated before the first ad.
-- No client-side router while ads are on (ADS_RESEARCH.md §3).
+- Manual ad units only, below the whole workspace (DESIGN.md §5.9) and on guide articles. No Auto ads. A build check fails if an ad script appears on any other page.
+- Google's own certified consent message with three buttons, consent optimization and maximum coverage off, and a "Privacy choices" link on every page with ads. Restricted data processing for US visitors.
+- The ad script loads after the workspace is ready, never receives tool input, and never refreshes when a tool runs.
+- Before the first ad: the tool-page wording in SECURITY.md §6 goes live, and `/privacy`, `/about` and the tool documentation lose every statement that ads make untrue (ADS_RESEARCH.md §3).
+- Tests that assert "no requests except our own" keep covering the site without ads. A second run with ads checks that no tool input appears in any request.
+- Site verification through `ads.txt`, not a script.
 
-**Still open for the founder (AGENTS.md §1a).** The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links". DESIGN.md §5.9 and BUSINESS_STRATEGY.md place the ad below the tool workspace, which (a) leaves empty; guide placement is not designed yet.
+**Still open for the founder (AGENTS.md §1a), before Prompt 25 is built:**
+1. *Sensitive tools.* Recommended: no ads on JWT Decoder and Password Generator, where people handle live credentials.
+2. *CSP.* Recommended: a small Worker that adds a nonce to pages with ads. It changes ADR-002 (no server code) and counts towards the Workers plan. The alternative, a permissive policy in `_headers`, removes most script-injection protection from pages that handle pasted data.
+3. *Ad label.* The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links".
 
 ## ADR-013 Theme handling — Accepted
 **Decision.** `<html class="dark">` strategy. Preference `system | light | dark` in `localStorage` key `cdt:theme`; default `system`. A tiny inline head script (CSP-hashed) applies the class before first paint. Toggle cycles light/dark (system restored via a later settings control). Theme never changes URLs.

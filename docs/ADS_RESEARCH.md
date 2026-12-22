@@ -1,6 +1,6 @@
 # Advertising and consent research (Prompt 25 groundwork)
 
-Checked 2026-12-22. This is research, not legal advice, and it adds no ad code. It answers the first half of RISKS.md Q3 and feeds ADR-012, where the decision is recorded (guide articles only).
+Checked 2026-12-22. This is research, not legal advice, and it adds no ad code. It answers the first half of RISKS.md Q3 and feeds ADR-012, where the decision is recorded (tool pages and guide articles).
 
 **How far to trust this.** The Google pages were read through a fetch tool that returns a summary, mostly from copies one to six weeks old. Read each linked page again before building, because Google changed AdSense consent settings several times in 2026. Items marked *inference* are our reading, not a published rule.
 
@@ -42,12 +42,12 @@ Google's settings that work against this site's privacy position:
 1. **The current CSP blocks AdSense.** Google supports only a nonce-based strict CSP, not a list of allowed domains, and says that a more permissive policy may also be used ([source](https://support.google.com/adsense/answer/16283098?hl=en)). There are two ways to do this:
    - *Permissive policy on ad pages only,* set in `public/_headers`. The site stays assets-only (ADR-002). The rule must first detach the site-wide header with `! Content-Security-Policy`, because Cloudflare joins repeated headers ([source](https://developers.cloudflare.com/workers/static-assets/headers/)).
    - *Nonce policy,* which needs a Worker to write a new nonce into each response. This changes ADR-002. Those requests count towards the Workers plan, fail with 429 above the free limit ([source](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations)), and ignore `_headers`, so the Worker must set every security header itself.
-2. **Keeping the script off tool pages works because each page is a full page load.** The site has no client-side router. Adding one later (for example Astro's `ClientRouter`) would carry the ad script into tool pages.
-3. **What remains exposed with ads on guides only.** Guides share an origin with the tools, so an ad script there can read the `cdt:*` preferences, including favourite and recent tool IDs. It could also open a tool page in a new window and read it, which would be hostile behaviour but is technically possible. Only a separate origin for ads or editors removes this.
-4. **Tool documentation makes promises that ads would break.** At least `jwt-decoder.md` and `random-string-generator.md` say there are no network requests or cookies. These, the approved wording in SECURITY.md §6 and `/privacy` would all need review under option (b).
+2. **Keeping the script off chosen pages works because each page is a full page load.** The site has no client-side router. Adding one later (for example Astro's `ClientRouter`) would carry the ad script into pages without ads.
+3. **Pages without ads are not fully isolated.** All pages share an origin, so an ad script on any page can read the `cdt:*` preferences, including favourite and recent tool IDs. It could also open a tool page in a new window and read it, which would be hostile behaviour but is technically possible. Only a separate origin for ads or editors removes this.
+4. **Tool documentation makes promises that ads would break.** At least `jwt-decoder.md` and `random-string-generator.md` say there are no network requests or cookies. `/privacy` says that only this site's scripts can run, shows the current CSP as proof, and calls browser extensions and the clipboard the only two gaps. All of these must change before the first ad under option (b). "Your input is not uploaded to our servers" stays true.
 
 ## 4. Readiness today
 
 - Production is not deployed, so there is no public site for Google to review.
-- There are two guides, about 260 and 240 words long. That is too little to earn from under option (a), and guides are the only clear ad pages.
+- There are two guides, about 260 and 240 words long. Option (b) does not depend on them, but Google's review looks at the content of the whole site.
 - There is no traffic data, so this document makes no revenue estimate.

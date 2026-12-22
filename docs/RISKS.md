@@ -18,14 +18,14 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | Prompt 16 (recorded) | `ADR-041` / `ADR-042`: D13 HTML Minifier deferred. Accepted by the founder 2026-12-22 |
 | Prompt 18 (recorded) | `ADR-045` (YAML in-house Core Schema vs `yaml@2.9.1`) & `ADR-046` (5-field POSIX cron parser vs deps): both zero-dep in-house. Accepted by the founder 2026-12-22 |
 | Prompt 23 | Q5 legal review; D14 launch timing |
-| Prompt 25 | Ad label and guide ad placement (ADR-012); Q3 consent. ADR-012 itself resolved 2026-12-22: guide articles only |
+| Prompt 25 | Sensitive tools, CSP method and ad label (ADR-012); Q3 consent. Ad pages resolved 2026-12-22: tool pages and guide articles |
 
 ## Risk register
 | ID | Risk | Likelihood | Impact | Mitigation / owner |
 |---|---|---|---|---|
 | K1 | **Commercial: competing against long-established incumbents with a small catalogue**; organic traffic may take many months; no keyword data yet | High | High | Keyword/competitor research (Q1) before wave ordering; focus on differentiated correctness; do not spend on infra/ads until traction data exists |
 | K2 | **AdSense not approved** or approved with low RPM; tool sites with thin content are often rejected | Medium | High | Launch with substantive docs/guides; no revenue assumptions in planning; consider alternatives only after data |
-| K3 | **Privacy vs ads conflict**: ad scripts can read editor contents (SECURITY.md §4) | Certain if ads on tool pages | High (trust, legal) | **Decided 2026-12-22:** ads on guide articles only, no ad script on editor pages (ADR-012) |
+| K3 | **Privacy vs ads conflict**: ad scripts can read editor contents (SECURITY.md §4) | Certain if ads on tool pages | High (trust, legal) | **Accepted by the founder 2026-12-22:** ads on tool pages (ADR-012). Honest wording before the first ad; proposed: no ads on JWT Decoder and Password Generator |
 | K4 | Consent/regulatory requirements (GDPR/ePrivacy, UK, US state laws) once ads/analytics exist | High (when R3) | Medium–High | Certified CMP, legal review (Q5) |
 | T1 | Island framework JS cost misses Lighthouse ≥95 on tool pages | Medium | Medium | ADR-004 spike with measured budgets |
 | T2 | CodeMirror + large files: memory/jank on mobile | Medium | Medium | Benchmarks (ADR-010/023), degradation modes, hard limits |

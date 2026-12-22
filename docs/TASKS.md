@@ -119,7 +119,7 @@ Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.
 ## Prompt 25 — AdSense and consent
 Gated on AdSense approval and consent requirements (RISKS.md Q3). AdSlot live states, CSP changes, consent, with/without-ads evaluation. 3–6 d excluding approval wait.
 
-**Groundwork done 2026-12-22:** requirements in ADS_RESEARCH.md, ADR-012 accepted by the founder (guide articles only). **Open, with the founder:** the ad label and the guide ad placement. **Also needed first:** the production site and more guides.
+**Groundwork done 2026-12-22:** requirements in ADS_RESEARCH.md, ADR-012 accepted by the founder (tool pages and guide articles). **Open, with the founder:** ads on sensitive tools, the CSP method and the ad label. **Also needed first:** the production site.
 
 ## Prompt 26 — Keyword research and catalogue expansion
 Ongoing. ADR-028 recommends a first research pass before Prompt 13.
