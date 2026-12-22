@@ -39,7 +39,9 @@ faq:
     answer: 'Yes. All diff output renders strictly as escaped plain text nodes—HTML tags, scripts, and markup are never executed or injected via innerHTML.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

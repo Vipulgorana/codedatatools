@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'word-counter',
   slug: 'word-counter',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['text'], output: ['report'] },
   relatedToolIds: ['case-converter', 'text-diff'],
   featured: false,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,

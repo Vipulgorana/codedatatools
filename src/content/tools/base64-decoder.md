@@ -49,7 +49,9 @@ faq:
     answer: Standard Base64 (RFC 4648 §4) uses + and /, whereas Base64URL (RFC 4648 §5) uses - and _. Mixing both alphabets in one token indicates corruption or concatenated payloads.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

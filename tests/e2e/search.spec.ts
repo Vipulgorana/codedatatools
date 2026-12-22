@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-/** Production build: palette searches the real published index (12 JSON tools; 28 incomplete drafts excluded). */
+/** Production build: palette searches the real published index (39 tools; the draft HTML Minifier is excluded). */
 test.describe('command palette — production catalogue', () => {
   test('index is fetched only on open; lists published tool; Esc restores focus', async ({
     page,
@@ -38,7 +38,7 @@ test.describe('command palette — production catalogue', () => {
     await expect(page.locator('#cdt-search [role="option"]').first()).toContainText(
       'JSON Minifier',
     );
-    await page.locator('#cdt-search input[type="search"]').fill('base64');
+    await page.locator('#cdt-search input[type="search"]').fill('html minifier');
     await expect(page.locator('[data-palette-message]')).toContainText('No tools match');
   });
 
@@ -60,12 +60,19 @@ test.describe('command palette — production catalogue', () => {
     expect(res.headers()['x-robots-tag']).toContain('noindex');
     const data = await res.json();
     expect(data.v).toBe(1);
-    expect(data.tools).toHaveLength(12);
+    expect(data.tools).toHaveLength(39);
     expect(data.tools.every((t: { draft?: boolean }) => t.draft === undefined)).toBe(true);
     expect(data.categories.map((c: { id: string }) => c.id)).toEqual([
       'json-tools',
       'xml-tools',
+      'sql-tools',
+      'encoding-tools',
+      'html-tools',
+      'css-tools',
+      'generator-tools',
+      'text-tools',
       'yaml-tools',
+      'developer-tools',
     ]);
   });
 });

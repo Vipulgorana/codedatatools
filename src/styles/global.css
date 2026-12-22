@@ -393,6 +393,23 @@
 .cdt-prose :is(code, strong, a) {
   overflow-wrap: anywhere; /* long identifiers must not widen a 320px page (WCAG 1.4.10) */
 }
+.cdt-prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cdt-prose :is(th, td) {
+  border-bottom: 1px solid var(--cdt-border);
+  padding: var(--spacing-sm);
+  text-align: left;
+  vertical-align: top;
+  color: var(--cdt-on-surface-secondary);
+}
+.cdt-prose td code {
+  white-space: nowrap;
+}
+.cdt-prose th {
+  color: var(--cdt-on-surface);
+}
 .cdt-prose pre {
   overflow-x: auto;
   border: 1px solid var(--cdt-border);

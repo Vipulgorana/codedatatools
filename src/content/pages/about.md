@@ -1,4 +1,12 @@
-# About CodeDataTools
+---
+title: About CodeDataTools
+description: 'What CodeDataTools is, how its browser-based tools for code, text and data work, what they aim for, and who runs the site.'
+dateModified: 2026-12-22
+review:
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
+---
 
 CodeDataTools is a set of online tools for everyday work with code, text and data. You can format, check, convert and compare data without creating an account.
 

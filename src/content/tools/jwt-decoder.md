@@ -59,7 +59,9 @@ faq:
     answer: All decoding runs locally inside your browser without network requests, logging, cookies, or token storage. Even so, avoid pasting live production secrets on shared or untrusted computers.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

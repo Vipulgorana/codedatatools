@@ -17,7 +17,7 @@ const PROMPT_17_IDS = [
 ] as const;
 
 describe('Prompt 17 — Generators & text utilities category audit', () => {
-  it('keeps all six tools as drafts with complete metadata, unique SEO/aliases, and references', () => {
+  it('keeps all six tools published with complete metadata, unique SEO/aliases, and references', () => {
     const tools = registry.tools.filter((t) => (PROMPT_17_IDS as readonly string[]).includes(t.id));
     expect(tools).toHaveLength(6);
 
@@ -40,7 +40,7 @@ describe('Prompt 17 — Generators & text utilities category audit', () => {
     );
 
     for (const t of tools) {
-      expect(t.status, t.id).toBe('draft');
+      expect(t.status, t.id).toBe('published');
       expect(['generator-tools', 'text-tools'], t.id).toContain(t.primaryCategory);
       expect(t.engine?.module, t.id).toBeTruthy();
       expect(t.limits, t.id).toBeDefined();
@@ -69,14 +69,14 @@ describe('Prompt 17 — Generators & text utilities category audit', () => {
     }
   });
 
-  it('has draft documentation for all six tools whose examples execute cleanly via real engines', async () => {
+  it('has approved documentation for all six tools whose examples execute cleanly via real engines', async () => {
     for (const id of PROMPT_17_IDS) {
       const tool = registry.tools.find((t) => t.id === id);
       const entry = await getEntry('tools', id);
       expect(tool, id).toBeDefined();
       expect(entry, `Missing docs for ${id}`).toBeDefined();
       if (!tool || !tool.engine || !entry) continue;
-      expect(entry.data.review.status, `${id} review.status`).toBe('draft');
+      expect(entry.data.review.status, `${id} review.status`).toBe('approved');
       expect(entry.data.examples.length, `${id} examples`).toBeGreaterThanOrEqual(2);
       expect(entry.data.faq.length, `${id} faq`).toBeGreaterThanOrEqual(3);
       const mod = (await loadEngine(tool.engine.module)) as { engine: Engine };
@@ -104,7 +104,7 @@ describe('Prompt 17 — Generators & text utilities category audit', () => {
           'text-tools',
         ].includes(t.primaryCategory)
           ? { ...t, status: 'published' as const }
-          : t,
+          : { ...t, status: 'draft' as const },
       ),
     };
     const routes = buildSlugRoutes(published34);

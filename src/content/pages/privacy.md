@@ -1,6 +1,12 @@
-# Privacy Policy
-
-Effective [[EFFECTIVE_DATE]]
+---
+title: Privacy Policy
+description: 'How CodeDataTools handles your data: tools run in your browser, input is not uploaded, and only a few preferences are saved locally.'
+dateModified: 2026-12-22
+review:
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
+---
 
 CodeDataTools (codedatatools.com) is run by Vipul G ("we"), an individual based in India. This policy explains what happens to your data when you use the site.
 
@@ -30,7 +36,7 @@ The site sets no cookies of its own. It has no analytics scripts, advertising or
 
 ## Hosting
 
-The site is served by Cloudflare. As with any website, your browser sends Cloudflare your IP address, browser details and the address of the page you request. Page addresses never contain your tool input. Cloudflare uses this information to deliver and protect the site, and shows us request and error statistics. These are available to us for [[LOG_RETENTION]].
+The site is served by Cloudflare. As with any website, your browser sends Cloudflare your IP address, browser details and the address of the page you request. Page addresses never contain your tool input. Cloudflare uses this information to deliver and protect the site, and shows us request and error statistics. It may also ask your browser to tell it when a connection to the site fails.
 
 Cloudflare may process this data in other countries. Its own [privacy policy](https://www.cloudflare.com/privacypolicy/) explains how it handles it.
 

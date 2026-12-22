@@ -78,7 +78,9 @@ faq:
     answer: 'No. Only standard YAML 1.2 Core Schema tags (!!null, !!bool, !!int, !!float, !!str, !!seq, !!map) are accepted.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

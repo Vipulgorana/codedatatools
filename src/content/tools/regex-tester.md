@@ -45,7 +45,9 @@ faq:
     answer: 'No. Patterns are compiled solely with new RegExp(pattern, flags), and your pattern and test text are not uploaded to our servers or written to browser storage.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

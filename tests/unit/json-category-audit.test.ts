@@ -105,9 +105,10 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
     if (!jsonCat) return;
     const publishedJsonRegistry: Registry = {
       categories: registry.categories,
-      tools: registry.tools.map((t) =>
-        t.primaryCategory === 'json-tools' ? { ...t, status: 'published' as const } : t,
-      ),
+      tools: registry.tools.map((t) => ({
+        ...t,
+        status: t.primaryCategory === 'json-tools' ? ('published' as const) : ('draft' as const),
+      })),
     };
     const routes = buildSlugRoutes(publishedJsonRegistry);
     for (const tool of publishedJsonRegistry.tools.filter(

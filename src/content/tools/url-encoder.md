@@ -37,7 +37,9 @@ faq:
     answer: No. Encoding transforms character strings locally per ECMAScript URI/RFC 3986 byte rules with zero network requests.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

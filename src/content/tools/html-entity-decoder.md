@@ -41,7 +41,9 @@ faq:
     answer: Unknown named entities and malformed references without digits are never stripped or errored out; they stay verbatim in the decoded output with an informational notice.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

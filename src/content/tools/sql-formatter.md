@@ -57,7 +57,9 @@ faq:
     answer: 'Choose PostgreSQL. Only the PostgreSQL dialect treats $$...$$ and $tag$...$tag$ as quoted text. Under Standard SQL or MySQL those delimiters are ordinary tokens, so spacing inside the function body can change.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

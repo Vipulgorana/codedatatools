@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'jwt-decoder',
   slug: 'jwt-decoder',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['jwt'], output: ['json'] },
   relatedToolIds: ['base64-decoder', 'json-formatter', 'json-validator'],
   featured: true,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 512 * 1024,

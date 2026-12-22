@@ -128,6 +128,13 @@ describe('SEO rules (built-output checker)', () => {
     ).toMatch(/duplicate title/);
   });
 
+  it('ignores markup inside a sample input attribute, but not a second real title', () => {
+    const add = (html: string) =>
+      run(mutate('tools.html', (s) => s.replace('</body>', `${html}</body>`)));
+    expect(add('<div data-sample="<title>Demo</title><h1>Hello</h1>"></div>')).toBe('');
+    expect(add('<title>Demo</title>')).toMatch(/exactly one non-empty <title>/);
+  });
+
   it('detects wrong, relative, trailing-slash or missing canonicals', () => {
     expect(
       run(

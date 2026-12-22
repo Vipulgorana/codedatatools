@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'unix-timestamp-converter',
   slug: 'unix-timestamp-converter',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['timestamp'], output: ['text'] },
   relatedToolIds: ['cron-expression-parser', 'uuid-generator'],
   featured: true,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,

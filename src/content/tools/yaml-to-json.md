@@ -82,7 +82,9 @@ faq:
     answer: 'No. Anchor resolution enforces a strict 100-alias-expansion limit, cycle detection, and 200,000-node ceiling.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Type mapping (YAML 1.2 Core Schema → JSON)

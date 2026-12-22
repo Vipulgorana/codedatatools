@@ -11,7 +11,7 @@ export const TEMPLATE_READY = {
   category: true, // Prompt 08 (categories exist only with published members)
   tool: true, // Prompt 12 (workspace + docs layout)
   guide: true, // Prompt 12 (approved guides)
-  info: false, // legal & about pages, Prompt 23
+  info: true, // Prompt 23 (legal, about and contact pages)
 } as const;
 
 export interface ReviewState {

@@ -99,7 +99,12 @@ describe('navigation model', () => {
       { label: 'All Tools', href: '/tools' },
       { label: 'Guides', href: '/guides' },
     ]);
-    expect(nav.footer.map((c) => c.heading)).toEqual(['Featured Tools', 'Categories', 'Resources']);
+    expect(nav.footer.map((c) => c.heading)).toEqual([
+      'Featured Tools',
+      'Categories',
+      'Resources',
+      'Legal',
+    ]);
   });
 
   it('lists only published featured tools and categories with published members', () => {
@@ -115,6 +120,7 @@ describe('navigation model', () => {
     );
     expect(byHeading['Featured Tools']).toEqual(['/a-tool']);
     expect(byHeading['Categories']).toEqual(['/cat-a', '/cat-b']);
-    expect(byHeading['Resources']).toEqual(['/tools', '/guides']);
+    expect(byHeading['Resources']).toEqual(['/tools', '/guides', '/about', '/contact']);
+    expect(byHeading['Legal']).toEqual(['/privacy', '/terms']);
   });
 });

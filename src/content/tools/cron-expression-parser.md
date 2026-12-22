@@ -41,7 +41,9 @@ faq:
     answer: 'Because upcoming runs are evaluated directly against target IANA wall-clock parts via Intl.DateTimeFormat, nonexistent local times during spring-forward transitions are skipped while repeated fall-back times appear at each distinct UTC instant.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

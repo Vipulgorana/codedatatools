@@ -33,7 +33,9 @@ faq:
     answer: Numeric &#39; works identically in legacy HTML 4 parsers as well as HTML5 and XML, whereas &apos; was standardized for HTML only in HTML5. Named mode uses &apos; and both decode identically back to "'".
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

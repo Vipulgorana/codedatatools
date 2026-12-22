@@ -37,7 +37,9 @@ faq:
     answer: No. Uploaded or dropped files are read directly into a raw byte buffer without UTF-8 validation, BOM stripping, or line-ending normalization.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

@@ -2,7 +2,7 @@
  * Single manifest of every generated page's SEO (build time). The sitemap is derived from this,
  * and every page renders the same PageSeo, so sitemap membership and robots tags cannot drift.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { categoryPageData, directoryData } from '../layout/discovery';
 import { registry } from '../registry';
 import {
@@ -18,9 +18,11 @@ import {
   guideSeo,
   guidesIndexSeo,
   homeSeo,
+  infoSeo,
   toolSeo,
   type PageSeo,
 } from './meta';
+import { breadcrumbList } from './jsonld';
 import { TEMPLATE_READY, contentProblems } from './readiness';
 
 export const HOME_COPY = {
@@ -115,6 +117,29 @@ export async function guidesIndexPage(): Promise<PageSeo> {
   });
 }
 
+export const INFO_PAGE_IDS = ['about', 'contact', 'privacy', 'terms'] as const;
+export type InfoPageId = (typeof INFO_PAGE_IDS)[number];
+
+/** Throws when a legal or site page is missing, unapproved or contains placeholders. */
+export async function infoEntry(id: InfoPageId): Promise<CollectionEntry<'pages'>> {
+  const entry = await getEntry('pages', id);
+  const problems = contentProblems(entry?.data.review, [entry?.body ?? '']);
+  if (!entry || problems.length)
+    throw new Error(`page "${id}" is not ready: ${problems.join('; ')}`);
+  return entry;
+}
+
+export function infoPage(entry: CollectionEntry<'pages'>): PageSeo {
+  const { title, description } = entry.data;
+  const path = `/${entry.id}`;
+  const breadcrumb = [
+    { name: 'Home', path: '/' },
+    { name: title, path },
+  ];
+  const seo = infoSeo({ title, description, path, ready: TEMPLATE_READY.info });
+  return { ...seo, breadcrumb, jsonLd: [breadcrumbList(breadcrumb)] };
+}
+
 export interface SitemapEntry {
   loc: string;
   lastmod?: string;
@@ -134,6 +159,10 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
   const guides = await publishedGuides();
   if (guides.length) add(await guidesIndexPage());
   for (const g of guides) add(guidePage(g), g.data.dateModified);
+  for (const id of INFO_PAGE_IDS) {
+    const entry = await infoEntry(id);
+    add(infoPage(entry), entry.data.dateModified);
+  }
   return entries;
 }
 
@@ -145,6 +174,7 @@ export async function livePaths(): Promise<Set<string>> {
   const guides = await publishedGuides();
   if (guides.length) paths.add('/guides');
   for (const g of guides) paths.add(`/guides/${g.id}`);
+  for (const id of INFO_PAGE_IDS) paths.add(`/${id}`);
   return paths;
 }
 

@@ -106,12 +106,12 @@ Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics p
 
 ## 10. Launch checklist (production)
 - [ ] All CI gates green on `main`.
-- [ ] Manual device and screen reader checks done (TESTING.md §9).
+- [ ] Manual device and screen reader checks done (TESTING.md §9): iPhone and screen reader reported done, Windows contrast theme open.
 - [ ] Preview manually reviewed against Stitch screens.
 - [ ] 404 returns 404; `www` and `http` redirect correctly; trailing-slash behaviour matches ADR-015.
 - [ ] Headers and CSP verified on production (no violations in console), HSTS added.
 - [ ] robots.txt allows crawl; sitemap lists only published pages.
-- [ ] Privacy policy, terms, about, contact published (drafts and missing facts: `docs/legal/README.md`).
+- [x] Privacy policy, terms, about, contact published (`src/content/pages/`, open legal questions: `docs/legal/README.md`).
 - [ ] `security@codedatatools.com` and `support@codedatatools.com` each receive a test message from an outside address, and `/.well-known/security.txt` returns 200.
 - [ ] Rich Results Test run on one tool page, one guide and one category page.
 - [ ] Search Console verified, sitemap submitted.

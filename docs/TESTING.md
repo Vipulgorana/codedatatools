@@ -141,7 +141,7 @@ Prompt 22 automated what a browser can emulate: 320 px reflow (400 % zoom), text
 
 **Windows contrast theme:** repeat one tool page with a real theme (Settings → Accessibility → Contrast themes); Chromium emulation is covered.
 
-Record the date, device, version and result here.
+**Results:** the founder reported the iPhone and screen reader checks done on 2026-12-22, without device or version details. They were done while 12 tools were published. The Windows contrast theme check is not reported yet.
 
 ## 10. Search benchmark (`pnpm bench:search`, Prompt 09)
 Synthetic catalogues = the 40 fixture tools repeated with unique names (real field lengths); 12 representative queries × 200 runs after warm-up; Node v24.14.0, Windows x64, Intel i7-9700 (8 cores). Measured 2026-12-15:

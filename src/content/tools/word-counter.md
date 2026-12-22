@@ -29,7 +29,9 @@ faq:
     answer: Paragraphs count non-whitespace text blocks separated by one or more blank lines.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

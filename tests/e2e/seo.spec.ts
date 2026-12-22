@@ -8,6 +8,7 @@ test('every internally linked page returns 200 at its canonical URL', async ({ r
   for (let path = queue.shift(); path; path = queue.shift()) {
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status(), path).toBe(200);
+    if (!res.headers()['content-type']?.startsWith('text/html')) continue; // security.txt
     const html = await res.text();
     expect(html, path).toContain(`<link rel="canonical" href="https://codedatatools.com${path}">`);
     for (const m of html.matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g)) {
@@ -37,7 +38,7 @@ test('duplicate URL forms redirect to the canonical path', async ({ request }) =
 });
 
 test('unknown and draft URLs return a noindex 404', async ({ request }) => {
-  for (const path of ['/no-such-page', '/guides/no-such-guide', '/xml-formatter']) {
+  for (const path of ['/no-such-page', '/guides/no-such-guide', '/html-minifier']) {
     const res = await request.get(path);
     expect(res.status(), path).toBe(404);
     expect(await res.text(), path).toContain('<meta name="robots" content="noindex, nofollow">');

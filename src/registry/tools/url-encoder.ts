@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'url-encoder',
   slug: 'url-encoder',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['text'], output: ['url-encoded'] },
   relatedToolIds: ['url-decoder', 'base64-encoder', 'json-escape'],
   featured: false,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 5 * 1024 * 1024,

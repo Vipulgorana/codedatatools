@@ -87,7 +87,9 @@ faq:
     answer: 'By default an element becomes a JSON array only when it repeats under the same parent, so a list with one entry is converted to a single value. Set Child elements to Always arrays when your code needs one consistent shape.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

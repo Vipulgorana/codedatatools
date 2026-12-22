@@ -31,7 +31,9 @@ faq:
     answer: 'UPPERCASE, lowercase, Title Case, and Sentence case preserve spaces and punctuation. Identifier modes (camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE) normalize separators per line while preserving line breaks.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

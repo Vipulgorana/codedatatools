@@ -4,7 +4,7 @@
 
 CodeDataTools (`https://codedatatools.com`) is a static-first platform of free, browser-based developer utilities for code, text and data. The goal is to compete on correctness, speed, accessibility, privacy and genuinely useful technical documentation — not on catalogue size or promotional copy.
 
-**JSON Category Published (Prompts 11–13J) — Prompt 14.0 Corrective Checkpoint Complete Locally (awaiting hosted CI pass before Prompt 14 XML/SQL).** All `12` JSON tools (`json-minifier`, `json-formatter`, `json-validator`, `json-escape`, `json-unescape`, `json-to-csv`, `json-to-yaml`, `json-to-xml`, `json-viewer`, `json-diff`, `json-to-typescript`, `json-repair`) and `2` supporting technical guides are approved and published (`20` indexable routes in `sitemap.xml` across `/`, `/tools`, `/json-tools`, `/xml-tools`, `/yaml-tools`, `/guides`, guides, and JSON tools, plus `404.html` `noindex` = `21` built `.html` files), while the remaining `28` non-JSON tools stay `draft` and excluded from production builds and search indexes. Legal pages (`/about`, `/privacy`, `/terms`, `/contact`) are not yet built (deferred to Prompt 23 / `Q5`). In `pnpm dev`, complete draft implementations (when present) appear automatically with dev-only `Draft` badges via `src/layout/dev-discovery.ts`.
+**39 of 40 tools published in the registry (HTML Minifier deferred, ADR-042), plus two guides and the privacy, terms, about and contact pages.** Prompt 23 is in progress: a noindex preview runs on Cloudflare Workers, and the production site is not deployed yet. Current state and open items: [docs/TASKS.md](docs/TASKS.md).
 
 ## Documentation map
 

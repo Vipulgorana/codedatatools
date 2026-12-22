@@ -21,7 +21,8 @@ export default {
   },
   relatedToolIds: ['text-diff', 'cron-expression-parser', 'case-converter'],
   featured: true,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   seo: {
     title: 'Regex Tester Online – JavaScript Match & Replace',

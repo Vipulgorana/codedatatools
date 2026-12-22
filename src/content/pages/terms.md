@@ -1,6 +1,12 @@
-# Terms of Use
-
-Effective [[EFFECTIVE_DATE]]
+---
+title: Terms of Use
+description: 'The terms for using CodeDataTools: free use for personal and commercial work, your responsibilities, and the limits of our liability.'
+dateModified: 2026-12-22
+review:
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
+---
 
 These terms apply when you use CodeDataTools (codedatatools.com), run by Vipul G ("we"), an individual based in India. If you do not agree with them, please do not use the site.
 

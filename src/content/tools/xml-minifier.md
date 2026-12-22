@@ -94,7 +94,9 @@ faq:
     answer: 'No. Empty elements keep the form used in the input. The two forms are equivalent in XML, but some consumers treat them differently, so the minifier only removes whitespace and, if you ask for it, comments.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases
