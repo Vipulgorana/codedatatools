@@ -1,5 +1,5 @@
 ---
-definition: Conservatively repair common near-JSON syntax errors locally in your browser without guessing missing values or silently dropping errors. JSON Repair handles trailing commas, JavaScript comments, single-quoted strings, simple unquoted keys, Python True/False/None literals, and raw control characters inside strings, lists every change line by line, and revalidates output against strict RFC 8259 before presenting the result.
+definition: Conservatively repair common near-JSON syntax errors locally in your browser without guessing missing values or silently dropping errors. JSON Repair handles trailing commas, JavaScript comments, single-quoted strings, simple unquoted keys, Python True/False/None literals, and raw control characters inside strings, lists up to 50 changes with their line and column and reports the total, and revalidates output against strict RFC 8259 before presenting the result.
 steps:
   - Paste malformed near-JSON into Malformed JSON input, upload a file, or click Sample.
   - Pick an Output format (2 spaces, 4 spaces, or Compact) in the toolbar (or Options on mobile).
@@ -34,9 +34,9 @@ errorReference:
   - code: REPAIR_NO_CHANGES
     description: 'Info notice indicating the input was already valid RFC 8259 JSON with zero repairs needed.'
   - code: REPAIR_AMBIGUOUS_SYNTAX
-    description: 'Error (refused). Missing values, missing colons, missing commas, or structural ambiguities where repairing would require guessing user intent.'
+    description: 'Error (refused). Missing values, missing colons, missing commas, numbers starting with a dot or plus sign (.5, +1), or structural ambiguities where repairing would require guessing user intent.'
   - code: REPAIR_UNSUPPORTED_CONSTRUCT
-    description: 'Error (refused). Constructs such as NaN, Infinity, undefined, hex literals (0x10), leading-zero or bare-decimal numbers (.5) cannot be converted cleanly without changing meaning.'
+    description: 'Error (refused). Constructs such as NaN, Infinity, undefined, hex literals (0x10), and numbers with a leading zero (01) or a trailing dot (1.) cannot be converted cleanly without changing meaning.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (repaired output still valid). Duplicate object keys stay in original order.'
   - code: OUTPUT_TOO_LARGE
@@ -73,7 +73,7 @@ errorReference:
     description: 'Multiple top-level values or NDJSON lines cannot be repaired into a single JSON root without structural rewriting.'
 faq:
   - question: How is JSON Repair different from JSON Validator?
-    answer: JSON Validator checks strict RFC 8259 syntax cleanly without altering tokens. JSON Repair applies heuristic fixes to known near-JSON mistakes, explicitly reports every change made, and revalidates the result against strict RFC 8259—always distinguishing repaired output from valid original input.
+    answer: JSON Validator checks strict RFC 8259 syntax cleanly without altering tokens. JSON Repair applies heuristic fixes to known near-JSON mistakes, reports how many changes it made and lists the first 50, and revalidates the result against strict RFC 8259—always distinguishing repaired output from valid original input.
   - question: Which syntax errors are NOT repaired automatically?
     answer: 'Anything ambiguous or value-inventing is rejected cleanly: missing values ({"a": }), missing commas or colons, unclosed quotes or brackets, multiple JSON documents (NDJSON), NaN, Infinity, undefined, and non-standard numeric spellings such as hex (0x10) or bare decimals (.5).'
   - question: Does JSON Repair overwrite my original text?
@@ -93,6 +93,14 @@ review:
 
 - **Supported deterministic repairs:** Trailing commas before `}` or `]`, `//` and `/* ... */` comments, single-quoted `'...'` strings/keys, unquoted identifier keys (`foo:`), Python `True` / `False` / `None`, raw C0 control characters inside strings, and outer NBSP whitespace.
 - **Rejected without guessing:** Empty missing values (`{"a": }`), missing colons/commas, unclosed strings or containers, `NaN`, `Infinity`, `undefined`, hex/octal/leading-zero/bare-decimal numbers, unsupported `\x` escapes, and multi-root NDJSON streams.
+
+## Common errors and troubleshooting
+
+- **"Missing comma or unexpected token" in a line that has its commas (`REPAIR_AMBIGUOUS_SYNTAX`):** Look for an unescaped quote just before the reported column. In `'it's'` or `"5" wide"` the string ends early. Escape the inner quote with a backslash.
+- **Curly quotes are refused:** Word processors and chat apps can turn `"` into `“` and `”`. Replace them with straight quotes. They are not converted automatically because they can also be part of the text.
+- **Extra text around the JSON:** A trailing semicolon, a `callback(...)` wrapper or a second document after the first is refused. Delete the extra text, or repair each document separately.
+- **Cut-off input (`JSON_UNEXPECTED_END`, `JSON_UNTERMINATED_STRING`):** The end of a truncated response is unknown, so brackets and quotes are not added. Get the complete document again.
+- **No repairs are listed, yet a file path is wrong:** `"C:\new\temp"` is valid JSON in which `\n` is a line break and `\t` is a tab. Write `"C:\\new\\temp"` instead.
 
 ## Limits and resource protection
 

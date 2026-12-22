@@ -62,6 +62,14 @@ review:
 - **No silent trimming:** Surrounding spaces are preserved unless outside quotes cause `JSON_TRAILING_CONTENT` in quoted mode.
 - **Unicode surrogate pairs:** Adjacent valid high (`\uD800`–`\uDBFF`) and low (`\uDC00`–`\uDFFF`) escapes merge into one code point; lone surrogate escapes produce a warning (`INPUT_UNPAIRED_SURROGATE`) instead of crashing.
 
+## Common errors and troubleshooting
+
+- **`{"a":"b"}` is refused (`JSON_UNESCAPED_QUOTE`):** That is ordinary JSON, not an escaped string, so there is nothing to decode. Use [JSON Formatter](/json-formatter) to read it.
+- **A quoted string is refused at column 2:** There is a space or another character before the opening quote, so **Auto** treats the input as an unquoted body. Delete whatever comes before the quote.
+- **Backslashes remain in the result:** The text may have been escaped twice. Copy the output into the input and run it once more, but only if the backslashes left are escapes and not part of the text, as in a file path.
+- **A Windows path is refused, or gains line breaks (`JSON_INVALID_ESCAPE`):** `C:\new\Users` is not escaped text. `\n` would become a line break and `\U` is not a JSON escape. A path that was escaped has two backslashes in each place.
+- **`\'` is refused:** JavaScript and Python allow it, but JSON does not. Replace `\'` with `'`.
+
 ## Limits and resource protection
 
 - **Local Web Worker processing:** Inputs larger than `256 KiB` run in a background Web Worker with **Cancel** and a `30 s` timeout.

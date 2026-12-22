@@ -86,6 +86,13 @@ review:
 - **Type coercion protection:** Ambiguous strings (`true`, `false`, `null`, `~`, `yes`, `no`, `on`, `off`, numeric patterns, `12:30`, dates such as `2026-12-16`, leading indicators like `-` or `#`, or empty `""`) are double-quoted cleanly.
 - **Duplicate keys disclosure:** While JSON allows repeated keys syntactically (and this converter emits them verbatim with a warning), standard YAML mappings forbid duplicate keys; resolve duplicate keys in JSON before passing the YAML to strict validators.
 
+## Common errors and troubleshooting
+
+- **A YAML parser rejects the result because of a repeated key (`JSON_DUPLICATE_KEY`):** The JSON has the same key twice and both were kept. Remove one of them in the JSON.
+- **Keys such as `"on"`, `"n"` or `"8080"` have quotes:** They would otherwise be read as a boolean or a number by some parsers. The quotes are not part of the key.
+- **A long text stays on one line with `\t` or `\r\n` in it:** Block style (`|`) is used only for text without tabs and carriage returns. The value is unchanged. If you don't need Windows line endings, replace `\r\n` with `\n` in the JSON first.
+- **One JSON object per line refused (`JSON_TRAILING_CONTENT`):** Convert one line at a time, or wrap the lines in an array.
+
 ## Limits and resource protection
 
 - **Local Web Worker conversion:** Inputs above `128 KiB` run locally in a Web Worker with **Cancel** and a `30 s` timeout.

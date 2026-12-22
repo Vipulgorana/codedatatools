@@ -95,6 +95,13 @@ review:
 - **Non-reversible type details:** XML text elements carry raw strings, numbers, and booleans uniformly (`null` and `""` both produce `<tag />`), and key sanitization (`XML_KEY_SANITIZED`) normalizes illegal tag characters.
 - **Duplicate keys:** Repeated keys in a JSON object are emitted as sibling XML elements in original order and flagged with `JSON_DUPLICATE_KEY`.
 
+## Common errors and troubleshooting
+
+- **Element names differ from the JSON keys (`XML_KEY_SANITIZED`):** `first name` becomes `first_name`, `2` becomes `_2` and `soap:Body` becomes `soap_Body`. Namespace prefixes are not supported, so add them after the conversion.
+- **Two different keys became the same element:** `a b` and `a_b` both turn into `<a_b>`. Rename one of them in the JSON if the receiving system must tell them apart.
+- **`@id` became an element named `_id`:** Turn on **Map @key fields to attributes**. Only simple values can be attributes, so an `@` key that holds an object or array stays an element.
+- **A character is refused (`XML_UNSUPPORTED_CHARACTER`):** XML 1.0 cannot contain characters such as `U+0000`, not even as an escape. Remove it from the JSON string at the reported position, or encode that value, for example as Base64.
+
 ## Limits and resource protection
 
 - **Local Web Worker conversion:** Inputs above `128 KiB` run in a Web Worker with **Cancel** and a `30 s` timeout.

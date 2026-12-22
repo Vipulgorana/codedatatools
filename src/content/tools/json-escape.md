@@ -57,6 +57,13 @@ review:
 - **Single-pass behavior:** Processes your input once without stripping leading/trailing spaces or guessing whether text was already escaped.
 - **Unpaired UTF-16 surrogates:** Emits `\uXXXX` and raises an `INPUT_UNPAIRED_SURROGATE` warning noting the RFC 8259 UTF-8 interchange caveat.
 
+## Common errors and troubleshooting
+
+- **Every backslash is doubled:** The input was already escaped. `\n` typed as two characters becomes `\\n`. Decode it with [JSON Unescape](/json-unescape) first, or use it as it is.
+- **The result fails when pasted as a complete JSON value:** The default output has no surrounding quotes. Turn on **Wrap output in double quotes**, or paste it between quotes that are already there.
+- **A `</script>` sequence ends the script block early:** Turn on **Escape forward slash (\/)** so the output contains `<\/script>`, which decodes to the same text.
+- **Unpaired surrogate warning (`INPUT_UNPAIRED_SURROGATE`):** Half of an emoji or other character is missing, often because the text was cut at a fixed length. Copy the text again from its source.
+
 ## Limits and resource protection
 
 - **Local Web Worker execution:** Inputs above `128 KiB` run in a background Web Worker with **Cancel** and a `30 s` timeout. Your input is not uploaded to our servers.

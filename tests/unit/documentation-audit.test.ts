@@ -12,19 +12,6 @@ import { registry } from '../../src/registry';
 
 const tools = registry.tools.filter((t) => t.engine);
 
-/** Published 2026-12-16 without a troubleshooting section; the founder decides on new prose. */
-const TROUBLESHOOTING_PENDING = [
-  'json-diff',
-  'json-escape',
-  'json-repair',
-  'json-to-csv',
-  'json-to-typescript',
-  'json-to-xml',
-  'json-to-yaml',
-  'json-unescape',
-  'json-viewer',
-];
-
 /** Raised only by the JSON serializer that lives in the module YAML Formatter shares. */
 const OTHER_TOOL_CODES: Record<string, readonly string[]> = {
   'yaml-formatter': [
@@ -82,10 +69,7 @@ describe('Prompt 19 — documentation audit', () => {
     expect(entry.data.faq.length, 'faq').toBeLessThanOrEqual(6);
     expect(tool.references.length, 'references').toBeGreaterThanOrEqual(1);
     expect(entry.body, 'limits section').toMatch(/^#{2,3} Limits/m);
-    const hasTroubleshooting = /^## .*troubleshooting/im.test(entry.body ?? '');
-    expect(hasTroubleshooting, 'troubleshooting section').toBe(
-      !TROUBLESHOOTING_PENDING.includes(id),
-    );
+    expect(entry.body, 'troubleshooting section').toMatch(/^## .*troubleshooting/im);
   });
 
   it.each(tools.map((t) => t.id))('%s documents every engine code', async (id) => {

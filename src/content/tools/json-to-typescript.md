@@ -81,6 +81,14 @@ review:
 - **Sample-driven inference:** Types describe only shapes visible in the provided JSON sample. Optional markers (`?`) appear when objects inside an array omit keys present in sibling elements.
 - **Deterministic naming:** Output is byte-identical on repeated runs, disambiguates colliding sub-interface names numerically (`Item`, `Item2`), and avoids TypeScript reserved keywords.
 
+## Common errors and troubleshooting
+
+- **A property has type `null`:** The sample only contained `null` there. Add a record with a real value: `[{"a":null},{"a":1}]` gives `null | number`.
+- **A property has type `unknown[]`:** The array was empty in the sample. Add one typical item.
+- **An optional property is missing its `?`:** Optional properties are found by comparing objects in the same array. Paste an array with several records, including one without that key.
+- **Hundreds of similar interfaces:** Keys that are data, such as dates or IDs, each get their own interface. Keep one entry in the sample, then replace the result with a `Record<string, ...>` type by hand.
+- **Large ID notice (`TS_PRECISION_LOSS_WARNING`):** The generated type is `number`, but `JSON.parse` can round that value. Have the API send the ID as a string if you control it.
+
 ## Limits and resource protection
 
 - **Local Web Worker execution:** Inputs above `128 KiB` run in a dedicated Web Worker with **Cancel** and a `30 s` timeout.

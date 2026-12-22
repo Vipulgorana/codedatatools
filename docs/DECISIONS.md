@@ -112,10 +112,11 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 **Decision.** Canonical URLs have no trailing slash except `/`. Astro `trailingSlash: 'never'` with `build.format: 'file'` (emits `json-minifier.html`). Workers static assets `html_handling` left at its documented default `auto-trailing-slash`, which serves `file.html` at `/file` and redirects other variants to the canonical form.
 **Note (AUD-11).** Cloudflare documents these canonicalising redirects as **307** (temporary), not 301. Acceptable because every page also carries a self-referencing canonical tag and internal links never use the variant forms; T1.9a confirms behaviour on a preview deployment and the SEO checker forbids non-canonical internal links. If a permanent redirect is later required, add explicit `_redirects` rules.
 
-## ADR-016 Paired encoder/decoder tools: one page or two — Open
+## ADR-016 Paired encoder/decoder tools: one page or two — Accepted (2026-12-22)
 **Conflict.** Provisional catalogue lists Base64 Encoder, Base64 Decoder, URL Encoder, URL Decoder, HTML Entity Encoder/Decoder as separate tools; approved mockups show combined "Base64 Encoder & Decoder" and "URL Encoder & Decoder"; the Stitch spec lists `/base64-decoder`.
 **Planning default (until keyword research).** Separate tools sharing one engine and one template, each with distinct documentation focused on its direction (decoding errors and malformed input vs. encoding options). Each page offers a "Switch to decoder/encoder" link carrying no user input. If research shows users search the pair as one intent, merge into one canonical page and 301 the other. The combined mockup card is then a design adjustment to confirm.
 **Impact.** Catalogue count (40 vs 37), slugs, content effort. Owner: founder after keyword research.
+**Outcome.** The separate pages were built and the founder approved publishing them on 2026-12-22. The Prompt 26 research supports keeping the pairs. Status recorded under the founder's instruction of the same day to use the recommended option for open decisions.
 
 ## ADR-017 Counts come only from the registry — Accepted
 The Stitch mockups' "217 tools / 20 categories" and badge "214 tools" are illustrative. Production renders counts computed from published registry entries. Launch will show ~40 tools / 10 categories, and the homepage "Show more"/category overflow UI must handle small counts gracefully.

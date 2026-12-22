@@ -76,6 +76,13 @@ review:
 2. Click **View JSON Tree** to inspect the root object or array. Only the root expands initially so large payloads stay responsive.
 3. Click branch rows or use `ArrowRight` / `ArrowLeft` / `ArrowUp` / `ArrowDown` keyboard shortcuts to walk nodes, or type a key name in **Filter JSON tree** to jump straight to nested matches.
 
+## Common errors and troubleshooting
+
+- **A key seems to be missing:** Only the root is open at first, and long lists show 500 rows at a time. Type part of the key in **Filter JSON tree**, or use **Expand level** and **Load 500 more**.
+- **Copy value gives `{2 keys}`:** On an object or array it copies the summary shown in the row. Select a single value inside it, or copy the section from **Input JSON**.
+- **Two rows have the same path:** The object contains the same key twice, and both rows are marked as duplicates. A JSONPath cannot point to just one of them.
+- **A log file is refused (`JSON_TRAILING_CONTENT`):** Files with one JSON value per line are not a single document. View one line at a time, or wrap the lines in an array.
+
 ## Limits and resource protection
 
 - **Local Web Worker parsing:** Inputs larger than `128 KiB` parse in a local Web Worker with **Cancel** and a `30 s` timeout.
