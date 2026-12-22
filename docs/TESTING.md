@@ -292,3 +292,14 @@ Audited the reference implementation before preview publication of `json-minifie
   - `Cron Expression Parser` (`*/15 9-17 * * 1-5`, 25 runs in `America/New_York`): median `3.11 ms`.
   - `Regex Tester` (`~1 KiB` groups / `495 KB` 1,000-match cap): median `0.18 ms` / `1.23 ms`.
 - **5-browser Playwright E2E + ReDoS worker isolation (`tests/e2e-yaml-advanced/yaml-advanced.spec.ts`):** Verified `chromium`, `chromium-mobile`, `firefox`, `webkit`, and `mobile` (`5 passed`) under strict CSP (`style-src 'self'`), zero third-party network requests, XSS inertness, YAML comments/multi-doc & YAML 1.2 `yes` + numeric-key warnings, Unix `>=1e11` ms auto-detect & DST zone formatting, POSIX Cron union & Quartz error rejection, `320px` reflow, WCAG 2.2 AA axe, and real Web Worker `2.50 s` timeout termination + fresh-worker recovery against catastrophic backtracking (`@(?:(?:[a-z]+)+b|)`). Visual screenshots archived in `playwright-report/prompt-18/`.
+
+## 24. Prompt 19 documentation audit (2026-12-22)
+
+- **Scope:** all `39` implemented tools (`12` published, `27` drafts) and both guides against AEO.md §2, §3 and §6. Publication status is unchanged.
+- **Automated (`tests/unit/documentation-audit.test.ts`):** required sections, `3–6` FAQs, engine codes against the documented error reference, copied passages between tools, and guide references. `9` published JSON tools without a troubleshooting section are listed there explicitly, pending founder review of new prose.
+- **Engine defects found by comparing documentation with behaviour, each with a regression test:**
+  - Cron: `JUL`, `WED` and any range containing them were rejected as Quartz `L`/`W` tokens; ranges ending on Sunday (`5-7`, `FRI-SUN`) were rejected, and `0-7` matched Sunday only.
+  - YAML to JSON: `012` and `5.` were copied into the output, which is not valid RFC 8259 JSON. An unquoted value with a second `: ` was accepted by both YAML tools although YAML forbids it.
+  - JSON to YAML (published): date-like strings and `<<`/`=` were left unquoted, so YAML 1.1 parsers would change their type.
+- **Reference links:** `scripts/check-references.mjs` runs weekly and on demand. It has not completed a run yet, because the audit environment could not reach the reference hosts.
+- **Not covered:** human technical review (AEO.md §3.7), manual screen-reader checks and legal pages.

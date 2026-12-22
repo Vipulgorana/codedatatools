@@ -24,7 +24,7 @@ Order matches the approved design (DESIGN.md §5.10). Headings may be phrased na
 | Troubleshooting | Prominent common errors (each distinct issue separated cleanly) in Markdown body + expandable `errorReference` `<details>` (all codes present in initial HTML, matched to engine error codes by test). Never suggest fixes that silently alter data (e.g. stripping hex prefixes or dropping bare decimals). |
 | FAQ | 3–6 concise questions covering data preservation, tool comparison, invalid input handling and size limits. Visible `<details>`; no FAQPage markup (SEO.md §4). |
 | Related tools & guides | From registry/`relatedGuideIds`; rendered automatically only when destinations are published. |
-| References | Primary sources only (RFCs, ECMA, W3C/WHATWG, MDN for platform APIs) at the bottom. URLs checked for reachability in a scheduled (non-blocking) job. |
+| References | Primary sources only (RFCs, ECMA, W3C/WHATWG, MDN for platform APIs) at the bottom. URLs checked for reachability in a scheduled (non-blocking) job: `.github/workflows/references.yml`, or `pnpm check:references` locally. |
 | Privacy note (optional) | Only for `privacy: 'local'` tools, wording per SECURITY.md §6. |
 
 ## 3. Accuracy rules
@@ -32,7 +32,7 @@ Order matches the approved design (DESIGN.md §5.10). Headings may be phrased na
 2. When behaviour changes, docs change in the same PR (AGENTS R13).
 3. No invented statistics, benchmarks, comparisons with competitors, usage counts, or "trusted by" statements.
 4. Limits are stated as measured values with context ("tested up to N MB in Chrome on <profile>") or omitted.
-5. No content produced by swapping the tool name in a shared template. Shared *structure* is fine; shared *sentences* across tools are flagged by a CI similarity check (warn when two tools' docs share long identical passages, excluding boilerplate like the privacy note).
+5. No content produced by swapping the tool name in a shared template. Shared *structure* is fine; shared *sentences* across tools are flagged by a CI similarity check (warn when two tools' docs share long identical passages, excluding boilerplate like the privacy note). Implemented in `tests/unit/documentation-audit.test.ts`: 25 identical consecutive words outside the limits section fail the test.
 6. No arbitrary word counts. Length follows the tool's genuine complexity; simple tools can have short docs.
 7. AI-assisted drafting is allowed, but a human with domain knowledge must verify every technical statement before `status: 'published'`; the PR records who reviewed.
 
