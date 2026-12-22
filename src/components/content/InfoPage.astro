@@ -1,22 +1,20 @@
 ---
 /**
- * Legal and site pages (/privacy, /terms, /about, /contact). Text: src/content/pages/<id>.md.
+ * About and Contact. Text: src/content/pages/<id>.md.
  * The default slot follows the text (About puts the category grid there).
  */
 import { render } from 'astro:content';
-import { infoEntry, infoPage, type InfoPageId } from '../../seo/site-pages';
+import { infoEntry, infoPage } from '../../seo/site-pages';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../ui/Card.astro';
 import Icon from '../ui/Icon.astro';
-import TextLink from '../ui/TextLink.astro';
 
 interface Props {
-  id: InfoPageId;
+  id: 'about' | 'contact';
 }
 const entry = await infoEntry(Astro.props.id);
-const { title, lead, highlights, contents, dateModified } = entry.data;
-const { Content, headings } = await render(entry);
-const sections = contents ? headings.filter((h) => h.depth === 2) : [];
+const { title, lead, highlights, dateModified } = entry.data;
+const { Content } = await render(entry);
 ---
 
 <BaseLayout seo={infoPage(entry)} width="article">
@@ -29,38 +27,25 @@ const sections = contents ? headings.filter((h) => h.depth === 2) : [];
       </p>
     </header>
 
-    <section aria-labelledby="highlights" class="flex flex-col gap-md">
-      <h2 id="highlights" class="text-headline-md">
-        {highlights.heading}
-      </h2>
-      <ul class="grid gap-md sm:grid-cols-2">
-        {highlights.items.map((item) => (
-          <li>
-            <Card href={item.href} tone="secondary" class="h-full">
-              <span class="flex items-center gap-sm text-title-md text-on-surface">
-                <Icon name={item.icon} size={20} class="text-primary" />
-                {item.title}
-              </span>
-              <span class="mt-xs block text-body-sm text-on-surface-secondary">{item.text}</span>
-            </Card>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    {sections.length > 0 && (
-      <nav aria-labelledby="contents" class="flex flex-col gap-sm border-y border-border py-md">
-        <h2 id="contents" class="text-title-md">
-          On this page
+    {highlights && (
+      <section aria-labelledby="highlights" class="flex flex-col gap-md">
+        <h2 id="highlights" class="text-headline-md">
+          {highlights.heading}
         </h2>
-        <ul class="grid gap-x-lg gap-y-xs text-body-sm sm:grid-cols-2">
-          {sections.map((s) => (
+        <ul class="grid gap-md sm:grid-cols-2">
+          {highlights.items.map((item) => (
             <li>
-              <TextLink href={`#${s.slug}`}>{s.text}</TextLink>
+              <Card href={item.href} tone="secondary" class="h-full">
+                <span class="flex items-center gap-sm text-title-md text-on-surface">
+                  <Icon name={item.icon} size={20} class="text-primary" />
+                  {item.title}
+                </span>
+                <span class="mt-xs block text-body-sm text-on-surface-secondary">{item.text}</span>
+              </Card>
             </li>
           ))}
         </ul>
-      </nav>
+      </section>
     )}
 
     <div class="cdt-prose flex flex-col gap-md text-body-md">

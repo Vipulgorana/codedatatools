@@ -85,7 +85,7 @@ const pages = defineCollection({
       description: z.string().min(50).max(170),
       /** Opening paragraph, shown larger than the body. */
       lead: z.string().min(40).max(400),
-      /** Short cards under the lead. With `href` the whole card is a link. */
+      /** Short cards under the lead (About, Contact). With `href` the whole card is a link. */
       highlights: z
         .object({
           heading: z.string().min(3),
@@ -106,9 +106,8 @@ const pages = defineCollection({
             .min(2)
             .max(4),
         })
-        .strict(),
-      /** Lists the page's sections as jump links; for the long pages. */
-      contents: z.boolean().default(false),
+        .strict()
+        .optional(),
       dateModified: isoDate,
       review,
     })

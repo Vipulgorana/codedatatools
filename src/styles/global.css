@@ -420,6 +420,88 @@
   padding: var(--spacing-md);
 }
 
+/* ---------- Privacy Policy and Terms: numbered sections, this browser's stored entries ---------- */
+.cdt-legal,
+.cdt-legal-contents {
+  counter-reset: section;
+}
+.cdt-legal h2,
+.cdt-legal-contents li {
+  counter-increment: section;
+}
+.cdt-legal h2::before,
+.cdt-legal-contents a::before {
+  content: counter(section) '.' / '';
+  display: inline-block;
+  min-width: 1.6em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cdt-on-surface-muted);
+}
+.cdt-legal h2 {
+  margin-top: var(--spacing-xl);
+}
+.cdt-legal h2:first-child {
+  margin-top: 0;
+}
+.cdt-legal pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  white-space: pre-wrap; /* readable at 320px without a scroll area */
+}
+.cdt-legal td:first-child code {
+  white-space: nowrap;
+}
+.cdt-legal td:not(:first-child) code {
+  white-space: normal;
+}
+.cdt-legal [data-stored-here]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--cdt-surface-secondary);
+  padding: var(--spacing-lg);
+}
+.cdt-legal [data-stored-here] p {
+  font-weight: 500;
+  color: var(--cdt-on-surface);
+}
+.cdt-stored-list:not([hidden]) {
+  display: grid;
+  gap: var(--spacing-sm);
+  width: 100%;
+}
+.cdt-stored-list > div {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+@media (min-width: 48rem) {
+  .cdt-stored-list > div {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+.cdt-legal .cdt-stored-list code {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.cdt-stored-clear:not([hidden]) {
+  min-height: 36px;
+  border: 1px solid var(--cdt-border-input);
+  border-radius: var(--radius-base);
+  background: var(--cdt-surface);
+  padding: 0 var(--spacing-lg);
+  font-size: var(--text-label-lg);
+  font-weight: 500;
+  color: var(--cdt-on-surface);
+  cursor: pointer;
+}
+.cdt-stored-clear:hover {
+  background: var(--cdt-surface-muted);
+}
+
 /* ---------- Theme toggle & mobile menu (progressive enhancement; html.js set by theme-init.js) ---------- */
 .cdt-theme-icon-light,
 .cdt-theme-icon-dark,
