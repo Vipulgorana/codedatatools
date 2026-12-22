@@ -1,5 +1,22 @@
 ---
 import InfoPage from '../components/content/InfoPage.astro';
+import CategoryGrid from '../components/discovery/CategoryGrid.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import { homeData } from '../layout/discovery';
+import { registry } from '../registry';
+
+const { categories, total } = homeData(registry);
 ---
 
-<InfoPage id="about" />
+<InfoPage id="about">
+  <section aria-labelledby="about-tools" class="flex flex-col gap-md">
+    <SectionHeading id="about-tools">
+      Pick a place to start
+      <TextLink slot="action" href="/tools" variant="action">
+        All {total} tools
+      </TextLink>
+    </SectionHeading>
+    <CategoryGrid summaries={categories} />
+  </section>
+</InfoPage>

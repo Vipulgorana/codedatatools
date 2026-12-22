@@ -8,6 +8,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { icons, type IconName } from './icons/material-symbols';
 
 /** YAML parses unquoted 2026-12-15 as a Date; accept both and normalise to "YYYY-MM-DD". */
 const isoDate = z.preprocess(
@@ -82,6 +83,32 @@ const pages = defineCollection({
     .object({
       title: z.string().min(5).max(70),
       description: z.string().min(50).max(170),
+      /** Opening paragraph, shown larger than the body. */
+      lead: z.string().min(40).max(400),
+      /** Short cards under the lead. With `href` the whole card is a link. */
+      highlights: z
+        .object({
+          heading: z.string().min(3),
+          items: z
+            .array(
+              z
+                .object({
+                  icon: z.enum(Object.keys(icons) as [IconName, ...IconName[]]),
+                  title: z.string().min(3).max(60),
+                  text: z.string().min(10).max(220),
+                  href: z
+                    .string()
+                    .regex(/^(\/|mailto:)/)
+                    .optional(),
+                })
+                .strict(),
+            )
+            .min(2)
+            .max(4),
+        })
+        .strict(),
+      /** Lists the page's sections as jump links; for the long pages. */
+      contents: z.boolean().default(false),
       dateModified: isoDate,
       review,
     })

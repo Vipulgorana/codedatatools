@@ -17,8 +17,20 @@
 3. Is storing preferences in `localStorage` without a consent banner acceptable in the target markets?
 4. Are the warranty and liability sections enforceable under the chosen law?
 
+5. The privacy policy names legitimate interest as the reason for handling connection details and emails. Is that right for each target market?
+6. India's DPDP Rules give up to 90 days to answer a request. The policy gives no number. Should it?
+
+## Promises the text makes
+
+The founder needs to be able to keep these:
+
+- Emails are kept only as long as a request needs them, and are deleted sooner on request.
+- Rights requests and complaints to `support@codedatatools.com` are answered.
+- The privacy policy is updated before statistics or advertising are added, and names the companies involved.
+
 ## Keeping the pages true
 
 - Set `dateModified` to the launch date if production goes live later, and whenever the text changes.
 - Update the privacy policy before adding analytics (Prompt 24), ads (Prompt 25), a new `localStorage` key or any third party.
+- `tests/unit/security-audit.test.ts` fails if the code uses a `localStorage` key that the privacy policy does not name.
 - `pnpm check:build` fails if a placeholder such as `[[EFFECTIVE_DATE]]` reaches a built page.
