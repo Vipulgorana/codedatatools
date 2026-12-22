@@ -21,9 +21,37 @@ test('security headers are served on every page type and data file', async ({ re
     'x-content-type-options',
     'x-frame-options',
   ]);
-  for (const path of [...PAGES, '/search-index.json', '/robots.txt', '/theme-init.js']) {
+  for (const path of [
+    ...PAGES,
+    '/search-index.json',
+    '/robots.txt',
+    '/.well-known/security.txt',
+    '/theme-init.js',
+  ]) {
     const headers = (await request.get(path)).headers();
     for (const [name, value] of Object.entries(expected))
       expect(headers[name], `${path} ${name}`).toBe(value);
   }
+});
+
+test('security.txt is a valid, unexpired RFC 9116 file', async ({ request }) => {
+  const res = await request.get('/.well-known/security.txt');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toMatch(/^text\/plain/);
+  const fields = (await res.text())
+    .trimEnd()
+    .split('\n')
+    .map((line) => line.split(/: (.*)/).slice(0, 2));
+  expect(fields.map(([name]) => name)).toEqual([
+    'Contact',
+    'Expires',
+    'Preferred-Languages',
+    'Canonical',
+  ]);
+  const value = Object.fromEntries(fields) as Record<string, string>;
+  expect(value['Contact']).toBe('mailto:security@codedatatools.com');
+  expect(value['Canonical']).toBe('https://codedatatools.com/.well-known/security.txt');
+  const daysLeft = (Date.parse(value['Expires'] ?? '') - Date.now()) / 86_400_000;
+  expect(daysLeft).toBeGreaterThan(300);
+  expect(daysLeft).toBeLessThan(365);
 });
