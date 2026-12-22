@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'xml-to-json', worker: 'threshold' },
   seo: {
-    title: 'XML to JSON Converter – Structured Mapping Online',
+    title: 'XML to JSON Converter – Convert XML Online',
     description:
       'Convert well-formed XML to JSON locally with configurable @attribute prefix, #text keys and array rules while flagging simplified XML semantics.',
   },

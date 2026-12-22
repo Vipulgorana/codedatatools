@@ -1,0 +1,74 @@
+---
+/**
+ * Privacy Policy and Terms of Use: a document layout with the facts up front, numbered sections and
+ * a contents list that stays in view on wide screens. Text: src/content/pages/<id>.md.
+ */
+import { render } from 'astro:content';
+import { infoEntry, infoPage } from '../../seo/site-pages';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  id: 'privacy' | 'terms';
+}
+const entry = await infoEntry(Astro.props.id);
+const { title, lead, dateModified } = entry.data;
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
+const effective = new Date(`${dateModified}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const linkClass =
+  'block rounded-sm py-xs text-on-surface-secondary underline-offset-2 hover:text-on-surface hover:underline';
+---
+
+<BaseLayout seo={infoPage(entry)}>
+  <article class="flex flex-col gap-xl">
+    <header class="flex flex-col gap-lg border-b border-border pb-xl">
+      <div class="flex max-w-[760px] flex-col gap-md">
+        <h1 class="text-headline-lg-mobile md:text-headline-lg">{title}</h1>
+        <p class="text-title-lg font-normal text-on-surface-secondary">{lead}</p>
+      </div>
+      <dl class="flex flex-wrap gap-x-2xl gap-y-md text-body-sm">
+        <div>
+          <dt class="text-on-surface-muted">In effect since</dt>
+          <dd class="font-medium">
+            <time datetime={dateModified}>{effective}</time>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-muted">Covers</dt>
+          <dd class="font-medium">codedatatools.com</dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-muted">Run by</dt>
+          <dd class="font-medium">Vipul G, India</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="grid gap-xl lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-2xl">
+      <nav aria-label="Sections" class="text-body-sm lg:sticky lg:top-[84px] lg:self-start">
+        <ol class="cdt-legal-contents">
+          {sections.map((s) => (
+            <li>
+              <a href={`#${s.slug}`} class={linkClass}>
+                {s.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="cdt-prose cdt-legal flex min-w-0 max-w-[760px] flex-col gap-md text-body-md">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import { initStoredHere } from '../../client/stored-here';
+  initStoredHere();
+</script>

@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'base64-decode', worker: 'threshold' },
   seo: {
-    title: 'Base64 Decoder Online – Base64 to Text & File',
+    title: 'Base64 Decoder – Decode Base64 Text & Files',
     description:
       'Decode Base64 and Base64URL strings locally with strict alphabet/padding diagnostics. Renders UTF-8 text or lets you download raw binary bytes safely.',
   },

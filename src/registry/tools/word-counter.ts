@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'word-count', worker: 'threshold' },
   seo: {
-    title: 'Word Counter Online – Words & Characters',
+    title: 'Word Counter – Word & Character Count Online',
     description:
       'Count words, grapheme characters, UTF-8 bytes, lines, paragraphs, sentences, and reading time locally using Intl.Segmenter. Handles CJK and emoji accurately.',
   },

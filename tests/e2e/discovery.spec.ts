@@ -69,7 +69,7 @@ test.describe('discovery pages — published catalogue', () => {
       await page.goto(path);
       await expect(page.locator('h1')).toHaveCount(1);
       const targets = await page
-        .locator('nav[aria-labelledby="contents"] a')
+        .locator('nav[aria-label="Sections"] a')
         .evaluateAll((links) =>
           links.map((a) => !!document.getElementById((a as HTMLAnchorElement).hash.slice(1))),
         );
@@ -80,6 +80,18 @@ test.describe('discovery pages — published catalogue', () => {
       );
       expect(overflow, path).toBeLessThanOrEqual(0);
     }
+  });
+
+  test('the privacy policy shows and clears what this browser has stored', async ({ page }) => {
+    await page.goto('/json-diff');
+    await page.goto('/privacy');
+    const panel = page.locator('[data-stored-here]');
+    await expect(panel).toContainText('holding 1 entry');
+    await expect(panel).toContainText('cdt:recent');
+    await panel.getByRole('button', { name: 'Clear all of it' }).click();
+    await expect(panel.getByRole('status')).toHaveText(/^Cleared/);
+    await expect(panel.getByRole('status')).toBeFocused();
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
   });
 
   test('/json-minifier and /json-formatter automatically render category breadcrumbs, related tools and guides', async ({
