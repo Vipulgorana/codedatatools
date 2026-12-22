@@ -126,6 +126,8 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
 **First pass done 2026-12-22** (`docs/SEO_RESEARCH.md`, "Prompt 26 first pass"): titles aligned with searched wording, content gaps and a ranked shortlist of new tools. Keyword volumes and KD for the shortlist are still missing.
 
+**Second pass done 2026-12-22** (same file, "Prompt 26 second pass"): a revised order for the remaining five candidates. Waiting for founder approval; none is built.
+
 **New tools (founder approved 2026-12-22: CSV to JSON, Hash Generator, HTML Viewer):**
 - CSV to JSON and Hash Generator: published in the registry after founder approval on 2026-12-22 (ADR-049, TESTING.md §28).
 - HTML Viewer: safety design approved 2026-12-22 (ADR-050) and published in the registry after founder approval the same day.
