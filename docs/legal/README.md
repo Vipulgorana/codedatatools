@@ -2,9 +2,7 @@
 
 `/privacy`, `/terms`, `/about` and `/contact` are published from `src/content/pages/`. The founder approved adding them on 2026-12-22. **The text has had no legal review** (RISKS.md Q5).
 
-The founder asked for a rewrite of `/privacy` and `/terms` on 2026-12-22 because they read as generic, and later the same day for a second, more professional and technically checked revision (branch `enhancement/privacy-terms-review`). **The founder reviews the second revision in its pull request, which agents must not merge.** Until then, `review: approved` in the two files refers to the earlier text. Get the founder's yes to the final wording before the production deploy.
-
-If the revision is merged after 2026-12-22, set `dateModified` and the review date in both files to the date on which the founder approves it.
+The founder asked for a rewrite of `/privacy` and `/terms` on 2026-12-22 because they read as generic, and later the same day for a second, more professional and technically checked revision (branch `enhancement/privacy-terms-review`). The founder approved merging the second revision on 2026-12-22 ("merge it", PR 25), after a list of the changes and open points. That is not a legal review and not approval of a production deploy.
 
 ## Facts supplied by the founder (2026-12-22)
 
