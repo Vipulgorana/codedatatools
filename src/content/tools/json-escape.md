@@ -32,7 +32,7 @@ faq:
   - question: Does JSON Escape wrap the output in double quotes by default?
     answer: No. By default it outputs the string content without outer quotes so you can paste directly inside an existing JSON string literal. Check "Wrap output in double quotes" in Options when you need a standalone quoted JSON string value.
   - question: How does JSON Escape handle Windows (CRLF) vs. Unix (LF) line endings?
-    answer: The escape engine converts literal \r to \r and \n to \n directly without normalizing line breaks. Note that CodeMirror normalizes multi-line editor text to LF (\n) on paste or file load, so multi-line text entered in the browser editor uses \n.
+    answer: The escape engine writes each carriage return as \r and each line feed as \n, without normalizing line breaks. Note that CodeMirror normalizes multi-line editor text to LF (\n) on paste or file load, so multi-line text entered in the browser editor uses \n.
   - question: How does JSON escaping differ from JavaScript string escaping?
     answer: JSON (RFC 8259) is stricter than JavaScript strings. Single quotes do not need escaping (\' is invalid in JSON), and hex escapes (\xXX), octal escapes, and literal multi-line line breaks are forbidden—every escape uses JSON's exact short codes or \uXXXX.
   - question: What happens if I paste already-escaped JSON into JSON Escape?

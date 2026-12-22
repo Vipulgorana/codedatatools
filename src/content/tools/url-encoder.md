@@ -14,7 +14,7 @@ examples:
     note: Non-ASCII characters are encoded as uppercase UTF-8 %XX byte sequences.
 options:
   - name: Mode (Component vs Full URL)
-    description: Component (encodeURIComponent) encodes reserved delimiters (/, ?, &, =, :, #, +) and is safe for parameter keys, parameter values, and single path segments. Full URL (encodeURI) keeps URI structure punctuation intact while encoding spaces and non-ASCII text.
+    description: 'Component (encodeURIComponent) encodes reserved delimiters (/, ?, &, =, :, #, +) and is safe for parameter keys, parameter values, and single path segments. Full URL (encodeURI) keeps URI structure punctuation intact while encoding spaces and non-ASCII text.'
   - name: Encode spaces as "+" (form query parameter style)
     description: Converts %20 spaces to + in Component mode to match application/x-www-form-urlencoded forms while leaving existing + symbols encoded as %2B.
   - name: Auto-process on input

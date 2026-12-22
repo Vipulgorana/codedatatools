@@ -99,12 +99,11 @@ function validSite(): Map<string, string> {
   ]);
 }
 
-const prod: { env: 'production' | 'preview'; draftSlugs: string[]; publishedToolSlugs: string[] } =
-  {
-    env: 'production',
-    draftSlugs: ['json-diff'],
-    publishedToolSlugs: ['json-minifier'],
-  };
+const prod: Parameters<typeof checkSeo>[1] = {
+  env: 'production',
+  draftSlugs: ['json-diff'],
+  publishedToolSlugs: ['json-minifier'],
+};
 const run = (files: Map<string, string>, ctx = prod) => checkSeo(files, ctx).errors.join('\n');
 const mutate = (file: string, fn: (s: string) => string) => {
   const s = validSite();
@@ -203,6 +202,138 @@ describe('SEO rules (built-output checker)', () => {
     expect(
       ld('{"@context":"https://schema.org","@type":"SoftwareApplication","aggregateRating":{}}'),
     ).toMatch(/forbidden/);
+  });
+
+  it('fails overlong titles and descriptions and warns before the limit', () => {
+    const title = (n: number) =>
+      checkSeo(
+        mutate('tools.html', (s) =>
+          s.replace(/<title>.*<\/title>/, `<title>${'t'.repeat(n)}</title>`),
+        ),
+        prod,
+      );
+    expect(title(60)).toEqual({ errors: [], warnings: [] });
+    expect(title(65).errors).toEqual([]);
+    expect(title(65).warnings.join()).toMatch(/title longer than 60/);
+    expect(title(66).errors.join()).toMatch(/title longer than 65/);
+    const description = (n: number) =>
+      checkSeo(
+        mutate('tools.html', (s) => s.replace('All tools.', 'd'.repeat(n))),
+        prod,
+      );
+    expect(description(160)).toEqual({ errors: [], warnings: [] });
+    expect(description(170).warnings.join()).toMatch(/description longer than 160/);
+    expect(description(171).errors.join()).toMatch(/description longer than 170/);
+  });
+
+  it('detects broken anchors on the same page and across pages', () => {
+    const withLink = (href: string) =>
+      run(
+        mutate('index.html', (s) =>
+          s.replace('</body>', `<h2 id="here">x</h2><a href="${href}">x</a></body>`),
+        ),
+      );
+    expect(withLink('#here')).toBe('');
+    expect(withLink('#gone')).toMatch(/broken anchor: #gone/);
+    expect(withLink('/tools#gone')).toMatch(/broken anchor: \/tools#gone/);
+    expect(withLink('https://example.com/#gone')).toBe('');
+  });
+
+  it('detects orphan pages, not counting links from the 404 page or the page itself', () => {
+    const s = validSite();
+    s.set('index.html', (s.get('index.html') ?? '').replace('<a href="/tools">All</a>', ''));
+    for (const f of ['404.html', 'tools.html'])
+      s.set(f, (s.get(f) ?? '').replace('</body>', '<a href="/tools">All</a></body>'));
+    expect(run(s)).toBe('tools.html: orphan page: no other page links to it');
+  });
+
+  it('requires alt attributes on images and accepts empty ones', () => {
+    const img = (tag: string) =>
+      run(mutate('tools.html', (s) => s.replace('</body>', `${tag}</body>`)));
+    expect(img('<img src="/a.png">')).toMatch(/without an alt attribute/);
+    expect(img('<img src="/a.png" alt="">')).toBe('');
+  });
+
+  it('requires the properties of each structured data type', () => {
+    const ld = (node: object) =>
+      run(
+        mutate('tools.html', (s) =>
+          s.replace(
+            '</head>',
+            `<script type="application/ld+json">${JSON.stringify({ '@graph': [node] })}</script></head>`,
+          ),
+        ),
+      );
+    const url = 'https://codedatatools.com/tools';
+    const article = {
+      '@type': 'TechArticle',
+      headline: 'H',
+      url,
+      author: { '@type': 'Organization', name: 'N' },
+      datePublished: '2026-12-01',
+      dateModified: '2026-12-02',
+    };
+    expect(ld(article)).toBe('');
+    expect(ld({ ...article, headline: '' })).toMatch(/TechArticle lacks headline/);
+    expect(ld({ ...article, dateModified: 'yesterday' })).toMatch(/dateModified is not a date/);
+    expect(ld({ ...article, url: `${url}x` })).toMatch(/≠ canonical/);
+    expect(ld({ '@type': 'WebSite', url })).toMatch(/WebSite lacks name/);
+  });
+
+  it('requires ItemList to follow the visible order of links', () => {
+    const list = (paths: string[]) =>
+      run(
+        mutate('index.html', (s) =>
+          s.replace(
+            '</head>',
+            `<script type="application/ld+json">${JSON.stringify({
+              '@graph': [
+                {
+                  '@type': 'CollectionPage',
+                  name: 'Home',
+                  url: 'https://codedatatools.com/',
+                  mainEntity: {
+                    '@type': 'ItemList',
+                    itemListElement: paths.map((p, i) => ({
+                      '@type': 'ListItem',
+                      position: i + 1,
+                      url: `https://codedatatools.com${p}`,
+                    })),
+                  },
+                },
+              ],
+            })}</script></head>`,
+          ),
+        ),
+      );
+    expect(list(['/json-minifier', '/tools'])).toBe('');
+    expect(list(['/tools', '/json-minifier'])).toMatch(/visible order/);
+    expect(list(['/json-minifier', '/json-tools'])).toMatch(/visible order/);
+    expect(list([])).toMatch(/ItemList is empty/);
+  });
+
+  it('compares each tool page with its documentation source', () => {
+    const body =
+      '<h1>JSON Minifier</h1><article data-doc="tool"><h2 id="doc-definition" class="x">What does it do?</h2> <p class="y">Removes whitespace.</p><h2>Limits &amp; “rules”</h2><h2>Frequently asked questions</h2><details><summary>Q?</summary><p>A</p></details></section><a href="/tools">T</a></article>';
+    const doc = {
+      name: 'JSON Minifier',
+      headings: ['Limits & "rules"'],
+      faqCount: 1,
+      relatedSlugs: ['tools'],
+    };
+    const check = (html: string) =>
+      run(
+        mutate('json-minifier.html', (s) => s.replace(/<h1>[\s\S]*<\/article>/, html)),
+        { ...prod, toolDocs: new Map([['json-minifier', doc]]) },
+      );
+    expect(check(body)).toBe('');
+    expect(check(body.replace('Removes whitespace.', ''))).toMatch(/no definition paragraph/);
+    expect(check(body.replace('Limits', 'Limit'))).toMatch(/missing documentation section/);
+    expect(check(body.replace('<summary>Q?</summary>', ''))).toMatch(/shows 0 of 1 FAQ/);
+    expect(check(body.replace('<a href="/tools">T</a>', ''))).toMatch(
+      /missing related link \/tools/,
+    );
+    expect(check(body.replace('<h1>JSON', '<h1>The JSON'))).toMatch(/≠ registry name/);
   });
 
   it('requires static documentation on published tool pages', () => {

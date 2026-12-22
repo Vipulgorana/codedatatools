@@ -64,6 +64,8 @@ references:
 reviewedBy: <name>   # required for published
 reviewedOn: 2026-12-15
 ```
+Quote any value that contains ` #`: in unquoted YAML it starts a comment and the rest of the sentence is lost (enforced by `tests/seo/seo-content.test.ts`).
+
 Markdown body holds use cases, behaviour, troubleshooting prose.
 
 ## 6. Review checklist (per tool PR)

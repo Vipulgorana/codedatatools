@@ -191,6 +191,28 @@ export function guideSeo(o: {
   );
 }
 
+/** /guides index: same breadcrumb and CollectionPage treatment as /tools. */
+export function guidesIndexSeo(o: {
+  description: string;
+  guidePaths: readonly string[];
+  ready: boolean;
+  env?: SiteEnv | undefined;
+}): PageSeo {
+  const title = 'Technical Guides';
+  const crumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides' },
+  ];
+  return page(
+    'directory',
+    { title, description: o.description, path: '/guides', ready: o.ready, env: o.env },
+    {
+      breadcrumb: crumbs,
+      jsonLd: [breadcrumbList(crumbs), collectionPage(title, '/guides', o.guidePaths)],
+    },
+  );
+}
+
 export function infoSeo(o: {
   title: string;
   description: string;

@@ -31,9 +31,27 @@ const publishedToolSlugs = toolFiles
   .filter((s) => /status: 'published'/.test(s))
   .map(slugOf)
   .filter(Boolean);
+// What each published tool page must contain without JavaScript (SEO.md §4a), from its sources.
+const toolDocs = new Map();
+for (const src of toolFiles.filter((s) => /status: 'published'/.test(s))) {
+  const id = src.match(/\bid: '([^']+)'/)?.[1];
+  const [, frontmatter = '', body = ''] =
+    readFileSync(`src/content/tools/${id}.md`, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ??
+    [];
+  const related = src.match(/relatedToolIds: \[([^\]]*)\]/)?.[1] ?? '';
+  toolDocs.set(slugOf(src), {
+    name: src.match(/\bname: '([^']+)'/)?.[1],
+    headings: [...body.replace(/^```[\s\S]*?^```/gm, '').matchAll(/^## (.+)$/gm)].map((m) => m[1]),
+    faqCount: (frontmatter.match(/^ +- question:/gm) ?? []).length,
+    relatedSlugs: toolFiles
+      .filter((s) => /status: 'published'/.test(s))
+      .filter((s) => related.includes(`'${s.match(/\bid: '([^']+)'/)?.[1]}'`))
+      .map(slugOf),
+  });
+}
 const env = process.env.PUBLIC_SITE_ENV === 'production' ? 'production' : 'preview';
 
-const { errors, warnings } = checkSeo(files, { env, draftSlugs, publishedToolSlugs });
+const { errors, warnings } = checkSeo(files, { env, draftSlugs, publishedToolSlugs, toolDocs });
 for (const w of warnings) console.warn(`warning: ${w}`);
 if (errors.length) {
   console.error(`check:seo failed (${env}) — ${errors.length} error(s):\n- ${errors.join('\n- ')}`);

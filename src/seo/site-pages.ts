@@ -3,11 +3,11 @@
  * and every page renders the same PageSeo, so sitemap membership and robots tags cannot drift.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { categoryPageData, directoryData } from '../layout/discovery';
 import { registry } from '../registry';
 import {
   getPublishedCategories,
   getPublishedTools,
-  getToolsInCategory,
   getTotalCount,
   toolPath,
 } from '../registry/queries';
@@ -16,8 +16,8 @@ import {
   categorySeo,
   directorySeo,
   guideSeo,
+  guidesIndexSeo,
   homeSeo,
-  infoSeo,
   toolSeo,
   type PageSeo,
 } from './meta';
@@ -37,7 +37,8 @@ export function homePage(): PageSeo {
 export function directoryPage(): PageSeo {
   return directorySeo({
     description: 'Every CodeDataTools utility for working with code, text and data.',
-    toolPaths: getPublishedTools(registry).map(toolPath),
+    // ItemList follows the visible order (SEO.md §4), so it uses the same data as the page body.
+    toolPaths: directoryData(registry).groups.flatMap((g) => g.tools.map(toolPath)),
     ready: TEMPLATE_READY.directory && getTotalCount(registry) > 0,
   });
 }
@@ -47,7 +48,7 @@ export function categoryPage(categoryId: string): PageSeo {
   if (!category) throw new Error(`unknown category ${categoryId}`);
   return categorySeo({
     category,
-    toolPaths: getToolsInCategory(registry, categoryId).map(toolPath),
+    toolPaths: categoryPageData(registry, categoryId).groups.flatMap((g) => g.tools.map(toolPath)),
     ready: TEMPLATE_READY.category,
   });
 }
@@ -105,12 +106,11 @@ export function guidePage(g: CollectionEntry<'guides'>): PageSeo {
 }
 
 /** /guides index — exists only when ≥1 guide is published. */
-export function guidesIndexPage(): PageSeo {
-  return infoSeo({
-    title: 'Technical Guides',
+export async function guidesIndexPage(): Promise<PageSeo> {
+  return guidesIndexSeo({
     description:
       'Technical guides explaining the formats and standards behind CodeDataTools utilities.',
-    path: '/guides',
+    guidePaths: (await publishedGuides()).map((g) => `/guides/${g.id}`),
     ready: TEMPLATE_READY.guide,
   });
 }
@@ -132,7 +132,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
   for (const c of getPublishedCategories(registry)) add(categoryPage(c.id));
   for (const t of getPublishedTools(registry)) add(toolPage(t), t.lastMeaningfulModified);
   const guides = await publishedGuides();
-  if (guides.length) add(guidesIndexPage());
+  if (guides.length) add(await guidesIndexPage());
   for (const g of guides) add(guidePage(g), g.data.dateModified);
   return entries;
 }

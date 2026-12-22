@@ -15,6 +15,14 @@ const ALLOWED_LD_TYPES = new Set([
 const FORBIDDEN_LD =
   /"(aggregateRating|review|reviewRating)"|"@type":"(SoftwareApplication|WebApplication|FAQPage|HowTo|Review|AggregateRating|Person)"/;
 
+/** Properties this site always emits for each type (SEO.md §4). */
+const REQUIRED_LD = {
+  WebSite: ['name', 'url'],
+  Organization: ['name', 'url'],
+  CollectionPage: ['name', 'url'],
+  TechArticle: ['headline', 'url', 'datePublished', 'dateModified', 'author'],
+};
+
 const all = (re, s) => [...s.matchAll(re)];
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 const decode = (s) =>
@@ -24,6 +32,16 @@ const decode = (s) =>
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
+
+/** Visible text for comparing a rendered heading with its Markdown source. */
+const plain = (s) =>
+  decode(s.replace(/<[^>]+>/g, ''))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/[`*\\]/g, '')
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** dist-relative file → canonical path ("/", "/tools", "/guides/x"); null for non-pages. */
 export function pagePath(file) {
@@ -60,12 +78,47 @@ function analysePage(file, html) {
       (m) => m[1],
     ),
     hasToolDoc: /data-doc="tool"/.test(html),
+    mainLinks: all(
+      /<a\b[^>]*href="([^"]*)"/g,
+      html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? html,
+    ).map((m) => decode(m[1])),
+    ids: new Set(all(/\sid="([^"]+)"/g, html).map((m) => m[1])),
+    imagesWithoutAlt: all(/<img\b[^>]*>/g, html).filter((m) => !/\salt(=|\s|>)/.test(m[0])).length,
+    h1Text: plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''),
+    h2Texts: all(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g, html).map((m) => plain(m[1])),
+    definition: plain(
+      html.match(/<h2 id="doc-definition"[^>]*>[\s\S]*?<\/h2>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ??
+        '',
+    ),
+    faqCount: all(
+      /<summary\b/g,
+      html.split(/Frequently asked questions\s*<\/h2>/)[1]?.split('</section>')[0] ?? '',
+    ).length,
+    articleLinks: all(
+      /<a\b[^>]*href="([^"]*)"/g,
+      html.match(/<article\b[^>]*data-doc="tool"[^>]*>[\s\S]*?<\/article>/)?.[0] ?? '',
+    ).map((m) => decode(m[1])),
   };
+}
+
+/** ItemList must name the tools or guides the page shows, in the order it shows them. */
+function checkItemList(p, list, err) {
+  const items = list.itemListElement ?? [];
+  if (!items.length) err(p.file, 'ItemList is empty');
+  items.forEach((it, i) => {
+    if (it.position !== i + 1) err(p.file, `ItemList position ${it.position} at index ${i}`);
+  });
+  const paths = items.map((it) => String(it.url).replace(SITE, ''));
+  const shown = [...new Set(p.mainLinks)].filter((l) => paths.includes(l));
+  if (shown.join() !== paths.join())
+    err(p.file, `ItemList does not match the visible order: ${paths.join(' ')}`);
 }
 
 /**
  * @param {Map<string,string>} files dist-relative path → content (text files only needed)
- * @param {{ env: 'production'|'preview', draftSlugs: string[], publishedToolSlugs: string[] }} ctx
+ * @param {{ env: 'production'|'preview', draftSlugs: string[], publishedToolSlugs: string[],
+ *   toolDocs?: Map<string, { name: string, headings: string[], faqCount: number, relatedSlugs: string[] }> }} ctx
+ *   toolDocs: what each published tool page must show in its initial HTML (SEO.md §4a).
  */
 export function checkSeo(files, ctx) {
   const errors = [];
@@ -74,17 +127,20 @@ export function checkSeo(files, ctx) {
   const pages = [...files.entries()]
     .filter(([f]) => f.endsWith('.html'))
     .map(([f, h]) => analysePage(f, h));
+  const byPath = new Map(pages.map((p) => [p.path, p]));
   const err = (f, m) => errors.push(`${f}: ${m}`);
 
   for (const p of pages) {
     const isError = p.file === '404.html';
     if (p.titles.length !== 1 || !p.titles[0])
       err(p.file, `expected exactly one non-empty <title>, found ${p.titles.length}`);
-    else if (p.titles[0].length > 65) warnings.push(`${p.file}: title longer than 65 chars`);
+    else if (p.titles[0].length > 65) err(p.file, 'title longer than 65 chars');
+    else if (p.titles[0].length > 60) warnings.push(`${p.file}: title longer than 60 chars`);
     if (p.descriptions.length !== 1 || !p.descriptions[0])
       err(p.file, 'expected exactly one non-empty meta description');
-    else if (p.descriptions[0].length > 170)
-      warnings.push(`${p.file}: description longer than 170 chars`);
+    else if (p.descriptions[0].length > 170) err(p.file, 'description longer than 170 chars');
+    else if (p.descriptions[0].length > 160)
+      warnings.push(`${p.file}: description longer than 160 chars`);
 
     if (isError) {
       if (!p.noindex) err(p.file, '404 page must be noindex');
@@ -105,7 +161,14 @@ export function checkSeo(files, ctx) {
       if (p.headings[i] > p.headings[i - 1] + 1)
         err(p.file, `heading level skips h${p.headings[i - 1]} → h${p.headings[i]}`);
 
+    if (p.imagesWithoutAlt) err(p.file, `${p.imagesWithoutAlt} image(s) without an alt attribute`);
+
     for (const href of p.links) {
+      const [target = '', anchor] = href.split('#');
+      if (anchor && !/^[a-z]+:|^\/\//i.test(href)) {
+        const page = target ? byPath.get(target.split('?')[0]) : p;
+        if (page && !page.ids.has(anchor)) err(p.file, `broken anchor: ${href}`);
+      }
       if (!href.startsWith('/') || href.startsWith('//')) continue;
       if (href !== '/' && href.split('#')[0].endsWith('/'))
         err(p.file, `internal link with trailing slash: ${href}`);
@@ -135,10 +198,22 @@ export function checkSeo(files, ctx) {
         if (!ALLOWED_LD_TYPES.has(type)) err(p.file, `JSON-LD type not allowed: ${type}`);
       }
       for (const node of data['@graph'] ?? [data]) {
+        for (const key of REQUIRED_LD[node['@type']] ?? [])
+          if (!node[key]) err(p.file, `JSON-LD ${node['@type']} lacks ${key}`);
+        for (const key of ['datePublished', 'dateModified'])
+          if (node[key] !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(node[key]))
+            err(p.file, `JSON-LD ${key} is not a date: ${node[key]}`);
+        if (
+          ['CollectionPage', 'TechArticle'].includes(node['@type']) &&
+          node.url !== p.canonicals[0]
+        )
+          err(p.file, `JSON-LD ${node['@type']} url ${node.url} ≠ canonical`);
+        if (node.mainEntity?.['@type'] === 'ItemList') checkItemList(p, node.mainEntity, err);
         if (node['@type'] !== 'BreadcrumbList') continue;
         const items = node.itemListElement ?? [];
         if (items.length < 2) err(p.file, 'BreadcrumbList needs at least 2 items');
         items.forEach((it, i) => {
+          if (!it.name) err(p.file, `BreadcrumbList item ${i + 1} has no name`);
           if (it.position !== i + 1)
             err(p.file, `BreadcrumbList position ${it.position} at index ${i}`);
           if (it.item !== undefined) {
@@ -154,7 +229,28 @@ export function checkSeo(files, ctx) {
 
     if (p.path && ctx.publishedToolSlugs.includes(p.path.slice(1)) && !p.hasToolDoc)
       err(p.file, 'published tool page has no static documentation in initial HTML');
+    const doc = p.path ? ctx.toolDocs?.get(p.path.slice(1)) : undefined;
+    if (doc) {
+      if (p.h1Text !== doc.name) err(p.file, `h1 "${p.h1Text}" ≠ registry name "${doc.name}"`);
+      if (!p.definition) err(p.file, 'no definition paragraph in initial HTML');
+      for (const h of doc.headings)
+        if (!p.h2Texts.includes(plain(h))) err(p.file, `missing documentation section "${h}"`);
+      if (p.faqCount !== doc.faqCount)
+        err(p.file, `shows ${p.faqCount} of ${doc.faqCount} FAQ entries`);
+      for (const slug of doc.relatedSlugs)
+        if (!p.articleLinks.includes(`/${slug}`)) err(p.file, `missing related link /${slug}`);
+    }
   }
+
+  // Orphans: every page except home and 404 needs an inbound link from another real page.
+  const linked = new Set(
+    pages
+      .filter((p) => p.path)
+      .flatMap((p) => p.links.map((l) => l.split(/[?#]/)[0]).filter((l) => l !== p.path)),
+  );
+  for (const p of pages)
+    if (p.path && p.path !== '/' && !linked.has(p.path))
+      err(p.file, 'orphan page: no other page links to it');
 
   // Duplicate metadata among indexable pages.
   const indexable = pages.filter((p) => p.path && !p.noindex);

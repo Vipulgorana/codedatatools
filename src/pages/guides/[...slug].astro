@@ -29,7 +29,7 @@ interface Props {
   guides: CollectionEntry<'guides'>[];
 }
 const { guide, guides } = Astro.props;
-const seo = guide ? guidePage(guide) : guidesIndexPage();
+const seo = guide ? guidePage(guide) : await guidesIndexPage();
 const Content = guide ? (await render(guide)).Content : undefined;
 const relatedTools: ToolDefinition[] = guide
   ? guide.data.relatedToolIds

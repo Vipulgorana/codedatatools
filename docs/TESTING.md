@@ -318,3 +318,18 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Headers:** `tests/e2e/headers.spec.ts` checks every header in `public/_headers` on each page type and data file.
 - **Dependencies:** `pnpm audit` reports `0` high or critical and `3` moderate advisories (RISKS.md T17). All `12` runtime packages are used, all `700` lockfile entries come from the registry with integrity hashes, and all Actions are pinned by commit.
 - **Not covered:** the real Cloudflare host (T38) and the legal pages (Q5). `security.txt` was added after the audit and is covered by `tests/e2e/headers.spec.ts`.
+
+## 26. Prompt 21 SEO & AEO audit (2026-12-22)
+
+- **Scope:** all `39` implemented tools (`12` published, `27` drafts), both guides, home, `/tools`, `/guides` and the category pages, against SEO.md and AEO.md. Publication status is unchanged.
+- **Problems found and fixed, each with a regression test:**
+  - Text was cut off on `7` tool pages (`1` published: JSON to XML). An unquoted ` #` in the YAML front matter starts a comment, so `11` lines lost the rest of their sentence, including one FAQ question and one FAQ answer.
+  - JSON Escape (published) had an FAQ answer that said it converts `\r` to `\r`. It now says what the engine writes.
+  - `13` draft titles were `66–71` characters long. All tool titles are now within `65`.
+  - The `/json-tools` structured data listed the tools alphabetically while the page shows them in groups.
+  - `/guides` had no breadcrumb or structured data, and `og:locale` was `en`, which is not a valid Open Graph value.
+  - The HTML category text promised minifying, which is deferred (`ADR-042`). The XML and YAML texts now also cover the JSON converters that are published there.
+- **Checks that SEO.md §10 promised but `check:seo` did not run:** title and description limits as errors, broken anchors, orphan pages, image `alt`, required structured data properties, and page content against its source. All are now enforced, with a broken fixture for each in `tests/seo/seo-rules.test.ts`. The previous production build fails the new check on the `/json-tools` order.
+- **Static host:** `tests/e2e/seo.spec.ts` follows every internal link under Wrangler and checks status, canonical, redirects from duplicate URL forms, the noindex 404, robots.txt, the sitemap type, and a tool page without JavaScript.
+- **Kept as is:** the JSON Minifier title (`64`) and description (`166`) are founder-approved. They pass the limits and give a warning.
+- **Not covered:** Google's Rich Results Test and URL Inspection need a public URL (Prompt 23). No new keyword data was collected (`ADR-028`).

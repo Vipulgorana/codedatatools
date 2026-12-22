@@ -5,7 +5,8 @@
  */
 export const SITE_URL = 'https://codedatatools.com';
 export const SITE_NAME = 'CodeDataTools';
-export const SITE_LOCALE = 'en';
+/** Open Graph requires language_TERRITORY; the copy uses US spelling. `<html lang>` stays `en`. */
+export const OG_LOCALE = 'en_US';
 
 export type SiteEnv = 'production' | 'preview';
 

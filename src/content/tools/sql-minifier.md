@@ -14,9 +14,9 @@ examples:
     note: Spaces between adjacent minus signs or identifiers are preserved so tokens never merge into comments or new operators.
 options:
   - name: Dialect (Standard SQL / PostgreSQL / MySQL)
-    description: Governs string escape syntax, dollar quotes ($tag$...$tag$), backtick identifiers, -- vs. --  dash comments, # comments, nested block comments, and MySQL /*! ... */ executable comments.
+    description: 'Governs string escape syntax, dollar quotes ($tag$...$tag$), backtick identifiers, -- comments (MySQL requires a space after --), # comments, nested block comments, and MySQL /*! ... */ executable comments.'
   - name: Remove comments (keeps optimizer hints)
-    description: Enabled by default to remove ordinary --, #, and /* ... */ comments while preserving /*+ optimizer hints */ and MySQL /*! ... */ comments. When unchecked, line comments keep a trailing newline so following SQL is never commented out.
+    description: 'Enabled by default to remove ordinary --, #, and /* ... */ comments while preserving /*+ optimizer hints */ and MySQL /*! ... */ comments. When unchecked, line comments keep a trailing newline so following SQL is never commented out.'
 errorReference:
   - code: SQL_EMPTY_INPUT
     description: 'Input contains no SQL statements.'
@@ -50,7 +50,7 @@ faq:
   - question: Does SQL Minifier strip optimizer hints or MySQL conditional comments?
     answer: No. Even with Remove comments enabled, /*+ ... */ optimizer hints and MySQL /*!50001 ... */ executable comments are always retained verbatim so query plans and dialect behavior stay intact.
   - question: How does SQL Minifier handle -- line comments if Remove comments is off?
-    answer: When keeping comments, a single newline is preserved immediately after each -- or # line comment so the next SQL clause is never swallowed into the comment.
+    answer: 'When keeping comments, a single newline is preserved immediately after each -- or # line comment so the next SQL clause is never swallowed into the comment.'
   - question: 'Does SQL Minifier change keyword case or merge statements?'
     answer: 'No. Keywords and identifiers keep the casing you typed, and every semicolon stays in place, so a script with several statements still contains the same statements in the same order.'
 relatedGuideIds: []

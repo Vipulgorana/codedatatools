@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'html-entity-encode', worker: 'threshold' },
   seo: {
-    title: 'HTML Entity Encoder Online – Escape HTML Characters',
+    title: 'HTML Entity Encoder – Escape HTML Online',
     description:
       'Encode reserved HTML characters and non-ASCII Unicode into minimal, numeric, or named HTML5 entities locally without double-decoding input.',
   },
