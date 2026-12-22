@@ -38,8 +38,9 @@ const DISARM: readonly (readonly [RegExp, string])[] = [
   [/<link(?=[\s/>])/gi, '<meta'],
   // A nested document would escape these replacements, so frames are emptied.
   [/<(iframe|frame)(?=[\s/>])/gi, '<$1 srcdoc=&#32; src=about:blank '],
-  // The sandbox refuses pop-ups before any connection is made.
-  [/<(a|area)(?=[\s/>])/gi, '<$1 target=_blank '],
+  // WebKit connects to the address of a clicked link even when the sandbox then refuses the pop-up,
+  // so the address goes too. `#` would not do: it resolves against a `<base>` in the page.
+  [/<(a|area)(?=[\s/>])/gi, '<$1 href=about:blank target=_blank '],
 ];
 
 /** Every code this engine can return; the documentation audit checks that each is explained. */

@@ -28,7 +28,7 @@ describe('html-preview engine (ADR-050)', () => {
     );
     expect(body('<frame src=x>')).toBe('<frame srcdoc=&#32; src=about:blank  src=x>');
     expect(body('<a href="//t.example" target="_self">x</a>')).toBe(
-      '<a target=_blank  href="//t.example" target="_self">x</a>',
+      '<a href=about:blank target=_blank  href="//t.example" target="_self">x</a>',
     );
     // Other elements that start with the same letters are left alone.
     const others = '<article><link-card><linearGradient><abbr><address><frameset>';
