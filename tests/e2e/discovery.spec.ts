@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-/** Production build (real registry: 41 published tools + 2 guides; html-minifier and html-viewer are drafts). */
+/** Production build (real registry: 42 published tools + 2 guides; html-minifier is the only draft). */
 test.describe('discovery pages — published catalogue', () => {
   test('homepage: approved hero, 11 featured cards, 10 categories, preview noindex, no Draft badges', async ({
     page,
@@ -10,7 +10,7 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.getByText('Free online tools for code, text and data.')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     await expect(page.locator('[data-tool-card]')).toHaveCount(11);
-    await expect(page.locator('main')).toContainText('All 41 tools');
+    await expect(page.locator('main')).toContainText('All 42 tools');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expect(page.locator('[data-category-tile]')).toHaveCount(10);
     await expect(page.locator('[data-category-tile]').first()).toContainText('JSON Tools');
@@ -19,13 +19,13 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('footer')).toContainText('Less interface. More utility.');
   });
 
-  test('/tools: shows 41 published tools without Draft badges or unfinished drafts', async ({
+  test('/tools: shows 42 published tools without Draft badges or unfinished drafts', async ({
     page,
   }) => {
     await page.goto('/tools');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('All Developer Tools');
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
-    await expect(page.locator('[data-tool-card]')).toHaveCount(41);
+    await expect(page.locator('[data-tool-card]')).toHaveCount(42);
     await expect(page.locator('main')).not.toContainText('HTML Minifier');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

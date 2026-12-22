@@ -110,7 +110,7 @@ describe('highlighting', () => {
 describe('search index payload', () => {
   it('production index includes only published tools and categories with published members', () => {
     const idx = buildSearchIndex(registry);
-    expect(idx.tools).toHaveLength(41);
+    expect(idx.tools).toHaveLength(42);
     expect(idx.tools.some((t) => t.id === 'html-minifier')).toBe(false);
     expect(idx.categories.map((c) => c.id)).toEqual([
       'json-tools',

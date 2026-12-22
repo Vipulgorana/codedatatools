@@ -72,7 +72,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 
 ### HTML (`/html-tools`) — 5
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
-| HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Draft. Static preview in a locked frame; no scripts and no remote files |
+| HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Static preview in a locked frame; no scripts and no remote files |
 | HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
