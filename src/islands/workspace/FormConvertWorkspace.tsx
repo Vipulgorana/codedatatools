@@ -286,7 +286,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   <dt className="min-w-[10rem] text-label-md text-on-surface-secondary">
                     {row.label}
                   </dt>
-                  <dd className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-sm">
+                  <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
                     <span
                       className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
                         row.monospace ? 'font-mono break-all' : 'break-words'
