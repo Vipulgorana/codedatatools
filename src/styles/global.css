@@ -404,8 +404,10 @@
   vertical-align: top;
   color: var(--cdt-on-surface-secondary);
 }
-.cdt-prose td code {
-  white-space: nowrap;
+@media (min-width: 48rem) {
+  .cdt-prose td code {
+    white-space: nowrap; /* narrower than this, code must wrap or the table widens a 320px page */
+  }
 }
 .cdt-prose th {
   color: var(--cdt-on-surface);
