@@ -75,4 +75,21 @@ describe('Cron Expression Parser (5-field POSIX)', () => {
     expect(feb31.ok).toBe(false);
     if (!feb31.ok) expect(feb31.diagnostics[0]?.code).toBe('CRON_IMPOSSIBLE_SCHEDULE');
   });
+
+  it('accepts names containing L or W and Sunday-ending ranges while still rejecting Quartz tokens', () => {
+    const days = (expr: string, index: number) => {
+      const res = parseCronExpression(expr, { timeZone: 'UTC', count: 1 });
+      return res.ok ? (res.data as CronParseData).fields[index]?.values : res.diagnostics[0]?.code;
+    };
+    expect(days('0 0 1 JUL *', 3)).toEqual([7]);
+    expect(days('0 0 * * MON-WED', 4)).toEqual([1, 2, 3]);
+    expect(days('0 0 * * 5-7', 4)).toEqual([0, 5, 6]);
+    expect(days('0 0 * * FRI-SUN', 4)).toEqual([0, 5, 6]);
+    expect(days('0 0 * * 0-7', 4)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(days('0 0 * * SUN-SUN', 4)).toEqual([0]);
+    expect(days('0 0 * * 7-7', 4)).toEqual([0]);
+    expect(days('0 0 * * 5-2', 4)).toBe('CRON_INVALID_FIELD');
+    for (const expr of ['0 0 L * *', '0 0 15W * *', '0 0 * * 5L', '0 0 * * FRIL', '0 0 * * 5#2'])
+      expect(days(expr, 4), expr).toBe('CRON_UNSUPPORTED_DIALECT');
+  });
 });

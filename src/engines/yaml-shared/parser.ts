@@ -895,6 +895,14 @@ class YamlParser {
       return { ok: true, node: flowRes.node };
     }
 
+    if (findMappingColonOutsideQuotes(body) >= 0) {
+      return this.err(
+        pos,
+        'YAML_SYNTAX_ERROR',
+        'Unquoted value contains ": " or ends with ":"; quote the value.',
+      );
+    }
+
     const errNode = this.bumpNode(pos);
     if (errNode) return { ok: false, diagnostics: [errNode] };
 

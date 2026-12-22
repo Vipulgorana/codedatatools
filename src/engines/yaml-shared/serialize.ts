@@ -26,6 +26,18 @@ export interface YamlToJsonOptions {
 const CORE_AMBIGUOUS_PLAIN_RE =
   /^(?:null|Null|NULL|~|true|True|TRUE|false|False|FALSE|[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+|[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?|\.?inf|[+-]\.inf|\.nan)$/i;
 
+/**
+ * Rewrites a YAML Core decimal as an RFC 8259 number without changing its digits' value: drops a
+ * leading "+", redundant leading zeros (012) and an empty fraction (5.), and adds a missing
+ * integer part (.5).
+ */
+function toJsonNumber(raw: string): string {
+  const m = /^([-+]?)([0-9]*)(?:\.([0-9]*))?([eE][-+]?[0-9]+)?$/.exec(raw);
+  if (!m) return raw;
+  const int = (m[2] ?? '').replace(/^0+(?=[0-9])/, '') || '0';
+  return `${m[1] === '-' ? '-' : ''}${int}${m[3] ? `.${m[3]}` : ''}${m[4] ?? ''}`;
+}
+
 function needsQuotesForScalar(node: YamlScalarNode): boolean {
   const v = node.value;
   if (node.resolvedType === 'str' && node.style !== 'plain') {
@@ -458,7 +470,7 @@ export function convertYamlDocsToJson(
             if (raw.startsWith('0x') || raw.startsWith('0o')) {
               return { kind: 'raw-number', raw: BigInt(raw).toString(10) };
             }
-            return { kind: 'raw-number', raw: raw.startsWith('+') ? raw.slice(1) : raw };
+            return { kind: 'raw-number', raw: toJsonNumber(raw) };
           }
           case 'float': {
             const lower = node.value.toLowerCase();
@@ -473,14 +485,7 @@ export function convertYamlDocsToJson(
               });
               return { kind: 'null' };
             }
-            const clean = node.value.startsWith('+') ? node.value.slice(1) : node.value;
-            // RFC 8259 requires leading zero before decimal point (e.g. .5 -> 0.5, -.5 -> -0.5)
-            const normalized = clean.startsWith('-.')
-              ? `-0.${clean.slice(2)}`
-              : clean.startsWith('.')
-                ? `0.${clean.slice(1)}`
-                : clean;
-            return { kind: 'raw-number', raw: normalized };
+            return { kind: 'raw-number', raw: toJsonNumber(node.value) };
           }
           case 'str':
           default:

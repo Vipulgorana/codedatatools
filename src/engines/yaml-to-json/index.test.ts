@@ -65,4 +65,21 @@ describe('YAML to JSON', () => {
     expect(over.ok).toBe(false);
     if (!over.ok) expect(over.diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');
   });
+
+  it('emits valid RFC 8259 numbers for every Core decimal spelling, matching the oracle', () => {
+    const src = 'v: [012, +7, -007, 0, 000, 5., .5, -.5, +01.50, 1.e3, 90071992547409931234]';
+    const res = yamlToJson(src, { indent: 'minify' });
+    expect(res.ok).toBe(true);
+    expect(res.output).toBe('{"v":[12,7,-7,0,0,5,0.5,-0.5,1.50,1e3,90071992547409931234]}');
+    expect(JSON.parse(res.output ?? '')).toEqual(yamlOracle.parse(src, { schema: 'core' }));
+  });
+
+  it('rejects an unquoted value that contains a second mapping separator, like the oracle', () => {
+    const src = 'title: Part 1: Setup';
+    expect(() => yamlOracle.parse(src) as unknown).toThrow();
+    const res = yamlToJson(src);
+    expect(res.ok).toBe(false);
+    expect(res.diagnostics[0]?.code).toBe('YAML_SYNTAX_ERROR');
+    expect(yamlToJson('url: http://example.com:80/a\ntime: 12:30').ok).toBe(true);
+  });
 });

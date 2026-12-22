@@ -28,6 +28,8 @@ const YAML_KEYWORD_RE = /^(?:true|false|null|~|y|n|yes|no|on|off|nan|inf|\.nan|[
 const YAML_NUMBER_RE =
   /^[+-]?(?:0x[0-9a-f_]+|0o[0-7_]+|0b[01_]+|[0-9][0-9_]*(?:\.[0-9_]*)?(?:e[+-]?[0-9]+)?|\.[0-9_]+)$/i;
 const YAML_SEXAGESIMAL_RE = /^[+-]?[0-9]+(?::[0-5]?[0-9])+$/;
+/** YAML 1.1 resolves these to dates, a merge key and a default-value key. */
+const YAML_11_SPECIAL_RE = /^(?:\d{4}-\d{1,2}-\d{1,2}(?:[Tt\s].*)?|<<|=)$/;
 const YAML_LEADING_INDICATOR_RE = /^[-?:,[\]{}#&*!|>'"%@`]/;
 
 function hasYamlControlChars(s: string): boolean {
@@ -69,7 +71,7 @@ function needsYamlQuoting(s: string, quoteAll: boolean): boolean {
   if (quoteAll || s.length === 0) return true;
   if (/^\s|\s$/.test(s)) return true;
   if (YAML_KEYWORD_RE.test(s) || YAML_NUMBER_RE.test(s) || YAML_SEXAGESIMAL_RE.test(s)) return true;
-  if (YAML_LEADING_INDICATOR_RE.test(s)) return true;
+  if (YAML_11_SPECIAL_RE.test(s) || YAML_LEADING_INDICATOR_RE.test(s)) return true;
   if (
     s.includes(': ') ||
     s.includes(' #') ||
