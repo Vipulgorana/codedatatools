@@ -21,9 +21,10 @@ export const test = base.extend<{ guard: undefined }>({
         if (m.type() === 'error' && !/404 \(Not Found\)/.test(m.text()))
           problems.push(`console: ${m.text()}`);
       });
+      const ownHosts = ['localhost', '127.0.0.1', new URL(baseURL ?? 'http://localhost').hostname];
       page.on('request', (r) => {
         const url = new URL(r.url());
-        if (!['localhost', '127.0.0.1'].includes(url.hostname) && url.protocol.startsWith('http'))
+        if (!ownHosts.includes(url.hostname) && url.protocol.startsWith('http'))
           problems.push(`third-party request: ${r.url()}`);
       });
       await use(undefined);

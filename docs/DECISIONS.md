@@ -343,3 +343,13 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** Add `lighthouse@13.9.1` (Apache-2.0, 19.6 MB unpacked, 45 packages including transitive ones) as a dev dependency and run it from `scripts/lighthouse.mjs`, which serves `dist/` with Wrangler, takes the median of three runs and applies the gates. Error reporting is switched off. Nothing reaches the browser bundles.
 
 **Consequences.** No stored history or report server; CI logs hold the numbers. Reconsider `@lhci/cli` if trends over time become useful.
+
+## ADR-048 Deployment: manually started workflow and a separate preview Worker — Proposed (Prompt 23)
+
+**Context.** DEPLOYMENT.md planned a deploy on every merge, held by a GitHub `production` environment with a required reviewer. GitHub offers required reviewers for private repositories only on Enterprise, and environment secrets for them only from Pro. The founder declined Pro and a public repository (RISKS.md T39). The planned `wrangler versions upload` for previews also fails for a Worker that does not exist yet.
+
+**Decision.** `deploy.yml` runs only through `workflow_dispatch`, with repository secrets. Production also needs `main`, a typed confirmation, a full CI pass for the same commit and the four legal pages. Previews go to their own Worker, `codedatatools-preview`, with `wrangler deploy`. The custom domain is connected in the dashboard, so the token needs no zone access.
+
+**Alternatives.** GitHub Pro: gives environment secrets but still no required reviewers. Cloudflare Workers Builds: deploys outside our CI gates. `wrangler preview`: one preview per branch, but open beta in Wrangler 4.176.0.
+
+**Consequences.** No automatic preview for each pull request, and a merge does not reach the site until someone deploys it. Repository secrets are readable by every workflow in the repository (RISKS.md T41).

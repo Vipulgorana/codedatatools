@@ -1,0 +1,13 @@
+// Preview Worker (DEPLOYMENT.md §2, ADR-048): a separate Worker, so a preview can never replace production.
+// Deployed only by hand through .github/workflows/deploy.yml, and always from a noindex build.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "codedatatools-preview",
+  "compatibility_date": "2026-11-14",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

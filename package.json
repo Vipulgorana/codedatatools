@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "cf:dev": "wrangler dev",
     "cf:dry-run": "wrangler deploy --dry-run",
+    "check:live": "node scripts/check-live.mjs",
     "check:build": "node scripts/check-build.mjs",
     "brand:build": "node scripts/build-brand-assets.mjs",
     "check:registry": "vitest run tests/registry/catalogue.test.ts",
