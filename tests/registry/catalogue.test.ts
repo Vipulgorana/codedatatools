@@ -72,10 +72,9 @@ describe('real catalogue', () => {
   });
 
   it('publishes only approved tools while keeping unapproved tools as drafts', () => {
-    // html-minifier is deferred (ADR-042). html-viewer awaits content review (ADR-050).
+    // html-minifier is deferred (ADR-042).
     expect(registry.tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual([
       'html-minifier',
-      'html-viewer',
     ]);
     expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
       'base64-decoder',
@@ -89,6 +88,7 @@ describe('real catalogue', () => {
       'html-entity-decoder',
       'html-entity-encoder',
       'html-formatter',
+      'html-viewer',
       'json-diff',
       'json-escape',
       'json-formatter',
@@ -124,24 +124,24 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(41 + 10);
-    for (const id of ['html-minifier', 'html-viewer']) expect(slugs).not.toContain(id);
+    expect(slugs).toHaveLength(42 + 10);
+    for (const id of ['html-minifier']) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(41);
+    expect(getTotalCount(registry)).toBe(42);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
       'json-tools': 15,
       'xml-tools': 5,
       'sql-tools': 2,
       'encoding-tools': 5,
-      'html-tools': 3,
+      'html-tools': 4,
       'css-tools': 2,
       'generator-tools': 3,
       'text-tools': 3,
       'yaml-tools': 3,
       'developer-tools': 4,
     });
-    expect(toSearchRecords(registry)).toHaveLength(41);
+    expect(toSearchRecords(registry)).toHaveLength(42);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

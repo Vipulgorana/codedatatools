@@ -43,7 +43,9 @@ for (const f of files) {
     errors.push(`${r}: dev-only page must not be in production output`);
   }
   if (r.endsWith('.html')) {
-    const html = readFileSync(f, 'utf8');
+    // A tool's sample is attribute text, not markup: HTML Viewer's sample contains a <style> block.
+    // The build escapes quotes in it, so the value ends at the next quote.
+    const html = readFileSync(f, 'utf8').replace(/ data-sample="[^"]*"/g, '');
     if (/astro-dev-toolbar/i.test(html))
       errors.push(`${r}: astro-dev-toolbar leaked into production build`);
     // JSON-LD data blocks are not executed, so CSP script-src does not apply to them.

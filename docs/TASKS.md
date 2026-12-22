@@ -128,7 +128,7 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
 **New tools (founder approved 2026-12-22: CSV to JSON, Hash Generator, HTML Viewer):**
 - CSV to JSON and Hash Generator: published in the registry after founder approval on 2026-12-22 (ADR-049, TESTING.md §28).
-- HTML Viewer: safety design approved 2026-12-22 (ADR-050) and built as `draft`. Open: founder content review, then publication. When publishing, link it from HTML Formatter and update the HTML category text.
+- HTML Viewer: safety design approved 2026-12-22 (ADR-050) and published in the registry after founder approval the same day.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

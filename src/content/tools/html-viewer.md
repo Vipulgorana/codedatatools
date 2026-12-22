@@ -53,7 +53,9 @@ faq:
     answer: The page cannot run scripts, submit forms or load remote files here. It can still show misleading text, so do not trust what it says or type real passwords into it.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases
