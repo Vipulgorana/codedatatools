@@ -96,4 +96,4 @@ The local static build also serves `X-Content-Type-Options`, `X-Frame-Options`, 
 See TESTING.md §4.4: payload corpus tests (XSS strings rendered as text, `__proto__`, XML/YAML bombs, ReDoS patterns), CSP violation monitoring in E2E (fail on any `securitypolicyviolation` event), network assertion in E2E (no requests other than same-origin static assets during tool use), dependency audit. Checks that apply to every tool are in `tests/unit/security-audit.test.ts` and `tests/e2e-workspace/security-privacy.spec.ts`; results of the Prompt 20 audit are in TESTING.md §25.
 
 ## 9. Vulnerability reporting
-Publish `/.well-known/security.txt` with a contact address (decision on address: RISKS.md Q6).
+`/.well-known/security.txt` (RFC 9116, `src/pages/.well-known/security.txt.ts`) names `security@codedatatools.com`, chosen by the founder on 2026-12-22. `Expires` is set 360 days after each build, so the site must be deployed at least once a year. The mailbox must receive mail before launch (DEPLOYMENT.md §10).

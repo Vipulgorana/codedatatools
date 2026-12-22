@@ -317,4 +317,4 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Privacy:** the same spec checks requests, URL, local and session storage, cookies, IndexedDB, caches, history state and console for every tool. No leak was found. Five tool pages used wording that SECURITY.md §6 rules out; they now use the approved wording, enforced by a unit test.
 - **Headers:** `tests/e2e/headers.spec.ts` checks every header in `public/_headers` on each page type and data file.
 - **Dependencies:** `pnpm audit` reports `0` high or critical and `3` moderate advisories (RISKS.md T17). All `12` runtime packages are used, all `700` lockfile entries come from the registry with integrity hashes, and all Actions are pinned by commit.
-- **Not covered:** the real Cloudflare host (T38), repository settings (T39), `security.txt` (Q6) and the legal pages (Q5).
+- **Not covered:** the real Cloudflare host (T38) and the legal pages (Q5). `security.txt` was added after the audit and is covered by `tests/e2e/headers.spec.ts`.
