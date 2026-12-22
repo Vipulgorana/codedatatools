@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'xml-validate', worker: 'threshold' },
   seo: {
-    title: 'XML Validator Online – Check XML Well-Formedness',
+    title: 'XML Validator – Check XML Well-Formedness',
     description:
       'Check XML 1.0 well-formedness and Namespaces locally with 1-based line and column diagnostics. No DTD/XSD entity fetching or data upload.',
   },

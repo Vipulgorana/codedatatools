@@ -48,3 +48,82 @@ Earlier research proposed weights of 30% ranking opportunity, 25% demand, 20% co
 ## Post-13J action
 
 All 12 JSON pages reportedly passed local production-mode checks. Validator and Viewer are now registry-published. No new keyword measurements accompanied 13J. Verify the Minifier title and description (64 and 166 characters reported) against project targets and exceptions. Preserve approved text unless revisions are authorized. Review seven related-link warnings for genuinely relevant destinations. XML and YAML each currently list one cross-category converter. Check category value and public sitemap counts. Research XML and SQL queries without inventing volume or difficulty.
+
+## Prompt 26 first pass (2026-12-22)
+
+First keyword and competitor pass under ADR-028, done before launch without paid tools. Nothing here authorizes a new tool: the shortlist below needs founder approval.
+
+### Method and limits
+
+Volumes come from the public Semrush overview page of each named site, which shows only its top five organic keywords for one country. Months are September to November 2026. Organic difficulty is not shown, so KD is blank rather than estimated. A keyword missing here was not visible, which does not mean low demand. Rows overlap in intent and cannot be summed.
+
+Traffic estimates vary by source: for `jsonformatter.org` in November 2026, Semrush shows 2.36M visits and Similarweb shows 1.3M.
+
+### Keywords for published tools
+
+| Keyword | US/mo | Tool | Source |
+|---|---:|---|---|
+| password generator | 2,240,000 | Password Generator | [passwordsgenerator.net](https://www.semrush.com/website/passwordsgenerator.net/overview/) |
+| word counter | 1,000,000 | Word Counter | [wordcounter.net](https://www.semrush.com/website/wordcounter.net/overview/) |
+| word count | 246,000 | Word Counter | same |
+| character count | 74,000 | Word Counter | same |
+| random password generator | 74,000 | Password Generator | passwordsgenerator.net |
+| json formatter | 74,000 | JSON Formatter | [jsonformatter.org](https://www.semrush.com/website/jsonformatter.org/overview/) |
+| base64 decode | 40,500 | Base64 Decoder | [base64.guru](https://www.semrush.com/website/base64.guru/overview/) |
+| diff checker | 27,100 | Text Diff | [diffchecker.com](https://www.semrush.com/website/diffchecker.com/overview/) |
+| regex | 27,100 | Regex Tester | [regex101.com](https://www.semrush.com/website/regex101.com/overview/) |
+| case converter | 22,200 | Case Converter | [convertcase.net](https://www.semrush.com/website/convertcase.net/overview/) |
+| json viewer | 22,200 | JSON Viewer | jsonformatter.org |
+| json validator | 18,100 | JSON Validator | [jsonlint.com](https://www.semrush.com/website/jsonlint.com/overview/) |
+| xml formatter | 14,800 | XML Formatter | jsonformatter.org |
+| base64 encode | 9,900 | Base64 Encoder | base64.guru |
+| upper case converter | 9,900 | Case Converter | convertcase.net |
+| crontab | 8,100 | Cron Expression Parser | [crontab.guru](https://www.semrush.com/website/crontab.guru/overview/) |
+| url encoder | 6,600 | URL Encoder | [urlencoder.org](https://www.semrush.com/website/urlencoder.org/overview/) |
+| regular expression tester | 6,600 | Regex Tester | regex101.com |
+| sql formatter | 6,600 | SQL Formatter | [dpriver.com](https://www.semrush.com/website/dpriver.com/overview/) |
+| url encode | 5,400 | URL Encoder | urlencoder.org |
+| json lint | 5,400 | JSON Validator | jsonlint.com |
+| sql query formatter | 4,400 | SQL Formatter | dpriver.com |
+| yaml to json | 2,400 | YAML to JSON | [it-tools.tech](https://www.semrush.com/website/it-tools.tech/overview/) |
+| token generator | 1,900 | Random String Generator | it-tools.tech |
+
+`json validator` was 14,800 in the founder's December screenshot and 18,100 on the October page. Treat both as estimates. No volume was visible for UUID, JWT, Unix timestamp, HTML, CSS, JSON conversion or XML conversion keywords.
+
+### Decisions this supports
+
+- **ADR-016 (separate encoder and decoder pages) stands.** `base64 decode` and `base64 encode` have separate, different demand, and dedicated sites exist for each.
+- **Titles.** 14 tool titles and the JSON Validator description now use the searched wording, or read more plainly and fit 60 characters with the site name. JSON Minifier is unchanged (founder-approved).
+- **Word Counter and Password Generator** have the highest volumes and very strong incumbents. Do not plan traffic on them.
+
+### Content gaps (proposals, not scheduled)
+
+| Gap | Evidence | Proposal |
+|---|---|---|
+| No guide outside JSON | "what is a cron job" 110,000 and "what is a cron expression" 49,500 US/mo (crontab.guru) | Guide: how to read a cron expression |
+| Cron Expression Parser cannot build a schedule | UptimeRobot offers a field builder, common examples and Quartz | Add a builder and example table to the same page, not a new page |
+| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Extend the tool |
+| Base64 Decoder never previews images | CodeBeautify lists Base64 to Image and Image to Base64 as popular | See the shortlist; needs a security decision |
+| SQL Formatter has three dialects | T-SQL is out of scope in v1 | Consider T-SQL after launch data |
+| Encoding pages have no guide | base64 family above | Guide: Base64 encoding is not encryption |
+
+### New tool shortlist (founder approval required)
+
+Order weighs visible demand, how many competitors offer it, fit with existing templates and effort. Effort uses the TOOLS.md scale and is an estimate.
+
+| # | Tool | Evidence | Effort | Note |
+|---:|---|---|---|---|
+| 1 | CSV to JSON | Offered by jsonformatter.org, jam.dev, toolpod.dev and tooldeck.net; completes the JSON to CSV pair; csvjson.com reported it as 72% of visits (2016) | M | No volume visible |
+| 2 | HTML Viewer | "html viewer" 49,500 and "html viewer online" 9,900 US/mo; codeshack.io ranks second for both | M | Renders user HTML: needs an ADR and a SECURITY.md entry first |
+| 3 | Hash Generator (SHA-256, SHA-512) | On toolpod.dev and tooldeck.net; SHA tools are listed as trending on CodeBeautify | S | Web Crypto covers SHA-2; MD5 needs own code |
+| 4 | Image to Base64 and Base64 to Image | Both in CodeBeautify's popular list | S–M | Reverses the current no-image-preview rule |
+| 5 | XML Viewer | In CodeBeautify's popular list | M | Could reuse the JSON tree |
+| 6 | Markdown to HTML | Trending on CodeBeautify; offered by several sites | M | Parser needed; source output avoids rendering |
+| 7 | JSON Schema Validator | On toolpod.dev and tooldeck.net; Validator page already has to explain it is not this | L | Large specification |
+| 8 | Hex, binary and text converters | Several in CodeBeautify's popular list; "hex to text" 33,100 in Vietnam | S | US volume not visible |
+
+HTML Minifier stays deferred (ADR-042). JSON Editor (9,900 US/mo for "json editor online" above) is better tested as an extension of JSON Viewer.
+
+### Next measurement
+
+Get US and India volumes and KD for the eight shortlist names, plus uuid generator, jwt decoder, epoch converter and html formatter, from Google Keyword Planner or Semrush. After launch, replace this list with Search Console queries in positions 4 to 20.

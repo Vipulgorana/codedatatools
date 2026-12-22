@@ -25,7 +25,7 @@ export default {
   lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   seo: {
-    title: 'Regex Tester Online – JavaScript Match & Replace',
+    title: 'Regex Tester – JS Regular Expression Tester',
     description:
       'Test ECMAScript regular expressions locally with capture groups, named groups, match indices, replace preview, and ReDoS worker timeout protection.',
   },

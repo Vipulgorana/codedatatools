@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'json-to-typescript', worker: 'threshold' },
   seo: {
-    title: 'JSON to TypeScript – Interfaces & Type Alias',
+    title: 'JSON to TypeScript – Interfaces & Types',
     description:
       'Generate TypeScript interfaces and type aliases from JSON locally. Infers nested shapes, unions, optional fields, quoted keys and readonly modifiers.',
   },
