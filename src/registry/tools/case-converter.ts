@@ -20,7 +20,7 @@ export default {
   limits: {
     hardBytes: 10 * 1024 * 1024,
     softBytes: 512 * 1024,
-    workerThresholdBytes: 128 * 1024,
+    workerThresholdBytes: 16 * 1024,
     timeoutMs: 30000,
   },
   engine: { module: 'case-convert', worker: 'threshold' },

@@ -87,7 +87,7 @@ review:
 
 ## Limits and resource protection
 
-- **Local Web Worker validation:** Documents larger than `256 KiB` run in a background Web Worker with progress reporting, **Cancel**, and a `30 s` timeout. Inputs never leave your browser.
+- **Local Web Worker validation:** Documents larger than `256 KiB` run in a background Web Worker with progress reporting, **Cancel**, and a `30 s` timeout. Your input is not uploaded to our servers.
 - **Application-enforced caps:** Auto-processing pauses above `1 MiB`, syntax highlighting and undo history turn off above `1,000,000` UTF-16 characters, file/input size stops at `20 MiB` (`INPUT_TOO_LARGE`), and iterative stack nesting stops cleanly above `100,000` levels (`INPUT_TOO_DEEP`).
 - **Session cleanup:** Open **Options** → **Reset and discard undo history** to clear editor text, report output, and session undo state.
 

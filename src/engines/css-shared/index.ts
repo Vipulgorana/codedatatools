@@ -533,56 +533,73 @@ export function formatCss(
     if (trimmed.length > 0) {
       pushLine(`${indentUnit.repeat(depth)}${trimmed}`);
     }
-    cur = '';
+    resetCur();
     lastSignificant = null;
     hadWsBeforeCurrent = false;
   };
 
-  const looksLikeDeclarationValueStart = (tokIndex: number): boolean => {
-    for (let k = tokIndex; k < tokens.length; k++) {
-      const t = tokens[k];
-      if (!t || t.kind === 'ws' || t.kind === 'comment') continue;
-      if (t.kind === 'semi' || t.kind === 'rbrace') return true;
-      if (t.kind === 'lbrace') return false;
-    }
-    return false;
+  // For each token: does ';' or '}' come before the next '{'? Precomputed from the end, because
+  // scanning ahead per token is quadratic on long input without boundaries.
+  const endsAsDeclaration = new Uint8Array(tokens.length + 1);
+  for (let k = tokens.length - 1; k >= 0; k--) {
+    const kind = tokens[k]?.kind;
+    endsAsDeclaration[k] =
+      kind === 'semi' || kind === 'rbrace'
+        ? 1
+        : kind === 'lbrace'
+          ? 0
+          : (endsAsDeclaration[k + 1] ?? 0);
+  }
+
+  // Facts about `cur`, kept up to date on append so that no token has to rescan the whole line.
+  let curHasColon = false;
+  let curTail = '';
+  let curInSelectorFn = false; // an unclosed `selector(` is open
+  const append = (s: string) => {
+    if (s === '(' && /selector$/i.test(lastSignificant?.raw ?? '')) curInSelectorFn = true;
+    else if (/selector\([^)]*$/i.test(s)) curInSelectorFn = true;
+    else if (s.includes(')')) curInSelectorFn = false;
+    if (s.includes(':')) curHasColon = true;
+    curTail = (curTail + s.slice(-2)).slice(-2);
+    cur += s;
+  };
+  const resetCur = () => {
+    cur = '';
+    curHasColon = false;
+    curTail = '';
+    curInSelectorFn = false;
   };
 
   const appendToken = (tok: CssToken, tokIndex: number) => {
     if (cur.length === 0) {
-      cur = tok.raw;
+      append(tok.raw);
     } else if (tok.kind === 'colon') {
       // Declaration colon (`prop: value`) vs selector space before pseudo (`a :hover`) vs (`a:hover`, `a::before`)
-      cur +=
-        hadWsBeforeCurrent && !cur.includes(':') && lastSignificant?.kind !== 'colon' ? ' :' : ':';
+      append(hadWsBeforeCurrent && !curHasColon && lastSignificant?.kind !== 'colon' ? ' :' : ':');
     } else if (tok.kind === 'semi' || tok.kind === 'rparen' || tok.kind === 'rbracket') {
-      cur += tok.raw;
+      append(tok.raw);
     } else if (tok.kind === 'comma') {
-      cur += ', ';
-    } else if (lastSignificant?.kind === 'colon' && !cur.endsWith('::')) {
-      if (depth > 0 && parenDepth === 0 && looksLikeDeclarationValueStart(tokIndex)) {
-        cur += ` ${tok.raw}`;
-      } else if (
-        parenDepth > 0 &&
-        cur.trimStart().startsWith('@') &&
-        !/selector\([^)]*$/i.test(cur)
-      ) {
-        cur += ` ${tok.raw}`;
+      append(', ');
+    } else if (lastSignificant?.kind === 'colon' && curTail !== '::') {
+      if (depth > 0 && parenDepth === 0 && endsAsDeclaration[tokIndex] === 1) {
+        append(` ${tok.raw}`);
+      } else if (parenDepth > 0 && cur.charAt(0) === '@' && !curInSelectorFn) {
+        append(` ${tok.raw}`);
       } else {
-        cur += hadWsBeforeCurrent ? ` ${tok.raw}` : tok.raw;
+        append(hadWsBeforeCurrent ? ` ${tok.raw}` : tok.raw);
       }
     } else if (lastSignificant?.kind === 'lparen' || lastSignificant?.kind === 'lbracket') {
-      cur += tok.raw;
+      append(tok.raw);
     } else if (tok.kind === 'lparen') {
       // Preserve space before '(' after keywords (`@media screen and (` or CSS values), omit directly after fn name `rgb(`
-      cur += hadWsBeforeCurrent ? ` ${tok.raw}` : tok.raw;
+      append(hadWsBeforeCurrent ? ` ${tok.raw}` : tok.raw);
     } else if (
       hadWsBeforeCurrent ||
       (lastSignificant && needsMinifiedSpace(lastSignificant, tok, true))
     ) {
-      cur += ` ${tok.raw}`;
+      append(` ${tok.raw}`);
     } else {
-      cur += tok.raw;
+      append(tok.raw);
     }
     lastSignificant = tok;
     hadWsBeforeCurrent = false;
@@ -610,7 +627,7 @@ export function formatCss(
       if (tok.kind === 'lbrace') {
         const header = cur.trim();
         pushLine(`${indentUnit.repeat(depth)}${header ? `${header} {` : '{'}`);
-        cur = '';
+        resetCur();
         lastSignificant = null;
         hadWsBeforeCurrent = false;
         depth++;
@@ -634,7 +651,7 @@ export function formatCss(
       }
       if (tok.kind === 'semi') {
         if (parenDepth === 0) {
-          cur += ';';
+          append(';');
           flushCur();
         } else {
           appendToken(tok, i);

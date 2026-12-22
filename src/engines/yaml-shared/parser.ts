@@ -465,6 +465,26 @@ function findMappingColonOutsideQuotes(text: string): number {
   return -1;
 }
 
+/** Tracks quote state and bracket depth of flow text that arrives in pieces. */
+class FlowScan {
+  depth = 0;
+  private quote = '';
+
+  feed(s: string): void {
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i] ?? '';
+      if (this.quote) {
+        // Pieces are joined with a space, so an escape never spans two of them.
+        if (this.quote === '"' && c === '\\') i++;
+        else if (c === "'" && this.quote === "'" && s[i + 1] === "'") i++;
+        else if (c === this.quote) this.quote = '';
+      } else if (c === "'" || c === '"') this.quote = c;
+      else if (c === '[' || c === '{') this.depth++;
+      else if (c === ']' || c === '}') this.depth = Math.max(0, this.depth - 1);
+    }
+  }
+}
+
 class YamlParser {
   private lines: RawLine[];
   private idx = 0;
@@ -590,20 +610,20 @@ class YamlParser {
     let explicitTag: string | undefined;
     for (let k = 0; k < 2; k++) {
       if (s.startsWith('&')) {
-        const m = /^&([^\s[\]{},]+)\s*(.*)$/s.exec(s);
+        const m = /^&([^\s[\]{},]+)/.exec(s);
         if (!m || !m[1])
           return this.err(pos, 'YAML_INVALID_ANCHOR', 'Invalid anchor in flow expression.');
         anchor = m[1];
-        s = (m[2] ?? '').trimStart();
+        s = s.slice(m[0].length).trimStart();
       } else if (s.startsWith('!')) {
-        const m = /^(!\S*)\s*(.*)$/s.exec(s);
+        const m = /^(!\S*)/.exec(s);
         if (!m || !m[1])
           return this.err(pos, 'YAML_INVALID_TAG', 'Invalid tag in flow expression.');
         if (!ALLOWED_CORE_TAGS.has(m[1])) {
           return this.err(pos, 'YAML_UNSUPPORTED_TAG', `Disallowed tag "${m[1]}" in Core Schema.`);
         }
         explicitTag = m[1];
-        s = (m[2] ?? '').trimStart();
+        s = s.slice(m[0].length).trimStart();
       }
     }
 
@@ -614,12 +634,12 @@ class YamlParser {
     };
 
     if (s.startsWith('*')) {
-      const m = /^\*([^\s[\]{},:]+)(.*)$/s.exec(s);
+      const m = /^\*([^\s[\]{},:]+)/.exec(s);
       if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ALIAS', 'Invalid alias reference.');
       return {
         ok: true,
         node: { kind: 'alias', name: m[1], ...meta },
-        rest: m[2] ?? '',
+        rest: s.slice(m[0].length),
       };
     }
 
@@ -854,15 +874,20 @@ class YamlParser {
 
     if (body.startsWith('[') || body.startsWith('{')) {
       // Collect balanced flow text across subsequent lines if multiline
-      let full = body;
-      while (this.hasUnclosedFlow(full) && this.idx < this.lines.length) {
+      // (the scan state carries over, so each line is read once).
+      const parts = [body];
+      const scan = new FlowScan();
+      scan.feed(body);
+      while (scan.depth > 0 && this.idx < this.lines.length) {
         const nextLine = this.lines[this.idx++];
         if (!nextLine) break;
         const hashIdx = findInlineCommentStart(nextLine.raw);
         const content = hashIdx >= 0 ? nextLine.raw.slice(0, hashIdx) : nextLine.raw;
-        full += ' ' + content.trim();
+        const piece = ' ' + content.trim();
+        parts.push(piece);
+        scan.feed(piece);
       }
-      const flowRes = this.parseFlowValue(full, pos, depth);
+      const flowRes = this.parseFlowValue(parts.join(''), pos, depth);
       if (!flowRes.ok) return flowRes;
       if (flowRes.rest.trim().length > 0) {
         return this.err(
@@ -917,36 +942,6 @@ class YamlParser {
         ...baseMeta,
       },
     };
-  }
-
-  private hasUnclosedFlow(s: string): boolean {
-    let inSingle = false;
-    let inDouble = false;
-    let d = 0;
-    for (let i = 0; i < s.length; i++) {
-      const c = s[i] ?? '';
-      if (inSingle) {
-        if (c === "'" && s[i + 1] === "'") {
-          i++;
-          continue;
-        }
-        if (c === "'") inSingle = false;
-        continue;
-      }
-      if (inDouble) {
-        if (c === '\\') {
-          i++;
-          continue;
-        }
-        if (c === '"') inDouble = false;
-        continue;
-      }
-      if (c === "'") inSingle = true;
-      else if (c === '"') inDouble = true;
-      else if (c === '[' || c === '{') d++;
-      else if (c === ']' || c === '}') d = Math.max(0, d - 1);
-    }
-    return d > 0;
   }
 
   private consumeBlockScalar(

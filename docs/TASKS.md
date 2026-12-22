@@ -101,7 +101,7 @@ Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited 
 
 ## Prompts 19–22 — Audits
 | [~] 19 | Technical documentation & guides audit (AEO.md §6 checklist), run on all 39 implemented tools and both guides so drafts are ready for review. Automated checks and corrections done 2026-12-22 (`docs/TESTING.md §24`); reviewer for the 27 drafts: Vips (founder); open: his review and publication approval, first run of the reference link check, troubleshooting prose for 9 published JSON tools | 3–5 d |
-| 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview) | 2–4 d |
+| [~] 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview), run on all 39 implemented tools. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §25`); open: CSP and headers on the real host (moved to Prompt 23, no deploy is authorized), `security.txt` contact (Q6), repository settings (`docs/RISKS.md` T39) | 2–4 d |
 | 21 | SEO & AEO audit (SEO.md §10 on preview, Rich Results spot checks) | 2–3 d |
 | 22 | Accessibility (manual SR/keyboard pass across templates), performance (TESTING.md §6), full regression matrix | 4–6 d |
 

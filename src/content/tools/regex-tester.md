@@ -28,6 +28,8 @@ errorReference:
     description: 'Flags u and v cannot be active at the same time.'
   - code: REGEX_MATCH_LIMIT
     description: 'Truncated display after 1,000 matches to keep browser table rendering responsive.'
+  - code: REGEX_CAPTURE_LIMIT
+    description: 'The captured text of all matches together exceeds 2 MiB, usually because a group repeats most of the text for every match. Later matches are left out.'
   - code: REGEX_OUTPUT_TOO_LARGE
     description: 'Replacement preview exceeded the 2 MiB output cap and was omitted.'
   - code: REGEX_UNSUPPORTED_FLAG
@@ -40,7 +42,7 @@ faq:
   - question: How does it protect against catastrophic backtracking (ReDoS)?
     answer: 'Every pattern evaluation executes exclusively inside a dedicated Web Worker with a hard 2.5-second termination timer, never on the UI thread. If a nested quantifier pattern stalls, the tool terminates the worker and displays a timeout alert without freezing the tab.'
   - question: Are patterns or test data evaluated with eval() or sent anywhere?
-    answer: 'No. Patterns are compiled solely with new RegExp(pattern, flags), and neither your pattern nor test text leaves your browser or gets written to browser storage.'
+    answer: 'No. Patterns are compiled solely with new RegExp(pattern, flags), and your pattern and test text are not uploaded to our servers or written to browser storage.'
 relatedGuideIds: []
 review:
   status: draft
@@ -59,4 +61,4 @@ review:
 
 ## Limits and resource protection
 
-- Runs strictly in an isolated Web Worker (`worker: 'always'`) with a `2.5 s` hard termination timeout, `512 KiB` test text cap, `8,192`-character pattern cap, `1,000` displayed match cap, and `2 MiB` replacement preview cap.
+- Runs strictly in an isolated Web Worker (`worker: 'always'`) with a `2.5 s` hard termination timeout, `512 KiB` test text cap, `8,192`-character pattern cap, `1,000` displayed match cap, `2 MiB` captured text cap, and `2 MiB` replacement preview cap.
