@@ -2,7 +2,7 @@
 
 Effective [[EFFECTIVE_DATE]]
 
-These terms apply when you use CodeDataTools (codedatatools.com), run by [[OPERATOR_NAME]], based in [[OPERATOR_LOCATION]]. If you do not agree with them, please do not use the site.
+These terms apply when you use codedatatools.com, which CodeDataTools ("we") runs from India. If you do not agree with them, please do not use the site.
 
 ## Using the tools
 
@@ -28,7 +28,7 @@ To the extent the law allows, we are not liable for indirect or consequential lo
 
 ## Site content
 
-The site's name, logo, design, text and code belong to [[OPERATOR_NAME]] or its licensors. You may link to any page and quote short passages with a link. Fonts and icons are used under their own open licences.
+The site's name, logo, design, text and code belong to CodeDataTools or its licensors. You may link to any page and quote short passages with a link. Fonts and icons are used under their own open licences.
 
 ## Links to other sites
 
@@ -40,8 +40,8 @@ We may change the tools or these terms. The date at the top shows when the terms
 
 ## Governing law
 
-These terms are governed by [[GOVERNING_LAW]]. If you are a consumer, you also keep any protection the law of your own country gives you.
+These terms are governed by the laws of India. If you are a consumer, you also keep any protection the law of your own country gives you.
 
 ## Contact
 
-[[OPERATOR_NAME]], [[CONTACT_EMAIL]]
+CodeDataTools, India, [support@codedatatools.com](mailto:support@codedatatools.com)

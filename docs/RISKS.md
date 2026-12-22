@@ -114,7 +114,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | Q3 | Current AdSense consent/CMP and placement policy requirements; iframe isolation compatibility | ADR-012 |
 | Q4 | AI crawler policy in robots.txt | Default allow |
 | Q5 | Legal review of privacy policy/terms (jurisdiction of operator) | Launch blocker for R1 |
-| Q6 | Security contact **resolved 2026-12-22:** `security@codedatatools.com`, published in security.txt; the mailbox must work before launch. Open: general contact and request/bug channel | Footer pages |
+| Q6 | Security contact **resolved 2026-12-22:** `security@codedatatools.com`, published in security.txt; the mailbox must work before launch. General contact, bugs and requests: `support@codedatatools.com` (founder, 2026-12-22), same condition | Footer pages |
 | Q7 | Analytics need at launch (default: none) | ADR-011 |
 
 Prompt 14 XML & SQL implementation (2026-12-18): Implemented all 4 XML tools (`xml-formatter`, `xml-minifier`, `xml-validator`, `xml-to-json`) and 2 SQL tools (`sql-formatter`, `sql-minifier`) with zero new dependencies (`ADR-040`), keeping all 6 tools and their documentation as `draft` pending founder review (`18` implemented, `12` published, `28` drafts, `22` remaining unimplemented). Hosted PR CI verification and founder publication approval remain before Prompt 15.

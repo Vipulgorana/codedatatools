@@ -14,4 +14,4 @@ The tools run in your browser. Your input is processed locally and is not upload
 
 ## Who runs it
 
-CodeDataTools is built and run by [[OPERATOR_NAME]]. Questions and corrections are welcome on the [contact page](/contact).
+CodeDataTools is built and run from India. Questions and corrections are welcome on the [contact page](/contact).

@@ -1,10 +1,10 @@
 # Contact
 
-CodeDataTools is run by [[OPERATOR_NAME]].
+CodeDataTools is run from India.
 
 ## Questions, bugs and tool requests
 
-Email [[CONTACT_EMAIL]]. For a bug, tell us which tool you used, which browser you use, what you expected and what happened instead. If you can, include a small made-up example that shows the problem.
+Email [support@codedatatools.com](mailto:support@codedatatools.com). For a bug, tell us which tool you used, which browser you use, what you expected and what happened instead. If you can, include a small made-up example that shows the problem.
 
 Please do not send passwords, tokens, customer data or anything else confidential.
 
@@ -14,4 +14,4 @@ Email [security@codedatatools.com](mailto:security@codedatatools.com). Please gi
 
 ## Privacy requests
 
-Email [[CONTACT_EMAIL]]. The [Privacy Policy](/privacy) explains what data we handle.
+Email [support@codedatatools.com](mailto:support@codedatatools.com). The [Privacy Policy](/privacy) explains what data we handle.

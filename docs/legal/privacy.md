@@ -2,7 +2,7 @@
 
 Effective [[EFFECTIVE_DATE]]
 
-CodeDataTools (codedatatools.com) is run by [[OPERATOR_NAME]], based in [[OPERATOR_LOCATION]]. This policy explains what happens to your data when you use the site.
+CodeDataTools ("we") runs codedatatools.com from India. This policy explains what happens to your data when you use the site.
 
 ## What you type, paste or open in a tool
 
@@ -40,7 +40,7 @@ We receive your email address and whatever you write, and use them to answer you
 
 ## Your rights
 
-Depending on where you live, you may have the right to ask for a copy of the personal data we hold about you, to have it corrected or deleted, or to complain to a data protection authority. Email [[CONTACT_EMAIL]] to make a request. We have no accounts, so we usually hold nothing about you beyond any emails you sent us.
+Depending on where you live, you may have the right to ask for a copy of the personal data we hold about you, to have it corrected or deleted, or to complain to a data protection authority. Email [support@codedatatools.com](mailto:support@codedatatools.com) to make a request. We have no accounts, so we usually hold nothing about you beyond any emails you sent us.
 
 ## Changes
 
@@ -48,4 +48,4 @@ If this policy changes, we will update this page and its date. We will update it
 
 ## Contact
 
-[[OPERATOR_NAME]], [[CONTACT_EMAIL]]
+CodeDataTools, India, [support@codedatatools.com](mailto:support@codedatatools.com)

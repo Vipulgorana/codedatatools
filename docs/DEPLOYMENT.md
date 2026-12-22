@@ -21,7 +21,7 @@ Build-time env var `PUBLIC_SITE_ENV=production|preview` controls robots, noindex
 - Attach the Worker via **Custom Domain** for apex `codedatatools.com`; redirect `www` → apex with a Cloudflare redirect rule (301, preserve path, drop nothing).
 - HTTPS: Cloudflare-managed certificate; "Always Use HTTPS" on; HSTS via header (SECURITY.md §7) after verification.
 - DNS TXT for Search Console domain verification.
-- Email: `security@codedatatools.com` is published in security.txt, so it needs a provider or forwarding (MX records) before launch (RISKS.md Q6); add SPF/DMARC even if no mail is sent (`v=spf1 -all`, `p=reject`) to prevent spoofing.
+- Email: `security@codedatatools.com` is published in security.txt and `support@codedatatools.com` in the legal page drafts, so both need a provider or forwarding (MX records) before launch (RISKS.md Q6); add SPF/DMARC even if no mail is sent (`v=spf1 -all`, `p=reject`) to prevent spoofing.
 
 ## 4. Wrangler configuration
 - `wrangler.jsonc`: the production Worker `codedatatools`. The custom domain is connected in the Cloudflare dashboard, not in this file. A deploy with no routes in the file leaves the dashboard's domain alone (read in the source of Wrangler 4.176.0; confirm on the second production deploy).
@@ -108,7 +108,7 @@ Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics p
 - [ ] Headers and CSP verified on production (no violations in console), HSTS added.
 - [ ] robots.txt allows crawl; sitemap lists only published pages.
 - [ ] Privacy policy, terms, about, contact published (drafts and missing facts: `docs/legal/README.md`).
-- [ ] `security@codedatatools.com` receives a test message from an outside address, and `/.well-known/security.txt` returns 200.
+- [ ] `security@codedatatools.com` and `support@codedatatools.com` each receive a test message from an outside address, and `/.well-known/security.txt` returns 200.
 - [ ] Rich Results Test run on one tool page, one guide and one category page.
 - [ ] Search Console verified, sitemap submitted.
 - [ ] Rollback tested once on preview.

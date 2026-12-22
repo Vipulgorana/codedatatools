@@ -109,7 +109,7 @@ Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited 
 | T1.9b | Production environment, custom domain, `www` redirect, headers, rollback test, launch checklist (DEPLOYMENT.md §10) | T1.9a, Prompts 19–22 | 1–2 d |
 Legal pages final content (RISKS.md Q5) must be complete before the production deploy.
 
-**Prepared 2026-12-22, nothing deployed:** manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048 (Proposed). **Open, all with the founder:** preview approval, Cloudflare account and secrets, domain and DNS, legal facts and review, `security@` mailbox, manual device checks (TESTING.md §9), publication of the 27 drafts, production approval.
+**Prepared 2026-12-22, nothing deployed:** manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048 (Proposed). **Open, all with the founder:** preview approval, Cloudflare account and secrets, domain and DNS, legal review, `security@` and `support@` mailboxes, manual device checks (TESTING.md §9), publication of the 27 drafts, production approval.
 
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
