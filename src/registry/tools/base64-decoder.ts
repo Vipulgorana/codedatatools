@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'base64-decoder',
   slug: 'base64-decoder',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['base64'], output: ['text', 'binary'] },
   relatedToolIds: ['base64-encoder', 'jwt-decoder', 'url-decoder'],
   featured: true,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 20 * 1024 * 1024,

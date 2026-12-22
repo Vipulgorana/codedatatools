@@ -47,7 +47,9 @@ faq:
     answer: Yes. Once formatted under a given indent and wrap width, running Format HTML again produces identical output.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

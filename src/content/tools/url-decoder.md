@@ -37,7 +37,9 @@ faq:
     answer: Native decodeURIComponent() throws an uninformative URIError without telling you which escape failed. URL Decoder validates every %XX sequence first and jumps directly to the bad triplet.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

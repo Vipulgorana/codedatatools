@@ -75,4 +75,17 @@ const guides = defineCollection({
     .strict(),
 });
 
-export const collections = { tools, guides };
+/** Legal and site pages: /privacy, /terms, /about, /contact. */
+const pages = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/pages' }),
+  schema: z
+    .object({
+      title: z.string().min(5).max(70),
+      description: z.string().min(50).max(170),
+      dateModified: isoDate,
+      review,
+    })
+    .strict(),
+});
+
+export const collections = { tools, guides, pages };

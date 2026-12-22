@@ -21,6 +21,7 @@ test.describe('layout & navigation', () => {
         '/',
         '/tools',
         '/guides',
+        '/base64-decoder',
         '/json-diff',
         '/json-formatter',
         '/json-minifier',
@@ -28,7 +29,14 @@ test.describe('layout & navigation', () => {
         '/json-validator',
         '/json-tools',
         '/xml-tools',
-        '/yaml-tools',
+        '/sql-tools',
+        '/encoding-tools',
+        '/html-tools',
+        '/css-tools',
+        '/about',
+        '/contact',
+        '/privacy',
+        '/terms',
       ]),
     );
     // Search inputs exist only as real, working controls (palette dialog + directory filter).
@@ -69,8 +77,7 @@ test.describe('layout & navigation', () => {
     page,
   }) => {
     expect((await request.get('/no-such-page')).status()).toBe(404);
-    expect((await request.get('/base64-encoder')).status()).toBe(404); // draft tool
-    expect((await request.get('/yaml-formatter')).status()).toBe(404); // draft tool
+    expect((await request.get('/html-minifier')).status()).toBe(404); // draft tool
     await page.goto('/no-such-page');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

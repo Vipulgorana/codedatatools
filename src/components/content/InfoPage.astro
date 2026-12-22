@@ -1,0 +1,24 @@
+---
+/** Legal and site pages (/privacy, /terms, /about, /contact). Text: src/content/pages/<id>.md. */
+import { render } from 'astro:content';
+import { infoEntry, infoPage, type InfoPageId } from '../../seo/site-pages';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  id: InfoPageId;
+}
+const entry = await infoEntry(Astro.props.id);
+const { Content } = await render(entry);
+---
+
+<BaseLayout seo={infoPage(entry)} width="article">
+  <article class="flex flex-col gap-md">
+    <h1 class="text-headline-lg-mobile md:text-headline-lg">{entry.data.title}</h1>
+    <p class="text-body-sm text-on-surface-muted">
+      Updated <time datetime={entry.data.dateModified}>{entry.data.dateModified}</time>
+    </p>
+    <div class="cdt-prose flex flex-col gap-md text-body-md">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

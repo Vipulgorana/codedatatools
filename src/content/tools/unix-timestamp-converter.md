@@ -37,7 +37,9 @@ faq:
     answer: 'Yes. Both pre-1970 negative timestamps and post-2038 64-bit timestamps work cleanly up to JavaScript Date bounds (±8.64e15 ms), with an informational badge calling out the signed 32-bit time_t overflow threshold.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

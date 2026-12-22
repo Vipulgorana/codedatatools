@@ -55,7 +55,9 @@ faq:
     answer: 'No. Keywords and identifiers keep the casing you typed, and every semicolon stays in place, so a script with several statements still contains the same statements in the same order.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

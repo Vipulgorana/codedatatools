@@ -33,7 +33,9 @@ faq:
     answer: No. Output exists only in browser memory and uses no localStorage, cookies, URL state, or network requests.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

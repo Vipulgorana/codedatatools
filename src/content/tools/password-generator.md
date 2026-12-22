@@ -35,7 +35,9 @@ faq:
     answer: No. Unlike text workspaces, Password Generator uses zero browser storage (localStorage or sessionStorage) and never executes Math.random(). Never generate long-term credentials on shared or untrusted computers.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

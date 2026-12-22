@@ -1,4 +1,12 @@
-# Contact
+---
+title: Contact CodeDataTools
+description: 'How to reach CodeDataTools with a question, bug report, tool request, security problem or privacy request.'
+dateModified: 2026-12-22
+review:
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
+---
 
 CodeDataTools is run by Vipul G, based in India.
 

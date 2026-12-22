@@ -6,7 +6,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const SOURCES = ['src/registry/tools', 'src/content/tools', 'src/content/guides'];
+const SOURCES = [
+  'src/registry/tools',
+  'src/content/tools',
+  'src/content/guides',
+  'src/content/pages',
+];
 
 /** Markdown links and registry `url:` values, keyed by page URL without its fragment. */
 export function extractReferenceUrls(text) {

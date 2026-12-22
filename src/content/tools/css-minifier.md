@@ -53,7 +53,9 @@ faq:
     answer: 'Yes. After building the compressed output, CSS Minifier re-tokenizes the result to confirm balanced syntax before returning it.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

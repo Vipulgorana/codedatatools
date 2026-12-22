@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'xml-to-json',
   slug: 'xml-to-json',
@@ -14,7 +14,8 @@ export default {
   io: { input: ['xml'], output: ['json'] },
   relatedToolIds: ['json-to-xml', 'xml-formatter', 'xml-validator'],
   featured: false,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,

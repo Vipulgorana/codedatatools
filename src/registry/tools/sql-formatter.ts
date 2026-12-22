@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'sql-formatter',
   slug: 'sql-formatter',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['sql'], output: ['sql'] },
   relatedToolIds: ['sql-minifier'],
   featured: true,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,

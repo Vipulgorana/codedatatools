@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'cron-expression-parser',
   slug: 'cron-expression-parser',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['cron'], output: ['report'] },
   relatedToolIds: ['unix-timestamp-converter', 'regex-tester'],
   featured: false,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-22',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,

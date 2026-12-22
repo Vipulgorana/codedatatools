@@ -60,24 +60,11 @@ describe('real catalogue', () => {
   });
 
   it('publishes only approved tools while keeping unapproved tools as drafts', () => {
-    expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
-      'json-diff',
-      'json-escape',
-      'json-formatter',
-      'json-minifier',
-      'json-repair',
-      'json-to-csv',
-      'json-to-typescript',
-      'json-to-xml',
-      'json-to-yaml',
-      'json-unescape',
-      'json-validator',
-      'json-viewer',
+    // Deferred by ADR-042; the founder approved the other 39 (2026-12-16 and 2026-12-22).
+    expect(registry.tools.filter((t) => t.status === 'draft').map((t) => t.id)).toEqual([
+      'html-minifier',
     ]);
-    expect(registry.tools.filter((t) => t.status === 'draft')).toHaveLength(28);
-    expect(
-      registry.tools.filter((t) => t.engine || t.seo || t.references.length).map((t) => t.id),
-    ).toEqual([
+    expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
       'base64-decoder',
       'base64-encoder',
       'case-converter',
@@ -120,34 +107,26 @@ describe('real catalogue', () => {
     ]);
   });
 
-  it('drafts stay invisible: routes, counts and search exclude all 28 draft tools', () => {
-    expect(buildSlugRoutes(registry).map((r) => r.params.slug)).toEqual([
-      'json-diff',
-      'json-escape',
-      'json-formatter',
-      'json-minifier',
-      'json-repair',
-      'json-to-csv',
-      'json-to-typescript',
-      'json-to-xml',
-      'json-to-yaml',
-      'json-unescape',
-      'json-validator',
-      'json-viewer',
-      'json-tools',
-      'xml-tools',
-      'yaml-tools',
-    ]);
-    expect(getTotalCount(registry)).toBe(12);
-    expect(getCategoryCounts(registry).get('json-tools')).toBe(12);
-    expect(getCategoryCounts(registry).get('xml-tools')).toBe(1);
-    expect(getCategoryCounts(registry).get('yaml-tools')).toBe(1);
-    expect(
-      [...getCategoryCounts(registry).entries()]
-        .filter(([k]) => !['json-tools', 'xml-tools', 'yaml-tools'].includes(k))
-        .every(([, n]) => n === 0),
-    ).toBe(true);
-    expect(toSearchRecords(registry)).toHaveLength(12);
+  it('the draft stays invisible: routes, counts and search exclude html-minifier', () => {
+    const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
+    expect(slugs).toHaveLength(39 + 10);
+    expect(slugs).not.toContain('html-minifier');
+    expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
+    expect(getTotalCount(registry)).toBe(39);
+    // Primary members minus the draft, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
+    expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
+      'json-tools': 14,
+      'xml-tools': 5,
+      'sql-tools': 2,
+      'encoding-tools': 5,
+      'html-tools': 3,
+      'css-tools': 2,
+      'generator-tools': 3,
+      'text-tools': 3,
+      'yaml-tools': 3,
+      'developer-tools': 3,
+    });
+    expect(toSearchRecords(registry)).toHaveLength(39);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

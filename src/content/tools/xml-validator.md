@@ -80,7 +80,9 @@ faq:
     answer: 'XML predefines only five named entities: &amp;, &lt;, &gt;, &quot; and &apos;. Names such as &nbsp; come from HTML and would need a DTD, which this tool does not load. Use the numeric reference &#160; instead.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

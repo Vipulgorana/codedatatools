@@ -83,7 +83,9 @@ faq:
     answer: No. It verifies XML 1.0 well-formedness and Namespaces in XML 1.0 syntax. XSD, DTD, and RelaxNG schema validation are outside scope.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-22
 ---
 
 ## Common use cases

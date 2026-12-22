@@ -3,8 +3,7 @@
  * no drafts, no unbuilt pages, no fake features. Pure → unit-tested with fixture registries.
  *
  * Deliberately absent until their prompts deliver working destinations/features:
- * "Categories" overview (homepage section, Prompt 08), search, Favorites, Recently Used (Prompt 09),
- * legal pages (Prompt 23).
+ * "Categories" overview (homepage section, Prompt 08), search, Favorites, Recently Used (Prompt 09).
  */
 import type { Registry } from '../registry/types';
 import {
@@ -28,6 +27,10 @@ export interface SiteNavigation {
 }
 
 export const FOOTER_LIMIT = 6;
+const LEGAL_LINKS: NavLink[] = [
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms of Use', href: '/terms' },
+];
 
 export function buildNavigation(reg: Registry, o: { guidesPublished: number }): SiteNavigation {
   const primary: NavLink[] = [{ label: 'All Tools', href: '/tools' }];
@@ -41,11 +44,13 @@ export function buildNavigation(reg: Registry, o: { guidesPublished: number }): 
     .map((c) => ({ label: c.name, href: `/${c.id}` }));
   const resources: NavLink[] = [{ label: 'All Tools', href: '/tools' }];
   if (o.guidesPublished > 0) resources.push({ label: 'Guides', href: '/guides' });
+  resources.push({ label: 'About', href: '/about' }, { label: 'Contact', href: '/contact' });
 
   const footer = [
     { heading: 'Featured Tools', links: featured },
     { heading: 'Categories', links: categories },
     { heading: 'Resources', links: resources },
+    { heading: 'Legal', links: LEGAL_LINKS },
   ].filter((c) => c.links.length > 0);
 
   return { primary, footer };
