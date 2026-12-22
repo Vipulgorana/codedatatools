@@ -285,22 +285,27 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   <dt className="min-w-[10rem] text-label-md text-on-surface-secondary">
                     {row.label}
                   </dt>
-                  <dd
-                    className={`min-w-0 flex-1 break-all text-body-sm text-on-editor select-all ${
-                      row.monospace ? 'font-mono' : ''
-                    }`}
-                  >
-                    {row.value}
+                  <dd className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-sm">
+                    <span
+                      className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
+                        row.monospace ? 'font-mono break-all' : 'break-words'
+                      }`}
+                    >
+                      {row.value}
+                    </span>
+                    <button
+                      type="button"
+                      className={buttonClass('ghost', 'sm')}
+                      aria-label={`Copy ${row.label}`}
+                      onClick={() => void copyText(row.value, row.id, `Copied ${row.label}`)}
+                    >
+                      <Icon
+                        name={copiedId === row.id ? 'check_circle' : 'content_copy'}
+                        size={16}
+                      />
+                      <span>{copiedId === row.id ? 'Copied' : 'Copy'}</span>
+                    </button>
                   </dd>
-                  <button
-                    type="button"
-                    className={buttonClass('ghost', 'sm')}
-                    aria-label={`Copy ${row.label}`}
-                    onClick={() => void copyText(row.value, row.id, `Copied ${row.label}`)}
-                  >
-                    <Icon name={copiedId === row.id ? 'check_circle' : 'content_copy'} size={16} />
-                    <span>{copiedId === row.id ? 'Copied' : 'Copy'}</span>
-                  </button>
                 </div>
               ))}
             </dl>

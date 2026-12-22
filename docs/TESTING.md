@@ -273,3 +273,22 @@ Audited the reference implementation before preview publication of `json-minifie
   - `text-diff`: lossless left/right sequence reconstruction across line/word/char modes, `ignoreWhitespace` & `ignoreCase`, `2 MiB` combined / `25k` token / `12k` char / `4,000` edit caps (`4` tests).
 - **Measured `dist-fixtures/_astro/` gzipped bundles:** `random-shared` `0.42 KiB`, `CompareEditors` `0.70 KiB`, `UuidGenerator` `1.25 KiB`, `RandomStringGenerator` `1.39 KiB`, `PasswordGenerator` `1.43 KiB`, `CaseConverter` `2.20 KiB`, `GenerateWorkspace` `2.23 KiB`, `WordCounter` `4.20 KiB`, `TextDiff` `6.30 KiB`.
 - **5-browser Playwright E2E (`tests/e2e-generators-text/generators-text.spec.ts`):** Verified `chromium`, `chromium-mobile`, `firefox`, `webkit`, and `mobile` across strict CSP, zero third-party network requests, zero generator `localStorage` persistence, UUID v4/v7 + uppercase/hyphenless, Password invalid empty-class alert + entropy, Random String low-entropy notice, Case Converter acronym/XSS inertness, Word Counter CJK/emoji metrics, Text Diff escaped `<script>`/`<img>` rendering + side-by-side (`>=1024px`) vs unified (`<1024px`), `320px` reflow, and WCAG 2.2 AA axe (`5 passed`).
+
+## 23. Prompt 18 verification baseline (YAML & advanced developer utilities)
+
+- **Scope & registry state:** `40` registered definitions (`39` implemented: `12` published JSON tools + `27` implemented drafts across JSON/XML/SQL/Encoding/HTML/CSS/Generators/Text/YAML/Developer tools; `1` deferred unimplemented draft `html-minifier` per `ADR-042`). Zero new runtime or dev dependencies (`package.json` runtime/dev dependencies unchanged; `yaml@2.9.1` remains dev-only oracle per `ADR-045`).
+- **Route JS bundle sizes (`dist-fixtures/_astro/`, gzipped):**
+  - `YamlFormatter`: `1.44 KiB` (`2.74 KiB` raw)
+  - `YamlToJson`: `1.48 KiB` (`2.80 KiB` raw)
+  - `FormConvertWorkspace` (shared): `1.95 KiB` (`5.80 KiB` raw)
+  - `UnixTimestampConverter`: `2.21 KiB` (`5.29 KiB` raw)
+  - `CronParser`: `3.69 KiB` (`9.50 KiB` raw)
+  - `RegexTester`: `5.49 KiB` (`17.46 KiB` raw)
+  - Discovery routes continue loading zero React or CodeMirror runtime bundles.
+- **Engine benchmarks (`tests/perf/yaml-advanced.perf.ts`, Node 24 local unthrottled run):**
+  - `YAML Formatter` (`820 B` / `234 KiB` / `1.46 MiB`): median `0.90 ms` / `43.91 ms` / `105.13 ms`; `>2 MiB` pre-parse rejection in `2.22 ms`; `132k`-node YAML bomb rejected at `100k` AST cap in `95.19 ms`.
+  - `YAML to JSON` (`1.46 MiB`): median `118.40 ms`; billion-laughs alias bomb rejected cleanly at `100`-alias cap in `0.29 ms`.
+  - `Unix Timestamp Converter` (ms/DST): median `0.21 ms`.
+  - `Cron Expression Parser` (`*/15 9-17 * * 1-5`, 25 runs in `America/New_York`): median `3.11 ms`.
+  - `Regex Tester` (`~1 KiB` groups / `495 KB` 1,000-match cap): median `0.18 ms` / `1.23 ms`.
+- **5-browser Playwright E2E + ReDoS worker isolation (`tests/e2e-yaml-advanced/yaml-advanced.spec.ts`):** Verified `chromium`, `chromium-mobile`, `firefox`, `webkit`, and `mobile` (`5 passed`) under strict CSP (`style-src 'self'`), zero third-party network requests, XSS inertness, YAML comments/multi-doc & YAML 1.2 `yes` + numeric-key warnings, Unix `>=1e11` ms auto-detect & DST zone formatting, POSIX Cron union & Quartz error rejection, `320px` reflow, WCAG 2.2 AA axe, and real Web Worker `2.50 s` timeout termination + fresh-worker recovery against catastrophic backtracking (`@(?:(?:[a-z]+)+b|)`). Visual screenshots archived in `playwright-report/prompt-18/`.

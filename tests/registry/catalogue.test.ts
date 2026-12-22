@@ -81,6 +81,7 @@ describe('real catalogue', () => {
       'base64-decoder',
       'base64-encoder',
       'case-converter',
+      'cron-expression-parser',
       'css-formatter',
       'css-minifier',
       'html-entity-decoder',
@@ -101,9 +102,11 @@ describe('real catalogue', () => {
       'jwt-decoder',
       'password-generator',
       'random-string-generator',
+      'regex-tester',
       'sql-formatter',
       'sql-minifier',
       'text-diff',
+      'unix-timestamp-converter',
       'url-decoder',
       'url-encoder',
       'uuid-generator',
@@ -112,6 +115,8 @@ describe('real catalogue', () => {
       'xml-minifier',
       'xml-to-json',
       'xml-validator',
+      'yaml-formatter',
+      'yaml-to-json',
     ]);
   });
 

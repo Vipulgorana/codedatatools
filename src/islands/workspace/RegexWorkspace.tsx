@@ -621,9 +621,13 @@ export function RegexWorkspace({
                 ? 'Running in worker…'
                 : status === 'cancelled'
                   ? 'Cancelled'
-                  : data
-                    ? `${data.matchCount} ${data.matchCount === 1 ? 'match' : 'matches'}${data.truncated ? '+' : ''}`
-                    : 'Ready'}
+                  : status === 'failed'
+                    ? 'Timed out / stopped'
+                    : status === 'invalid'
+                      ? 'Invalid regex'
+                      : data
+                        ? `${data.matchCount} ${data.matchCount === 1 ? 'match' : 'matches'}${data.truncated ? '+' : ''}`
+                        : 'Ready'}
             </span>
             {durationMs !== null && status === 'success' && (
               <span className="font-mono text-body-sm text-on-surface-muted tabular-nums">
@@ -653,7 +657,7 @@ export function RegexWorkspace({
             </ToolbarButton>
           </div>
 
-          <div className="max-h-[min(48dvh,360px)] min-h-[260px] overflow-auto bg-surface p-sm">
+          <div className="h-[min(48dvh,360px)] overflow-auto bg-surface p-sm">
             {!data ? (
               <p className="p-sm text-body-sm text-on-surface-secondary">
                 Enter a pattern and test text, then click <strong>Test Regex</strong> (or press{' '}

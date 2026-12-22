@@ -13,6 +13,20 @@ function makeWorker(): Worker {
   });
 }
 
+function resolveSample(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return DEFAULT_SAMPLE;
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed) as { text?: unknown };
+      if (typeof parsed.text === 'string' && parsed.text.length > 0) return parsed.text;
+    } catch {
+      return DEFAULT_SAMPLE;
+    }
+  }
+  return trimmed;
+}
+
 export function RegexTester({
   name,
   sample,
@@ -28,7 +42,7 @@ export function RegexTester({
     defaultPattern: '(?<year>\\d{4})-(\\d{2})-(\\d{2})',
     defaultFlags: 'g',
     defaultReplacement: '$2/$3/$<year>',
-    sampleInput: sample || DEFAULT_SAMPLE,
+    sampleInput: resolveSample(sample),
     accept: '.txt,.log,.csv,.json,text/plain',
     inputPlaceholder: 'Paste text or upload a file to match against your JavaScript regex…',
     autoPreferenceKey: 'cdt:ws:' + slug,
