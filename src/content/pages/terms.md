@@ -1,7 +1,7 @@
 ---
 title: Terms of Use
-description: 'The terms for using CodeDataTools: free for work and personal projects, what to check in the results, and the limits of our liability.'
-lead: Use the tools for anything lawful, at work or at home, and check the output before it goes anywhere important. The rest of this page is for the day something goes wrong.
+description: 'The terms for using CodeDataTools: permitted personal and commercial use, tool limitations, acceptable use, warranty and liability.'
+lead: CodeDataTools provides browser-based utilities for personal and commercial use. These terms explain how you may use the website, your responsibilities when processing data and the limitations of the service.
 dateModified: 2026-12-22
 review:
   status: approved
@@ -9,67 +9,91 @@ review:
   date: 2026-12-22
 ---
 
-## Using the tools
+## <span id="using-the-tools"></span>Permitted use
 
-Every tool is free, with no account and no paid tier. Commercial work is fine, and you don't have to credit us.
+You may use every tool free of charge for any lawful purpose, including commercial work. No account or attribution is required.
 
-What you put in is yours and so is what comes out. If SQL Formatter tidies your query, it is still your query. The work happens in your browser and we don't receive a copy, as the [Privacy Policy](/privacy) explains.
+CodeDataTools claims no ownership of the content you enter or the output you generate. You are responsible for ensuring that you have permission to use and process that content. This includes data that belongs to an employer, a client or another third party, and content that is subject to a license.
 
-If the data belongs to your employer or a client, their rules still apply. Check that you're allowed to open it in a web page before you do.
+The tools process your input in your browser, and it is not uploaded to our servers. The [Privacy Policy](/privacy) describes this in detail.
 
-By using the site you accept these terms. If you don't, please don't use it.
+By using the site, you accept these terms. If you do not accept them, do not use the site.
 
-## Where results can surprise you
+## <span id="where-results-can-surprise-you"></span>Accuracy and tool limitations
 
-The tools do what their pages say, which isn't always what you would guess. A few real cases:
+A tool can work as designed and still change your data in a way you did not intend. These examples show how four of our tools behave with default settings. Line breaks in the output are shown as spaces.
 
-| Tool | You give it | You get | Why |
+<div class="cdt-table-scroll" role="region" aria-label="Examples of tool behavior" tabindex="0">
+
+| Tool | Input | Output | Explanation |
 |---|---|---|---|
-| [YAML to JSON](/yaml-to-json) | `zip: 02134` | `"zip": 2134` | YAML 1.2 reads an unquoted `02134` as a number. Quote it to keep the zero |
-| [JSON to CSV](/json-to-csv) | `null` and `""` | Two empty cells | CSV has no way to tell them apart |
-| [JSON Repair](/json-repair) | `{active: True}` | `"active": true` | It guessed that you meant Python's `True`. Every guess is listed for you to check |
-| [JWT Decoder](/jwt-decoder) | A forged token | Readable claims | Decoding shows what a token says. It doesn't check the signature |
+| [YAML to JSON](/yaml-to-json) | `zip: 02134` | `{ "zip": 2134 }` | In YAML 1.2, an unquoted `02134` is a number. Write `"02134"` to keep the leading zero |
+| [JSON to CSV](/json-to-csv) | `[{"a":null,"b":""}]` | `a,b ,` | This converter writes `null`, empty strings and missing fields as empty cells, so the CSV does not show which was which |
+| [JSON Repair](/json-repair) | `{active: True}` | `{ "active": true }` | Two corrections: the key is quoted, and Python's `True` becomes `true` |
+| [JWT Decoder](/jwt-decoder) | A token with a forged signature | The decoded header and claims | Decoding does not verify the signature. The tool shows a notice that the signature is not verified |
 
-None of these is a bug, and any of them would be a nasty surprise in a nightly import. Each tool's page lists its own limits. Keep the original file, and try the result on something small first.
+</div>
 
-## Passwords and other secrets
+JSON Repair reports the total number of corrections and lists the first 50 individually. If there are more, a notice says so, and you need to review the rest in the output. Corrections are based on common syntax mistakes and may not match what the author intended.
 
-Password Generator doesn't save what it makes, so a password you lose is gone. Put it in a password manager before you close the tab, and don't generate one on a computer you don't trust.
+Each tool page describes the limits of that tool. Keep a copy of your original data, and review important output before you use it.
 
-## Things we ask you not to do
+## <span id="passwords-and-other-secrets"></span>Sensitive information
 
-Don't use the site to break the law, to attack other people or to spread malware. Don't try to break the site itself, or point a script at it. If you have thousands of files to convert, a library on your own machine will be faster anyway. We may block traffic that causes trouble.
+Local processing reduces the exposure of your data, but it does not remove every risk. Before you enter sensitive information:
 
-Found a security hole? Please tell [security@codedatatools.com](mailto:security@codedatatools.com) before you tell the internet.
+- **Credentials:** avoid using live passwords, API keys, authentication tokens or private keys when a sample or an expired value is enough.
+- **Production and personal data:** remove or replace confidential values in configuration files and records, and follow the rules of the organization that owns the data.
+- **Devices and extensions:** do not process sensitive data on a shared or untrusted device. Browser extensions with access to the page can read it.
+- **Clipboard and downloads:** copied text and downloaded files can remain on your device after you leave the site.
 
-You're welcome to link to any page. Please don't republish the site under another name, or suggest that we endorse something we've never heard of.
+Password Generator does not save the passwords it creates. Store a new password in a password manager before you close the page.
 
-## When the site is down
+## <span id="things-we-ask-you-not-to-do"></span>Acceptable use
 
-There is no uptime guarantee. Tools can change, move or disappear, and some day one will be offline just when you need it. Nothing you type is stored, so there is nothing for us to restore after a crash. Don't let a deadline depend on this site.
+You must not use the site to:
 
-## No warranty
+- break the law, or attack or harm other people or their systems;
+- create or distribute malware;
+- disrupt the site, overload it or circumvent its security controls;
+- send abusive automated traffic;
+- impersonate CodeDataTools, or suggest that we endorse a product, service or person without our agreement;
+- republish the site under another name.
+
+Accessibility tools, search engine crawlers and browser automation that does not burden the service are permitted. We may block traffic that disrupts the site or breaches these terms. You may link to any page.
+
+### Reporting a security vulnerability
+
+If you discover a security vulnerability, report it privately to [security@codedatatools.com](mailto:security@codedatatools.com). Include enough information for us to investigate, and do not include sensitive personal or production data. Please give us a reasonable opportunity to fix the issue before you publish details. The [Contact page](/contact#reporting-a-security-problem) lists what to include.
+
+## <span id="when-the-site-is-down"></span>Service availability
+
+We aim to keep CodeDataTools available and reliable. Maintenance, technical issues or changes to individual tools may occasionally interrupt access, and tools may be changed, moved or withdrawn. We do not guarantee uninterrupted availability.
+
+We do not store your input or output and cannot restore it. Keep a copy of your original data.
+
+## <span id="no-warranty"></span>Disclaimer of warranties
 
 The site is provided "as is" and "as available". To the extent the law allows, we give no warranty that it will be available, free of errors or suitable for a particular purpose.
 
-## Liability
+## <span id="liability"></span>Limitation of liability
 
 To the extent the law allows, we are not liable for indirect or consequential loss, or for lost data, profit or business, arising from your use of the site. Nothing in these terms limits liability that cannot be limited by law, or takes away rights you have as a consumer.
 
-These two sections are in standard legal wording on purpose. In short, the tools are free, and we can't cover what a wrong result costs you.
+## <span id="who-owns-what"></span>Intellectual property
 
-## Who owns what
+The CodeDataTools name, logo, design, text and code belong to Vipul G or to licensors. You may quote short passages with a link to the source page.
 
-The CodeDataTools name, logo, design, text and code belong to Vipul G or to licensors. Quote a passage if it helps, with a link back. The open-source software, fonts and icons that the site uses stay under their own licences, and the [About page](/about) names the main ones.
+The open-source software, fonts and icons used by the site remain under their own licenses. The [About page](/about#built-with-open-source) names the main projects.
 
-If you think something here copies your work, email [support@codedatatools.com](mailto:support@codedatatools.com) with the address of the page and what it copies.
+If you believe that something on this site infringes your rights, email [support@codedatatools.com](mailto:support@codedatatools.com) with the address of the page and a description of the work concerned.
 
-We link to standards and documentation on other sites. What they publish is up to them.
+The site links to standards and documentation on other websites. We do not control their content.
 
-## Law and changes
+## <span id="law-and-changes"></span>Governing law and updates
 
-Vipul G runs CodeDataTools as an individual from India, and "we" on this page means Vipul G. These terms are governed by the laws of India. If you're a consumer elsewhere, you also keep the protection your own country's law gives you.
+CodeDataTools is operated by Vipul G, an individual based in India. In these terms, "we" and "us" mean Vipul G. These terms are governed by the laws of India. If you are a consumer in another country, you also keep the protection that the law of your country gives you.
 
-We may update these terms, and the date at the top will show it. The new version applies to use after that date. If a court strikes out one part, the rest still stands.
+We may update these terms. The date at the top of this page shows when the current version took effect, and each new version applies to use of the site after its effective date. If a court finds part of these terms invalid, the rest remains in effect.
 
-If something has gone wrong, write to [support@codedatatools.com](mailto:support@codedatatools.com) first. It's the quickest way to get it fixed.
+For questions about these terms or a problem with the site, email [support@codedatatools.com](mailto:support@codedatatools.com).

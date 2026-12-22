@@ -380,3 +380,17 @@ Audited the reference implementation before preview publication of `json-minifie
 
 - `5,000` identical column headers take `3.8 ms`. Each needs its own suffix, and a naive search for a free one is quadratic.
 - **Not covered:** phones and other browsers were not benchmarked.
+
+## 29. Privacy Policy and Terms review (2026-12-22)
+
+- **Scope:** the text, facts and layout of `/privacy` and `/terms`. Founder decisions and legal questions: `docs/legal/README.md`.
+- **Statements that were wrong and are corrected:**
+  - "No share buttons": every tool page has one. It passes on the canonical page address only.
+  - "Every guess is listed": JSON Repair lists the first `50` corrections and reports the total.
+  - "We see only totals and blocked requests": Cloudflare documents samples of all requests in the dashboard.
+  - "The browser will refuse if a script tries to connect anywhere else" was presented as proof of local processing. `connect-src 'self'` still allows requests to this site.
+  - `__cf_bm` and `cf_clearance` were described as one thing. The first is for bot detection, the second records a passed challenge.
+  - Closing the tab was said to remove the text, and workers to prevent freezing. Neither is guaranteed.
+- **Regression tests:** `tests/unit/legal-pages.test.ts` runs every example in the Terms through its engine. `tests/e2e/legal.spec.ts` covers old section links, Share, blocked storage, table scrolling by keyboard, page scripts, reflow at seven widths and axe in both themes. With a marker in the input, no request address, header or body contained it. `tests/e2e-workspace/security-privacy.spec.ts` checks storage, cookies, IndexedDB, caches and addresses for every tool.
+- **Known and not changed:** the JSON Repair page says that it "lists every change line by line", and its own error reference gives the limit of `50`.
+- **Not covered:** screen readers, physical devices and the Cloudflare account settings.
