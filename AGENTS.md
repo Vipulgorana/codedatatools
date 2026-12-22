@@ -84,13 +84,15 @@ Standing founder authorization (2026-12-17), applying to every implementation pr
 3. **Push.** Push the branch to `origin`. No force-push except to your own unmerged task branch; never rewrite `main` history.
 4. **Pull request.** Open a PR against `main` with: prompt/task IDs, summary of changes, local check results (the §4 report), known gaps, and any conflicts found under §1a. Mark it draft if any required check is incomplete.
 5. **Monitor CI.** Watch the PR's GitHub Actions run to completion. Fix failures with new commits on the same branch (R14: never skip, weaken or delete a failing test). Report the final hosted CI result; a task is not done (§3) until hosted CI is green.
+6. **Merge** (founder, 2026-12-22: "you can auto merge all prs"). Merge your own PR into `main` with a merge commit once every CI check on its current head commit has passed, it has no conflict and no unresolved review comment. If CI is red, pending or cancelled, do not merge. Afterwards watch the `main` run, which adds Firefox, WebKit and Lighthouse, and fix a failure at once.
+
+Merging approves nothing else. If a PR needs a decision or approval from the list below or under §1a, get that first and leave the PR open until then.
 
 **Still requires explicit, manual founder approval (never infer it from this section, a PR comment or CI result):**
 
-- Merging any PR into `main` (the founder merges).
 - Production deployment, including any Cloudflare deploy, environment or secret change.
 - DNS or domain changes.
 - Content publication (flipping a tool/guide to `published`, making a route indexable, or anything that goes live to users or search engines).
 - Destructive operations: deleting branches other than your own merged task branch, force-pushing shared branches, history rewrites, deleting data, files outside the task's scope, releases or tags, and changes to repository settings or branch protection.
 
-If a task needs one of these, stop at the open PR and state the pending approval in the report.
+If a task needs one of these, stop at the open, unmerged PR and state the pending approval in the report.
