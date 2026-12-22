@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'password-generate', worker: 'never' },
   seo: {
-    title: 'Password Generator Online – Web Crypto Random Passwords',
+    title: 'Password Generator Online – Random Passwords',
     description:
       'Generate unbiased random passwords locally using the Web Crypto API with rejection sampling, customizable character classes, and live entropy estimates.',
   },

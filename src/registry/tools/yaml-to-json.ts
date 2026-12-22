@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'yaml-to-json', worker: 'threshold' },
   seo: {
-    title: 'YAML to JSON Converter – Safe Core Schema Conversion',
+    title: 'YAML to JSON Converter – YAML 1.2 Online',
     description:
       'Convert YAML 1.2 Core Schema documents to JSON locally. Keeps YAML 1.1 yes/no strings intact, handles multi-document streams, and caps alias expansion.',
   },

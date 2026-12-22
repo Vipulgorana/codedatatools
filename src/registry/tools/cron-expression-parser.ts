@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'cron-parse', worker: 'never' },
   seo: {
-    title: 'Cron Expression Parser – 5-Field POSIX Explainer & Runs',
+    title: 'Cron Expression Parser – Explain Schedules',
     description:
       'Explain 5-field POSIX cron schedules in plain English, inspect every field, and compute DST-aware next execution times locally in any IANA timezone.',
   },

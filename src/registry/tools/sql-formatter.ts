@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'sql-format', worker: 'threshold' },
   seo: {
-    title: 'SQL Formatter Online – Standard, PostgreSQL & MySQL',
+    title: 'SQL Formatter Online – PostgreSQL & MySQL',
     description:
       'Format Standard SQL, PostgreSQL and MySQL locally in your browser. Preserves strings, dollar-quotes, identifiers, hints and placeholders without executing SQL.',
   },

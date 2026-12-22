@@ -14,7 +14,7 @@ examples:
     note: Optimizer hints stay intact and never execute against a database.
 options:
   - name: Dialect (Standard SQL / PostgreSQL / MySQL)
-    description: Controls lexical rules for escapes and comments—for example PostgreSQL $tag$...$tag$ dollar-quoting, E'...' escapes, and nested block comments, vs. MySQL backticks, # comments, backslash escapes, and /*!50001 ... */ executable comments.
+    description: 'Controls lexical rules for escapes and comments—for example PostgreSQL $tag$...$tag$ dollar-quoting, E''...'' escapes, and nested block comments, vs. MySQL backticks, # comments, backslash escapes, and /*!50001 ... */ executable comments.'
   - name: Indentation (2 spaces / 4 spaces / Tab)
     description: Sets subquery parenthesis and clause indentation depth.
   - name: Keywords (UPPERCASE / lowercase / Preserve case)

@@ -20,7 +20,7 @@ options:
   - name: Include XML declaration
     description: Checked by default to prepend <?xml version="1.0" encoding="UTF-8"?>.
   - name: Map @key fields to attributes
-    description: Off by default. When enabled, primitive fields starting with @ (like @id) become attributes on the parent tag, and #text becomes element text content.
+    description: 'Off by default. When enabled, primitive fields starting with @ (like @id) become attributes on the parent tag, and #text becomes element text content.'
   - name: Auto-process on input
     description: Unchecked on first use. Converts after a 300 ms pause up to 512 KiB.
 errorReference:

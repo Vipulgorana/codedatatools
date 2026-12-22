@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'jwt-decode', worker: 'threshold' },
   seo: {
-    title: 'JWT Decoder Online – Inspect Token Header & Claims',
+    title: 'JWT Decoder Online – Inspect Header & Claims',
     description:
       'Decode JWT headers, payload claims, raw signature bytes, and exp/iat/nbf timestamps locally. Flags alg: none, 5-part JWEs, and unverified status.',
   },

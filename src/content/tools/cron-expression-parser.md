@@ -14,7 +14,7 @@ examples:
     note: Follows the POSIX day-matching rule by matching on the 15th of the month OR on any Friday, adjusting cleanly for Daylight Saving Time.
 options:
   - name: Dialect (5-field POSIX + shortcuts)
-    description: Supports minute (0–59), hour (0–23), day-of-month (1–31), month (1–12 / JAN–DEC), and day-of-week (0–7 / SUN–SAT, where 0 and 7 both mean Sunday), plus @yearly, @annually, @monthly, @weekly, @daily, @midnight, and @hourly. Quartz tokens (?, L, W, #) and 6/7-field expressions return an explicit unsupported-dialect error.
+    description: 'Supports minute (0–59), hour (0–23), day-of-month (1–31), month (1–12 / JAN–DEC), and day-of-week (0–7 / SUN–SAT, where 0 and 7 both mean Sunday), plus @yearly, @annually, @monthly, @weekly, @daily, @midnight, and @hourly. Quartz tokens (?, L, W, #) and 6/7-field expressions return an explicit unsupported-dialect error.'
   - name: Timezone & Next runs (1–25)
     description: Evaluates upcoming wall-clock matches in the chosen IANA timezone using Intl.DateTimeFormat, skipping non-existent spring-forward hours and preserving repeated fall-back hours.
 errorReference:
@@ -35,7 +35,7 @@ errorReference:
 faq:
   - question: What happens when both day-of-month and day-of-week are restricted?
     answer: 'POSIX cron applies OR semantics (union) when both day-of-month and day-of-week are non-wildcard fields. For example, "0 12 15 * 5" triggers at noon on the 15th of every month AND every Friday, not only Fridays that fall on the 15th.'
-  - question: Are Quartz extensions (?, L, W, #) or 6-field seconds schedules supported?
+  - question: 'Are Quartz extensions (?, L, W, #) or 6-field seconds schedules supported?'
     answer: 'No. Cron Expression Parser accepts five fields only. It adds the step, name and @shortcut extensions found in common cron implementations to the POSIX syntax, and it surfaces a clear error message if ?, L, W, #, or seconds/year fields appear.'
   - question: How does it handle Daylight Saving Time spring-forward and fall-back?
     answer: 'Because upcoming runs are evaluated directly against target IANA wall-clock parts via Intl.DateTimeFormat, nonexistent local times during spring-forward transitions are skipped while repeated fall-back times appear at each distinct UTC instant.'

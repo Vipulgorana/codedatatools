@@ -39,7 +39,7 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 | `meta description` | Registry/content; unique; describes actual functionality |
 | `link rel=canonical` | Absolute `https://codedatatools.com/<path>` |
 | `meta robots` | Only when not `index,follow` |
-| Open Graph | `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (default 1200×630 **asset missing — DESIGN.md §9**) + `og:image:alt` |
+| Open Graph | `og:locale` (`en_US`; the protocol requires language_TERRITORY), `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (default 1200×630 **asset missing — DESIGN.md §9**) + `og:image:alt` |
 | Twitter | `twitter:card=summary_large_image` (reuses OG values) |
 | `html lang` | `en` |
 | Theme colour | `meta name=theme-color` light/dark media variants |
@@ -51,13 +51,13 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 |---|---|
 | Home | `WebSite` (name, url) + `Organization` (name, url, logo). `SearchAction`: **not added** — the site has no search results URL (search is client-side); a SearchAction pointing to a non-existent URL would be invalid. Stitch homepage HTML includes one — removed (RISKS.md D9). |
 | Tool | `BreadcrumbList` only (ADR-025). `WebApplication`/`SoftwareApplication` is not emitted: Google's software-app feature requires `aggregateRating` or `review`, which we do not have and will not fabricate. |
-| Category, `/tools` | `BreadcrumbList` + `CollectionPage` (+ `ItemList` of tool URLs in visible order) |
+| Category, `/tools`, `/guides` | `BreadcrumbList` + `CollectionPage` (+ `ItemList` of tool or guide URLs in visible order, checked by `check:seo`) |
 | Guide | `BreadcrumbList` + `TechArticle` (headline, dateModified from content, author = organisation unless a real named author exists) |
 
 Never: `aggregateRating`, `review`, fabricated authors, `FAQPage`/`HowTo` added for rich-result purposes (Google limits these features; visible FAQs remain as content). Validation: `pnpm check:seo` parses every JSON-LD block, allows only the listed types, rejects ratings/reviews/software-app/FAQ/HowTo/Person, and checks breadcrumb positions and that item URLs resolve; periodic manual Rich Results Test remains recommended. Serialisation escapes `< > &` and U+2028/2029 (`serializeJsonLd`), so no value can close the `<script>`; JSON-LD is a non-executable data block, so CSP `script-src 'self'` is unaffected.
 
 ## 4a. Content must be in initial HTML
-All documentation sections, FAQs (as `<details>` whose content is in the DOM even when collapsed), related tools, breadcrumbs and category listings are rendered at build time. Nothing indexable depends on hydration, user interaction or `fetch`. CI check: the SEO checker parses `dist/` HTML (no JS execution) and asserts each tool page contains its H1, definition paragraph, every documentation `h2` from the content entry and all related-tool links.
+All documentation sections, FAQs (as `<details>` whose content is in the DOM even when collapsed), related tools, breadcrumbs and category listings are rendered at build time. Nothing indexable depends on hydration, user interaction or `fetch`. CI check: the SEO checker parses `dist/` HTML (no JS execution) and asserts each tool page contains its H1, definition paragraph, every documentation `h2` from the content entry, every FAQ entry and all related-tool links.
 
 ## 5. Semantic HTML & internal linking
 - One `<h1>` per page = registry `h1`; logical `h2`/`h3` order (CI check).
@@ -99,11 +99,12 @@ Fails CI on:
 - Missing/invalid/non-absolute canonical; canonical ≠ expected URL; canonical on indexable page pointing elsewhere.
 - Missing or multiple `<h1>`; skipped heading levels (warn).
 - Broken internal links/anchors; links to non-published paths; trailing-slash or `.html` internal links.
-- Sitemap ≠ set of indexable built pages (both directions); sitemap URL returning non-200 in preview check.
+- Sitemap ≠ set of indexable built pages (both directions); every linked page is fetched from the static host and must return 200 (`tests/e2e/seo.spec.ts`).
 - Invalid JSON-LD (parse error, missing required fields for used types, types not in allowed list).
 - `noindex` page present in sitemap; preview build without `noindex`.
 - Orphan pages (no inbound internal link).
 - Doc examples whose byte counts were not produced by the engine test (checked via generated data file).
+- Any tool title or description over the limits, drafts included (`tests/seo/seo-content.test.ts`).
 - Images without `alt` (or `alt=""` + `aria-hidden` for decorative).
 
 ## 11. Prohibited

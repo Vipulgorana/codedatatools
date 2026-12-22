@@ -37,7 +37,7 @@ export const categories = [
     name: 'XML Tools',
     icon: 'code',
     intro:
-      'Utilities for XML 1.0 documents: formatting, minifying, checking well-formedness and converting to JSON.',
+      'Utilities for XML 1.0 documents: formatting, minifying, checking well-formedness and converting between XML and JSON.',
     shortDescription: 'Format, minify, check and convert XML documents.',
   },
   {
@@ -60,8 +60,8 @@ export const categories = [
     name: 'HTML Tools',
     icon: 'html',
     intro:
-      'Utilities for formatting and minifying HTML markup and for converting characters to and from HTML entities.',
-    shortDescription: 'Format and minify HTML and convert HTML entities.',
+      'Utilities for formatting HTML markup and for converting characters to and from HTML entities.',
+    shortDescription: 'Format HTML and convert HTML entities.',
   },
   {
     id: 'css-tools',
@@ -90,8 +90,8 @@ export const categories = [
     id: 'yaml-tools',
     name: 'YAML Tools',
     icon: 'tune',
-    intro: 'Utilities for formatting YAML documents and converting YAML to JSON.',
-    shortDescription: 'Format YAML and convert it to JSON.',
+    intro: 'Utilities for formatting YAML documents and converting between YAML and JSON.',
+    shortDescription: 'Format YAML and convert between YAML and JSON.',
   },
   {
     id: 'developer-tools',

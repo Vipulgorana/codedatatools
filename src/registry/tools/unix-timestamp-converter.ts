@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'unix-timestamp', worker: 'never' },
   seo: {
-    title: 'Unix Timestamp Converter – Epoch to ISO 8601 & UTC',
+    title: 'Unix Timestamp Converter – Epoch to Date',
     description:
       'Convert Unix epoch seconds or milliseconds to ISO 8601 UTC, IANA timezones, and relative time locally, or convert dates back with DST-aware formatting.',
   },

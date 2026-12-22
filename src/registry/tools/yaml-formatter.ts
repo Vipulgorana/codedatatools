@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'yaml-format', worker: 'threshold' },
   seo: {
-    title: 'YAML Formatter Online – Beautify & Validate YAML 1.2',
+    title: 'YAML Formatter Online – Beautify YAML 1.2',
     description:
       'Format and validate YAML 1.2 documents locally in your browser. Preserves comments, multi-doc streams, anchors, and aliases with alias-bomb protection.',
   },

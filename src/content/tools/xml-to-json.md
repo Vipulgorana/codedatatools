@@ -11,7 +11,7 @@ examples:
     note: Numeric strings such as "007" and "19.50" remain JSON strings to preserve leading zeros and formatting.
   - title: Map an element with attributes and text content
     input: '<price currency="EUR">42.00</price>'
-    note: Attributes map with @ prefix alongside the #text key cleanly.
+    note: 'Attributes map with @ prefix alongside the #text key cleanly.'
 options:
   - name: Indentation (2 spaces / 4 spaces / Compact)
     description: Sets output JSON formatting. Defaults to 2 spaces. Shown in desktop toolbar and Options drawer.

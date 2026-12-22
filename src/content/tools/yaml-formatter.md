@@ -2,7 +2,7 @@
 definition: Format, indent, and validate YAML 1.2 Core Schema documents locally in your browser. Preserves comments (#), anchors (&name), aliases (*name), and multi-document stream markers (--- / ...) while rejecting tabs in block indentation, custom unsafe tags, and exponential alias-expansion bombs cleanly with exact line and column diagnostics.
 steps:
   - Paste YAML into Input YAML, upload a .yaml or .yml file, or click Sample.
-  - Choose 2 spaces (default) or 4 spaces indentation, and toggle Preserve # comments in Options.
+  - 'Choose 2 spaces (default) or 4 spaces indentation, and toggle Preserve # comments in Options.'
   - Click Format YAML or press Ctrl/⌘+Enter (or enable Auto-process up to 256 KiB).
   - Review any duplicate-key warnings, then copy or download formatted.yaml.
 examples:
@@ -28,7 +28,7 @@ examples:
 options:
   - name: Indent (2 spaces / 4 spaces)
     description: Sets indentation width per nesting level across sequences and mappings. Defaults to 2 spaces.
-  - name: Preserve # comments (default on)
+  - name: 'Preserve # comments (default on)'
     description: Keeps block header comments and inline end-of-line comments when enabled; disable to emit comment-free normalized YAML.
 errorReference:
   - code: YAML_EMPTY_INPUT

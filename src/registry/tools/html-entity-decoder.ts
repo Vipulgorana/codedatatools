@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'html-entity-decode', worker: 'threshold' },
   seo: {
-    title: 'HTML Entity Decoder Online – Unescape HTML Entities',
+    title: 'HTML Entity Decoder – Unescape HTML Online',
     description:
       'Decode all 2,125 WHATWG HTML5 named entities and numeric references into plain text locally. Handles legacy entities safely without innerHTML.',
   },

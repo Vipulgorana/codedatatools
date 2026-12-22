@@ -25,7 +25,7 @@ export default {
   },
   engine: { module: 'text-diff', worker: 'threshold' },
   seo: {
-    title: 'Text Diff Online – Side-by-Side Line, Word & Char Diff',
+    title: 'Text Diff Online – Compare Lines and Words',
     description:
       'Compare two texts side by side or unified locally in your browser. Supports line, word, and character diffs with ignore-whitespace and ignore-case options.',
   },
