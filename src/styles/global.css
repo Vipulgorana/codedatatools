@@ -297,6 +297,38 @@
   }
 }
 
+/* ---------- Forced colors (Windows contrast themes) ----------
+   The browser replaces author backgrounds, so states shown only by a background need system colours. */
+@media (forced-colors: active) {
+  [aria-pressed='true'],
+  [aria-selected='true'],
+  [data-active-diff='true'] {
+    forced-color-adjust: none;
+    background-color: Highlight !important;
+    border-color: Highlight !important;
+    color: HighlightText !important;
+  }
+  :is([aria-pressed='true'], [aria-selected='true'], [data-active-diff='true']) * {
+    background-color: transparent !important;
+    border-color: HighlightText !important;
+    color: HighlightText !important;
+  }
+  :is([aria-pressed='true'], [aria-selected='true'], [data-active-diff='true']):focus-visible {
+    outline-color: CanvasText;
+  }
+  [data-workspace] button[data-action='process'] {
+    border: 1px solid ButtonBorder;
+  }
+  :is(button, [role='button']):is(:disabled, [aria-disabled='true']) {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+  [data-split-separator] > span {
+    background-color: ButtonBorder;
+  }
+}
+
 /* ---------- Logo fills (themed via tokens; geometry untouched) ---------- */
 .cdt-logo-tile {
   fill: var(--cdt-logo-tile);
@@ -357,6 +389,9 @@
   border: 1px solid var(--cdt-border);
   border-radius: var(--radius-sm);
   padding: 1px 5px;
+}
+.cdt-prose :is(code, strong, a) {
+  overflow-wrap: anywhere; /* long identifiers must not widen a 320px page (WCAG 1.4.10) */
 }
 .cdt-prose pre {
   overflow-x: auto;

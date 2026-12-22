@@ -13,7 +13,7 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { focusMainAction, Message, StaleBadge, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface StatsMetricCard {
   id: string;
@@ -201,6 +201,19 @@ export function StatsWorkspace({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // Counts stay visible after an edit, so they must say when they are out of date.
+  const stale = cards.length > 0 && status !== 'success';
+  const exportReason = stale ? 'counts are out of date' : 'no counts yet';
+  const statusText = {
+    empty: 'Waiting for input',
+    dirty: 'Edited — not counted',
+    processing: 'Counting…',
+    success: 'Counted',
+    invalid: 'Not counted',
+    cancelled: 'Cancelled',
+    failed: 'Failed',
+  }[status];
+
   return (
     <section
       key={session}
@@ -208,6 +221,7 @@ export function StatsWorkspace({
       className="flex flex-col gap-md"
       data-workspace
       data-status={status}
+      data-stale={stale ? 'true' : 'false'}
     >
       <div
         role="group"
@@ -217,8 +231,8 @@ export function StatsWorkspace({
         <button
           type="button"
           className={buttonClass('primary', 'md')}
-          disabled={status === 'processing'}
-          onClick={() => runAnalysis()}
+          aria-disabled={status === 'processing' ? 'true' : undefined}
+          onClick={() => status !== 'processing' && runAnalysis()}
           data-action="process"
         >
           <Icon name="text_fields" size={18} />
@@ -229,7 +243,10 @@ export function StatsWorkspace({
           <button
             type="button"
             className={buttonClass('secondary', 'md')}
-            onClick={() => runner.cancel()}
+            onClick={() => {
+              runner.cancel();
+              focusMainAction();
+            }}
           >
             Cancel
           </button>
@@ -267,6 +284,7 @@ export function StatsWorkspace({
             setCopyNote(null);
             setStatus('empty');
             setSession((s) => s + 1);
+            focusMainAction();
           }}
         >
           Reset
@@ -330,19 +348,22 @@ export function StatsWorkspace({
           data-panel="output"
         >
           <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
-            <span className="mr-auto text-label-md text-on-surface">{config.outputLabel}</span>
+            <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md text-on-surface">
+              {config.outputLabel}
+              {stale && <StaleBadge />}
+            </span>
             <ToolbarButton
               icon="content_copy"
-              disabled={cards.length === 0}
-              reason="no counts yet"
+              disabled={cards.length === 0 || stale}
+              reason={exportReason}
               onClick={() => void handleCopy()}
             >
               Copy summary
             </ToolbarButton>
             <ToolbarButton
               icon="download"
-              disabled={!jsonText}
-              reason="no counts yet"
+              disabled={!jsonText || stale}
+              reason={exportReason}
               onClick={handleDownload}
             >
               Download JSON
@@ -355,7 +376,7 @@ export function StatsWorkspace({
                 Enter text or load Sample, then click {config.processLabel}.
               </p>
             ) : (
-              <dl className="grid grid-cols-2 gap-sm">
+              <dl className={`grid grid-cols-2 gap-sm ${stale ? 'grayscale' : ''}`}>
                 {cards.map((c) => (
                   <div
                     key={c.id}
@@ -387,17 +408,15 @@ export function StatsWorkspace({
             status === 'success' ? badgeTones.success : badgeTones.neutral
           }`}
         >
-          {status === 'success' ? 'Counted' : 'Ready'}
+          {statusText}
         </span>
         <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
         {durationMs !== null && (
           <span className="font-mono tabular-nums">Time: {formatDuration(durationMs)}</span>
         )}
-        {copyNote && (
-          <span role="status" aria-live="polite" className="ml-auto text-label-md text-primary">
-            {copyNote}
-          </span>
-        )}
+        <span role="status" className={copyNote ? 'ml-auto text-label-md text-primary' : 'sr-only'}>
+          {copyNote}
+        </span>
       </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

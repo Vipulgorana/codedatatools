@@ -5,7 +5,8 @@
 # - `cross-browser` runs on push to main, nightly schedule, and workflow_dispatch to test Firefox,
 #   Desktop WebKit, and iPhone 13 emulation without slowing every PR with ~1 GB browser downloads
 #   and 5-project serialization (~8-12 min saved per PR; Playwright WebKit on Linux + Windows).
-# - Still scheduled for Prompt 22: automated lhci and manual screen-reader/physical-iOS checks.
+# - `lighthouse` runs with `cross-browser` and gates a production build (TESTING.md §6).
+# - Not automatable: screen readers and a physical iPhone (TESTING.md §9).
 # No secrets or external services are required.
 name: CI
 
@@ -115,6 +116,36 @@ jobs:
 
       - name: Five YAML & Advanced tools E2E (CSP, privacy, YAML aliases, Unix/DST, POSIX Cron, Worker ReDoS timeout, axe — Chromium desktop + mobile)
         run: pnpm exec playwright test --config playwright.yaml-advanced.config.ts --project=chromium --project=chromium-mobile
+
+  lighthouse:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Enable pnpm (version from package.json packageManager)
+        run: corepack enable
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build (production mode)
+        run: pnpm build
+        env:
+          PUBLIC_SITE_ENV: production
+
+      - name: Lighthouse gate (mobile preset, median of 3 runs, 5 URLs)
+        run: pnpm lhci
 
   cross-browser:
     if: github.event_name != 'pull_request'

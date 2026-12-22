@@ -28,6 +28,10 @@ export const cdtTheme = EditorView.theme({
   },
   '.cm-lineNumbers .cm-gutterElement': { padding: '0 8px 0 12px', minWidth: '32px' },
   '.cm-line.cm-error-line': { backgroundColor: 'var(--cdt-error-container)' },
+  // Contrast themes drop the background above; an outline keeps the error line visible.
+  '@media (forced-colors: active)': {
+    '.cm-line.cm-error-line': { outline: '2px solid Highlight', outlineOffset: '-2px' },
+  },
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.cm-activeLineGutter': {
     backgroundColor: 'var(--cdt-surface-muted)',

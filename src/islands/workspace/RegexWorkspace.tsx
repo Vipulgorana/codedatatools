@@ -20,7 +20,7 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { focusMainAction, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface RegexFlagDef {
   flag: 'g' | 'i' | 'm' | 's' | 'u' | 'v' | 'y';
@@ -335,7 +335,12 @@ export function RegexWorkspace({
     setCopyNote(null);
     setStatus('dirty');
     setSession((s) => s + 1);
+    focusMainAction();
   }
+
+  // Matches stay visible after an edit, so they must say when they are out of date.
+  const stale = data !== null && status !== 'success';
+  const exportReason = stale ? 'matches are out of date' : 'run a test first';
 
   const tone =
     status === 'failed' || status === 'invalid'
@@ -351,6 +356,7 @@ export function RegexWorkspace({
       className="flex flex-col gap-md"
       data-workspace
       data-status={status}
+      data-stale={stale ? 'true' : 'false'}
     >
       {/* Top regex pattern, flags & primary action bar */}
       <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
@@ -359,7 +365,7 @@ export function RegexWorkspace({
             <label htmlFor="cdt-regex-pattern" className="text-label-md text-on-surface-secondary">
               Regular expression (JavaScript ECMAScript)
             </label>
-            <div className="flex min-h-9 min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:ring-2 focus-within:ring-primary">
+            <div className="flex min-h-9 min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:outline-2 focus-within:outline-primary">
               <span
                 aria-hidden="true"
                 className="font-mono text-body-md text-on-surface-muted select-none"
@@ -386,7 +392,7 @@ export function RegexWorkspace({
                   }
                 }}
                 placeholder="e.g. (?<year>\d{4})-(\d{2})-(\d{2})"
-                className="min-w-0 flex-1 bg-transparent px-xs font-mono text-body-sm text-on-surface outline-none"
+                className="min-h-6 min-w-0 flex-1 bg-transparent px-xs font-mono text-body-sm text-on-surface outline-none"
               />
               <span
                 aria-hidden="true"
@@ -412,7 +418,7 @@ export function RegexWorkspace({
                   onClick={() => toggleFlag(f.flag)}
                   className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-base border px-sm font-mono text-body-sm transition-colors ${
                     active
-                      ? 'border-primary bg-primary-subtle font-semibold text-primary'
+                      ? 'border-primary bg-primary-container font-semibold text-on-primary-container'
                       : 'border-border-input bg-surface text-on-surface-secondary hover:text-on-surface'
                   } disabled:opacity-40`}
                 >
@@ -433,6 +439,7 @@ export function RegexWorkspace({
                   runIdRef.current += 1;
                   runner.cancel();
                   setStatus('cancelled');
+                  focusMainAction();
                 }}
               >
                 <Icon name="close" size={18} />
@@ -519,7 +526,7 @@ export function RegexWorkspace({
                 scheduleAuto({ replacement: v });
               }}
               placeholder="e.g. $2/$3/$<year>"
-              className="min-h-9 rounded-base border border-border-input bg-surface px-sm py-xs font-mono text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
+              className="min-h-9 rounded-base border border-border-input bg-surface px-sm py-xs font-mono text-body-sm text-on-surface"
             />
           </div>
         )}
@@ -534,11 +541,13 @@ export function RegexWorkspace({
           {errorMsg}
         </Message>
       )}
-      {warningMsg && (
-        <Message tone="warning" role="status" title="Output limit notice">
-          {warningMsg}
-        </Message>
-      )}
+      <StatusRegion>
+        {warningMsg && (
+          <Message tone="warning" title="Output limit notice">
+            {warningMsg}
+          </Message>
+        )}
+      </StatusRegion>
 
       {/* Main split workspace: Test text editor + Match inspection */}
       <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
@@ -615,6 +624,7 @@ export function RegexWorkspace({
             <span className="text-label-md text-on-surface">Matches &amp; capture groups</span>
             <span
               role="status"
+              data-stale-badge={stale ? true : undefined}
               className={`inline-flex items-center rounded-full border px-sm py-0.5 font-mono text-[12px] font-medium ${tone}`}
             >
               {status === 'processing'
@@ -625,21 +635,25 @@ export function RegexWorkspace({
                     ? 'Timed out / stopped'
                     : status === 'invalid'
                       ? 'Invalid regex'
-                      : data
-                        ? `${data.matchCount} ${data.matchCount === 1 ? 'match' : 'matches'}${data.truncated ? '+' : ''}`
-                        : 'Ready'}
+                      : status === 'dirty' && data
+                        ? 'Out of date'
+                        : data
+                          ? `${data.matchCount} ${data.matchCount === 1 ? 'match' : 'matches'}${data.truncated ? '+' : ''}`
+                          : 'Ready'}
             </span>
             {durationMs !== null && status === 'success' && (
               <span className="font-mono text-body-sm text-on-surface-muted tabular-nums">
                 {formatDuration(durationMs)}
               </span>
             )}
-            <span className="mr-auto text-body-sm text-primary">{copyNote ?? ''}</span>
+            <span role="status" className="mr-auto text-body-sm text-primary">
+              {copyNote ?? ''}
+            </span>
 
             <ToolbarButton
               icon="content_copy"
-              disabled={!data || data.matchCount === 0}
-              reason="Run a test with matches first"
+              disabled={!data || data.matchCount === 0 || stale}
+              reason={stale ? exportReason : 'run a test with matches first'}
               onClick={() => {
                 if (!data) return;
                 void copyText(data.matches.map((m) => m.match).join('\n'), 'Matches');
@@ -649,15 +663,21 @@ export function RegexWorkspace({
             </ToolbarButton>
             <ToolbarButton
               icon="download"
-              disabled={!data}
-              reason="Run a test first"
+              disabled={!data || stale}
+              reason={exportReason}
               onClick={downloadJson}
             >
               Download JSON
             </ToolbarButton>
           </div>
 
-          <div className="h-[min(48dvh,360px)] overflow-auto bg-surface p-sm">
+          <div
+            role="region"
+            aria-label="Matches and capture groups"
+            // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+            tabIndex={0} // scrollable, so it needs keyboard access
+            className={`h-[min(48dvh,360px)] overflow-auto bg-surface p-sm ${stale ? 'grayscale' : ''}`}
+          >
             {!data ? (
               <p className="p-sm text-body-sm text-on-surface-secondary">
                 Enter a pattern and test text, then click <strong>Test Regex</strong> (or press{' '}
@@ -747,12 +767,20 @@ export function RegexWorkspace({
             <span className="text-label-md text-on-surface">Replacement preview</span>
             <ToolbarButton
               icon="content_copy"
+              disabled={stale}
+              reason={exportReason}
               onClick={() => void copyText(data.replacedText ?? '', 'Replaced text')}
             >
               Copy replaced
             </ToolbarButton>
           </div>
-          <pre className="max-h-60 overflow-auto rounded-base border border-border bg-surface p-sm font-mono text-body-sm whitespace-pre-wrap break-words text-on-surface">
+          <pre
+            aria-label="Replacement preview"
+            role="region"
+            // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+            tabIndex={0}
+            className={`max-h-60 overflow-auto rounded-base border border-border bg-surface p-sm font-mono text-body-sm whitespace-pre-wrap break-words text-on-surface ${stale ? 'grayscale' : ''}`}
+          >
             {data.replacedText}
           </pre>
         </div>

@@ -18,7 +18,8 @@ export default defineConfig({
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } },
     },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // accessibility.spec.ts sets its own viewports, so a second project would repeat the same checks.
+    { name: 'mobile', testIgnore: '**/accessibility.spec.ts', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
     command: `node node_modules/wrangler/bin/wrangler.js dev --config wrangler.fixtures.jsonc --port ${PORT} --log-level warn`,

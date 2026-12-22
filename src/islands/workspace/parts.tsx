@@ -1,13 +1,19 @@
 /** Small presentational pieces of the workspace (no processing logic). */
 import {
   useRef,
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
 import type { IconName } from '../../icons/material-symbols';
-import { buttonClass, statusTones, type StatusTone } from '../../components/ui/variants';
+import {
+  badgeTones,
+  buttonClass,
+  statusTones,
+  type StatusTone,
+} from '../../components/ui/variants';
 import { Icon } from './Icon';
 
 export function ToolbarButton(props: {
@@ -58,6 +64,83 @@ export function Message(props: {
       </div>
       {props.actions && <div className="flex flex-wrap items-center gap-sm">{props.actions}</div>}
     </div>
+  );
+}
+
+/**
+ * Polite live region for messages that come and go. It stays in the page while empty, because
+ * screen readers only announce changes inside a region that already exists (WCAG 4.1.3, ARIA22).
+ */
+export function StatusRegion({ children }: { children: ReactNode }) {
+  return (
+    <div role="status" aria-atomic="false" className="flex flex-col gap-md empty:sr-only">
+      {children}
+    </div>
+  );
+}
+
+/** Announces results that are shown elsewhere in a block that is not always rendered. */
+export function Announcer({ message }: { message: string }) {
+  return (
+    <p role="status" className="sr-only" data-announcer>
+      {message}
+    </p>
+  );
+}
+
+/** Marks results that no longer match the input (ARCHITECTURE.md §5.2). */
+export function StaleBadge() {
+  return (
+    <span
+      className={`rounded-sm border px-xs text-label-sm ${badgeTones.warning}`}
+      data-stale-badge
+    >
+      Out of date
+    </span>
+  );
+}
+
+/** Moves focus to the main action when the focused control is about to disappear (WCAG 2.4.3). */
+export function focusMainAction(): void {
+  window.requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>('[data-workspace] [data-action="process"]')?.focus(),
+  );
+}
+
+/** Toolbar popover. Escape closes it and returns focus, so it cannot cover the focused control. */
+export function Disclosure(props: {
+  label: ReactNode;
+  variant: 'secondary' | 'ghost';
+  className?: string;
+  panelClassName: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const close = () => {
+    if (ref.current) ref.current.open = false;
+  };
+  return (
+    // The handlers only add closing behaviour to a native, keyboard-operable <details>.
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions
+    <details
+      ref={ref}
+      className={`relative ${props.className ?? ''}`}
+      onKeyDown={(e: KeyboardEvent<HTMLDetailsElement>) => {
+        if (e.key !== 'Escape' || !ref.current?.open) return;
+        close();
+        ref.current.querySelector('summary')?.focus();
+      }}
+      onBlur={(e: FocusEvent<HTMLDetailsElement>) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close();
+      }}
+    >
+      <summary className={`${buttonClass(props.variant, 'sm')} list-none`}>{props.label}</summary>
+      <div
+        className={`absolute z-10 mt-xs rounded-md border border-border bg-surface shadow-overlay ${props.panelClassName}`}
+      >
+        {props.children}
+      </div>
+    </details>
   );
 }
 
@@ -135,7 +218,8 @@ export function SplitSeparator(props: {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={() => (drag.current = null)}
-      className="group hidden cursor-col-resize touch-none items-stretch justify-center lg:flex"
+      // The 24×24 hit area in the middle meets WCAG 2.5.8 without widening the 8px gutter.
+      className="group relative hidden cursor-col-resize touch-none items-stretch justify-center before:absolute before:top-1/2 before:left-1/2 before:z-1 before:size-6 before:-translate-1/2 lg:flex"
       data-split-separator
     >
       <span className="w-1 rounded-full bg-border-input group-hover:bg-primary group-focus-visible:bg-primary" />

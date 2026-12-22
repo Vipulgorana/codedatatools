@@ -12,9 +12,13 @@ import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import {
+  Disclosure,
+  focusMainAction,
   Message,
   PanelTabs,
   SplitSeparator,
+  StaleBadge,
+  StatusRegion,
   ToolbarButton,
   WorkspaceFooter,
   type PanelId,
@@ -331,7 +335,7 @@ function JwtWorkspaceInner({
         {name} workspace
       </h2>
 
-      <Message tone="warning" role="status" title="Signature is NOT verified">
+      <Message tone="warning" title="Signature is NOT verified">
         Decoding checks Base64URL and JSON structure locally without checking cryptographic
         signatures. Never trust unverified claims for authentication, and avoid pasting live
         production secrets on shared machines.
@@ -379,7 +383,10 @@ function JwtWorkspaceInner({
           <button
             type="button"
             className={buttonClass('secondary', 'md')}
-            onClick={cancelRun}
+            onClick={() => {
+              cancelRun();
+              focusMainAction();
+            }}
             data-action="cancel"
           >
             <Icon name="close" size={18} />
@@ -404,21 +411,32 @@ function JwtWorkspaceInner({
           />
           <span>Auto-process on input</span>
         </label>
-        <details className="relative ml-auto">
-          <summary className={`${buttonClass('secondary', 'sm')} list-none`}>
-            <Icon name="tune" size={16} />
-            Options
-            <Icon name="keyboard_arrow_down" size={16} />
-          </summary>
-          <div className="absolute right-0 z-10 mt-xs flex min-w-[260px] flex-col gap-sm rounded-md border border-border bg-surface p-md shadow-overlay">
-            <p className="text-body-sm text-on-surface-secondary">
-              Clears token input, decoded output, and undo history for this session.
-            </p>
-            <button type="button" className={buttonClass('secondary', 'sm')} onClick={onReset}>
-              Reset and discard undo history
-            </button>
-          </div>
-        </details>
+        <Disclosure
+          variant="secondary"
+          className="ml-auto"
+          panelClassName="right-0 flex min-w-[260px] flex-col gap-sm p-md"
+          label={
+            <>
+              <Icon name="tune" size={16} />
+              Options
+              <Icon name="keyboard_arrow_down" size={16} />
+            </>
+          }
+        >
+          <p className="text-body-sm text-on-surface-secondary">
+            Clears token input, decoded output, and undo history for this session.
+          </p>
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => {
+              onReset();
+              focusMainAction();
+            }}
+          >
+            Reset and discard undo history
+          </button>
+        </Disclosure>
       </div>
 
       {status === 'invalid' && firstError && (
@@ -446,35 +464,34 @@ function JwtWorkspaceInner({
         </Message>
       )}
 
-      {status === 'success' && warnings.some((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED') && (
-        <Message
-          tone="warning"
-          role="status"
-          title={
-            decoded?.kind === 'jwe'
-              ? 'Encrypted token (JWE) — cannot decode'
-              : 'Security & claim notices'
-          }
-        >
-          <ul className="list-disc pl-lg">
-            {warnings
-              .filter((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED')
-              .map((w, i) => (
-                <li key={`${w.code}-${i}`}>{w.message}</li>
-              ))}
-          </ul>
-        </Message>
-      )}
+      <StatusRegion>
+        {status === 'success' && warnings.some((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED') && (
+          <Message
+            tone="warning"
+            title={
+              decoded?.kind === 'jwe'
+                ? 'Encrypted token (JWE) — cannot decode'
+                : 'Security & claim notices'
+            }
+          >
+            <ul className="list-disc pl-lg">
+              {warnings
+                .filter((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED')
+                .map((w, i) => (
+                  <li key={`${w.code}-${i}`}>{w.message}</li>
+                ))}
+            </ul>
+          </Message>
+        )}
+      </StatusRegion>
 
-      {notice && (
-        <div
-          role="status"
-          data-notice={notice.tone}
-          className="text-label-md text-on-surface-secondary"
-        >
-          {notice.text}
-        </div>
-      )}
+      <div
+        role="status"
+        data-notice={notice?.tone}
+        className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
+      >
+        {notice?.text}
+      </div>
 
       <PanelTabs
         active={tab}
@@ -533,30 +550,33 @@ function JwtWorkspaceInner({
             >
               Clear
             </ToolbarButton>
-            <details className="relative">
-              <summary className={`${buttonClass('ghost', 'sm')} list-none`}>
-                <Icon name="history" size={16} />
-                <span>History</span>
-              </summary>
-              <div className="absolute left-0 z-10 mt-xs flex items-center gap-xs rounded-md border border-border bg-surface p-xs shadow-overlay lg:right-0 lg:left-auto">
-                <ToolbarButton
-                  icon="undo"
-                  onClick={() => editorRef.current?.undo()}
-                  disabled={!history.canUndo}
-                  reason="nothing to undo"
-                >
-                  Undo
-                </ToolbarButton>
-                <ToolbarButton
-                  icon="redo"
-                  onClick={() => editorRef.current?.redo()}
-                  disabled={!history.canRedo}
-                  reason="nothing to redo"
-                >
-                  Redo
-                </ToolbarButton>
-              </div>
-            </details>
+            <Disclosure
+              variant="ghost"
+              panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
+              label={
+                <>
+                  <Icon name="history" size={16} />
+                  <span>History</span>
+                </>
+              }
+            >
+              <ToolbarButton
+                icon="undo"
+                onClick={() => editorRef.current?.undo()}
+                disabled={!history.canUndo}
+                reason="nothing to undo"
+              >
+                Undo
+              </ToolbarButton>
+              <ToolbarButton
+                icon="redo"
+                onClick={() => editorRef.current?.redo()}
+                disabled={!history.canRedo}
+                reason="nothing to redo"
+              >
+                Redo
+              </ToolbarButton>
+            </Disclosure>
             <ToolbarButton
               icon="wrap_text"
               pressed={wrapInput}
@@ -612,14 +632,7 @@ function JwtWorkspaceInner({
               <span className="rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
                 Read-only
               </span>
-              {stale && (
-                <span
-                  className={`rounded-sm border px-xs text-label-sm ${badgeTones.warning}`}
-                  data-stale-badge
-                >
-                  Out of date
-                </span>
-              )}
+              {stale && <StaleBadge />}
             </div>
             {isDesktop && (
               <>
@@ -650,7 +663,7 @@ function JwtWorkspaceInner({
             </ToolbarButton>
           </div>
           <div
-            className={`relative overflow-y-auto rounded-b-md p-md ${editorHeight} ${stale ? 'opacity-60' : ''}`}
+            className={`relative overflow-y-auto rounded-b-md p-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
             data-output-wrap
             data-jwt-output
           >
@@ -693,7 +706,7 @@ function JwtWorkspaceInner({
                         Copy header
                       </ToolbarButton>
                     </div>
-                    <pre className="overflow-x-auto rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor">
+                    <pre className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor">
                       {decoded.headerJson}
                     </pre>
                   </section>
@@ -761,7 +774,7 @@ function JwtWorkspaceInner({
                   </div>
                   <pre
                     data-jwt-header
-                    className="overflow-x-auto rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+                    className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
                   >
                     {decoded.headerJson}
                   </pre>
@@ -781,7 +794,7 @@ function JwtWorkspaceInner({
                   </div>
                   <pre
                     data-jwt-payload
-                    className="overflow-x-auto rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+                    className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
                   >
                     {decoded.payloadJson}
                   </pre>
@@ -795,7 +808,7 @@ function JwtWorkspaceInner({
                   </div>
                   <pre
                     data-jwt-signature
-                    className="overflow-x-auto rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm break-all whitespace-pre-wrap text-on-editor"
+                    className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm break-all whitespace-pre-wrap text-on-editor"
                   >
                     {decoded.signatureRaw || '(empty — unsecured alg: "none")'}
                   </pre>
@@ -820,7 +833,7 @@ function JwtWorkspaceInner({
           </span>
         </div>
         <dl
-          className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${stale ? 'opacity-60' : ''}`}
+          className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${stale ? 'grayscale' : ''}`}
           data-stats
         >
           <div className="flex gap-xs">

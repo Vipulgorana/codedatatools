@@ -19,7 +19,15 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
-import { PanelTabs, SplitSeparator, ToolbarButton, WorkspaceFooter, type PanelId } from './parts';
+import {
+  Announcer,
+  focusMainAction,
+  PanelTabs,
+  SplitSeparator,
+  ToolbarButton,
+  WorkspaceFooter,
+  type PanelId,
+} from './parts';
 
 const VISIBLE_STEP = 500;
 const AUTO_KEY = 'cdt:ws:json-viewer';
@@ -279,6 +287,11 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
       valueText: getPackedValueText(tree, id),
     };
   }, [tree, selectedId]);
+  // One row must always be reachable with Tab, also when the selected row is filtered out or collapsed.
+  const tabStopId = flatRows.some((r) => r.id === selectedNode?.id)
+    ? selectedNode?.id
+    : flatRows[0]?.id;
+  const noMatches = tree !== null && flatRows.length === 0;
   const firstError = diagnostics.find((d) => d.severity === 'error');
   const warnings = diagnostics.filter((d) => d.severity !== 'error');
 
@@ -376,7 +389,10 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
           <button
             type="button"
             className={buttonClass('secondary', 'md')}
-            onClick={() => runner.cancel()}
+            onClick={() => {
+              runner.cancel();
+              focusMainAction();
+            }}
           >
             <Icon name="close" size={18} />
             Cancel
@@ -409,6 +425,7 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
             setStatus('empty');
             setSearch('');
             setSession((s) => s + 1);
+            focusMainAction();
           }}
         >
           <Icon name="undo" size={16} />
@@ -416,18 +433,21 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
         </button>
       </div>
 
-      {notice && (
-        <div
-          role="status"
-          className="rounded-md border border-border bg-surface-secondary px-md py-sm text-body-sm"
-        >
-          {notice}
-        </div>
-      )}
+      <div
+        role="status"
+        className={
+          notice
+            ? 'rounded-md border border-border bg-surface-secondary px-md py-sm text-body-sm'
+            : 'sr-only'
+        }
+      >
+        {notice}
+      </div>
 
+      <Announcer message={firstError || failureMsg ? '' : (warnings[0]?.message ?? '')} />
       {(firstError || failureMsg || warnings.length > 0) && (
         <div
-          role={firstError || failureMsg ? 'alert' : 'status'}
+          role={firstError || failureMsg ? 'alert' : undefined}
           className={`flex flex-wrap items-center justify-between gap-sm rounded-md border px-md py-sm text-body-sm ${firstError || failureMsg ? badgeTones.error : badgeTones.warning}`}
         >
           <span>
@@ -526,7 +546,7 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
           {...(!isDesktop
             ? { role: 'tabpanel', id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' }
             : {})}
-          className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'output' ? '' : 'max-lg:hidden'} ${stale ? 'opacity-65' : ''}`}
+          className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'output' ? '' : 'max-lg:hidden'} ${stale ? 'grayscale' : ''}`}
           data-panel="output"
         >
           <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -579,16 +599,16 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
                         aria-level={row.depth + 1}
                         aria-selected={isSel}
                         aria-expanded={row.hasChildren ? row.isExpanded : undefined}
-                        tabIndex={isSel ? 0 : -1}
+                        tabIndex={row.id === tabStopId ? 0 : -1}
                         onClick={() => {
                           setSelectedId(row.id);
                           if (row.hasChildren) toggleExpand(row.id);
                         }}
                         onKeyDown={(e) => handleTreeKey(e, idx, row)}
-                        className={`flex cursor-pointer items-center gap-xs rounded-sm px-xs py-0.5 ${isSel ? 'bg-primary-container text-on-primary-container' : 'hover:bg-surface-secondary'}`}
+                        className={`flex cursor-pointer min-h-6 items-center gap-xs rounded-sm px-xs py-0.5 ${isSel ? 'bg-primary-container text-on-primary-container' : 'hover:bg-surface-secondary'}`}
                       >
                         <span
-                          className={`shrink-0 select-none ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
+                          className={`shrink-0 whitespace-pre select-none ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
                         >
                           {'  '.repeat(row.depth)}
                           {row.hasChildren ? (row.isExpanded ? '▾ ' : '▸ ') : '· '}
@@ -676,7 +696,10 @@ export function JsonViewer({ name, sample }: { name: string; sample: string; slu
       </div>
 
       <div className="flex flex-wrap items-center gap-lg rounded-md border border-border bg-surface-secondary px-md py-sm font-mono text-mono-sm text-on-surface-secondary">
-        <span>Status: {status === 'success' ? 'Tree ready' : status}</span>
+        <span role="status">
+          Status:{' '}
+          {status === 'success' ? (noMatches ? 'No match for this filter' : 'Tree ready') : status}
+        </span>
         {stats && (
           <span>
             Input: {formatBytes(stats.bytes)} · Nodes: {stats.nodes.toLocaleString('en-US')} · Max

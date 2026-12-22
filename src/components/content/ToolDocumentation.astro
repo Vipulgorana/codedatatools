@@ -69,7 +69,7 @@ const relatedGuides = d.relatedGuideIds
   {d.steps.length > 0 && (
     <section class="flex flex-col gap-sm">
       <h2 class="text-headline-md">How to use {tool.name}</h2>
-      <ol class="flex list-decimal flex-col gap-xs pl-xl text-body-md leading-relaxed text-on-surface-secondary">
+      <ol class="flex list-decimal flex-col wrap-anywhere gap-xs pl-xl text-body-md leading-relaxed text-on-surface-secondary">
         {d.steps.map((step) => (
           <li>{step}</li>
         ))}
