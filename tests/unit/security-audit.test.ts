@@ -1,0 +1,263 @@
+/**
+ * Prompt 20 — security and privacy audit (SECURITY.md, TESTING.md §4.4): checks that apply to every
+ * engine, the lint rules, the served headers, stored data and the privacy wording.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ESLint } from 'eslint';
+import { describe, expect, it } from 'vitest';
+import {
+  REGEX_MAX_CAPTURE_CHARS,
+  replaceBounded,
+  runRegexTest,
+} from '../../src/engines/regex-test';
+import { registry } from '../../src/registry';
+import type { Engine } from '../../src/workspace/contracts';
+
+const modules = import.meta.glob<{ engine?: Engine }>('../../src/engines/*/index.ts', {
+  eager: true,
+});
+const engines = Object.entries(modules).flatMap(([file, mod]) =>
+  mod.engine ? [[file.split('/').at(-2) ?? '', mod.engine] as const] : [],
+);
+const engine = (id: string): Engine => {
+  const found = engines.find(([name]) => name === id);
+  if (!found) throw new Error(`no engine ${id}`);
+  return found[1];
+};
+const ctx = { progress: () => undefined };
+
+function files(dir: string, ext: RegExp): string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => ext.test(f) && !f.includes('.test.'))
+    .map((f) => join(dir, f));
+}
+
+describe('Prompt 20 — hostile input', () => {
+  const PROTO_JSON =
+    '{"__proto__":{"polluted":1},"constructor":{"prototype":{"polluted":1}},"toString":1}';
+  const PROTO_INPUTS = [
+    PROTO_JSON,
+    `[${PROTO_JSON},${PROTO_JSON}]`,
+    "{__proto__:{polluted:1},'constructor':{prototype:{polluted:1}},}",
+    '__proto__:\n  polluted: 1\nconstructor:\n  prototype:\n    polluted: 1\n',
+    '<__proto__ polluted="1"><constructor><prototype polluted="1"/></constructor></__proto__>',
+    '__proto__{polluted:1}',
+    'pattern=(?<__proto__>a) flags=g text=a __proto__=polluted',
+    `${btoa('{"alg":"none","__proto__":{"polluted":1}}')}.${btoa(PROTO_JSON)}.`.replaceAll('=', ''),
+    JSON.stringify({ left: PROTO_JSON, right: '{}' }),
+  ];
+
+  it.each(engines)('%s leaves Object.prototype unchanged and does not throw', (_, run) => {
+    const before = Object.getOwnPropertyNames(Object.prototype).sort();
+    for (const input of PROTO_INPUTS) {
+      expect(() => run(input, undefined, ctx)).not.toThrow();
+      expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+    }
+    expect(Object.getOwnPropertyNames(Object.prototype).sort()).toEqual(before);
+  });
+
+  it.each(['json-format', 'json-minify', 'json-repair', 'json-to-yaml', 'json-to-typescript'])(
+    '%s keeps a "__proto__" key as ordinary data',
+    (id) => {
+      const res = engine(id)('{"__proto__":{"kept":1}}', undefined, ctx);
+      expect(res.ok).toBe(true);
+      expect(res.output).toContain('__proto__');
+      expect(res.output).toContain('kept');
+    },
+  );
+
+  // Each input took between 1 and 10 seconds before the Prompt 20 fixes and now takes milliseconds.
+  // All are at or below the size that runs on the main thread, where a slow run freezes the page.
+  it.each([
+    ['yaml-format', 'unclosed flow over many lines', `[${'\n'.repeat(60_000)}`],
+    ['yaml-to-json', 'unclosed flow over many lines', `{${'\n'.repeat(60_000)}`],
+    ['yaml-format', 'one value per line', `[\n${'1,\n'.repeat(20_000)}1\n]`],
+    ['json-repair', 'many comments', `["${'a'.repeat(90_000)}",${'//\n'.repeat(12_000)}1]`],
+    ['json-repair', 'many single-quoted strings', `[${"'a',".repeat(26_000)}'a']`],
+    ['css-format', 'one long declaration', `{${'"a":1,'.repeat(21_000)}"a":1}`],
+  ])('%s stays fast on %s', (id, _, input) => {
+    const start = performance.now();
+    engine(id)(input, undefined, ctx);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
+  it('json-repair reports exact locations for every change', () => {
+    const res = engine('json-repair')("[ // é😀\r\n '😀', 'b',\n  None,]", undefined, ctx);
+    const at = res.diagnostics
+      .filter((d) => d.code === 'REPAIR_CHANGE')
+      .map((d) => [d.message.split(']')[0]?.slice(1), d.line, d.column]);
+    expect(at).toEqual([
+      ['comment', 1, 3],
+      ['single-quoted-string', 2, 2],
+      ['single-quoted-string', 2, 7],
+      ['python-literal', 3, 3],
+      ['trailing-comma', 3, 7],
+    ]);
+  });
+
+  it('regex-test bounds the captured text it returns', () => {
+    const text = 'a'.repeat(200_000);
+    const res = runRegexTest(text, { pattern: '(?=([^]*))', flags: 'g' });
+    const data = res.data as { matches: { groups: { value: string | null }[] }[] };
+    const captured = data.matches.reduce((n, m) => n + (m.groups[0]?.value?.length ?? 0), 0);
+    expect(res.diagnostics.map((d) => d.code)).toEqual(['REGEX_CAPTURE_LIMIT']);
+    expect(captured).toBeGreaterThan(0);
+    expect(captured).toBeLessThanOrEqual(REGEX_MAX_CAPTURE_CHARS);
+
+    const single = runRegexTest(text, { pattern: '(?=([^]*))'.repeat(20) });
+    expect(single.ok).toBe(false);
+    expect(single.diagnostics[0]?.code).toBe('REGEX_CAPTURE_LIMIT');
+  });
+
+  it('regex-test stops a replacement that would grow without limit', () => {
+    for (const replacement of ["$`$'", '$&'.repeat(1000)]) {
+      const res = runRegexTest('a'.repeat(200_000), {
+        pattern: 'a',
+        flags: 'g',
+        enableReplace: true,
+        replacement,
+      });
+      expect(res.ok).toBe(true);
+      expect(res.diagnostics.map((d) => d.code)).toContain('REGEX_OUTPUT_TOO_LARGE');
+    }
+  });
+
+  it('bounded replacement matches String.prototype.replace', () => {
+    const patterns = [
+      /a/,
+      /a/g,
+      /(a)(b)?/g,
+      /(?<n>a)|(?<m>b)/g,
+      /(?:)/g,
+      /(?:)/gu,
+      /b*/y,
+      /(a)(b)(a)?(.)(.)(.)(.)(.)(.)(.)(.)/g,
+    ];
+    const templates = [
+      '$',
+      '$$x',
+      '[$&]',
+      "$`|$'",
+      '$1$2',
+      '$0$00$01',
+      '$10-$11-$12-$99',
+      '$<n>$<m>$<none>',
+      '$<n',
+    ];
+    for (const re of patterns)
+      for (const template of templates)
+        for (const text of ['', 'aba', 'x😀ab', 'abacdefghijk', '😀😀'])
+          expect(replaceBounded(text, new RegExp(re), template), `${re} ${template} ${text}`).toBe(
+            text.replace(new RegExp(re), template),
+          );
+  });
+});
+
+describe('Prompt 20 — unsafe HTML lint rules', () => {
+  it.each(['src/islands/probe.tsx', 'src/client/probe.ts'])(
+    'are active in %s',
+    async (filePath) => {
+      const eslint = new ESLint();
+      const lines = [
+        "el.innerHTML = 'x';",
+        "el.outerHTML = 'x';",
+        "el.insertAdjacentHTML('beforeend', 'x');",
+        "range.createContextualFragment('x');",
+        "el.setHTMLUnsafe('x');",
+        "document.write('x');",
+        "export const p = { dangerouslySetInnerHTML: { __html: 'x' } };",
+        "eval('x');",
+        "new Function('x');",
+      ];
+      const [result] = await eslint.lintText(
+        `declare const el: any, range: any;\n${lines.join('\n')}\n`,
+        { filePath },
+      );
+      const security = /^no-(restricted-(syntax|properties)|eval|new-func)$/;
+      const hit = new Set(
+        result?.messages.filter((m) => security.test(m.ruleId ?? '')).map((m) => m.line - 2),
+      );
+      expect(lines.filter((_, i) => !hit.has(i))).toEqual([]);
+    },
+    30_000,
+  );
+});
+
+describe('Prompt 20 — privacy', () => {
+  const source = files('src', /\.(ts|tsx|astro)$/);
+
+  it('writes browser storage only from the reviewed modules', () => {
+    const writers = source
+      .filter((f) =>
+        /\.setItem\(|document\.cookie|indexedDB|\bcaches\.|cookieStore/.test(
+          readFileSync(f, 'utf8'),
+        ),
+      )
+      .map((f) => f.replaceAll('\\', '/'))
+      .sort();
+    expect(writers).toEqual([
+      'src/islands/workspace/JsonDiff.tsx',
+      'src/islands/workspace/JsonViewer.tsx',
+      'src/islands/workspace/JwtDecoder.tsx',
+      'src/islands/workspace/RegexWorkspace.tsx',
+      'src/islands/workspace/StatsWorkspace.tsx',
+      'src/islands/workspace/TextDiff.tsx',
+      'src/islands/workspace/ToolWorkspace.tsx',
+      'src/lib/prefs.ts',
+      'src/lib/theme.ts',
+    ]);
+  });
+
+  it('has one network call: the same-origin search index', () => {
+    const callers = source
+      .filter((f) =>
+        /\bfetch\(|XMLHttpRequest\(|sendBeacon|new WebSocket|new EventSource|importScripts/.test(
+          readFileSync(f, 'utf8'),
+        ),
+      )
+      .map((f) => f.replaceAll('\\', '/'));
+    expect(callers).toEqual(['src/client/index-loader.ts']);
+  });
+
+  it('makes no privacy claim that SECURITY.md §6 rules out', () => {
+    const banned =
+      /\b(leaves?|leaving) (your|the) (device|browser|computer|machine)|100 ?% (private|secure|safe)|completely (private|secure|anonymous)/i;
+    const copy = [...source, ...files('src/content', /\.md$/)];
+    const found = copy.flatMap((f) =>
+      readFileSync(f, 'utf8')
+        .split('\n')
+        .flatMap((line, i) => (banned.test(line) ? [`${f}:${i + 1}`] : [])),
+    );
+    expect(found).toEqual([]);
+  });
+});
+
+describe('Prompt 20 — headers and supply chain', () => {
+  const headers = readFileSync('public/_headers', 'utf8');
+
+  it('serves exactly the CSP documented in SECURITY.md §7', () => {
+    const csp = (s: string) => /^\s*Content-Security-Policy: (.+)$/m.exec(s)?.[1]?.trim();
+    expect(csp(headers)).toBeTruthy();
+    expect(csp(headers)).toBe(csp(readFileSync('docs/SECURITY.md', 'utf8')));
+    expect(csp(headers)).not.toMatch(/unsafe-|https?:|\*/);
+  });
+
+  it('pins every GitHub Action to a commit and grants read-only permissions', () => {
+    for (const f of files('.github/workflows', /\.ya?ml$/)) {
+      const yml = readFileSync(f, 'utf8');
+      const uses = [...yml.matchAll(/uses: (\S+)/g)].map((m) => m[1] ?? '');
+      expect(uses.length).toBeGreaterThan(0);
+      for (const u of uses) expect(u, f).toMatch(/@[0-9a-f]{40}$/);
+      expect(yml, f).toMatch(/^permissions:\n {2}contents: read$/m);
+    }
+  });
+
+  it('covers every implemented tool with an engine', () => {
+    const names = new Set(engines.map(([name]) => name));
+    const missing = registry.tools
+      .flatMap((t) => (t.engine ? [t.engine.module] : []))
+      .filter((m) => !names.has(m));
+    expect(missing).toEqual([]);
+  });
+});

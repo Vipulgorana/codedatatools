@@ -1,0 +1,17 @@
+# Dependency update pull requests (SECURITY.md §3, DEPLOYMENT.md §8). Every update still needs the
+# CI gates and a founder merge (AGENTS R3, §6).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2

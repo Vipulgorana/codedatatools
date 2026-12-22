@@ -1,0 +1,115 @@
+/**
+ * Prompt 20 — every implemented tool, under the production headers: hostile text stays text, and
+ * user content never reaches a request, the URL, browser storage or the console (SECURITY.md §2).
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, test } from '../e2e/fixtures';
+
+// Read as text: Playwright does not provide the import.meta.glob the registry module uses.
+const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
+  const src = readFileSync(`src/registry/tools/${f}`, 'utf8');
+  return /^ {2}engine: /m.test(src) ? [f.replace(/\.ts$/, '')] : [];
+});
+
+const CANARY = 'CANARY7f3a';
+const MARKUP = `<img src=x onerror="window.__cdtXss=1"><script>window.__cdtXss=1</script>${CANARY}`;
+const encoded = (s: string) => Buffer.from(s).toString('base64url');
+const PAYLOADS: Record<string, string> = {
+  'base64-decoder': Buffer.from(MARKUP).toString('base64'),
+  'jwt-decoder': `${encoded('{"alg":"none"}')}.${encoded(JSON.stringify({ sub: MARKUP }))}.`,
+  'url-decoder': encodeURIComponent(MARKUP),
+  'html-entity-decoder': MARKUP.replaceAll('<', '&lt;'),
+  'json-unescape': JSON.stringify(MARKUP),
+};
+function payloadFor(id: string): string {
+  const special = PAYLOADS[id];
+  if (special) return special;
+  if (id.startsWith('json-')) return JSON.stringify([{ [MARKUP]: MARKUP }]);
+  if (id.startsWith('xml-')) return `<r a="${CANARY}"><![CDATA[${MARKUP}]]></r>`;
+  if (id.startsWith('yaml-')) return `key: ${JSON.stringify(MARKUP)}\n`;
+  if (id.startsWith('css-')) return `/*! ${MARKUP} */ a { content: "${CANARY}"; }`;
+  if (id.startsWith('sql-')) return `SELECT '${MARKUP}' FROM t`;
+  return MARKUP;
+}
+
+test('the list covers every implemented tool', () => {
+  expect(TOOLS).toHaveLength(39);
+});
+
+for (const id of TOOLS) {
+  test(`${id}: hostile input stays text and private`, async ({ page }) => {
+    const sent: string[] = [];
+    const logged: string[] = [];
+    page.on('request', (r) => sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`));
+    page.on('console', (m) => logged.push(m.text()));
+
+    await page.goto(`/${id}`);
+    const ws = page.locator('[data-workspace]');
+    await expect(ws).toBeVisible();
+    // Locators reach into the editors' shadow roots; CodeMirror adds and removes its own empty <img>.
+    const elements = () =>
+      page.locator('img:not(.cm-widgetBuffer), script, iframe, object, embed').count();
+    const before = await elements();
+
+    // Turn on the one workspace setting that is stored, then supply input every way the tool takes it.
+    const auto = page.getByRole('checkbox', { name: /auto-process/i });
+    if (await auto.count()) await auto.first().check();
+    const uploads = page.locator('[data-workspace] input[type=file]');
+    const uploadCount = await uploads.count();
+    for (let i = 0; i < uploadCount; i++)
+      await uploads.nth(i).setInputFiles({
+        name: `${CANARY}.txt`,
+        mimeType: 'text/plain',
+        buffer: Buffer.from(payloadFor(id)),
+      });
+    const fields = ws.locator('input[type=text]:visible');
+    const fieldCount = await fields.count();
+    for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(MARKUP);
+
+    const run = ws.locator('[data-action="process"]:visible').first();
+    if ((await run.count()) && (await run.isEnabled())) await run.click();
+    // Regex Tester alone may use its full 2.5 s limit.
+    await expect(ws).toHaveAttribute('data-status', /success|invalid|failed/, { timeout: 10_000 });
+    if (uploadCount && id !== 'regex-tester')
+      await expect(ws, 'the payload is accepted, so its output is rendered').toHaveAttribute(
+        'data-status',
+        'success',
+      );
+
+    expect(
+      await page.evaluate(() => (window as unknown as { __cdtXss?: number }).__cdtXss),
+    ).toBeUndefined();
+    expect(await elements()).toBe(before);
+    expect(await page.locator('[onerror]').count()).toBe(0);
+
+    const stored = await page.evaluate(async () => ({
+      local: { ...localStorage } as Record<string, string>,
+      session: sessionStorage.length,
+      cookie: document.cookie,
+      databases: ((await indexedDB.databases?.()) ?? []).length,
+      caches: 'caches' in window ? (await caches.keys()).length : 0,
+      history: JSON.stringify(history.state),
+    }));
+    expect({ ...stored, local: null }).toEqual({
+      local: null,
+      session: 0,
+      cookie: '',
+      databases: 0,
+      caches: 0,
+      history: 'null',
+    });
+    for (const [key, value] of Object.entries(stored.local)) {
+      if (key === `cdt:ws:${id}`) expect(value).toMatch(/^(true|false)$/);
+      else {
+        expect(key).toBe('cdt:recent');
+        const recent = JSON.parse(value) as { v: number; items: { id: string; t: number }[] };
+        expect(recent.items.map((item) => Object.keys(item).sort())).toEqual([['id', 't']]);
+        expect(recent.items[0]?.id).toBe(id);
+      }
+    }
+
+    expect(new URL(page.url()).search + new URL(page.url()).hash).toBe('');
+    expect(sent.filter((r) => !r.startsWith('GET ') || r.includes(CANARY))).toEqual([]);
+    expect(logged.filter((l) => l.includes(CANARY))).toEqual([]);
+  });
+}
