@@ -41,6 +41,11 @@ const srcdocAttribute = {
   message: 'srcdoc renders markup; use HtmlPreviewFrame (ADR-050).',
 };
 
+const imageElement = {
+  selector: "JSXOpeningElement[name.name='img']",
+  message: 'Draw user images only with ImagePreview (ADR-051).',
+};
+
 export default defineConfig(
   { ignores: ['dist/', 'dist-fixtures/', '.astro/', '.wrangler/', 'node_modules/'] },
   js.configs.recommended,
@@ -72,8 +77,16 @@ export default defineConfig(
     rules: { 'astro/no-set-html-directive': 'off' },
   },
   {
+    // ADR-051: one component draws user images, after checking their type and size.
+    files: ['src/islands/**/*.tsx'],
+    ignores: ['src/islands/workspace/ImagePreview.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', ...unsafeHtmlSyntax, srcdocAttribute, imageElement],
+    },
+  },
+  {
     // ADR-050: the only file that may give user HTML to a frame. Every other ban still applies.
     files: ['src/islands/workspace/HtmlPreviewFrame.tsx'],
-    rules: { 'no-restricted-syntax': ['error', ...unsafeHtmlSyntax] },
+    rules: { 'no-restricted-syntax': ['error', ...unsafeHtmlSyntax, imageElement] },
   },
 );

@@ -60,7 +60,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(42);
+  expect(TOOLS).toHaveLength(46);
 });
 
 for (const id of TOOLS) {
@@ -84,7 +84,9 @@ for (const id of TOOLS) {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await runSample(page, id);
     const copy = workspace(page).getByRole('button', { name: /^Copy/ });
-    if (await copy.count()) await copy.first().click();
+    // An image cannot be copied as text, so that tool offers only Download.
+    if (id === 'base64-to-image') await expect(copy.first()).toBeDisabled();
+    else if (await copy.count()) await copy.first().click();
     expect(await unreachableScrollers(page)).toEqual([]);
     expect(await violations(page)).toEqual([]);
 

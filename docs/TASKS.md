@@ -100,7 +100,7 @@ Prompt 13 results (`json-minifier` published; 11 JSON tools implemented/audited 
 **Recommendation (AUD-02):** Prompt 13 contains three of the four highest-risk tools (Diff, TypeScript, Repair). Consider splitting it (13a: simple JSON tools; 13b: Viewer/Diff/TypeScript/Repair after Prompts 15 and 17) so that simple, high-reuse tools ship first. Founder decision; not applied.
 
 ## Prompts 19–22 — Audits
-| [x] 19 | Technical documentation & guides audit (AEO.md §6 checklist), run on all 39 implemented tools and both guides so drafts are ready for review. Automated checks and corrections done 2026-12-22 (`docs/TESTING.md §24`); the founder approved the 27 drafts for publication on 2026-12-22; troubleshooting sections for the last 9 JSON tools added 2026-12-22 at the founder's request (`docs/TESTING.md §30`) | 3–5 d |
+| [x] 19 | Technical documentation & guides audit (AEO.md §6 checklist), run on all 39 implemented tools and both guides so drafts are ready for review. Automated checks and corrections done 2026-12-22 (`docs/TESTING.md §24`); the founder approved the 27 drafts for publication on 2026-12-22; troubleshooting sections for the last 9 JSON tools added 2026-12-22 at the founder's request (`docs/TESTING.md §31`) | 3–5 d |
 | [~] 20 | Security & privacy audit (SECURITY.md, dependency review, CSP on preview), run on all 39 implemented tools. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §25`); open: CSP and headers on the real host (Prompt 23) | 2–4 d |
 | [~] 21 | SEO & AEO audit (SEO.md §10 on preview, Rich Results spot checks), run on all 39 implemented tools, both guides and the discovery pages. Audit, fixes and regression tests done 2026-12-22 (`docs/TESTING.md §26`); open: Rich Results Test on a public URL (moved to Prompt 23, no deploy is authorized), social sharing image (D15) | 2–3 d |
 | [~] 22 | Accessibility (manual SR/keyboard pass across templates), performance (TESTING.md §6), full regression matrix, run on all 39 implemented tools, both guides and the discovery pages. Audit, fixes, regression tests and the Lighthouse CI gate done 2026-12-22 (`docs/TESTING.md §27`); open: a real contrast theme (`docs/TESTING.md §9`), needed before launch | 4–6 d |
@@ -126,9 +126,13 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
 **First pass done 2026-12-22** (`docs/SEO_RESEARCH.md`, "Prompt 26 first pass"): titles aligned with searched wording, content gaps and a ranked shortlist of new tools. Keyword volumes and KD for the shortlist are still missing.
 
+**Second pass done 2026-12-22** (same file, "Prompt 26 second pass"): a revised order for the remaining five candidates. The founder approved building the first four on 2026-12-22.
+
 **New tools (founder approved 2026-12-22: CSV to JSON, Hash Generator, HTML Viewer):**
 - CSV to JSON and Hash Generator: published in the registry after founder approval on 2026-12-22 (ADR-049, TESTING.md §28).
 - HTML Viewer: safety design approved 2026-12-22 (ADR-050) and published in the registry after founder approval the same day.
+
+**Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built as drafts (ADR-051, TESTING.md §30). **Open, with the founder:** content review and approval to publish. On publishing: set the status, add the tools to the encoding category text and link to them from Base64 Encoder and Base64 Decoder.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

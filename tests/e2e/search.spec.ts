@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-/** Production build: palette searches the real published index (42 tools; the draft HTML Minifier is excluded). */
+/** Production build: palette searches the real published index (42 tools; drafts are excluded). */
 test.describe('command palette — production catalogue', () => {
   test('index is fetched only on open; lists published tool; Esc restores focus', async ({
     page,

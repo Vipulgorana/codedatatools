@@ -13,6 +13,7 @@ const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
 
 const CANARY = 'CANARY7f3a';
 const MARKUP = `<img src=x onerror="window.__cdtXss=1"><script>window.__cdtXss=1</script>${CANARY}`;
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" onload="window.__cdtXss=1"><script>window.__cdtXss=1</script><image href="/${CANARY}.png"/><text>${CANARY}</text></svg>`;
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 const PAYLOADS: Record<string, string> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
@@ -20,7 +21,12 @@ const PAYLOADS: Record<string, string> = {
   'url-decoder': encodeURIComponent(MARKUP),
   'html-entity-decoder': MARKUP.replaceAll('<', '&lt;'),
   'json-unescape': JSON.stringify(MARKUP),
+  'image-to-base64': SVG,
+  'base64-to-image': `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`,
+  'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
+/** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
+const DRAWS_IMAGE = new Set(['image-to-base64', 'base64-to-image']);
 function payloadFor(id: string): string {
   const special = PAYLOADS[id];
   if (special) return special;
@@ -33,7 +39,7 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(42);
+  expect(TOOLS).toHaveLength(46);
 });
 
 // HTML Viewer renders its input on purpose; tests/e2e-html-css/html-viewer.spec.ts covers it (ADR-050).
@@ -80,7 +86,7 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     expect(
       await page.evaluate(() => (window as unknown as { __cdtXss?: number }).__cdtXss),
     ).toBeUndefined();
-    expect(await elements()).toBe(before);
+    expect(await elements()).toBe(before + (DRAWS_IMAGE.has(id) ? 1 : 0));
     expect(await page.locator('[onerror]').count()).toBe(0);
 
     const stored = await page.evaluate(async () => ({

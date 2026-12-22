@@ -124,8 +124,74 @@ Order weighs visible demand, how many competitors offer it, fit with existing te
 
 HTML Minifier stays deferred (ADR-042). JSON Editor (9,900 US/mo for "json editor online" above) is better tested as an extension of JSON Viewer.
 
-**Founder decision 2026-12-22:** 1, 2 and 3 are built and published in the registry; 2 uses the approved safety design (ADR-050). The others are not approved.
+**Founder decision 2026-12-22:** 1, 2 and 3 are built and published in the registry; 2 uses the approved safety design (ADR-050). The others are not approved; see the second pass below for a revised order.
 
 ### Next measurement
 
-Get US and India volumes and KD for the eight shortlist names, plus uuid generator, jwt decoder, epoch converter and html formatter, from Google Keyword Planner or Semrush. After launch, replace this list with Search Console queries in positions 4 to 20.
+Moved to the end of the second pass below.
+
+## Prompt 26 second pass: remaining shortlist (2026-12-22)
+
+Deeper look at shortlist items 4 to 8 above. **Proposal only: no tool here is approved, and nothing was built.** Same method and limits as the first pass: US volumes from the five keywords on public Semrush overview pages, no KD, and rows that overlap in intent and cannot be summed. A position is the rank Semrush shows for that site.
+
+### Demand found
+
+| Keyword | US/mo | Position of the source site | Month | Source |
+|---|---:|---:|---|---|
+| binary translator | 135,000 | 13 | Sep 2026 | [convertbinary.com](https://www.semrush.com/website/convertbinary.com/overview/) |
+| binary to text | 33,100 | 9 | Sep 2026 | same |
+| binary in text | 8,100 | 3 | Sep 2026 | same |
+| hex to decimal | 18,100 | 2 | Nov 2026 | [binaryhexconverter.com](https://www.semrush.com/website/binaryhexconverter.com/overview/) |
+| decimal to hex | 9,900 | 1 | Nov 2026 | same |
+| hex to binary | 8,100 | 1 | Nov 2026 | same |
+| image to base64 | 1,900 | 1 | Nov 2026 | [base64-image.de](https://zh.semrush.com/website/base64-image.de/overview) |
+| base64 image | 1,600 | 1 | Nov 2026 | same |
+| base64 image encoder | 880 | 1 | Nov 2026 | same |
+| markdown to html | 1,900 | 1 | Oct 2026 | [markdowntohtml.com](https://www.semrush.com/website/markdowntohtml.com/overview/) |
+| markdown converter | 880 | 2 | Oct 2026 | same |
+| md to html | 720 | 1 | Oct 2026 | same |
+
+- **No US volume was visible** for "base64 to image", "hex to text" (33,100 is Vietnam only), "xml viewer" or "json schema validator". That is missing data, not zero demand.
+- "hex converter" (823,000) and "binary converter" (1,220,000) appear on [browserling.com](https://www.semrush.com/website/browserling.com/overview/). Their intent is unclear (number bases, text or colours), so they are not used as evidence.
+
+### Competitors and gaps
+
+| Candidate | What competitors do | Gap we could fill |
+|---|---|---|
+| Image to Base64 | [base64-image.de](https://base64-image.de/), first for its shown keywords, uploads files to its server and limits guests to 1 MB each | Local processing and a larger limit. Others, such as codeshack.io, may already work locally |
+| Base64 to Image | [codeshack.io](https://codeshack.io/base64-to-image-converter/) works locally, detects the real format, accepts CSS and `<img>` input and warns on a wrong header | Little: matching it is the realistic goal |
+| Binary and hex text | [convertbinary.com](https://www.convertbinary.com/text-to-binary/) describes ASCII only; it and [browserling.com](https://www.browserling.com/tools/hex-to-text) do not describe error handling. [convertcase.net](https://convertcase.net/hex-to-text-converter/) supports UTF-8 | Correct UTF-8 both ways and the position of the first bad byte |
+| Markdown to HTML | [dillinger.io](https://dillinger.io/markdown-to-html) converts locally with GFM tables, sanitizing and live preview | Little: no visible weakness in the strongest page checked |
+| XML Viewer | [codeshack.io](https://codeshack.io/xml-viewer/) has a tree, table view, search, XPath and CSV export, all local | Little on features; ours would mainly complete the XML category |
+| JSON Schema Validator | [jsonschemavalidator.net](https://www.jsonschemavalidator.net) (drafts 3 to 2020-12) and [liquid-technologies.com](https://www.liquid-technologies.com/online-json-schema-validator) (512 KB) validate on their servers; the latter says data may be retained. [mockoon.com](https://mockoon.com/tools/json-schema-validator/) says it runs in the browser | Private validation with exact error locations: the clearest fit with our privacy position |
+
+### Proposed order
+
+Judgement, not a computed score: too many volumes are missing for the weights above. Effort uses the TOOLS.md scale and is an estimate.
+
+| # | Tool | Effort | Why here | Needed first |
+|---:|---|---|---|---|
+| 1 | Image to Base64, with Base64 to Image as its pair | S + S | Measured demand with developer intent, the top site uploads files, and the Base64 engine and file input exist | ADR to change "decoded binary never rendered", for images only |
+| 2 | Binary Translator (text to binary and back), with Hex to Text on its own page | S + S | Largest visible demand and little code. Not a traffic plan: a dedicated site is only 13th for the main term, and much of the audience is probably not developers | Nothing |
+| 3 | JSON Schema Validator | L | Best privacy gap and links to 13 JSON tools, but no volume and the most work | Volume check; dependency ADR |
+| 4 | Markdown to HTML | M | Measured but small demand, strong free competitors | Dependency ADR, or an in-house parser |
+| 5 | XML Viewer | M | Parser and tree view can be reused, but there is no volume and a strong competitor | Volume check |
+
+Changes from the first pass: JSON Schema Validator moves up because two known validators send data to a server, binary and hex move up on demand, and XML Viewer moves down.
+
+**Recommendation:** approve 1 and 2 as the next batch. Hold 3 to 5 until volumes or Search Console data exist. The production launch matters more than any of them: without it no tool can earn a visit, and the current pages produce no query data.
+
+**Founder decision 2026-12-22:** 1 and 2 are approved to build and exist as drafts (ADR-051). Publishing them needs a separate approval. 3 to 5 stay on hold.
+
+**New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them.
+
+### Technical notes for a later build
+
+- **Base64 to Image:** the site CSP already allows `img-src 'self' data: blob:`. Browsers disable scripts and external resources in an SVG shown [as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_Image), so an `<img>` is enough and inline SVG stays banned. The ADR should also cover format detection from the bytes and very large pixel dimensions.
+- **Image to Base64:** must differ from Base64 Encoder, which already accepts files: data URI, HTML and CSS output, preview and size increase.
+- **JSON Schema Validator:** Ajv compiles schemas at runtime and [needs `unsafe-eval`](https://ajv.js.org/security.html), which our CSP and R9 forbid. `@cfworker/json-schema` 4.1.9 (MIT, no dependencies listed on npm) covers [drafts 4, 7, 2019-09 and 2020-12](https://json-schema.org/tools) and is the first to evaluate; whether it runs under our CSP is not tested. Patterns in a schema need the Regex Tester's worker timeout.
+- **Markdown to HTML:** show the result as source text. A rendered preview would reuse the locked frame of ADR-050 and its no-ads rule.
+
+### Next measurement
+
+Get US and India volumes and KD from Google Keyword Planner or Semrush for: base64 to image, hex to text, text to binary, xml viewer, json schema validator and markdown viewer, plus uuid generator, jwt decoder, epoch converter and html formatter. After launch, replace this list with Search Console queries in positions 4 to 20.

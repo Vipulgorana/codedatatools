@@ -415,3 +415,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Correction while building (same day).** Counting raw connections instead of requests showed a gap: full Chromium still opened a connection to the other host for prerender hints, frames and clicked links, and WebKit for every clicked link, although the policy stopped every request. That alone shows a tracker the visitor's address. The tag changes in rule 3 close it; the browser test has a listener for each kind and expects none to be reached. `tests/e2e-html-css/html-viewer.spec.ts` now repeats this with more cases in Chromium, Firefox and WebKit. It must pass in all of them before the tool is published.
 
 **Consequences.** Pages that depend on JavaScript or remote files will look incomplete. Links do nothing, including links within the page. If inline styles were ever injected into `/html-viewer` itself, the policy there would no longer stop them. If ads are later enabled on tool pages (`ADR-012`), this page must stay without them, because `frame-src 'none'` and the clear boundary around the preview both depend on it. Option B becomes the choice if running JavaScript is ever wanted.
+
+## ADR-051 Image and byte tools: showing user images, in-house engines — Accepted (founder approved building the four drafts, 2026-12-22; Prompt 26)
+
+**Context.** Image to Base64 and Base64 to Image show an image that the user supplied. Until now no tool drew user content except HTML Viewer (`ADR-050`). An SVG can hold scripts and remote addresses, and a small file can claim huge dimensions.
+
+**Decision.**
+1. User images appear only in an `<img>`, in one component (`ImagePreview.tsx`). A lint rule bans `<img>` in every other island. Browsers run no script and load no external file in an SVG shown this way. Inline SVG stays banned.
+2. The type comes from the first bytes, never from the file name or the declared type. Supported: PNG, JPEG, GIF, WebP, BMP, ICO, AVIF and SVG.
+3. Raster images use a `blob:` address that is revoked after use. SVG uses a `data:` address: a `blob:` one belongs to our origin, so opening it in a new tab would run its scripts there.
+4. The size is read from the header before the browser decodes anything. Above 50 million pixels, or when a raster image has no readable size, there is no preview; download still works. The limit is a chosen value, not a measured one.
+5. All engines are in-house with no new dependency: `image-encode`, `base64-image`, `binary-text`, `hex-text`, and the shared `image-shared` and `bytes-shared`.
+6. The site CSP does not change: it already allows `img-src 'self' data: blob:`.
+
+**Alternatives.** A preview inside Base64 Decoder: it would mix two tasks, and that tool must handle any file type. One page for both image directions: rejected for the reason in `ADR-016`. Binary Translator and Hex to Text each have both directions on one page, because people search for the pair together.
+
+**Consequences.** What the browser cannot decode is reported as not displayable. Image parsing itself is left to the browser's own decoder, as on any page with images. All four tools stay `draft` until the founder approves their content.

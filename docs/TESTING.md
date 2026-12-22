@@ -311,7 +311,7 @@ Audited the reference implementation before preview publication of `json-minifie
 ## 24. Prompt 19 documentation audit (2026-12-22)
 
 - **Scope:** all `39` implemented tools (`12` published, `27` drafts) and both guides against AEO.md §2, §3 and §6. Publication status is unchanged.
-- **Automated (`tests/unit/documentation-audit.test.ts`):** required sections, `3–6` FAQs, engine codes against the documented error reference, copied passages between tools, and guide references. The `9` published JSON tools that had no troubleshooting section got one later the same day (§30).
+- **Automated (`tests/unit/documentation-audit.test.ts`):** required sections, `3–6` FAQs, engine codes against the documented error reference, copied passages between tools, and guide references. The `9` published JSON tools that had no troubleshooting section got one later the same day (§31).
 - **Engine defects found by comparing documentation with behaviour, each with a regression test:**
   - Cron: `JUL`, `WED` and any range containing them were rejected as Quartz `L`/`W` tokens; ranges ending on Sunday (`5-7`, `FRI-SUN`) were rejected, and `0-7` matched Sunday only.
   - YAML to JSON: `012` and `5.` were copied into the output, which is not valid RFC 8259 JSON. An unquoted value with a second `: ` was accepted by both YAML tools although YAML forbids it.
@@ -392,10 +392,25 @@ Audited the reference implementation before preview publication of `json-minifie
   - `__cf_bm` and `cf_clearance` were described as one thing. The first is for bot detection, the second records a passed challenge.
   - Closing the tab was said to remove the text, and workers to prevent freezing. Neither is guaranteed.
 - **Regression tests:** `tests/unit/legal-pages.test.ts` runs every example in the Terms through its engine. `tests/e2e/legal.spec.ts` covers old section links, Share, blocked storage, table scrolling by keyboard, page scripts, reflow at seven widths and axe in both themes. With a marker in the input, no request address, header or body contained it. `tests/e2e-workspace/security-privacy.spec.ts` checks storage, cookies, IndexedDB, caches and addresses for every tool.
-- **Known at the time, corrected in §30:** the JSON Repair page said that it "lists every change line by line", while its own error reference gives the limit of `50`.
+- **Known at the time, corrected in §31:** the JSON Repair page said that it "lists every change line by line", while its own error reference gives the limit of `50`.
 - **Not covered:** screen readers, physical devices and the Cloudflare account settings.
 
-## 30. JSON troubleshooting sections (2026-12-22)
+## 30. Prompt 26 image, binary and hex tools (2026-12-22)
+
+- **Scope:** Image to Base64, Base64 to Image, Binary Translator and Hex to Text (ADR-051). All four are drafts.
+- **Engines:** `index.test.ts` in `src/engines/{image-shared,image-encode,base64-image,binary-text,hex-text}`. Image tests use real files made with ImageMagick and FFmpeg (`tests/fixtures/images.ts`).
+- **Browser:** `tests/e2e-encoding/image-tools.spec.ts` and `binary-hex.spec.ts` run the built pages with the real CSP: previews, output formats, downloads, errors, 320 px and axe. One test loads an SVG with scripts, stylesheets, frames and links to a listening server in both image tools and expects no script, no connection and no navigation.
+- **Benchmarks** (`tests/perf/image-bytes.perf.ts`, Node 22.24 in a Linux container, median of 5):
+
+| Input | Image to Base64 | Base64 to Image | Binary to text | Hex to text |
+|---|---:|---:|---:|---:|
+| 128 KiB | 7.2 ms | 2.3 ms | 6.8 ms | 5.3 ms |
+| 10 MiB | 572 ms | 209 ms | 434 ms | 434 ms |
+
+- For Base64 to Image the rows are the Base64 of a 96 KiB and a 10 MiB image. Text of 2 MiB takes 104 ms to binary and 76 ms to hex.
+- **Not covered:** phones and other browsers were not benchmarked. The 50 million pixel preview limit was chosen, not measured.
+
+## 31. JSON troubleshooting sections (2026-12-22)
 
 - **Scope:** the nine published JSON tools that had none: Diff, Escape, Repair, to CSV, to TypeScript, to XML, to YAML, Unescape and Viewer. The documentation audit now requires the section on every tool, without exceptions.
 - **Method:** each engine was run on typical mistakes first, and the sections describe what it did. `tests/unit/json-troubleshooting.test.ts` repeats those cases, so a change in behaviour fails the test.
