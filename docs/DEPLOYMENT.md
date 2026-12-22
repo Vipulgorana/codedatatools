@@ -35,7 +35,7 @@ Build-time env var `PUBLIC_SITE_ENV=production|preview` controls robots, noindex
 
 **HSTS is not in the file yet.** After HTTPS works on the apex and on `www`, add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the `/*` block and to the expected list in `tests/e2e/headers.spec.ts`, then deploy again. Browsers remember it for a year, so do not add it before every subdomain in use serves HTTPS.
 
-HTML, `sitemap.xml` and `robots.txt` use Cloudflare's default caching. Confirm on the first preview that a new deploy shows immediately; set `Cache-Control: public, max-age=0, must-revalidate` if it does not.
+HTML, `sitemap.xml` and `robots.txt` use Cloudflare's default, which is `public, max-age=0, must-revalidate`. On the preview, a new deploy and a rollback both showed immediately (2026-12-22).
 
 ## 5. CI/CD (GitHub Actions)
 `ci.yml` (PR + main) runs the TESTING.md §7 gates. `deploy.yml` deploys, and only when someone starts it (Actions → Deploy → Run workflow).
@@ -47,6 +47,8 @@ What `deploy.yml` does, in order:
 4. Production only: stops unless `/privacy`, `/terms`, `/about` and `/contact` are in the build.
 5. Runs `wrangler deploy` and writes the version ID to the run summary.
 6. Runs `pnpm check:live`: status codes, security headers, indexing, robots.txt, sitemap, security.txt and redirects. On preview it then runs the whole `tests/e2e` suite against the deployed URL, including the CSP and accessibility tests.
+
+To roll back instead of deploying, fill in `rollback_version` (§7).
 
 A failed live check does not undo the deploy. Roll back (§7) if visitors are affected.
 
@@ -73,7 +75,9 @@ Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copie
 ## 7. Rollback
 Every deploy creates a Worker version, and a rollback puts an earlier version back in place, assets included. The first deploy has nothing to roll back to.
 
-**Dashboard (fastest):** Workers & Pages → the Worker → Deployments → the three dots beside the last good version → Rollback.
+**GitHub:** Actions → Deploy → Run workflow. Choose the target and paste the version ID to return to (each Deploy run lists its own in the summary). Production also needs the confirmation text. This skips the build and the CI check.
+
+**Dashboard:** Workers & Pages → the Worker → Deployments → the three dots beside the last good version → Rollback.
 
 **Command line,** signed in with `wrangler login` or with the two values from §5 set in the shell:
 ```text
@@ -88,7 +92,7 @@ Afterwards:
 
 Limits: only the 100 most recent versions can be restored, and versions older than 30 days may be deleted ([Cloudflare docs](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/), checked 2026-12-22). For anything older, revert in Git and deploy. A rollback does not change the domain, DNS or redirect rules, and it does not undo HSTS in browsers that already received it.
 
-**Rollback test on preview:** deploy twice from different commits, roll back to the first version, confirm that the first commit's content is served, then deploy again. Record the date here: _not done yet_.
+**Rollback test on preview:** deploy twice from different commits, roll back to the first version, confirm that the first commit's content is served, then deploy again. Done on 2026-12-22 with the workflow: the site served the first build again within seconds (checked by the build time in `security.txt`), and the newer version was then put back the same way.
 
 ## 8. Monitoring
 - Uptime: free external HTTP check on `/` and `/json-minifier` (provider TBD; must not send page content anywhere — it only fetches public URLs).
@@ -111,4 +115,4 @@ Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics p
 - [ ] `security@codedatatools.com` and `support@codedatatools.com` each receive a test message from an outside address, and `/.well-known/security.txt` returns 200.
 - [ ] Rich Results Test run on one tool page, one guide and one category page.
 - [ ] Search Console verified, sitemap submitted.
-- [ ] Rollback tested once on preview.
+- [x] Rollback tested once on preview (2026-12-22, §7).
