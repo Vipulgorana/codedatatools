@@ -1,5 +1,5 @@
 ---
-definition: Safely compress CSS stylesheets locally in your browser by stripping insignificant whitespace and standard comments while preserving /*! */ license banners, CSS custom properties, @media query spacing, calc() operators, and cascade order. Because aggressive rule merging is off by default, your CSS semantics stay predictable across browsers.
+definition: Safely compress CSS stylesheets locally in your browser by stripping insignificant whitespace and standard comments while preserving /*! */ license banners, CSS custom properties, @media query spacing, calc() operators, and cascade order. Rules are never merged or reordered, with or without the optional cleanup.
 steps:
   - Paste CSS rules into Input CSS, upload a .css file, or click Sample.
   - Keep Safe restructure cleanup unchecked for strict whitespace/comment-only compression, or enable it in Options to also strip empty rule blocks and redundant trailing semicolons.
@@ -42,11 +42,13 @@ errorReference:
     description: 'Block nesting exceeds the 2,500-level limit.'
   - code: INPUT_TOO_COMPLEX
     description: 'Token count exceeds 1,500,000 CSS tokens.'
+  - code: OUTPUT_TOO_LARGE
+    description: 'Minified output exceeds the 20 MiB cap.'
 faq:
   - question: What does each compression level remove?
     answer: 'Default mode (restructure off) removes only insignificant whitespace and standard /* ... */ comments while preserving /*! ... */ license comments, custom properties, @media keyword spacing, and all rules verbatim. Enabling Safe restructure cleanup additionally removes empty rule blocks (selector {}) and trailing semicolons before }, without merging selectors or altering cascade order.'
   - question: Why does CSS Minifier preserve spaces inside calc() and @media queries?
-    answer: 'Removing spaces around + or - in calc(100% - 1rem) turns - into a unit sign and makes the expression invalid CSS. Similarly, removing the space in @media screen and (min-width: 768px) creates an invalid function token and(.'
+    answer: 'CSS requires whitespace on both sides of + and - inside calc(). Without it, calc(100%-1rem) reads -1rem as a negative length with no operator before it, which is invalid. Similarly, removing the space in @media screen and (min-width: 768px) creates an invalid function token and(.'
   - question: Does CSS Minifier verify that its output still parses?
     answer: 'Yes. After building the compressed output, CSS Minifier re-tokenizes the result to confirm balanced syntax before returning it.'
 relatedGuideIds: []
@@ -59,6 +61,12 @@ review:
 - Producing deterministic, cascade-safe `.min.css` assets without changing selector specificity or declaration order.
 - Preserving `/*! */` copyright headers and CSS custom property blank fallbacks cleanly offline.
 
+## Common errors and troubleshooting
+
+- **Unclosed block (`CSS_UNCLOSED_BRACE`):** Go to the reported `{` and add its closing brace; nothing is minified until the braces balance.
+- **A comment is still there:** Comments that start with `/*!` are kept as license banners. Change the opening to `/*` if you want one removed.
+- **Empty rules remain:** Turn on **Safe restructure cleanup** in Options to remove them.
+
 ## Limits and resource protection
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level block nesting limit, `1,500,000`-token limit).
+- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level block nesting limit, `1,500,000`-token limit, `20 MiB` output cap).

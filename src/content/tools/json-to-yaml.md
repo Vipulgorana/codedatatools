@@ -83,7 +83,7 @@ review:
 
 ## Representational notes
 
-- **Type coercion protection:** Ambiguous strings (`true`, `false`, `null`, `~`, `yes`, `no`, `on`, `off`, numeric patterns, `12:30`, leading indicators like `-` or `#`, or empty `""`) are double-quoted cleanly.
+- **Type coercion protection:** Ambiguous strings (`true`, `false`, `null`, `~`, `yes`, `no`, `on`, `off`, numeric patterns, `12:30`, dates such as `2026-12-16`, leading indicators like `-` or `#`, or empty `""`) are double-quoted cleanly.
 - **Duplicate keys disclosure:** While JSON allows repeated keys syntactically (and this converter emits them verbatim with a warning), standard YAML mappings forbid duplicate keys; resolve duplicate keys in JSON before passing the YAML to strict validators.
 
 ## Limits and resource protection

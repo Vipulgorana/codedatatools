@@ -43,6 +43,36 @@ errorReference:
     description: 'Tabs cannot be used for YAML block indentation.'
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 2 MiB YAML to JSON limit.'
+  - code: YAML_EMPTY_INPUT
+    description: 'Input is empty or contains whitespace only.'
+  - code: YAML_EXTRA_DOCUMENTS_IGNORED
+    description: 'Warning: First document only is selected and later documents were skipped.'
+  - code: YAML_BAD_INDENT
+    description: 'Block indentation is inconsistent inside a mapping or sequence.'
+  - code: YAML_UNCLOSED_STRING
+    description: 'A quoted string has no closing quote.'
+  - code: YAML_UNCLOSED_FLOW
+    description: 'A [ ] or { } collection is not closed.'
+  - code: YAML_INVALID_ESCAPE
+    description: 'A double-quoted string contains an unknown backslash escape.'
+  - code: YAML_CIRCULAR_ALIAS
+    description: 'An alias refers to an anchor that contains it.'
+  - code: YAML_UNKNOWN_ALIAS
+    description: 'An alias refers to an anchor that was not defined.'
+  - code: INPUT_TOO_DEEP
+    description: 'Nesting exceeds 250 levels.'
+  - code: YAML_SYNTAX_ERROR
+    description: 'Structure is not valid YAML, for example a second ": " inside an unquoted value or text after a closing quote.'
+  - code: YAML_INVALID_ANCHOR
+    description: 'An & marker is not followed by a valid anchor name.'
+  - code: YAML_INVALID_ALIAS
+    description: 'An * marker is not followed by a valid alias name.'
+  - code: YAML_INVALID_TAG
+    description: 'A ! tag is malformed.'
+  - code: YAML_EOF
+    description: 'The document ended where a value was expected.'
+  - code: INPUT_TOO_COMPLEX
+    description: 'Document exceeds 100,000 parsed nodes.'
 faq:
   - question: How do YAML types map to JSON types?
     answer: 'YAML ~ and null become JSON null; true/false become booleans; decimal/0x/0o integers and finite floats become JSON numbers (with .inf/-.inf/.nan mapped to JSON null plus a warning); YAML 1.1 words yes/no/on/off stay strings; sequences become JSON arrays; mappings become JSON objects with non-string keys stringified and flagged.'
@@ -62,9 +92,15 @@ review:
 | `~`, `null`, empty value | `null` | Canonical null |
 | `true` / `false` | `true` / `false` | YAML 1.2 Core booleans only |
 | `yes`, `no`, `on`, `off` | `"yes"`, `"no"`, `"on"`, `"off"` | Preserved as strings per Core Schema |
-| `42`, `0xFF`, `0o75` | `42`, `255`, `61` | Decimal JSON numbers |
+| `42`, `012`, `0xFF`, `0o75` | `42`, `12`, `255`, `61` | Decimal JSON numbers |
 | `.inf`, `-.inf`, `.nan` | `null` + warning | RFC 8259 JSON forbids non-finite numbers |
 | `123: value` (non-string key) | `{"123": "value"}` + warning | Keys converted to JSON strings |
+
+## Common errors and troubleshooting
+
+- **Duplicate key (`YAML_DUPLICATE_KEY`):** Only the last value reaches the JSON output. Rename or remove the earlier key if you need both.
+- **Second colon in a value (`YAML_SYNTAX_ERROR`):** Quote the text, as in `note: "see: below"`.
+- **A leading zero disappeared:** Unquoted `012` is the integer 12 in YAML 1.2. Quote identifiers such as ZIP codes to keep them as strings.
 
 ## Limits and resource protection
 

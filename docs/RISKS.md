@@ -15,8 +15,8 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | Prompt 11 | D4 minifier option toggles |
 | Prompt 13 | ADR-028 research timing; D13 deferrals (JSON Repair, JSON to TypeScript); split of Prompt 13 (TASKS.md) |
 | Prompt 15 | ADR-016 encoder/decoder pages |
-| Prompt 16 (recorded) | `ADR-041` / `ADR-042`: D13 HTML Minifier deferred pending founder dependency sign-off |
-| Prompt 18 (recorded) | `ADR-045` (YAML in-house Core Schema vs `yaml@2.9.1`) & `ADR-046` (5-field POSIX cron parser vs deps): both zero-dep in-house; pending founder ADR confirmation |
+| Prompt 16 (recorded) | `ADR-041` / `ADR-042`: D13 HTML Minifier deferred. Accepted by the founder 2026-12-22 |
+| Prompt 18 (recorded) | `ADR-045` (YAML in-house Core Schema vs `yaml@2.9.1`) & `ADR-046` (5-field POSIX cron parser vs deps): both zero-dep in-house. Accepted by the founder 2026-12-22 |
 | Prompt 23 | Q5 legal review; D14 launch timing |
 | Prompt 25 | ADR-012 ad isolation; Q3 consent |
 
@@ -96,7 +96,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | D10 | Mobile actions pinned above keyboard (spec) vs inline (mockup) | Sticky bottom bar when editor focused |
 | D11 | Processing/stale/toast/404/guide/legal page designs missing | DESIGN.md [P] defaults, reviewed in T1.4a |
 | D12 | Dark `primary-hover` not specified | `#93C5FD` pending approval |
-| D13 | Defer JSON Repair, HTML Minifier, JSON to TypeScript (TOOLS.md deferral table) | Not deferred; built last within their prompts |
+| D13 | Defer JSON Repair, HTML Minifier, JSON to TypeScript (TOOLS.md deferral table) | HTML Minifier deferred (`ADR-042`, accepted 2026-12-22); JSON Repair and JSON to TypeScript built |
 | D14 | Earlier production launch with ~13 tools vs launch at Prompt 23 | Launch at Prompt 23 (founder roadmap) |
 | D15 | Standalone wordmark/lockup SVG (e.g. for OG image): original letter counters are white-filled paths, so dark/transparent variants need letter+counter paths combined with `fill-rule="evenodd"` (geometry-preserving but a structural change) or a designer-supplied file | No lockup SVG; header/footer use symbol + live text (matches Stitch). Needed before an OG image is produced (Prompt 06) |
 | D16 | Original logo contains a C2PA content-credentials block | **Resolved (Prompt 05):** original preserved with its manifest; derivatives don't copy it and are documented in `design/brand-assets/DERIVATIVES.md` |

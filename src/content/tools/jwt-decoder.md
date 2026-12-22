@@ -46,6 +46,8 @@ errorReference:
     description: 'Warning: numeric exp claim is earlier than the current system time.'
   - code: JWT_NOT_YET_VALID
     description: 'Warning: numeric nbf claim is later than the current system time.'
+  - code: INPUT_TOO_LARGE
+    description: 'Token exceeds the 512 KiB input limit.'
 faq:
   - question: Does decoding a JWT verify its signature or prove it is genuine?
     answer: No. Compact JWT headers and payloads are simply Base64URL-encoded JSON (not encrypted in JWS). Anyone can craft or edit the claims unless a backend verifies the cryptographic signature with the trusted key.
@@ -64,6 +66,12 @@ review:
 
 - Debugging OAuth 2.0 / OpenID Connect `id_token` claims (`iss`, `sub`, `aud`, `exp`, `iat`, `nbf`) offline without uploading bearer credentials to a remote decoder.
 - Spotting expired tokens, clock-skewed `nbf` claims, and accidental `"alg": "none"` fixtures during integration testing.
+
+## Common errors and troubleshooting
+
+- **Bearer prefix (`JWT_BEARER_PREFIX`):** Paste only the token, without the `Bearer ` text from the Authorization header.
+- **Wrong number of segments (`JWT_INVALID_SEGMENTS`):** A signed token has exactly two dots. A missing part usually means that the token was truncated.
+- **Token reported as expired (`JWT_EXPIRED`):** The `exp` claim is compared with your device clock, so check that the clock is correct.
 
 ## Limits and resource protection
 

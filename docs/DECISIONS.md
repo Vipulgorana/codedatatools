@@ -270,7 +270,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 - **Zero-dependency evaluation (`yaml`, `jsonrepair`):** Evaluated vs. in-house lossless implementations (AGENTS R3, TOOLS §1 Rule 6). For JSON → YAML (`json-to-yaml`), an in-house YAML 1.2 block emitter directly over `JsonAstNode` preserves raw numbers/key order, quotes YAML 1.1/1.2 ambiguous strings, emits zero unsafe `!!` tags, and costs `2.78 KiB` gzip (+ worker) instead of pulling the `yaml` package (~50 KiB) before YAML parsing is needed in Prompt 18. For JSON Repair (`json-repair`), a deterministic conservative character scanner fixes only well-defined near-JSON constructs, refuses missing values/ambiguous tokens, lists every edit line by line, and revalidates 100% of candidate output with strict `scanJson`.
 - **Workspace extensions (`ToolWorkspace.tsx` & specialized islands):** Added `outputMode?: 'editor' | 'report'`, `outputLanguage?: 'json' | 'plain'`, generic uploaded extension suffixes (`downloadUploadedSuffix`), and `info` diagnostic change banners (`Line X, col Y` jump buttons) so Validator, CSV, YAML, XML, TypeScript, and Repair reuse `ToolWorkspace`. `JsonViewer.tsx` (`tree`, WAI-ARIA tree with 500-row bounded rendering) and `JsonDiff.tsx` (`compare`, dual CodeMirror editors with serialized worker comparison) ship as dedicated islands reusing `CodeEditor`, `parts.tsx`, and `createRunner` with zero changes to `src/workspace/`.
 
-## ADR-040 Zero-dependency iterative XML parser, dialect-aware SQL tokenizer & CodeMirror stream languages — Proposed (Prompt 14A)
+## ADR-040 Zero-dependency iterative XML parser, dialect-aware SQL tokenizer & CodeMirror stream languages — Accepted (founder, 2026-12-22; Prompt 14A)
 
 **Context (`AGENTS R3`, `TOOLS.md §1 Rule 6`, `SECURITY.md §3`).** Prompt 14 implements four XML utilities (`xml-formatter`, `xml-minifier`, `xml-validator`, `xml-to-json`) and two SQL utilities (`sql-formatter`, `sql-minifier`). `TOOLS.md §3` listed external runtime candidates (`saxes`, `fast-xml-parser`, `sql-formatter`), while `§1 Rule 6` specifies candidates require R3 evaluation and explicit founder authorization before adoption.
 
@@ -281,7 +281,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision & authorization boundary:** Implement in-house pure TypeScript XML and SQL engines plus `@codemirror/language` `StreamLanguage` definitions with **zero new runtime or dev dependencies**, remaining strictly inside existing founder-approved dependency scope until explicit founder review in PR.
 
-## ADR-041 Prompt 16 HTML & CSS formatter/minifier dependency evaluation — Proposed (Prompt 16)
+## ADR-041 Prompt 16 HTML & CSS formatter/minifier dependency evaluation — Accepted (founder, 2026-12-22; Prompt 16)
 
 **Context (`AGENTS R3`, `TOOLS.md §3 & §6`, Prompt 16B–16D).** Adopting any external runtime package requires explicit founder sign-off. We evaluated existing candidates on disk and npm against size, worker compatibility, spec fidelity, and security before implementing HTML Formatter, CSS Formatter, and CSS Minifier:
 
@@ -297,7 +297,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision & authorization boundary:** Keep zero unapproved runtime dependencies in `package.json`; use lazy-loaded in-house HTML/CSS engines + `@codemirror/language` `StreamLanguage` definitions, and surface `Prettier standalone`, `csso`, and `lightningcss-wasm` trade-offs above for founder approval.
 
-## ADR-042 HTML Minifier deferral (`RISKS.md D13`) — Proposed (Prompt 16D)
+## ADR-042 HTML Minifier deferral (`RISKS.md D13`) — Accepted (founder, 2026-12-22; Prompt 16D)
 
 **Context (`RISKS.md D13 & T7`, `TOOLS.md §3`).** Evaluated candidates for browser-local HTML minification:
 - **`html-minifier-terser` (MIT):** Unpacks to ~2–3 MiB across Node-oriented transitive deps (`clean-css`, `terser`, `commander`, `entities`), has no native browser bundle profile, and requires Node core polyfills inside Web Workers.
@@ -307,7 +307,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision:** **Defer `html-minifier`** for Prompt 16 under `RISKS.md D13`. Retain `src/registry/tools/html-minifier.ts` as an unimplemented `draft` (per Prompt 13 no-unapproved-removal rule; `src/layout/dev-discovery.ts` automatically excludes incomplete drafts from `pnpm dev` and `dist/`), reducing the active non-deferred catalogue target to **39 non-deferred tools** (`38` excluding `json-repair` if counted per `D13`; **28 implemented** after Prompt 16) until founder approves either deferral removal or a browser-safe WASM dependency.
 
-## ADR-043 Prompt 17 workspace templates & UUID v7 in-house RFC 9562 implementation — Proposed (Prompt 17A–17C)
+## ADR-043 Prompt 17 workspace templates & UUID v7 in-house RFC 9562 implementation — Accepted (founder, 2026-12-22; Prompt 17A–17C)
 
 **Context (`AGENTS R3`, `TOOLS.md §2 & §6`).** Prompt 17 introduces `generate` (3 tools), `stats` (1 tool), and `compare` reuse for Text Diff, plus resolves whether UUID v7 uses a tested npm dependency (`uuid`) vs in-house implementation:
 1. **`generate` (`GenerateWorkspace.tsx`):** Built dedicated options-first UI (zero input editor, single-row & bulk Copy/Download, live pool entropy display, zero `localStorage` persistence on generator outputs/inputs).
@@ -315,15 +315,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. **`compare` (`CompareEditors.tsx`):** Inspected `JsonDiff.tsx` & `src/engines/json-diff/index.ts`. JSON Diff compares lossless ASTs structurally (key order & index pairing) and contains zero reusable sequence/LCS diff code, whereas its two-editor UI is cleanly reusable. Extracted `CompareEditors.tsx` shared by both `JsonDiff.tsx` and `TextDiff.tsx`, with `TextDiff.tsx` rendering escaped text diffs side-by-side at `>= lg` and unified below `lg`.
 4. **UUID v7 (`crypto.randomUUID` v4 default + in-house RFC 9562 v7):** Chose in-house RFC 9562 §5.7 UUID v7 (`~45` lines, 48-bit Unix ms + version `0x7` + monotonic 12-bit batch counter `rand_a` + variant `0b10` + 62-bit `crypto.getRandomValues` `rand_b`) instead of adding `uuid@11.x` as a new unapproved runtime dependency, tested for version/variant bits and strict monotonic batch sorting at constant millisecond clocks (`0` new runtime deps).
 
-## ADR-044 Text Diff dependency evaluation: `diff` (`jsdiff`) vs. in-house linear-space Myers — Proposed (Prompt 17D)
+## ADR-044 Text Diff dependency evaluation: `diff` (`jsdiff`) vs. in-house linear-space Myers — Accepted (founder, 2026-12-22; Prompt 17D)
 
 **Context (`AGENTS R3`, `TOOLS.md §6`, Prompt 17D).** Prompt 17D specifies evaluating `diff` (`jsdiff`) against an in-house Myers/LCS engine (after confirming `src/engines/json-diff/index.ts` has no reusable sequence-diff code).
 - **Candidate `diff@9.0.0` (BSD-3-Clause, `diff.min.js`: `36.29 KiB` raw / `9.74 KiB` gzip, transitive on-disk via Vitest):** Battle-tested line/word/character diffs (`diffLines`, `diffWordsWithSpace`, `diffChars`, `maxEditLength`, pure JS, zero DOM). However, promoting `diff` to runtime `dependencies` requires explicit founder authorization under `AGENTS R3`, and its word tokenizer uses fixed ASCII/punctuation regexes rather than `Intl.Segmenter`.
 - **In-house linear-space Myers `O((N+M)D)` (`src/engines/text-diff/index.ts`, `~3 KiB` gzip, 0 new runtime deps):** Uses iterative stack + linear-space `Int32Array` forward/backward middle-snake search with common prefix/suffix trimming, `Intl.Segmenter('und')` word & grapheme tokenization, `ignoreWhitespace` / `ignoreCase` normalization, combined `2 MiB` hard cap, `25,000` line/word / `12,000` char-per-side caps, and a hard `4,000`-edit-step bound (`DIFF_EDIT_LIMIT_EXCEEDED`). Verified mathematically by left/right lossless sequence reconstruction unit tests.
 
-**Decision & authorization boundary:** Ship the in-house linear-space Myers engine with zero new runtime dependencies (`package.json` unchanged). Keep `ADR-044` as Proposed so the founder can still authorize adopting `diff@9.0.0` later if unified patch creation/application or larger edit-distance handling beyond 4,000 steps is needed.
+**Decision & authorization boundary:** Ship the in-house linear-space Myers engine with zero new runtime dependencies (`package.json` unchanged). The founder can still authorize adopting `diff@9.0.0` later if unified patch creation/application or larger edit-distance handling beyond 4,000 steps is needed.
 
-## ADR-045 YAML parser decision: promoting `yaml@2.9.1` vs. in-house Core Schema CST parser — Proposed (Prompt 18A)
+## ADR-045 YAML parser decision: promoting `yaml@2.9.1` vs. in-house Core Schema CST parser — Accepted (founder, 2026-12-22; Prompt 18A)
 
 **Context (`AGENTS R3`, `TOOLS.md §3 & §6`, `SECURITY.md §3`, Prompt 18A).** `yaml@2.9.1` (`ISC` license) is already listed in `package.json` `devDependencies` (not runtime `dependencies`). Its browser ESM distribution (`node_modules/yaml/browser/dist/`) measures `273.71 KiB` raw / `78.69 KiB` gzipped across 73 modules. Promoting any package into runtime `dependencies` requires founder sign-off under `AGENTS R3`.
 - **Option A — Promote `yaml@2.9.1` to runtime `dependencies`:** Comprehensive YAML 1.2 compliance (`parseAllDocuments`, `{ schema: 'core', maxAliasCount }`), at the cost of promoting a ~78.7 KiB gzipped runtime dependency needing founder R3 approval.
@@ -331,7 +331,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision & authorization boundary:** Ship Option B (in-house YAML 1.2 Core Schema parser) keeping zero unapproved runtime dependencies in `package.json`, while keeping `yaml@2.9.1` in `devDependencies` as the independent unit-test spec oracle. Surface Option A cleanly here for founder review should full CST preservation on exotic flow/explicit-key edge cases later justify promoting `yaml@2.9.1`.
 
-## ADR-046 Cron Expression Parser: external cron libraries vs. in-house 5-field POSIX parser — Proposed (Prompt 18C)
+## ADR-046 Cron Expression Parser: external cron libraries vs. in-house 5-field POSIX parser — Accepted (founder, 2026-12-22; Prompt 18C)
 
 **Context (`AGENTS R3`, `TOOLS.md §6`, Prompt 18C).** External packages (`cron-parser`, `croner`, `cronstrue`) add ~15–150 KiB gzipped runtime payloads (especially with IANA timezone helpers) and require founder authorization under `AGENTS R3`. Meanwhile browser-native `Intl.DateTimeFormat` already ships full IANA timezone + DST tables cleanly.
-- **Decision & scope:** Ship an **in-house 5-field POSIX cron parser, plain-English explainer, and DST-aware run calculator (`src/engines/cron-parse/`, ~4 KiB gzip, 0 new runtime deps)** supporting commas/ranges/steps, `JAN–DEC`, `SUN–SAT` (`7` = `0`), `@hourly`/`@daily`/`@weekly`/`@monthly`/`@yearly`, POSIX DOM-or-DOW union semantics, and calendar impossibility checks. Explicitly reject 6/7-field expressions and Quartz tokens (`?`, `L`, `W`, `#`) with `CRON_UNSUPPORTED_DIALECT` rather than shipping untested heuristics. Keep `ADR-046` Proposed if founder later authorizes `croner` for full Quartz support.
+- **Decision & scope:** Ship an **in-house 5-field POSIX cron parser, plain-English explainer, and DST-aware run calculator (`src/engines/cron-parse/`, ~4 KiB gzip, 0 new runtime deps)** supporting commas/ranges/steps, `JAN–DEC`, `SUN–SAT` (`7` = `0`), `@hourly`/`@daily`/`@weekly`/`@monthly`/`@yearly`, POSIX DOM-or-DOW union semantics, and calendar impossibility checks. Explicitly reject 6/7-field expressions and Quartz tokens (`?`, `L`, `W`, `#`) with `CRON_UNSUPPORTED_DIALECT` rather than shipping untested heuristics. The founder can still authorize `croner` later for full Quartz support.

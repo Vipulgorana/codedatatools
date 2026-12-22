@@ -45,6 +45,11 @@ review:
 - Preparing query string values (`?next=...`, `?q=...`) without accidentally breaking `=` or `&` parameter boundaries.
 - Escaping non-ASCII internationalized paths and emoji in test fixtures cleanly.
 
+## Common errors and troubleshooting
+
+- **`%20` became `%2520`:** The input was already encoded. Decode it first, or encode only the original text.
+- **An `&` or `=` split a parameter:** Full URL mode leaves separators alone. Encode each parameter value on its own in Component mode.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `5 MiB` input limit, `20 MiB` output cap). Zero URLs or parameters are logged or transmitted.

@@ -62,7 +62,7 @@ faq:
   - question: Does JSON to TypeScript guarantee a complete API schema from one sample?
     answer: No. A single JSON example cannot reveal nullable fields that happen to have non-null values in the sample, or optional fields absent from the sample object. Empty arrays infer as unknown[]. Review and tighten generated types against your API specification.
   - question: How are invalid JavaScript identifiers or reserved words handled?
-    answer: Object property keys with hyphens, spaces, or leading digits (like "first-name") stay double-quoted on the interface member. Interface names derived from TypeScript reserved keywords (like class or type) or colliding nested keys are automatically renamed safely (ClassType, Item2).
+    answer: Object property keys with hyphens, spaces, or leading digits (like "first-name") stay double-quoted on the interface member. Interface names that would shadow a built-in type get a suffix (a nested "date" object becomes DateType), and colliding names are numbered (Item, Item2).
   - question: Why does a warning appear for large integers like 90071992547409931234?
     answer: TypeScript's type system models JSON numbers as `number` (IEEE-754 double). While the lossless AST avoids losing those digits during type generation, standard runtime JSON.parse rounds integers beyond ±2^53−1—so a TS_PRECISION_LOSS_WARNING notice reminds you to handle large IDs as strings or bigints if needed.
   - question: Is any input executed or evaluated to infer types?

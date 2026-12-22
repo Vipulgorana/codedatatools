@@ -107,7 +107,11 @@ function parseCronField(
 ):
   { ok: true; values: number[]; wildcard: boolean } | { ok: false; code: string; message: string } {
   // Explicitly reject Quartz tokens (`?`, `L`, `W`, `#`) rather than silently misinterpreting
-  if (/[?LW#]/i.test(raw)) {
+  // Names are removed first: JUL and WED contain the letters L and W.
+  const withoutNames = names
+    ? raw.replace(/[a-z]+/gi, (word) => (word.toLowerCase() in names ? '' : word))
+    : raw;
+  if (/[?LW#]/i.test(withoutNames)) {
     return {
       ok: false,
       code: 'CRON_UNSUPPORTED_DIALECT',
@@ -170,14 +174,19 @@ function parseCronField(
           message: `Invalid range "${base}" in ${label} field.`,
         };
       }
-      const a = parseFieldAtom(bounds[0], min, max, names, isDow);
-      const b = parseFieldAtom(bounds[1], min, max, names, isDow);
+      let a = parseFieldAtom(bounds[0], min, max, names, isDow);
+      let b = parseFieldAtom(bounds[1], min, max, names, isDow);
       if (a === null || b === null) {
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
           message: `Value out of range [${min}..${max}] in ${label} field ("${base}").`,
         };
+      }
+      // Sunday may end a range as 7 (5-7) or by name (FRI-SUN); 0-7 is the whole week.
+      if (isDow && (bounds[1] === '7' || (a > 0 && b === 0 && bounds[1] !== '0'))) {
+        b = 7;
+        if (bounds[0] === '7') a = 7;
       }
       if (a > b) {
         return {
@@ -202,7 +211,7 @@ function parseCronField(
     }
 
     for (let v = rangeStart; v <= rangeEnd; v += step) {
-      set.add(v);
+      set.add(isDow ? v % 7 : v);
     }
   }
 

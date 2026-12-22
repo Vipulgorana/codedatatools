@@ -49,6 +49,11 @@ review:
 
 - **Encoding changes representation, not confidentiality:** Standard Base64 adds about 33% size overhead (37% with MIME wrapping) and carries no secret key.
 
+## Common errors and troubleshooting
+
+- **Output does not match another tool:** Check the alphabet, padding and line-wrap settings first, then look for a trailing newline in the input, which is encoded like any other character.
+- **A JWT or URL rejects the value:** Switch to **URL-safe (- _)** and turn off **Include "=" padding**.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `20 MiB` output cap). Uploaded files are encoded from raw bytes and never transmitted or stored.

@@ -9,7 +9,7 @@ examples:
   - title: Auto-detected Unix seconds to UTC, zoned time, and milliseconds
     input: 'value=1700000000 unit=auto timeZone=UTC'
     note: Numbers with |value| < 1e11 are treated as Unix seconds (1700000000 -> 2023-11-14T22:13:20.000Z).
-  - title: Explicit millisecond timestamp formatted in a DST-observing zone
+  - title: Auto-detected milliseconds formatted in a DST-observing zone
     input: 'value=1772955000000 unit=auto timeZone=America/New_York'
     note: Numbers with |value| >= 1e11 are detected automatically as milliseconds and rendered with the active DST offset.
 options:
@@ -26,6 +26,8 @@ errorReference:
     description: 'Value exceeds JavaScript Date range (±8,640,000,000,000,000 milliseconds around 1970).'
   - code: TIMESTAMP_INVALID_TIMEZONE
     description: 'Selected timezone is not a recognized IANA identifier.'
+  - code: INPUT_TOO_LARGE
+    description: 'Timestamp or date text is longer than 256 characters.'
 faq:
   - question: How does Auto mode tell Unix seconds apart from milliseconds?
     answer: 'Any numeric input whose absolute value is at least 100,000,000,000 (1e11) is interpreted as milliseconds; smaller magnitudes are treated as seconds. You can override this threshold anytime with the explicit Seconds or Milliseconds selector.'
@@ -42,6 +44,12 @@ review:
 
 - Debugging JWT `exp`/`iat` claims, database epoch columns, and API webhook timestamps across UTC and DST-sensitive timezones offline.
 - Checking the `>= 1e11` seconds-vs-milliseconds heuristic and year-2038 32-bit boundaries.
+
+## Common errors and troubleshooting
+
+- **The year is far in the future:** The value is probably in microseconds or nanoseconds. Divide by 1,000 or 1,000,000 to get milliseconds.
+- **A date is off by some hours:** An ISO date without a time is read as UTC, but a date with a time and no offset is read in your browser's time zone. Add `Z` or an offset such as `+05:30`.
+- **A year was read as a timestamp:** In Auto mode `2023` means 2,023 seconds. Choose **Date / ISO 8601 string**.
 
 ## Limits and resource protection
 

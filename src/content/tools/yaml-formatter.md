@@ -57,6 +57,18 @@ errorReference:
     description: 'Input exceeds the 2 MiB YAML Formatter limit.'
   - code: INPUT_TOO_DEEP
     description: 'Nesting exceeds 250 levels.'
+  - code: YAML_SYNTAX_ERROR
+    description: 'Structure is not valid YAML, for example a second ": " inside an unquoted value or text after a closing quote.'
+  - code: YAML_INVALID_ANCHOR
+    description: 'An & marker is not followed by a valid anchor name.'
+  - code: YAML_INVALID_ALIAS
+    description: 'An * marker is not followed by a valid alias name.'
+  - code: YAML_INVALID_TAG
+    description: 'A ! tag is malformed.'
+  - code: YAML_EOF
+    description: 'The document ended where a value was expected.'
+  - code: INPUT_TOO_COMPLEX
+    description: 'Document exceeds 100,000 parsed nodes.'
 faq:
   - question: How does YAML Formatter handle YAML 1.1 booleans like yes, no, on, and off?
     answer: 'YAML Formatter follows YAML 1.2 Core Schema exclusively. Only true/True/TRUE and false/False/FALSE are booleans; unquoted yes, no, on, and off remain strings.'
@@ -73,6 +85,12 @@ review:
 
 - Normalizing multi-file Kubernetes, GitHub Actions, or OpenAPI YAML fragments offline before code review.
 - Detecting accidental tab characters or misaligned block indentation with exact line/column jumps.
+
+## Common errors and troubleshooting
+
+- **Tab in indentation (`YAML_TAB_INDENT`):** Replace leading tabs with spaces.
+- **Unexpected indentation (`YAML_BAD_INDENT`):** Keys in the same mapping must start in the same column.
+- **Second colon in a value (`YAML_SYNTAX_ERROR`):** Quote the value, for example `title: "Part 1: Setup"`.
 
 ## Limits and resource protection
 

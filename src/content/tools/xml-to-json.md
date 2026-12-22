@@ -83,6 +83,8 @@ faq:
     answer: XML has no schema-free distinction between text, integers, and booleans—keeping values as strings preserves leading zeros like "007", trailing decimals like "19.50", and ZIP codes without data corruption.
   - question: When is XML-to-JSON conversion lossy?
     answer: Whenever XML uses comments, processing instructions, CDATA sections, mixed text/element interleaving, or non-adjacent repeated element ordering. A warning banner lists the exact simplified semantics whenever any of those constructs appear.
+  - question: 'Why is the same element sometimes an object and sometimes an array?'
+    answer: 'By default an element becomes a JSON array only when it repeats under the same parent, so a list with one entry is converted to a single value. Set Child elements to Always arrays when your code needs one consistent shape.'
 relatedGuideIds: []
 review:
   status: draft
@@ -98,6 +100,11 @@ review:
 - **Root wrapper:** JSON output wraps the root element `{ "<rootTag>": ... }`. Self-closing empty elements `<tag/>` become `null`; explicit `<tag></tag>` becomes `""`.
 - **Attributes & text:** Element attributes emit under `<prefix><name>` (`@id` by default), matching [JSON to XML](/json-to-xml). Elements containing both attributes/children and character data store text under `#text` (configurable).
 - **Prototype safety:** Object entries are serialized directly without mutating JavaScript object prototypes, keeping `__proto__` XML names completely inert.
+
+## Common errors and troubleshooting
+
+- **Lossy conversion notice (`XML_JSON_LOSSY_CONVERSION`):** The document contains comments, CDATA, mixed content or interleaved elements. Keep the XML if you need to convert back exactly.
+- **DOCTYPE rejected (`XML_DTD_UNSUPPORTED`):** Remove the DOCTYPE line and replace any custom entities with their text.
 
 ## Limits and resource protection
 

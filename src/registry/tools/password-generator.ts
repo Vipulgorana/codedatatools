@@ -35,8 +35,8 @@ export default {
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues',
     },
     {
-      title: 'NIST SP 800-63B — Digital Identity Guidelines (Memorized Secrets)',
-      url: 'https://pages.nist.gov/800-63-3/sp800-63b.html',
+      title: 'NIST SP 800-63B-4 — Digital Identity Guidelines (Passwords)',
+      url: 'https://pages.nist.gov/800-63-4/sp800-63b.html',
     },
   ],
 } satisfies ToolDefinition;

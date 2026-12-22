@@ -11,7 +11,7 @@ examples:
     note: Expands step and range expressions cleanly and skips weekend days.
   - title: POSIX union when both day-of-month and day-of-week are restricted
     input: '{"expression":"0 12 15 * 5","timeZone":"America/New_York","count":4}'
-    note: Follows POSIX Vixie cron rules by matching on the 15th of the month OR on any Friday, adjusting cleanly for Daylight Saving Time.
+    note: Follows the POSIX day-matching rule by matching on the 15th of the month OR on any Friday, adjusting cleanly for Daylight Saving Time.
 options:
   - name: Dialect (5-field POSIX + shortcuts)
     description: Supports minute (0–59), hour (0–23), day-of-month (1–31), month (1–12 / JAN–DEC), and day-of-week (0–7 / SUN–SAT, where 0 and 7 both mean Sunday), plus @yearly, @annually, @monthly, @weekly, @daily, @midnight, and @hourly. Quartz tokens (?, L, W, #) and 6/7-field expressions return an explicit unsupported-dialect error.
@@ -30,11 +30,13 @@ errorReference:
     description: 'Day-of-month never occurs in the selected months (for example February 31).'
   - code: CRON_INVALID_TIMEZONE
     description: 'Selected timezone is not a valid IANA identifier.'
+  - code: INPUT_TOO_LARGE
+    description: 'Expression is longer than 256 characters.'
 faq:
   - question: What happens when both day-of-month and day-of-week are restricted?
-    answer: 'Standard POSIX Vixie cron applies OR semantics (union) when both day-of-month and day-of-week are non-wildcard fields. For example, "0 12 15 * 5" triggers at noon on the 15th of every month AND every Friday, not only Fridays that fall on the 15th.'
+    answer: 'POSIX cron applies OR semantics (union) when both day-of-month and day-of-week are non-wildcard fields. For example, "0 12 15 * 5" triggers at noon on the 15th of every month AND every Friday, not only Fridays that fall on the 15th.'
   - question: Are Quartz extensions (?, L, W, #) or 6-field seconds schedules supported?
-    answer: 'No. Cron Expression Parser deliberately enforces strict 5-field POSIX syntax and surfaces a clear error message if ?, L, W, #, or seconds/year fields appear.'
+    answer: 'No. Cron Expression Parser accepts five fields only. It adds the step, name and @shortcut extensions found in common cron implementations to the POSIX syntax, and it surfaces a clear error message if ?, L, W, #, or seconds/year fields appear.'
   - question: How does it handle Daylight Saving Time spring-forward and fall-back?
     answer: 'Because upcoming runs are evaluated directly against target IANA wall-clock parts via Intl.DateTimeFormat, nonexistent local times during spring-forward transitions are skipped while repeated fall-back times appear at each distinct UTC instant.'
 relatedGuideIds: []
@@ -46,6 +48,12 @@ review:
 
 - Auditing CI schedules, Kubernetes CronJobs, and Linux crontab entries offline before deployment.
 - Checking DST spring-forward/fall-back behavior and POSIX union semantics on real calendar dates.
+
+## Common errors and troubleshooting
+
+- **Too few or too many fields (`CRON_INVALID_FIELD_COUNT`, `CRON_UNSUPPORTED_DIALECT`):** Remove the seconds or year field from Quartz and AWS schedules, leaving minute, hour, day-of-month, month and day-of-week.
+- **Impossible date (`CRON_IMPOSSIBLE_SCHEDULE`):** A day such as 30 February never occurs, so check the day-of-month against the month.
+- **Run times differ from your server:** Select the time zone the server uses. Also check schedules that combine a step such as `*/2` in day-of-month with a weekday: this tool matches either field, while some cron implementations require both.
 
 ## Limits and resource protection
 

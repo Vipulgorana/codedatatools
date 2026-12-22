@@ -76,6 +76,8 @@ faq:
     answer: Well-formedness verifies structural XML 1.0 rules (matching tags, valid names, quoted attributes, escaped < and &, bound namespace prefixes, single root). Schema validation checks element names, data types, and cardinality against an XSD, DTD, or RelaxNG grammar, which this tool does not run.
   - question: Does XML Validator retrieve external DTDs or entities?
     answer: No. All checks execute strictly in local browser memory with DOCTYPE and external entity resolution disabled to prevent Billion Laughs expansion and external requests.
+  - question: 'Why is &nbsp; an error in XML when it works in HTML?'
+    answer: 'XML predefines only five named entities: &amp;, &lt;, &gt;, &quot; and &apos;. Names such as &nbsp; come from HTML and would need a DTD, which this tool does not load. Use the numeric reference &#160; instead.'
 relatedGuideIds: []
 review:
   status: draft
@@ -85,6 +87,12 @@ review:
 
 - Catching unclosed tags, duplicate namespace-qualified attributes, or unescaped `&`/`<` characters before parsing feeds in production services.
 - Verifying exported XML files obey XML 1.0 character and namespace rules locally without uploading sensitive payloads.
+
+## Common errors and troubleshooting
+
+- **Bare ampersand (`XML_INVALID_ENTITY_REF`):** Write `&` as `&amp;`, which is commonly missed in URLs.
+- **Unquoted attribute (`XML_INVALID_ATTRIBUTE`):** HTML allows `width=10`, but XML requires `width="10"`.
+- **Multiple roots (`XML_MULTIPLE_ROOTS`):** Wrap the fragments in one parent element.
 
 ## Limits and resource protection
 

@@ -119,4 +119,13 @@ describe('json-to-yaml', () => {
     expect(roundTripped['flag']).toBe(true);
     expect(roundTripped['absent']).toBeNull();
   });
+
+  it('quotes strings that YAML 1.1 parsers resolve to dates or merge keys', () => {
+    const values = { d: '2026-12-16', t: '2026-12-16T10:00:00Z', '<<': '=', v: '2026-12-16-beta' };
+    const out = engine(JSON.stringify(values), undefined, ctx).output ?? '';
+    expect(out).toContain('d: "2026-12-16"');
+    expect(out).toContain('t: "2026-12-16T10:00:00Z"');
+    expect(out).toContain('"<<": "="');
+    expect(out).toContain('v: 2026-12-16-beta');
+  });
 });

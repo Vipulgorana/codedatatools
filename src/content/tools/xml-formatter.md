@@ -97,6 +97,11 @@ review:
 - **Mixed content and leaf nodes:** If an element mixes child elements with non-whitespace text, or holds text/CDATA only, its whitespace stays untouched because significance cannot be inferred without a schema.
 - **`xml:space="preserve"`:** Cascading `xml:space="preserve"` attributes disable indentation changes for the entire subtree until overridden by `xml:space="default"`.
 
+## Common errors and troubleshooting
+
+- **Mismatched tag (`XML_TAG_MISMATCH`):** The closing tag does not match the element that is currently open. Look for a missing closing tag just before the reported position.
+- **Undeclared prefix (`XML_UNBOUND_NAMESPACE`):** Fragments often lose the `xmlns:prefix` declaration of their parent. Add it to the root element of the fragment.
+
 ## Limits and resource protection
 
 - Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level nesting cap, `500,000`-node cap, `20 MiB` output cap). DTDs and external entity lookups are disabled.
