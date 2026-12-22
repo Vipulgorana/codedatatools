@@ -117,9 +117,9 @@ Legal pages final content (RISKS.md Q5) must be complete before the production d
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
 
 ## Prompt 25 — AdSense and consent
-Gated on ADR-012 decision, approval and consent requirements (RISKS.md Q3). AdSlot live states, CSP changes, consent, with/without-ads evaluation. 3–6 d excluding approval wait.
+Gated on AdSense approval and consent requirements (RISKS.md Q3). AdSlot live states, CSP changes, consent, with/without-ads evaluation. 3–6 d excluding approval wait.
 
-**Groundwork done 2026-12-22:** requirements in ADS_RESEARCH.md, options and a recommendation in ADR-012. **Open, with the founder:** the ADR-012 choice. **Also needed first:** the production site and more guides.
+**Groundwork done 2026-12-22:** requirements in ADS_RESEARCH.md, ADR-012 accepted by the founder (guide articles only). **Open, with the founder:** the ad label and the guide ad placement. **Also needed first:** the production site and more guides.
 
 ## Prompt 26 — Keyword research and catalogue expansion
 Ongoing. ADR-028 recommends a first research pass before Prompt 13.

@@ -1,6 +1,6 @@
 # Advertising and consent research (Prompt 25 groundwork)
 
-Checked 2026-12-22. This is research, not legal advice, and it adds no ad code. It answers the first half of RISKS.md Q3 and feeds ADR-012. The decision itself lives in DECISIONS.md.
+Checked 2026-12-22. This is research, not legal advice, and it adds no ad code. It answers the first half of RISKS.md Q3 and feeds ADR-012, where the decision is recorded (guide articles only).
 
 **How far to trust this.** The Google pages were read through a fetch tool that returns a summary, mostly from copies one to six weeks old. Read each linked page again before building, because Google changed AdSense consent settings several times in 2026. Items marked *inference* are our reading, not a published rule.
 

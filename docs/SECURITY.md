@@ -60,7 +60,7 @@ Policy:
 | Phase | Third-party scripts on tool pages |
 |---|---|
 | Launch (R0–R2) | **None.** No analytics, no ads, no tag manager (ADR-011, ADR-012). |
-| Ads (R3) | Only after ADR-012 is decided: (a) ads only on editor-free pages, (b) ads on tool pages with accurate disclosure and adjusted privacy wording, or (c) editors isolated in a sandboxed cross-origin iframe (policy compatibility to be verified). |
+| Ads (R3) | **None.** Ads run on guide articles only (ADR-012, accepted 2026-12-22). No ad script loads on tool pages. |
 | Analytics | Cookieless first-party-hosted or Cloudflare Web Analytics after review; event schema reviewed: only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`), size **bucket**, never content. GA4 only with consent mode + CMP. |
 
 Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH visitors, a Google-certified CMP is required for personalised ads, and non-personalised ads still use cookies that need consent where local law requires it. Checked 2026-12-22 (ADS_RESEARCH.md); check again before R3.
@@ -88,7 +88,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 - `public/theme-init.js` runs before first paint as a same-origin external script (ADR-033). `check:build` checks built HTML for inline executable scripts, styles and style attributes.
 - The workspace mounts React from an external bundle. Each CodeMirror view uses a shadow root with constructable stylesheets (ADR-036). Workspace E2E exercises the editor and worker with the actual `_headers` served by Wrangler.
 - `connect-src 'self'` restricts connections to the current origin. Workspace processing uses in-memory engine calls or worker messages. Browser tests check that sample user content stays out of requests and storage.
-- Ads/analytics will require loosening CSP; that change is part of ADR-012's decision.
+- Ads will require a looser CSP on guide pages only (ADR-012). Tool pages keep this policy.
 
 The local static build also serves `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` from `public/_headers`. HSTS is a deployment step after HTTPS verification (DEPLOYMENT.md §3).
 

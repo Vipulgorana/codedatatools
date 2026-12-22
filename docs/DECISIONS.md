@@ -70,15 +70,15 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 **Decision.** Launch with Google Search Console (no page script) and Cloudflare's server-side request metrics only. No GA4 at launch. Optional later: cookieless Cloudflare Web Analytics, after SECURITY.md review. GA4 only with a consent platform and an approved event schema containing no user content.
 **Why.** Any in-page third-party script can read editor contents (SECURITY.md §4). Launch-time analytics value does not justify that exposure or consent complexity.
 
-## ADR-012 Advertising: deferred and isolated by policy — Open
-**Decision so far.** Ads are not a launch prerequisite. `AdSlot` is built with a `disabled` state (renders nothing, reserves nothing) so ads can be enabled by config later.
-**Open question (blocking ads only).** AdSense script runs in the page origin and can technically read any DOM content, including editors. Options:
+## ADR-012 Advertising: guide articles only — Accepted (founder, 2026-12-22; Prompt 25)
+**Decision.** Option (a), limited to guide articles: no ad script on tool pages or any other page. Ads are not a launch prerequisite. `AdSlot` is built with a `disabled` state (renders nothing, reserves nothing) so ads can be enabled by config later.
+**Question.** AdSense script runs in the page origin and can technically read any DOM content, including editors. Options:
 - (a) Ads only on pages without editors (guides, directory) — lowest risk, lower revenue.
 - (b) Ads on tool pages with honest disclosure ("third-party ad scripts run on this page"), no absolute privacy claim.
 - (c) Run editors in a cross-origin sandboxed iframe — strongest isolation, significant complexity, must be checked against AdSense policies.
-**Impact.** Determines privacy copy, CSP and revenue model. Owner: founder. Must be decided before Prompt 25.
+**Impact.** Determines privacy copy, CSP and revenue model.
 
-**Recommendation (2026-12-22, Proposed, awaiting the founder).** Choose (a), limited to guide articles, and do not apply to AdSense until the site is live and has more guides. Requirements and sources: ADS_RESEARCH.md.
+**Timing (recommended).** Do not apply to AdSense until the site is live and has more guides. Requirements and sources: ADS_RESEARCH.md.
 
 | Option | For | Against |
 |---|---|---|
@@ -89,14 +89,14 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 
 **Why (a).** It is the only AdSense option that keeps the promise the tools are built on, and it can be reversed. Moving later from (a) to (b) is a small change; winning back trust after (b) is not. (d) can be added to (a) later and is the better way to earn from tool pages.
 
-**If (a) is accepted, Prompt 25 builds:**
+**Prompt 25 plan (proposed; details can change when it is built):**
 - Manual ad units on guide articles only. No Auto ads, and no ad script on any other page. A build check fails if one appears.
 - Google's own certified consent message with three buttons, consent optimization and maximum coverage off, and a "Privacy choices" link on ad pages. Restricted data processing for US visitors.
 - A permissive CSP for `/guides/*` only, through `_headers`, so ADR-002 stands. Tested first with `Content-Security-Policy-Report-Only`.
 - Site verification through `ads.txt`, not a script. `/privacy` updated before the first ad.
 - No client-side router while ads are on (ADS_RESEARCH.md §3).
 
-**Conflicts to settle with this decision (AGENTS.md §1a).** The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links". DESIGN.md §5.9 and BUSINESS_STRATEGY.md place the ad below the tool workspace, which (a) leaves empty; guide placement is not designed yet.
+**Still open for the founder (AGENTS.md §1a).** The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links". DESIGN.md §5.9 and BUSINESS_STRATEGY.md place the ad below the tool workspace, which (a) leaves empty; guide placement is not designed yet.
 
 ## ADR-013 Theme handling — Accepted
 **Decision.** `<html class="dark">` strategy. Preference `system | light | dark` in `localStorage` key `cdt:theme`; default `system`. A tiny inline head script (CSP-hashed) applies the class before first paint. Toggle cycles light/dark (system restored via a later settings control). Theme never changes URLs.
