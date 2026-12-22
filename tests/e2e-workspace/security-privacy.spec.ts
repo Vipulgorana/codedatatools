@@ -33,7 +33,7 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(39);
+  expect(TOOLS).toHaveLength(41);
 });
 
 for (const id of TOOLS) {

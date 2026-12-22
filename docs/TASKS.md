@@ -122,7 +122,11 @@ Gated on ADR-012 decision, approval and consent requirements (RISKS.md Q3). AdSl
 ## Prompt 26 — Keyword research and catalogue expansion
 Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
-**First pass done 2026-12-22** (`docs/SEO_RESEARCH.md`, "Prompt 26 first pass"): titles aligned with searched wording, content gaps and a ranked shortlist of new tools. **Open, with the founder:** which new tools to approve, and keyword volumes and KD for the shortlist.
+**First pass done 2026-12-22** (`docs/SEO_RESEARCH.md`, "Prompt 26 first pass"): titles aligned with searched wording, content gaps and a ranked shortlist of new tools. Keyword volumes and KD for the shortlist are still missing.
+
+**New tools (founder approved 2026-12-22: CSV to JSON, Hash Generator, HTML Viewer):**
+- CSV to JSON and Hash Generator: built as `draft` (ADR-049, TESTING.md §28). Open: founder content review, then publication. When publishing, add each tool to a category `taskGroup`, link it from related published tools and update the category text.
+- HTML Viewer: security proposal written (ADR-050, Proposed). No code until the founder approves it.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

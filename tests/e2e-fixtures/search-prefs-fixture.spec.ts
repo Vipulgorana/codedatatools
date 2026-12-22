@@ -160,10 +160,10 @@ test.describe('directory controls', () => {
   test('filter, category, sort, favorites-only, reset and view toggle', async ({ page }) => {
     await page.goto(TOOLS);
     const visibleCards = page.locator('li[data-dir-tool]:visible');
-    await expect(visibleCards).toHaveCount(40);
+    await expect(visibleCards).toHaveCount(42);
 
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('minif');
-    await expect(page.locator('[data-dir-count]')).toHaveText(/Showing (\d+) of 40 tools/);
+    await expect(page.locator('[data-dir-count]')).toHaveText(/Showing (\d+) of 42 tools/);
     const minifiers = await visibleCards.locator('h3').allInnerTexts();
     expect(minifiers.every((n) => /Minifier/.test(n))).toBe(true);
 
@@ -171,7 +171,7 @@ test.describe('directory controls', () => {
     await expect(visibleCards.locator('h3')).toHaveText(['JSON Minifier']);
 
     await page.getByRole('button', { name: 'Reset filters' }).click();
-    await expect(visibleCards).toHaveCount(40);
+    await expect(visibleCards).toHaveCount(42);
 
     await page.getByRole('combobox', { name: 'Sort' }).selectOption('za');
     const names = await visibleCards.locator('h3').allInnerTexts();
@@ -207,7 +207,7 @@ test.describe('mobile homepage', () => {
     await expect(
       page.locator('section[aria-labelledby="featured-title"] [data-tool-card]:visible'),
     ).toHaveCount(6);
-    await expect(page.getByRole('link', { name: /View all 40 tools/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /View all 42 tools/ })).toBeVisible();
   });
 });
 

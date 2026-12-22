@@ -365,3 +365,18 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Search under 4× CPU throttling** (Chromium 159 in a Linux container, same catalogues and queries as §10): p95 `0.9` / `3.3` / `12.5 ms` and index preparation `5.5` / `15.6` / `29.1 ms` at `40` / `217` / `500` tools. This is a slowed desktop CPU, not a phone.
 - **Dependency audit:** no high or critical advisories. Three moderate ones in `css-what` (build-time only, through `astro` → `svgo`) were already present.
 - **Not covered:** screen readers, a physical iPhone and a real Windows contrast theme (§9). Forced-colors tests run in Chromium only. Field data needs traffic (ADR-014).
+
+## 28. Prompt 26 CSV to JSON and Hash Generator (2026-12-22)
+
+- **Scope:** two draft tools (ADR-049). Published pages, routes and counts are unchanged.
+- **Engines:** `src/engines/csv-to-json/index.test.ts` and `src/engines/hash-generate/index.test.ts`. Digests are compared with published vectors and `node:crypto` at every length from `0` to `300` bytes and at `1 MiB`.
+- **Browser:** `tests/e2e-json-tools/csv-to-json.spec.ts` and `tests/e2e-yaml-advanced/hash-generator.spec.ts` run the built pages with the real CSP: results, options, errors, raw file bytes, no third-party requests, no sideways scroll at 320 px, axe.
+- **Benchmarks** (`tests/perf/csv-hash.perf.ts`, Node 22.24 in a Linux container, median of 5):
+
+| Input | CSV to JSON | MD5 | SHA-1 | SHA-256 | SHA-384 | SHA-512 |
+|---|---:|---:|---:|---:|---:|---:|
+| 128 KiB | 3.7 ms | 3.4 ms | 2.0 ms | 3.2 ms | 4.9 ms | 5.1 ms |
+| 9 MiB (CSV), 10 MiB (hash) | 339 ms | 260 ms | 151 ms | 216 ms | 448 ms | 562 ms |
+
+- `5,000` identical column headers take `3.8 ms`. Each needs its own suffix, and a naive search for a free one is quadratic.
+- **Not covered:** phones and other browsers were not benchmarked.

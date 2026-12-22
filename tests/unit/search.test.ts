@@ -128,7 +128,7 @@ describe('search index payload', () => {
 
   it('fixture index has only metadata fields (no drafts, engines or docs)', () => {
     const idx = buildSearchIndex(fixtureRegistry());
-    expect(idx.tools).toHaveLength(40);
+    expect(idx.tools).toHaveLength(42);
     expect(Object.keys(idx.tools[0] ?? {}).sort()).toEqual(
       [
         'aliases',
@@ -141,7 +141,7 @@ describe('search index payload', () => {
         'path',
       ].sort(),
     );
-    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(14);
+    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(15);
     const json = JSON.stringify(idx);
     expect(json).not.toMatch(/"status"|"engine"|"seo"|"references"/);
   });
