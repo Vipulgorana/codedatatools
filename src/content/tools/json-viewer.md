@@ -4,7 +4,7 @@ steps:
   - Paste JSON into Input JSON, upload a .json or UTF-8 .txt file, or click Sample.
   - Click View JSON Tree or press Ctrl/⌘+Enter to build the interactive tree.
   - Expand or collapse branches by clicking or using Arrow keys, or filter matching keys, values, and paths from the search box.
-  - Select any node and click Copy path or Copy value from the inspector bar.
+  - Select any node and click Copy path or Copy value from the inspector bar. Copy value on an object or array copies everything inside it.
 examples:
   - title: Inspect nested objects, arrays and big integers in tree view
     input: '{"service":"catalog","items":[{"id":90071992547409931234,"price":1.00,"active":true}]}'
@@ -79,7 +79,7 @@ review:
 ## Common errors and troubleshooting
 
 - **A key seems to be missing:** Only the root is open at first, and long lists show 500 rows at a time. Type part of the key in **Filter JSON tree**, or use **Expand level** and **Load 500 more**.
-- **Copy value gives `{2 keys}`:** On an object or array it copies the summary shown in the row. Select a single value inside it, or copy the section from **Input JSON**.
+- **Copied objects have no line breaks:** **Copy value** gives the whole object or array as compact JSON. Paste it into [JSON Formatter](/json-formatter) to indent it.
 - **Two rows have the same path:** The object contains the same key twice, and both rows are marked as duplicates. A JSONPath cannot point to just one of them.
 - **A log file is refused (`JSON_TRAILING_CONTENT`):** Files with one JSON value per line are not a single document. View one line at a time, or wrap the lines in an array.
 

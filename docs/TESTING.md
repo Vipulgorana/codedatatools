@@ -416,3 +416,18 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Method:** each engine was run on typical mistakes first, and the sections describe what it did. `tests/unit/json-troubleshooting.test.ts` repeats those cases, so a change in behaviour fails the test.
 - **Corrected on the JSON Repair page:** it claimed to list every change (the limit is `50`), and its error reference listed `.5` under the wrong code.
 - **Not covered:** advice about other programs, such as importing a CSV column as text, has no automated test.
+
+## 32. JSON Viewer copy and Case Converter speed (2026-12-22)
+
+- **JSON Viewer:** **Copy value** on an object or array copied the row summary, such as `{2 keys}`. It now copies the content as compact JSON with the source number spelling, order and duplicate keys. Covered by unit tests, including `2,500` nested arrays, and by `json-13c.spec.ts`.
+- **Case Converter:** ASCII words no longer go through grapheme segmentation. Output was identical to the previous engine on `120,000` random strings in all nine modes. The engine tests check that both paths split words alike.
+- **Measured once** on 10 MiB (Node 22.24, Linux container, before → after):
+
+| Mode | English text | Text with accents |
+|---|---:|---:|
+| camelCase | 30.2 → 2.8 s | 23.0 → 15.6 s |
+| Title Case | 12.1 → 1.6 s | 11.7 → 7.6 s |
+| Sentence case | 4.9 → 1.8 s | 4.2 → 4.4 s |
+| snake_case | 15.3 → 2.8 s | 13.8 → 9.7 s |
+
+- **Not covered:** browsers and phones were not benchmarked.

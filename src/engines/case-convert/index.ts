@@ -30,12 +30,26 @@ const IS_LOWER_RE = /^\p{Ll}$/u;
 const IS_DIGIT_RE = /^\p{Nd}$/u;
 const IS_LETTER_RE = /^\p{L}$/u;
 
+// ASCII needs no grapheme segmentation: every character stands alone, except CR LF.
+const ASCII_RE = /^[\0-\x7f]*$/;
+const ASCII_BOUNDARY_RE =
+  /(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])/;
+
+function graphemesOf(text: string): string[] {
+  if (ASCII_RE.test(text)) return text.match(/\r\n|[^]/g) ?? [];
+  return Array.from(graphemeSegmenter.segment(text), (s) => s.segment);
+}
+
 /** Splits a word-like identifier into sub-tokens respecting acronyms (HTTPServer), camelCase, and digits. */
 function splitSubTokens(segment: string): string[] {
   const out: string[] = [];
   for (const rawPart of segment.split(/_+|\p{Pc}+/u)) {
-    const chars = Array.from(graphemeSegmenter.segment(rawPart), (s) => s.segment);
-    if (chars.length === 0) continue;
+    if (rawPart === '') continue;
+    if (ASCII_RE.test(rawPart)) {
+      out.push(...rawPart.split(ASCII_BOUNDARY_RE));
+      continue;
+    }
+    const chars = graphemesOf(rawPart);
     let current = chars[0] ?? '';
 
     for (let i = 1; i < chars.length; i++) {
@@ -83,7 +97,8 @@ function tokenizeLineForIdentifier(line: string): string[] {
 }
 
 function capitalizeFirst(word: string): string {
-  const graphemes = Array.from(graphemeSegmenter.segment(word), (s) => s.segment);
+  if (ASCII_RE.test(word)) return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  const graphemes = graphemesOf(word);
   if (graphemes.length === 0) return '';
   const first = graphemes[0] ?? '';
   const rest = graphemes.slice(1).join('');
@@ -105,7 +120,7 @@ function toTitleCase(input: string): string {
 function toSentenceCase(input: string): string {
   let out = '';
   for (const sent of sentenceSegmenter.segment(input)) {
-    const chars = Array.from(graphemeSegmenter.segment(sent.segment), (s) => s.segment);
+    const chars = graphemesOf(sent.segment);
     let expectCap = true;
     for (const ch of chars) {
       if (expectCap && IS_LETTER_RE.test(ch)) {

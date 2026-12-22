@@ -6,6 +6,7 @@ import {
   engine,
   getPackedKeyLabel,
   getPackedPath,
+  getPackedJson,
   getPackedValueText,
   JSON_VIEWER_ERROR_CODES,
   JSON_VIEWER_WARNING_CODES,
@@ -80,6 +81,30 @@ describe('json-viewer', () => {
     for (const code of [...JSON_VIEWER_ERROR_CODES, ...JSON_VIEWER_WARNING_CODES]) {
       expect(md).toContain(`code: ${code}`);
     }
+  });
+
+  it('copies any node as lossless JSON, including nested and duplicate members', () => {
+    const sample =
+      '{"o":{"id":90071992547409931234,"t":["a\\nb",1.00,{},[],null,[true]]},"q\\"r":1,"o":-0,"e":{}}';
+    const res = buildPackedViewerTree(sample, ctx);
+    if (!res.ok) throw new Error('expected a tree');
+    const json = (path: string) => {
+      for (let id = 0; id < res.tree.nodeCount; id++) {
+        if (getPackedPath(res.tree, id) === path) return getPackedJson(res.tree, id);
+      }
+      return undefined;
+    };
+    expect(json('$')).toBe(sample);
+    expect(json('$.o')).toBe('{"id":90071992547409931234,"t":["a\\nb",1.00,{},[],null,[true]]}');
+    expect(json('$.o.t')).toBe('["a\\nb",1.00,{},[],null,[true]]');
+    expect(json('$.o.t[1]')).toBe('1.00');
+    expect(json('$.o.t[2]')).toBe('{}');
+    expect(json('$.e')).toBe('{}');
+
+    const deep = '['.repeat(2_500) + ']'.repeat(2_500);
+    const deepRes = buildPackedViewerTree(deep, ctx);
+    if (!deepRes.ok) throw new Error('expected a tree');
+    expect(getPackedJson(deepRes.tree, deepRes.tree.rootId)).toBe(deep);
   });
 
   it('packed-tree mode matches buildJsonViewerTree paths, duplicate flags, and values identically', () => {
