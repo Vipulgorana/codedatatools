@@ -33,12 +33,15 @@ The repository cannot show these:
 - **Cloudflare dashboard.** The earlier policy said that we see only totals, except for blocked requests. Cloudflare's documentation says that [Security Analytics](https://developers.cloudflare.com/waf/analytics/security-analytics/) covers all traffic on every plan, with samples of individual requests and a source IP filter. The policy now says that such samples can include an IP address.
 - **Retention.** "Up to 31 days" for security events is from [Cloudflare's documentation](https://developers.cloudflare.com/waf/analytics/security-events/), checked 2026-12-22, not from the account.
 - **Cookies.** Whether Bot Fight Mode (`__cf_bm`) or challenges (`cf_clearance`) are on. The preview host set no cookie when checked on 2026-12-22. It does send Network Error Logging headers.
-- **Email.** Which provider handles `support@` and `security@`, and how long messages are really kept.
+- **Bot Fight Mode should stay off.** It always turns on JavaScript Detections ([Cloudflare](https://developers.cloudflare.com/bots/get-started/bot-fight-mode/)), which need a nonce in the Content Security Policy. This site's policy has none and blocks inline scripts.
+- **Email.** The founder will set up Cloudflare Email Routing for `support@` and `security@` (2026-12-22, later than the confirmation above, so test both again). Cloudflare [forwards messages in real time without storing them](https://developers.cloudflare.com/email-service/concepts/email-lifecycle/). The destination mailbox stores them, so its provider and the founder's own deletions decide how long they are kept. The policy describes this setup and is not true before it exists. Still open: the destination provider.
 
-## Changes that need the founder's yes
+## Changes of meaning in the Terms
 
-- **Automated access.** The earlier terms said not to "point a script at" the site. The revision bans disruptive and abusive traffic, and permits crawlers, accessibility tools and browser automation that does not burden the service.
-- **Ownership.** "What you put in is yours and so is what comes out" became "CodeDataTools claims no ownership", because users also process other people's data.
+The founder left both to "whichever is legally fine", with other sites as examples (2026-12-22). Both are kept. This is precedent, not legal advice, so they stay part of the legal review.
+
+- **Automated access.** The earlier terms said not to "point a script at" the site. The revision bans disruptive and abusive traffic, and permits crawlers, accessibility tools and browser automation that places no undue burden on the service. [GitHub's Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) use the same test.
+- **Ownership.** "What you put in is yours and so is what comes out" became "CodeDataTools claims no ownership", because users also process other people's data. [GitHub's terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) say that users own their content, and also make them responsible for the right to post content that they did not create.
 
 ## Promises the text makes
 

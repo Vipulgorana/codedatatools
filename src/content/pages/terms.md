@@ -60,7 +60,7 @@ You must not use the site to:
 - impersonate CodeDataTools, or suggest that we endorse a product, service or person without our agreement;
 - republish the site under another name.
 
-Accessibility tools, search engine crawlers and browser automation that does not burden the service are permitted. We may block traffic that disrupts the site or breaches these terms. You may link to any page.
+Accessibility tools, search engine crawlers and browser automation that does not place an undue burden on the service are permitted. We may block traffic that disrupts the site or breaches these terms. You may link to any page.
 
 ### Reporting a security vulnerability
 

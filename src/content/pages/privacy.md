@@ -96,7 +96,7 @@ Cloudflare operates a global network, so your request may be processed outside y
 
 ## <span id="if-you-email-us"></span>Support communications
 
-If you email [support@codedatatools.com](mailto:support@codedatatools.com) or [security@codedatatools.com](mailto:security@codedatatools.com), we receive your email address, your message and any attachments. Our email provider processes and stores them on our behalf.
+If you email [support@codedatatools.com](mailto:support@codedatatools.com) or [security@codedatatools.com](mailto:security@codedatatools.com), we receive your email address, your message and any attachments. Cloudflare forwards messages sent to these addresses to our mailbox, where our email provider stores them.
 
 We use this information to reply, to investigate the issue and to fix it. We keep it only for as long as that requires. You can ask us to delete the conversation sooner by writing to [support@codedatatools.com](mailto:support@codedatatools.com).
 
