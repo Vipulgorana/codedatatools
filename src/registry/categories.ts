@@ -82,7 +82,7 @@ export const categories = [
   {
     id: 'html-tools',
     name: 'HTML Tools',
-    icon: 'html',
+    icon: 'web',
     intro:
       'Utilities for formatting HTML markup, previewing pages and SVG drawings, turning Markdown into HTML and converting characters to and from HTML entities.',
     shortDescription: 'Format and preview HTML, view Markdown and SVG, convert HTML entities.',
@@ -95,7 +95,7 @@ export const categories = [
   {
     id: 'css-tools',
     name: 'CSS Tools',
-    icon: 'css',
+    icon: 'palette',
     intro: 'Utilities for formatting and minifying CSS stylesheets.',
     shortDescription: 'Format and minify CSS.',
     seo: {

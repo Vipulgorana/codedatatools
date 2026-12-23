@@ -22,7 +22,7 @@ export function CssFormatter({
     outputLanguage: 'css',
     sampleInput: sample,
     processLabel: 'Format CSS',
-    processIcon: 'css',
+    processIcon: 'palette',
     validLabel: 'Formatted CSS',
     invalidLabel: 'Formatting error',
     downloadName: 'formatted.css',

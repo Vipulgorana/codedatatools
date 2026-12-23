@@ -23,7 +23,7 @@ export function HtmlEntityEncoder({
     allowWhitespaceOnly: true,
     sampleInput: sample,
     processLabel: 'Encode Entities',
-    processIcon: 'html',
+    processIcon: 'web',
     validLabel: 'Encoded entities',
     invalidLabel: 'Invalid Unicode',
     downloadName: 'encoded-entities.txt',

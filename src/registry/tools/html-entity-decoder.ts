@@ -5,7 +5,7 @@ export default {
   id: 'html-entity-decoder',
   slug: 'html-entity-decoder',
   name: 'HTML Entity Decoder',
-  icon: 'html',
+  icon: 'web',
   shortDescription: 'Turn HTML entities in exports and feeds back into normal text.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],

@@ -144,6 +144,29 @@ test.describe('mobile menu', () => {
     await expect(button).toBeFocused();
   });
 
+  test('Favorites and Recently Used are reachable below desktop width', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-menu-button]').click();
+    await page.locator('[data-mobile-nav]').getByRole('button', { name: 'Favorites' }).click();
+    await expect(page.getByRole('dialog', { name: 'Search tools' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.locator('header').getByRole('button', { name: 'Favorites' })).toBeVisible();
+    await expect(
+      page.locator('header').getByRole('button', { name: 'Recently Used' }),
+    ).toBeVisible();
+  });
+
+  test('filtering /tools puts the results before the category jump list', async ({ page }) => {
+    await page.goto('/tools');
+    const jump = page.getByRole('navigation', { name: 'Jump to category' });
+    await expect(jump).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Filter tools' }).fill('yaml');
+    await expect(jump).toBeHidden();
+    await page.getByRole('button', { name: 'Reset filters' }).click();
+    await expect(jump).toBeVisible();
+  });
+
   test('menu closes when the viewport grows to desktop', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-menu-button]').click();

@@ -23,7 +23,7 @@ export function HtmlEntityDecoder({
     allowWhitespaceOnly: true,
     sampleInput: sample,
     processLabel: 'Decode Entities',
-    processIcon: 'html',
+    processIcon: 'web',
     validLabel: 'Decoded text',
     invalidLabel: 'Invalid input',
     downloadName: 'decoded-entities.txt',

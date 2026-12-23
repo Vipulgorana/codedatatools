@@ -5,7 +5,7 @@ export default {
   id: 'html-viewer',
   slug: 'html-viewer',
   name: 'HTML Viewer',
-  icon: 'html',
+  icon: 'web',
   shortDescription: 'Preview HTML and inline CSS with scripts and remote files blocked.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],

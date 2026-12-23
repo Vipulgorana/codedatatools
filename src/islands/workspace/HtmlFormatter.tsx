@@ -22,7 +22,7 @@ export function HtmlFormatter({
     outputLanguage: 'html',
     sampleInput: sample,
     processLabel: 'Format HTML',
-    processIcon: 'html',
+    processIcon: 'web',
     validLabel: 'Formatted HTML',
     invalidLabel: 'Formatting error',
     downloadName: 'formatted.html',

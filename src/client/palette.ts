@@ -71,7 +71,10 @@ function toolOption(
     ),
     el(
       'span',
-      { class: 'flex shrink-0 items-center gap-xs font-mono text-mono-sm text-on-surface-muted' },
+      {
+        class:
+          'flex shrink-0 items-center gap-xs font-mono text-mono-sm text-on-surface-muted max-sm:hidden',
+      },
       t.draft
         ? el(
             'span',

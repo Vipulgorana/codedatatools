@@ -5,7 +5,7 @@ export default {
   id: 'html-entity-encoder',
   slug: 'html-entity-encoder',
   name: 'HTML Entity Encoder',
-  icon: 'html',
+  icon: 'web',
   shortDescription: 'Escape HTML special characters so that markup shows as text on a page.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],

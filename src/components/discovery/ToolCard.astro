@@ -16,6 +16,8 @@ interface Props {
   headingLevel?: 2 | 3;
   /** Show the favorite star. */
   favoritable?: boolean;
+  /** Phones: name only. */
+  dense?: boolean;
   /** Dev-only Draft badge; never rendered in production/preview builds. */
   draft?: boolean | undefined;
 }
@@ -25,6 +27,7 @@ const {
   showIcon = true,
   headingLevel = 3,
   favoritable = true,
+  dense = false,
   draft = false,
 } = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
@@ -55,7 +58,9 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
         </span>
       )}
     </span>
-    <span class="text-body-sm text-on-surface-secondary">{tool.shortDescription}</span>
+    <span class:list={['text-body-sm text-on-surface-secondary', dense && 'max-sm:hidden']}>
+      {tool.shortDescription}
+    </span>
   </a>
   {favoritable && (
     <FavoriteButton toolId={tool.id} toolName={tool.name} class="absolute top-sm right-sm" />

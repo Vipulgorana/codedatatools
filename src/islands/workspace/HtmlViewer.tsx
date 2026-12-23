@@ -133,7 +133,7 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
           onClick={runPreview}
           data-action="process"
         >
-          <Icon name="html" size={18} />
+          <Icon name="web" size={18} />
           Preview HTML
         </button>
         <p className="text-body-sm text-on-surface-secondary">

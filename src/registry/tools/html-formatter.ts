@@ -5,7 +5,7 @@ export default {
   id: 'html-formatter',
   slug: 'html-formatter',
   name: 'HTML Formatter',
-  icon: 'html',
+  icon: 'web',
   shortDescription: 'Indent HTML so nested tags and missing closing tags stand out.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],

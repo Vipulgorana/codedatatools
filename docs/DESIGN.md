@@ -144,7 +144,7 @@ Retrieved Stitch component sheets [R]: Badge (numeric, status, success, error, w
 
 ### 5.1 Header
 Desktop [R screens 1,4,6,7]: logo · primary nav (All Tools, Categories, Guides) · search field with `⌘K` hint (opens palette) · Favorites · Recently Used · theme toggle. Sticky, 1px bottom border.
-Mobile [R screens 2,8]: logo · search icon button · theme toggle · menu button → drawer (All Tools, Categories, Guides, Favorites).
+Mobile [R screens 2,8]: logo · search icon button · theme toggle · menu button → drawer (All Tools, Categories, Guides, Favorites). As built: All Tools, Guides, Favorites, Recently Used; from 768 to 1023 px the last two are icon buttons in the header.
 **One shared component** [P]. Resolve inconsistencies (§8): placeholder text = `Search tools...`; nav `aria-label="Primary"`.
 `⌘K` hint shows `Ctrl K` on non-Apple platforms [P].
 
@@ -190,13 +190,13 @@ States [P]: `disabled` (renders nothing) · `consent-pending` / `loading` (reser
 Mobile reservation must match the served size: 320×100 needs ≥100 px, but `min-h-24` is 96 px [I] → fix to ≥100 px [P].
 
 ### 5.10 Documentation article [R]
-Sections in order (`ToolDocumentation.astro`): What does X do? · Related guides (founder, 2026-12-23: moved up from the end; the most relevant guide first) · How to use X (`steps`) · Verified examples (responsive 2-col input/output cards on `md+`, `whitespace-pre-wrap [overflow-wrap:anywhere]` + `tabindex="0"` scrollable `<pre>` with computed UTF-8 byte counts) · Options (when present) · Common use cases · Validation and file handling / technical limitations · Common errors and troubleshooting + expandable full error/warning code reference (`<details>`, all codes in initial HTML) · Frequently asked questions (`<details>`, first open) · Related tools (published destinations only, as cards without stars; guides end with the same cards) · Technical references. Max reading width 896 px (`max-w-article`) [I]; `.cdt-prose` uses `line-height: 1.65`, surfaced inline `<code>` pills and spaced lists. Content standard: AEO.md.
+Sections in order (`ToolDocumentation.astro`): What does X do? · Related guides (founder, 2026-12-23: moved up from the end; the most relevant guide first) · How to use X (`steps`) · Verified examples (responsive 2-col input/output cards on `md+`, `whitespace-pre-wrap [overflow-wrap:anywhere]` + `tabindex="0"` scrollable `<pre>` with computed UTF-8 byte counts) · Options (when present) · Common use cases · Validation and file handling / technical limitations · Common errors and troubleshooting + expandable full error/warning code reference (`<details>`, all codes in initial HTML) · Frequently asked questions (`<details>`, first open) · Related tools (published destinations only, as cards without stars; guides end with the same cards, and on phones with two columns of names) · Technical references. Max reading width 896 px (`max-w-article`) [I]; `.cdt-prose` uses `line-height: 1.65`, surfaced inline `<code>` pills and spaced lists. Content standard: AEO.md.
 
 ### 5.10a Privacy Policy and Terms [P]
 `LegalPage.astro`: H1, introduction, facts row (effective date, domain), then numbered sections (max 760 px, `body-lg`) beside a contents list that is sticky from `lg` and has two columns between `sm` and `lg`. CSS alone marks the current section (`scroll-target-group`, `:target-current`); browsers without it show plain links. Tables sit in `.cdt-table-scroll`, a focusable named region that scrolls inside the page (table min-width 680 px). A section heading whose own ID differs from the one used before 2026-12-22 contains an empty `<span id>` with the old ID, so old links keep working.
 
 ### 5.11 Directory & category [R screens 4, 6]
-Directory: H1 "All Developer Tools" + count, category tablist filter, grid/list toggle, reset filters, cards with star. Pagination shown in mockup; production omits it until ADR-018 threshold.
+Directory: H1 "All Developer Tools" + count, category tablist filter, grid/list toggle, reset filters, cards with star. The category jump list is hidden while a filter or another sort order is active, so results come first. Pagination shown in mockup; production omits it until ADR-018 threshold.
 Category: breadcrumb, H1 + count badge, description, in-category filter, task-grouped `h3` sections with 4-col grid, related categories (with counts) and technical guides, each with its description (founder, 2026-12-23). A category can have advice on choosing a tool between the cards and the related categories: an `h2` and prose of at most 768px, from `src/content/categories/<id>.md`.
 
 ## 6. Accessibility specifications

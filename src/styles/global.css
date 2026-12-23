@@ -706,6 +706,12 @@ html.js .cdt-mobile-nav:not([data-open]) {
   max-height: calc(100dvh - 2 * min(12vh, 64px));
   width: calc(100% - 2 * var(--spacing-lg));
 }
+/* Touch: the close button beside it is enough; two crosses side by side are easy to confuse. */
+@media (pointer: coarse) {
+  .cdt-search-dialog input::-webkit-search-cancel-button {
+    display: none;
+  }
+}
 .cdt-search-dialog::backdrop {
   background: rgb(15 23 42 / 0.45);
 }
