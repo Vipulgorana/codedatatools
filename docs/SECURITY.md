@@ -39,7 +39,7 @@ Trust boundaries: user ↔ page; page ↔ third-party scripts (same origin = **n
 | Palette/search injection | User-typed queries rendered in results | All palette/directory DOM built with createElement/textContent; highlights via text nodes + `<mark>`; E2E types `<img onerror>` and asserts no element is created (Prompt 09) |
 | Storage tampering | Malformed `localStorage` values (other scripts, extensions) | Validate shapes on read; drop unknown tool IDs; never `eval` stored data. |
 | Dependency compromise | Malicious/compromised npm packages, typosquats | Minimal dependencies (AGENTS R3); lockfile committed; `pnpm audit --prod` in CI; Dependabot/Renovate with review; no install scripts unless allowlisted (`pnpm` `onlyBuiltDependencies`); pin GitHub Actions by commit SHA. |
-| Supply chain of build/deploy | Stolen Cloudflare token | API token limited to Workers scripts in one account, stored as a GitHub repository secret and used only by the manually started `deploy.yml`. Required reviewers, environment secrets and branch protection are not available to this private repository (DEPLOYMENT.md §5, RISKS.md T39, T41). |
+| Supply chain of build/deploy | Stolen Cloudflare token | API token limited to Workers scripts in one account, stored as a GitHub repository secret and used only by the manually started `deploy.yml`. The repository is public since 2026-12-23, so required reviewers, environment secrets and branch protection are now available, but not set up (DEPLOYMENT.md §5, RISKS.md T39, T41). |
 | Third-party script access to editor data | Ads/analytics scripts running in page | See §4. |
 | Clickjacking | Framing the site | `frame-ancestors 'none'` + `X-Frame-Options: DENY`. |
 
