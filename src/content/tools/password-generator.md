@@ -1,24 +1,33 @@
 ---
-definition: Generate strong, unbiased passwords locally in your browser using crypto.getRandomValues() and rejection sampling. Customize password length (8 to 128 characters), character classes, ambiguous-character exclusion, minimum class guarantees, and batch size while viewing computed pool entropy—without ever storing or transmitting generated secrets.
+headings:
+  definition: What makes a generated password strong?
+  steps: How to generate a password
+  examples: Settings and sample results
+  options: Length and character options
+showExampleSizes: false
+definition: |-
+  Strength comes from length and from choosing each character at random. Password Generator draws from your browser's cryptographic random source and gives each character in the set the same chance.
+
+  It also shows the estimated entropy in bits, so you can see what a longer password or a larger set adds.
 steps:
-  - Adjust Length (8–128 characters) and batch Count (1–1,000).
-  - Select which character classes to include and whether to exclude visually ambiguous characters (0, O, o, 1, l, I, |).
-  - Click Regenerate Passwords to draw a fresh batch with Web Crypto.
-  - Copy individual passwords or use Copy all / Download cleanly on trusted devices.
+  - Set the Length and the number of passwords.
+  - Choose uppercase, lowercase, digits and symbols.
+  - Select Regenerate Passwords to draw new ones.
+  - Copy one into your password manager straight away.
 examples:
-  - title: 20-character mixed-class password batch
+  - title: Twenty characters from all four sets
     input: 'length=20 count=2 uppercase=true lowercase=true digits=true symbols=true'
-    note: Draws characters uniformly via rejection sampling and shuffles guaranteed class picks using Fisher-Yates.
-  - title: Ambiguous characters excluded for manual typing
+    note: 'These are samples built with this page. Never use a password that has been published anywhere.'
+  - title: Easy to type from paper
     input: 'length=16 count=2 excludeAmbiguous=true'
-    note: Excludes 0, O, o, 1, l, I, and | while maintaining class variety.
+    note: 'Look-alike characters such as 0 and O or l and 1 are left out.'
 options:
-  - name: Length (8–128) & Count (1–1,000)
-    description: Controls character length per password and how many passwords are generated per batch.
-  - name: Character classes & Require each class
-    description: Enable uppercase, lowercase, digits, or symbols. When Require each class is enabled, every password includes at least one draw from each enabled class shuffled via Fisher-Yates.
+  - name: Length and count
+    description: 8 to 128 characters, and 1 to 1,000 passwords at a time.
+  - name: Character types
+    description: Uppercase, lowercase, digits and symbols. Require each class puts at least one of every selected type in each password.
   - name: Exclude ambiguous characters
-    description: Removes visually similar characters (0, O, o, 1, l, I, |) for easier manual entry.
+    description: Removes 0, O, o, 1, l, I and |.
 errorReference:
   - code: EMPTY_CHARSET
     description: 'Enable at least one character class before generating passwords.'
@@ -27,12 +36,14 @@ errorReference:
   - code: PASSWORD_INVALID_COUNT
     description: 'Count must be an integer between 1 and 1,000.'
 faq:
-  - question: Why does Password Generator use rejection sampling instead of remainder (%)?
-    answer: Plain modulo arithmetic (randomUint32 % poolSize) favors lower indices whenever 2^32 is not evenly divisible by poolSize. Rejection sampling discards values in the partial tail interval >= 2^32 - (2^32 % poolSize) so every character in the pool has strictly equal probability.
-  - question: How is password entropy calculated?
-    answer: Displayed pool entropy uses the uniform draw formula length × log2(poolSize) bits (for example, 16 characters drawn from the full 88-character pool gives about 103.4 bits). When Require each class is checked, guaranteed class slots narrow the search space slightly while still ensuring mixed-class coverage.
-  - question: Does this tool save password history or settings?
-    answer: No. Unlike text workspaces, Password Generator uses zero browser storage (localStorage or sessionStorage) and never executes Math.random(). Never generate long-term credentials on shared or untrusted computers.
+  - question: How long should a password be?
+    answer: 'For an account that a password manager fills in, 16 characters or more is comfortable. For something you have to type, several random words can be easier than a short mix of symbols.'
+  - question: Is it safe to generate a password in a web page?
+    answer: 'The values are made on your device and are not sent or stored by this page. Your clipboard, browser extensions and anyone watching the screen are outside its control.'
+  - question: What does the entropy figure mean?
+    answer: 'It is length multiplied by the base-2 logarithm of the set size. 16 characters from the full set of 88 give about 103 bits. Requiring each type lowers the true figure very slightly.'
+  - question: Are old passwords kept anywhere?
+    answer: 'No history is saved. If you leave the page before copying one, it is gone.'
 relatedGuideIds: []
 review:
   status: approved
@@ -40,16 +51,18 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Using a new password
 
-- Generating high-entropy passwords offline for accounts, databases, or staging credentials.
-- Creating readable access codes with ambiguous glyphs excluded.
+Use a different one for every account and let a password manager remember it. Turn on two-factor sign-in where you can, because a strong password does not help if it is phished.
 
-## Common errors and troubleshooting
+For test data and identifiers rather than passwords, the [Random String Generator](/random-string-generator) offers hex and URL-safe sets.
 
-- **No characters available (`EMPTY_CHARSET`):** Select at least one of the uppercase, lowercase, digits or symbols classes.
-- **A site rejects the password:** Turn off **Symbols** if the site limits special characters, and increase **Length** to make up for the smaller pool.
+## Password troubleshooting
 
-## Limits and resource protection
+**The site rejects the password.** Some sites allow only certain symbols. Turn **Symbols** off and add a few characters of length.
 
-- Runs purely via `crypto.getRandomValues()` in browser memory (`8–128` length, `1–1,000` passwords per batch). Zero storage, logging, or network transmission.
+**Nothing is generated.** At least one character type has to be selected.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+Lengths run from `8` to `128` characters and batches from `1` to `1,000`. Generation uses `crypto.getRandomValues()` in your browser. The page does not put passwords in browser storage, cookies or the address bar, and does not send them to our servers.

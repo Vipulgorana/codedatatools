@@ -6,7 +6,7 @@ export default {
   slug: 'hash-generator',
   name: 'Hash Generator',
   icon: 'fingerprint',
-  shortDescription: 'Create SHA-256, SHA-512, SHA-384, SHA-1 or MD5 hashes from text or a file.',
+  shortDescription: 'Hash text or a file and compare it with a published checksum.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
   aliases: ['sha256 generator', 'sha512 generator', 'md5 generator', 'checksum calculator'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['base64-encoder', 'random-string-generator', 'uuid-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'Hash Generator – SHA-256, SHA-512 & MD5',
     description:
-      'Hash Generator for SHA-256, SHA-384, SHA-512, SHA-1 and MD5. Hashes text or file bytes in your browser and returns hex or Base64, ready to compare.',
+      'Get the SHA-256, SHA-512, SHA-1 or MD5 hash of text or a file and compare it with a published checksum. The file stays in your browser.',
   },
   references: [
     {

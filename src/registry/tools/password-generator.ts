@@ -6,8 +6,7 @@ export default {
   slug: 'password-generator',
   name: 'Password Generator',
   icon: 'password',
-  shortDescription:
-    'Generate unbiased passwords locally using Web Crypto rejection sampling with live entropy.',
+  shortDescription: 'Make random passwords with the length and characters you need.',
   primaryCategory: 'generator-tools',
   secondaryCategories: [],
   aliases: ['random password', 'strong password generator'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['random-string-generator', 'uuid-generator', 'hash-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Password Generator Online – Random Passwords',
     description:
-      'Generate unbiased random passwords locally using the Web Crypto API with rejection sampling, customizable character classes, and live entropy estimates.',
+      'Make random passwords of 8 to 128 characters with the character types you choose. They are generated in your browser and are not saved.',
   },
   references: [
     {

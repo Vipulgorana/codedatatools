@@ -507,4 +507,29 @@ export const claims: readonly Claim[] = [
   // hex-to-text
   { tool: 'hex-to-text', input: '5A 6F C3 AB', quoted: false, output: 'Zoë' },
   { tool: 'hex-to-text', input: '%48%69', code: 'BYTES_INVALID_DIGIT' },
+  // hash-generator
+  { tool: 'hash-generator', input: 'abc', contains: ['ba7816bf8f01cfea'] },
+  // case-converter
+  {
+    tool: 'case-converter',
+    input: 'user.email',
+    options: { mode: 'snake' },
+    output: 'user.email',
+  },
+  { tool: 'case-converter', input: "it's", options: { mode: 'snake' }, output: "it's" },
+  {
+    tool: 'case-converter',
+    input: 'iOS SHA256',
+    quoted: false,
+    options: { mode: 'snake' },
+    output: 'i_os_sha_256',
+  },
+  {
+    tool: 'case-converter',
+    input: 'HTTPServer',
+    options: { mode: 'title' },
+    output: 'Httpserver',
+  },
+  // word-counter
+  { tool: 'word-counter', input: 'browser-local', contains: ['Words: 2'] },
 ];
