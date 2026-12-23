@@ -78,6 +78,8 @@ review:
 | Forms, pop-ups, downloads and embedded frames | Blocked |
 | Links | Do nothing |
 
+To see a picture from your computer in its place, turn the file into a `data:` address with [Image to Base64](/image-to-base64) and use that as the `src`.
+
 Email programs support less CSS than browsers, so test an email in real mail clients too. To indent the source first, use the [HTML Formatter](/html-formatter).
 
 ## Preview troubleshooting

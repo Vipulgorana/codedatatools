@@ -34,7 +34,7 @@ Authoritative for: how the text of a tool page is researched, written and verifi
 - **Privacy:** input is processed in the browser and not sent to our servers. Preferences, favorites and recent tools are stored in the browser. Never write that nothing is stored, that a page is anonymous or offline, or that it is safe for any confidential document.
 
 ## 5. Search and answers
-- One page, one intent. Title starts with the tool name (tested), at most 65 characters with the brand. Description: 160 characters or fewer, unique, and true.
+- One page, one intent. Title starts with the tool name (tested; Unix Timestamp Converter and Number Base Converter lead with a more searched term instead, SEO_RESEARCH.md), at most 65 characters with the brand. Description: 160 characters or fewer, unique, and true.
 - Say first what the reader gets. Do not add headings or questions only to hold a keyword.
 - No FAQ, HowTo or rating markup (SEO.md §4).
 

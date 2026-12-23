@@ -34,25 +34,44 @@ describe('Prompt 21 — search metadata', () => {
     expect(long).toEqual([]);
   });
 
-  it('uses unique titles and descriptions that start with the tool name', () => {
+  // The searched wording comes first on these pages (SEO_RESEARCH.md, "Ranked build list").
+  const LEADS_WITH_SEARCH_TERM = ['number-base-converter', 'unix-timestamp-converter'];
+
+  it('uses unique titles and descriptions, with the tool name first in almost every title', () => {
     const titles = [
       ...registry.tools.map((t) => t.seo?.title ?? t.name),
-      ...registry.categories.map((c) => c.name),
+      ...registry.categories.map((c) => c.seo?.title ?? c.name),
     ];
     const descriptions = [
       ...registry.tools.map((t) => t.seo?.description ?? t.shortDescription),
-      ...registry.categories.map((c) => c.shortDescription),
+      ...registry.categories.map((c) => c.seo?.description ?? c.shortDescription),
     ];
     expect(new Set(titles).size).toBe(titles.length);
     expect(new Set(descriptions).size).toBe(descriptions.length);
-    for (const t of registry.tools)
-      expect((t.seo?.title ?? t.name).startsWith(t.name), t.id).toBe(true);
+    for (const t of registry.tools) {
+      const title = t.seo?.title ?? t.name;
+      if (LEADS_WITH_SEARCH_TERM.includes(t.id)) expect(title, t.id).toContain(t.name);
+      else expect(title.startsWith(t.name), t.id).toBe(true);
+    }
+  });
+
+  it('gives every category page its own title and a full description', () => {
+    for (const c of registry.categories) {
+      const { title, description } = categoryPage(c.id);
+      expect(title, c.id).not.toBe(c.name);
+      expect(title.startsWith(c.name), c.id).toBe(true);
+      expect(fullTitle(title).length, c.id).toBeLessThanOrEqual(60);
+      expect(description.length, c.id).toBeGreaterThanOrEqual(110);
+      expect(description.length, c.id).toBeLessThanOrEqual(160);
+    }
   });
 
   it('does not describe unimplemented tools on category pages', () => {
     const html = registry.categories.find((c) => c.id === 'html-tools');
     expect(registry.tools.find((t) => t.id === 'html-minifier')).not.toHaveProperty('engine');
-    expect(`${html?.intro} ${html?.shortDescription}`).not.toMatch(/minif/i);
+    expect(`${html?.intro} ${html?.shortDescription} ${html?.seo?.description}`).not.toMatch(
+      /minif/i,
+    );
   });
 });
 
