@@ -6,7 +6,8 @@ export default {
   slug: 'hash-generator',
   name: 'Hash Generator',
   icon: 'fingerprint',
-  shortDescription: 'Hash text or a file and compare it with a published checksum.',
+  shortDescription:
+    'Get the SHA-256, SHA-1 or MD5 hash of text or a file and compare it with a checksum.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
   aliases: ['sha256 generator', 'sha512 generator', 'md5 generator', 'checksum calculator'],

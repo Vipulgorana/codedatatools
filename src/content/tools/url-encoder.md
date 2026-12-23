@@ -44,7 +44,9 @@ faq:
     answer: 'No. Anyone can decode it. Do not put passwords or tokens in a URL, which is often written to logs.'
   - question: How are accented letters and emoji written?
     answer: 'As their UTF-8 bytes, so é becomes %C3%A9.'
-relatedGuideIds: [url-encoding]
+relatedGuideIds:
+  - url-encoding
+  - escape-html
 review:
   status: approved
   reviewer: Founder

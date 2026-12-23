@@ -8,7 +8,7 @@ review:
   status: approved
   reviewer: Founder
   date: 2026-12-23
-relatedToolIds: [hash-generator, text-diff]
+relatedToolIds: [hash-generator]
 ---
 
 A checksum is a short fingerprint of a file. Calculate it for the file you downloaded and compare it with the one the publisher shows. If a single byte is different, the two values look nothing alike.

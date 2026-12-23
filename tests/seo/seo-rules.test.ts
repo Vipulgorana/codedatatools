@@ -13,7 +13,7 @@ function page(o: {
   return `<!doctype html><html lang="en"><head>
 <title>${o.title}</title><meta name="description" content="${o.description}">
 ${o.canonical ? `<link rel="canonical" href="${o.canonical}"><meta property="og:url" content="${o.canonical}">` : ''}
-<meta property="og:image" content="https://codedatatools.com/brand/card.png"><meta property="og:image:alt" content="Card">
+<meta property="og:image" content="https://codedatatools.com/brand/card.png"><meta property="og:image:alt" content="Card"><meta name="twitter:image" content="https://codedatatools.com/brand/card.png">
 ${o.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 ${o.jsonLd ? `<script type="application/ld+json">${o.jsonLd}</script>` : ''}
 </head><body>${o.body ?? '<h1>Title</h1>'}</body></html>`;
@@ -167,6 +167,10 @@ describe('SEO rules (built-output checker)', () => {
     expect(change(image, '/brand/card.png')).toMatch(/og:image is not on/);
     expect(change(image, 'https://codedatatools.com/brand/gone.png')).toMatch(/file is missing/);
     expect(change(/<meta property="og:image:alt"[^>]*>/, '')).toMatch(/no og:image:alt/);
+    expect(change(/<meta name="twitter:image"[^>]*>/, '')).toMatch(/twitter:image must repeat/);
+    expect(change(/(twitter:image" content=")[^"]*/, '$1https://codedatatools.com/x.png')).toMatch(
+      /twitter:image must repeat/,
+    );
   });
 
   it('requires 404 to be noindex without canonical', () => {

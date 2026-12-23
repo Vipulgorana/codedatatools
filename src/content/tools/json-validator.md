@@ -68,6 +68,7 @@ faq:
     answer: 'Often not. These files allow comments and trailing commas, a dialect usually called JSONC. This tool reports both as errors, and that is correct if the file is meant for a strict parser.'
 relatedGuideIds:
   - fix-invalid-json
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder

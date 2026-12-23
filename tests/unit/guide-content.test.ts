@@ -1,4 +1,5 @@
 /** Statements in the guides that an engine can check. Each quoted text must still be in the guide. */
+import { runInNewContext } from 'node:vm';
 import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
@@ -6,6 +7,7 @@ import { engine as diff } from '../../src/engines/json-diff';
 import { engine as hash } from '../../src/engines/hash-generate';
 import { engine as decodeHtml } from '../../src/engines/html-entity-decode';
 import { engine as encodeHtml } from '../../src/engines/html-entity-encode';
+import { engine as decodeBase64 } from '../../src/engines/base64-decode';
 import { engine as escape } from '../../src/engines/json-escape';
 import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
@@ -345,5 +347,70 @@ describe('verify-file-checksum', () => {
   ])('%j has the checksum in the guide', async (text, start) => {
     expect(await guide('verify-file-checksum')).toContain(`\`${start}\``);
     expect((await hash(text, undefined, ctx)).output).toMatch(new RegExp(`^${start}`));
+  });
+});
+
+describe('jwt-base64url', () => {
+  const PART = 'eyJuYW1lIjoiWm_DqyIsInJvbGUiOiJlZGl0b3IifQ';
+  const JSON_TEXT = '{"name":"Zoë","role":"editor"}';
+
+  it('shows the same text in both alphabets', async () => {
+    const body = await guide('jwt-base64url');
+    const plain = Buffer.from(JSON_TEXT).toString('base64');
+    expect(Buffer.from(JSON_TEXT).toString('base64url')).toBe(PART);
+    for (const text of [JSON_TEXT, PART, plain]) expect(body).toContain(text);
+    for (const [json, encoded] of [
+      ['{"sub":"42"}', 'eyJzdWIiOiI0MiJ9'],
+      ['{"sub": "42"}', 'eyJzdWIiOiAiNDIifQ'],
+    ] as const) {
+      expect(Buffer.from(json).toString('base64url')).toBe(encoded);
+      expect(body).toContain(`\`${encoded}\``);
+    }
+  });
+
+  it('is right about which characters cause the difference', () => {
+    // Every pair and position of printable ASCII: only three characters, only as the third byte.
+    const found = new Set<string>();
+    for (let code = 32; code < 127; code++)
+      for (const [at, bytes] of [
+        [1, [code, 97, 97]],
+        [2, [97, code, 97]],
+        [3, [97, 97, code]],
+      ] as const)
+        if (/[-_]/.test(Buffer.from(bytes).toString('base64url')))
+          found.add(`${String.fromCharCode(code)}${at}`);
+    expect([...found].sort()).toEqual(['>3', '?3', '~3']);
+    for (let code = 65; code < 123; code++)
+      expect(Buffer.from(`{"${String.fromCharCode(code)}`).toString('base64url')).toMatch(/^eyJ/);
+  });
+
+  it('is right about the share of HS256 signatures', () => {
+    // 43 characters; the last holds only four bits of data, so it is never 62 or 63.
+    expect(1 - (62 / 64) ** 42).toBeCloseTo(0.75, 1);
+  });
+
+  it('has a browser function that decodes the example, unlike atob alone', async () => {
+    const body = await guide('jwt-base64url');
+    const source = /function decodePart[\s\S]*?\n}/.exec(body)?.[0] ?? '';
+    const decodePart = runInNewContext(`${source}; decodePart`, {
+      atob,
+      TextDecoder,
+      Uint8Array,
+    }) as (part: string) => unknown;
+    expect(decodePart(PART)).toMatchObject({ name: 'Zoë', role: 'editor' });
+    expect(() => atob(PART)).toThrow(expect.objectContaining({ name: 'InvalidCharacterError' }));
+    expect(atob(PART.replace('_', '/'))).toContain('ZoÃ«');
+  });
+
+  it('describes our Base64 Decoder correctly', () => {
+    const plain = Buffer.from(JSON_TEXT).toString('base64');
+    for (const text of [PART, `${PART}==`, plain])
+      expect(decodeBase64(text, undefined, { progress: () => undefined }).output).toBe(JSON_TEXT);
+    // A part without - or _ looks like plain Base64, and still needs no padding.
+    const role = Buffer.from('{"role":"admin"}').toString('base64url');
+    expect(role).toMatch(/^[A-Za-z0-9]{22}$/);
+    expect(decodeBase64(role, undefined, { progress: () => undefined }).output).toBe(
+      '{"role":"admin"}',
+    );
   });
 });

@@ -82,6 +82,7 @@ relatedGuideIds:
   - fix-invalid-json
   - large-numbers-in-json
   - json-minification
+  - json-vs-yaml
 review:
   status: approved
   reviewer: Founder

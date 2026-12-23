@@ -1,9 +1,10 @@
 // Renders the social sharing images (docs/DESIGN.md §3.8) with the pinned Playwright's Chromium.
 //   node scripts/build-og-image.mjs [--theme light|dark] [--out <file>]     the site-wide card
 //   node scripts/build-og-image.mjs --categories <site URL> [--only <id>]   one card per category
-// The category cards show real tool results, so they need the built site: `pnpm build && pnpm preview`.
+//   node scripts/build-og-image.mjs --guides <site URL> [--only <slug>]     one card per guide
+// The category and guide cards show real tool results, so they need the built site: `pnpm build && pnpm preview`.
 // Set CHROMIUM_PATH to use a browser that is already installed.
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { categories } from '../src/registry/categories.ts';
 
@@ -80,8 +81,9 @@ i { font-style: normal }
   .join('')}</div></div>`;
 
 // One real result per category. `sample` fills the tool with its own example and `run` starts it;
-// `input` replaces the example. `narrow` uses the phone layout, for results that are too wide to read
+// `input` replaces the example. `narrow` uses the phone layout (or a given width), for results that are too wide to read
 // here otherwise, and `parent` widens the picture from the labelled element to the panel around it.
+// Form tools have no labelled result: `field` names their input and `list` takes the list of results.
 const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const jwt = (header, payload) =>
   `${base64url(header)}.${base64url(payload)}.${base64url('example')}`;
@@ -138,6 +140,107 @@ const CAPTURES = {
   },
 };
 
+// The same for each guide, with input that shows what the guide is about.
+const GUIDE_CAPTURES = {
+  'base64-is-not-encryption': {
+    tool: 'base64-decoder',
+    input: Buffer.from(
+      'DB_HOST=db.internal\nDB_USER=reports\nDB_PASSWORD=Winter-2026\nAPI_KEY=example-key-42\n',
+    ).toString('base64'),
+    run: 'Decode Base64',
+    result: 'Decoded output',
+  },
+  'escape-html': {
+    tool: 'html-entity-encoder',
+    input: '<img src=x\n  onerror="alert(1)">\n<b>Tom & Jerry</b>',
+    run: 'Encode Entities',
+    result: 'Encoded HTML entities',
+  },
+  'fix-invalid-json': {
+    tool: 'json-validator',
+    input: '{\n  "name": "Ada",\n  "roles": ["admin", "editor",],\n}',
+    run: 'Validate JSON',
+    result: 'Input JSON',
+  },
+  'fix-xml-errors': {
+    tool: 'xml-validator',
+    input:
+      '<order id="1042">\n  <company>Tom & Jerry</company>\n  <item>Keyboard</item>\n  <total>49.90</total>\n</order>',
+    run: 'Validate XML',
+    result: 'Input XML',
+  },
+  'json-minification': {
+    tool: 'json-minifier',
+    input:
+      '{\n  "id": 7203685477580712345,\n  "price": 12.50,\n  "tags": ["new", "sale"],\n  "stock": { "berlin": 4, "pune": 11 },\n  "active": true\n}',
+    run: 'Minify JSON',
+    result: 'Minified output',
+  },
+  'json-vs-yaml': {
+    tool: 'json-to-yaml',
+    input: '{"service":"billing","version":"1.10","replicas":2,"ports":[8080,9090],"debug":false}',
+    run: 'Convert to YAML',
+    result: 'YAML output',
+  },
+  'jwt-base64url': {
+    tool: 'jwt-decoder',
+    input: jwt({ alg: 'HS256', typ: 'JWT' }, { name: 'Zoë', role: 'editor' }),
+    run: 'Decode JWT',
+    result: 'Decoded Token',
+  },
+  'large-numbers-in-json': {
+    tool: 'json-formatter',
+    input:
+      '{"id":7203685477580712345,"max_safe":9007199254740991,"id_str":"7203685477580712345","price":12.50}',
+    run: 'Format JSON',
+    result: 'Formatted output',
+  },
+  'read-cron-expressions': {
+    tool: 'cron-expression-parser',
+    field: '30 6 * * 1',
+    run: 'Explain Cron',
+    list: true,
+    narrow: 520,
+  },
+  'unix-timestamps': {
+    tool: 'unix-timestamp-converter',
+    field: '2147483647',
+    run: 'Convert Timestamp',
+    list: true,
+    narrow: 520,
+  },
+  'url-encoding': {
+    tool: 'url-encoder',
+    input: 'fish & chips, 50% off + café',
+    run: 'Encode URL',
+    result: 'Percent-encoded output',
+    narrow: true,
+  },
+  'uuid-v4-vs-v7': {
+    tool: 'uuid-generator',
+    result: 'Generated UUIDs',
+    narrow: true,
+    parent: true,
+  },
+  'verify-file-checksum': {
+    tool: 'hash-generator',
+    input: 'abc',
+    run: 'Generate Hash',
+    result: 'Hash',
+    narrow: true,
+  },
+};
+
+/** Titles come from the guides, so a card cannot say something else than its page. */
+const guides = readdirSync('src/content/guides')
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => {
+    const source = readFileSync(`src/content/guides/${file}`, 'utf8');
+    const title = source.match(/^title: (['"]?)(.+)\1$/m)?.[2];
+    if (!title) throw new Error(`No title in ${file}`);
+    return { id: file.slice(0, -'.md'.length), title };
+  });
+
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 // Light catching the edges of three curved sheets behind the tool.
@@ -149,7 +252,7 @@ const backdrop = [0, 1, 2]
   })
   .join('');
 
-const categoryCard = (category, shot) => `<!doctype html><meta charset="utf-8"><style>
+const toolCard = (text, shot) => `<!doctype html><meta charset="utf-8"><style>
 ${fonts}
 * { box-sizing: border-box; margin: 0 }
 body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
@@ -162,6 +265,8 @@ body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relat
 .text { position: absolute; left: 64px; top: 120px; height: 410px; width: 510px;
   display: flex; flex-direction: column; justify-content: center }
 h1 { font-size: 84px; line-height: 88px; font-weight: 650; letter-spacing: -0.04em; margin-left: -3px }
+h1.guide { font-size: 58px; line-height: 64px; letter-spacing: -0.035em; text-wrap: balance }
+.label { margin: 0 0 16px; font-size: 26px; line-height: 32px; font-weight: 600; color: #05fcc0 }
 p { margin-top: 20px; font-size: 29px; line-height: 40px; text-wrap: balance;
   color: ${token('on-surface-secondary')} }
 .url { position: absolute; left: 64px; bottom: 56px; font-size: 26px; font-weight: 500 }
@@ -172,26 +277,36 @@ p { margin-top: 20px; font-size: 29px; line-height: 40px; text-wrap: balance;
 </style>
 <svg class="backdrop" viewBox="0 0 ${WIDTH} ${HEIGHT}"><linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#05fcc0"/><stop offset="1" stop-color="#05fcc0" stop-opacity=".12"/></linearGradient>${backdrop}</svg>
 <div class="brand">${logo}CodeDataTools</div>
-<div class="text"><h1>${escapeHtml(category.name)}</h1><p>${escapeHtml(category.shortDescription)}</p></div>
+<div class="text">${text}</div>
 <div class="url">codedatatools.com</div>
 <div class="tool"><img src="data:image/png;base64,${shot.png.toString('base64')}"></div>`;
 
-async function capture(browser, site, { tool, input, run, result, narrow, parent }) {
+const categoryText = (category) =>
+  `<h1>${escapeHtml(category.name)}</h1><p>${escapeHtml(category.shortDescription)}</p>`;
+const guideText = (guide) =>
+  `<p class="label">Guide</p><h1 class="guide">${escapeHtml(guide.title.replaceAll('-', '\u2011'))}</h1>`;
+
+async function capture(browser, site, spec) {
+  const { tool, input, field, run, result, list, narrow, parent } = spec;
   const page = await browser.newPage({
-    viewport: { width: narrow ? 430 : 1440, height: 1000 },
+    viewport: { width: narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
     deviceScaleFactor: 3,
     colorScheme: 'dark',
   });
   await page.goto(`${site}/${tool}`, { waitUntil: 'networkidle' });
-  if (input) {
+  if (field) {
+    await page.locator('#fc-expression, #fc-value').fill(field);
+  } else if (input) {
     await page.locator('.cm-content').first().click();
     await page.keyboard.insertText(input);
   } else if (run) {
     await page.getByRole('button', { name: /^sample/i }).click();
   }
   if (run) await page.getByRole('button', { name: run }).click();
-  let panel = page.getByLabel(result, { exact: true }).first();
-  if (parent) panel = panel.locator('..');
+  let panel = list
+    ? page.locator('[data-workspace] dl').first()
+    : page.getByLabel(result, { exact: true }).first();
+  if (parent || list) panel = panel.locator('..');
   await panel.waitFor();
   // Let the result, the button's pressed state and the editor's cursor settle.
   await page.waitForTimeout(1000);
@@ -199,7 +314,7 @@ async function capture(browser, site, { tool, input, run, result, narrow, parent
   const { width } = await panel.boundingBox();
   const png = await panel.screenshot({ animations: 'disabled' });
   await page.close();
-  return { png, width: Math.round(width * (narrow ? 1.48 : 2)) };
+  return { png, width: Math.round(narrow ? 590 : width * 2) };
 }
 
 async function draw(browser, html, file) {
@@ -212,14 +327,20 @@ async function draw(browser, html, file) {
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-const site = option('categories');
-if (site) {
-  const only = option('only');
-  mkdirSync('public/brand/social', { recursive: true });
-  for (const category of categories.filter((c) => !only || c.id === only)) {
-    const shot = await capture(browser, site, CAPTURES[category.id]);
-    await draw(browser, categoryCard(category, shot), `public/brand/social/${category.id}.png`);
+const only = option('only');
+async function drawAll(site, items, captures, text, folder) {
+  mkdirSync(folder, { recursive: true });
+  for (const item of items.filter(({ id }) => !only || id === only)) {
+    if (!captures[item.id]) throw new Error(`No capture for ${item.id}`);
+    const shot = await capture(browser, site, captures[item.id]);
+    await draw(browser, toolCard(text(item), shot), `${folder}/${item.id}.png`);
   }
+}
+const social = 'public/brand/social';
+if (option('categories')) {
+  await drawAll(option('categories'), categories, CAPTURES, categoryText, social);
+} else if (option('guides')) {
+  await drawAll(option('guides'), guides, GUIDE_CAPTURES, guideText, `${social}/guides`);
 } else {
   await draw(browser, siteCard, out);
 }

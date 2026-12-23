@@ -66,7 +66,10 @@ faq:
     answer: 'Those are encrypted tokens, called JWE. Only the header can be read without the key.'
   - question: Should I paste a production token?
     answer: 'The tool does not send it anywhere, but a live token works like a password until it expires. Prefer a test token, and do not decode one on a shared computer.'
-relatedGuideIds: [base64-is-not-encryption]
+relatedGuideIds:
+  - jwt-base64url
+  - base64-is-not-encryption
+  - unix-timestamps
 review:
   status: approved
   reviewer: Founder

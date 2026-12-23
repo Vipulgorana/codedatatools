@@ -19,6 +19,7 @@ import {
   absoluteUrl,
   assertCanonicalPath,
   categorySocialImage,
+  guideSocialImage,
   siteEnv,
   type SiteEnv,
   type SocialImage,
@@ -192,6 +193,7 @@ export function guideSeo(o: {
     { title: o.title, description: o.description, path, ready: o.ready, env: o.env },
     {
       ogType: 'article',
+      image: guideSocialImage(o.slug, o.title),
       breadcrumb: crumbs,
       jsonLd: [
         breadcrumbList(crumbs),

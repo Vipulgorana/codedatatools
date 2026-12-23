@@ -6,7 +6,8 @@ export default {
   slug: 'url-decoder',
   name: 'URL Decoder',
   icon: 'swap_horiz',
-  shortDescription: 'Read encoded links and find broken or doubled escapes.',
+  shortDescription:
+    'Decode percent-encoded URLs to readable text and find broken or doubled escapes.',
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['percent decode', 'decode url', 'uri decoder', 'decodeuricomponent'],

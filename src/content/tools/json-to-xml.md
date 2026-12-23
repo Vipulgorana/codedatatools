@@ -83,8 +83,8 @@ faq:
   - question: Is the result valid against my XSD?
     answer: 'The tool makes well-formed XML, which only means that the syntax is right. It does not read a schema.'
 relatedGuideIds:
-  - json-minification
   - fix-invalid-json
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder

@@ -23,7 +23,8 @@ Order matches the approved design (DESIGN.md §5.10). Headings may be phrased na
 | Technical behaviour & limitations | What is preserved/changed, standards followed, token preservation vs. identical source text (whitespace removal, BOM stripping, line-ending normalisation), distinct input-size vs. output-size limits (benchmarked values), what is not supported. |
 | Troubleshooting | Prominent common errors (each distinct issue separated cleanly) in Markdown body + expandable `errorReference` `<details>` (all codes present in initial HTML, matched to engine error codes by test). Never suggest fixes that silently alter data (e.g. stripping hex prefixes or dropping bare decimals). |
 | FAQ | 3–6 (YAML Formatter: up to 10, founder 2026-12-23) concise questions covering data preservation, tool comparison, invalid input handling and size limits. Visible `<details>`; no FAQPage markup (SEO.md §4). |
-| Related tools & guides | From registry/`relatedGuideIds`; rendered automatically only when destinations are published. |
+| Related guides | From `relatedGuideIds`, most relevant first, shown right after the definition. Links go both ways: a guide lists every tool that links to it in `relatedToolIds` (tested). |
+| Related tools | From the registry; rendered automatically only when destinations are published. |
 | References | Primary sources only (RFCs, ECMA, W3C/WHATWG, MDN for platform APIs) at the bottom. URLs checked for reachability in a scheduled (non-blocking) job: `.github/workflows/references.yml`, or `pnpm check:references` locally. |
 | Privacy note (optional) | Only for `privacy: 'local'` tools, wording per SECURITY.md §6. |
 

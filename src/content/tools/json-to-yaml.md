@@ -76,7 +76,7 @@ faq:
     answer: 'Older YAML readers turn a bare 2026-12-23 into a date object. The quotes keep it as the text that your JSON held.'
 relatedGuideIds:
   - json-vs-yaml
-  - json-minification
+  - large-numbers-in-json
   - fix-invalid-json
 review:
   status: approved

@@ -18,7 +18,7 @@ export interface SocialImage {
   alt: string;
 }
 
-/** Sharing image for pages without a category, drawn by scripts/build-og-image.mjs (DESIGN.md §3.8). */
+/** Sharing image for pages without one of their own, drawn by scripts/build-og-image.mjs (DESIGN.md §3.8). */
 export const SOCIAL_IMAGE: SocialImage = {
   url: `${SITE_URL}/brand/social-card.png`,
   type: 'image/png',
@@ -33,6 +33,15 @@ export function categorySocialImage(category: CategoryDefinition): SocialImage {
     ...SOCIAL_IMAGE,
     url: `${SITE_URL}/brand/social/${category.id}.png`,
     alt: `${SITE_NAME} ${category.name}: ${category.shortDescription}`,
+  };
+}
+
+/** Sharing image of a guide, drawn by the same script. */
+export function guideSocialImage(slug: string, title: string): SocialImage {
+  return {
+    ...SOCIAL_IMAGE,
+    url: `${SITE_URL}/brand/social/guides/${slug}.png`,
+    alt: `${SITE_NAME} guide: ${title}`,
   };
 }
 

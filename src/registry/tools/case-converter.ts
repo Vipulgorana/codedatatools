@@ -6,7 +6,7 @@ export default {
   slug: 'case-converter',
   name: 'Case Converter',
   icon: 'text_fields',
-  shortDescription: 'Change names and lists between camelCase, snake_case and other styles.',
+  shortDescription: 'Convert text between camelCase, snake_case, Title Case and other styles.',
   primaryCategory: 'text-tools',
   secondaryCategories: [],
   aliases: ['camelcase converter', 'snake case converter', 'uppercase converter'],

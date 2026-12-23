@@ -8,7 +8,21 @@ review:
   status: approved
   reviewer: Founder
   date: 2026-12-23
-relatedToolIds: [json-formatter, json-diff, json-to-typescript, json-schema-validator]
+relatedToolIds:
+  - json-formatter
+  - json-diff
+  - json-to-typescript
+  - json-schema-validator
+  - csv-to-json
+  - json-minifier
+  - json-to-csv
+  - json-to-xml
+  - json-to-yaml
+  - json-validator
+  - json-viewer
+  - number-base-converter
+  - xml-to-json
+  - yaml-to-json
 ---
 
 JSON itself does not limit the size of a number. The program that reads it often does. JavaScript is exact for whole numbers up to 9007199254740991, which has 16 digits. `JSON.parse` rounds most longer IDs, and it does so without an error:
@@ -105,7 +119,9 @@ A changed `12.50` also matters when you sign or hash JSON. The value is the same
 
 ## What our tools do
 
-[JSON Formatter](/json-formatter), JSON Viewer, JSON Minifier and JSON to CSV copy the digits from your input, so you can use them to see what the server really sent. [JSON to TypeScript](/json-to-typescript) shows a notice when a sample contains an integer above the safe limit.
+[JSON Formatter](/json-formatter), [JSON Viewer](/json-viewer), [JSON Minifier](/json-minifier) and [JSON to CSV](/json-to-csv) copy the digits from your input, so you can use them to see what the server really sent. [JSON to TypeScript](/json-to-typescript) shows a notice when a sample contains an integer above the safe limit.
+
+The digits also survive a conversion with [JSON to YAML](/json-to-yaml) or [YAML to JSON](/yaml-to-json). The program that reads the new file can still round them. [JSON vs YAML](/guides/json-vs-yaml) lists other values that can change between the two formats.
 
 ## References
 
