@@ -108,8 +108,11 @@ Flat: borders + tonal shift, no shadows on cards/editors/toolbars. Floating surf
 - Geometry (re-verified in audit from the embedded SVG, 7 `<path>` elements) [R/I]: a **3×3 nine-module grid** of rounded squares (~100 units per module). Rendered as 4 isolated corner modules, 2 connected pairs drawn as single L-shaped paths (left-middle joined toward bottom-centre; top-centre joined toward right-middle), and the mint centre module. 4 + 2×2 + 1 = 9 modules. The dark-mode homepage HTML contains the same 7 paths with `#FFFFFF` outer fill and unchanged `#05FCC0` centre — consistent with the spec's dark derivation.
 - Dark: outer tiles `#FFFFFF`, centre `#05FCC0` unchanged, geometry identical [R spec]; production derives `logo-dark.svg` from the light SVG by fill substitution only, verified by a unit test comparing path data.
 - Lockup: icon left of "CodeDataTools" wordmark, 8 px gap. Header (desktop & mobile): 24 px icon + 18 px/600 wordmark. Footer: 20 px icon + 16 px/600 wordmark [R].
-- Favicons: icon only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus 180 px `apple-touch-icon.png` and a 1200×630 default OG image **[P — assets do not exist; must be produced]**.
+- Favicons: icon only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
 - Note: logo centre `#05FCC0` ≠ token `brand-mint #10B981` [R both]. Both retained as specified; flagged RISKS.md D6.
+
+### 3.8 Social sharing image [P]
+`public/brand/social-card.png`, 1200×630, used by every page. Dark theme: symbol + live-text wordmark, the homepage line "Free online tools for code, text and data", the domain, and an editor panel showing one line of JSON above the same JSON formatted. Colours come from the tokens in `global.css`, and both JSON texts are generated from one object. Draw it again with `node scripts/build-og-image.mjs`. If the picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
 
 ## 4. Layout & responsive behaviour
 
@@ -289,7 +292,7 @@ The local comparison used the desktop, mobile, dark, empty, invalid and ad-free 
 The input toolbar wraps Undo, Redo and Wrap onto a second row at mobile width. The approved mockup has a compact toolbar and top-level Copy and Download actions. The fixture puts export actions in the output panel. Its normal editor height is 320 px below the desktop breakpoint and 420 px at desktop. The empty and invalid output placeholders also differ from the exports. The fixture uses generic labels, sample content and documentation. Compare the finished tool with the six exports during T2.9, including the toolbar, editor proportions, action placement and state-specific feedback. The ad-enabled designs and manual keyboard/screen-reader review remain open.
 
 ## 9. Missing designs (must not be invented without approval)
-Tablet layouts · mobile dark mode · mobile invalid/stale/processing states · processing/cancel state (any size) · copy/download confirmation (toast) · mobile menu drawer on tool page · dark directory/category/palette · 404 page · guide page · legal pages · focus/hover states as visuals (classes exist) · OG image · apple-touch icon. Default proposals are marked [P] above and listed in TASKS.md T1.4a for design confirmation.
+Tablet layouts · mobile dark mode · mobile invalid/stale/processing states · processing/cancel state (any size) · copy/download confirmation (toast) · mobile menu drawer on tool page · dark directory/category/palette · 404 page · guide page · legal pages · focus/hover states as visuals (classes exist) · apple-touch icon. Default proposals are marked [P] above and listed in TASKS.md T1.4a for design confirmation.
 
 ## Prompt 11 candidate comparison
 

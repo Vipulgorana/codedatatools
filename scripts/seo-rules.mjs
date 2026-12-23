@@ -73,6 +73,8 @@ function analysePage(file, source) {
     descriptions: meta('name', 'description'),
     canonicals: all(/<link\b[^>]*rel="canonical"[^>]*>/g, html).map((m) => attr(m[0], 'href')),
     ogUrl: meta('property', 'og:url')[0],
+    ogImages: meta('property', 'og:image'),
+    ogImageAlt: meta('property', 'og:image:alt')[0],
     noindex: /noindex/.test(robots),
     headings: all(/<h([1-6])\b/g, html).map((m) => Number(m[1])),
     links: all(/<a\b[^>]*href="([^"]*)"/g, html).map((m) => decode(m[1])),
@@ -143,6 +145,13 @@ export function checkSeo(files, ctx) {
     else if (p.descriptions[0].length > 170) err(p.file, 'description longer than 170 chars');
     else if (p.descriptions[0].length > 160)
       warnings.push(`${p.file}: description longer than 160 chars`);
+
+    const image = p.ogImages[0] ?? '';
+    if (p.ogImages.length !== 1) err(p.file, `expected one og:image, found ${p.ogImages.length}`);
+    else if (!image.startsWith(`${SITE}/`)) err(p.file, `og:image is not on ${SITE}: ${image}`);
+    else if (!names.has(image.slice(SITE.length + 1)))
+      err(p.file, `og:image file is missing: ${image}`);
+    if (!p.ogImageAlt) err(p.file, 'og:image has no og:image:alt');
 
     if (isError) {
       if (!p.noindex) err(p.file, '404 page must be noindex');

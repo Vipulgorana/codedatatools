@@ -8,6 +8,15 @@ export const SITE_NAME = 'CodeDataTools';
 /** Open Graph requires language_TERRITORY; the copy uses US spelling. `<html lang>` stays `en`. */
 export const OG_LOCALE = 'en_US';
 
+/** One sharing image for every page, drawn by scripts/build-og-image.mjs (DESIGN.md §3.8). */
+export const SOCIAL_IMAGE = {
+  url: `${SITE_URL}/brand/social-card.png`,
+  type: 'image/png',
+  width: 1200,
+  height: 630,
+  alt: 'CodeDataTools: free online tools for code, text and data, next to a line of JSON and the same JSON formatted.',
+} as const;
+
 export type SiteEnv = 'production' | 'preview';
 
 export function siteEnv(value: string | undefined = import.meta.env.PUBLIC_SITE_ENV): SiteEnv {
