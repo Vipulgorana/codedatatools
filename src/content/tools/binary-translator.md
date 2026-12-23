@@ -49,7 +49,9 @@ faq:
     answer: No. Anyone can translate it back. It is only another way to write the same bytes.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## Common use cases

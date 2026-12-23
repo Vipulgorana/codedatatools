@@ -1,3 +1,8 @@
 allowBuilds:
   esbuild: true
   workerd: true
+
+# GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (high): only domutils 4.1.0 and later are patched, and
+# css-select 6 asks for 3.x. Build-time only, through astro > svgo. Remove when svgo uses css-select 7.
+overrides:
+  'css-select@6>domutils': 4.1.2

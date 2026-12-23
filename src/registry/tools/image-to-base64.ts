@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until the founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'image-to-base64',
   slug: 'image-to-base64',
@@ -15,8 +15,8 @@ export default {
   io: { input: ['binary', 'text'], output: ['base64', 'html', 'css'] },
   relatedToolIds: ['base64-to-image', 'base64-encoder', 'css-minifier', 'html-viewer'],
   featured: false,
-  status: 'draft',
-  lastMeaningfulModified: '2026-12-22',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'image-encode', worker: 'threshold' },
   seo: {
-    title: 'Image to Base64 Converter – Data URI, HTML & CSS',
+    title: 'Image to Base64 – Data URI, HTML & CSS',
     description:
       'Convert PNG, JPEG, GIF, WebP, AVIF, ICO or SVG images to Base64 in your browser. Copy a data URI, plain Base64, an HTML img tag or a CSS background.',
   },

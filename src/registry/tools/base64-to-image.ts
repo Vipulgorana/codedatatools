@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until the founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'base64-to-image',
   slug: 'base64-to-image',
@@ -14,8 +14,8 @@ export default {
   io: { input: ['base64'], output: ['binary'] },
   relatedToolIds: ['image-to-base64', 'base64-decoder', 'html-viewer'],
   featured: false,
-  status: 'draft',
-  lastMeaningfulModified: '2026-12-22',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 15 * 1024 * 1024,

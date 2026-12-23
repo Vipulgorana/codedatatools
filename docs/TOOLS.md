@@ -63,16 +63,16 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
 | SQL Minifier | transform | M | tokenizer (from same lib if exposed, else in-house) | Preserve string literals, quoted identifiers; comment removal rules (`--` needs newline, `/*+ hints */`) |
 
-### Encoding (`/encoding-tools`) — 9, of which 4 are drafts (see ADR-016, ADR-051)
+### Encoding (`/encoding-tools`) — 9 (see ADR-016, ADR-051)
 | Base64 Encoder | transform | S | platform APIs | UTF-8 text vs file bytes; standard vs URL-safe (RFC 4648); line wrapping option |
 | Base64 Decoder | transform | S | platform | Invalid chars/padding diagnostics; binary output → download, not render |
 | URL Encoder | transform | S | platform | Component vs full-URL mode explained (RFC 3986) |
 | URL Decoder | transform | S | platform | Malformed `%` sequences → diagnostic, not throw |
 | JWT Decoder | transform(panels) | S | in-house base64url + JSON | **Decode only, no signature verification** — prominent notice; `exp/iat/nbf` shown as dates; warn `alg: none`; never send token anywhere |
-| Image to Base64 (draft) | transform | M | in-house (ADR-051) | Type from the bytes; preview in `<img>` only |
-| Base64 to Image (draft) | transform (own output panel) | M | in-house (ADR-051) | SVG through a `data:` address; no preview above 50 million pixels |
-| Binary Translator (draft) | transform | S | in-house (ADR-051) | UTF-8, not one character per byte; error positions |
-| Hex to Text (draft) | transform | S | in-house (ADR-051) | Accepts `0x`, `\x`, colons, commas and spaces |
+| Image to Base64 | transform | M | in-house (ADR-051) | Type from the bytes; preview in `<img>` only |
+| Base64 to Image | transform (own output panel) | M | in-house (ADR-051) | SVG through a `data:` address; no preview above 50 million pixels |
+| Binary Translator | transform | S | in-house (ADR-051) | UTF-8, not one character per byte; error positions |
+| Hex to Text | transform | S | in-house (ADR-051) | Accepts `0x`, `\x`, colons, commas and spaces |
 
 ### HTML (`/html-tools`) — 5
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |

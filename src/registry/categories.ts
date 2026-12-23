@@ -53,8 +53,8 @@ export const categories = [
     name: 'Encoding Tools',
     icon: 'swap_horiz',
     intro:
-      'Utilities for Base64 (RFC 4648) and percent-encoding (RFC 3986), and for inspecting JSON Web Tokens without verifying them.',
-    shortDescription: 'Encode and decode Base64 and URLs, and decode JWTs.',
+      'Utilities for converting text and images to and from Base64 (RFC 4648), for percent-encoding (RFC 3986), binary and hex, and for inspecting JSON Web Tokens without verifying them.',
+    shortDescription: 'Convert Base64, URLs, binary and hex, and decode JWTs.',
   },
   {
     id: 'html-tools',

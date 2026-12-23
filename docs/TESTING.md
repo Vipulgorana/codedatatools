@@ -397,7 +397,7 @@ Audited the reference implementation before preview publication of `json-minifie
 
 ## 30. Prompt 26 image, binary and hex tools (2026-12-22)
 
-- **Scope:** Image to Base64, Base64 to Image, Binary Translator and Hex to Text (ADR-051). All four are drafts.
+- **Scope:** Image to Base64, Base64 to Image, Binary Translator and Hex to Text (ADR-051), published in the registry on 2026-12-23.
 - **Engines:** `index.test.ts` in `src/engines/{image-shared,image-encode,base64-image,binary-text,hex-text}`. Image tests use real files made with ImageMagick and FFmpeg (`tests/fixtures/images.ts`).
 - **Browser:** `tests/e2e-encoding/image-tools.spec.ts` and `binary-hex.spec.ts` run the built pages with the real CSP: previews, output formats, downloads, errors, 320 px and axe. One test loads an SVG with scripts, stylesheets, frames and links to a listening server in both image tools and expects no script, no connection and no navigation.
 - **Benchmarks** (`tests/perf/image-bytes.perf.ts`, Node 22.24 in a Linux container, median of 5):

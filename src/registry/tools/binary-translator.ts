@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// Spec: docs/TOOLS.md §6. Draft until the founder reviews content and approves publication.
+// Spec: docs/TOOLS.md §6.
 export default {
   id: 'binary-translator',
   slug: 'binary-translator',
@@ -15,8 +15,8 @@ export default {
   io: { input: ['text'], output: ['text'] },
   relatedToolIds: ['hex-to-text', 'base64-encoder', 'html-entity-encoder', 'url-encoder'],
   featured: false,
-  status: 'draft',
-  lastMeaningfulModified: '2026-12-22',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,

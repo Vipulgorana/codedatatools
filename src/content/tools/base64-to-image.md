@@ -53,7 +53,9 @@ faq:
     answer: No. You get the original bytes back, so nothing is lost or compressed again.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## Common use cases
