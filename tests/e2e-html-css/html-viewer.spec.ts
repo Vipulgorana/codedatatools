@@ -38,14 +38,18 @@ test('html-viewer: sample, styles, stale state, phone width, history and axe', a
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 
   const phone = page.getByRole('button', { name: 'Phone width', exact: true });
-  await phone.click();
-  await expect(phone).toHaveAttribute('aria-pressed', 'true');
+  if ((page.viewportSize()?.width ?? 0) >= 640) {
+    await phone.click();
+    await expect(phone).toHaveAttribute('aria-pressed', 'true');
+  } else {
+    await expect(phone, 'a phone is already that narrow').toBeHidden();
+  }
   expect((await frame.boundingBox())?.width).toBeLessThanOrEqual(390);
   await expect(frameOf(page).locator('body')).toHaveCSS('margin-left', '8px');
 
   const tablet = page.getByRole('button', { name: 'Tablet width', exact: true });
   await tablet.click();
-  await expect(phone).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[aria-pressed=true]', { hasText: 'Phone width' })).toHaveCount(0);
   expect((await frame.boundingBox())?.width).toBe(768);
   await expect(frameOf(page).locator('body')).toHaveCSS('margin-left', '32px');
   await tablet.click();
@@ -59,6 +63,7 @@ test('html-viewer: sample, styles, stale state, phone width, history and axe', a
   await expect(page.locator('[data-stale-badge]')).toBeVisible();
 
   await page.setViewportSize({ width: 320, height: 700 });
+  await expect(phone, 'a phone is already that narrow').toBeHidden();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

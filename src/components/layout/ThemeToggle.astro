@@ -20,7 +20,14 @@ import { iconButtonClass } from '../ui/variants';
 </button>
 
 <script>
-  import { applyPref, nextPref, readPref, toggleLabel, writePref } from '../../lib/theme';
+  import {
+    applyPref,
+    applyThemeColor,
+    nextPref,
+    readPref,
+    toggleLabel,
+    writePref,
+  } from '../../lib/theme';
 
   const storage = (() => {
     try {
@@ -37,6 +44,7 @@ import { iconButtonClass } from '../ui/variants';
     button.addEventListener('click', () => {
       pref = nextPref(pref);
       applyPref(root, pref);
+      applyThemeColor(document, pref);
       writePref(storage, pref);
       button.setAttribute('aria-label', toggleLabel(pref));
     });
@@ -47,6 +55,7 @@ import { iconButtonClass } from '../ui/variants';
     if (e.key !== 'cdt:theme') return;
     const pref = readPref(storage);
     applyPref(root, pref);
+    applyThemeColor(document, pref);
     for (const b of document.querySelectorAll('[data-theme-toggle]'))
       b.setAttribute('aria-label', toggleLabel(pref));
   });

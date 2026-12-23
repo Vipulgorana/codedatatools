@@ -60,3 +60,14 @@ export function applyPref(
   if (pref !== 'system') root.classList.add(pref);
   root.setAttribute('data-theme-pref', pref);
 }
+
+/** `media` value for one theme-color tag, so the phone's browser bar follows the chosen theme. */
+export function themeColorMedia(scheme: string, pref: ThemePref): string {
+  if (pref === 'system') return `(prefers-color-scheme: ${scheme})`;
+  return scheme === pref ? 'all' : 'not all';
+}
+
+export function applyThemeColor(doc: Document, pref: ThemePref): void {
+  for (const meta of doc.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'))
+    meta.media = themeColorMedia(meta.dataset.scheme ?? '', pref);
+}

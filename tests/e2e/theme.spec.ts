@@ -69,6 +69,25 @@ test.describe('theme', () => {
     expect(await bg(page)).toBe(DARK);
   });
 
+  test('the browser bar colour follows the chosen theme, also after a reload', async ({ page }) => {
+    const active = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')]
+          .filter((m) => matchMedia(m.media).matches)
+          .map((m) => m.content),
+      );
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    expect(await active()).toEqual(['#ffffff']);
+    await toggle(page).click();
+    await toggle(page).click();
+    expect(await active()).toEqual(['#0b0f14']);
+    await page.reload();
+    expect(await active()).toEqual(['#0b0f14']);
+    await toggle(page).click();
+    expect(await active(), 'system again').toEqual(['#ffffff']);
+  });
+
   test('toggle is keyboard operable', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');

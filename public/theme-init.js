@@ -11,6 +11,11 @@
   } catch {
     /* storage unavailable (private mode, blocked): fall back to system */
   }
-  if (pref !== 'system') root.classList.add(pref);
+  if (pref !== 'system') {
+    root.classList.add(pref);
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.setAttribute('media', meta.getAttribute('data-scheme') === pref ? 'all' : 'not all');
+    });
+  }
   root.setAttribute('data-theme-pref', pref);
 })();
