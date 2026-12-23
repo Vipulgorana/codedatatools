@@ -1,6 +1,6 @@
 # SEO research
 
-Started as Prompt 12A. The newest results are in the two "Prompt 26" sections below.
+Started as Prompt 12A. **Current build order: "Ranked build list (2026-12-23)" at the end.** Earlier sections are kept as evidence.
 
 Evidence: founder-supplied Semrush Keyword Overview screenshots dated 16 December 2026, US desktop. Values are transcribed estimates. KD is Semrush's organic difficulty score. CPC is an advertiser metric in USD. Zero is the displayed figure. These rows overlap in search intent and cannot be summed into expected traffic.
 
@@ -226,3 +226,73 @@ Source: Google Keyword Planner historical metrics, exported by the founder. All 
 ### Next measurement
 
 This replaces the Keyword Planner request above. Next: Search Console queries after launch. KD still needs Semrush or a similar source.
+
+## Ranked build list (2026-12-23)
+
+This replaces the earlier proposed orders. It has two parts: changes to pages we have, and new tools. The founder allowed recommended work and publishing in the registry on 2026-12-23. Production deployment still needs his approval.
+
+### What the evidence can and cannot say
+
+- **Nothing here predicts a ranking.** The site is not live, so there is no Search Console data. The order is a judgement from visible demand, how distinct the task is, and effort.
+- US volumes are from public Semrush overview pages, which show at most five keywords per site. Worldwide ranges are from the Keyword Planner export above. The two cannot be added or compared directly.
+- KD is unknown for every new tool below. Position is the rank of the source site, not ours.
+- Pages for curlconverter.com, json2csharp.com, jsonpath.com, chmod-calculator.com, transform.tools and quicktype.io could not be read. Missing data is not low demand.
+
+### New demand found
+
+| Keyword | US/mo | Position of the source site | Month | Source |
+|---|---:|---:|---|---|
+| svg viewer | 5,400 | 1 | Nov 2026 | [svgviewer.dev](https://it.semrush.com/website/svgviewer.dev/overview) |
+| svg document viewer | 4,400 | 1 | Nov 2026 | same |
+| svg file viewer | 2,900 | 1 | Nov 2026 | same |
+| svg reader | 2,400 | 1 | Nov 2026 | same |
+| svg to png | 33,100 | 6 | Nov 2026 | same |
+| rgb color picker | 27,100 | 8 | Nov 2026 | [rgbacolorpicker.com](https://www.semrush.com/website/rgbacolorpicker.com/overview/) |
+| rgba color picker | 1,600 | 1 | Nov 2026 | same |
+| hex to rgba | 1,300 | 1 | Nov 2026 | same |
+| html minifier | 1,300 | 2 | Nov 2026 | [minifier.org](https://zh.semrush.com/website/minifier.org/overview) |
+| minify html | 1,300 | 2 | Nov 2026 | same |
+| html viewer online | 9,900 | 10 | Nov 2026 | same |
+| remove line breaks | 2,400 | 1 | Oct 2026 | [textfixer.com](https://www.semrush.com/website/textfixer.com/overview/) |
+
+"hex converter" (823,000) and "binary converter" (1,220,000) are still not used: their intent is unclear.
+
+### New tools, in build order
+
+| # | Tool | Evidence | Effort | What it must do to deserve a page |
+|---:|---|---|---|---|
+| 1 | **SVG Viewer** | Four viewer terms from 2,400 to 5,400 US/mo, one clear intent, nothing like it on the site | M | Open a file or paste code, zoom, light, dark and checkerboard background, size and `viewBox`, plain warnings for scripts and external files. Reuse `ImagePreview.tsx` and `image-shared`: under ADR-051 an SVG is only ever drawn in `<img>` |
+| 2 | **YAML Validator** | "yaml validator" 10K–100K worldwide, the same range as "yaml formatter"; it fell one range in a year | S | Give a verdict and the exact line and column, and never rewrite the file. Also warn about duplicate keys and values that YAML 1.1 parsers read differently (`yes`, `no`, `on`, `off`). Say that it checks syntax, not a Kubernetes or other schema. Move the "yaml validator" alias here from YAML Formatter |
+| 3 | **SVG to PNG** | "svg to png" 33,100 US/mo, but the first site for "svg viewer" is only sixth here | S after 1 | Its own page because the output differs: width, height, scale, transparent or solid background, download. Build after 1 and link both ways. Test canvas export in WebKit and with `foreignObject` first |
+| 4 | **Color Converter** (HEX, RGB, HSL, OKLCH) | "hex to rgba" 1,300 and "rgba color picker" 1,600 US/mo. Google has shown [its own converter](https://searchengineland.com/google-puts-rgb-hex-color-converter-search-results-rgb-hex-queries-260832) since 2016, so many searches may end without a click | M | One page for all formats, alpha included, plus a contrast ratio. It gives the two-tool CSS category a third member |
+| 5 | **JSON Schema Generator** | "json schema generator" 1K–10K worldwide, same as the validator | M | Infer a 2020-12 schema from a sample. Evaluate the inference in `json-to-typescript`. Say that a schema guessed from one sample needs review, and offer the validator next |
+| 6 | **Remove Duplicate Lines** (with sort and trim) | No volume visible for the main term; "remove line breaks" is 2,400 US/mo. Offered by convertcase.net and w3schools.com | S | One page with options, not one page per option |
+
+**Needs the founder: HTML Minifier.** "html minifier" is 10K–100K worldwide and 1,300 US/mo. ADR-042 rejected an in-house version because it could silently change pages, and that risk is unchanged. A limited version that only removes comments and shortens whitespace, and leaves `pre`, `textarea`, scripts and styles alone, might avoid it, but it needs a new ADR that replaces ADR-042.
+
+**Hold, no demand visible:** JavaScript formatter or minifier (also needs a full parser), cURL converter, JSONPath tester, chmod calculator, subnet calculator, TOML converter, JSON to TOON (many launches, no measured searches). **Hold, large:** editing in JSON Viewer ("json editor online" 9,900 US/mo, KD 40, 10K–100K worldwide) is the best of these once 1 to 3 are done.
+
+**Do not build:** separate pages for "hex to decimal", "decimal to binary" and similar pairs. Number Base Converter already does them all, and near-identical pages for similar queries are what Google calls [doorway abuse](https://developers.google.com/search/docs/essentials/spam-policies).
+
+### Existing pages, in order
+
+Measured on the preview build of `2f99d78`: 80 sitemap pages, titles, descriptions, visible words in `<main>`, and links from other pages' `<main>`.
+
+| # | Change | Evidence | Effort |
+|---:|---|---|---|
+| 1 | **Category pages.** Give each its own search title and a full description. Expand SQL, CSS, Text and Generators with help on choosing between the tools | Titles are only the category name ("CSS Tools"). Descriptions are 22 to 89 characters. SQL has 46 visible words, CSS 44, Text 76, Generators 104; JSON has 432 | S |
+| 2 | **HTML Viewer:** a full-page preview and a tablet width next to "Phone width" | Largest clear-intent term we have: "html viewer" 49,500 US/mo and 100K–1M worldwide. [codeshack.io](https://codeshack.io/html-viewer/) has both. Keep scripts off (ADR-050) and say so early | S–M |
+| 3 | **Unix Timestamp Converter:** lead the title with "Epoch Converter"; keep the H1 | "epoch converter" is 100K–1M, "unix timestamp converter" 10K–100K | S |
+| 4 | **Number Base Converter:** lead the title with "Hex to Decimal"; keep the H1 | "hex to decimal" is 100K–1M, "number base converter" 1K–10K. Dedicated sites hold the top places | S |
+| 5 | **Cron page:** say "generator" in the title instead of "schedule builder" | "cron expression generator" is 1K–10K, "cron schedule builder" 10–100 | S |
+| 6 | **Links** to SQL Minifier, SQL Formatter, CSS Minifier, CSV to JSON, Regex Tester, Password Generator and the two image tools, where a reader would want them | 3 or 4 pages link to each | S |
+| 7 | **Guide: how to open and view a JSON file**, linked to JSON Viewer | "how do i view a json file" 480 (KD 39) and "how to view a json file" 260 (KD 24) US/mo. Small, but among the lowest KD we have measured | S |
+
+Titles stay within 60 characters with the site name, and a new title must describe what the page really does. Do not rewrite pages only to make them longer.
+
+### What will matter more than any item above
+
+- **The production launch.** A `noindex` preview earns no visits and no query data. After launch, submit the sitemap in Search Console and rework this list from queries in positions 4 to 20.
+- **Being useful in a way others are not.** Google's [guide for its AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (updated 2026-12-02) asks for content that is not a commodity. It says special files such as `llms.txt`, special markup and splitting text into small pieces are not needed. Our real differences are exact error positions, lossless numbers and local processing.
+- **Not publishing for volume.** Google's spam policy covers many pages made mainly to rank. Each tool above needs its own task, tests and text, or it should not ship.
+- **Genuine mentions** from people who use the tools. No bought links, fake reviews or invented usage numbers.
