@@ -13,6 +13,9 @@ export interface CompareEditorsProps {
   rightFileRef: RefObject<HTMLInputElement | null>;
   leftLabel: string;
   rightLabel: string;
+  /** Used in the button names, for example "Upload Left". */
+  leftName?: string;
+  rightName?: string;
   leftUploadAriaLabel: string;
   rightUploadAriaLabel: string;
   leftPlaceholder: string;
@@ -36,6 +39,8 @@ export function CompareEditors(props: CompareEditorsProps) {
     rightFileRef,
     leftLabel,
     rightLabel,
+    leftName = 'Left',
+    rightName = 'Right',
     leftUploadAriaLabel,
     rightUploadAriaLabel,
     leftPlaceholder,
@@ -69,10 +74,10 @@ export function CompareEditors(props: CompareEditorsProps) {
             onChange={(e) => onUpload('left', e.target.files?.[0])}
           />
           <ToolbarButton icon="upload" onClick={() => leftFileRef.current?.click()}>
-            Upload Left
+            Upload {leftName}
           </ToolbarButton>
           <ToolbarButton icon="delete" onClick={() => leftRef.current?.setText('')}>
-            Clear Left
+            Clear {leftName}
           </ToolbarButton>
         </div>
         <div className="h-[min(40dvh,340px)]">
@@ -106,10 +111,10 @@ export function CompareEditors(props: CompareEditorsProps) {
             onChange={(e) => onUpload('right', e.target.files?.[0])}
           />
           <ToolbarButton icon="upload" onClick={() => rightFileRef.current?.click()}>
-            Upload Right
+            Upload {rightName}
           </ToolbarButton>
           <ToolbarButton icon="delete" onClick={() => rightRef.current?.setText('')}>
-            Clear Right
+            Clear {rightName}
           </ToolbarButton>
           <ToolbarButton icon="wrap_text" pressed={wrap} onClick={onToggleWrap}>
             Wrap

@@ -16,6 +16,7 @@ const EXPECTED: Record<string, string[]> = {
     'JSON Validator',
     'JSON Viewer',
     'JSON Repair',
+    'JSON Schema Validator',
     'JSON Diff',
     'JSON to CSV',
     'CSV to JSON',

@@ -183,7 +183,7 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 
 **Recommendation:** approve 1 and 2 as the next batch. Hold 3 to 5 until volumes or Search Console data exist. The production launch matters more than any of them: without it no tool can earn a visit, and the current pages produce no query data.
 
-**Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold.
+**Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold. **Update 2026-12-23:** the founder approved building the rest of the shortlist. JSON Schema Validator exists as a draft (ADR-055).
 
 **Founder decision 2026-12-23:** 3 to 5 are approved to build. Keyword Planner (all locations) puts "xml viewer" and "xml viewer online" at 10,000 to 100,000 searches a month each. XML Viewer exists as a draft (ADR-054); publishing it needs a separate approval.
 

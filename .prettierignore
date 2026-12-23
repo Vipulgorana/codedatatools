@@ -4,6 +4,7 @@ dist/
 node_modules/
 pnpm-lock.yaml
 tests/fixtures/json-suite/test_parsing/
+tests/fixtures/json-schema-suite/*.json
 # Documentation is hand-formatted; do not reflow it.
 *.md
 docs/

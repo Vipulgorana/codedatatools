@@ -495,3 +495,19 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
 - **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
 - **Not covered:** physical devices and screen readers.
+
+## 40. JSON Schema Validator (2026-12-23)
+
+- **Engine:** `src/engines/json-schema-validate`. `suite.test.ts` runs the official JSON Schema Test Suite for drafts 4 to 2020-12 (`tests/fixtures/json-schema-suite`): 6,865 cases pass. Five kinds of file are left out by name, and 39 cases need another document; the test fails if that number changes. `index.test.ts` covers what the suite does not: positions, messages, exact numbers, warnings, limits.
+- **Browser:** `tests/e2e-json-tools/json-schema-validator.spec.ts` runs the built page with the real CSP: errors and jumps, versions, formats, a pattern that never ends, 200 nested levels, no request to an address in the schema, 320 px and axe.
+- **Benchmarks** (`tests/perf/json-schema.perf.ts`, Node 22.24 in a Linux container, median of 5, a list of orders with formats, a pattern and references):
+
+| Input | Valid | With errors |
+|---|---:|---:|
+| 128 KiB | 20 ms | 9 ms |
+| 1 MiB | 134 ms | 52 ms |
+| 5 MiB | 696 ms | 252 ms |
+| 10 MiB | 1,376 ms | 472 ms |
+
+- Documents with errors are faster because listing stops at 200.
+- **Not covered:** phones were not benchmarked; no screen reader or physical device was used.

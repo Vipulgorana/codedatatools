@@ -501,3 +501,20 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** `micromark` with its GFM extension or `markdown-it`: well tested, but a new runtime dependency that needs founder approval, and the preview would still need a tree or a frame. `micromark` was used once, outside the repository, to compare 70,000 random documents; the differences reviewed were bare addresses in unusual places, white space, or cases where our result follows the specification's own algorithm. The frame of `ADR-050`: it would reload on every key press, lose the scroll position and need a second route with a weaker style policy.
 
 **Consequences.** We maintain about 1,700 lines of parser and HTML writer. Footnotes, alerts, emoji codes, front matter, diagrams and maths are not supported, and the page says so. Showing remote images would need a CSP change and a decision by the founder.
+
+## ADR-056 JSON Schema Validator: in-house interpreter — Proposed (2026-12-23; Prompt 26)
+
+**Context.** The founder approved building this tool. Ajv, the usual library, turns a schema into JavaScript at runtime and needs `unsafe-eval`, which our CSP and `AGENTS R9` forbid. `@cfworker/json-schema` interprets the schema, but would be a new runtime dependency (`AGENTS R3`), works on parsed JavaScript values, and so gives no line numbers and rounds large numbers.
+
+**Decision.**
+1. Write the validator in-house (`src/engines/json-schema-validate`) on the existing lossless JSON tree. No new dependency.
+2. Support drafts 4, 6, 7, 2019-09 and 2020-12. `$schema` decides; without it, 2020-12 applies. Users can override it.
+3. Never load another file. A reference that leaves the schema is an error that says how to include the other schema. The meta-schemas are not built in; the tool checks the keywords itself, with its own messages.
+4. Check `format` by default, although the standard makes it optional since 2019-09. A switch turns it off.
+5. Warn where the standard is silent but people lose time: misspelled keywords, keywords of another version, rules ignored next to `$ref`.
+6. Run only in the worker with a 15 s limit, because a pattern or a branching schema can take very long.
+7. Reuse the `compare` template. An optional registry field, `inputNames`, names the two inputs.
+
+**Evidence.** The official test suite runs in `suite.test.ts`: 6,865 cases pass. Not run: files about features we do not have (remote files, custom vocabularies, content decoding, `idn-hostname`) and 39 cases that need another document, counted in the test.
+
+**Consequences.** We maintain the validator ourselves; a new draft means work. Checking is recursive, so nesting is limited to 200 levels. The tool stays `draft` until the founder approves its content.

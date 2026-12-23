@@ -21,6 +21,8 @@ const PAYLOADS: Record<string, string> = {
   'url-decoder': encodeURIComponent(MARKUP),
   'html-entity-decoder': MARKUP.replaceAll('<', '&lt;'),
   'json-unescape': JSON.stringify(MARKUP),
+  // Used as the schema and as the data: the missing property puts the name into an error message.
+  'json-schema-validator': JSON.stringify({ title: MARKUP, required: [MARKUP] }),
   'image-to-base64': SVG,
   'base64-to-image': `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`,
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),

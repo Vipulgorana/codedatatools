@@ -141,7 +141,7 @@ describe('search index payload', () => {
         'path',
       ].sort(),
     );
-    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(15);
+    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(16);
     const json = JSON.stringify(idx);
     expect(json).not.toMatch(/"status"|"engine"|"seo"|"references"/);
   });

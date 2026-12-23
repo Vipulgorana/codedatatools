@@ -713,4 +713,77 @@ export const claims: readonly Claim[] = [
     quoted: false,
     code: 'MARKDOWN_NESTING_LIMIT',
   },
+  // json-schema-validator: the input is a schema and data pair, so the page shows only parts of it.
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"minLenght": 3}', right: '"a"' }),
+    quoted: false,
+    contains: ['Valid: '],
+    code: 'SCHEMA_KEYWORD_UNKNOWN',
+    message: 'Did you mean "minLength"?',
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"minimum": 5}', right: '"abc"' }),
+    quoted: false,
+    contains: ['Valid: '],
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"properties": {"email": {"required": true}}}', right: '{}' }),
+    quoted: false,
+    code: 'SCHEMA_INVALID',
+    message: '"required" must be a list of property names',
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"$ref": "address.json"}', right: '1' }),
+    quoted: false,
+    code: 'SCHEMA_REF_UNRESOLVED',
+    message: 'other files are not downloaded',
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"items": [{}]}', right: '[1]' }),
+    quoted: false,
+    code: 'SCHEMA_INVALID',
+    message: 'In 2020-12, "items" takes one schema.',
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"pattern": "[0-9]{4}"}', right: '"abc12345"' }),
+    quoted: false,
+    contains: ['Valid: '],
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"pattern": "^[0-9]{4}$"}', right: '"abc12345"' }),
+    quoted: false,
+    contains: ['Not valid: 1 error.'],
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({ left: '{"format": "idn-hostname"}', right: '"-"' }),
+    quoted: false,
+    contains: ['Valid: '],
+    code: 'SCHEMA_FORMAT_UNKNOWN',
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({
+      left: '{"$defs": {"a": {"$id": "address.json", "type": "string"}}, "$ref": "address.json"}',
+      right: '1',
+    }),
+    quoted: false,
+    contains: ['Expected string'],
+  },
+  {
+    tool: 'json-schema-validator',
+    input: JSON.stringify({
+      left: '{"allOf": [{"properties": {"a": {}}}], "unevaluatedProperties": false}',
+      right: '{"a": 1, "b": 2}',
+    }),
+    quoted: false,
+    contains: ['Property "b" is not allowed here'],
+  },
 ];

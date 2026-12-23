@@ -146,6 +146,8 @@ Ongoing.
 
 **Third batch (founder approved building, 2026-12-23):** Markdown Viewer is built as a draft (ADR-055, TESTING.md §37). **Open, with the founder:** content review and approval to publish. On publishing: set the status, mention Markdown in the HTML category text and link to it from HTML Viewer and HTML Formatter.
 
+**JSON Schema Validator (founder approved building the shortlist, 2026-12-23):** built as a draft (ADR-056, TESTING.md §40). **Open, with the founder:** content review and approval to publish. On publishing: set the status, the review and `lastMeaningfulModified`, add the tool to the "Validate and Repair" group and link to it from JSON Validator, whose FAQ now sends people to Ajv.
+
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
 

@@ -99,7 +99,7 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
     }
   });
 
-  it('isolated fixture of all JSON tools (12 from Prompt 13 and CSV to JSON) yields valid breadcrumbs, routes, and search discovery', () => {
+  it('isolated fixture of all JSON tools (12 from Prompt 13, CSV to JSON and JSON Schema Validator) yields valid breadcrumbs, routes, and search discovery', () => {
     const jsonCat = registry.categories.find((c) => c.id === 'json-tools');
     expect(jsonCat).toBeDefined();
     if (!jsonCat) return;
@@ -120,8 +120,10 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
       expect(seo.breadcrumb.map((b) => b.path)).toEqual(['/', '/json-tools', `/${tool.slug}`]);
     }
     const idx = buildSearchIndex(publishedJsonRegistry);
-    expect(idx.tools).toHaveLength(13);
-    expect(idx.tools.map((r) => r.id).sort()).toEqual([...JSON_IDS, 'csv-to-json'].sort());
+    expect(idx.tools).toHaveLength(14);
+    expect(idx.tools.map((r) => r.id).sort()).toEqual(
+      [...JSON_IDS, 'csv-to-json', 'json-schema-validator'].sort(),
+    );
   });
 
   it('shared scanner and lossless AST preserve strict equivalence and diagnostics across engines', () => {
