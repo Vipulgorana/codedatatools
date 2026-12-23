@@ -43,6 +43,13 @@ test('html-viewer: sample, styles, stale state, phone width, history and axe', a
   expect((await frame.boundingBox())?.width).toBeLessThanOrEqual(390);
   await expect(frameOf(page).locator('body')).toHaveCSS('margin-left', '8px');
 
+  const tablet = page.getByRole('button', { name: 'Tablet width', exact: true });
+  await tablet.click();
+  await expect(phone).toHaveAttribute('aria-pressed', 'false');
+  expect((await frame.boundingBox())?.width).toBe(768);
+  await expect(frameOf(page).locator('body')).toHaveCSS('margin-left', '32px');
+  await tablet.click();
+
   await preview(page, '<p id="p" style="color: rgb(1, 2, 3)">second</p>');
   await expect(frameOf(page).locator('#p')).toHaveCSS('color', 'rgb(1, 2, 3)');
   expect(await page.evaluate(() => history.length), 'Back must leave the page').toBe(entries);
@@ -60,6 +67,43 @@ test('html-viewer: sample, styles, stale state, phone width, history and axe', a
 
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(frame).toHaveCount(0);
+});
+
+test('html-viewer: large view keeps our bar and a margin around the page', async ({ page }) => {
+  await page.goto('/html-viewer');
+  const open = page.getByRole('button', { name: 'Large view', exact: true });
+  await expect(page.getByRole('button', { name: /^Large view/ })).toBeDisabled();
+  await preview(page, '<p id="p" style="position: fixed; inset: 0">fills its frame</p>');
+  await open.press('Enter'); // a click does not focus a button in WebKit
+  const dialog = page.getByRole('dialog', { name: 'Large preview of your HTML' });
+  await expect(dialog).toBeVisible();
+  const frame = page.locator('[data-preview-frame]');
+  await expect(frame, 'one document at a time').toHaveCount(1);
+  await expect(frame).toHaveAttribute('sandbox', '');
+  await expect(frameOf(page).locator('#p')).toBeVisible();
+
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const box = await dialog.boundingBox();
+  const inner = await frame.boundingBox();
+  if (!box || !inner) throw new Error('no box');
+  expect(box.x).toBeGreaterThan(8); // ADR-050 rule 5: it never fills the window
+  expect(box.y).toBeGreaterThan(8);
+  expect(box.x + box.width).toBeLessThan(width - 8);
+  expect(box.y + box.height).toBeLessThan(height - 8);
+  expect(inner.y).toBeGreaterThan(box.y + 30);
+  expect(inner.y + inner.height).toBeLessThan(box.y + box.height);
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+  await expect(frameOf(page).locator('#p')).toBeVisible();
+  await open.click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
 });
 
 test('html-viewer: only this route gets the relaxed style policy', async ({ request }) => {

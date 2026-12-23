@@ -432,6 +432,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Second correction (2026-12-23).** The Firefox test failed now and then: a pasted page's relative image was requested from our own host. Firefox starts loading images while it is still parsing, sometimes before the policy in the document applies, and until then only the inherited page policy holds, which allowed `img-src 'self'`. In Firefox 162, 60 previews caused 30 such requests, all to our own host; other hosts were always blocked by the page policy. With `'self'` removed from this route's `img-src` there were none. The page itself used no image files except the tab icons, which it now embeds as `data:` addresses.
 
+**Large view (2026-12-23).** Tablet width and a large view were added. The large view stays inside rule 5: it is a dialog with our title bar, a border and a 16 px margin on every side, it opens only from our button, and it uses the same locked frame. A browser test measures the margin.
+
 **Consequences.** Pages that depend on JavaScript or remote files will look incomplete. Links do nothing, including links within the page. If inline styles were ever injected into `/html-viewer` itself, the policy there would no longer stop them. If ads are later enabled on tool pages (`ADR-012`), this page must stay without them, because `frame-src 'none'` and the clear boundary around the preview both depend on it. Option B becomes the choice if running JavaScript is ever wanted.
 
 ## ADR-051 Image and byte tools: showing user images, in-house engines — Accepted (founder approved building the four drafts, 2026-12-22; Prompt 26)
