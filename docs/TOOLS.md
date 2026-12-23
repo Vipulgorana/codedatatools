@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (56 tools, 10 categories)
+## 3. Provisional catalogue (57 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -97,10 +97,11 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Password Generator | generate | S | `crypto.getRandomValues` + rejection sampling | No modulo bias; entropy shown as computed bits; never `Math.random`; nothing stored |
 | Random String Generator | generate | S | shared with Password | Character set options |
 
-### Text (`/text-tools`) — 3
+### Text (`/text-tools`) — 4
 | Case Converter | transform | S | in-house | Unicode-aware (`toLocaleUpperCase` locale choice documented) |
 | Word Counter | stats | S | `Intl.Segmenter` | Define "word" per Segmenter; counts for chars (graphemes), bytes, lines |
 | Text Diff | compare | M | `diff` (jsdiff, candidate) | Myers diff cost on large inputs → worker + limits |
+| Remove Duplicate Lines | transform | S | in-house | Keep first, last, single or repeated lines; sort, trim, ignore case, empty lines; one page for all options |
 
 ### YAML (`/yaml-tools`) — 3
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
@@ -322,6 +323,8 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Case Converter** (`transform`) — Opt: UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE. How: in-house; word splitting via `Intl.Segmenter` + case-boundary rules. Edge: acronyms (`HTTPServer`), digits, punctuation inside words (a dot splits, an apostrophe is dropped), non-Latin scripts (no case), locale (Turkish dotless i — default locale-independent). Tests: fixture table per mode. Docs: splitting rules.
 **Word Counter** (`stats`) — Out: words, characters (graphemes), characters without spaces, bytes (UTF-8), lines, paragraphs, sentences (approximate), reading time (assumption stated). How: `Intl.Segmenter`. Edge: CJK (no spaces), emoji sequences. Tests: fixtures incl. CJK/emoji. Docs: definitions of each metric.
 **Text Diff** (`compare`) — Opt: line/word/char granularity; ignore whitespace; ignore case. Auto-compare pauses above the soft limit, as in JSON Diff. How: `diff` (jsdiff) candidate in worker. Lim: timeout + size limit. Tests: fixture diffs. Docs: algorithm (Myers) and limits.
+
+**Remove Duplicate Lines** (`transform`) — In: lines of text. Out: lines. Opt: which copies stay, sort (numbers by value), ignore case, trim, empty lines. Edge: blank lines separate groups and are not duplicates; line break kind is kept; lines that differ only in outer spaces give a note. Lim: 10 MiB. Tests: each option, 200,000 lines against a `Set`. Docs: what counts as the same line. One page, not one per option.
 
 ### YAML (shared: `yaml` candidate, core schema, alias-count cap, no custom tags)
 **YAML Formatter** — Opt: indent; preserve comments (default on; a comment in an inline collection stays with its entry). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.

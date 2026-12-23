@@ -12,7 +12,7 @@ export default {
   aliases: ['compare text', 'diff checker', 'online text diff'],
   template: 'compare',
   io: { input: ['text'], output: ['report'] },
-  relatedToolIds: ['json-diff', 'case-converter', 'word-counter'],
+  relatedToolIds: ['json-diff', 'case-converter', 'word-counter', 'remove-duplicate-lines'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

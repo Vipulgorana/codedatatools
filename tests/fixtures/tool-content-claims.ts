@@ -788,6 +788,21 @@ export const claims: readonly Claim[] = [
     quoted: false,
     contains: ['Property "b" is not allowed here'],
   },
+  // remove-duplicate-lines
+  {
+    tool: 'remove-duplicate-lines',
+    input: 'item 10\nitem 2',
+    options: { sort: 'asc' },
+    quoted: false,
+    output: 'item 2\nitem 10',
+  },
+  {
+    tool: 'remove-duplicate-lines',
+    input: 'Blue\nblue',
+    options: { ignoreCase: true },
+    quoted: false,
+    output: 'Blue',
+  },
   // json-schema-generator
   {
     tool: 'json-schema-generator',

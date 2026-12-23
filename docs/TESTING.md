@@ -551,3 +551,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 
 - **Engine:** `src/engines/json-schema-generate/index.test.ts`: merging in both orders, formats with counterexamples, options, unusual names, warnings with positions, and limits. 1,500 random documents must pass the schema made from them.
 - **Browser:** `tests/e2e-json-tools/json-schema-generator.spec.ts`: options, warnings, download, 320 px and axe.
+
+## 48. Remove Duplicate Lines (2026-12-23)
+
+- **Engine:** `src/engines/lines-dedupe/index.test.ts`: every option, line breaks, positions of the notes, and 200,000 lines against a `Set`.
+- **Browser:** `tests/e2e-generators-text/remove-duplicate-lines.spec.ts`: options, note, download, 320 px and axe.
