@@ -1,4 +1,5 @@
 import { parseCronExpression, type CronParseData } from '../../engines/cron-parse';
+import { CronBuilder } from './CronBuilder';
 import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorkspace';
 
 const COMMON_TIMEZONES = [
@@ -28,11 +29,6 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
         default: '*/15 9-17 * * 1-5',
         placeholder: 'minute hour day-of-month month day-of-week',
         monospace: true,
-        presets: [
-          { label: 'Every 15m (work hours)', value: '*/15 9-17 * * 1-5' },
-          { label: '@daily', value: '@daily' },
-          { label: '@hourly', value: '@hourly' },
-        ],
       },
       {
         type: 'select',
@@ -50,6 +46,12 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
         max: 25,
       },
     ],
+    extra: (vals, set) => (
+      <CronBuilder
+        expression={String(vals['expression'] ?? '')}
+        onChange={(expression) => set({ expression })}
+      />
+    ),
     convert: (vals) => {
       const expr = String(vals['expression'] ?? '');
       const timeZone = String(vals['timeZone'] ?? 'UTC');

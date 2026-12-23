@@ -6,10 +6,17 @@ export default {
   slug: 'cron-expression-parser',
   name: 'Cron Expression Parser',
   icon: 'schedule',
-  shortDescription: 'Read a cron expression in words and see when it runs next.',
+  shortDescription:
+    'Read a cron expression in words, build a new schedule and see when it runs next.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
-  aliases: ['cron explainer', 'crontab parser', 'cron schedule calculator'],
+  aliases: [
+    'cron explainer',
+    'crontab parser',
+    'cron schedule calculator',
+    'cron builder',
+    'crontab generator',
+  ],
   template: 'form-convert',
   io: { input: ['cron'], output: ['report'] },
   relatedToolIds: ['unix-timestamp-converter', 'regex-tester'],
@@ -25,9 +32,9 @@ export default {
   },
   engine: { module: 'cron-parse', worker: 'never' },
   seo: {
-    title: 'Cron Expression Parser – Explain Crontab',
+    title: 'Cron Expression Parser and Schedule Builder',
     description:
-      'Turn a five-field cron expression into words and list its next run times in the time zone you choose, including daylight saving changes.',
+      'Build a cron schedule from a form or paste an expression, read it in words and list the next run times in the time zone you choose.',
   },
   references: [
     {
