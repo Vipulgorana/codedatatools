@@ -3,7 +3,7 @@
 Authoritative for: hosting, environments, CI/CD, headers, caching, DNS, rollback and monitoring. Hosting decision: ADR-002.
 
 ## 1. Cost posture
-Target: $0 infrastructure beyond the domain registration. Cloudflare Workers static asset requests on the free plan, GitHub (public or private repo) and GitHub Actions free minutes are expected to suffice initially. **Verify current Cloudflare free-plan limits and GitHub Actions minute allowances at T1.9a** — do not rely on this statement for budgeting.
+Target: $0 infrastructure beyond the domain registration. Cloudflare Workers static asset requests on the free plan, GitHub and GitHub Actions (standard runners are free for a public repository) are expected to suffice initially. **Verify current Cloudflare free-plan limits and GitHub Actions minute allowances at T1.9a** — do not rely on this statement for budgeting.
 
 ## 2. Environments
 | Env | Trigger | URL | Indexing |
@@ -52,7 +52,7 @@ To roll back instead of deploying, fill in `rollback_version` (§7).
 
 A failed live check does not undo the deploy. Roll back (§7) if visitors are affected.
 
-**Why not a required reviewer?** GitHub offers required reviewers for private repositories only on Enterprise, and environment secrets for private repositories only from Pro ([GitHub docs](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), checked 2026-12-22). This repository is private and on neither (RISKS.md T39). The manual start is the approval instead. It guards against accidents, not against someone with write access: any workflow in the repository can read repository secrets, so keep write access limited (RISKS.md T41).
+**Why not a required reviewer?** The workflow was built when the repository was private. It is public since 2026-12-23, and GitHub offers required reviewers and environment secrets to public repositories on the free plan ([GitHub docs](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), checked 2026-12-23). Neither is set up. Turning them on is a settings change for the founder (RISKS.md T39, T41). Until then the manual start is the approval. It guards against accidents, not against someone with write access: any workflow in the repository can read repository secrets, so keep write access limited (RISKS.md T41).
 
 ### One-time setup (founder)
 1. Create or open the Cloudflare account and turn on two-factor sign-in. Open **Workers & Pages** once and choose the account's `workers.dev` subdomain.

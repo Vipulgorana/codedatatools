@@ -41,4 +41,4 @@ ToolWorkspace now supports report/editor outputs, plain/JSON languages, upload e
 
 ## 13F–13J supersedes earlier publication counts
 
-Forty-six tools, two guides and four legal and site pages are published in the repository (2026-12-23). HTML Minifier remains a draft (ADR-042). Eligible future drafts appear with badges in development only. Isolate full-catalogue fixtures from ordinary development, preview and production. Keep yaml and sax test-only. Preserve Repair change totals and undo, CSV path disambiguation, exact Diff exponents, Viewer DOM focus and TypeScript naming performance. Read the 13J evidence summary before planning.
+Fifty tools, six guides and four legal and site pages are published in the repository (2026-12-23). HTML Minifier remains a draft (ADR-042). Eligible future drafts appear with badges in development only. Isolate full-catalogue fixtures from ordinary development, preview and production. Keep yaml and sax test-only. Preserve Repair change totals and undo, CSV path disambiguation, exact Diff exponents, Viewer DOM focus and TypeScript naming performance. Read the 13J evidence summary before planning.

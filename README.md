@@ -4,7 +4,7 @@
 
 CodeDataTools (`https://codedatatools.com`) is a static-first platform of free, browser-based developer utilities for code, text and data. The goal is to compete on correctness, speed, accessibility, privacy and genuinely useful technical documentation — not on catalogue size or promotional copy.
 
-**50 of 51 tools published in the registry (HTML Minifier deferred, ADR-042), plus four guides and the privacy, terms, about and contact pages.** Prompt 23 is in progress: a noindex preview runs on Cloudflare Workers, and the production site is not deployed yet. Current state and open items: [docs/TASKS.md](docs/TASKS.md).
+**50 of 51 tools published in the registry (HTML Minifier deferred, ADR-042), plus six guides and the privacy, terms, about and contact pages.** Prompt 23 is in progress: a noindex preview runs on Cloudflare Workers, and the production site is not deployed yet. Current state and open items: [docs/TASKS.md](docs/TASKS.md).
 
 ## Documentation map
 
@@ -78,4 +78,4 @@ Environment variables: see `.env.example`. **Builds are preview (noindex everywh
 
 Production-equivalent Lighthouse `13.8.0` baselines run cleanly in 13J across all `12` published JSON tools (`100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO, `CLS 0.0000`) and discovery/guide pages (`99–100` Performance / `100` A11y/BP/SEO). Since Prompt 22, `pnpm lhci` gates five representative pages in CI (`docs/TESTING.md §6`).
 
-Licence: proprietary, all rights reserved (`"license": "UNLICENSED"`). Private repository (`origin/main` configured).
+Licence: proprietary, all rights reserved (`"license": "UNLICENSED"`). The GitHub repository is public since 2026-12-23, so never commit private notes or personal details. Public code is not open source: no licence is granted.

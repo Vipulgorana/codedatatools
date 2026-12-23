@@ -179,7 +179,7 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 **Outcome.** The recommendation was not followed, so there is nothing left to decide. The research continues under Prompt 26 (volumes and KD are still missing).
 
 ## ADR-029 Toolchain versions and repository setup (Prompt 03) — Accepted
-**Founder decisions applied:** private repository, proprietary code (`UNLICENSED`), no remote.
+**Founder decisions applied:** private repository, proprietary code (`UNLICENSED`), no remote. *(Public on GitHub since 2026-12-23, still proprietary.)*
 **Repository.** Separate local Git repo initialised in `CodeDataTools/` (branch `main`) because the enclosing `Config Manager/` folder is an unrelated repository containing other projects and data files. Nothing committed or pushed.
 **Installed (exact pins, `pnpm-lock.yaml`), 2026-12-15:**
 | Package | Version | Kind | Note |
@@ -393,6 +393,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Consequences.** No automatic preview for each pull request, and a merge does not reach the site until someone deploys it. Repository secrets are readable by every workflow in the repository (RISKS.md T41).
 
 **Amended (founder, 2026-12-23).** The preview Worker may also serve a production build for a launch rehearsal, only with `X-Robots-Tag: noindex, nofollow` on every path (DEPLOYMENT.md §5).
+
+**Context changed (2026-12-23).** The founder made the repository public, so the plan limits above no longer apply. The decision stands until he asks for required reviewers or environment secrets.
 
 ## ADR-049 CSV to JSON and Hash Generator: in-house engines — Accepted (founder approved both tools, 2026-12-22; Prompt 26)
 

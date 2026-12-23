@@ -49,5 +49,5 @@ Google's settings that work against this site's privacy position:
 ## 4. Readiness today
 
 - Production is not deployed, so there is no public site for Google to review.
-- There are two guides, about 260 and 240 words long. Option (b) does not depend on them, but Google's review looks at the content of the whole site.
+- There were two guides, about 260 and 240 words long, when this was written. There are six since 2026-12-23. Option (b) does not depend on them, but Google's review looks at the content of the whole site.
 - There is no traffic data, so this document makes no revenue estimate.
