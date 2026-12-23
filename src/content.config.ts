@@ -126,4 +126,10 @@ const pages = defineCollection({
     .strict(),
 });
 
-export const collections = { tools, guides, pages };
+/** Optional advice under the tool list of a category page (file name = category id). */
+const categories = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/categories' }),
+  schema: z.object({ heading: z.string().min(10).max(60) }).strict(),
+});
+
+export const collections = { tools, guides, pages, categories };

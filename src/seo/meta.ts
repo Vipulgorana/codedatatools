@@ -127,8 +127,8 @@ export function categorySeo(o: {
   return page(
     'category',
     {
-      title: o.category.name,
-      description: o.category.shortDescription,
+      title: o.category.seo?.title ?? o.category.name,
+      description: o.category.seo?.description ?? o.category.shortDescription,
       path,
       ready: o.ready,
       env: o.env,

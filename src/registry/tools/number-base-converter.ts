@@ -33,7 +33,7 @@ export default {
   },
   engine: { module: 'number-base', worker: 'never' },
   seo: {
-    title: 'Number Base Converter – Binary, Hex & Decimal',
+    title: 'Hex to Decimal – Number Base Converter',
     description:
       'Convert hex to decimal, decimal to binary and any base from 2 to 36. Large numbers keep every digit, and negative numbers show as two’s complement.',
   },

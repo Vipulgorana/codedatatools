@@ -124,6 +124,7 @@ Implemented in `validate.ts`, executed by `pnpm check:registry` and a Vitest tes
 | Processing implementation | `src/engines/` | Must not be bundled with metadata |
 | Workspace UI | `src/islands/`, template renderers | Registry names a template ID only |
 | Documentation prose, examples, FAQs | `src/content/tools/` | Human-authored, reviewed separately |
+| Advice on category pages | `src/content/categories/` | Optional, one file per category id; statements are checked in `tests/unit/category-content.test.ts` |
 
 ### 4.3 Derived data (never hardcoded)
 Published-only selectors in `src/registry/queries.ts` feed routes, counts, navigation, related links and the search index. The SEO page manifest supplies sitemap entries.

@@ -1,9 +1,11 @@
 ---
 /**
  * Category page body (Stitch screen 6): H1 + count badge, intro, task-grouped tool cards,
+ * optional advice on choosing a tool (src/content/categories/<id>.md),
  * related categories (with published counts) and related published guides.
  * The in-category filter field arrives with search (Prompt 09).
  */
+import { getEntry, render } from 'astro:content';
 import type { Registry } from '../../registry/types';
 import { categoryPageData } from '../../layout/discovery';
 import ToolGrid from './ToolGrid.astro';
@@ -18,6 +20,8 @@ interface Props {
 }
 const { registry, categoryId, guides, draftIds } = Astro.props;
 const data = categoryPageData(registry, categoryId);
+const advice = await getEntry('categories', categoryId);
+const Advice = advice ? (await render(advice)).Content : undefined;
 const memberIds = new Set(data.groups.flatMap((g) => g.tools.map((t) => t.id)));
 const relatedGuides = guides.filter((g) => g.relatedToolIds.some((id) => memberIds.has(id)));
 ---
@@ -40,6 +44,17 @@ const relatedGuides = guides.filter((g) => g.relatedToolIds.some((id) => memberI
     <ToolGrid tools={g.tools} columns={4} showIcon={false} draftIds={draftIds} />
   </section>
 ))}
+
+{advice && Advice && (
+  <section class="flex max-w-[768px] flex-col gap-md" aria-labelledby="category-advice">
+    <h2 id="category-advice" class="text-headline-md">
+      {advice.data.heading}
+    </h2>
+    <div class="cdt-prose flex flex-col gap-md text-body-md">
+      <Advice />
+    </div>
+  </section>
+)}
 
 {(data.related.length > 0 || relatedGuides.length > 0) && (
   <div class="grid grid-cols-1 gap-xl border-t border-border pt-xl md:grid-cols-2">

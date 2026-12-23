@@ -26,7 +26,7 @@ export default {
   },
   engine: { module: 'unix-timestamp', worker: 'never' },
   seo: {
-    title: 'Unix Timestamp Converter – Epoch Converter',
+    title: 'Epoch Converter – Unix Timestamp Converter',
     description:
       'Epoch converter for Unix timestamps in seconds or milliseconds. Turn one or many into dates, or dates into epoch time, in UTC or a chosen time zone.',
   },

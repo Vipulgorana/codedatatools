@@ -12,7 +12,7 @@ export default {
   aliases: ['sql beautifier', 'pretty print sql', 'format sql', 'tsql formatter'],
   template: 'transform',
   io: { input: ['sql'], output: ['sql'] },
-  relatedToolIds: ['sql-minifier'],
+  relatedToolIds: ['sql-minifier', 'text-diff'],
   featured: true,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

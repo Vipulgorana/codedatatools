@@ -59,7 +59,7 @@ review:
 
 Put the older version on the left, so that removed and added mean what you expect. If two files were saved on different systems and each line seems different, check the indentation and try **Ignore whitespace**.
 
-To compare data by structure, use [JSON Diff](/json-diff). Format minified code first, for example with the [CSS Formatter](/css-formatter), or the whole file is one long line.
+To compare data by structure, use [JSON Diff](/json-diff). Format minified code first, for example with the [CSS Formatter](/css-formatter) or the [SQL Formatter](/sql-formatter), or the whole file is one long line.
 
 ## Comparison troubleshooting
 

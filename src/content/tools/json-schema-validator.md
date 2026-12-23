@@ -116,6 +116,8 @@ review:
 - **You are writing a schema.** Test it with one document that should pass and one that should fail. A schema that accepts both has a gap.
 - **A configuration file is ignored.** Tools that publish a schema for their settings often skip unknown names without a message. The check shows a misspelled one.
 
+For rows from a spreadsheet, convert the file with [CSV to JSON](/csv-to-json) first. The result is a list, so the schema needs `"type": "array"` with the rules for one row under `items`.
+
 If you only need to know whether the text is JSON at all, the [JSON Validator](/json-validator) is enough.
 
 ## Troubleshooting a schema
@@ -130,7 +132,7 @@ If you only need to know whether the text is JSON at all, the [JSON Validator](/
 
 **A rule next to `$ref` has no effect.** Before 2019-09, everything beside `$ref` is ignored. Wrap both in `allOf`, or move to a newer version.
 
-**A pattern accepts too much.** `pattern` searches anywhere in the text. `[0-9]{4}` accepts `"abc12345"`. Write `^[0-9]{4}$` to match the whole value.
+**A pattern accepts too much.** `pattern` searches anywhere in the text. `[0-9]{4}` accepts `"abc12345"`. Write `^[0-9]{4}$` to match the whole value. The [Regex Tester](/regex-tester) shows which part of a value a pattern matches.
 
 ## What is not checked
 
