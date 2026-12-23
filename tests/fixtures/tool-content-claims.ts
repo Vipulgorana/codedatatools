@@ -788,6 +788,15 @@ export const claims: readonly Claim[] = [
     quoted: false,
     contains: ['Property "b" is not allowed here'],
   },
+  // json-schema-generator
+  {
+    tool: 'json-schema-generator',
+    input: '[{"status":"open"},{"status":4}]',
+    quoted: false,
+    contains: ['["string", "integer"]'],
+    code: 'SCHEMA_GEN_MIXED_TYPES',
+  },
+  { tool: 'json-schema-generator', input: '{} {}', quoted: false, code: 'JSON_TRAILING_CONTENT' },
   // color-converter
   { tool: 'color-converter', input: 'rgb(0 0 0 0.5)', code: 'COLOR_INVALID_VALUE' },
   { tool: 'color-converter', input: 'rgb(0 0 0 / 0.5)', contains: ['HEX: #00000080'] },

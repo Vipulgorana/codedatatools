@@ -556,3 +556,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. The page shows the visitor's colors only as `style` properties set by React, from values the engine wrote itself.
 
 **Consequences.** The OKLCH value is rounded, so reading it back can change a channel by 1 of 255.
+
+## ADR-060 JSON Schema Generator: own inference, sample always valid — Proposed (founder allowed the recommended tools, 2026-12-23; Prompt 26)
+
+**Context.** `json-to-typescript` already infers types, but it gives every object a name and merges by name. It does not count how often a property occurs, and it does not separate integers from other numbers.
+
+**Decision.**
+1. `src/engines/json-schema-generate` merges all values of one place first and describes them afterwards. The order of samples changes only the order of names.
+2. The sample must pass its own schema. A test checks this with the validator engine.
+3. Nothing is guessed that a sample cannot show: no `enum`, ranges or patterns. `format` is added only when every text has it.
+4. Places where the sample says too little are warnings with a position.
+5. The nesting limit is 90, because the validator reads 200 levels and each object adds two.
+
+**Consequences.** Repeated structures are written out, not moved to `$defs`.

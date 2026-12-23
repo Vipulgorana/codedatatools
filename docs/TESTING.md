@@ -546,3 +546,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Second opinion:** 20,000 random colors drawn by Chromium (not in the repo). Every color inside sRGB agreed within 1 of 255. Colors outside sRGB were not compared, because browsers handle them differently.
 - **Names:** the 148 values were read from Chromium.
 - **Browser:** `tests/e2e-html-css/color-converter.spec.ts`: typing, picking, both notations, contrast, download, 320 px and axe.
+
+## 47. JSON Schema Generator (2026-12-23)
+
+- **Engine:** `src/engines/json-schema-generate/index.test.ts`: merging in both orders, formats with counterexamples, options, unusual names, warnings with positions, and limits. 1,500 random documents must pass the schema made from them.
+- **Browser:** `tests/e2e-json-tools/json-schema-generator.spec.ts`: options, warnings, download, 320 px and axe.

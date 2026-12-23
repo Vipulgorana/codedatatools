@@ -13,7 +13,12 @@ export default {
   template: 'compare',
   inputNames: { left: 'Schema', right: 'JSON' },
   io: { input: ['json'], output: ['report'] },
-  relatedToolIds: ['json-validator', 'json-formatter', 'json-to-typescript'],
+  relatedToolIds: [
+    'json-schema-generator',
+    'json-validator',
+    'json-formatter',
+    'json-to-typescript',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',
