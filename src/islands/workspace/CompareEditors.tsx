@@ -74,10 +74,10 @@ export function CompareEditors(props: CompareEditorsProps) {
             onChange={(e) => onUpload('left', e.target.files?.[0])}
           />
           <ToolbarButton icon="upload" onClick={() => leftFileRef.current?.click()}>
-            Upload {leftName}
+            Upload <span className="max-sm:sr-only">{leftName}</span>
           </ToolbarButton>
           <ToolbarButton icon="delete" onClick={() => leftRef.current?.setText('')}>
-            Clear {leftName}
+            Clear <span className="max-sm:sr-only">{leftName}</span>
           </ToolbarButton>
         </div>
         <div className="h-[min(40dvh,340px)]">
@@ -111,13 +111,13 @@ export function CompareEditors(props: CompareEditorsProps) {
             onChange={(e) => onUpload('right', e.target.files?.[0])}
           />
           <ToolbarButton icon="upload" onClick={() => rightFileRef.current?.click()}>
-            Upload {rightName}
+            Upload <span className="max-sm:sr-only">{rightName}</span>
           </ToolbarButton>
           <ToolbarButton icon="delete" onClick={() => rightRef.current?.setText('')}>
-            Clear {rightName}
+            Clear <span className="max-sm:sr-only">{rightName}</span>
           </ToolbarButton>
           <ToolbarButton icon="wrap_text" pressed={wrap} onClick={onToggleWrap}>
-            Wrap
+            <span className="max-sm:sr-only">Wrap</span>
           </ToolbarButton>
         </div>
         <div className="h-[min(40dvh,340px)]">

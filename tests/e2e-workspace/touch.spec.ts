@@ -82,3 +82,35 @@ test('toolbar menus stay on screen when the toolbar wraps at 1024px', async ({ p
     expect(await menusOutsideViewport(page)).toEqual([]);
   }
 });
+
+for (const width of [1024, 1280]) {
+  test(`panel toolbars keep one row at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const id of ['json-formatter', 'json-repair', 'image-to-base64', 'jwt-decoder']) {
+      await page.goto(`/${id}`);
+      const toolbars = page.locator('[data-panel] > div:first-child');
+      await expect(toolbars).toHaveCount(2);
+      for (const toolbar of await toolbars.all())
+        expect((await toolbar.boundingBox())?.height, id).toBeLessThan(48);
+      // Icon-only buttons keep their name.
+      await expect(
+        page.locator('[data-panel="input"]').getByRole('button', { name: 'Wrap' }),
+      ).toBeVisible();
+    }
+  });
+}
+
+test('JSON Diff rows share the same columns', async ({ page }) => {
+  await page.goto('/json-diff');
+  await page.getByRole('button', { name: 'Sample pair' }).click();
+  await page.getByRole('button', { name: 'Compare JSON' }).click();
+  const starts = await page
+    .locator('[data-diff-results] li button')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.children].map((c) => Math.round(c.getBoundingClientRect().left)).join(),
+      ),
+    );
+  expect(starts.length).toBeGreaterThan(2);
+  expect(new Set(starts).size).toBe(1);
+});

@@ -10,9 +10,10 @@ import ToolCard from './ToolCard.astro';
 
 interface Props {
   tools: readonly ToolDefinition[];
-  columns?: 3 | 4;
+  columns?: 2 | 3 | 4;
   labelFor?: ((tool: ToolDefinition) => string) | undefined;
   showIcon?: boolean;
+  favoritable?: boolean;
   headingLevel?: 2 | 3;
   mobileLimit?: number | undefined;
   directory?: Registry | undefined;
@@ -23,6 +24,7 @@ const {
   columns = 3,
   labelFor,
   showIcon = true,
+  favoritable = true,
   headingLevel = 3,
   mobileLimit,
   directory,
@@ -45,7 +47,8 @@ const dirAttrs = (t: ToolDefinition) =>
 <ul
   class:list={[
     'cdt-tool-grid grid grid-cols-1 gap-md sm:grid-cols-2',
-    columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+    columns === 4 && 'lg:grid-cols-4',
+    columns === 3 && 'lg:grid-cols-3',
   ]}
 >
   {tools.map((t, i) => (
@@ -57,6 +60,7 @@ const dirAttrs = (t: ToolDefinition) =>
         tool={t}
         label={labelFor?.(t)}
         showIcon={showIcon}
+        favoritable={favoritable}
         headingLevel={headingLevel}
         draft={import.meta.env.DEV && draftIds?.has(t.id)}
       />

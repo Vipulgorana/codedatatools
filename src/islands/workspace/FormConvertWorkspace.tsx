@@ -332,13 +332,13 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     data-result-row={row.id}
                     className="flex flex-wrap items-center justify-between gap-sm px-md py-sm"
                   >
-                    <dt className="min-w-[10rem] text-label-md text-on-surface-secondary">
+                    <dt className="min-w-[11.5rem] text-label-md text-on-surface-secondary">
                       {row.label}
                     </dt>
                     <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
                       <span
                         className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
-                          row.monospace ? 'font-mono break-all' : 'break-words'
+                          row.monospace ? 'font-mono [overflow-wrap:anywhere]' : 'break-words'
                         }`}
                       >
                         {row.value}
@@ -369,7 +369,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
               </div>
               <ol className="divide-y divide-border bg-editor px-md py-xs font-mono text-mono-sm text-on-editor">
                 {output.listItems.map((item, idx) => (
-                  <li key={`${idx}-${item}`} className="py-xs break-all">
+                  <li key={`${idx}-${item}`} className="py-xs [overflow-wrap:anywhere]">
                     {item}
                   </li>
                 ))}

@@ -13,7 +13,7 @@ import { publishedGuides } from '../../seo/site-pages';
 import { formatBytes, formatPercent } from '../../workspace/format';
 import { utf8ByteLength } from '../../workspace/utf8';
 import TextLink from '../ui/TextLink.astro';
-import Badge from '../ui/Badge.astro';
+import ToolGrid from '../discovery/ToolGrid.astro';
 
 interface GuideSummary {
   slug: string;
@@ -213,19 +213,7 @@ const relatedGuides = d.relatedGuideIds
   {liveRelated.length > 0 && (
     <section class="flex flex-col gap-sm">
       <h2 class="text-headline-md">Related tools</h2>
-      <ul class="flex flex-col gap-xs">
-        {liveRelated.map((t) => (
-          <li>
-            <TextLink href={`/${t.slug}`}>{t.name}</TextLink>
-            {import.meta.env.DEV && draftIds?.has(t.id) && (
-              <Badge tone="neutral" icon={null} class="ml-xs align-middle">
-                Draft
-              </Badge>
-            )}
-            <span class="text-body-sm text-on-surface-secondary"> — {t.shortDescription}</span>
-          </li>
-        ))}
-      </ul>
+      <ToolGrid tools={liveRelated} columns={2} favoritable={false} draftIds={draftIds} />
     </section>
   )}
 

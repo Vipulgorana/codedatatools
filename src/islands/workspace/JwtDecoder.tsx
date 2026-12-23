@@ -529,7 +529,9 @@ function JwtWorkspaceInner({
           data-panel="input"
         >
           <div className={toolbar}>
-            <span className="mr-auto text-label-md text-on-surface max-lg:hidden">Encoded JWT</span>
+            <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
+              Encoded JWT
+            </span>
             <ToolbarButton icon="content_paste" onClick={() => void paste()}>
               Paste
             </ToolbarButton>
@@ -556,7 +558,7 @@ function JwtWorkspaceInner({
               label={
                 <>
                   <Icon name="history" size={16} />
-                  <span>History</span>
+                  <span className="lg:max-xl:sr-only">History</span>
                 </>
               }
             >
@@ -578,6 +580,7 @@ function JwtWorkspaceInner({
               </ToolbarButton>
             </Disclosure>
             <ToolbarButton
+              compact
               icon="wrap_text"
               pressed={wrapInput}
               onClick={() => setWrapInput((w) => !w)}
@@ -627,9 +630,11 @@ function JwtWorkspaceInner({
           data-panel="output"
         >
           <div className={toolbar}>
-            <div className="mr-auto flex items-center gap-sm">
-              <span className="text-label-md text-on-surface max-lg:hidden">Decoded Token</span>
-              <span className="rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+            <div className="flex flex-1 items-center gap-sm">
+              <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
+                Decoded Token
+              </span>
+              <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
                 Read-only
               </span>
               {stale && <StaleBadge />}
@@ -655,6 +660,7 @@ function JwtWorkspaceInner({
               </>
             )}
             <ToolbarButton
+              compact
               icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
               pressed={expanded}
               onClick={() => setExpanded((x) => !x)}

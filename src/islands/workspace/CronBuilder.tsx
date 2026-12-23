@@ -59,7 +59,7 @@ function Field(props: {
       </label>
       <select
         id={props.id}
-        className="min-h-control-md w-full rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+        className="min-h-control-md w-full rounded-base border border-border-input bg-surface px-sm py-xs text-body-sm text-on-surface"
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >
@@ -220,7 +220,11 @@ export function CronBuilder(props: { expression: string; onChange: (expression: 
       </div>
 
       {s.repeat !== 'month' && (
-        <div role="group" aria-label="Days of the week" className="flex flex-wrap gap-md">
+        <div
+          role="group"
+          aria-label="Days of the week"
+          className="flex flex-wrap gap-x-md gap-y-xs"
+        >
           {WEEKDAYS.map((d) => {
             const checked = s.weekdays.includes(d.value);
             return (

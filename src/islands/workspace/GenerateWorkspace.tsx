@@ -220,7 +220,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
             return (
               <label
                 key={field.id}
-                className="inline-flex min-h-control-md cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md py-xs text-label-md text-on-surface select-none"
+                className="inline-flex min-h-control-md cursor-pointer items-center self-end gap-sm rounded-base border border-border-input bg-surface px-md py-xs text-label-md text-on-surface select-none"
               >
                 <input
                   type="checkbox"
@@ -347,7 +347,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
                 key={`${idx}-${item.slice(0, 12)}`}
                 className="flex items-center justify-between gap-sm px-md py-xs hover:bg-surface-secondary/60"
               >
-                <code className="min-w-0 flex-1 break-all font-mono text-mono-sm text-on-editor select-all">
+                <code className="min-w-0 flex-1 [overflow-wrap:anywhere] font-mono text-mono-sm text-on-editor select-all">
                   {item}
                 </code>
                 <button
@@ -357,7 +357,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
                   onClick={() => void copyText(item, `Copied item ${idx + 1}`, idx)}
                 >
                   <Icon name={copiedRow === idx ? 'check_circle' : 'content_copy'} size={16} />
-                  <span>{copiedRow === idx ? 'Copied' : 'Copy'}</span>
+                  <span className="max-sm:sr-only">{copiedRow === idx ? 'Copied' : 'Copy'}</span>
                 </button>
               </li>
             ))}

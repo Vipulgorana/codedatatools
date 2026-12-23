@@ -518,5 +518,5 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 
 ## 42. Touch sizes and toolbar menus (2026-12-23)
 
-- **Tests:** `tests/e2e-workspace/touch.spec.ts` opens every tool on an emulated 320 px touch screen: buttons are at least 40 px tall, fields have 16 px text, and every toolbar menu stays inside the viewport. It checks the menus again at 1024 px, where toolbars wrap.
+- **Tests:** `tests/e2e-workspace/touch.spec.ts` opens every tool on an emulated 320 px touch screen: buttons are at least 40 px tall, fields have 16 px text, and every toolbar menu stays inside the viewport. It checks the menus again at 1024 px, and that panel toolbars fit one row at 1024 and 1280 px.
 - **Not covered:** the 16 px editor text on iOS depends on an iOS-only CSS feature, so no emulator applies it. Check it on an iPhone (section 9).

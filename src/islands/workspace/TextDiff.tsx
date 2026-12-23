@@ -499,7 +499,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                       data-diff-kind={row.kind}
                       data-active-diff={active ? 'true' : 'false'}
                       aria-current={active ? 'true' : undefined}
-                      className={`grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-start gap-sm rounded-base border p-xs font-mono text-mono-sm ${
+                      className={`grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-sm rounded-base border p-xs font-mono text-mono-sm ${
                         active
                           ? 'border-primary bg-primary-container/20'
                           : 'border-border bg-surface'
