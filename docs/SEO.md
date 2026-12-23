@@ -39,7 +39,7 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 | `meta description` | Registry/content; unique; describes actual functionality |
 | `link rel=canonical` | Absolute `https://codedatatools.com/<path>` |
 | `meta robots` | Only when not `index,follow` |
-| Open Graph | `og:locale` (`en_US`; the protocol requires language_TERRITORY), `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (one 1200×630 PNG for all pages, DESIGN.md §3.8) with `og:image:type`, `:width`, `:height` and `:alt`; `pnpm check:seo` fails if the file or alt text is missing |
+| Open Graph | `og:locale` (`en_US`; the protocol requires language_TERRITORY), `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (1200×630 PNG: one per category for its page and tools, one for all other pages, DESIGN.md §3.8) with `og:image:type`, `:width`, `:height` and `:alt`; `pnpm check:seo` fails if the file or alt text is missing |
 | Twitter | `twitter:card=summary_large_image` (reuses OG values) |
 | `html lang` | `en` |
 | Theme colour | `meta name=theme-color` light/dark media variants |

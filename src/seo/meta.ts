@@ -13,7 +13,16 @@ import {
   type Crumb,
   type JsonLd,
 } from './jsonld';
-import { SITE_NAME, absoluteUrl, assertCanonicalPath, siteEnv, type SiteEnv } from './site';
+import {
+  SITE_NAME,
+  SOCIAL_IMAGE,
+  absoluteUrl,
+  assertCanonicalPath,
+  categorySocialImage,
+  siteEnv,
+  type SiteEnv,
+  type SocialImage,
+} from './site';
 
 export type PageKind = 'home' | 'directory' | 'category' | 'tool' | 'guide' | 'info' | 'error';
 
@@ -26,6 +35,7 @@ export interface PageSeo {
   /** Final robots decision after environment and readiness are applied. */
   indexable: boolean;
   ogType: 'website' | 'article';
+  image: SocialImage;
   breadcrumb: Crumb[];
   jsonLd: (JsonLd | null)[];
 }
@@ -52,6 +62,7 @@ function page(kind: PageKind, b: Base, extra: Partial<PageSeo> = {}): PageSeo {
     canonical: absoluteUrl(b.path),
     indexable: env === 'production' && b.ready,
     ogType: 'website',
+    image: SOCIAL_IMAGE,
     breadcrumb: [],
     jsonLd: [],
     ...extra,
@@ -122,6 +133,7 @@ export function categorySeo(o: {
       env: o.env,
     },
     {
+      image: categorySocialImage(o.category),
       breadcrumb: crumbs,
       jsonLd: [breadcrumbList(crumbs), collectionPage(o.category.name, path, o.toolPaths)],
     },
@@ -152,7 +164,11 @@ export function toolSeo(o: {
       ready: o.ready && o.tool.status === 'published',
       env: o.env,
     },
-    { breadcrumb: crumbs, jsonLd: [breadcrumbList(crumbs)] },
+    {
+      image: categorySocialImage(o.category),
+      breadcrumb: crumbs,
+      jsonLd: [breadcrumbList(crumbs)],
+    },
   );
 }
 
