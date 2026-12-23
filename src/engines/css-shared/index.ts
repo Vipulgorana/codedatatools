@@ -545,6 +545,7 @@ export function formatCss(
   let curHasColon = false;
   let curTail = '';
   let curInSelectorFn = false; // an unclosed `selector(` is open
+  let afterComment = false; // `cur` ends with a comment
   const append = (s: string) => {
     if (s === '(' && /selector$/i.test(lastSignificant?.raw ?? '')) curInSelectorFn = true;
     else if (/selector\([^)]*$/i.test(s)) curInSelectorFn = true;
@@ -558,6 +559,26 @@ export function formatCss(
     curHasColon = false;
     curTail = '';
     curInSelectorFn = false;
+    afterComment = false;
+  };
+
+  /**
+   * A comment inside a selector or declaration stays where it is. On a line of its own it would add
+   * white space, and `.a/* x *\/.b` would become a descendant selector. The facts about `cur` do not
+   * include the text of the comment.
+   */
+  const appendComment = (tok: CssToken, tokIndex: number) => {
+    const last = lastSignificant as CssToken | null;
+    const startsValue =
+      last?.kind === 'colon' &&
+      depth > 0 &&
+      parenDepth === 0 &&
+      endsAsDeclaration[tokIndex] === 1 &&
+      curTail !== '::';
+    const spaced = hadWsBeforeCurrent || (!afterComment && (last?.kind === 'comma' || startsValue));
+    cur += spaced ? ` ${tok.raw}` : tok.raw;
+    afterComment = true;
+    hadWsBeforeCurrent = false;
   };
 
   const appendToken = (tok: CssToken, tokIndex: number) => {
@@ -571,6 +592,8 @@ export function formatCss(
       append(tok.raw);
     } else if (tok.kind === 'comma') {
       append(',');
+    } else if (afterComment) {
+      append(hadWsBeforeCurrent ? ` ${tok.raw}` : tok.raw);
     } else if (lastSignificant?.kind === 'comma') {
       append(` ${tok.raw}`);
     } else if (lastSignificant?.kind === 'colon' && curTail !== '::') {
@@ -593,6 +616,7 @@ export function formatCss(
     }
     lastSignificant = tok;
     hadWsBeforeCurrent = false;
+    afterComment = false;
   };
 
   try {
@@ -604,14 +628,12 @@ export function formatCss(
         continue;
       }
       if (tok.kind === 'comment') {
-        const lastTok = lastSignificant as CssToken | null;
-        if (cur.trim().length > 0 && lastTok?.kind !== 'semi') {
-          flushCur();
+        if (cur.length > 0) {
+          appendComment(tok, i);
+          continue;
         }
-        if (cur.trim().length > 0) flushCur();
         pushLine(`${indentUnit.repeat(depth)}${tok.raw}`);
         hadWsBeforeCurrent = false;
-        lastSignificant = null;
         continue;
       }
       if (tok.kind === 'lbrace') {
