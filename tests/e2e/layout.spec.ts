@@ -199,3 +199,20 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('[data-theme-toggle]')).toBeHidden();
   });
 });
+
+test('text follows the size set in the browser, and enlarged text still fits a phone', async ({
+  page,
+}) => {
+  const cdp = await page.context().newCDPSession(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/', '/tools', '/contact', '/json-formatter', '/generator-tools']) {
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 } });
+    await page.goto(path);
+    const size = () =>
+      page.locator('h1').evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+    const normal = await size();
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    await expect.poll(size, path).toBe(normal * 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(390);
+  }
+});

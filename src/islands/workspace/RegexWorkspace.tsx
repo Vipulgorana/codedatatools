@@ -625,7 +625,7 @@ export function RegexWorkspace({
             <span
               role="status"
               data-stale-badge={stale ? true : undefined}
-              className={`inline-flex items-center rounded-full border px-sm py-0.5 font-mono text-[12px] font-medium ${tone}`}
+              className={`inline-flex items-center rounded-full border px-sm py-0.5 font-mono text-[0.75rem] font-medium ${tone}`}
             >
               {status === 'processing'
                 ? 'Running in worker…'

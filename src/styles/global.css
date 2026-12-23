@@ -118,8 +118,8 @@
 :root {
   --cdt-control: 32px;
   --cdt-control-md: 36px;
-  --cdt-editor-text: 13px;
-  --cdt-editor-line: 20px;
+  --cdt-editor-text: 0.8125rem;
+  --cdt-editor-line: 1.25rem;
 }
 @media (pointer: coarse) {
   :root {
@@ -127,13 +127,14 @@
     --cdt-control-md: 44px;
   }
   :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='file'])) {
-    font-size: 16px;
+    font-size: max(16px, 1rem);
   }
 }
 @supports (-webkit-touch-callout: none) {
   :root {
-    --cdt-editor-text: 16px; /* iOS only: other touch browsers do not zoom, and fit more code at 13px */
-    --cdt-editor-line: 24px;
+    /* iOS only: other touch browsers do not zoom, and fit more code at 13px */
+    --cdt-editor-text: max(16px, 1rem);
+    --cdt-editor-line: 1.5rem;
   }
 }
 
@@ -218,46 +219,47 @@
     'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, 'SFMono-Regular', 'Cascadia Mono',
     Consolas, monospace;
 
-  --text-headline-lg: 30px;
-  --text-headline-lg--line-height: 36px;
+  /* Sizes in rem follow the text size set in the browser. At its default, 1rem is 16px. */
+  --text-headline-lg: 1.875rem;
+  --text-headline-lg--line-height: 2.25rem;
   --text-headline-lg--letter-spacing: -0.02em;
   --text-headline-lg--font-weight: 600;
-  --text-headline-lg-mobile: 24px;
-  --text-headline-lg-mobile--line-height: 30px;
+  --text-headline-lg-mobile: 1.5rem;
+  --text-headline-lg-mobile--line-height: 1.875rem;
   --text-headline-lg-mobile--letter-spacing: -0.02em;
   --text-headline-lg-mobile--font-weight: 600;
-  --text-headline-md: 22px;
-  --text-headline-md--line-height: 28px;
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.75rem;
   --text-headline-md--letter-spacing: -0.015em;
   --text-headline-md--font-weight: 600;
-  --text-title-lg: 18px;
-  --text-title-lg--line-height: 24px;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
   --text-title-lg--letter-spacing: -0.01em;
   --text-title-lg--font-weight: 600;
-  --text-title-md: 15px;
-  --text-title-md--line-height: 22px;
+  --text-title-md: 0.9375rem;
+  --text-title-md--line-height: 1.375rem;
   --text-title-md--letter-spacing: -0.005em;
   --text-title-md--font-weight: 600;
-  --text-body-lg: 16px; /* founder, 2026-12-22: long-form legal text (DESIGN.md §3.2) */
-  --text-body-lg--line-height: 26px;
-  --text-body-md: 15px;
-  --text-body-md--line-height: 22px;
-  --text-body-sm: 14px;
-  --text-body-sm--line-height: 20px;
-  --text-label-lg: 14px;
-  --text-label-lg--line-height: 20px;
+  --text-body-lg: 1rem; /* founder, 2026-12-22: long-form legal text (DESIGN.md §3.2) */
+  --text-body-lg--line-height: 1.625rem;
+  --text-body-md: 0.9375rem;
+  --text-body-md--line-height: 1.375rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
   --text-label-lg--font-weight: 500;
-  --text-label-md: 13px;
-  --text-label-md--line-height: 18px;
+  --text-label-md: 0.8125rem;
+  --text-label-md--line-height: 1.125rem;
   --text-label-md--font-weight: 500;
-  --text-label-sm: 12px;
-  --text-label-sm--line-height: 16px;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
   --text-label-sm--letter-spacing: 0.01em;
   --text-label-sm--font-weight: 500;
-  --text-mono-md: 13px;
-  --text-mono-md--line-height: 20px;
-  --text-mono-sm: 12px;
-  --text-mono-sm--line-height: 18px;
+  --text-mono-md: 0.8125rem;
+  --text-mono-md--line-height: 1.25rem;
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1.125rem;
 
   /* Spacing [R] — named steps on the 4/8 scale (p-xs … p-4xl). Numeric Tailwind spacing stays available. */
   --spacing-xs: 4px;
@@ -443,6 +445,12 @@
     white-space: nowrap; /* narrower than this, code must wrap or the table widens a 320px page */
   }
 }
+/* Only reached on phones with enlarged browser text: a 320px page is 20rem at the default size. */
+@media (max-width: 19rem) {
+  main :is(p, li, th, td, dt, code, a) {
+    overflow-wrap: anywhere;
+  }
+}
 .cdt-prose th {
   color: var(--cdt-on-surface);
 }
@@ -478,8 +486,8 @@
   margin-top: 0;
 }
 .cdt-md h1 {
-  font-size: 28px;
-  line-height: 36px;
+  font-size: 1.75rem;
+  line-height: 2.25rem;
 }
 .cdt-md :is(h1, h2) {
   padding-bottom: var(--spacing-xs);
