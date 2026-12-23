@@ -166,10 +166,16 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
     // Responsive 320px check + mobile light screenshot on chromium
     if (info.project.name === 'chromium') {
       await page.setViewportSize({ width: 320, height: 700 });
-      const overflow320 = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(overflow320, `${tool.id} overflow at 320px`).toBe(false);
+      // Polled: right after the resize the option row can still have its old layout for a moment.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            ),
+          { message: `${tool.id} overflow at 320px` },
+        )
+        .toBe(false);
       await page.setViewportSize({ width: 390, height: 844 });
       if (SHOTS) {
         await page.screenshot({ path: `${shotDir}/mobile-light-success.png` });
