@@ -88,7 +88,7 @@ describe('real catalogue vs dev fixture', () => {
     expect(directoryData(f).total).toBe(49);
     expect(directoryData(f).categoryCount).toBe(10);
     expect(categoryPageData(f, 'json-tools').count).toBe(15); // 13 primary + XML→JSON + YAML→JSON
-    expect(registry.tools.filter((t) => t.status === 'draft')).toHaveLength(2);
+    expect(registry.tools.filter((t) => t.status === 'draft')).toHaveLength(3);
   });
 
   it('the fixture registry is imported only by dev pages', () => {
