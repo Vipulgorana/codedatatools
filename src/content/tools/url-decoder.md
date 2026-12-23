@@ -1,22 +1,31 @@
 ---
-definition: Decode RFC 3986 percent-encoded URLs and UTF-8 query strings locally in your browser without throwing browser URIError exceptions on malformed sequences. URL Decoder highlights broken % escapes and invalid UTF-8 byte triplets with exact line and column coordinates, keeps literal "+" unchanged unless form decoding is enabled, and flags potential double-encoding.
+headings:
+  definition: What does URL decoding show you?
+  steps: How to decode a URL
+  examples: Encoded strings and their text
+  options: Plus signs and automatic decoding
+showExampleSizes: false
+definition: |-
+  Tracking links and redirect addresses are hard to read with %2F and %3D all through them. URL Decoder turns the codes back into characters so you can see where a link goes and what it carries.
+
+  It does not visit the address.
 steps:
-  - Paste percent-encoded text or a query string into Encoded URL or query string, or click Sample.
-  - Check Treat "+" as space in Options only if decoding application/x-www-form-urlencoded form submissions.
-  - Click Decode URL or press Ctrl/⌘+Enter.
-  - Inspect decoded UTF-8 output, double-encoding hints, or exact diagnostic positions if an escape is malformed.
+  - Paste the URL or query string into Encoded URL or query string.
+  - Turn on Treat "+" as space under Options for data sent by an HTML form.
+  - Select Decode URL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - If an escape is broken, jump to the position shown.
 examples:
-  - title: Decode percent-encoded UTF-8 text and query parameters
-    input: 'hello%20world%20%26%20caf%C3%A9%20%F0%9F%9A%80'
-    note: Multi-byte UTF-8 %XX sequences reconstruct accented characters and emoji cleanly while %26 returns &.
-  - title: Detect potential double-encoding in decoded query strings
-    input: 'redirect%3Dhttps%253A%252F%252Fexample.com'
-    note: First decode turns %253A into %3A and emits an informational double-encoding notice.
+  - title: A search link
+    input: 'https://example.com/search?q=caf%C3%A9+au+lait%26more'
+    note: 'The bytes become é and the %26 becomes a plain &. The plus signs stay, because the option for them is off.'
+  - title: A redirect encoded twice
+    input: 'next=%252Fhome%253Ftab%253D2'
+    note: 'One pass gives %2F and %3F, and a notice says that the text may be encoded twice.'
 options:
-  - name: Treat "+" as space (application/x-www-form-urlencoded)
-    description: Off by default so literal + characters stay + per RFC 3986 paths. Enable when decoding HTML form query parameters where spaces were written as +.
+  - name: Treat "+" as space
+    description: Off by default, because a plus in a path is a real plus. Form submissions use it for a space.
   - name: Auto-process on input
-    description: Disabled on first load. Automatically re-decodes edits up to 512 KiB when checked.
+    description: Off on first visit. Decodes shortly after you stop typing.
 errorReference:
   - code: URL_INVALID_PERCENT
     description: 'A "%" character is not followed by two valid hexadecimal digits (0–9, A–F).'
@@ -29,12 +38,14 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the application-enforced 20 MiB limit.'
 faq:
-  - question: How can I spot double-encoded URLs?
-    answer: If an encoded string contains "%25" followed by hex digits (for example "%2520" or "%253A"), decoding once produces "%20" or "%3A" instead of spaces or colons. URL Decoder automatically displays a double-encoding hint whenever valid %XX sequences remain in the decoded text.
-  - question: Why are literal "+" signs not turned into spaces by default?
-    answer: In RFC 3986 URL paths and decodeURIComponent(), "+" is a literal character—only HTML application/x-www-form-urlencoded query strings map spaces to "+". Keeping "+" literal by default prevents corrupting base64 tokens or version strings unless you opt into form mode.
-  - question: Why does this decoder show a line and column error instead of failing silently on "%2G"?
-    answer: Native decodeURIComponent() throws an uninformative URIError without telling you which escape failed. URL Decoder validates every %XX sequence first and jumps directly to the bad triplet.
+  - question: Why does my decoded text still contain &?
+    answer: 'An encoded %26 was part of a value. After decoding it looks like a separator, so split a query string at its real & signs before you decode the parts.'
+  - question: What does "invalid UTF-8" mean?
+    answer: 'The escapes do not form UTF-8 text. An older system may have used another encoding, in which é is the single code %E9.'
+  - question: Is it safe to decode a suspicious link?
+    answer: 'Decoding only reads the text. Nothing is opened. The risk is in visiting the address afterwards.'
+  - question: Will a + in a Base64 value survive?
+    answer: 'Yes, as long as the + option stays off.'
 relatedGuideIds: []
 review:
   status: approved
@@ -42,16 +53,26 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Inspecting a redirect link
 
-- Debugging double-encoded OAuth redirect URLs (`%253A`, `%252F`), broken `%` truncations, and malformed analytics query parameters.
-- Reading UTF-8 internationalized paths safely offline without exposing tokens or internal hosts to remote websites.
+Decode once and look for a parameter such as `next`, `url` or `redirect_uri`. If its value still starts with `https%3A`, copy just that value and decode it again. The host after the second decode is where the browser ends up.
 
-## Common errors and troubleshooting
+Values that are Base64 can then go to the [Base64 Decoder](/base64-decoder). For the reverse step, use the [URL Encoder](/url-encoder).
 
-- **Invalid escape (`URL_INVALID_PERCENT`):** A literal percent sign must be written as `%25`; otherwise check for an escape that was cut off.
-- **Invalid UTF-8 (`URL_INVALID_UTF8`):** The text was probably encoded with a legacy character set such as Windows-1252, where `é` is `%E9` instead of `%C3%A9`.
+## URL decoding troubleshooting
 
-## Limits and resource protection
+**"Invalid percent-escape sequence".** A real percent sign was not written as `%25`, as in `100% sure`.
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `20 MiB` input limit). URLs and credentials are never stored or sent over the network.
+**"Incomplete percent-escape sequence".** The string was cut off, often by a log with a length limit.
+
+**Spaces still show as `+`.** Turn on the plus option.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `20 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+
+The string is decoded on your device. It is not uploaded to our servers. Links can contain session tokens, so look before you share one.

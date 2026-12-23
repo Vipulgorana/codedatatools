@@ -1,22 +1,31 @@
 ---
-definition: Inspect compact JSON Web Tokens (RFC 7519 JWS) locally in your browser without network requests or server logging. JWT Decoder parses Base64URL header and payload JSON losslessly, shows raw signature bytes, converts NumericDate claims (exp, iat, nbf) into readable UTC timestamps and expiry status, flags unsecured alg:"none" headers, and recognizes 5-part encrypted JWE tokens. Decoding never verifies cryptographic signatures.
+headings:
+  definition: What can you see inside a JWT?
+  steps: How to decode a JWT
+  examples: Sample tokens
+  options: Options
+showExampleSizes: false
+definition: |-
+  A JSON Web Token is three parts joined by dots: a header, a set of claims and a signature. The first two are only Base64URL, so anyone holding the token can read them.
+
+  JWT Decoder shows them as formatted JSON and turns the times into dates. It does not check the signature, so it cannot tell you that a token is genuine.
 steps:
-  - Paste a compact 3-part JWS (header.payload.signature) into Encoded JWT, upload a token file, or click Sample.
-  - Click Decode JWT or press Ctrl/⌘+Enter.
-  - Review the Header JSON, Payload Claims JSON, raw Base64URL signature, and exp/iat/nbf expiry status.
-  - Confirm any warnings (such as alg:"none", expired tokens, or 5-part encrypted JWE notices) before acting on claim contents.
+  - Paste the token into Encoded JWT, without the word Bearer.
+  - Select Decode JWT, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Check exp, iat and nbf, then the audience and issuer.
+  - Verify the signature in your server code before you trust any claim.
 examples:
-  - title: Inspect an RFC 7519 compact JWS with header, payload, and expiration timestamp
-    input: 'eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'
-    note: Decodes header/payload JSON losslessly and translates exp 1300819380 to 2011-03-22T18:43:00.000Z without claiming signature verification.
-  - title: Recognize a 5-part encrypted JWE token without throwing errors
-    input: 'eyJhbGciOiJSU0EtT0FFUCIsImVuYyI6IkEyNTZHQ00ifQ.OKOawDo13gRp2ojaHV7LFpZcgV7T6DVZKTyKOMTYUmKoTCVJRgckCL9kiMT03JGeipsEdY3mx_etLbbWSrFr05kLzcSr4qKAq7YN7e9jwQRb23nfa6c9d-StnImGyFDbSv04uVuxIp5Zms1gNxKKK2Da14B8S4rzVRltdYwam_lDp5XnZAYpQdb76FdIKLaVmqgfwX7XWRxv2322i-vDxRfqNzo_tETK3pEh9Y.48V1_ALb6US04U3b.5eym8TW_c8SuK0ltJ3rpYIzOeDQz7TALvtu6UG9oMo4vpzs9tX_EFShS8iB7j6jiSdiwkIr3ajwQzaBtQD_A.XFBoMYUZodetZdvTiFvSkQ'
-    note: Reports the protected JOSE header when available and explicitly states that encrypted payloads cannot be decoded without decryption keys.
+  - title: A signed access token (made up)
+    input: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImsxIn0.eyJzdWIiOiJ1c2VyLTQyIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUuY29tIiwiYXVkIjoib3JkZXJzLWFwaSIsImlhdCI6MTc5ODAwMDAwMCwiZXhwIjoxNzk4MDAzNjAwfQ.c2lnbmF0dXJl'
+    note: 'The claims name a user, an issuer and an audience. exp is one hour after iat. The signature is a placeholder and is shown but not checked.'
+  - title: A token with no signature
+    input: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0Iiwicm9sZSI6ImFkbWluIn0.'
+    note: 'The header says alg none and nothing follows the last dot. A server must reject a token like this, and the tool warns about it.'
 options:
   - name: Auto-process on input
-    description: Disabled on first load so pasted tokens are inspected deliberately. Enable to auto-decode as you edit.
+    description: Off on first visit, so a pasted token is decoded when you ask.
   - name: Reset and discard undo history
-    description: Available inside Options; clears pasted token text, decoded output, and editor undo history from this tab session.
+    description: Under Options. Removes the token, the result and the editor history.
 errorReference:
   - code: JWT_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
@@ -49,14 +58,14 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Token exceeds the 512 KiB input limit.'
 faq:
-  - question: Does decoding a JWT verify its signature or prove it is genuine?
-    answer: No. Compact JWT headers and payloads are simply Base64URL-encoded JSON (not encrypted in JWS). Anyone can craft or edit the claims unless a backend verifies the cryptographic signature with the trusted key.
-  - question: Why does an "alg":"none" token trigger an extra warning?
-    answer: RFC 7519 and RFC 7515 allow unsecured JWTs whose alg header is "none" and signature is empty. Accepting alg:"none" in server authentication code is a classic security vulnerability, so this tool flags it visibly.
-  - question: Why does a 5-part token say it is encrypted and cannot be decoded?
-    answer: Tokens with five dot-separated segments use JSON Web Encryption (JWE) rather than JWS. Without the private or symmetric decryption key, only the first protected header segment can be inspected.
-  - question: Is it safe to paste sensitive tokens here?
-    answer: All decoding runs locally inside your browser without network requests, logging, cookies, or token storage. Even so, avoid pasting live production secrets on shared or untrusted computers.
+  - question: Can it verify my signature?
+    answer: 'No. That needs the secret or the public key, and it belongs on the server that accepts the token. Do it with a maintained JWT library.'
+  - question: Why is a valid-looking token marked as expired?
+    answer: 'The exp time is compared with the clock of your computer. Check that the clock is right.'
+  - question: What about tokens with five parts?
+    answer: 'Those are encrypted tokens, called JWE. Only the header can be read without the key.'
+  - question: Should I paste a production token?
+    answer: 'The tool does not send it anywhere, but a live token works like a password until it expires. Prefer a test token, and do not decode one on a shared computer.'
 relatedGuideIds: []
 review:
   status: approved
@@ -64,17 +73,33 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Claims worth checking while debugging
 
-- Debugging OAuth 2.0 / OpenID Connect `id_token` claims (`iss`, `sub`, `aud`, `exp`, `iat`, `nbf`) offline without uploading bearer credentials to a remote decoder.
-- Spotting expired tokens, clock-skewed `nbf` claims, and accidental `"alg": "none"` fixtures during integration testing.
+| Claim | Question to ask |
+| --- | --- |
+| `iss` | Is it the issuer your service trusts? |
+| `aud` | Is your service in the audience? |
+| `exp` | Is it still in the future? |
+| `nbf` | Has that time arrived? |
+| `sub` | Is this the user you expected? |
 
-## Common errors and troubleshooting
+A 401 error with a readable, unexpired token usually means a wrong audience, issuer or key.
 
-- **Bearer prefix (`JWT_BEARER_PREFIX`):** Paste only the token, without the `Bearer ` text from the Authorization header.
-- **Wrong number of segments (`JWT_INVALID_SEGMENTS`):** A signed token has exactly two dots. A missing part usually means that the token was truncated.
-- **Token reported as expired (`JWT_EXPIRED`):** The `exp` claim is compared with your device clock, so check that the clock is correct.
+To read a single Base64 value, use the [Base64 Decoder](/base64-decoder). To re-indent claims you copied, use the [JSON Formatter](/json-formatter).
 
-## Limits and resource protection
+## Token troubleshooting
 
-- Runs locally in browser memory (`64 KiB` worker threshold, `30 s` timeout, `512 KiB` token size limit). Tokens are never transmitted, persisted, or logged anywhere.
+**"Input starts with Bearer".** Remove that word and the space after it.
+
+**"Expected 3 dot-separated JWS segments".** The token was cut off, or an opaque session ID was pasted. Not every token is a JWT.
+
+**Padding is rejected.** The parts of a JWT are written without `=`. Something re-encoded the value.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `512 KiB` |
+| Automatic processing | Up to `256 KiB` |
+
+The token is decoded in your browser. It is not sent to our servers, not saved by the site and not added to the page address.

@@ -1,20 +1,29 @@
 ---
-definition: Convert HTML character references back to plain UTF-8 text locally in your browser using a pure WHATWG HTML5 table without DOM parsing or innerHTML execution. HTML Entity Decoder implements all 2,125 WHATWG named entities, decimal and hex numeric references, legacy semicolon-optional references, and HTML5 invalid code-point replacement rules.
+headings:
+  definition: What does an entity decoder do?
+  steps: How to decode HTML entities
+  examples: Encoded text and the decoded result
+  options: Attribute decoding
+showExampleSizes: false
+definition: |-
+  Database exports, RSS feeds and CMS fields often hold &amp;rsquo; or &amp;#39; where you expect a punctuation mark. HTML Entity Decoder replaces each reference with its character.
+
+  It uses the HTML standard's list of names and its rules for odd input, so the result matches what a browser would show. Nothing is rendered.
 steps:
-  - Paste HTML-escaped text into HTML entities input, upload a file, or click Sample.
-  - Optionally enable Attribute value rules inside Options when decoding HTML attribute strings.
-  - Click Decode Entities or press Ctrl/⌘+Enter.
-  - Review any informational parse notices, then copy or download the plain-text output.
+  - Paste the text into HTML entities input, or upload a file.
+  - Turn on Attribute value rules under Options if the text came from an attribute.
+  - Select Decode Entities, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read any notices, then copy or download the text.
 examples:
-  - title: Decode HTML markup entities, named entities, and astral emoji references
-    input: '&lt;p class=&quot;note&quot;&gt;AT&amp;T &mdash; &#128640; &amp; &copy; 2026&lt;/p&gt;'
-    note: Reverses named entities (&lt;, &quot;, &mdash;, &copy;) and numeric emoji references strictly as inert plain text.
-  - title: Handle legacy semicolon-less entities and unknown names conservatively
-    input: '&copy 2026 &amp &unknownEntity; &#x20AC; &#0;'
-    note: Decodes legacy HTML5 references (&copy, &amp) while leaving unknown names verbatim and replacing NUL (&#0;) with U+FFFD per WHATWG HTML5.
+  - title: A feed description
+    input: '&lt;p&gt;Fish &amp; chips &ndash; &pound;5&lt;/p&gt;'
+    note: 'The result is markup again, shown as plain text.'
+  - title: Escaped twice
+    input: '&amp;lt;b&amp;gt;'
+    note: 'One pass removes one layer, which leaves &lt;b&gt;. Run the result through again to get the tags.'
 options:
-  - name: Attribute value rules (preserve "&name=" without semicolon)
-    description: Off by default (body text context). When enabled, legacy semicolon-less entities followed immediately by "=" or ASCII letters/digits (such as query parameters ?a=1&copy=2) remain un-decoded per WHATWG HTML5 §13.2.5.73.
+  - name: Attribute value rules
+    description: Off by default. When on, a name without a semicolon that is followed by = or a letter or digit is left alone, as browsers do inside attributes.
 errorReference:
   - code: HTML_ENTITY_LEGACY_NO_SEMICOLON
     description: 'Info: a legacy HTML4 named reference was decoded without a trailing ";".'
@@ -33,12 +42,14 @@ errorReference:
   - code: HTML_ENTITY_CONTROL_OR_NONCHAR
     description: 'Info: a numeric reference produced a control character or Unicode noncharacter that HTML5 disallows; it was decoded as written.'
 faq:
-  - question: Does HTML Entity Decoder execute decoded <script> tags or HTML via innerHTML?
-    answer: Never. Decoding uses an in-house state machine and pure lookup map inside text-only CodeMirror editors or Web Workers. No HTML is ever inserted into a DOM node or rendered by the browser.
-  - question: Why did &#128; or &#153; decode to € and ™ instead of invisible control characters?
-    answer: WHATWG HTML5 §13.2.5.80 explicitly maps legacy numeric code points 0x80–0x9F according to the Windows-1252 compatibility table (and maps 0x00, surrogates, and >U+10FFFF to U+FFFD) so decoded output matches real browser parsing rules.
-  - question: What happens to unknown entities like &foo; or malformed &#; inputs?
-    answer: Unknown named entities and malformed references without digits are never stripped or errored out; they stay verbatim in the decoded output with an informational notice.
+  - question: Can decoding run a script hidden in the text?
+    answer: 'No. The result is put into a text editor, never into the page. Be careful where you paste it next.'
+  - question: What happens to a name that does not exist?
+    answer: 'It is left as written and a notice tells you where it is.'
+  - question: Why did &#150; become a dash?
+    answer: 'Codes 128 to 159 are treated as Windows-1252 characters, because browsers do the same for old documents.'
+  - question: Why do I see a diamond with a question mark?
+    answer: 'The reference pointed at a number that is not a character, such as 0, so the standard replacement character is used.'
 relatedGuideIds: []
 review:
   status: approved
@@ -46,16 +57,30 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Query strings inside markup
 
-- Unescaping XML/RSS descriptions, HTML source exports, and encoded test fixtures cleanly offline.
-- Verifying legacy HTML5 entities and malformed numeric references against browser-accurate WHATWG rules.
+Old names work without a semicolon. That changes a web address such as this one:
 
-## Common errors and troubleshooting
+<pre tabindex="0"><code>?a=1&amp;copy=2&amp;region=eu</code></pre>
 
-- **A URL parameter changed:** In `?a=1&copy=2` the text `&copy` is a legacy reference and decodes to `©`. Turn on **Attribute value rules** when the text came from an HTML attribute.
-- **Entities are still visible after decoding:** The text was escaped twice, for example `&amp;lt;`. Decode the output once more.
+With the default rules it becomes `?a=1©=2®ion=eu`. With **Attribute value rules** on, it stays as written. Use that setting for anything copied from an `href` or `src`.
 
-## Limits and resource protection
+To go the other way, use the [HTML Entity Encoder](/html-entity-encoder).
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit).
+## Decoding troubleshooting
+
+**`%20` and `+` are still there.** Those are URL encoding. Use the [URL Decoder](/url-decoder).
+
+**A non-breaking space looks like a space.** `&nbsp;` decodes to a different character from the space bar. Searches and comparisons may not match it.
+
+**Some entities remain.** The text was escaped more than once.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+
+Decoding is done locally. The text is not sent to our servers.

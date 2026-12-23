@@ -443,4 +443,50 @@ export const claims: readonly Claim[] = [
     quoted: false,
     output: '<p>a b</p>',
   },
+  // html-entity-encoder
+  {
+    tool: 'html-entity-encoder',
+    input: 'café 🚀',
+    quoted: false,
+    options: { mode: 'named' },
+    output: 'caf&eacute; &#128640;',
+  },
+  { tool: 'html-entity-encoder', input: '&amp;', quoted: false, output: '&amp;amp;' },
+  // html-entity-decoder
+  { tool: 'html-entity-decoder', input: '?a=1&copy=2&region=eu', output: '?a=1©=2®ion=eu' },
+  {
+    tool: 'html-entity-decoder',
+    input: '?a=1&copy=2&region=eu',
+    options: { attributeContext: true },
+    output: '?a=1&copy=2&region=eu',
+  },
+  { tool: 'html-entity-decoder', input: '&amp;lt;b&amp;gt;', quoted: false, output: '&lt;b&gt;' },
+  { tool: 'html-entity-decoder', input: '&#150;', output: '–', quoted: false },
+  // url-encoder
+  { tool: 'url-encoder', input: "!*()'", quoted: false, output: "!*()'" },
+  {
+    tool: 'url-encoder',
+    input: 'a+b c',
+    quoted: false,
+    options: { plusForSpace: true },
+    output: 'a%2Bb+c',
+  },
+  {
+    tool: 'url-encoder',
+    input: '[::1]',
+    quoted: false,
+    options: { mode: 'full' },
+    output: '%5B::1%5D',
+  },
+  // url-decoder
+  {
+    tool: 'url-decoder',
+    input: '100% sure',
+    code: 'URL_INVALID_PERCENT',
+  },
+  { tool: 'url-decoder', input: 'caf%E9', quoted: false, code: 'URL_INVALID_UTF8' },
+  { tool: 'url-decoder', input: 'a%2', quoted: false, code: 'URL_INVALID_PERCENT' },
+  // jwt-decoder
+  { tool: 'jwt-decoder', input: 'abc.def', quoted: false, code: 'JWT_INVALID_SEGMENTS' },
+  { tool: 'jwt-decoder', input: 'Bearer a.b.c', quoted: false, code: 'JWT_BEARER_PREFIX' },
 ];

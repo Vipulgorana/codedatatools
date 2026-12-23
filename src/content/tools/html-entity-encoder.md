@@ -1,22 +1,31 @@
 ---
-definition: Escape reserved HTML syntax characters and non-ASCII Unicode into character references locally in your browser. HTML Entity Encoder supports Minimal (& < > " '), All non-ASCII (numeric decimal or hex), and Named HTML5 entity modes while treating input verbatim without double-decoding existing entities.
+headings:
+  definition: When do you need HTML entities?
+  steps: How to encode HTML entities
+  examples: Text and its escaped form
+  options: Encoding modes
+showExampleSizes: false
+definition: |-
+  A browser reads < as the start of a tag. To show a code sample or a user's comment as text, write that character as &lt;, and treat & and quotes the same way.
+
+  HTML Entity Encoder does this for a whole block of text. It can also replace characters outside ASCII, for systems that damage them.
 steps:
-  - Paste text or markup into Input text, upload a .txt/.html file, or click Sample.
-  - Choose Minimal (default), All non-ASCII (numeric), or Named HTML5 entities in the toolbar.
-  - Optionally select Decimal or Hexadecimal fallback format inside Options.
-  - Click Encode Entities or press Ctrl/⌘+Enter, then copy or download the escaped text.
+  - Paste text or markup into Input text, or upload a file.
+  - Choose Minimal, All non-ASCII or Named HTML5 entities.
+  - Select Encode Entities, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the result into your page or template.
 examples:
-  - title: Minimal HTML escaping for text and quoted attribute values
-    input: '<a title="Hi & Bye" data-note=''ok''>AT&T</a>'
-    note: Escapes all five syntax delimiters (&, <, >, ", &#39;) so text stays inert inside HTML body text and quoted attributes.
-  - title: Named HTML5 entities with Unicode fallback
-    input: '© 2026 — café €10 🚀'
-    note: Emits readable WHATWG named entities where available (&copy;, &mdash;, &eacute;, &euro;) and numeric references for symbols without a unique name.
+  - title: A link you want to display
+    input: '<a href="/?a=1&b=2">Tom''s café</a>'
+    note: 'The five characters that have a meaning in HTML are escaped. The letter é is left as it is in Minimal mode.'
+  - title: A comment that contains a script tag
+    input: 'Nice post <script>alert("hi")</script> & more'
+    note: 'Placed in the body of a page, the result is displayed as written and the script does not run.'
 options:
-  - name: Mode (Minimal / All non-ASCII / Named HTML5)
-    description: Minimal escapes &, <, >, ", and ' (as &#39;) for general HTML safety. All non-ASCII converts non-ASCII code points into numeric references while preserving line breaks. Named HTML5 uses canonical WHATWG named entities where defined.
-  - name: Numeric fallback base (Decimal vs Hexadecimal)
-    description: Chooses between decimal (&#128640;) and lowercase hexadecimal (&#x1f680;) for numeric character references.
+  - name: Mode
+    description: 'Minimal escapes &, <, >, " and the apostrophe. All non-ASCII also writes other characters as numbers. Named HTML5 uses names such as &eacute; where one exists.'
+  - name: Numeric format
+    description: Decimal (&#233;) or hexadecimal (&#xe9;) for the numeric references.
 errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'Input contains an unpaired UTF-16 surrogate code unit with no valid HTML scalar value.'
@@ -25,12 +34,14 @@ errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Escaped output exceeds the 20 MiB output cap.'
 faq:
-  - question: Which HTML contexts are safe for Minimal entity encoding?
-    answer: Escaping &, <, >, ", and ' (via &#39;) protects plain HTML body elements and single- or double-quoted attribute values. Do not use HTML entity encoding alone inside unquoted attributes, <script> blocks, CSS values, or href="javascript:..." URLs—those contexts require URL validation or context-specific escaping.
-  - question: Why does passing "&amp;" produce "&amp;amp;" instead of leaving it unchanged?
-    answer: HTML Entity Encoder treats every input character literally to prevent ambiguous double-processing. If you need to reverse existing entities first, run HTML Entity Decoder before re-encoding.
-  - question: Why is single quote encoded as &#39; in Minimal mode instead of &apos;?
-    answer: Numeric &#39; works identically in legacy HTML 4 parsers as well as HTML5 and XML, whereas &apos; was standardized for HTML only in HTML5. Named mode uses &apos; and both decode identically back to "'".
+  - question: Is this enough to stop cross-site scripting?
+    answer: 'Only for text in an element body or inside a quoted attribute. Script blocks, style values, unquoted attributes and URLs need other escaping. A template engine that escapes by context is safer than pasting by hand.'
+  - question: Do I need to escape é or €?
+    answer: 'Not on a page served as UTF-8. Use the other modes only if an older system or an email tool changes those characters.'
+  - question: Why did &amp; become &amp;amp;?
+    answer: 'Everything you paste is treated as text, including an existing entity. Encode once, from the original.'
+  - question: How is this different from URL encoding?
+    answer: 'Entities are for text inside HTML. A value in a web address uses percent codes, which the URL Encoder writes.'
 relatedGuideIds: []
 review:
   status: approved
@@ -38,17 +49,27 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Where the result belongs
 
-- Preparing markup examples, blog code snippets, and CMS payloads without raw `<tag>` injection.
-- Encoding non-ASCII typography (`©`, `—`, `€`) to ASCII-clean `&#...;` or `&named;` formats.
+Put the escaped text between tags, such as inside a `pre` or `code` element, or inside an attribute that is wrapped in quotes.
 
-## Common errors and troubleshooting
+To reverse the step, use the [HTML Entity Decoder](/html-entity-decoder).
 
-- **Entities show up as text on the page:** The input was already escaped, so `&amp;` became `&amp;amp;`. Encode the original text only once.
-- **Accented letters were not encoded:** Minimal mode escapes only the five syntax characters. Choose **All non-ASCII (numeric)** or **Named HTML5 entities** instead.
+## Entity encoding troubleshooting
 
-## Limits and resource protection
+**The page shows `&lt;` to visitors.** The text was escaped twice, often once by you and once by the CMS. Paste the raw text and let one of the two do it.
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input / `20 MiB` output cap).
+**Accented letters were not changed.** Minimal mode leaves them. Choose **All non-ASCII** or **Named HTML5 entities**.
 
+**An emoji became a number in Named mode.** It has no HTML name, so a numeric reference is written.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Result | `20 MiB` |
+
+Your browser escapes the text. It is not uploaded to our servers, and nothing in it is rendered as HTML.

@@ -6,8 +6,7 @@ export default {
   slug: 'url-encoder',
   name: 'URL Encoder',
   icon: 'swap_horiz',
-  shortDescription:
-    'Percent-encode text or query values using component (encodeURIComponent) or full-URL rules locally.',
+  shortDescription: 'Percent-encode a value or a whole URL.',
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['percent encode', 'encode url', 'uri encoder', 'encodeuricomponent'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['url-decoder', 'base64-encoder', 'json-escape'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 5 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'URL Encoder – Encode URLs & Query Strings',
     description:
-      'Percent-encode strings and URLs locally per RFC 3986. Switch between Component (encodeURIComponent), Full URL (encodeURI), and optional + form space encoding.',
+      'Percent-encode a query value so that &, = and spaces do not break the address, or encode a whole URL and keep its separators working.',
   },
   references: [
     {
