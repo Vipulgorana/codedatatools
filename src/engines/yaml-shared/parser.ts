@@ -20,6 +20,9 @@ export type ScalarStyle = 'plain' | 'single' | 'double' | 'literal' | 'folded';
 
 export type YamlScalarTag = 'null' | 'bool' | 'int' | 'float' | 'str';
 
+/** `-` drops the final line breaks, `+` keeps them all, '' keeps one. */
+export type BlockChomp = '' | '-' | '+';
+
 export interface YamlPos {
   line: number;
   column: number;
@@ -40,6 +43,10 @@ export interface YamlScalarNode extends YamlBaseNode {
   value: string;
   style: ScalarStyle;
   resolvedType: YamlScalarTag;
+  /** Exact source of a quoted value on one line, so formatting keeps its escapes. */
+  source?: string;
+  /** Lines of a `|` or `>` value without their indentation. */
+  block?: { chomp: BlockChomp; lines: string[] };
 }
 
 export interface YamlAliasNode extends YamlBaseNode {
@@ -57,6 +64,7 @@ export interface YamlSeqNode extends YamlBaseNode {
   kind: 'seq';
   flow: boolean;
   items: YamlSeqItem[];
+  trailingComments?: string[];
 }
 
 export interface YamlMapEntry {
@@ -70,11 +78,18 @@ export interface YamlMapNode extends YamlBaseNode {
   kind: 'map';
   flow: boolean;
   entries: YamlMapEntry[];
+  trailingComments?: string[];
 }
 
 export type YamlNode = YamlScalarNode | YamlAliasNode | YamlSeqNode | YamlMapNode;
 
 export interface YamlDocument {
+  /** `%YAML` and `%TAG` lines. */
+  directives: string[];
+  /** Comment on the `---` line. */
+  startComment?: string;
+  /** Comments after the root value and before `...` or the next document. */
+  endComments: string[];
   explicitStart: boolean;
   explicitEnd: boolean;
   leadingComments: string[];
@@ -214,45 +229,117 @@ function countIndentAndCheckTabs(line: RawLine): { indent: number; error?: Diagn
   return { indent: col };
 }
 
-function findInlineCommentStart(text: string): number {
-  let inSingle = false;
-  let inDouble = false;
-  let bracketDepth = 0;
-  let braceDepth = 0;
+interface LineScan {
+  /** Index of the first `: ` separator outside quotes and brackets, or -1. */
+  colon: number;
+  /** Index of the `#` that starts an end-of-line comment, or -1. */
+  comment: number;
+}
+
+const isWs = (ch: string | undefined): boolean => ch === ' ' || ch === '\t';
+
+/**
+ * Finds the separator and the comment on one line. Quotes and brackets only count where a value
+ * can start, so the apostrophe in `it's here # note` does not open a string (YAML 1.2.2 §7.3.3).
+ */
+function scanLine(text: string): LineScan {
+  let colon = -1;
+  let quote = '';
+  let depth = 0;
+  let start = true;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i] ?? '';
-    if (inSingle) {
-      if (ch === "'" && text[i + 1] === "'") {
-        i++;
-        continue;
-      }
-      if (ch === "'") inSingle = false;
+    if (quote) {
+      if (quote === '"' && ch === '\\') i++;
+      else if (quote === "'" && ch === "'" && text[i + 1] === "'") i++;
+      else if (ch === quote) quote = '';
       continue;
     }
-    if (inDouble) {
-      if (ch === '\\') {
-        i++;
-        continue;
-      }
-      if (ch === '"') inDouble = false;
-      continue;
+    if (isWs(ch)) continue;
+    const next = text[i + 1];
+    if (ch === '#' && (i === 0 || isWs(text[i - 1]))) {
+      return { colon, comment: depth === 0 ? i : -1 };
     }
-    if (ch === "'") inSingle = true;
-    else if (ch === '"') inDouble = true;
-    else if (ch === '[') bracketDepth++;
-    else if (ch === ']') bracketDepth = Math.max(0, bracketDepth - 1);
-    else if (ch === '{') braceDepth++;
-    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
-    else if (
-      ch === '#' &&
-      bracketDepth === 0 &&
-      braceDepth === 0 &&
-      (i === 0 || text[i - 1] === ' ' || text[i - 1] === '\t')
-    ) {
-      return i;
+    if (start && (ch === '"' || ch === "'")) {
+      quote = ch;
+      start = false;
+    } else if ((start || depth > 0) && (ch === '[' || ch === '{')) {
+      depth++;
+      start = true;
+    } else if (depth > 0) {
+      if (ch === ']' || ch === '}') depth--;
+      start = ch === ',' || ch === ':';
+    } else if (ch === ':' && (next === undefined || isWs(next))) {
+      if (colon < 0) colon = i;
+      start = true;
+    } else if (start && (ch === '&' || ch === '!')) {
+      while (i + 1 < text.length && !isWs(text[i + 1])) i++;
+    } else if (!(start && (ch === '-' || ch === '?') && isWs(next))) {
+      start = false;
     }
   }
-  return -1;
+  return { colon, comment: -1 };
+}
+
+const findInlineCommentStart = (text: string): number => scanLine(text).comment;
+const findMappingColonOutsideQuotes = (text: string): number => scanLine(text).colon;
+
+const isDocBoundary = (raw: string): boolean => /^(?:---|\.\.\.)(?:\s|$)/.test(raw);
+
+/** Tracks quotes, bracket depth and comments of a flow collection that arrives line by line. */
+class FlowScan {
+  depth = 0;
+  quote = '';
+  private start = true;
+
+  /** Returns the line without its comment. */
+  feed(s: string): { text: string; comment?: string } {
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i] ?? '';
+      if (this.quote) {
+        if (this.quote === '"' && c === '\\') i++;
+        else if (c === "'" && this.quote === "'" && s[i + 1] === "'") i++;
+        else if (c === this.quote) this.quote = '';
+      } else if (isWs(c)) {
+        continue;
+      } else if (c === '#' && (i === 0 || isWs(s[i - 1]))) {
+        return { text: s.slice(0, i).trimEnd(), comment: s.slice(i).trimEnd() };
+      } else if (this.start && (c === "'" || c === '"')) {
+        this.quote = c;
+        this.start = false;
+      } else if (c === '[' || c === '{') {
+        this.depth++;
+        this.start = true;
+      } else {
+        if (c === ']' || c === '}') this.depth = Math.max(0, this.depth - 1);
+        this.start = c === ',' || c === ':';
+      }
+    }
+    return { text: s };
+  }
+}
+
+/** True when a double-quoted line ends with an escaping backslash (an escaped line break). */
+const endsWithEscape = (s: string): boolean => /(?:^|[^\\])(?:\\\\)*\\$/.test(s);
+
+/** Text of a folded (`>`) block scalar, YAML 1.2.2 §8.1.3. */
+function foldLines(lines: readonly string[]): string {
+  let out = '';
+  let blanks = 0;
+  let prev: string | undefined;
+  for (const line of lines) {
+    if (line === '') {
+      blanks++;
+      continue;
+    }
+    if (prev === undefined) out += '\n'.repeat(blanks);
+    else if (isWs(prev[0]) || isWs(line[0])) out += '\n'.repeat(blanks + 1);
+    else out += blanks ? '\n'.repeat(blanks) : ' ';
+    out += line;
+    prev = line;
+    blanks = 0;
+  }
+  return out;
 }
 
 function unescapeDoubleQuoted(
@@ -426,65 +513,6 @@ function unescapeSingleQuoted(inner: string): string {
   return inner.replace(/''/g, "'");
 }
 
-function findMappingColonOutsideQuotes(text: string): number {
-  let inSingle = false;
-  let inDouble = false;
-  let bracket = 0;
-  let brace = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i] ?? '';
-    if (inSingle) {
-      if (ch === "'" && text[i + 1] === "'") {
-        i++;
-        continue;
-      }
-      if (ch === "'") inSingle = false;
-      continue;
-    }
-    if (inDouble) {
-      if (ch === '\\') {
-        i++;
-        continue;
-      }
-      if (ch === '"') inDouble = false;
-      continue;
-    }
-    if (ch === "'") inSingle = true;
-    else if (ch === '"') inDouble = true;
-    else if (ch === '[') bracket++;
-    else if (ch === ']') bracket = Math.max(0, bracket - 1);
-    else if (ch === '{') brace++;
-    else if (ch === '}') brace = Math.max(0, brace - 1);
-    else if (ch === ':' && bracket === 0 && brace === 0) {
-      const next = text[i + 1];
-      if (next === undefined || next === ' ' || next === '\t') {
-        return i;
-      }
-    }
-  }
-  return -1;
-}
-
-/** Tracks quote state and bracket depth of flow text that arrives in pieces. */
-class FlowScan {
-  depth = 0;
-  private quote = '';
-
-  feed(s: string): void {
-    for (let i = 0; i < s.length; i++) {
-      const c = s[i] ?? '';
-      if (this.quote) {
-        // Pieces are joined with a space, so an escape never spans two of them.
-        if (this.quote === '"' && c === '\\') i++;
-        else if (c === "'" && this.quote === "'" && s[i + 1] === "'") i++;
-        else if (c === this.quote) this.quote = '';
-      } else if (c === "'" || c === '"') this.quote = c;
-      else if (c === '[' || c === '{') this.depth++;
-      else if (c === ']' || c === '}') this.depth = Math.max(0, this.depth - 1);
-    }
-  }
-}
-
 class YamlParser {
   private lines: RawLine[];
   private idx = 0;
@@ -649,8 +677,22 @@ class YamlParser {
       while (cur.length > 0 && !cur.startsWith(']')) {
         const elem = this.parseFlowValue(cur, pos, depth + 1);
         if (!elem.ok) return elem;
-        items.push({ value: elem.node, pos });
         cur = elem.rest.trimStart();
+        if (cur.startsWith(':')) {
+          // Single pair `[key: value]`, a mapping with one entry
+          cur = cur.slice(1).trimStart();
+          let value: YamlNode = this.nullNode(pos);
+          if (!/^[,\]]/.test(cur)) {
+            const valRes = this.parseFlowValue(cur, pos, depth + 1);
+            if (!valRes.ok) return valRes;
+            value = valRes.node;
+            cur = valRes.rest.trimStart();
+          }
+          const entries = [{ key: elem.node, value, pos }];
+          items.push({ value: { kind: 'map', flow: true, entries, pos }, pos });
+        } else {
+          items.push({ value: elem.node, pos });
+        }
         if (cur.startsWith(',')) {
           cur = cur.slice(1).trimStart();
         } else if (!cur.startsWith(']')) {
@@ -669,6 +711,7 @@ class YamlParser {
 
     if (s.startsWith('{')) {
       const entries: YamlMapEntry[] = [];
+      const seenKeys = new Set<string>();
       let cur = s.slice(1).trimStart();
       while (cur.length > 0 && !cur.startsWith('}')) {
         const keyRes = this.parseFlowKey(cur, pos, depth + 1);
@@ -702,6 +745,7 @@ class YamlParser {
             pos,
           };
         }
+        this.warnDuplicateKey(seenKeys, keyRes.node, pos);
         entries.push({ key: keyRes.node, value: valNode, pos });
         if (cur.startsWith(',')) {
           cur = cur.slice(1).trimStart();
@@ -737,6 +781,7 @@ class YamlParser {
               raw: dec.value,
               value: dec.value,
               style: 'double',
+              source: s.slice(0, i + 1),
               resolvedType: resolveCoreScalarTag(dec.value, 'double', explicitTag),
               ...meta,
             },
@@ -764,6 +809,7 @@ class YamlParser {
               raw: val,
               value: val,
               style: 'single',
+              source: s.slice(0, i + 1),
               resolvedType: resolveCoreScalarTag(val, 'single', explicitTag),
               ...meta,
             },
@@ -780,7 +826,7 @@ class YamlParser {
     while (end < s.length) {
       const c = s[end] ?? '';
       if (c === ',' || c === ']' || c === '}') break;
-      if (c === '#' && end > 0 && s[end - 1] === ' ') break;
+      if (c === ':' && /^(?:[\s,\]}]|$)/.test(s.slice(end + 1, end + 2))) break;
       end++;
     }
     const raw = s.slice(0, end).trim();
@@ -809,14 +855,17 @@ class YamlParser {
       s.startsWith("'") ||
       s.startsWith('[') ||
       s.startsWith('{') ||
-      s.startsWith('*')
+      s.startsWith('*') ||
+      s.startsWith('&') ||
+      s.startsWith('!')
     ) {
       return this.parseFlowValue(s, pos, depth);
     }
     let end = 0;
     while (end < s.length) {
       const c = s[end] ?? '';
-      if (c === ':' || c === ',' || c === '}') break;
+      if (c === ',' || c === '}') break;
+      if (c === ':' && /^(?:[\s,\]}]|$)/.test(s.slice(end + 1, end + 2))) break;
       end++;
     }
     const raw = s.slice(0, end).trim();
@@ -834,10 +883,12 @@ class YamlParser {
     };
   }
 
+  /** `parentIndent` bounds the lines a value may continue on; Infinity (keys) allows none. */
   private parseInlineScalarOrFlow(
     text: string,
     pos: YamlPos,
     depth: number,
+    parentIndent = Infinity,
   ): { ok: true; node: YamlNode } | YamlParseError {
     const stripped = this.stripPropsAndComment(text, pos);
     if (!stripped.ok) return stripped;
@@ -848,16 +899,29 @@ class YamlParser {
       ...(explicitTag ? { explicitTag } : {}),
       ...(inlineComment ? { inlineComment } : {}),
     };
+    const applyMeta = (node: YamlNode) => {
+      if (anchor) node.anchor = anchor;
+      if (explicitTag) node.explicitTag = explicitTag;
+      if (inlineComment) node.inlineComment = inlineComment;
+    };
 
-    if (
-      body === '|' ||
-      body === '|-' ||
-      body === '|+' ||
-      body === '>' ||
-      body === '>-' ||
-      body === '>+'
-    ) {
-      const blockRes = this.consumeBlockScalar(body, pos);
+    if (body.startsWith('|') || body.startsWith('>')) {
+      const header = /^([|>])(?:([+-])([1-9])?|([1-9])([+-])?)?$/.exec(body);
+      if (!header) {
+        return this.err(
+          pos,
+          'YAML_SYNTAX_ERROR',
+          'Unquoted value starts with "|" or ">"; quote the value.',
+        );
+      }
+      const digit = header[3] ?? header[4];
+      const blockRes = this.consumeBlockScalar(
+        header[1] === '>',
+        (header[2] ?? header[5] ?? '') as BlockChomp,
+        digit ? Number(digit) : null,
+        parentIndent === Infinity ? -1 : parentIndent,
+        pos,
+      );
       if (!blockRes.ok) return blockRes;
       return {
         ok: true,
@@ -865,8 +929,9 @@ class YamlParser {
           kind: 'scalar',
           raw: blockRes.value,
           value: blockRes.value,
-          style: body.startsWith('|') ? 'literal' : 'folded',
+          style: header[1] === '|' ? 'literal' : 'folded',
           resolvedType: 'str',
+          block: { chomp: blockRes.chomp, lines: blockRes.lines },
           ...baseMeta,
         },
       };
@@ -875,17 +940,36 @@ class YamlParser {
     if (body.startsWith('[') || body.startsWith('{')) {
       // Collect balanced flow text across subsequent lines if multiline
       // (the scan state carries over, so each line is read once).
-      const parts = [body];
+      const comments: string[] = [];
+      let closingComment: string | undefined;
       const scan = new FlowScan();
-      scan.feed(body);
+      const parts: string[] = [];
+      const add = (separator: string, line: string) => {
+        const { text: piece, comment } = scan.feed(line);
+        parts.push(separator, piece);
+        if (comment && scan.depth > 0) comments.push(comment);
+        else if (comment) closingComment = comment;
+      };
+      add('', body);
+      let blanks = 0;
       while (scan.depth > 0 && this.idx < this.lines.length) {
-        const nextLine = this.lines[this.idx++];
-        if (!nextLine) break;
-        const hashIdx = findInlineCommentStart(nextLine.raw);
-        const content = hashIdx >= 0 ? nextLine.raw.slice(0, hashIdx) : nextLine.raw;
-        const piece = ' ' + content.trim();
-        parts.push(piece);
-        scan.feed(piece);
+        const nextLine = this.lines[this.idx];
+        if (!nextLine || isDocBoundary(nextLine.raw)) break;
+        this.idx++;
+        const content = nextLine.raw.trim();
+        if (content === '') {
+          blanks++;
+          continue;
+        }
+        const last = parts.length - 1;
+        const tail = parts[last] ?? '';
+        if (scan.quote === '"' && endsWithEscape(tail)) {
+          parts[last] = tail.slice(0, -1);
+          add('', content);
+        } else {
+          add(scan.quote && blanks ? '\n'.repeat(blanks) : ' ', content);
+        }
+        blanks = 0;
       }
       const flowRes = this.parseFlowValue(parts.join(''), pos, depth);
       if (!flowRes.ok) return flowRes;
@@ -896,27 +980,30 @@ class YamlParser {
           `Unexpected trailing tokens "${flowRes.rest.trim()}" after flow collection.`,
         );
       }
-      if (anchor) flowRes.node.anchor = anchor;
-      if (explicitTag) flowRes.node.explicitTag = explicitTag;
-      if (inlineComment) flowRes.node.inlineComment = inlineComment;
+      applyMeta(flowRes.node);
+      if (closingComment) flowRes.node.inlineComment = closingComment;
+      if (comments.length) flowRes.node.leadingComments = comments;
       return { ok: true, node: flowRes.node };
     }
 
     if (body.startsWith('*')) {
-      const m = /^\*([^\s[\]{},:]+)$/.exec(body);
+      const m = /^\*([^\s[\]{},]+)$/.exec(body);
       if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ALIAS', `Invalid alias "${body}".`);
       return { ok: true, node: { kind: 'alias', name: m[1], ...baseMeta } };
     }
 
     if (body.startsWith('"') || body.startsWith("'")) {
-      const flowRes = this.parseFlowValue(body, pos, depth);
+      const joined = this.joinQuotedLines(body, parentIndent);
+      const flowRes = this.parseFlowValue(joined ?? body, pos, depth);
       if (!flowRes.ok) return flowRes;
-      if (flowRes.rest.trim().length > 0) {
+      const rest = flowRes.rest.trim();
+      const restIsComment = joined !== null && rest.startsWith('#') && /^\s/.test(flowRes.rest);
+      if (rest.length > 0 && !restIsComment) {
         return this.err(pos, 'YAML_SYNTAX_ERROR', `Unexpected trailing text after quoted string.`);
       }
-      if (anchor) flowRes.node.anchor = anchor;
-      if (explicitTag) flowRes.node.explicitTag = explicitTag;
-      if (inlineComment) flowRes.node.inlineComment = inlineComment;
+      applyMeta(flowRes.node);
+      if (restIsComment) flowRes.node.inlineComment = rest;
+      if (joined !== null && flowRes.node.kind === 'scalar') delete flowRes.node.source;
       return { ok: true, node: flowRes.node };
     }
 
@@ -931,144 +1018,266 @@ class YamlParser {
     const errNode = this.bumpNode(pos);
     if (errNode) return { ok: false, diagnostics: [errNode] };
 
+    const plain =
+      body.length > 0 && !inlineComment
+        ? this.joinPlainLines(body, parentIndent)
+        : { value: body, comment: undefined };
     return {
       ok: true,
       node: {
         kind: 'scalar',
-        raw: body,
-        value: body,
+        raw: plain.value,
+        value: plain.value,
         style: 'plain',
-        resolvedType: resolveCoreScalarTag(body, 'plain', explicitTag),
+        resolvedType: resolveCoreScalarTag(plain.value, 'plain', explicitTag),
         ...baseMeta,
+        ...(plain.comment ? { inlineComment: plain.comment } : {}),
       },
     };
   }
 
+  /**
+   * Adds the lines an unquoted value continues on. A continuation that looks like a key or a list
+   * item is left alone, so it is reported as an indentation error instead of joining the text.
+   */
+  private joinPlainLines(
+    first: string,
+    parentIndent: number,
+  ): { value: string; comment: string | undefined } {
+    let value = first;
+    let blanks = 0;
+    for (let i = this.idx; i < this.lines.length; i++) {
+      const raw = this.lines[i]?.raw ?? '';
+      const content = raw.trim();
+      if (content === '') {
+        blanks++;
+        continue;
+      }
+      const indent = raw.length - raw.trimStart().length;
+      if (
+        isDocBoundary(raw) ||
+        indent <= parentIndent ||
+        /^ *\t/.test(raw) ||
+        content.startsWith('#') ||
+        /^[-?](?:\s|$)/.test(content)
+      )
+        break;
+      // Quotes have no meaning in the middle of an unquoted value.
+      if (/:(?:\s|$)/.test(content)) break;
+      const hash = /\s#/.exec(content);
+      value +=
+        (blanks ? '\n'.repeat(blanks) : ' ') +
+        (hash ? content.slice(0, hash.index).trimEnd() : content);
+      blanks = 0;
+      this.idx = i + 1;
+      if (hash) return { value, comment: content.slice(hash.index + 1) };
+    }
+    return { value, comment: undefined };
+  }
+
+  /** Joins a quoted value that closes on a later line; null when it is closed already or never. */
+  private joinQuotedLines(first: string, parentIndent: number): string | null {
+    const quote = first[0] ?? '';
+    const isClosed = (s: string, from: number): boolean => {
+      for (let i = from; i < s.length; i++) {
+        if (quote === '"' && s[i] === '\\') i++;
+        else if (s[i] === quote) {
+          if (quote === "'" && s[i + 1] === "'") i++;
+          else return true;
+        }
+      }
+      return false;
+    };
+    if (isClosed(first, 1)) return null;
+    const parts = [first];
+    let blanks = 0;
+    for (let i = this.idx; i < this.lines.length; i++) {
+      const raw = this.lines[i]?.raw ?? '';
+      const content = raw.trim();
+      if (content === '') {
+        blanks++;
+        continue;
+      }
+      const indent = raw.length - raw.trimStart().length;
+      if (isDocBoundary(raw) || indent <= parentIndent) return null;
+      const last = parts.length - 1;
+      const tail = parts[last] ?? '';
+      if (quote === '"' && blanks === 0 && endsWithEscape(tail)) parts[last] = tail.slice(0, -1);
+      else parts.push(blanks ? '\n'.repeat(blanks) : ' ');
+      parts.push(content);
+      blanks = 0;
+      if (isClosed(content, 0)) {
+        this.idx = i + 1;
+        return parts.join('');
+      }
+    }
+    return null;
+  }
+
   private consumeBlockScalar(
-    header: string,
+    folded: boolean,
+    chomp: BlockChomp,
+    digit: number | null,
+    parentIndent: number,
     pos: YamlPos,
-  ): { ok: true; value: string } | YamlParseError {
-    const chomp = header.endsWith('-') ? 'strip' : header.endsWith('+') ? 'keep' : 'clip';
-    const folded = header.startsWith('>');
+  ): { ok: true; value: string; chomp: BlockChomp; lines: string[] } | YamlParseError {
     const errNode = this.bumpNode(pos);
     if (errNode) return { ok: false, diagnostics: [errNode] };
 
-    let contentIndent = -1;
-    const collected: string[] = [];
+    let contentIndent = digit === null ? -1 : parentIndent + digit;
+    const lines: string[] = [];
 
     while (this.idx < this.lines.length) {
       const line = this.lines[this.idx];
-      if (!line) break;
-      const trimmed = line.raw.trim();
-      if (/^---(?:\s|$)/.test(trimmed) || /^\.\.\.(?:\s|$)/.test(trimmed)) break;
+      if (!line || isDocBoundary(line.raw)) break;
+      const indent = /^ */.exec(line.raw)?.[0].length ?? 0;
 
-      if (trimmed.length === 0) {
-        collected.push('');
+      if (line.raw.trim().length === 0) {
+        const extra = contentIndent >= 0 ? line.raw.slice(contentIndent) : '';
+        lines.push(extra);
         this.idx++;
         continue;
       }
-      const tabCheck = countIndentAndCheckTabs(line);
-      if (tabCheck.error) return { ok: false, diagnostics: [tabCheck.error] };
-      if (contentIndent === -1) {
-        contentIndent = tabCheck.indent;
-        if (contentIndent === 0 && collected.length > 0 && collected.every((l) => l === '')) {
-          // Wait: allow indent >= 0 only if previous didn't require > parent? Safe check:
+      const limit = contentIndent === -1 ? parentIndent + 1 : contentIndent;
+      if (indent < limit) {
+        // A tab where indentation is still expected; after it, tabs are ordinary text.
+        const tabCheck = countIndentAndCheckTabs(line);
+        if (tabCheck.error && indent > parentIndent) {
+          return { ok: false, diagnostics: [tabCheck.error] };
         }
+        break;
       }
-      if (tabCheck.indent < contentIndent) break;
-      collected.push(line.raw.slice(contentIndent));
+      if (contentIndent === -1) contentIndent = indent;
+      lines.push(line.raw.slice(contentIndent));
       this.idx++;
     }
 
-    // Remove trailing empty lines per chomp indicator
-    let trailingNewlines = 0;
-    while (collected.length > 0 && collected[collected.length - 1] === '') {
-      collected.pop();
-      trailingNewlines++;
+    let trailing = 0;
+    while (lines.length > 0 && lines[lines.length - 1] === '') {
+      lines.pop();
+      trailing++;
     }
+    const atEnd = this.idx >= this.lines.length;
+    // The last physical line has no line break after it, so it is not an empty content line.
+    if (atEnd && trailing > 0) trailing--;
 
-    if (collected.length === 0) {
-      return {
-        ok: true,
-        value: chomp === 'keep' && trailingNewlines > 0 ? '\n'.repeat(trailingNewlines) : '',
-      };
-    }
-    const body = !folded
-      ? collected.join('\n')
-      : (() => {
-          const parts: string[] = [];
-          for (let i = 0; i < collected.length; i++) {
-            const line = collected[i] ?? '';
-            const prev = i > 0 ? collected[i - 1] : undefined;
-            if (i > 0) {
-              if (line === '' || prev === '' || line.startsWith(' ') || prev?.startsWith(' ')) {
-                parts.push('\n');
-              } else {
-                parts.push(' ');
-              }
-            }
-            parts.push(line);
-          }
-          return parts.join('');
-        })();
-    if (chomp === 'strip') return { ok: true, value: body };
-    if (chomp === 'clip') return { ok: true, value: `${body}\n` };
-    return { ok: true, value: `${body}${'\n'.repeat(1 + trailingNewlines)}` };
+    const body = folded ? foldLines(lines) : lines.join('\n');
+    const value =
+      chomp === '+'
+        ? `${body}${'\n'.repeat(trailing + (lines.length > 0 ? 1 : 0))}`
+        : chomp === '-' || lines.length === 0
+          ? body
+          : `${body}\n`;
+    if (chomp === '+') for (let i = 0; i < trailing; i++) lines.push('');
+    return { ok: true, value, chomp, lines };
   }
 
   private peekNextContentInfo():
-    | {
-        ok: true;
-        kind: 'eof' | 'doc-boundary' | 'line';
-        indent: number;
-        line?: RawLine;
-        comments: string[];
-      }
+    | { ok: true; kind: 'eof' | 'doc-boundary' | 'line'; indent: number; line?: RawLine }
     | YamlParseError {
-    const comments: string[] = [];
-    let scan = this.idx;
-    while (scan < this.lines.length) {
+    for (let scan = this.idx; scan < this.lines.length; scan++) {
       const line = this.lines[scan];
       if (!line) break;
+      const trimmed = line.raw.trim();
+      if (trimmed.length === 0) continue;
       const tabCheck = countIndentAndCheckTabs(line);
       if (tabCheck.error) return { ok: false, diagnostics: [tabCheck.error] };
-      const trimmed = line.raw.trim();
-      if (trimmed.length === 0) {
-        scan++;
-        continue;
-      }
-      if (trimmed.startsWith('#')) {
-        comments.push(trimmed);
-        scan++;
-        continue;
-      }
-      if (/^---(?:\s|$)/.test(trimmed) || /^\.\.\.(?:\s|$)/.test(trimmed)) {
-        return { ok: true, kind: 'doc-boundary', indent: tabCheck.indent, line, comments };
-      }
-      return { ok: true, kind: 'line', indent: tabCheck.indent, line, comments };
+      if (trimmed.startsWith('#')) continue;
+      if (isDocBoundary(line.raw)) return { ok: true, kind: 'doc-boundary', indent: -1, line };
+      return { ok: true, kind: 'line', indent: tabCheck.indent, line };
     }
-    return { ok: true, kind: 'eof', indent: -1, comments };
+    return { ok: true, kind: 'eof', indent: -1 };
   }
 
-  private skipPendingComments(commentsOut: string[]): YamlParseError | null {
-    while (this.idx < this.lines.length) {
-      const line = this.lines[this.idx];
-      if (!line) break;
-      const tabCheck = countIndentAndCheckTabs(line);
-      if (tabCheck.error) return { ok: false, diagnostics: [tabCheck.error] };
-      const trimmed = line.raw.trim();
-      if (trimmed.length === 0) {
-        this.idx++;
-        continue;
+  /** Moves past blank lines and the comments indented at least `minIndent`. */
+  private takeComments(minIndent = 0): string[] {
+    const comments: string[] = [];
+    let end = this.idx;
+    for (let i = this.idx; i < this.lines.length; i++) {
+      const raw = this.lines[i]?.raw ?? '';
+      const trimmed = raw.trim();
+      if (trimmed.length > 0) {
+        if (!trimmed.startsWith('#') || raw.length - raw.trimStart().length < minIndent) break;
+        comments.push(trimmed);
       }
-      if (trimmed.startsWith('#')) {
-        commentsOut.push(trimmed);
-        this.idx++;
-        continue;
-      }
-      break;
+      end = i + 1;
     }
-    return null;
+    this.idx = end;
+    return comments;
+  }
+
+  /** Comments that close a block: at least as deep as it, and deeper than what follows. */
+  private takeTrailingComments(blockIndent: number, nextIndent: number): string[] {
+    return this.takeComments(Math.max(blockIndent, nextIndent + 1));
+  }
+
+  private nullNode(pos: YamlPos): YamlScalarNode {
+    return { kind: 'scalar', raw: '', value: '', style: 'plain', resolvedType: 'null', pos };
+  }
+
+  /** Parses what follows `key:`, `-`, `?` or `---`, on the same line or as a block below it. */
+  private parseValue(
+    text: string,
+    pos: YamlPos,
+    parentIndent: number,
+    depth: number,
+    allowSameIndentSeq = false,
+  ): { ok: true; node: YamlNode } | YamlParseError {
+    const props = this.stripPropsAndComment(text, pos);
+    if (!props.ok) return props;
+    if (props.body.length > 0) return this.parseInlineScalarOrFlow(text, pos, depth, parentIndent);
+
+    let minIndent = parentIndent + 1;
+    if (allowSameIndentSeq) {
+      const next = this.peekNextContentInfo();
+      if (!next.ok) return next;
+      const isSeq = /^-(?:\s|$)/.test(next.line?.raw.slice(parentIndent) ?? '');
+      if (next.kind === 'line' && next.indent === parentIndent && isSeq) minIndent = parentIndent;
+    }
+    const child = this.parseBlock(minIndent, depth);
+    if (!child.ok) return child;
+    const { node } = child;
+    if ((props.anchor && node.anchor) || (props.explicitTag && node.explicitTag)) {
+      return this.err(pos, 'YAML_SYNTAX_ERROR', 'A value can have only one anchor and one tag.');
+    }
+    if (node.kind === 'alias' && (props.anchor || props.explicitTag)) {
+      return this.err(pos, 'YAML_SYNTAX_ERROR', 'An alias cannot have its own anchor or tag.');
+    }
+    if (props.anchor) node.anchor = props.anchor;
+    if (props.explicitTag) {
+      node.explicitTag = props.explicitTag;
+      if (node.kind === 'scalar') {
+        node.resolvedType = resolveCoreScalarTag(node.value, node.style, props.explicitTag);
+      }
+    }
+    if (props.inlineComment) {
+      const isCollection = node.kind === 'seq' || node.kind === 'map';
+      if (node.inlineComment || (node.leadingComments && !isCollection)) {
+        node.leadingComments = [props.inlineComment, ...(node.leadingComments ?? [])];
+      } else {
+        node.inlineComment = props.inlineComment;
+      }
+    }
+    return child;
+  }
+
+  /** Parses the rest of the current line after a `-`, `?` or `:` in column `indent`. */
+  private parseAfterIndicator(
+    line: RawLine,
+    indent: number,
+    pos: YamlPos,
+    depth: number,
+  ): { ok: true; node: YamlNode } | YamlParseError {
+    const rest = line.raw.slice(indent + 1).trimStart();
+    if (/^[-?](?:\s|$)/.test(rest) || findMappingColonOutsideQuotes(rest) >= 0) {
+      // `- key: value` and `- - item`: read the rest of the line as a block of its own, with
+      // the indicator replaced by a space so that columns and offsets stay the same.
+      const column = line.raw.length - rest.length;
+      this.lines[this.idx] = { ...line, raw: ' '.repeat(column) + rest };
+      return this.parseBlock(column, depth);
+    }
+    this.idx++;
+    return this.parseValue(rest, pos, indent, depth, line.raw[indent] === ':');
   }
 
   private parseBlock(
@@ -1084,67 +1293,46 @@ class YamlParser {
       );
     }
 
-    const leadingComments: string[] = [];
-    const skipErr = this.skipPendingComments(leadingComments);
-    if (skipErr) return skipErr;
-
     const peek = this.peekNextContentInfo();
     if (!peek.ok) return peek;
     if (peek.kind !== 'line' || !peek.line || peek.indent < minIndent) {
-      const pos: YamlPos = peek.line
-        ? { line: peek.line.lineNo, column: 1, offset: peek.line.offset }
-        : { line: this.lines.length, column: 1, offset: this.input.length };
+      // Pending comments stay where they are: they describe the next entry, not this empty value.
       return {
         ok: true,
-        node: {
-          kind: 'scalar',
-          raw: '',
-          value: '',
-          style: 'plain',
-          resolvedType: 'null',
-          pos,
-          ...(leadingComments.length ? { leadingComments } : {}),
-        },
+        node: this.nullNode(
+          peek.line
+            ? { line: peek.line.lineNo, column: 1, offset: peek.line.offset }
+            : { line: this.lines.length, column: 1, offset: this.input.length },
+        ),
       };
     }
 
+    const leadingComments = this.takeComments();
     const blockIndent = peek.indent;
-    const firstTrimmed = peek.line.raw.slice(blockIndent);
-    const firstNoComment = (() => {
-      const hi = findInlineCommentStart(firstTrimmed);
-      return (hi >= 0 ? firstTrimmed.slice(0, hi) : firstTrimmed).trim();
-    })();
-
-    const isSeqStart = firstNoComment === '-' || firstNoComment.startsWith('- ');
-    if (isSeqStart) {
-      return this.parseBlockSeq(blockIndent, depth, leadingComments);
+    const content = peek.line.raw.slice(blockIndent);
+    let res: { ok: true; node: YamlNode } | YamlParseError;
+    if (/^-(?:\s|$)/.test(content)) {
+      res = this.parseBlockSeq(blockIndent, depth);
+    } else if (/^\?(?:\s|$)/.test(content) || findMappingColonOutsideQuotes(content) >= 0) {
+      res = this.parseBlockMap(blockIndent, depth);
+    } else {
+      this.idx++;
+      const pos: YamlPos = {
+        line: peek.line.lineNo,
+        column: blockIndent + 1,
+        offset: peek.line.offset + blockIndent,
+      };
+      res = this.parseValue(content, pos, minIndent - 1, depth + 1);
     }
-
-    const isExplicitKey = firstNoComment === '?' || firstNoComment.startsWith('? ');
-    if (isExplicitKey || findMappingColonOutsideQuotes(firstTrimmed) >= 0) {
-      return this.parseBlockMap(blockIndent, depth, leadingComments);
-    }
-
-    // Scalar or Flow value at block level
-    const curLine = this.lines[this.idx++];
-    if (!curLine)
-      return this.err({ line: 1, column: 1, offset: 0 }, 'YAML_EOF', 'Unexpected end of YAML.');
-    const pos: YamlPos = {
-      line: curLine.lineNo,
-      column: blockIndent + 1,
-      offset: curLine.offset + blockIndent,
-    };
-    const res = this.parseInlineScalarOrFlow(curLine.raw.slice(blockIndent), pos, depth + 1);
-    if (!res.ok) return res;
-    if (leadingComments.length)
+    if (res.ok && leadingComments.length) {
       res.node.leadingComments = [...leadingComments, ...(res.node.leadingComments ?? [])];
+    }
     return res;
   }
 
   private parseBlockSeq(
     seqIndent: number,
     depth: number,
-    leadingComments: string[],
   ): { ok: true; node: YamlSeqNode } | YamlParseError {
     const firstLine = this.lines[this.idx];
     const startPos: YamlPos = {
@@ -1156,14 +1344,21 @@ class YamlParser {
     if (errNode) return { ok: false, diagnostics: [errNode] };
 
     const items: YamlSeqItem[] = [];
-    while (this.idx < this.lines.length) {
-      const itemComments: string[] = [];
-      const skipErr = this.skipPendingComments(itemComments);
-      if (skipErr) return skipErr;
-
+    let trailingComments: string[];
+    for (;;) {
       const peek = this.peekNextContentInfo();
       if (!peek.ok) return peek;
-      if (peek.kind !== 'line' || !peek.line || peek.indent < seqIndent) break;
+      const content = peek.line?.raw.slice(seqIndent) ?? '';
+      const isItem = /^-(?:\s|$)/.test(content);
+      if (
+        peek.kind !== 'line' ||
+        !peek.line ||
+        peek.indent < seqIndent ||
+        (peek.indent === seqIndent && !isItem)
+      ) {
+        trailingComments = this.takeTrailingComments(seqIndent, peek.indent);
+        break;
+      }
       if (peek.indent > seqIndent) {
         return this.err(
           {
@@ -1176,63 +1371,19 @@ class YamlParser {
         );
       }
 
-      const content = peek.line.raw.slice(seqIndent);
-      const hi = findInlineCommentStart(content);
-      const noComment = (hi >= 0 ? content.slice(0, hi) : content).trim();
-      if (!(noComment === '-' || noComment.startsWith('- '))) break;
-
+      const itemComments = this.takeComments();
       const itemPos: YamlPos = {
         line: peek.line.lineNo,
         column: seqIndent + 1,
         offset: peek.line.offset + seqIndent,
       };
-      this.idx++;
-
-      const afterDash = content.slice(1); // after '-'
-      const afterTrimmed = afterDash.trimStart();
-      const seqPropRes = this.stripPropsAndComment(afterTrimmed, itemPos);
-      if (!seqPropRes.ok) return seqPropRes;
-      if (seqPropRes.body.length === 0) {
-        const child = this.parseBlock(seqIndent + 1, depth + 1);
-        if (!child.ok) return child;
-        if (seqPropRes.anchor) child.node.anchor = seqPropRes.anchor;
-        if (seqPropRes.explicitTag) child.node.explicitTag = seqPropRes.explicitTag;
-        if (seqPropRes.inlineComment && !child.node.inlineComment) {
-          child.node.inlineComment = seqPropRes.inlineComment;
-        }
-        items.push({
-          value: child.node,
-          pos: itemPos,
-          ...(itemComments.length ? { leadingComments: itemComments } : {}),
-        });
-      } else {
-        // Inline mapping/scalar on `- key: val` line
-        const valCol = seqIndent + 1 + (afterDash.length - afterTrimmed.length);
-        const colonIdx = findMappingColonOutsideQuotes(afterTrimmed);
-        if (colonIdx >= 0 && !afterTrimmed.startsWith('{') && !afterTrimmed.startsWith('[')) {
-          // Rewrite synthetic mapping line at column valCol on virtual stream slice cleanly: parse inline first pair + following indented lines at valCol!
-          const firstMapRes = this.parseInlineMapEntryInSeq(
-            afterTrimmed,
-            itemPos,
-            valCol,
-            depth + 1,
-          );
-          if (!firstMapRes.ok) return firstMapRes;
-          items.push({
-            value: firstMapRes.node,
-            pos: itemPos,
-            ...(itemComments.length ? { leadingComments: itemComments } : {}),
-          });
-        } else {
-          const valRes = this.parseInlineScalarOrFlow(afterTrimmed, itemPos, depth + 1);
-          if (!valRes.ok) return valRes;
-          items.push({
-            value: valRes.node,
-            pos: itemPos,
-            ...(itemComments.length ? { leadingComments: itemComments } : {}),
-          });
-        }
-      }
+      const valRes = this.parseAfterIndicator(peek.line, seqIndent, itemPos, depth + 1);
+      if (!valRes.ok) return valRes;
+      items.push({
+        value: valRes.node,
+        pos: itemPos,
+        ...(itemComments.length ? { leadingComments: itemComments } : {}),
+      });
     }
 
     return {
@@ -1242,50 +1393,30 @@ class YamlParser {
         flow: false,
         items,
         pos: startPos,
-        ...(leadingComments.length ? { leadingComments } : {}),
+        ...(trailingComments.length ? { trailingComments } : {}),
       },
     };
   }
 
-  private parseInlineMapEntryInSeq(
-    lineBody: string,
-    pos: YamlPos,
-    mapIndent: number,
-    depth: number,
-  ): { ok: true; node: YamlMapNode } | YamlParseError {
-    const colonIdx = findMappingColonOutsideQuotes(lineBody);
-    const keyPart = lineBody.slice(0, colonIdx).trim();
-    const restPart = lineBody.slice(colonIdx + 1).trimStart();
-    const keyRes = this.parseInlineScalarOrFlow(keyPart, pos, depth + 1);
-    if (!keyRes.ok) return keyRes;
-
-    let valNode: YamlNode;
-    if (restPart.length === 0 || restPart.startsWith('#')) {
-      const child = this.parseBlock(mapIndent + 1, depth + 1);
-      if (!child.ok) return child;
-      valNode = child.node;
-    } else {
-      const vRes = this.parseInlineScalarOrFlow(restPart, pos, depth + 1);
-      if (!vRes.ok) return vRes;
-      valNode = vRes.node;
+  private warnDuplicateKey(seen: Set<string>, key: YamlNode, pos: YamlPos): void {
+    if (key.kind !== 'scalar') return;
+    const label = `${key.resolvedType}:${key.value}`;
+    if (seen.has(label)) {
+      this.warnings.push({
+        severity: 'warning',
+        code: 'YAML_DUPLICATE_KEY',
+        message: `Duplicate mapping key "${key.value}".`,
+        line: pos.line,
+        column: pos.column,
+        offset: pos.offset,
+      });
     }
-
-    const entries: YamlMapEntry[] = [{ key: keyRes.node, value: valNode, pos }];
-    // Consume any subsequent sibling mapping keys aligned at `mapIndent`
-    const peek = this.peekNextContentInfo();
-    if (peek.ok && peek.kind === 'line' && peek.line && peek.indent === mapIndent) {
-      const siblingMap = this.parseBlockMap(mapIndent, depth, []);
-      if (!siblingMap.ok) return siblingMap;
-      entries.push(...siblingMap.node.entries);
-    }
-
-    return { ok: true, node: { kind: 'map', flow: false, entries, pos } };
+    seen.add(label);
   }
 
   private parseBlockMap(
     mapIndent: number,
     depth: number,
-    leadingComments: string[],
   ): { ok: true; node: YamlMapNode } | YamlParseError {
     const firstLine = this.lines[this.idx];
     const startPos: YamlPos = {
@@ -1298,15 +1429,21 @@ class YamlParser {
 
     const entries: YamlMapEntry[] = [];
     const seenKeys = new Set<string>();
+    let trailingComments: string[];
 
-    while (this.idx < this.lines.length) {
-      const entryComments: string[] = [];
-      const skipErr = this.skipPendingComments(entryComments);
-      if (skipErr) return skipErr;
-
+    for (;;) {
       const peek = this.peekNextContentInfo();
       if (!peek.ok) return peek;
-      if (peek.kind !== 'line' || !peek.line || peek.indent < mapIndent) break;
+      const content = peek.line?.raw.slice(mapIndent) ?? '';
+      if (
+        peek.kind !== 'line' ||
+        !peek.line ||
+        peek.indent < mapIndent ||
+        (peek.indent === mapIndent && /^-(?:\s|$)/.test(content))
+      ) {
+        trailingComments = this.takeTrailingComments(mapIndent, peek.indent);
+        break;
+      }
       if (peek.indent > mapIndent) {
         return this.err(
           {
@@ -1319,117 +1456,57 @@ class YamlParser {
         );
       }
 
-      const content = peek.line.raw.slice(mapIndent);
+      const entryComments = this.takeComments();
       const entryPos: YamlPos = {
         line: peek.line.lineNo,
         column: mapIndent + 1,
         offset: peek.line.offset + mapIndent,
       };
-      const hi = findInlineCommentStart(content);
-      const noComment = (hi >= 0 ? content.slice(0, hi) : content).trim();
-      if (noComment === '-' || noComment.startsWith('- ')) break;
 
-      if (noComment === '?' || noComment.startsWith('? ')) {
+      let key: YamlNode;
+      let value: YamlNode;
+      if (/^\?(?:\s|$)/.test(content)) {
         // Explicit key `? <key>` followed by `: <value>`
-        this.idx++;
-        const afterQ = content.slice(1).trimStart();
-        const keyRes =
-          afterQ.length === 0 || afterQ.startsWith('#')
-            ? this.parseBlock(mapIndent + 1, depth + 1)
-            : this.parseInlineScalarOrFlow(afterQ, entryPos, depth + 1);
+        const keyRes = this.parseAfterIndicator(peek.line, mapIndent, entryPos, depth + 1);
         if (!keyRes.ok) return keyRes;
-
-        let valNode: YamlNode = {
-          kind: 'scalar',
-          raw: '',
-          value: '',
-          style: 'plain',
-          resolvedType: 'null',
-          pos: entryPos,
-        };
-        const nextPeek = this.peekNextContentInfo();
+        key = keyRes.node;
+        value = this.nullNode(entryPos);
+        const next = this.peekNextContentInfo();
+        if (!next.ok) return next;
+        const nextContent = next.line?.raw.slice(mapIndent) ?? '';
         if (
-          nextPeek.ok &&
-          nextPeek.kind === 'line' &&
-          nextPeek.line &&
-          nextPeek.indent === mapIndent
+          next.kind === 'line' &&
+          next.line &&
+          next.indent === mapIndent &&
+          /^:(?:\s|$)/.test(nextContent)
         ) {
-          const nextContent = nextPeek.line.raw.slice(mapIndent);
-          if (nextContent.startsWith(': ') || nextContent.trim() === ':') {
-            this.idx++;
-            const afterColon = nextContent.slice(1).trimStart();
-            const vRes =
-              afterColon.length === 0 || afterColon.startsWith('#')
-                ? this.parseBlock(mapIndent + 1, depth + 1)
-                : this.parseInlineScalarOrFlow(afterColon, entryPos, depth + 1);
-            if (!vRes.ok) return vRes;
-            valNode = vRes.node;
-          }
-        }
-        entries.push({
-          key: keyRes.node,
-          value: valNode,
-          pos: entryPos,
-          ...(entryComments.length ? { leadingComments: entryComments } : {}),
-        });
-        continue;
-      }
-
-      const colonIdx = findMappingColonOutsideQuotes(content);
-      if (colonIdx < 0) {
-        return this.err(entryPos, 'YAML_SYNTAX_ERROR', 'Expected "key: value" mapping entry.');
-      }
-
-      this.idx++;
-      const keyRaw = content.slice(0, colonIdx).trim();
-      const valRaw = content.slice(colonIdx + 1).trimStart();
-      const keyRes = this.parseInlineScalarOrFlow(keyRaw, entryPos, depth + 1);
-      if (!keyRes.ok) return keyRes;
-
-      if (keyRes.node.kind === 'scalar') {
-        const kLabel = `${keyRes.node.resolvedType}:${keyRes.node.value}`;
-        if (seenKeys.has(kLabel)) {
-          this.warnings.push({
-            severity: 'warning',
-            code: 'YAML_DUPLICATE_KEY',
-            message: `Duplicate mapping key "${keyRes.node.value}".`,
-            line: entryPos.line,
-            column: entryPos.column,
-            offset: entryPos.offset,
-          });
-        }
-        seenKeys.add(kLabel);
-      }
-
-      let valNode: YamlNode;
-      const valProp = this.stripPropsAndComment(valRaw, entryPos);
-      if (!valProp.ok) return valProp;
-      if (valProp.body.length === 0) {
-        // Same-indent sequences (`key:\n- item`) are standard YAML
-        const nextPeek = this.peekNextContentInfo();
-        const nextIsSameIndentSeq =
-          nextPeek.ok &&
-          nextPeek.kind === 'line' &&
-          nextPeek.line !== undefined &&
-          nextPeek.indent === mapIndent &&
-          /^\s*-(?:\s|$)/.test(nextPeek.line.raw.slice(mapIndent));
-        const child = this.parseBlock(nextIsSameIndentSeq ? mapIndent : mapIndent + 1, depth + 1);
-        if (!child.ok) return child;
-        valNode = child.node;
-        if (valProp.anchor) valNode.anchor = valProp.anchor;
-        if (valProp.explicitTag) valNode.explicitTag = valProp.explicitTag;
-        if (valProp.inlineComment && !valNode.inlineComment) {
-          valNode.inlineComment = valProp.inlineComment;
+          entryComments.push(...this.takeComments());
+          const valRes = this.parseAfterIndicator(next.line, mapIndent, entryPos, depth + 1);
+          if (!valRes.ok) return valRes;
+          value = valRes.node;
         }
       } else {
-        const vRes = this.parseInlineScalarOrFlow(valRaw, entryPos, depth + 1);
-        if (!vRes.ok) return vRes;
-        valNode = vRes.node;
+        this.idx++;
+        const colonIdx = findMappingColonOutsideQuotes(content);
+        if (colonIdx < 0) {
+          return this.err(entryPos, 'YAML_SYNTAX_ERROR', 'Expected "key: value" mapping entry.');
+        }
+        const keyRes = this.parseInlineScalarOrFlow(
+          content.slice(0, colonIdx).trim(),
+          entryPos,
+          depth + 1,
+        );
+        if (!keyRes.ok) return keyRes;
+        key = keyRes.node;
+        const valueText = content.slice(colonIdx + 1).trimStart();
+        const valRes = this.parseValue(valueText, entryPos, mapIndent, depth + 1, true);
+        if (!valRes.ok) return valRes;
+        value = valRes.node;
       }
-
+      this.warnDuplicateKey(seenKeys, key, entryPos);
       entries.push({
-        key: keyRes.node,
-        value: valNode,
+        key,
+        value,
         pos: entryPos,
         ...(entryComments.length ? { leadingComments: entryComments } : {}),
       });
@@ -1442,130 +1519,109 @@ class YamlParser {
         flow: false,
         entries,
         pos: startPos,
-        ...(leadingComments.length ? { leadingComments } : {}),
+        ...(trailingComments.length ? { trailingComments } : {}),
       },
     };
   }
 
   public parseStream(): YamlParseSuccess | YamlParseError {
     const documents: YamlDocument[] = [];
+    const emptyDocument = (leadingComments: string[]): YamlDocument => ({
+      directives: [],
+      explicitStart: false,
+      explicitEnd: false,
+      leadingComments,
+      endComments: [],
+      trailingComments: [],
+      root: this.nullNode({ line: 1, column: 1, offset: 0 }),
+    });
 
     while (this.idx < this.lines.length) {
-      const leadingComments: string[] = [];
-      const skipErr = this.skipPendingComments(leadingComments);
-      if (skipErr) return skipErr;
+      const last = documents[documents.length - 1];
+      const leadingComments = this.takeComments();
       if (this.idx >= this.lines.length) {
-        if (documents.length > 0 && leadingComments.length > 0) {
-          const last = documents[documents.length - 1];
-          if (last) last.trailingComments.push(...leadingComments);
-        } else if (documents.length === 0 && leadingComments.length > 0) {
-          documents.push({
-            explicitStart: false,
-            explicitEnd: false,
-            leadingComments,
-            trailingComments: [],
-            root: {
-              kind: 'scalar',
-              raw: '',
-              value: '',
-              style: 'plain',
-              resolvedType: 'null',
-              pos: { line: 1, column: 1, offset: 0 },
-            },
-          });
-        }
+        if (last) last.trailingComments.push(...leadingComments);
+        else if (leadingComments.length > 0) documents.push(emptyDocument(leadingComments));
         break;
       }
 
-      let explicitStart = false;
-      let explicitEnd = false;
-      const peek = this.peekNextContentInfo();
-      if (!peek.ok) return peek;
-
-      if (peek.kind === 'doc-boundary' && peek.line) {
-        const t = peek.line.raw.trim();
-        if (t.startsWith('...')) {
-          this.idx++;
-          if (documents.length > 0) {
-            const last = documents[documents.length - 1];
-            if (last) last.explicitEnd = true;
-          }
-          continue;
-        }
-        if (t.startsWith('---')) {
-          explicitStart = true;
-          const afterMarker = t.slice(3).trim();
-          this.idx++;
-          if (afterMarker.length > 0 && !afterMarker.startsWith('#')) {
-            const pos: YamlPos = {
-              line: peek.line.lineNo,
-              column: 5,
-              offset: peek.line.offset + 4,
-            };
-            const inlineRoot = this.parseInlineScalarOrFlow(afterMarker, pos, 0);
-            if (!inlineRoot.ok) return inlineRoot;
-            const endPeek = this.peekNextContentInfo();
-            if (
-              endPeek.ok &&
-              endPeek.kind === 'doc-boundary' &&
-              endPeek.line?.raw.trim().startsWith('...')
-            ) {
-              explicitEnd = true;
-              this.idx++;
-            }
-            documents.push({
-              explicitStart,
-              explicitEnd,
-              leadingComments,
-              trailingComments: [],
-              root: inlineRoot.node,
-            });
-            continue;
-          }
-        }
+      const directives: string[] = [];
+      while (this.lines[this.idx]?.raw.startsWith('%')) {
+        directives.push(this.lines[this.idx]?.raw.trimEnd() ?? '');
+        this.idx++;
+        leadingComments.push(...this.takeComments());
       }
 
-      const rootRes = this.parseBlock(0, 0);
+      const peek = this.peekNextContentInfo();
+      if (!peek.ok) return peek;
+      const marker = peek.kind === 'doc-boundary' ? peek.line : undefined;
+      if (directives.length > 0 && !marker?.raw.startsWith('---')) {
+        const at = this.lines[this.idx - 1];
+        return this.err(
+          { line: at?.lineNo ?? 1, column: 1, offset: at?.offset ?? 0 },
+          'YAML_SYNTAX_ERROR',
+          'A "%" directive must be followed by a "---" line.',
+        );
+      }
+      if (marker?.raw.startsWith('...')) {
+        this.idx++;
+        if (last) {
+          last.explicitEnd = true;
+          last.endComments.push(...leadingComments);
+        }
+        continue;
+      }
+
+      let rootRes: { ok: true; node: YamlNode } | YamlParseError;
+      let startComment: string | undefined;
+      if (marker) {
+        this.idx++;
+        let afterMarker = marker.raw.slice(3).trim();
+        if (afterMarker.startsWith('#')) {
+          startComment = afterMarker;
+          afterMarker = '';
+        }
+        const pos: YamlPos = { line: marker.lineNo, column: 5, offset: marker.offset + 4 };
+        rootRes = this.parseValue(afterMarker, pos, -1, 0);
+      } else {
+        rootRes = this.parseBlock(0, 0);
+      }
       if (!rootRes.ok) return rootRes;
 
-      const afterDoc = this.peekNextContentInfo();
-      if (!afterDoc.ok) return afterDoc;
-      if (afterDoc.kind === 'doc-boundary' && afterDoc.line?.raw.trim().startsWith('...')) {
+      const after = this.peekNextContentInfo();
+      if (!after.ok) return after;
+      if (after.kind === 'line' && after.line) {
+        const pos: YamlPos = {
+          line: after.line.lineNo,
+          column: after.indent + 1,
+          offset: after.line.offset + after.indent,
+        };
+        return this.err(
+          pos,
+          'YAML_SYNTAX_ERROR',
+          'This line does not fit the value above it. Check the indentation, and that the ":" after each key is followed by a space.',
+        );
+      }
+      const endComments = this.takeComments();
+      let explicitEnd = false;
+      if (after.line?.raw.startsWith('...')) {
         explicitEnd = true;
         this.idx++;
       }
 
       documents.push({
-        explicitStart,
+        directives,
+        explicitStart: marker !== undefined,
         explicitEnd,
         leadingComments,
+        ...(startComment ? { startComment } : {}),
+        endComments,
         trailingComments: [],
         root: rootRes.node,
       });
     }
 
-    if (documents.length === 0) {
-      return {
-        ok: true,
-        documents: [
-          {
-            explicitStart: false,
-            explicitEnd: false,
-            leadingComments: [],
-            trailingComments: [],
-            root: {
-              kind: 'scalar',
-              raw: '',
-              value: '',
-              style: 'plain',
-              resolvedType: 'null',
-              pos: { line: 1, column: 1, offset: 0 },
-            },
-          },
-        ],
-        diagnostics: this.warnings,
-      };
-    }
+    if (documents.length === 0) documents.push(emptyDocument([]));
 
     this.ctx?.progress(this.lines.length, this.lines.length);
     return { ok: true, documents, diagnostics: this.warnings };
