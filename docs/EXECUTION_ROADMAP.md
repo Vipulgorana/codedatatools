@@ -1,6 +1,6 @@
 # Execution roadmap | CodeDataTools
 
-Source: CodeDataTools_End_to_End_Development_Roadmap.pdf, handbook sections 07â€“09 and 15. Numbers 00â€“26 are original. Lettered checkpoints are later conversation additions. Tool numbers in the second table are catalogue IDs in the PDF, separate from prompt numbers. Use the repository registry for actual IDs and URLs.
+Source: CodeDataTools_End_to_End_Development_Roadmap.pdf, handbook sections 07â€“09 and 15. Numbers 00â€“26 are original. Lettered checkpoints are later conversation additions. Tool numbers in the second table are catalogue IDs in the PDF, separate from prompt numbers. Use the repository registry for actual IDs and URLs. Rows 14â€“26 were updated on 2026-12-23; TASKS.md stays authoritative.
 
 ## Sequence and handoff state
 
@@ -20,7 +20,7 @@ Source: CodeDataTools_End_to_End_Development_Roadmap.pdf, handbook sections 07â€
 | 11 | JSON Minifier reference implementation | Implemented after interrupted session and recovery |
 | 11A | Editorial, example layout and UX refinements | Reported complete |
 | 12 | Reference audit, performance baseline and local preview | Reported pass. Verify approval evidence before release |
-| 12A | Prelaunch keyword and competitor research | Parallel, incomplete. Does not replace 26 |
+| 12A | Prelaunch keyword and competitor research | Overtaken by the first pass in 26 |
 | 13 | Remaining eleven JSON tools | All 11 additional tools reported published in 13I |
 | 13A | Validator, Escape, Unescape | Reported pass |
 | 13B | JSON to CSV, YAML, XML | Reported pass |
@@ -32,19 +32,19 @@ Source: CodeDataTools_End_to_End_Development_Roadmap.pdf, handbook sections 07â€
 | 13H | Metadata and founder review package | Reported complete, keyword research open |
 | 13I | Publish 11 approved drafts in registry | Reported complete, verify records |
 | 13J | Regression and migration checkpoint | Reported pass, reconcile page count |
-| 14 | XML and SQL, six utilities | Next planned batch. Target 18 implemented |
-| 15 | Encoding and decoding, five utilities | Target 23 |
-| 16 | HTML and CSS, six utilities | Target 29 |
-| 17 | Generators and text, six utilities | Target 35 |
-| 18 | YAML and advanced utilities, five utilities | Target 39 of 40 registered (`html-minifier` deferred per ADR-042) |
-| 19 | Content, guide and link audit, reviewer sign-off, resolve required site pages | Pending |
-| 20 | Privacy, CSP, safe rendering, dependencies and resource review | Pending |
-| 21 | SEO/AEO, metadata, canonical URLs, sitemap parity and indexability | Pending |
-| 22 | Accessibility, real devices, performance and regression sign-off | Pending |
-| 23 | Cloudflare preview and production release, CI, DNS, caching, rollback | Separate authorization required |
-| 24 | Analytics, Search Console, indexing and monitoring | Pending |
-| 25 | AdSense, consent, ad placement and performance | Pending external decisions |
-| 26 | Search data, content iteration and expansion | Ongoing after launch |
+| 14 | XML and SQL, six utilities | Done, merged 2026-12-18 |
+| 15 | Encoding and decoding, five utilities | Done, merged 2026-12-18 |
+| 16 | HTML and CSS, six utilities | Done, merged 2026-12-18. Five built, `html-minifier` deferred per ADR-042 |
+| 17 | Generators and text, six utilities | Done, merged 2026-12-18 |
+| 18 | YAML and advanced utilities, five utilities | Done, merged 2026-12-22 |
+| 19 | Content, guide and link audit, reviewer sign-off, resolve required site pages | Done 2026-12-22. Site pages were added in 23 |
+| 20 | Privacy, CSP, safe rendering, dependencies and resource review | Audit done 2026-12-22. Open: headers on the production host |
+| 21 | SEO/AEO, metadata, canonical URLs, sitemap parity and indexability | Audit done 2026-12-22. Open: Rich Results Test, sharing image |
+| 22 | Accessibility, real devices, performance and regression sign-off | Audit done 2026-12-22. Open: Windows contrast theme |
+| 23 | Cloudflare preview and production release, CI, DNS, caching, rollback | Preview live since 2026-12-22. Production needs separate authorization |
+| 24 | Analytics, Search Console, indexing and monitoring | After production |
+| 25 | AdSense, consent, ad placement and performance | Requirements researched, ADR-012 accepted. Waits for production and founder decisions |
+| 26 | Search data, content iteration and expansion | Started early: research and seven new tools done by 2026-12-23. Ongoing |
 
 ## Catalogue and original acceptance notes
 
@@ -91,6 +91,6 @@ Source: CodeDataTools_End_to_End_Development_Roadmap.pdf, handbook sections 07â€
 | 39 | 18 | Unix Timestamp Converter | Seconds/milliseconds, timezone and date parsing. UTC/local display, DST, invalid values and bounds. | M |
 | 40 | 18 | Cron Expression Parser | Explicit dialect (e.g., five-field first), validation, next executions, timezone/DST behavior. explain unsupported syntax. | M |
 
-## Next milestone | 14
+## Next milestone
 
-Retain all six tools in the plan. The proposed sequence is XML first, then SQL, then a shared regression pass. Do not add XML-to-JSON work to the completed JSON-to-XML task. Each direction needs explicit mapping rules. Compare the scope with TASKS.md before assigning IDs or changing defaults. Review of the eleven JSON drafts can proceed separately.
+Prompt 14 and everything up to 22 are built. See "Current state" in TASKS.md.

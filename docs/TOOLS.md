@@ -31,7 +31,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 ## 3. Provisional catalogue (47 tools, 10 categories)
 
-Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
+Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
 ### JSON (`/json-tools`) — 13
 | Tool | Template | Cx | Engine / candidate deps | Correctness & security notes |
@@ -105,7 +105,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
 | Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
 
-### Deferral recommendations (founder decision — not applied; RISKS.md D13)
+### Deferral recommendations (historical; outcome: only HTML Minifier is deferred, ADR-042)
 | Tool | Recommendation | Reason | Consequence if accepted |
 |---|---|---|---|
 | JSON Repair | Defer until after launch | Heuristic output can silently change meaning; needs a change-report UI and large fixture set | 39 tools; JSON category 11 |
@@ -114,7 +114,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Encoder/decoder pairs | Keep separate (ADR-016 default) until research | Distinct intent is plausible (decode errors vs encode options) but unverified; risk of near-duplicate pages mitigated by distinct docs | Possible later merge with 301s |
 Not recommended for deferral: XML tools (needed for category; risk handled by parser evaluation), Regex Tester (demand unverified like all tools, but risk is well-contained by worker timeout).
 
-### Recommended waves (pending keyword research)
+### Recommended waves (historical; all built except HTML Minifier)
 *Note: the governing order is the founder's prompt sequence (TASKS.md, Prompts 13–18, grouped by category). The waves below are a risk-ordered recommendation only (see TASKS.md AUD-02 note); "Wave" labels do not override prompt order.*
 - **Wave 0 (reference):** JSON Minifier.
 - **Wave 1 (reuse, low dependency risk):** JSON Formatter, JSON Validator, JSON Escape, JSON Unescape, Base64 Encoder/Decoder, URL Encoder/Decoder, JWT Decoder, UUID, Password, Random String, Case Converter, Word Counter. Introduces `generate` template.

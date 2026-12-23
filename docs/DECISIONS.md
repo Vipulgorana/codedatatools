@@ -167,14 +167,16 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 ## ADR-026 Counting rules — Accepted
 **Decision (AUD-08).** "Total tools" = number of unique published tools. A category's count = published tools whose primary **or** secondary categories include it, so category counts may sum to more than the total; the UI never presents a sum of category counts as the total. Directory and category listings show each tool once per listing. All counts derive from registry selectors (ADR-017).
 
-## ADR-027 No inlined CSS/JS in production HTML — Proposed (verify in Prompt 03/04)
+## ADR-027 No inlined CSS/JS in production HTML — Accepted (verified; adopted in ADR-029)
 **Decision (AUD-18).** Set Astro `build.inlineStylesheets: 'never'` (Astro's default `'auto'` inlines small stylesheets, which would violate `style-src 'self'`). Verify in the built output that no inline `<script>`/`<style>` exist except the hashed theme-init script (SECURITY.md §7); the SEO/build checker fails on unexpected inline code.
+**Verified 2026-12-23.** `astro.config.mjs` sets it, `tests/unit/astro-config.test.ts` asserts it, and `check:build` fails CI on any inline executable script or `<style>`. The hashed exception is not used: `public/theme-init.js` is an external script (ADR-033). ADR-029 adopted the setting; there is no separate founder approval on record.
 
-## ADR-028 Timing of keyword and competitor research — Open (founder; recommended before Prompt 13)
+## ADR-028 Timing of keyword and competitor research — Closed (overtaken by events, 2026-12-22)
 **Context (AUD-04).** The founder roadmap places keyword research at Prompt 26, after all 40 tools are built (Prompts 13–18). Building the whole catalogue before validating demand risks spending most of the effort on low-value pages and locks in decisions such as ADR-016 (paired encoder/decoder pages).
 **Recommendation.** Run a lightweight research pass (no paid tools required to start: Search Console is unavailable pre-launch, so use keyword tools' free tiers and SERP inspection) in parallel with Prompts 10–12, before Prompt 13, to order Prompts 13–18 and decide ADR-016. Prompt 26 remains the ongoing expansion step.
 **Impact if not adopted.** Catalogue order stays as provisional; ADR-016 defaults apply.
 **Update 2026-12-22 (Prompt 26).** The catalogue was built before this research. A first pass is now in `docs/SEO_RESEARCH.md` and supports keeping the ADR-016 page pairs. New tools remain a founder decision.
+**Outcome.** The recommendation was not followed, so there is nothing left to decide. The research continues under Prompt 26 (volumes and KD are still missing).
 
 ## ADR-029 Toolchain versions and repository setup (Prompt 03) — Accepted
 **Founder decisions applied:** private repository, proprietary code (`UNLICENSED`), no remote.
@@ -438,10 +440,12 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** What the browser cannot decode is reported as not displayable. Image parsing itself is left to the browser's own decoder, as on any page with images. The founder approved publishing all four on 2026-12-23.
 
-## ADR-052 Tool content: own section headings and optional example sizes — Proposed (2026-12-23)
+## ADR-052 Tool content: own section headings and optional example sizes — Proposed (2026-12-23; in use, no founder decision on record)
 
 **Context.** The founder asked for headings that match what people search for on `/yaml-formatter`, examples without byte counts, and 7–10 questions. The template had fixed headings ("How to use <name>"), always showed sizes, and `AEO.md §2` allowed six questions.
 
 **Decision.** Two optional fields in `src/content.config.ts`: `headings` and `showExampleSizes`. A blank line in `definition` starts a new paragraph. The higher FAQ limit applies to YAML Formatter only, by name, in `documentation-audit.test.ts`.
 
 **Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.
+
+**Update 2026-12-23.** The site-wide content pass (PR 38) adopted them: 42 of 46 tool pages set `headings` and 38 set `showExampleSizes`. The founder approved merging that pull request. No separate decision on this ADR is recorded.

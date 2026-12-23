@@ -1,10 +1,10 @@
 # Content audit progress
 
-Progress of the site-wide editorial pass requested by the founder on 2026-12-23. Rules: content-editorial-guidelines.md. Branch: `content/site-wide-editorial-improvements`, one draft pull request, no merge and no production deploy.
+Progress of the site-wide editorial pass requested by the founder on 2026-12-23. Rules: content-editorial-guidelines.md. Branch: `content/site-wide-editorial-improvements`, merged as PR 38 on 2026-12-23 with the founder's OK. Not deployed to production.
 
 **Inventory:** 47 tools registered, 46 implemented and published in the registry, each with a page at `/<tool id>`. `html-minifier` is a draft without an engine or page: NOT APPLICABLE.
 
-**Next action:** Founder review of draft PR 38. No merge and no production deploy without the founder.
+**Next action:** none for the text. Still open: the founder's sign-off of the new text (`review.date`), and engine fixes for the defects listed below. When a fix merges, update the page, its claims and its row here. A production deploy needs the founder.
 
 ## Tools
 
@@ -91,5 +91,5 @@ Engines were not changed. The pages describe these for readers.
 - The YAML Formatter page is the benchmark. Its own pass ran in a separate thread (PR 37), so this one reviewed it and left it unchanged.
 - The image to Base64, Base64 to image, binary translator and hex to text pages already met the guidelines. Their text is kept and some claims are now tested.
 - Final check of commit 7dea949 on the preview: all 46 pages (metadata, headings, structured data, links, FAQ, sample output, five widths in light and dark, console and failed requests), and one invalid input on each of 27 tools. No failures.
-- Not run: Firefox and WebKit, Lighthouse (CI runs them on main only), and a manual screen reader check.
-- `review.date` in the content files is unchanged. The founder has not signed off the new text.
+- Firefox, WebKit and Lighthouse passed in CI on `main` after the merge (`c3eecbe`, 2026-12-23). Not done: a manual screen reader check.
+- `review.date` in the content files is unchanged. The founder approved the merge but has not signed off the new text.

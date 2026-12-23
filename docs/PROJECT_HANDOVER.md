@@ -1,5 +1,7 @@
 # Start here | CodeDataTools handover
 
+> **Historical (December 2026).** The handover is finished and the work is far past Prompt 13J. Counts, states and next steps below describe 2026-12-16. Current state: TASKS.md.
+
 Version 3 | Snapshot through Prompt 13J, 16 December 2026. The founder is migrating planning and prompt generation. This archive contains the historical 13A–13E report and a summary of the later 13F–13J report in evidence/ and six Markdown notes derived from the project conversation, founder-supplied screenshots, agent reports and the original roadmap PDF. It does not include the repository, credentials, mockups, full conversation or a signed approval record. No application tests were run in preparing this package.
 
 ## Safe transfer

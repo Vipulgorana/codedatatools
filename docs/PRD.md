@@ -24,7 +24,7 @@ Incumbents (codebeautify.org, freeformatter.com, jsonformatter.org, onlinetools.
 5. **Accessibility** — WCAG 2.2 AA as a release gate.
 6. **Documentation quality** — human-written, tool-specific technical content (AEO.md).
 
-Competitor feature parity analysis and keyword research are **not yet done** (RISKS.md Q1; timing ADR-028). No search-volume or revenue figures are assumed anywhere.
+A first keyword and competitor pass was done on 2026-12-22 (SEO_RESEARCH.md, Prompt 26); a full feature parity analysis was not. No search-volume or revenue figures are assumed anywhere.
 
 ## 3. Users and primary jobs
 
@@ -56,10 +56,10 @@ Non-users for v1: teams needing accounts, saved history, APIs, or collaboration.
 
 Out of scope v1: accounts, server processing, URL-fetch input, shareable result links, workflow builder, image editing or conversion tools (the Base64 image pair is allowed, ADR-051), i18n (structure-ready only), PWA/offline.
 
-"Request a tool" and "Report a bug" pages: **open** — they need a delivery mechanism (mailto or GitHub Issues link; no backend). Default: link to GitHub Issues templates if the repo is public, otherwise `mailto:`. RISKS.md Q6.
+"Request a tool" and "Report a bug": covered by `/contact` with `mailto:` links (no backend, RISKS.md Q6).
 
 ### 4.2 Tool catalogue
-Provisional 40 tools in 10 categories: TOOLS.md §3. Launch order is provisional pending keyword research.
+47 registered tools in 10 categories, 46 of them published (HTML Minifier deferred, ADR-042): TOOLS.md §3. The first plan had 40; the founder approved seven more under Prompt 26.
 
 ## 5. Release plan (follows the founder's prompt sequence; detail in TASKS.md)
 

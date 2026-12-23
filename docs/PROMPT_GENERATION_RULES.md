@@ -50,9 +50,9 @@ Record per tool in TASKS.md: stage, files, decisions, last passing command and e
 
 Assess evidence separately for code, content, rendering, authorization and deployment. A pass on a dev fixture cannot prove a production route works. Report environment, sample size, skipped tests and uncertainty. A passing automated accessibility check does not establish manual sign-off.
 
-## Next planning request | 14
+## Prompt 14 planning notes (historical, Prompt 14 is done)
 
-After onboarding, wait for a request to draft the next implementation prompt. Preserve XML Formatter, XML Minifier, XML Validator, XML to JSON, SQL Formatter and SQL Minifier. Check repository constraints and approved dialects. Plan one sequential prompt with checkpoints and an audit unless actual blockers require a split.
+Preserve XML Formatter, XML Minifier, XML Validator, XML to JSON, SQL Formatter and SQL Minifier. Check repository constraints and approved dialects. Plan one sequential prompt with checkpoints and an audit unless actual blockers require a split.
 
 - XML must preserve meaningful whitespace, mixed content, xml:space, namespaces, CDATA and comments as specified. Verify safe parsing with external retrieval disabled. Distinguish well-formedness from XSD validation. Document repeated nodes, attributes, mixed content and conversion losses.
 - SQL transforms must preserve statements, literals, quoted identifiers, token boundaries, comments with semantic meaning, optimizer hints and dialect-specific syntax. Never execute user SQL. Test supported dialects independently.

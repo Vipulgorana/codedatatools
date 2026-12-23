@@ -1,4 +1,6 @@
-# SEO research | Prompt 12A in progress
+# SEO research
+
+Started as Prompt 12A. The newest results are in the two "Prompt 26" sections below.
 
 Evidence: founder-supplied Semrush Keyword Overview screenshots dated 16 December 2026, US desktop. Values are transcribed estimates. KD is Semrush's organic difficulty score. CPC is an advertiser metric in USD. Zero is the displayed figure. These rows overlap in search intent and cannot be summed into expected traffic.
 
