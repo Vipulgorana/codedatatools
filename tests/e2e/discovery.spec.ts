@@ -1,8 +1,16 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+
+/** Preview builds carry a noindex tag. Production builds must not (PUBLIC_SITE_ENV, SEO.md §2). */
+async function expectRobotsTag(page: Page) {
+  const robots = page.locator('meta[name="robots"]');
+  if (process.env.PUBLIC_SITE_ENV === 'production') await expect(robots).toHaveCount(0);
+  else await expect(robots).toHaveAttribute('content', /noindex/);
+}
 
 /** Production build (real registry: 46 published tools + 2 guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
-  test('homepage: approved hero, 11 featured cards, 10 categories, preview noindex, no Draft badges', async ({
+  test('homepage: approved hero, 11 featured cards, 10 categories, robots tag, no Draft badges', async ({
     page,
   }) => {
     await page.goto('/');
@@ -15,7 +23,7 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('[data-category-tile]')).toHaveCount(10);
     await expect(page.locator('[data-category-tile]').first()).toContainText('JSON Tools');
     await expect(page.getByText(/217|popular/i)).toHaveCount(0);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expectRobotsTag(page);
     await expect(page.locator('footer')).toContainText('Less interface. More utility.');
   });
 
@@ -28,7 +36,7 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('[data-tool-card]')).toHaveCount(46);
     await expect(page.locator('main')).not.toContainText('HTML Minifier');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expectRobotsTag(page);
   });
 
   test('every published tool, category and site page is 200; the draft tool is 404', async ({

@@ -14,7 +14,7 @@ Target: $0 infrastructure beyond the domain registration. Cloudflare Workers sta
 
 Merging to `main` deploys nothing. The preview URL is public to anyone who has the link. The preview is its own Worker, so it can be deployed before production exists and can never replace it (ADR-048). Production has `workers_dev` and `preview_urls` off, so it is reachable only through the custom domain. Static asset requests are [free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) (checked 2026-12-22), and nothing here needs a paid plan.
 
-Build-time env var `PUBLIC_SITE_ENV=production|preview` controls robots, noindex header injection and canonical host. No runtime secrets exist (static site). `.dev.vars`/`.env*` are git-ignored.
+Build-time env var `PUBLIC_SITE_ENV=production|preview` controls the robots tag, the sitemap, robots.txt and the noindex header. No runtime secrets exist (static site). `.dev.vars`/`.env*` are git-ignored.
 
 ## 3. Domain, DNS, HTTPS
 - Registrar: any; DNS on Cloudflare (zone `codedatatools.com`).
@@ -58,6 +58,9 @@ A failed live check does not undo the deploy. Roll back (§7) if visitors are af
 1. Create or open the Cloudflare account and turn on two-factor sign-in. Open **Workers & Pages** once and choose the account's `workers.dev` subdomain.
 2. Create an API token limited to this one account with **Workers Scripts: Edit** and, if Wrangler asks for it, **Account Settings: Read**. No zone or DNS permission is needed, because the domain is connected by hand.
 3. In GitHub: Settings → Secrets and variables → Actions → New repository secret. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Never put them in a file, issue or chat.
+
+### Production build on the preview address
+To see the site exactly as it will launch, with the full sitemap and production robots.txt, run the workflow with target `preview` and **production_build** ticked. After the build checks, the workflow adds `X-Robots-Tag: noindex, nofollow` to every path, and the live check fails if any page is missing it. Canonical and sitemap links point to `https://codedatatools.com`, so they open only once the domain is connected. Run the workflow again without the tick to go back to the normal preview.
 
 ### First preview
 Run the workflow with target `preview`. Then test the rollback once (§7).

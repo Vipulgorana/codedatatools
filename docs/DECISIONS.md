@@ -380,6 +380,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** No automatic preview for each pull request, and a merge does not reach the site until someone deploys it. Repository secrets are readable by every workflow in the repository (RISKS.md T41).
 
+**Amended (founder, 2026-12-23).** The preview Worker may also serve a production build for a launch rehearsal, only with `X-Robots-Tag: noindex, nofollow` on every path (DEPLOYMENT.md §5).
+
 ## ADR-049 CSV to JSON and Hash Generator: in-house engines — Accepted (founder approved both tools, 2026-12-22; Prompt 26)
 
 **Context (`AGENTS R3`, `ADR-028`).** The founder approved CSV to JSON and Hash Generator from the Prompt 26 shortlist. Engines are pure and synchronous (`ARCHITECTURE.md §5`). `crypto.subtle.digest` is asynchronous and has no MD5, which people still need for old checksums. The usual CSV and hash packages (`papaparse`, `hash-wasm`, `@noble/hashes`) would each be a new runtime dependency.

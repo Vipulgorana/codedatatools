@@ -1,5 +1,6 @@
 // Post-deploy smoke test (DEPLOYMENT.md §5, §10): compares a deployed host with the local dist/.
-// Usage: pnpm check:live <https://host> <preview|production>
+// Usage: pnpm check:live <https://host> <preview|production|production-hidden>
+// production-hidden is a production build on the preview host, kept out of search by its headers.
 // Run it after building dist/ in the same mode. It only sends GET requests.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -68,10 +69,10 @@ export async function checkLive(options) {
         errors.push(`${path}: ${name} is ${JSON.stringify(actual)}`);
     }
     const noindex = /noindex/.test(res.headers.get('x-robots-tag') ?? '');
-    if (env === 'preview' && !noindex) errors.push(`${path}: preview page can be indexed`);
+    if (env !== 'production' && !noindex) errors.push(`${path}: preview page can be indexed`);
     if (env === 'production' && noindex) errors.push(`${path}: production sends noindex`);
     const metaNoindex = /<meta name="robots" content="noindex/.test(res.text);
-    if (env === 'production' && path !== missing && metaNoindex)
+    if (env !== 'preview' && path !== missing && metaNoindex)
       errors.push(`${path}: production page has a noindex tag`);
   }
 
@@ -109,8 +110,8 @@ export async function checkLive(options) {
 
 async function main() {
   const [url, env] = process.argv.slice(2);
-  if (!url || !['preview', 'production'].includes(env)) {
-    console.error('Usage: pnpm check:live <https://host> <preview|production>');
+  if (!url || !['preview', 'production', 'production-hidden'].includes(env)) {
+    console.error('Usage: pnpm check:live <https://host> <preview|production|production-hidden>');
     process.exit(2);
   }
   const headerFile = readFileSync('public/_headers', 'utf8');
