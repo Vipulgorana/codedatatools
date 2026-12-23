@@ -29,7 +29,7 @@ options:
   - name: Ignore key order (on by default)
     description: 'Turn it off to have moved keys reported as removed and added. JSON itself gives key order no meaning, but a signature or a snapshot test may depend on it.'
   - name: Auto-compare (off by default)
-    description: Compares again shortly after you stop typing. It does not pause for large documents, so leave it off for those.
+    description: Compares again shortly after you stop typing. Above 512 KiB for both documents together it waits for the Compare JSON button.
 errorReference:
   - code: DIFF_LEFT_INVALID
     description: 'The left document is not valid JSON. Check it in the JSON Validator to see the line and column.'
@@ -118,6 +118,7 @@ If a key occurs twice in one object, the second one is compared separately and a
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` for both documents together |
+| Automatic processing | Up to `512 KiB` for both together |
 | Values per document | `200,000` |
 | Nesting | `1,000` levels |
 | Results | The first `25,000` compared values, with a warning |

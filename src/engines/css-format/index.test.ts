@@ -119,4 +119,26 @@ describe('CSS Formatter', () => {
     expect(oversized.ok).toBe(false);
     if (!oversized.ok) expect(oversized.diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');
   });
+
+  it('adds and removes no descendant combinator in a selector', () => {
+    for (const selector of [
+      '.btn.active',
+      'a.b#c[d]:hover::before',
+      '.a:hover :focus',
+      '.md\\:a .b',
+      '.w-1\\/2 .x',
+      '.\\31  .b',
+      ':is(.a, .b).c .d',
+    ]) {
+      const res = format(`${selector}{color:red}`);
+      expect(res.output).toBe(`${selector} {\n  color: red\n}`);
+      expect(format(res.output ?? '').output).toBe(res.output);
+    }
+  });
+
+  it('writes one space after a comma and keeps an empty custom property', () => {
+    expect(format('a { font: x,  y , z; color : red; --none: ; }').output).toBe(
+      'a {\n  font: x, y, z;\n  color: red;\n  --none: ;\n}',
+    );
+  });
 });

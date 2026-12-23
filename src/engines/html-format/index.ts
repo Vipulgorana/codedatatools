@@ -109,6 +109,63 @@ const INLINE_CONTAINER_TAGS = new Set([
   'title',
 ]);
 
+const names = (list: string): ReadonlySet<string> => new Set(list.split(' '));
+
+/** Elements whose end tag may be left out (HTML Standard, "Optional tags"). */
+const OPTIONAL_END = names(
+  'html head body li dt dd p rt rp optgroup option colgroup caption thead tbody tfoot tr td th',
+);
+/** A `p` inside these needs its end tag. */
+const P_NEEDS_END_IN = names('a audio del ins map noscript video');
+const HEAD_CONTENT = names(
+  'base basefont bgsound link meta noframes noscript script style template title',
+);
+const CLOSES_P = names(
+  'address article aside blockquote center dd details dialog dir div dl dt fieldset figcaption ' +
+    'figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li main menu nav ol p pre search ' +
+    'section table ul',
+);
+const TABLE_SECTIONS = names('caption colgroup thead tbody tfoot tr td th');
+/** Open elements that a start tag ends. */
+const CLOSED_BY: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['li', names('li p')],
+  ['dt', names('dt dd p')],
+  ['dd', names('dt dd p')],
+  ['rt', names('rt rp')],
+  ['rp', names('rt rp')],
+  ['option', names('option')],
+  ['optgroup', names('option optgroup')],
+  ['hr', names('option optgroup p')],
+  ['colgroup', TABLE_SECTIONS],
+  ['thead', TABLE_SECTIONS],
+  ['tbody', TABLE_SECTIONS],
+  ['tfoot', TABLE_SECTIONS],
+  ['tr', names('caption colgroup tr td th')],
+  ['td', names('caption colgroup td th')],
+  ['th', names('caption colgroup td th')],
+  ['body', names('head')],
+]);
+
+/**
+ * How many of the innermost open elements the start tag `tag` ends. Only elements with an optional
+ * end tag are looked through, so other missing end tags are still reported where they happen.
+ */
+function countImpliedEnds(open: readonly { lowerTag: string }[], tag: string): number {
+  let count = 0;
+  for (let s = open.length - 1; s >= 0; s--) {
+    const name = open[s]?.lowerTag ?? '';
+    if (!OPTIONAL_END.has(name)) break;
+    const ends =
+      CLOSED_BY.get(tag)?.has(name) ||
+      (name === 'p' && CLOSES_P.has(tag)) ||
+      (s === open.length - 1 &&
+        ((name === 'head' && !HEAD_CONTENT.has(tag)) ||
+          (name === 'colgroup' && tag !== 'col' && tag !== 'template')));
+    if (ends) count = open.length - s;
+  }
+  return count;
+}
+
 interface HtmlAttr {
   name: string;
   rawValue: string | null; // includes quote + value, or null for boolean attr
@@ -409,7 +466,12 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
       } else {
         for (let s = stack.length - 1; s > foundIdx; s--) {
           const orphan = stack.pop();
-          if (orphan) {
+          const parent = stack[stack.length - 1]?.lowerTag ?? '';
+          const mayStayOpen =
+            orphan !== undefined &&
+            OPTIONAL_END.has(orphan.lowerTag) &&
+            !(orphan.lowerTag === 'p' && (P_NEEDS_END_IN.has(parent) || parent.includes('-')));
+          if (orphan && !mayStayOpen) {
             warnAt(
               diagnostics,
               input,
@@ -455,6 +517,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
     const attrSlice = selfClosing ? trimmedAfter.slice(0, -1) : afterName;
     const attrs = parseAttributes(attrSlice);
     i = gt + 1;
+    stack.length -= countImpliedEnds(stack, lowerTag);
 
     if (RAW_PRESERVE_ELEMENTS.has(lowerTag) && !selfClosing) {
       const closeRe = new RegExp(`</${lowerTag}\\s*>`, 'gi');

@@ -70,6 +70,24 @@ function flowText(node: YamlNode): string {
   return propsOf(node) + inner;
 }
 
+/** Comments inside a collection that is written on one line, where they have no place. */
+function commentsWithin(node: YamlNode): string[] {
+  const own = [
+    ...(node.leadingComments ?? []),
+    ...(node.inlineComment ? [node.inlineComment] : []),
+  ];
+  if (node.kind === 'scalar' || node.kind === 'alias') return own;
+  const children =
+    node.kind === 'seq'
+      ? node.items.flatMap((i) => [...(i.leadingComments ?? []), ...commentsWithin(i.value)])
+      : node.entries.flatMap((e) => [
+          ...(e.leadingComments ?? []),
+          ...commentsWithin(e.key),
+          ...commentsWithin(e.value),
+        ]);
+  return [...own, ...children, ...(node.trailingComments ?? [])];
+}
+
 class YamlWriter {
   private readonly lines: string[] = [];
 
@@ -138,8 +156,11 @@ class YamlWriter {
   private entry(entry: YamlMapEntry, pad: string): void {
     this.pushComments(entry.leadingComments, pad);
     if (isOneLine(entry.value)) this.pushComments(entry.value.leadingComments, pad);
-    this.pushComments(entry.key.leadingComments, pad);
     const { key: k } = entry;
+    this.pushComments(
+      k.kind === 'seq' || k.kind === 'map' ? commentsWithin(k) : k.leadingComments,
+      pad,
+    );
     const key = k.kind === 'scalar' ? propsOf(k) + scalarText(k) : flowText(k);
     this.value(`${pad}${key}:`, entry.value, pad + this.unit);
   }

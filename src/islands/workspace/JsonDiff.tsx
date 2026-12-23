@@ -17,7 +17,14 @@ import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
-import { Announcer, focusMainAction, StaleBadge, WorkspaceFooter } from './parts';
+import {
+  Announcer,
+  focusMainAction,
+  Message,
+  StaleBadge,
+  StatusRegion,
+  WorkspaceFooter,
+} from './parts';
 
 const AUTO_KEY = 'cdt:ws:json-diff';
 
@@ -82,6 +89,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [durationMs, setDurationMs] = useState<number | null>(null);
   const [activeDiffIdx, setActiveDiffIdx] = useState<number>(-1);
+  /** Auto-compare is on, but the inputs are too large to compare on every pause in typing. */
+  const [autoPaused, setAutoPaused] = useState(false);
   const runIdRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
 
@@ -105,6 +114,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
 
   function runCompare(nextOpts?: { ignoreKeyOrder?: boolean; numericMode?: DiffNumericMode }) {
     window.clearTimeout(timerRef.current);
+    setAutoPaused(false);
     const leftText = leftRef.current?.getText() ?? '';
     const rightText = rightRef.current?.getText() ?? '';
     if (!leftText.trim() && !rightText.trim()) {
@@ -173,9 +183,14 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   function scheduleIfAuto() {
     window.clearTimeout(timerRef.current);
     setStatus('dirty');
-    if (auto) {
-      timerRef.current = window.setTimeout(() => runCompare(), limits.debounceMs);
-    }
+    if (!auto) return;
+    timerRef.current = window.setTimeout(() => {
+      const bytes =
+        utf8ByteLength(leftRef.current?.getText() ?? '') +
+        utf8ByteLength(rightRef.current?.getText() ?? '');
+      if (bytes > limits.softBytes) setAutoPaused(true);
+      else runCompare();
+    }, limits.debounceMs);
   }
 
   async function handleFileUpload(target: 'left' | 'right', file: File | undefined) {
@@ -284,6 +299,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             checked={auto}
             onChange={(e) => {
               setAuto(e.target.checked);
+              if (!e.target.checked) setAutoPaused(false);
               try {
                 localStorage.setItem(AUTO_KEY, String(e.target.checked));
               } catch {
@@ -313,6 +329,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             setDiagnostics([]);
             setErrorMsg(null);
             setStatus('empty');
+            setAutoPaused(false);
             setSession((s) => s + 1);
             focusMainAction();
           }}
@@ -322,6 +339,14 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       </div>
 
       <Announcer message={announcement} />
+      <StatusRegion>
+        {autoPaused && (
+          <Message tone="warning" title="Auto-compare is paused for these large inputs">
+            Press “Compare JSON” to compare them (Auto-compare pauses above{' '}
+            {formatBytes(limits.softBytes)} for both together).
+          </Message>
+        )}
+      </StatusRegion>
 
       {(errorMsg || diagnostics.some((d) => d.severity !== 'error')) && (
         <div

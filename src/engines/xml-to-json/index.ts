@@ -25,6 +25,7 @@ export const XML_TO_JSON_ERROR_CODES = [...XML_ERROR_CODES, 'OUTPUT_TOO_LARGE'] 
 export const XML_TO_JSON_WARNING_CODES = [
   'INPUT_BOM_STRIPPED',
   'XML_JSON_LOSSY_CONVERSION',
+  'XML_JSON_KEY_RENAMED',
 ] as const;
 
 type JsonValue =
@@ -196,6 +197,7 @@ export function engine(
   const indentUnit = options?.indent === '4' ? '    ' : options?.indent === 'compact' ? '' : '  ';
 
   const lossReasons = new Set<string>();
+  const renamedKeys = new Set<string>();
   const doc = parsed.document;
   if (doc.prolog.length > 0 || doc.epilog.length > 0) {
     lossReasons.add('prolog/epilog comments or processing instructions');
@@ -253,11 +255,6 @@ export function engine(
       continue;
     }
 
-    const entries: [string, JsonValue][] = [];
-    for (const attr of el.attributes) {
-      entries.push([`${attrPrefix}${attr.name}`, attr.value]);
-    }
-
     const grouped = new Map<string, JsonValue[]>();
     let lastTag = '';
     const seenFinishedTags = new Set<string>();
@@ -276,9 +273,28 @@ export function engine(
       else grouped.set(childEl.name, [childVal]);
     }
 
+    // Without the @ and # marks an attribute or the text can get the key of a child element. The
+    // element keeps the key; no XML name starts with @ or #, so the marked key is always free.
+    const entries: [string, JsonValue][] = [];
+    const freeKey = (key: string, fallback: string): string => {
+      if (!grouped.has(key)) return key;
+      renamedKeys.add(`"${key}" to "${fallback}"`);
+      return fallback;
+    };
+    const usedKeys = new Set<string>();
+    for (const attr of el.attributes) {
+      const key = freeKey(`${attrPrefix}${attr.name}`, `@${attr.name}`);
+      usedKeys.add(key);
+      entries.push([key, attr.value]);
+    }
     if (hasSignificantText) {
       if (childElements.length > 0) lossReasons.add('mixed-content text ordering');
-      entries.push([textKey, rawCombinedText]);
+      let key = freeKey(textKey, '#text');
+      if (usedKeys.has(key)) {
+        renamedKeys.add(`"${key}" to "#text"`);
+        key = '#text';
+      }
+      entries.push([key, rawCombinedText]);
     }
 
     for (const [tag, list] of grouped.entries()) {
@@ -306,6 +322,19 @@ export function engine(
       severity: 'warning',
       code: 'XML_JSON_LOSSY_CONVERSION',
       message: `XML-to-JSON conversion simplified non-JSON XML semantics (${[...lossReasons].join(', ')}).`,
+      line: 1,
+      column: 1,
+      offset: 0,
+    });
+  }
+
+  if (renamedKeys.size > 0) {
+    const shown = [...renamedKeys].slice(0, 5).join(', ');
+    const more = renamedKeys.size > 5 ? ` and ${renamedKeys.size - 5} more` : '';
+    diagnostics.push({
+      severity: 'warning',
+      code: 'XML_JSON_KEY_RENAMED',
+      message: `Two values would have had the same JSON key, so one was renamed: ${shown}${more}.`,
       line: 1,
       column: 1,
       offset: 0,

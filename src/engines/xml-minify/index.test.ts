@@ -58,6 +58,16 @@ describe('xml-minify', () => {
     if (stripRes.output) expect(saxEvents(stripRes.output, false)).toEqual(saxEvents(input, false));
   });
 
+  it('keeps a space between elements on one line and removes indentation', () => {
+    const min = (xml: string, removeComments = false) =>
+      engine(xml, { removeComments }, ctx).output;
+    expect(min('<p><b>A</b> <i>B</i></p>')).toBe('<p><b>A</b> <i>B</i></p>');
+    expect(min('<p>\n  <b>A</b> <i>B</i>\n</p>')).toBe('<p><b>A</b> <i>B</i></p>');
+    expect(min('<r> <a/>\n\t<b/>\r\n<c/> </r>')).toBe('<r><a/><b/><c/></r>');
+    expect(min('<p><b>A</b> <!--x--><i>B</i></p>', true)).toBe('<p><b>A</b> <i>B</i></p>');
+    expect(min('<p><b>A</b><!--x-->\n<i>B</i></p>')).toBe('<p><b>A</b><!--x--><i>B</i></p>');
+  });
+
   it('rejects malformed XML and entity bombs cleanly and matches documented error codes', () => {
     const bad = '<root><!-- invalid -- hyphen --></root>';
     const err = engine(bad, undefined, ctx);

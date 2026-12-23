@@ -29,7 +29,7 @@ options:
   - name: Ignore whitespace and Ignore case
     description: Treats lines that differ only in spacing or capitals as equal. The text shown is still your own.
   - name: Auto-compare
-    description: Off on first visit. When it is on, every pause in typing compares again, whatever the size.
+    description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing. Above 256 KiB for both texts together it waits for the Compare Text button.
 errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Combined left and right inputs exceed the 2 MiB Text Diff limit.'
@@ -67,13 +67,14 @@ To compare data by structure, use [JSON Diff](/json-diff). Format minified code 
 
 **Character mode is refused.** It is limited to shorter texts. Use Word.
 
-**The page feels slow while typing.** Auto-compare has no size limit for pausing. Turn it off for large texts.
+**Auto-compare does nothing.** The two texts are above `256 KiB` together. Select **Compare Text** instead.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
+| Automatic processing | Up to `256 KiB` |
 | Lines or words per side | `25,000` |
 | Characters per side in Character mode | `12,000` |
 | Differences | `4,000` edit steps |

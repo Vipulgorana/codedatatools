@@ -89,7 +89,7 @@ The builder offers only intervals that fit evenly into an hour or a day. Every 4
 
 - Set the time zone of the server. Many containers and CI services use UTC.
 - Look at the runs around the end of a month if the day of month is above 28.
-- If day of month is written as `*/2` and a weekday is also set, verify on your system. This tool runs on either, while some cron programs require both.
+- If day of month is written as `*/2` and a weekday is also set, verify on your system. This tool follows the cron on most Linux servers: a day has to match both fields when one of them starts with `*`. Kubernetes runs on either.
 
 ## Cron troubleshooting
 

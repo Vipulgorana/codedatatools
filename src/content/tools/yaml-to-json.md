@@ -42,6 +42,8 @@ errorReference:
     description: 'Warning: numeric, boolean, null, or collection keys in YAML mappings are converted to JSON string keys.'
   - code: YAML_NON_FINITE_NUMBER
     description: 'Warning: YAML .inf, -.inf, or .nan values are serialized as JSON null because RFC 8259 forbids non-finite numbers.'
+  - code: YAML_UNQUOTED_TEMPLATE
+    description: 'Warning. An unquoted {{ … }} is read as nested inline mappings, not as text. Put quotes around the value.'
   - code: YAML_DUPLICATE_KEY
     description: 'Warning: repeated mapping key detected (last value wins in JSON output).'
   - code: YAML_ALIAS_LIMIT_EXCEEDED
