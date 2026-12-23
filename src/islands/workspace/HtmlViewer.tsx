@@ -100,10 +100,10 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
   ));
   const frame = preview && (
     <div
-      className="h-full overflow-x-auto"
+      className={`h-full ${width === 'tablet' ? 'overflow-x-auto' : ''}`}
       role="group"
       aria-label="Preview area"
-      tabIndex={width === 'tablet' ? 0 : undefined}
+      tabIndex={width === 'tablet' ? 0 : undefined} // the keyboard has to reach what scrolls
     >
       <HtmlPreviewFrame
         key={preview.id}
