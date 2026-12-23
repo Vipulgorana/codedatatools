@@ -406,6 +406,12 @@
   vertical-align: top;
   color: var(--cdt-on-surface-secondary);
 }
+@media (max-width: 30rem) {
+  .cdt-prose :is(th, td) {
+    padding: var(--spacing-xs); /* a four-column table must fit a 320px page */
+    font-size: var(--text-body-sm);
+  }
+}
 @media (min-width: 48rem) {
   .cdt-prose td code {
     white-space: nowrap; /* narrower than this, code must wrap or the table widens a 320px page */
@@ -415,7 +421,12 @@
   color: var(--cdt-on-surface);
 }
 .cdt-prose pre {
-  overflow-x: auto;
+  /* Wraps, so a block never needs sideways scrolling, which keyboard users could not reach. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  color: var(--cdt-on-surface);
   border: 1px solid var(--cdt-border);
   border-radius: var(--radius-md);
   background: var(--cdt-surface-secondary);

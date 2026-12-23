@@ -152,7 +152,7 @@ describe('real catalogue', () => {
       'html-tools': 5,
       'css-tools': 2,
       'generator-tools': 3,
-      'text-tools': 3,
+      'text-tools': 4,
       'yaml-tools': 3,
       'developer-tools': 5,
     });
