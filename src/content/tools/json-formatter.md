@@ -79,6 +79,7 @@ faq:
   - question: Does it keep short arrays on one line?
     answer: 'No. Every item of a filled array gets its own line, which makes long lists of coordinates or numbers tall. Only empty arrays and objects stay on one line.'
 relatedGuideIds:
+  - open-json-file
   - fix-invalid-json
   - large-numbers-in-json
   - json-minification

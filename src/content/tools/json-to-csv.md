@@ -91,6 +91,7 @@ faq:
   - question: Can I convert the CSV back to the same JSON?
     answer: 'Not always. The CSV no longer records which cells were numbers, which were null and which were missing. CSV to JSON gives you rows again, but it does not rebuild nested objects from names such as user.city.'
 relatedGuideIds:
+  - open-json-file
   - fix-invalid-json
   - large-numbers-in-json
 review:

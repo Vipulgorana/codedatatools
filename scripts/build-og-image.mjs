@@ -195,6 +195,15 @@ const GUIDE_CAPTURES = {
     run: 'Format JSON',
     result: 'Formatted output',
   },
+  'open-json-file': {
+    tool: 'json-viewer',
+    input:
+      '{"order":1042,"customer":{"name":"Ada","city":"London"},"items":["keyboard","mouse"],"paid":true}',
+    run: 'View JSON Tree',
+    result: 'JSON structure tree',
+    narrow: true,
+    parent: true,
+  },
   'read-cron-expressions': {
     tool: 'cron-expression-parser',
     field: '30 6 * * 1',

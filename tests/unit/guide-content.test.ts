@@ -8,6 +8,7 @@ import { engine as hash } from '../../src/engines/hash-generate';
 import { engine as decodeHtml } from '../../src/engines/html-entity-decode';
 import { engine as encodeHtml } from '../../src/engines/html-entity-encode';
 import { engine as decodeBase64 } from '../../src/engines/base64-decode';
+import { engine as view } from '../../src/engines/json-viewer';
 import { engine as escape } from '../../src/engines/json-escape';
 import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
@@ -139,6 +140,23 @@ describe('fix-invalid-json', () => {
   it('rejects a byte order mark and curly quotes', () => {
     expect(() => JSON.parse('\uFEFF{}')).toThrow();
     expect(() => JSON.parse('{“a”: 1}')).toThrow();
+  });
+});
+
+describe('open-json-file', () => {
+  it('shows a number that Chrome changes and our viewer does not', async () => {
+    const body = await guide('open-json-file');
+    const example = jsonBlocks(body)[0] ?? '';
+    const { id, price } = JSON.parse(example) as { id: number; price: number };
+    // Chrome's Pretty-print goes through a double.
+    expect(body).toContain(`\`${id.toExponential()}\` and the price as \`${price}\``);
+    const tree = view(example, undefined, ctx).output ?? '';
+    for (const text of ['7203685477580712345', '12.50']) expect(tree).toContain(text);
+  });
+
+  it('is right about JSON Lines and saved web pages', () => {
+    for (const text of ['{"a":1}\n{"a":2}', '<!doctype html>'])
+      expect(validate(text, undefined, ctx).ok).toBe(false);
   });
 });
 

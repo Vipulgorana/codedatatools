@@ -57,6 +57,7 @@ export const PAGES = [
   '/guides',
   '/guides/json-minification',
   '/guides/fix-invalid-json',
+  '/guides/open-json-file',
   '/guides/large-numbers-in-json',
   '/guides/json-vs-yaml',
   '/guides/read-cron-expressions',
