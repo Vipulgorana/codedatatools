@@ -21,7 +21,7 @@ When sources disagree, precedence is:
 
 Rules: (a) never resolve a conflict silently — state it in your report; (b) if the conflict involves product scope, branding, business model, approved design, stack, hosting, paid services or privacy positioning, stop and ask; (c) otherwise follow the higher-precedence source and fix the lower one in the same change, citing both.
 
-The current phase is identified by the founder's prompt number (`docs/check_list.txt`); `docs/TASKS.md` maps prompts to tasks. Work outside the current prompt's tasks is out of scope (R1).
+`docs/TASKS.md` maps the founder's prompt numbers to tasks and holds the current status. `docs/check_list.txt` is a historical list and no longer maintained (founder, 2026-12-22). Work outside the task you were given is out of scope (R1).
 
 ## 2. Hard rules
 

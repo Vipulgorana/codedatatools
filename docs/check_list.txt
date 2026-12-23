@@ -1,3 +1,6 @@
+Historical list of the original prompts. No longer maintained (founder, 2026-12-22): an unticked box does not mean open work.
+Current status: docs/TASKS.md
+
 [x] Prompt 00 — Stitch MCP connection and design discovery
 [x] Prompt 01 — Phase 0 — Requirements and architecture
 [x] Prompt 02 — Architecture audit and documentation correction

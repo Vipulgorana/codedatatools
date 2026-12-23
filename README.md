@@ -34,7 +34,7 @@ Each topic has exactly one authoritative document. Other documents link to it ra
 
 Astro static output, strict TypeScript, Tailwind CSS v4, React 19, CodeMirror 6 and per-engine Web Workers. Vitest and Playwright with axe exercise the implementation. Wrangler serves the build locally using Cloudflare Workers Static Assets.
 
-Roadmap tracker: [docs/check_list.txt](docs/check_list.txt) (founder's prompt sequence 00–26). Task mapping: [docs/TASKS.md](docs/TASKS.md). Latest audit: [docs/ARCHITECTURE_AUDIT.md](docs/ARCHITECTURE_AUDIT.md).
+Roadmap status: [docs/TASKS.md](docs/TASKS.md). The original prompt list 00–26 is in [docs/check_list.txt](docs/check_list.txt) (historical, not maintained). Latest audit: [docs/ARCHITECTURE_AUDIT.md](docs/ARCHITECTURE_AUDIT.md).
 
 Full rationale and the changes from the originally proposed stack: [docs/DECISIONS.md](docs/DECISIONS.md).
 
