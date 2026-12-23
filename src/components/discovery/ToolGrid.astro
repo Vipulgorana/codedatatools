@@ -16,6 +16,8 @@ interface Props {
   favoritable?: boolean;
   headingLevel?: 2 | 3;
   mobileLimit?: number | undefined;
+  /** Phones: two columns of names without descriptions, for long lists at the end of a page. */
+  dense?: boolean;
   directory?: Registry | undefined;
   draftIds?: ReadonlySet<string> | undefined;
 }
@@ -27,6 +29,7 @@ const {
   favoritable = true,
   headingLevel = 3,
   mobileLimit,
+  dense = false,
   directory,
   draftIds,
 } = Astro.props;
@@ -46,7 +49,8 @@ const dirAttrs = (t: ToolDefinition) =>
 
 <ul
   class:list={[
-    'cdt-tool-grid grid grid-cols-1 gap-md sm:grid-cols-2',
+    'cdt-tool-grid grid sm:grid-cols-2',
+    dense ? 'grid-cols-2 gap-sm sm:gap-md' : 'grid-cols-1 gap-md',
     columns === 4 && 'lg:grid-cols-4',
     columns === 3 && 'lg:grid-cols-3',
   ]}
@@ -61,6 +65,7 @@ const dirAttrs = (t: ToolDefinition) =>
         label={labelFor?.(t)}
         showIcon={showIcon}
         favoritable={favoritable}
+        dense={dense}
         headingLevel={headingLevel}
         draft={import.meta.env.DEV && draftIds?.has(t.id)}
       />

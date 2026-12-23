@@ -50,9 +50,9 @@ const relatedTools: ToolDefinition[] = guide
         <Content />
       </div>
       {relatedTools.length > 0 && (
-        <section class="flex flex-col gap-sm">
+        <section class="mt-lg flex flex-col gap-md">
           <h2 class="text-headline-md">Related tools</h2>
-          <ToolGrid tools={relatedTools} columns={2} favoritable={false} />
+          <ToolGrid tools={relatedTools} columns={2} favoritable={false} dense />
         </section>
       )}
     </article>

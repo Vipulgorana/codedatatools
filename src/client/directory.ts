@@ -29,6 +29,7 @@ export function initDirectory(root: HTMLElement): void {
   const flat = q<HTMLUListElement>('[data-dir-flat]');
   const reset = q<HTMLButtonElement>('[data-dir-reset]');
   const empty = q<HTMLElement>('[data-dir-empty]');
+  const jump = q<HTMLElement>('[data-dir-jump]');
   if (!filter || !category || !sort || !favOnly || !status || !count || !flat || !reset || !empty)
     return;
 
@@ -84,6 +85,7 @@ export function initDirectory(root: HTMLElement): void {
     const filtered = !!query || !!category.value || favOnly.checked;
     reset.hidden = !filtered && order === 'grouped';
     empty.hidden = matches.length > 0;
+    if (jump) jump.hidden = !reset.hidden; // its targets may be gone, and results come first
     count.textContent = `Showing ${matches.length} of ${cards.length} tools`;
     if (announce) status.textContent = count.textContent; // live region: changes only
   };

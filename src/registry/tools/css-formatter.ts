@@ -5,7 +5,7 @@ export default {
   id: 'css-formatter',
   slug: 'css-formatter',
   name: 'CSS Formatter',
-  icon: 'css',
+  icon: 'palette',
   shortDescription: 'Indent minified CSS so each rule and declaration can be read.',
   primaryCategory: 'css-tools',
   secondaryCategories: [],

@@ -797,6 +797,7 @@ export function ToolWorkspace<O>({
               Sample
             </ToolbarButton>
             <ToolbarButton
+              compact
               icon="delete"
               onClick={() => {
                 const hadBinary = clearBinaryFile();
