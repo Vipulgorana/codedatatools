@@ -3,7 +3,7 @@
  * Used by Unix Timestamp Converter and Cron Expression Parser.
  * Evaluates live as inputs change with zero storage/network persistence of user input.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
@@ -66,6 +66,8 @@ export interface FormConvertConfig {
   downloadName: string;
   fields: readonly FormFieldSpec[];
   convert: (values: FormValues) => FormConvertOutput | FormConvertError;
+  /** Extra controls between the fields and the buttons. `set` changes fields like typing does. */
+  extra?: (values: FormValues, set: (patch: FormValues) => void) => ReactNode;
 }
 
 function buildDefaults(fields: readonly FormFieldSpec[]): FormValues {
@@ -218,6 +220,8 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
             );
           })}
         </div>
+
+        {config.extra?.(values, (patch) => evaluate({ ...values, ...patch }))}
 
         <div className="flex flex-wrap items-center gap-sm">
           <button type="submit" className={buttonClass('primary', 'md')} data-action="process">
