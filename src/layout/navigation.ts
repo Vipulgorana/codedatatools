@@ -30,7 +30,6 @@ export const FOOTER_LIMIT = 6;
 const LEGAL_LINKS: NavLink[] = [
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms of Use', href: '/terms' },
-  { label: 'Open-Source Licenses', href: '/licenses' },
 ];
 
 export function buildNavigation(reg: Registry, o: { guidesPublished: number }): SiteNavigation {

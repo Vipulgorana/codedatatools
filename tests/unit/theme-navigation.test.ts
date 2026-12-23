@@ -121,6 +121,6 @@ describe('navigation model', () => {
     expect(byHeading['Featured Tools']).toEqual(['/a-tool']);
     expect(byHeading['Categories']).toEqual(['/cat-a', '/cat-b']);
     expect(byHeading['Resources']).toEqual(['/tools', '/guides', '/about', '/contact']);
-    expect(byHeading['Legal']).toEqual(['/privacy', '/terms', '/licenses']);
+    expect(byHeading['Legal']).toEqual(['/privacy', '/terms']);
   });
 });
