@@ -39,30 +39,36 @@ export const XML_ERROR_CODES = [
   'INPUT_TOO_COMPLEX',
 ] as const;
 
-export interface XmlAttribute {
+/** Where a construct stands in the source, after a leading BOM is removed: `[start, end)`. */
+export interface XmlSpan {
+  start: number;
+  end: number;
+}
+
+export interface XmlAttribute extends XmlSpan {
   name: string;
   quote: '"' | "'";
   rawValue: string;
   value: string;
 }
 
-export interface XmlTextNode {
+export interface XmlTextNode extends XmlSpan {
   kind: 'text';
   raw: string;
   value: string;
 }
 
-export interface XmlCdataNode {
+export interface XmlCdataNode extends XmlSpan {
   kind: 'cdata';
   raw: string;
 }
 
-export interface XmlCommentNode {
+export interface XmlCommentNode extends XmlSpan {
   kind: 'comment';
   raw: string;
 }
 
-export interface XmlPiNode {
+export interface XmlPiNode extends XmlSpan {
   kind: 'pi';
   target: string;
   data: string;
@@ -72,9 +78,11 @@ export interface XmlPiNode {
 export type XmlChildNode = XmlElement | XmlTextNode | XmlCdataNode | XmlCommentNode | XmlPiNode;
 export type XmlMiscNode = XmlCommentNode | XmlPiNode;
 
-export interface XmlElement {
+export interface XmlElement extends XmlSpan {
   kind: 'element';
   name: string;
+  /** Resolved namespace URI; empty when the element is in no namespace. */
+  namespaceUri: string;
   attributes: XmlAttribute[];
   selfClosing: boolean;
   preserveSpace: boolean;
@@ -325,6 +333,18 @@ function validateXmlCharsAndResolveEntities(
   return { ok: true, value: out };
 }
 
+/**
+ * Attribute value as an XML application receives it: literal tabs and line breaks become spaces
+ * (XML 1.0 §3.3.3), while references such as `&#10;` keep their character. Expects a value that
+ * `parseXmlDocument` accepted.
+ */
+export function normalizedAttributeValue(attr: XmlAttribute): string {
+  if (!/[\t\r\n]/.test(attr.rawValue)) return attr.value;
+  const raw = attr.rawValue.replace(/\r\n|[\t\r\n]/g, ' ');
+  const decoded = validateXmlCharsAndResolveEntities(raw, raw, 0, { decodeEntities: true });
+  return decoded.ok ? decoded.value : attr.value;
+}
+
 interface StackFrame {
   element: XmlElement;
   namespaces: Map<string, string>;
@@ -529,7 +549,13 @@ export function parseXmlDocument(
       } else {
         const err = bumpNodes(textStart);
         if (err) return err;
-        top.element.children.push({ kind: 'text', raw: rawText, value: resText.value });
+        top.element.children.push({
+          kind: 'text',
+          raw: rawText,
+          value: resText.value,
+          start: textStart,
+          end: lt,
+        });
       }
       i = lt;
     }
@@ -559,7 +585,12 @@ export function parseXmlDocument(
       if (!checked.ok) return { ok: false, diagnostics: [checked.diagnostic] };
       const err = bumpNodes(start);
       if (err) return err;
-      const commentNode: XmlCommentNode = { kind: 'comment', raw: src.slice(start, end + 3) };
+      const commentNode: XmlCommentNode = {
+        kind: 'comment',
+        raw: src.slice(start, end + 3),
+        start,
+        end: end + 3,
+      };
       const top = stack[stack.length - 1];
       if (top) top.element.children.push(commentNode);
       else if (root === null) prolog.push(commentNode);
@@ -591,6 +622,8 @@ export function parseXmlDocument(
       stack[stack.length - 1]?.element.children.push({
         kind: 'cdata',
         raw: src.slice(start, end + 3),
+        start,
+        end: end + 3,
       });
       i = end + 3;
       continue;
@@ -658,6 +691,8 @@ export function parseXmlDocument(
         target,
         data: rawData.trimStart(),
         raw: src.slice(start, closeIdx + 2),
+        start,
+        end: closeIdx + 2,
       };
       const top = stack[stack.length - 1];
       if (top) top.element.children.push(piNode);
@@ -699,6 +734,7 @@ export function parseXmlDocument(
           `Closing tag </${closeName}> does not match open element <${top.element.name}>.`,
         );
       }
+      top.element.end = i;
       continue;
     }
 
@@ -867,7 +903,14 @@ export function parseXmlDocument(
         else if (valRes.value === 'default') preserveSpace = false;
       }
 
-      attributes.push({ name: attrName, quote: q, rawValue: rawVal, value: valRes.value });
+      attributes.push({
+        name: attrName,
+        quote: q,
+        rawValue: rawVal,
+        value: valRes.value,
+        start: attrNameStart,
+        end: i,
+      });
       attributeCount++;
     }
 
@@ -916,10 +959,15 @@ export function parseXmlDocument(
     const element: XmlElement = {
       kind: 'element',
       name: tagName,
+      namespaceUri: tagName.startsWith('xml:')
+        ? XML_URI
+        : (inheritedNs.get(tagName.slice(0, Math.max(elColon, 0))) ?? ''),
       attributes,
       selfClosing,
       preserveSpace,
       children: [],
+      start: tagStart,
+      end: i, // moved past the closing tag when there is one
     };
 
     if (parentFrame) {

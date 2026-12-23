@@ -399,6 +399,20 @@ export const claims: readonly Claim[] = [
     contains: ['"#text": "Hello  world"'],
     code: 'XML_JSON_LOSSY_CONVERSION',
   },
+  // xml-viewer
+  {
+    tool: 'xml-viewer',
+    input: '<!DOCTYPE a><a/>',
+    quoted: false,
+    code: 'XML_DTD_UNSUPPORTED',
+    message: 'DOCTYPE declarations and DTD/ENTITY constructs are disabled for local security',
+  },
+  {
+    tool: 'xml-viewer',
+    input: '<?xml-stylesheet href="a.xsl"?><a>R &amp; D</a>',
+    quoted: false,
+    contains: ['?xml-stylesheet: href="a.xsl"', 'a: R & D'],
+  },
   // sql-formatter
   { tool: 'sql-formatter', input: 'selec * form t', output: 'selec * form t', quoted: false },
   {

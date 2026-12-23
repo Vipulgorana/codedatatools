@@ -449,3 +449,17 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Removed:** the operator's name and country, and the governing-law clause that depended on the country (`docs/legal/README.md`). About no longer has the four cards; Contact keeps its cards, because they are links.
 - **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
 - **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.
+
+## 36. XML Viewer and the shared tree workspace (2026-12-23)
+
+- **Scope:** the XML Viewer draft and the move of the JSON Viewer body to `TreeWorkspace.tsx` (ADR-054).
+- **Engine:** `src/engines/xml-viewer/index.test.ts` covers row kinds, white space, attribute normalization, XPath positions and namespaces, source ranges, the filter, 2,500 levels and the row limit.
+- **Browser:** `tests/e2e-xml-sql/xml-viewer.spec.ts` evaluates every generated path with the browser's own XPath engine and expects exactly the right node. It also covers copying, keyboard, errors, the worker, 320 px and axe. The JSON Viewer tests are unchanged except for one renamed test attribute.
+- **Benchmarks** (`tests/perf/xml-viewer.perf.ts`, Node 22.24 in a Linux container, median of 5):
+
+| Input | Build tree | Filter by value | Filter by path |
+|---|---:|---:|---:|
+| 128 KiB, 7,621 rows | 23.8 ms | 0.6 ms | 1.4 ms |
+| 10 MiB, 416,101 rows | 864 ms | 32 ms | 88 ms |
+
+- **Not covered:** screen readers, physical devices, and Firefox and WebKit, which run on `main`.

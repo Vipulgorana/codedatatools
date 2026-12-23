@@ -445,3 +445,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** Two optional fields in `src/content.config.ts`: `headings` and `showExampleSizes`. A blank line in `definition` starts a new paragraph. The higher FAQ limit applies to YAML Formatter only, by name, in `documentation-audit.test.ts`.
 
 **Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.
+
+## ADR-054 XML Viewer and one shared tree workspace — Proposed (2026-12-23; Prompt 26)
+
+**Context.** The founder approved building an XML Viewer. JSON Viewer already had the editor, tree, filter and keyboard handling, but inside one JSON-only component of about 700 lines.
+
+**Decision.**
+1. The body of `JsonViewer.tsx` moves to `TreeWorkspace.tsx`. A tool passes a config that says how to read a row, match a filter and copy. JSON Viewer behaves as before, except that it now shows the "Out of date" badge that the other tools have.
+2. The `xml-viewer` engine uses the shared XML parser. The parser now also records source ranges and the namespace of each element. No new dependency.
+3. A copied XPath 1.0 path selects exactly one node. Elements in a default namespace use `local-name()`, because a plain name would select nothing. Prefixed names stay, and the reader registers the prefix. The XML declaration and namespace declarations get no path.
+4. An element with one text and nothing else is a single row. Attributes have their own rows, so that they can be filtered and copied, and also appear next to the element name.
+
+**Alternatives.** A second copy of the tree component: rejected, because each accessibility fix would be needed twice. Readable paths such as `/urlset/url` for default namespaces: rejected, because they fail in the reader's code. Table view, XPath queries and CSV export, which one competitor has: not built, no demand data.
+
+**Consequences.** A change to `TreeWorkspace.tsx` affects two tools and needs the tests of both. XML Viewer stays `draft` until the founder approves its content.

@@ -134,6 +134,8 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
 **Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built and published in the registry after founder approval on 2026-12-23 (ADR-051, TESTING.md §30). They go live with the production deploy.
 
+**XML Viewer (founder approved building, 2026-12-23):** built as a draft (ADR-054, TESTING.md §36). **Open, with the founder:** content review and approval to publish. On publishing: set the status and the review data, name viewing in the XML category text, and link to it from XML Formatter, XML Validator and JSON Viewer.
+
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
 

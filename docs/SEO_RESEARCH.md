@@ -183,6 +183,8 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 
 **Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold.
 
+**Founder decision 2026-12-23:** 3 to 5 are approved to build. Keyword Planner (all locations) puts "xml viewer" and "xml viewer online" at 10,000 to 100,000 searches a month each. XML Viewer exists as a draft (ADR-054); publishing it needs a separate approval.
+
 **New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them.
 
 ### Technical notes for a later build
