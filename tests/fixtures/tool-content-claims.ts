@@ -414,7 +414,42 @@ export const claims: readonly Claim[] = [
     code: 'SQL_UNTERMINATED_STRING',
     message: 'Unterminated single-quoted string literal.',
   },
+  {
+    tool: 'sql-formatter',
+    input:
+      'select top (10) o.id, o.[Order Date] from dbo.Orders o with (nolock) where o.total>@min\ngo',
+    options: { dialect: 'tsql' },
+    output:
+      'SELECT TOP (10) o.id, o.[Order Date]\nFROM dbo.Orders o WITH (nolock)\nWHERE o.total > @min\nGO',
+  },
+  {
+    tool: 'sql-formatter',
+    input: 'set nocount on if @a = 1 begin print 1 end if @a = 2 print 2',
+    options: { dialect: 'tsql' },
+    quoted: false,
+    output: 'SET nocount ON\nIF @a = 1\nBEGIN\n  PRINT 1\nEND\nIF @a = 2\nPRINT 2',
+  },
+  {
+    tool: 'sql-formatter',
+    input: 'select 1\ngo\nselect 2',
+    quoted: false,
+    output: 'SELECT 1 go\nSELECT 2',
+  },
   // sql-minifier
+  {
+    tool: 'sql-minifier',
+    input: 'select 1\ngo\nselect 2',
+    options: { dialect: 'tsql' },
+    output: 'select 1\ngo\nselect 2',
+    quoted: false,
+  },
+  {
+    tool: 'sql-minifier',
+    input: 'select 1\ngo\nselect 2',
+    output: 'select 1 go select 2',
+    quoted: false,
+    contains: ['select 1 go select 2'],
+  },
   {
     tool: 'sql-minifier',
     input: 'select 1 # x\nfrom t',

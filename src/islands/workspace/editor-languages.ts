@@ -6,7 +6,7 @@ import { json } from '@codemirror/lang-json';
 import { StreamLanguage } from '@codemirror/language';
 import type { Extension } from '@codemirror/state';
 
-export type EditorLanguage = 'json' | 'xml' | 'sql' | 'html' | 'css' | 'yaml' | 'plain';
+export type EditorLanguage = 'json' | 'xml' | 'sql' | 'tsql' | 'html' | 'css' | 'yaml' | 'plain';
 
 interface XmlState {
   inComment: boolean;
@@ -180,6 +180,28 @@ const SQL_KEYWORDS = new Set([
   'WITH',
 ]);
 
+/** Common SQL Server words that are not in the shared list. */
+const TSQL_KEYWORDS = new Set([
+  'APPLY',
+  'BEGIN',
+  'CATCH',
+  'DECLARE',
+  'EXEC',
+  'EXECUTE',
+  'MERGE',
+  'OPTION',
+  'OUTPUT',
+  'PRINT',
+  'PROC',
+  'PROCEDURE',
+  'RETURN',
+  'THROW',
+  'TOP',
+  'TRAN',
+  'TRY',
+  'WHILE',
+]);
+
 const SQL_ATOMS = new Set(['NULL', 'TRUE', 'FALSE', 'UNKNOWN']);
 
 interface SqlState {
@@ -187,88 +209,97 @@ interface SqlState {
   dollarTag: string | null;
 }
 
-const sqlStream = StreamLanguage.define<SqlState>({
-  startState: () => ({ inBlockComment: 0, dollarTag: null }),
-  token(stream, state) {
-    if (state.inBlockComment > 0) {
-      while (!stream.eol()) {
-        if (stream.match('/*')) {
-          state.inBlockComment++;
-        } else if (stream.match('*/')) {
-          state.inBlockComment--;
-          if (state.inBlockComment === 0) return 'comment';
-        } else {
+const sqlLanguage = (tsql: boolean) =>
+  StreamLanguage.define<SqlState>({
+    startState: () => ({ inBlockComment: 0, dollarTag: null }),
+    token(stream, state) {
+      if (state.inBlockComment > 0) {
+        while (!stream.eol()) {
+          if (stream.match('/*')) {
+            state.inBlockComment++;
+          } else if (stream.match('*/')) {
+            state.inBlockComment--;
+            if (state.inBlockComment === 0) return 'comment';
+          } else {
+            stream.next();
+          }
+        }
+        return 'comment';
+      }
+      if (state.dollarTag !== null) {
+        while (!stream.eol()) {
+          if (stream.match(state.dollarTag)) {
+            state.dollarTag = null;
+            return 'string';
+          }
           stream.next();
         }
+        return 'string';
       }
-      return 'comment';
-    }
-    if (state.dollarTag !== null) {
-      while (!stream.eol()) {
-        if (stream.match(state.dollarTag)) {
-          state.dollarTag = null;
-          return 'string';
+      if (stream.eatSpace()) return null;
+      if (tsql) {
+        if (stream.sol() && stream.match(/^GO(?=\s*(?:\d+\s*)?(?:$|;|--|\/\*))/i)) return 'keyword';
+        if (stream.match(/^\[(?:[^\]]|\]\])*\]?/)) return 'propertyName';
+        if (stream.match(/^#[\w#@$]+/)) return null;
+      }
+      if (stream.match('--') || (!tsql && stream.eat('#'))) {
+        stream.skipToEnd();
+        return 'comment';
+      }
+      if (stream.match('/*')) {
+        state.inBlockComment = 1;
+        while (!stream.eol()) {
+          if (stream.match('/*')) {
+            state.inBlockComment++;
+          } else if (stream.match('*/')) {
+            state.inBlockComment--;
+            if (state.inBlockComment === 0) return 'comment';
+          } else {
+            stream.next();
+          }
         }
-        stream.next();
+        return 'comment';
       }
-      return 'string';
-    }
-    if (stream.eatSpace()) return null;
-    if (stream.match('--') || stream.eat('#')) {
-      stream.skipToEnd();
-      return 'comment';
-    }
-    if (stream.match('/*')) {
-      state.inBlockComment = 1;
-      while (!stream.eol()) {
-        if (stream.match('/*')) {
-          state.inBlockComment++;
-        } else if (stream.match('*/')) {
-          state.inBlockComment--;
-          if (state.inBlockComment === 0) return 'comment';
-        } else {
-          stream.next();
+      const dollarMatch = !tsql && stream.match(/^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/);
+      if (dollarMatch && Array.isArray(dollarMatch)) {
+        state.dollarTag = dollarMatch[0] ?? '$$';
+        return 'string';
+      }
+      const ch = stream.peek();
+      if (ch === "'" || ch === '"' || ch === '`') {
+        const q = stream.next();
+        while (!stream.eol()) {
+          const cur = stream.next();
+          if (!tsql && cur === '\\' && (q === "'" || q === '"')) {
+            stream.next();
+          } else if (cur === q) {
+            if (stream.peek() === q) stream.next();
+            else break;
+          }
         }
+        return q === "'" ? 'string' : 'propertyName';
       }
-      return 'comment';
-    }
-    const dollarMatch = stream.match(/^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/);
-    if (dollarMatch && Array.isArray(dollarMatch)) {
-      state.dollarTag = dollarMatch[0] ?? '$$';
-      return 'string';
-    }
-    const ch = stream.peek();
-    if (ch === "'" || ch === '"' || ch === '`') {
-      const q = stream.next();
-      while (!stream.eol()) {
-        const cur = stream.next();
-        if (cur === '\\' && (q === "'" || q === '"')) {
-          stream.next();
-        } else if (cur === q) {
-          if (stream.peek() === q) stream.next();
-          else break;
-        }
+      if (stream.match(/^\$\d+|^:[A-Za-z_][A-Za-z0-9_]*|^@@?[A-Za-z_][A-Za-z0-9_]*|^\?/)) {
+        return 'atom';
       }
-      return q === "'" ? 'string' : 'propertyName';
-    }
-    if (stream.match(/^\$\d+|^:[A-Za-z_][A-Za-z0-9_]*|^@@?[A-Za-z_][A-Za-z0-9_]*|^\?/)) {
-      return 'atom';
-    }
-    if (stream.match(/^0[xX][0-9a-fA-F]+|^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)) {
-      return 'number';
-    }
-    const word = stream.match(/^[A-Za-z_][A-Za-z0-9_]*/);
-    if (word && Array.isArray(word)) {
-      const upper = (word[0] ?? '').toUpperCase();
-      if (SQL_ATOMS.has(upper)) return 'atom';
-      if (SQL_KEYWORDS.has(upper)) return 'keyword';
+      if (stream.match(/^0[xX][0-9a-fA-F]+|^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)) {
+        return 'number';
+      }
+      const word = stream.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+      if (word && Array.isArray(word)) {
+        const upper = (word[0] ?? '').toUpperCase();
+        if (SQL_ATOMS.has(upper)) return 'atom';
+        if (SQL_KEYWORDS.has(upper) || (tsql && TSQL_KEYWORDS.has(upper))) return 'keyword';
+        return null;
+      }
+      if (stream.match(/^[(),;.=<>!+\-*/|:]+/)) return 'punctuation';
+      stream.next();
       return null;
-    }
-    if (stream.match(/^[(),;.=<>!+\-*/|:]+/)) return 'punctuation';
-    stream.next();
-    return null;
-  },
-});
+    },
+  });
+
+const sqlStream = sqlLanguage(false);
+const tsqlStream = sqlLanguage(true);
 
 interface CssState {
   inComment: boolean;
@@ -399,6 +430,7 @@ export function getLanguageExtension(language: EditorLanguage): Extension {
   if (language === 'xml' || language === 'html') return xmlStream;
   if (language === 'css') return cssStream;
   if (language === 'sql') return sqlStream;
+  if (language === 'tsql') return tsqlStream;
   if (language === 'yaml') return yamlStream;
   return [];
 }

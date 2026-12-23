@@ -3,7 +3,11 @@ import { formatBytes } from '../../workspace/format';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 
-export type SqlDialect = 'standard' | 'postgresql' | 'mysql';
+export type SqlDialect = 'standard' | 'postgresql' | 'mysql' | 'tsql';
+
+export function toSqlDialect(value: unknown): SqlDialect {
+  return value === 'postgresql' || value === 'mysql' || value === 'tsql' ? value : 'standard';
+}
 
 export const SQL_HARD_BYTES = 10 * 1024 * 1024;
 export const SQL_SOFT_BYTES = 512 * 1024;
@@ -36,7 +40,9 @@ export type SqlTokenKind =
   | 'operator'
   | 'punct'
   | 'comment-line'
-  | 'comment-block';
+  | 'comment-block'
+  /** SQL Server batch separator: `GO` or `GO 5` alone on its line. */
+  | 'batch';
 
 export interface SqlToken {
   kind: SqlTokenKind;
@@ -186,6 +192,51 @@ const MULTI_OPS = [
   '>>',
 ];
 
+/** SQL Server only. `a<@b` is a comparison with a variable there, so PostgreSQL operators are left out. */
+const TSQL_MULTI_OPS = [
+  '||=',
+  '<>',
+  '!=',
+  '<=',
+  '>=',
+  '!<',
+  '!>',
+  '+=',
+  '-=',
+  '*=',
+  '/=',
+  '%=',
+  '&=',
+  '|=',
+  '^=',
+  '||',
+  '::',
+  '<<',
+  '>>',
+];
+
+/** In SQL Server names may also contain `#` and `@`, as in `#temp`. */
+function isTsqlNamePart(c: number): boolean {
+  return isIdentPart(c) || c === 0x23 || c === 0x40;
+}
+
+// `GO;` is an error in SQL Server. It is still kept on its own line: joined to a query it would
+// silently become a column alias.
+const GO_LINE = /GO(?:[ \t]+\d+)?(?:[ \t]*;)?(?=[ \t]*(?:[\r\n]|$|--|\/\*))/iy;
+
+/** True when only spaces and block comments stand between the last line break and `at`. */
+function isFirstOnLine(src: string, tokens: readonly SqlToken[], at: number): boolean {
+  let end = at;
+  for (let k = tokens.length - 1; k >= 0; k--) {
+    const tok = tokens[k];
+    if (!tok) return false;
+    if (/[\r\n]/.test(src.slice(tok.offset + tok.raw.length, end))) return true;
+    if (tok.kind !== 'comment-block') return false;
+    end = tok.offset;
+  }
+  return true;
+}
+
 function validateUnicodeSlice(src: string, start: number, end: number): Diagnostic | null {
   for (let i = start; i < end; i++) {
     const code = src.charCodeAt(i);
@@ -207,7 +258,7 @@ function validateUnicodeSlice(src: string, start: number, end: number): Diagnost
 }
 
 /**
- * Dialect-aware single-pass SQL state-machine lexer for Standard SQL, PostgreSQL, and MySQL.
+ * Dialect-aware single-pass SQL state-machine lexer for Standard SQL, PostgreSQL, MySQL, and SQL Server.
  * Preserves verbatim string literals, dollar-quoted bodies, identifiers, placeholders, comments,
  * optimizer hints (`/*+ ... *\/`), and MySQL executable comments (`/*!... *\/`).
  */
@@ -332,7 +383,7 @@ export function tokenizeSql(
       let depth = 1;
       while (i < len && depth > 0) {
         if (
-          dialect === 'postgresql' &&
+          (dialect === 'postgresql' || dialect === 'tsql') &&
           src.charCodeAt(i) === 0x2f &&
           src.charCodeAt(i + 1) === 0x2a
         ) {
@@ -357,6 +408,57 @@ export function tokenizeSql(
       });
       if (err) return err;
       continue;
+    }
+
+    if (dialect === 'tsql') {
+      const start = i;
+      let kind: SqlToken['kind'] | null = null;
+      const next = src.charCodeAt(i + 1);
+      if (code === 0x47 || code === 0x67 /* G */) {
+        GO_LINE.lastIndex = i;
+        const go = GO_LINE.exec(src);
+        if (go && isFirstOnLine(src, tokens, i)) {
+          kind = 'batch';
+          i += go[0].length;
+        }
+      } else if (code === 0x5b /* [ */) {
+        i++;
+        let closed = false;
+        while (i < len && !closed) {
+          if (src.charCodeAt(i) !== 0x5d /* ] */) i++;
+          else if (src.charCodeAt(i + 1) === 0x5d) i += 2;
+          else {
+            i++;
+            closed = true;
+          }
+        }
+        if (!closed) {
+          return fail(
+            start,
+            'SQL_UNTERMINATED_IDENTIFIER',
+            'Unterminated quoted identifier missing closing ].',
+          );
+        }
+        kind = 'ident-quoted';
+      } else if (code === 0x24 /* $ */ && (isDigit(next) || next === 0x2e)) {
+        // Money literal such as $12.50
+        const money = /^\$\d*\.?\d*/.exec(src.slice(i, Math.min(len, i + 64)));
+        i += money?.[0].length ?? 1;
+        kind = 'number';
+      } else if (
+        (code === 0x23 || code === 0x40 || code === 0x24) /* # @ $ */ &&
+        isTsqlNamePart(next)
+      ) {
+        // #temp, ##global, @variable, @@ROWCOUNT, $action
+        i++;
+        while (i < len && isTsqlNamePart(src.charCodeAt(i))) i++;
+        kind = code === 0x40 ? 'placeholder' : 'word';
+      }
+      if (kind) {
+        const err = pushToken({ kind, raw: src.slice(start, i), offset: start });
+        if (err) return err;
+        continue;
+      }
     }
 
     // PostgreSQL dollar-quoted strings: $$...$$ or $tag$...$tag$
@@ -589,7 +691,8 @@ export function tokenizeSql(
     if (isIdentStart(code)) {
       const start = i;
       i++;
-      while (i < len && isIdentPart(src.charCodeAt(i))) i++;
+      const isPart = dialect === 'tsql' ? isTsqlNamePart : isIdentPart;
+      while (i < len && isPart(src.charCodeAt(i))) i++;
       const err = pushToken({ kind: 'word', raw: src.slice(start, i), offset: start });
       if (err) return err;
       continue;
@@ -597,7 +700,7 @@ export function tokenizeSql(
 
     // Multi-character and single-character operators
     let matchedOp: string | null = null;
-    for (const op of MULTI_OPS) {
+    for (const op of dialect === 'tsql' ? TSQL_MULTI_OPS : MULTI_OPS) {
       if (src.startsWith(op, i)) {
         matchedOp = op;
         break;

@@ -209,3 +209,26 @@ test('all six XML and SQL tools work under strict CSP with Data handling anchors
 
   expect(thirdPartyRequests).toEqual([]);
 });
+
+test('SQL Server dialect formats and minifies a script with GO', async ({ page }) => {
+  const script = 'select [a b] from #t where x<@y\ngo\nselect 2';
+  for (const [slug, action, expected] of [
+    ['sql-formatter', 'Format SQL', /SELECT \[a b\]\s*FROM #t\s*WHERE x < @y\s*GO\s*SELECT 2/],
+    ['sql-minifier', 'Minify SQL', /select \[a b\] from #t where x < @y\s*go\s*select 2/],
+  ] as const) {
+    await page.goto(`/${slug}`);
+    const ws = page.locator('[data-workspace]');
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'script.sql',
+      mimeType: 'application/sql',
+      buffer: Buffer.from(script),
+    });
+    const dialect = ws.getByLabel('Dialect').first();
+    if (!(await dialect.isVisible())) {
+      await page.locator('summary', { hasText: 'Options' }).click();
+    }
+    await dialect.selectOption({ label: 'SQL Server' });
+    await ws.getByRole('button', { name: action }).first().click();
+    await expect(ws).toContainText(expected);
+  }
+});

@@ -19,6 +19,7 @@ export function SqlMinifier({
     inputLabel: 'Input SQL',
     outputLabel: 'Minified SQL',
     language: 'sql',
+    languageForOptions: (o) => (o.dialect === 'tsql' ? 'tsql' : 'sql'),
     sampleInput: sample,
     processLabel: 'Minify SQL',
     processIcon: 'compress',
@@ -43,6 +44,7 @@ export function SqlMinifier({
           { value: 'standard', label: 'Standard SQL' },
           { value: 'postgresql', label: 'PostgreSQL' },
           { value: 'mysql', label: 'MySQL' },
+          { value: 'tsql', label: 'SQL Server' },
         ],
       },
       {
