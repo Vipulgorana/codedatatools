@@ -13,6 +13,7 @@ function page(o: {
   return `<!doctype html><html lang="en"><head>
 <title>${o.title}</title><meta name="description" content="${o.description}">
 ${o.canonical ? `<link rel="canonical" href="${o.canonical}"><meta property="og:url" content="${o.canonical}">` : ''}
+<meta property="og:image" content="https://codedatatools.com/brand/card.png"><meta property="og:image:alt" content="Card">
 ${o.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 ${o.jsonLd ? `<script type="application/ld+json">${o.jsonLd}</script>` : ''}
 </head><body>${o.body ?? '<h1>Title</h1>'}</body></html>`;
@@ -94,6 +95,7 @@ function validSite(): Map<string, string> {
         .join('')}</urlset>`,
     ],
     ['robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: https://codedatatools.com/sitemap.xml\n'],
+    ['brand/card.png', ''],
     ['_headers', '/*\n  X-Content-Type-Options: nosniff\n'],
     ['_redirects', '/json-compressor /json-minifier 301\n'],
   ]);
@@ -153,6 +155,18 @@ describe('SEO rules (built-output checker)', () => {
         ),
       ),
     ).toMatch(/canonical/);
+  });
+
+  it('requires one sharing image that exists on this site and has alt text', () => {
+    const image = 'https://codedatatools.com/brand/card.png';
+    const change = (from: string | RegExp, to: string) =>
+      run(mutate('tools.html', (s) => s.replace(from, to)));
+    expect(change(/<meta property="og:image" [^>]*>/, '')).toMatch(
+      /expected one og:image, found 0/,
+    );
+    expect(change(image, '/brand/card.png')).toMatch(/og:image is not on/);
+    expect(change(image, 'https://codedatatools.com/brand/gone.png')).toMatch(/file is missing/);
+    expect(change(/<meta property="og:image:alt"[^>]*>/, '')).toMatch(/no og:image:alt/);
   });
 
   it('requires 404 to be noindex without canonical', () => {
