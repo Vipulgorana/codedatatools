@@ -6,8 +6,7 @@ export default {
   slug: 'html-formatter',
   name: 'HTML Formatter',
   icon: 'html',
-  shortDescription:
-    'Format and indent HTML5 markup locally while preserving pre, textarea, script, and style blocks.',
+  shortDescription: 'Indent HTML so nested tags and missing closing tags stand out.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],
   aliases: ['html beautifier', 'pretty print html', 'indent html'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['html-viewer', 'html-entity-encoder', 'html-entity-decoder', 'css-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Formatter Online – Beautify & Indent HTML',
     description:
-      'Format and indent HTML5 documents locally in your browser. Preserves pre, textarea, script, and style blocks with configurable indent and wrap width.',
+      'Indent HTML pages, templates and snippets so the tag structure is visible. Script, style, pre and textarea stay untouched and nothing is executed.',
   },
   references: [
     {

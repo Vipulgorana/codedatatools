@@ -6,8 +6,7 @@ export default {
   slug: 'sql-formatter',
   name: 'SQL Formatter',
   icon: 'database',
-  shortDescription:
-    'Format Standard SQL, PostgreSQL and MySQL queries with token-preserving indents.',
+  shortDescription: 'Lay out SQL clause by clause without touching strings or placeholders.',
   primaryCategory: 'sql-tools',
   secondaryCategories: [],
   aliases: ['sql beautifier', 'pretty print sql', 'format sql'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['sql-minifier'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'SQL Formatter Online – PostgreSQL & MySQL',
     description:
-      'Format Standard SQL, PostgreSQL and MySQL locally in your browser. Preserves strings, dollar-quotes, identifiers, hints and placeholders without executing SQL.',
+      'Lay out a long SQL query clause by clause for PostgreSQL, MySQL or standard SQL. Strings and placeholders stay as written, and nothing is executed.',
   },
   references: [
     {

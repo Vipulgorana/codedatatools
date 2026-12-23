@@ -399,4 +399,48 @@ export const claims: readonly Claim[] = [
     contains: ['"#text": "Hello  world"'],
     code: 'XML_JSON_LOSSY_CONVERSION',
   },
+  // sql-formatter
+  { tool: 'sql-formatter', input: 'selec * form t', output: 'selec * form t', quoted: false },
+  {
+    tool: 'sql-formatter',
+    input: 'select 1 where a between 1 and 2 having count(*) > 2',
+    quoted: false,
+    contains: ['BETWEEN 1\nAND 2', 'count(*)> 2'],
+  },
+  {
+    tool: 'sql-formatter',
+    input: "select 'it\\'s'",
+    quoted: false,
+    code: 'SQL_UNTERMINATED_STRING',
+    message: 'Unterminated single-quoted string literal.',
+  },
+  // sql-minifier
+  {
+    tool: 'sql-minifier',
+    input: 'select 1 # x\nfrom t',
+    output: 'select 1 # x from t',
+    quoted: false,
+  },
+  {
+    tool: 'sql-minifier',
+    input: 'select 1 --x\nfrom t',
+    options: { dialect: 'mysql' },
+    output: 'select 1 - - x from t',
+    quoted: false,
+  },
+  // css-formatter
+  { tool: 'css-formatter', input: 'a{colr red}', quoted: false, contains: ['colr red'] },
+  { tool: 'css-formatter', input: 'a{color:red;;}', quoted: false, contains: ['\n  ;\n'] },
+  // html-formatter
+  {
+    tool: 'html-formatter',
+    input: '<div><p>one<p>two</div>',
+    code: 'HTML_UNCLOSED_TAG',
+  },
+  {
+    tool: 'html-formatter',
+    input: '<p>a   \n b</p>',
+    quoted: false,
+    output: '<p>a b</p>',
+  },
 ];

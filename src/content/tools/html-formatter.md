@@ -1,24 +1,33 @@
 ---
-definition: Format and indent HTML5 documents and markup snippets locally in your browser without executing HTML or sending code to any server. HTML Formatter applies clean block indentation (2 spaces, 4 spaces, or tabs), wraps long multi-attribute tags, respects void elements, and preserves <pre>, <textarea>, <script>, and <style> contents verbatim. Output is always displayed as inert text.
+headings:
+  definition: What does formatting HTML change?
+  steps: How to format HTML
+  examples: Compact HTML and the indented result
+  options: Indentation and attribute wrapping
+showExampleSizes: false
+definition: |-
+  HTML Formatter breaks markup into lines and indents each block element under its parent. Inline tags such as strong and a stay within their sentence, because a new line there could add a space on screen.
+
+  The result is shown as text. Nothing in it is rendered or run.
 steps:
-  - Paste HTML markup into Input HTML, upload an .html file, or click Sample.
-  - Choose 2 spaces (default), 4 spaces, or Tab indentation from the toolbar, and adjust Attribute wrap width in Options.
-  - Click Format HTML or press Ctrl/⌘+Enter (or enable Auto-process on input up to 512 KiB).
-  - Review any structure warnings, then copy or download the inert formatted markup.
+  - Paste markup into Input HTML, or upload an .html file.
+  - Choose the indentation, and set Attribute wrap width under Options if you want long tags split.
+  - Select Format HTML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read any warnings about tags, then copy or download.
 examples:
-  - title: Beautify compact HTML5 document structure
-    input: '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Demo</title></head><body><main><h1>Hello</h1><p>Read <strong>more</strong> today.</p></main></body></html>'
-    note: Indents block structure cleanly while preserving inline spacing around phrasing elements.
-  - title: Preserve preformatted <pre> and <textarea> content verbatim
+  - title: A navigation list
+    input: '<ul class="nav"><li><a href="/">Home</a></li><li><a href="/docs">Docs</a> <span>new</span></li></ul>'
+    note: 'Each list item gets a line. The space between the link and the span is kept.'
+  - title: Content that must not move
     input: |
       <div><pre>  line 1
-          indented</pre><script>const ok = true;</script></div>
-    note: Whitespace inside <pre>, <textarea>, <script>, and <style> elements is never stripped or re-indented.
+          indented</pre><script>if (a<b) {  go() }</script></div>
+    note: 'The white space inside pre and the code inside script are copied exactly.'
 options:
-  - name: Indent (2 spaces / 4 spaces / Tab)
-    description: Controls indentation depth for container elements. Defaults to 2 spaces.
-  - name: Attribute wrap width (80 / 100 / 120 / Single line)
-    description: Wraps multi-attribute opening tags across lines when they exceed the target width. Select Single line to keep opening tags unwrapped.
+  - name: Indentation
+    description: 2 spaces (default), 4 spaces or a tab.
+  - name: Attribute wrap width
+    description: A tag longer than 80, 100 or 120 characters gets one attribute per line. Single line turns this off.
 errorReference:
   - code: HTML_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
@@ -39,12 +48,14 @@ errorReference:
   - code: HTML_UNEXPECTED_CLOSING_TAG
     description: 'Warning: a closing tag has no matching open element.'
 faq:
-  - question: Can formatting HTML change whitespace-sensitive layout?
-    answer: Yes, reformatting markup around inline elements or elements styled with CSS white-space rules can alter rendered spacing. HTML Formatter avoids inserting spaces between adjacent inline elements (such as <span>a</span><span>b</span>) and preserves <pre>, <textarea>, <script>, and <style> blocks verbatim, though you should always inspect inline formatting changes.
-  - question: Is formatted HTML executed or rendered in a preview frame?
-    answer: Never. Input HTML is an editable text editor and Formatted HTML is a read-only one. Both show markup as plain text, without iframes, DOMParser, or script execution.
-  - question: Is running HTML Formatter twice deterministic?
-    answer: Yes. Once formatted under a given indent and wrap width, running Format HTML again produces identical output.
+  - question: Why am I warned about p or li tags that HTML allows to be left open?
+    answer: 'The formatter wants to see each closing tag. It does not apply the HTML rules for optional end tags, so a list without closing li tags is indented as if nested. Add the closing tags first.'
+  - question: Does it repair broken markup?
+    answer: 'No. It never adds or removes tags. A warning tells you where to look.'
+  - question: Is extra space in text kept?
+    answer: 'Runs of spaces and line breaks in ordinary text are reduced to one space, which looks the same in a browser unless CSS keeps white space.'
+  - question: Are tag names lower-cased?
+    answer: 'No. Names, attributes and quoting stay as you wrote them.'
 relatedGuideIds: []
 review:
   status: approved
@@ -52,16 +63,30 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Checking the structure
 
-- Beautifying minified HTML exports, email templates, and SVG-heavy markup snippets for inspection.
-- Auditing unclosed comments or mismatched closing tags cleanly offline.
+Indentation makes a wrongly closed tag easy to spot: the lines after it sit deeper or shallower than they should. Start at the first warning, because one missing tag often causes the ones that follow.
 
-## Common errors and troubleshooting
+For example, `<div><p>one<p>two</div>` is valid HTML, but here it produces warnings and shows the second paragraph inside the first.
 
-- **Unclosed element (`HTML_UNCLOSED_TAG`):** The formatter keeps your markup and does not add the missing tag. Add it at the reported position if the element should end earlier.
-- **Unexpected closing tag (`HTML_UNEXPECTED_CLOSING_TAG`):** No matching element is open at that point, usually because tags were closed in the wrong order.
+To see the result as a page, open it in the [HTML Viewer](/html-viewer).
 
-## Limits and resource protection
+## Markup troubleshooting
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `1,000`-level nesting cap, `500,000`-node cap, `20 MiB` output cap).
+**A layout changed after formatting.** Line breaks between elements can show as spaces between inline-block items. Compare before you replace a source file.
+
+**Unexpected closing tag.** Nothing with that name is open at that point, often because two tags were closed in the wrong order.
+
+**Template syntax looks odd.** Placeholders such as `{{ name }}` are treated as ordinary text. Tags produced by template logic may not pair up.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `1,000` levels |
+| Nodes | `500,000` |
+
+Markup is formatted in your browser and is not sent to our servers. Scripts inside it are not executed, and linked files are not loaded.

@@ -1,24 +1,33 @@
 ---
-definition: Format SQL online locally in your browser without connecting to or executing queries on any database. SQL Formatter uses dialect-aware lexical tokenization for Standard SQL, PostgreSQL, and MySQL—indenting query clauses while guaranteeing verbatim preservation of string literals, quoted identifiers, dollar-quoted strings, placeholders, optimizer hints, and statement boundaries.
+headings:
+  definition: What does a SQL formatter do?
+  steps: How to format a SQL query
+  examples: Queries before and after
+  options: Dialect, indentation and keyword case
+showExampleSizes: false
+definition: |-
+  Queries copied from an application log or written by an ORM are often one long line. SQL Formatter starts SELECT, FROM, JOIN, WHERE and the other clauses on their own lines so you can follow the logic.
+
+  It works on the text only. There is no database connection, so it cannot tell you whether a table exists or the query is valid.
 steps:
-  - Paste SQL into Input SQL, drop or upload a .sql file, or click Sample.
-  - Choose Standard SQL, PostgreSQL, or MySQL from the Dialect selector (and optionally adjust Indentation or Keyword casing inside Options).
-  - Click Format SQL or press Ctrl/⌘+Enter.
-  - Copy or Download the formatted SQL without changing literals, bindings, or statement order.
+  - Paste the query into Input SQL, or upload a .sql file.
+  - Choose Standard SQL, PostgreSQL or MySQL under Dialect.
+  - Select Format SQL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy or download the result.
 examples:
-  - title: Format a compact multi-clause query with placeholders
-    input: "select u.id, 'select ''raw'' sql' as note, :tenant_id from users u join orders o on u.id = o.user_id where o.total >= 100 order by o.created_at desc;"
-    note: Clause keywords format cleanly while quoted literals and :tenant_id placeholders remain exact.
-  - title: Preserve dialect comments and optimizer hints
-    input: "SELECT /*+ INDEX(o idx_cust) */ o.id, o.amount FROM orders o WHERE o.status = 'open' AND o.flag = ?;"
-    note: Optimizer hints stay intact and never execute against a database.
+  - title: A report query with a join
+    input: "select c.name, count(*) as orders from customers c left join orders o on o.customer_id = c.id and o.status <> 'void' where c.country in ('IN','SE') group by c.name order by 2 desc limit 10;"
+    note: 'Keywords become upper case and each condition of the join gets its own line. The strings in quotes are copied exactly.'
+  - title: A hint and a parameter
+    input: "SELECT /*+ INDEX(o idx_cust) */ o.id, o.amount FROM orders o WHERE o.status = 'open' AND o.region = ?;"
+    note: 'The optimizer hint stays as a comment in place, and the question mark for the bound value is not changed.'
 options:
-  - name: Dialect (Standard SQL / PostgreSQL / MySQL)
-    description: 'Controls lexical rules for escapes and comments—for example PostgreSQL $tag$...$tag$ dollar-quoting, E''...'' escapes, and nested block comments, vs. MySQL backticks, # comments, backslash escapes, and /*!50001 ... */ executable comments.'
-  - name: Indentation (2 spaces / 4 spaces / Tab)
-    description: Sets subquery parenthesis and clause indentation depth.
-  - name: Keywords (UPPERCASE / lowercase / Preserve case)
-    description: Applies case formatting to unquoted SQL clause keywords only; quoted identifiers ("Order", `user`) and literals are never changed.
+  - name: Dialect
+    description: Decides how quotes, comments and dollar-quoted text are read. Pick the database that will run the query.
+  - name: Indentation
+    description: 2 spaces (default), 4 spaces or a tab.
+  - name: Keywords
+    description: UPPERCASE, lowercase or Preserve case. Table names, column names and strings keep their case.
 errorReference:
   - code: SQL_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
@@ -49,12 +58,14 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info notice: leading UTF-8 BOM stripped.'
 faq:
-  - question: Which SQL dialects are supported, and does SQL Formatter validate SQL syntax?
-    answer: Supported dialects are Standard SQL, PostgreSQL, and MySQL. Formatting checks lexical boundaries (quotes, comments, balanced parentheses) and guarantees zero non-whitespace tokens are lost, but it is a formatter—not a full query parser, database engine, or schema validator. Queries never execute or connect to any database.
-  - question: Are strings, dollar quotes, optimizer hints, and bind placeholders safe?
-    answer: Yes, when the matching dialect is selected. Single-quoted literals, PostgreSQL $tag$...$tag$ blocks, MySQL /*!50001 ... */ executable comments, optimizer hints (/*+ ... */), and bind placeholders (?, $1, :name, @var) stay verbatim.
-  - question: 'Which dialect should I choose for PostgreSQL functions with $$ bodies?'
-    answer: 'Choose PostgreSQL. Only the PostgreSQL dialect treats $$...$$ and $tag$...$tag$ as quoted text. Under Standard SQL or MySQL those delimiters are ordinary tokens, so spacing inside the function body can change.'
+  - question: Does it check my SQL?
+    answer: 'Only that quotes, comments and parentheses are closed. A misspelled word such as selec passes through unchanged. Your database reports grammar errors.'
+  - question: Are SQL Server or Oracle queries supported?
+    answer: 'Not as dialects. Square-bracket names from SQL Server and the q quoting of Oracle are not recognized, so check the result carefully or format with a tool made for that database.'
+  - question: Is it safe for PostgreSQL function bodies?
+    answer: 'Choose PostgreSQL. It treats text between $$ marks as a string and leaves it alone. Under the other dialects the spacing inside can change.'
+  - question: Can it change what my query does?
+    answer: 'It changes white space and, if you choose, keyword case. With the wrong dialect, a string or comment can be read differently, so select the right one.'
 relatedGuideIds: []
 review:
   status: approved
@@ -62,22 +73,28 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Reading the layout
 
-- Making compact migration scripts, BI queries, and ORM-generated SQL readable during code reviews.
-- Inspecting multi-statement SQL scripts containing PostgreSQL dollar quotes or MySQL optimizer hints safely offline.
+The formatter follows clause keywords, not the full grammar. You may see `BETWEEN 1 AND 2` broken at `AND`, or a space missing before an operator that follows a closing parenthesis, as in `count(*)> 2`. The query means the same, and you can adjust such lines by hand.
 
-## Dialect boundaries and formatting scope
+To put a formatted query back on one line, use the [SQL Minifier](/sql-minifier).
 
-- **Supported dialects:** Standard SQL, PostgreSQL, and MySQL only. T-SQL `[bracket]` identifiers or Oracle `q'[...]'` alternative quoting are outside v1 dialect scope.
-- **Formatting vs. validation:** Formatting never executes SQL or checks table/column schemas; invalid quotes, comments, or unbalanced parentheses stop cleanly with 1-based line and column positions.
+## Formatting troubleshooting
 
-## Common errors and troubleshooting
+**"Unterminated single-quoted string literal."** In standard SQL a quote inside a string is doubled, as in `'it''s'`. If your script uses `\'`, choose MySQL.
 
-- **Unterminated string (`SQL_UNTERMINATED_STRING`):** Double the quote inside a literal (`'it''s'`). Backslash escapes such as `\'` are recognised only in the MySQL dialect and in PostgreSQL `E'...'` strings.
-- **Unbalanced parentheses (`SQL_UNBALANCED_PARENS`):** The position points to the parenthesis that has no partner.
-- **A misspelled keyword is accepted:** The formatter checks quotes, comments and parentheses, not SQL grammar, so `selec` passes through unchanged.
+**Unclosed parenthesis.** The column shown is the opening parenthesis without a partner.
 
-## Limits and resource protection
+**Comments or strings look broken.** The dialect does not match the script. `#` comments and backtick names belong to MySQL.
 
-- Runs locally in browser memory (`10 MiB` hard input limit, Web Worker above `128 KiB`, `2,500` parenthesis depth, `1,500,000` tokens, `20 MiB` output cap, `30 s` timeout).
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Parenthesis depth | `2,500` |
+| Generated SQL | `20 MiB` |
+
+The query is formatted in your browser and is not sent to our servers or to any database. Queries can contain real customer values, so replace them before you paste a result into a ticket.

@@ -1,20 +1,29 @@
 ---
-definition: Format and beautify CSS stylesheets locally in your browser without altering cascade order, custom properties, comments, or math expressions. CSS Formatter validates balanced braces, parentheses, strings, and comments, and applies consistent indentation (2 spaces, 4 spaces, or tabs) for readable code review.
+headings:
+  definition: What does formatting CSS change?
+  steps: How to format CSS
+  examples: Minified CSS and the indented result
+  options: Indentation options
+showExampleSizes: false
+definition: |-
+  A production stylesheet is usually one line per file. CSS Formatter gives each rule its own block and each declaration its own line, so you can find the rule that affects an element.
+
+  The order of rules and declarations is left alone, because the cascade depends on it.
 steps:
-  - Paste CSS code into Input CSS, upload a .css file, or click Sample.
-  - Choose 2 spaces (default), 4 spaces, or Tab indentation directly from the toolbar.
-  - Click Format CSS or press Ctrl/⌘+Enter (or enable Auto-process on input up to 512 KiB).
+  - Paste CSS into Input CSS, or upload a .css file.
+  - Choose 2 spaces, 4 spaces or Tab under Indentation.
+  - Select Format CSS, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy or download the formatted stylesheet.
 examples:
-  - title: Beautify minified rules, @media blocks, and CSS custom properties
-    input: ':root{--gap:1rem;}@media screen and (min-width:768px){.card:hover{margin:calc(1rem - 2px);color:#111;color:#222;}}'
-    note: Restores clean block indentation and declaration spacing while keeping duplicate cascade overrides intact.
-  - title: Preserve comments and @supports queries verbatim
-    input: '/* Grid layout */ @supports (display: grid){.grid{display:grid;gap:12px 16px;}}'
-    note: Keeps comment text, @supports conditions, and shorthand spacing unchanged.
+  - title: A button with a media query
+    input: '.btn{color:#fff;background:var(--brand,#06c)}.btn:hover,.btn:focus-visible{filter:brightness(1.1)}@media (max-width:600px){.btn{width:100%}}'
+    note: 'The rules inside the media query are indented one level. The custom property and its fallback are unchanged.'
+  - title: Nested rules
+    input: '.card{color:red;color:color(display-p3 1 0 0);&:hover{opacity:.8}& .x{top:calc(100% - 2px)}}'
+    note: 'Both color declarations stay, so the fallback for older browsers still works. Nested selectors are indented inside their parent.'
 options:
-  - name: Indent (2 spaces / 4 spaces / Tab)
-    description: Controls indentation width for nested at-rules and declaration blocks. Defaults to 2 spaces.
+  - name: Indentation
+    description: 2 spaces (default), 4 spaces or a tab for each level.
 errorReference:
   - code: CSS_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
@@ -37,12 +46,14 @@ errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Formatted output exceeds the 20 MiB output cap.'
 faq:
-  - question: Does CSS Formatter sort properties or merge duplicate declarations?
-    answer: No. CSS cascade resolution depends directly on source order and intentional fallbacks (for example declaring color twice for progressive enhancement). CSS Formatter strictly preserves declaration and rule order.
-  - question: Can it format CSS nesting, @media, @supports, and --custom-properties?
-    answer: Yes. Nested selector blocks, container/media/supports at-rules, url(...) literals, calc(), and custom property definitions are formatted deterministically while leaving values intact.
-  - question: Is running CSS Formatter twice idempotent?
-    answer: Yes. Formatting already-formatted output with the same indent setting produces byte-identical CSS.
+  - question: Are missing semicolons added?
+    answer: 'No. A block that ends without a semicolon stays that way. It is valid CSS.'
+  - question: Does it report wrong property names?
+    answer: 'No. A line such as colr red is formatted as written. The check covers only unclosed braces, brackets, strings and comments, so use your browser developer tools for the rest.'
+  - question: Can it format SCSS or Less?
+    answer: 'It is made for CSS. Syntax that only a preprocessor understands may be laid out wrongly, for example line comments that start with two slashes.'
+  - question: Is sorting properties an option?
+    answer: 'No. Reordering can change the result when shorthand and longhand properties overlap.'
 relatedGuideIds: []
 review:
   status: approved
@@ -50,16 +61,28 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Finding a rule in a minified bundle
 
-- Expanding minified production `.css` bundles to inspect rules, selectors, or `@media` breakpoints offline.
-- Checking stylesheets for unclosed braces, unclosed strings, or stray parentheses before committing changes.
+Format the file, then search the result for the class name shown in your browser developer tools. A class that appears in several blocks, including inside media queries, is often the reason a style does not apply: a later rule with equal specificity wins.
 
-## Common errors and troubleshooting
+To make the file small again, use the [CSS Minifier](/css-minifier).
 
-- **Unclosed block (`CSS_UNCLOSED_BRACE`):** The reported position is the opening `{` that was never closed, not the end of the file.
-- **Unclosed string (`CSS_UNCLOSED_STRING`):** Add the missing quote, often in a `content` or `url()` value.
+## Stylesheet troubleshooting
 
-## Limits and resource protection
+**Unclosed brace.** The position is the `{` that was never closed, which can be far above the end of the file.
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level block nesting limit, `1,500,000`-token limit, `20 MiB` output cap).
+**Unterminated string.** Look for a missing quote in a `content` or `url()` value.
+
+**A stray `;` on its own line.** The source has two semicolons in a row. It does no harm and can be deleted.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Generated CSS | `20 MiB` |
+
+The stylesheet is formatted on your device and is not sent to our servers. No file named in `url()` or `@import` is requested.
