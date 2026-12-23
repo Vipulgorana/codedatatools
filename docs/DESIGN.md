@@ -111,8 +111,14 @@ Flat: borders + tonal shift, no shadows on cards/editors/toolbars. Floating surf
 - Favicons: icon only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
 - Note: logo centre `#05FCC0` ≠ token `brand-mint #10B981` [R both]. Both retained as specified; flagged RISKS.md D6.
 
-### 3.8 Social sharing image [P]
-`public/brand/social-card.png`, 1200×630, used by every page. Dark theme: symbol + live-text wordmark, the homepage line "Free online tools for code, text and data", the domain, and an editor panel showing one line of JSON above the same JSON formatted. Colours come from the tokens in `global.css`, and both JSON texts are generated from one object. Draw it again with `node scripts/build-og-image.mjs`. If the picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
+### 3.8 Social sharing images [P]
+All are 1200×630 PNGs in the dark theme, drawn by `scripts/build-og-image.mjs`.
+
+**Site-wide:** `public/brand/social-card.png`, used by every page that has no category (home, All Tools, guides, information pages). Symbol + live-text wordmark, the homepage line "Free online tools for code, text and data", the domain, and an editor panel showing one line of JSON above the same JSON formatted. Colours come from the tokens in `global.css`, and both JSON texts are generated from one object. Draw it again with `node scripts/build-og-image.mjs`.
+
+**Per category** (founder chose the "real tool" style, 2026-12-23): `public/brand/social/<category-id>.png`, used by the category page and its tools. Symbol + wordmark, the category's name and short description from the registry, the domain, and a screenshot of a real result from one tool of that category over a mint-edged backdrop drawn in code. Draw them again with `pnpm build && pnpm preview`, then `node scripts/build-og-image.mjs --categories http://localhost:4321` (add `--only <category-id>` for one). Do this when a category's name or short description changes, and add an entry to `CAPTURES` in the script for a new category.
+
+If a picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
 
 ## 4. Layout & responsive behaviour
 

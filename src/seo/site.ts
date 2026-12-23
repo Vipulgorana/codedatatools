@@ -3,19 +3,38 @@
  * PUBLIC_SITE_ENV=production is set explicitly, so a forgotten variable can only ever produce
  * an unindexable build — never an indexable preview.
  */
+import type { CategoryDefinition } from '../registry/types';
+
 export const SITE_URL = 'https://codedatatools.com';
 export const SITE_NAME = 'CodeDataTools';
 /** Open Graph requires language_TERRITORY; the copy uses US spelling. `<html lang>` stays `en`. */
 export const OG_LOCALE = 'en_US';
 
-/** One sharing image for every page, drawn by scripts/build-og-image.mjs (DESIGN.md §3.8). */
-export const SOCIAL_IMAGE = {
+export interface SocialImage {
+  url: string;
+  type: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+/** Sharing image for pages without a category, drawn by scripts/build-og-image.mjs (DESIGN.md §3.8). */
+export const SOCIAL_IMAGE: SocialImage = {
   url: `${SITE_URL}/brand/social-card.png`,
   type: 'image/png',
   width: 1200,
   height: 630,
   alt: 'CodeDataTools: free online tools for code, text and data, next to a line of JSON and the same JSON formatted.',
-} as const;
+};
+
+/** Sharing image of a category page and its tools, drawn by the same script. */
+export function categorySocialImage(category: CategoryDefinition): SocialImage {
+  return {
+    ...SOCIAL_IMAGE,
+    url: `${SITE_URL}/brand/social/${category.id}.png`,
+    alt: `${SITE_NAME} ${category.name}: ${category.shortDescription}`,
+  };
+}
 
 export type SiteEnv = 'production' | 'preview';
 
