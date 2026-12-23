@@ -46,5 +46,7 @@ test('yaml-validator: verdict, warnings, jump to a value, errors, 320 px and axe
   await expect(ws).toHaveAttribute('data-status', 'success');
   await validate(page, 'a: 1\nuser: @name\n');
   await expect(page.getByRole('alert')).toContainText('line 2, column 7');
+  await expect(ws.locator('[data-panel=output]')).toContainText('Invalid input');
+  await expect(ws.locator('[data-panel=output]')).not.toContainText('JSON');
   expect(await axe()).toEqual([]);
 });

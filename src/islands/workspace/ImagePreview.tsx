@@ -107,15 +107,16 @@ export function SvgCanvas({
   const failed = failedMarkup === markup;
   const src = useMemo(() => svgAddress(markup), [markup]);
   const largest = Math.max(width, height);
-  const steps = ZOOM_STEPS.filter((z) => z <= 1 || z * largest <= MAX_DRAWN_SIDE);
+  const steps = ZOOM_STEPS.filter((z) => z * largest <= MAX_DRAWN_SIDE);
 
   /** The zoom on screen, also while the drawing is fitted. */
   const shown = () => {
     const el = image.current;
     return zoom ?? (el ? Math.min(el.clientWidth / width, el.clientHeight / height) : 1);
   };
-  const larger = () => setZoom(steps.find((z) => z > shown() * 1.01) ?? steps.at(-1) ?? 1);
-  const smaller = () => setZoom(steps.findLast((z) => z < shown() * 0.99) ?? steps[0] ?? 1);
+  // Without a further step nothing changes: a fitted drawing can be larger or smaller than them all.
+  const larger = () => setZoom(steps.find((z) => z > shown() * 1.01) ?? zoom);
+  const smaller = () => setZoom(steps.findLast((z) => z < shown() * 0.99) ?? zoom);
 
   return (
     <>

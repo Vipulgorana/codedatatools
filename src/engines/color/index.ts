@@ -87,6 +87,11 @@ const inGamut = (rgb: Triple) => rgb.every((c) => c >= -0.0005 && c <= 1.0005);
 
 /** Keeps lightness and hue, and lowers the chroma until sRGB can show the color. */
 function oklabToRgb([lightness, a, b]: Triple): { rgb: Triple; mapped: boolean } {
+  // Black and white have no chroma, so nothing is searched there.
+  if (lightness <= 0 || lightness >= 1) {
+    const end = lightness <= 0 ? 0 : 1;
+    return { rgb: [end, end, end], mapped: Math.hypot(a, b) > 0.0001 };
+  }
   const at = (scale: number) => oklabToLinear([lightness, a * scale, b * scale]);
   let linear = at(1);
   const mapped = !inGamut(linear);

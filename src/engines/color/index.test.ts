@@ -32,6 +32,8 @@ describe('color engine: reading', () => {
     ['oklch(62.8% 0.2577 29.23)', '#ff0000'],
     ['oklch(0.628 64.43% 29.23deg)', '#ff0000'],
     ['oklab(100% 0 0)', '#ffffff'],
+    ['oklch(0% 0.4 20)', '#000000'],
+    ['oklch(100% 0.4 20)', '#ffffff'],
     ['rebeccapurple', '#663399'],
     ['transparent', '#00000000'],
   ])('%s is %s', (input, expected) => {

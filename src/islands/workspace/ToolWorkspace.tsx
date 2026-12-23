@@ -1031,7 +1031,11 @@ export function ToolWorkspace<O>({
               >
                 {state.output ??
                   (state.status === 'invalid'
-                    ? 'Invalid input — see the error banner above for line, column, and location jump.\nNote: RFC 8259 syntax validation only (does not validate against JSON Schema).'
+                    ? `Invalid input — see the error banner above for line, column, and location jump.${
+                        config.language === 'json'
+                          ? '\nNote: RFC 8259 syntax validation only (does not validate against JSON Schema).'
+                          : ''
+                      }`
                     : config.outputPlaceholder)}
               </div>
             ) : (

@@ -36,9 +36,11 @@ describe('lines-dedupe engine', () => {
   it('leaves blank lines alone unless they are to be removed', () => {
     expect(out('a\n\nb\n\na\n \nc')).toBe('a\n\nb\n\n \nc');
     expect(out('a\n\nb\n\na\n \nc', { removeEmpty: true })).toBe('a\nb\nc');
-    expect(run('a\n\n\nb', { removeEmpty: true }).diagnostics[0]?.message).toBe(
-      '2 empty lines removed, 2 lines left.',
-    );
+    expect(run('a\n\n\nb', { removeEmpty: true }).diagnostics[0]).toMatchObject({
+      message: '2 empty lines removed, 2 lines left.',
+      line: 2,
+      offset: 2,
+    });
   });
 
   it('compares case and spaces as asked', () => {
@@ -55,6 +57,8 @@ describe('lines-dedupe engine', () => {
     const list = 'item 10\nitem 2\n\nZoe\nélan\neast\nItem 2';
     expect(out(list, { sort: 'asc' })).toBe('east\nélan\nitem 2\nItem 2\nitem 10\nZoe');
     expect(out(list, { sort: 'desc' })?.split('\n')[0]).toBe('Zoe');
+    // As the page says: only whole numbers without a sign are compared by value.
+    expect(out('1.10\n1.5', { sort: 'asc' })).toBe('1.5\n1.10');
     expect(out('b\na\nb', { keep: 'all', sort: 'asc' })).toBe('a\nb\nb');
   });
 
