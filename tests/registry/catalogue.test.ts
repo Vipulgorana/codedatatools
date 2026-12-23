@@ -40,6 +40,7 @@ const EXPECTED: Record<string, string[]> = {
     'Hex to Text',
   ],
   'html-tools': [
+    'SVG to PNG',
     'SVG Viewer',
     'HTML Formatter',
     'HTML Viewer',
@@ -65,8 +66,8 @@ const EXPECTED: Record<string, string[]> = {
 const DRAFTS = ['html-minifier'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 53 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(53);
+  it('contains exactly the 54 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(54);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -122,6 +123,7 @@ describe('real catalogue', () => {
       'regex-tester',
       'sql-formatter',
       'sql-minifier',
+      'svg-to-png',
       'svg-viewer',
       'text-diff',
       'unix-timestamp-converter',
@@ -142,24 +144,24 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(52 + 10);
+    expect(slugs).toHaveLength(53 + 10);
     for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(52);
+    expect(getTotalCount(registry)).toBe(53);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
       'json-tools': 16,
       'xml-tools': 6,
       'sql-tools': 2,
       'encoding-tools': 9,
-      'html-tools': 6,
+      'html-tools': 7,
       'css-tools': 2,
       'generator-tools': 3,
       'text-tools': 4,
       'yaml-tools': 4,
       'developer-tools': 5,
     });
-    expect(toSearchRecords(registry)).toHaveLength(52);
+    expect(toSearchRecords(registry)).toHaveLength(53);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

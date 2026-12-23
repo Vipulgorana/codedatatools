@@ -94,18 +94,18 @@ describe('Prompt 18 — YAML & advanced developer utilities audit', () => {
     }
   });
 
-  it('isolated 52-tool fixture yields valid yaml-tools and developer-tools routing and leaves only html-minifier deferred', () => {
-    const published52: Registry = {
+  it('isolated 53-tool fixture yields valid yaml-tools and developer-tools routing and leaves only html-minifier deferred', () => {
+    const published53: Registry = {
       categories: registry.categories,
       tools: registry.tools.map((t) => (t.engine ? { ...t, status: 'published' as const } : t)),
     };
-    const routes = buildSlugRoutes(published52);
+    const routes = buildSlugRoutes(published53);
     for (const id of PROMPT_18_IDS) {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'yaml-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'developer-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'html-minifier')).toBe(false);
-    expect(toSearchRecords(published52)).toHaveLength(52);
+    expect(toSearchRecords(published53)).toHaveLength(53);
   });
 });

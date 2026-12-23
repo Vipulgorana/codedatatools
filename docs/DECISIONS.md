@@ -530,3 +530,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. SVG tools live under HTML Tools. An image category would need more members than these.
 
 **Consequences.** A warning list is not a security scanner, and the page says so. Costly filters are not counted, so such a file can still be slow to draw.
+
+## ADR-058 SVG to PNG: drawn by the browser, with its own export buttons — Proposed (founder allowed the recommended tools, 2026-12-23; Prompt 26)
+
+**Context.** A PNG needs a renderer. A library such as resvg would add a large WebAssembly file and a CSP change. Every supported browser can already draw an SVG.
+
+**Decision.**
+1. The engine only reads the file, with `svg-shared`. The page then loads the drawn copy of `ADR-057` with `loadSvgImage` (in `ImagePreview.tsx`) and draws it on a canvas. A worker cannot do this, because browsers do not decode SVG there.
+2. `outputView.ownExport` hides the text output with its Copy and Download buttons, because the result is not the engine's text. The view has its own buttons.
+3. Width, height and scale always keep the proportions.
+4. The PNG has at most 16,777,216 pixels, the canvas limit of Safari on phones, and 8,192 pixels per side, which is a chosen number.
+5. If a browser blocks the export of an SVG with `<foreignObject>`, the tool says so.
+
+**Consequences.** The same file can differ slightly between browsers, and fonts must be installed or embedded.

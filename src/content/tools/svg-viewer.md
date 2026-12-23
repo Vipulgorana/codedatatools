@@ -127,7 +127,7 @@ review:
 | Images, fonts or CSS in other files | Missing in an `<img>` |
 | `<foreignObject>` | Shown by browsers, skipped by many drawing programs |
 
-To use a small drawing in CSS or HTML without a separate file, turn it into a data URI with [Image to Base64](/image-to-base64). To indent code that is on one line, use the [XML Formatter](/xml-formatter).
+If a program or website does not accept SVG, make an image with [SVG to PNG](/svg-to-png). To use a small drawing in CSS or HTML without a separate file, turn it into a data URI with [Image to Base64](/image-to-base64). To indent code that is on one line, use the [XML Formatter](/xml-formatter).
 
 ## SVG troubleshooting
 

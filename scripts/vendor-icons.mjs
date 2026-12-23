@@ -35,6 +35,7 @@ const ICONS = [
   'history',
   'html',
   'image',
+  'photo_size_select_large',
   'info',
   'key',
   'keyboard_arrow_down',

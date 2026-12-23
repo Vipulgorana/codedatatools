@@ -84,12 +84,12 @@ export const categories = [
     name: 'HTML Tools',
     icon: 'html',
     intro:
-      'Utilities for formatting HTML markup, previewing pages and SVG drawings, turning Markdown into HTML and converting characters to and from HTML entities.',
+      'Utilities for formatting HTML markup, previewing pages, viewing SVG drawings or saving them as PNG, turning Markdown into HTML and converting characters to and from HTML entities.',
     shortDescription: 'Format and preview HTML, view Markdown and SVG, convert HTML entities.',
     seo: {
       title: 'HTML Tools: Viewer, Formatter and Entities',
       description:
-        'Preview HTML with its scripts blocked, view SVG files, indent markup, turn Markdown into HTML, and convert characters to and from entities.',
+        'Preview HTML with its scripts blocked, view SVG files or save them as PNG, indent markup, turn Markdown into HTML, and convert characters to and from entities.',
     },
   },
   {

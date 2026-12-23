@@ -17,6 +17,7 @@ export default {
     'base64-to-image',
     'base64-encoder',
     'svg-viewer',
+    'svg-to-png',
     'css-minifier',
     'html-viewer',
   ],
