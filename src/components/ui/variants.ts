@@ -23,8 +23,8 @@ export const buttonVariants = {
 
 /** Heights keep touch targets ≥ 32px visual / ≥ 24px hit area (WCAG 2.5.8); md is the default. */
 export const buttonSizes = {
-  sm: 'min-h-8 px-sm text-label-md',
-  md: 'min-h-9 px-lg text-label-lg',
+  sm: 'min-h-control px-sm text-label-md',
+  md: 'min-h-control-md px-lg text-label-lg',
 } as const;
 
 export type ButtonVariant = keyof typeof buttonVariants;
@@ -35,7 +35,7 @@ export function buttonClass(variant: ButtonVariant, size: ButtonSize): string {
 }
 
 export const iconButtonClass =
-  `${interactiveBase} size-8 shrink-0 border border-border text-on-surface-secondary bg-surface ` +
+  `${interactiveBase} size-control shrink-0 border border-border text-on-surface-secondary bg-surface ` +
   'hover:bg-surface-secondary hover:text-on-surface active:bg-surface-muted ' +
   'aria-pressed:bg-primary-container aria-pressed:text-on-primary-container';
 

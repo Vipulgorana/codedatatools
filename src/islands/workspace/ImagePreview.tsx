@@ -130,10 +130,10 @@ export function SvgCanvas({
         <span className="text-center font-mono text-mono-sm tabular-nums" role="status">
           {zoom === null ? '' : `${Math.round(zoom * 100)}%`}
         </span>
-        <label className="inline-flex min-h-8 items-center gap-xs text-label-md">
+        <label className="inline-flex min-h-control items-center gap-xs text-label-md">
           <span>Background</span>
           <select
-            className="min-h-8 rounded-base border border-border-input bg-surface px-sm text-body-sm"
+            className="min-h-control rounded-base border border-border-input bg-surface px-sm text-body-sm"
             value={backdrop}
             onChange={(e) => setBackdrop(e.target.value as Backdrop)}
           >

@@ -63,6 +63,8 @@ With the default settings, paste between the quotes of an existing value:
 
 With **Wrap output in double quotes**, paste directly after the colon. Doing both gives two quotes in a row, which is invalid JSON.
 
+To avoid the `\n` marks in a long query, put it on one line with the [SQL Minifier](/sql-minifier) before you escape it.
+
 Escaping does not make text safe to run. A query that is escaped for JSON can still carry an SQL injection when your program executes it.
 
 ## Escape troubleshooting

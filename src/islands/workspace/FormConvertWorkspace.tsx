@@ -154,7 +154,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
           {config.fields.map((field) => {
             const val = values[field.id] ?? field.default;
             if (field.type === 'text') {
-              const controlClass = `min-h-9 min-w-[min(100%,14rem)] flex-1 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface ${
+              const controlClass = `min-h-control-md min-w-[min(100%,14rem)] flex-1 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface ${
                 field.monospace ? 'font-mono' : ''
               }`;
               return (
@@ -213,7 +213,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   <span className="text-on-surface-secondary">{field.label}</span>
                   <select
                     id={`fc-${field.id}`}
-                    className="min-h-9 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+                    className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
                     value={String(val)}
                     onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
                   >
@@ -240,7 +240,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   type="number"
                   min={field.min}
                   max={field.max}
-                  className="min-h-9 rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface tabular-nums"
+                  className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface tabular-nums"
                   value={Number(val)}
                   onChange={(e) => {
                     const parsed = Number.parseInt(e.target.value, 10);

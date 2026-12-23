@@ -32,7 +32,7 @@ export default {
   },
   engine: { module: 'cron-parse', worker: 'never' },
   seo: {
-    title: 'Cron Expression Parser and Schedule Builder',
+    title: 'Cron Expression Parser and Generator',
     description:
       'Build a cron schedule from a form or paste an expression, read it in words and list the next run times in the time zone you choose.',
   },

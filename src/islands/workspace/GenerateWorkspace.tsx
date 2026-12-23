@@ -220,7 +220,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
             return (
               <label
                 key={field.id}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md py-xs text-label-md text-on-surface select-none"
+                className="inline-flex min-h-control-md cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md py-xs text-label-md text-on-surface select-none"
               >
                 <input
                   type="checkbox"
@@ -237,7 +237,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
               <label key={field.id} className="flex flex-col gap-xs text-label-md text-on-surface">
                 <span className="text-on-surface-secondary">{field.label}</span>
                 <select
-                  className="min-h-9 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+                  className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
                   value={String(val)}
                   onChange={(e) => updateField(field.id, e.target.value)}
                 >
@@ -261,7 +261,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
                   min={field.min}
                   max={field.max}
                   step={field.step ?? 1}
-                  className="min-h-9 rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface tabular-nums"
+                  className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface tabular-nums"
                   value={Number(val)}
                   onChange={(e) => {
                     const parsed = Number.parseInt(e.target.value, 10);
@@ -279,7 +279,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
               <span className="text-on-surface-secondary">{field.label}</span>
               <input
                 type="text"
-                className="min-h-9 rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
+                className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
                 value={String(val)}
                 placeholder={field.placeholder}
                 onChange={(e) => updateField(field.id, e.target.value)}

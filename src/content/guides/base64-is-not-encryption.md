@@ -97,7 +97,7 @@ Encryption and Base64 often appear together, and that is fine. Encrypted data is
 
 ## If you find a password in Base64
 
-Treat it as a password in plain text. Ask who could read the file, the log or the repository, and change the password. Deleting the line is not enough, because old copies stay in the Git history and in backups.
+Treat it as a password in plain text. Ask who could read the file, the log or the repository, and change the password to [a new random one](/password-generator). Deleting the line is not enough, because old copies stay in the Git history and in backups.
 
 If you are not sure what a string contains, the [Base64 Decoder](/base64-decoder) shows it. Random-looking bytes may be encrypted or compressed. Readable text was never protected.
 

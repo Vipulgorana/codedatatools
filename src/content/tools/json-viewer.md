@@ -99,6 +99,8 @@ To find what changed between two responses, use [JSON Diff](/json-diff). To get 
 
 **A string contains more JSON.** Some APIs put JSON inside a string, as in `"{\"id\":1}"`. The viewer shows it as text. Copy the value, decode it with [JSON Unescape](/json-unescape) and open the result here.
 
+**A string starts with `iVBORw0KGgo` or `/9j/`.** It is a PNG or JPEG picture stored as Base64. Copy the value and paste it into [Base64 to Image](/base64-to-image).
+
 **"This looks like NDJSON (one JSON value per line), which this tool does not process."** The file is a log with one document per line. View one line at a time.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>

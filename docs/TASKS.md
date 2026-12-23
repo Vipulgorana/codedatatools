@@ -12,7 +12,7 @@ Effort unit: developer-days (d) of ~6 productive hours, one experienced develope
 - **Done:** Prompts 00–19. The registry has 52 tools, 51 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
 - **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
-- **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; every new tool needs the founder's approval.
+- **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; the ranked build list is at the end of `docs/SEO_RESEARCH.md`.
 
 ## Prompt 00–02 — Discovery, architecture, audit
 - [x] T0.1 Stitch discovery (read-only), project `5490626456366120637`. *(Prompt 00)*
@@ -148,7 +148,7 @@ Ongoing.
 
 **JSON Schema Validator (founder approved building the shortlist, 2026-12-23):** built (ADR-056, TESTING.md §40) and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
 
-**SVG Viewer (founder, 2026-12-23: all recommended tools, overnight):** first of the ranked list in `docs/SEO_RESEARCH.md`. Built (ADR-057, TESTING.md §42) and published in the registry. It goes live with the production deploy.
+**SVG Viewer (founder, 2026-12-23: all recommended tools, overnight):** first of the ranked list in `docs/SEO_RESEARCH.md`. Built (ADR-057, TESTING.md §43) and published in the registry. It goes live with the production deploy.
 
 **Guides (same message):** `read-cron-expressions` and `base64-is-not-encryption` are published in the registry. The message approved publishing; no page-by-page review is recorded.
 

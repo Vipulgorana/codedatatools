@@ -154,6 +154,8 @@ Desktop [R home/minifier/category]: brand column + description · Featured Tools
 
 ### 5.3 Buttons [R]
 Primary: `bg-primary text-on-primary rounded px-lg py-sm label-lg`, hover `primary-hover`, focus-visible 2px ring `primary` + 2px offset, disabled state per sheet. Secondary: surface + border. Icon buttons: 32×32 (`w-2xl h-2xl`) [I] — **below the 44×44 recommended target; WCAG 2.2 AA (2.5.8) requires ≥24×24, satisfied.** [P] keep 32 px visual, ensure ≥24 px hit area and spacing.
+**Touch devices** (founder asked for a mobile pass, 2026-12-23) [P]: with `pointer: coarse`, controls grow from 32 to 40 px and main buttons, tabs and fields from 36 to 44 px. Use `min-h-control` / `min-h-control-md` (`--cdt-control*` in `global.css`), not fixed heights. Fields have 16 px text there, and the code editor on iOS only, because iOS zooms the page when a focused field has smaller text.
+Toolbar menus (`Disclosure`) move back into the viewport when a wrapped toolbar puts them near an edge, and close on a press outside.
 Labels are verb–noun ("Minify JSON", "Copy Output", "Download .json") [R].
 
 ### 5.4 Tool cards & category tiles [R]
@@ -194,7 +196,7 @@ Sections in order (`ToolDocumentation.astro`): What does X do? · Related guides
 
 ### 5.11 Directory & category [R screens 4, 6]
 Directory: H1 "All Developer Tools" + count, category tablist filter, grid/list toggle, reset filters, cards with star. Pagination shown in mockup; production omits it until ADR-018 threshold.
-Category: breadcrumb, H1 + count badge, description, in-category filter, task-grouped `h3` sections with 4-col grid, related categories (with counts) and technical guides, each with its description (founder, 2026-12-23).
+Category: breadcrumb, H1 + count badge, description, in-category filter, task-grouped `h3` sections with 4-col grid, related categories (with counts) and technical guides, each with its description (founder, 2026-12-23). A category can have advice on choosing a tool between the cards and the related categories: an `h2` and prose of at most 768px, from `src/content/categories/<id>.md`.
 
 ## 6. Accessibility specifications
 

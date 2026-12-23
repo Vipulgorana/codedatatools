@@ -12,7 +12,7 @@ export default {
   aliases: ['compress sql', 'minify sql'],
   template: 'transform',
   io: { input: ['sql'], output: ['sql'] },
-  relatedToolIds: ['sql-formatter'],
+  relatedToolIds: ['sql-formatter', 'json-escape'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

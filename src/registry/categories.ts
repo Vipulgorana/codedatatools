@@ -13,6 +13,11 @@ export const categories = [
     intro:
       'Utilities for JavaScript Object Notation (RFC 8259): formatting, minifying, validating, comparing and converting JSON documents.',
     shortDescription: 'Format, minify, validate, compare and convert JSON data.',
+    seo: {
+      title: 'JSON Tools: Format, Validate and Convert',
+      description:
+        'Format, validate, repair, compare and view JSON, or convert it to and from CSV, XML and YAML. Syntax errors are shown with their line and column.',
+    },
     // Headings retrieved from Stitch screen 6; membership limited to the launch catalogue.
     taskGroups: [
       { heading: 'Format and Optimize', toolIds: ['json-minifier', 'json-formatter'] },
@@ -43,6 +48,11 @@ export const categories = [
     intro:
       'Utilities for XML 1.0 documents: formatting, minifying, viewing them as a tree, checking well-formedness and converting between XML and JSON.',
     shortDescription: 'Format, minify, view, check and convert XML documents.',
+    seo: {
+      title: 'XML Tools: Format, View and Validate',
+      description:
+        'Format, minify and view XML, find the first syntax error by line and column, or convert between XML and JSON. Files are read in your browser.',
+    },
   },
   {
     id: 'sql-tools',
@@ -50,6 +60,11 @@ export const categories = [
     icon: 'database',
     intro: 'Utilities for formatting and compacting SQL queries across common database dialects.',
     shortDescription: 'Format and minify SQL queries.',
+    seo: {
+      title: 'SQL Tools: Format and Minify Queries',
+      description:
+        'Lay out a long SQL query so you can read it, or put it on one line. For SQL Server, PostgreSQL, MySQL and standard SQL. Queries are never run.',
+    },
   },
   {
     id: 'encoding-tools',
@@ -58,6 +73,11 @@ export const categories = [
     intro:
       'Utilities for converting text and images to and from Base64 (RFC 4648), for percent-encoding (RFC 3986), binary and hex, and for inspecting JSON Web Tokens without verifying them.',
     shortDescription: 'Convert Base64, URLs, binary and hex, and decode JWTs.',
+    seo: {
+      title: 'Encoding Tools: Base64, URL, Hex and JWT',
+      description:
+        'Encode and decode Base64, URLs, binary and hex, turn images into data URIs and back, and read the claims in a JWT. Text is handled as UTF-8.',
+    },
   },
   {
     id: 'html-tools',
@@ -66,6 +86,11 @@ export const categories = [
     intro:
       'Utilities for formatting HTML markup, previewing pages and SVG drawings, turning Markdown into HTML and converting characters to and from HTML entities.',
     shortDescription: 'Format and preview HTML, view Markdown and SVG, convert HTML entities.',
+    seo: {
+      title: 'HTML Tools: Viewer, Formatter and Entities',
+      description:
+        'Preview HTML with its scripts blocked, view SVG files, indent markup, turn Markdown into HTML, and convert characters to and from entities.',
+    },
   },
   {
     id: 'css-tools',
@@ -73,6 +98,11 @@ export const categories = [
     icon: 'css',
     intro: 'Utilities for formatting and minifying CSS stylesheets.',
     shortDescription: 'Format and minify CSS.',
+    seo: {
+      title: 'CSS Tools: Format and Minify Stylesheets',
+      description:
+        'Make a minified stylesheet readable again, or remove comments and spaces for a smaller file. Rules and declarations keep their order either way.',
+    },
   },
   {
     id: 'generator-tools',
@@ -81,6 +111,11 @@ export const categories = [
     intro:
       'Generators for UUIDs, passwords and random strings that use the browser’s cryptographically secure random number generator.',
     shortDescription: 'Generate UUIDs, passwords and random strings in your browser.',
+    seo: {
+      title: 'Generators: UUIDs, Passwords, Random Strings',
+      description:
+        'Generate v4 and v7 UUIDs, passwords and random strings, up to 1,000 at a time, from your browser’s cryptographic random source.',
+    },
   },
   {
     id: 'text-tools',
@@ -89,6 +124,11 @@ export const categories = [
     intro:
       'Utilities for changing text case, counting words and characters, and comparing two texts.',
     shortDescription: 'Convert case, count words and compare text.',
+    seo: {
+      title: 'Text Tools: Word Count, Case and Diff',
+      description:
+        'Count words, characters and bytes, change names to camelCase or snake_case, compare two versions of a text, and preview Markdown.',
+    },
   },
   {
     id: 'yaml-tools',
@@ -96,6 +136,11 @@ export const categories = [
     icon: 'tune',
     intro: 'Utilities for formatting YAML documents and converting between YAML and JSON.',
     shortDescription: 'Format YAML and convert between YAML and JSON.',
+    seo: {
+      title: 'YAML Tools: Format and Convert to JSON',
+      description:
+        'Format YAML, convert it to JSON to see how each value is read, or turn JSON into YAML. Syntax errors are shown with their line and column.',
+    },
   },
   {
     id: 'developer-tools',
@@ -105,6 +150,11 @@ export const categories = [
       'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules and calculating hashes.',
     shortDescription:
       'Test regular expressions, convert timestamps and number bases, parse cron and hash files.',
+    seo: {
+      title: 'Developer Utilities: Regex, Cron, Epoch Time',
+      description:
+        'Test a regular expression, convert Unix timestamps and number bases, read or build a cron schedule, and calculate the checksum of a file.',
+    },
   },
 ] as const satisfies readonly CategoryDefinition[];
 

@@ -105,6 +105,8 @@ export interface CategoryDefinition {
   shortDescription: string;
   /** Factual introduction shown on the category page (1–2 sentences, no marketing). */
   intro: string;
+  /** Search title and description of the category page; default: name and shortDescription. */
+  seo?: { title: string; description: string };
   /** Optional task grouping for the category page (Stitch screen 6). */
   taskGroups?: readonly TaskGroup[];
 }

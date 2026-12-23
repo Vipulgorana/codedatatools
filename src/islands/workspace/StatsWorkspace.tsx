@@ -252,7 +252,7 @@ export function StatsWorkspace({
           </button>
         )}
 
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"

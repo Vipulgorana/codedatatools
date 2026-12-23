@@ -516,7 +516,12 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Random input:** 400,000 generated token sequences, old and new engine side by side (not in the repo). None that worked before failed, and formatting twice changed nothing.
 - **Not covered:** the output was not run against real databases.
 
-## 42. SVG Viewer (2026-12-23)
+## 42. Touch sizes and toolbar menus (2026-12-23)
+
+- **Tests:** `tests/e2e-workspace/touch.spec.ts` opens every tool on an emulated 320 px touch screen: buttons are at least 40 px tall, fields have 16 px text, and every toolbar menu stays inside the viewport. It checks the menus again at 1024 px, where toolbars wrap.
+- **Not covered:** the 16 px editor text on iOS depends on an iOS-only CSS feature, so no emulator applies it. Check it on an iPhone (section 9).
+
+## 43. SVG Viewer (2026-12-23)
 
 - **Engine:** `src/engines/svg-shared/index.test.ts`: lengths against the CSS unit table, sizes, the drawn copy, namespaces, entities, error positions, each warning with a counterexample, references that multiply, and seven inputs made to be slow.
 - **Browser:** `tests/e2e-html-css/svg-viewer.spec.ts` checks the drawn size, zoom, backgrounds, download, 320 px and axe. A hostile file with scripts, linked files and HTML must run nothing and open no connection.
