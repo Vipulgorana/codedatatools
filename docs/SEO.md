@@ -20,7 +20,7 @@ Rules: lowercase, hyphenated, ASCII; no trailing slash except `/` (ADR-015); no 
 |---|---|
 | Published + `indexable` tool/category/guide | `index, follow`, self-canonical, in sitemap |
 | Draft tools | **Not built at all** in production builds (not just `noindex`) |
-| Preview (any non-production build) | Every page `noindex, nofollow` (meta) + `X-Robots-Tag: noindex, nofollow` on all paths (written into `_headers` by `integrations/cloudflare-files.mjs`), empty sitemap. **robots.txt does NOT block** — Google cannot see `noindex` on blocked pages (corrected in Prompt 06). Builds are preview unless `PUBLIC_SITE_ENV=production`. |
+| Preview (any non-production build) | Every page `noindex, nofollow` (meta) + `X-Robots-Tag: noindex, nofollow` on all paths (written into `_headers` by `integrations/cloudflare-files.mjs`), empty sitemap. **robots.txt does NOT block** — Google cannot see `noindex` on blocked pages (corrected in Prompt 06). Builds are preview unless `PUBLIC_SITE_ENV=production`. A production build can be shown on the preview host for testing; it has the full sitemap and index tags, and the `X-Robots-Tag` header alone keeps it out of search (DEPLOYMENT.md §5). |
 | Unfinished page types | `noindex` and excluded from the sitemap until `TEMPLATE_READY.<type>` is set in `src/seo/readiness.ts` (the prompt that ships the final design flips it) |
 | Tool states (empty/invalid/ad-unavailable), theme, favorites, recents, palette | Client-side only — never URLs, so no variants exist |
 | Query strings (e.g. `?utm_*`, accidental `?q=`) | Canonical tag points to the clean URL; never linked internally |

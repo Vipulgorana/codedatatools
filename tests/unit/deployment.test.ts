@@ -38,7 +38,8 @@ afterEach(() => {
   server = undefined;
 });
 
-const check = async (env: 'preview' | 'production', o?: HostOptions) =>
+type Env = 'preview' | 'production' | 'production-hidden';
+const check = async (env: Env, o?: HostOptions) =>
   checkLive({ origin: await host(o), env, headers, paths: ['/', '/tools'], robots: ROBOTS });
 
 describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
@@ -69,10 +70,19 @@ describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
     expect(await check('production')).toEqual([]);
     server?.close();
     expect(await check('preview', { noindex: true })).toEqual([]);
+    server?.close();
+    expect(await check('production-hidden', { noindex: true })).toEqual([]);
   });
 
-  it.each<[string, 'preview' | 'production', HostOptions, string]>([
+  it.each<[string, Env, HostOptions, string]>([
     ['a preview that search engines can index', 'preview', {}, 'can be indexed'],
+    ['a hidden production build without noindex', 'production-hidden', {}, 'can be indexed'],
+    [
+      'a preview build where a hidden production build belongs',
+      'production-hidden',
+      { noindex: true, meta: '<meta name="robots" content="noindex, nofollow">' },
+      'noindex tag',
+    ],
     ['production sending noindex', 'production', { noindex: true }, 'sends noindex'],
     [
       'a preview build on production',
@@ -108,6 +118,18 @@ describe('Prompt 23: deployment stays a manual step (ADR-048)', () => {
   it('starts only by hand', () => {
     const triggers = /^on:\n((?: .*\n|\n)+)/m.exec(deploy)?.[1] ?? '';
     expect([...triggers.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1])).toEqual(['workflow_dispatch']);
+  });
+
+  it('can hide only the preview, never production (ADR-048)', () => {
+    const step = (name: string) =>
+      deploy.split(/\n(?= {6}- )/).find((s) => s.includes(`- name: ${name}`)) ?? '';
+    const hide = step('Hide the production build');
+    expect(hide).toContain("if: inputs.target == 'preview' && inputs.production_build");
+    expect(hide).toContain('X-Robots-Tag: noindex, nofollow');
+    expect(deploy.match(/X-Robots-Tag/g)).toHaveLength(1);
+    expect(step('Check the request')).toContain(
+      '[ "$PRODUCTION_BUILD" = true ] && [ "$TARGET" != preview ]',
+    );
   });
 
   it('keeps the preview Worker separate from production', () => {
