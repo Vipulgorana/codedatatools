@@ -181,7 +181,7 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 
 **Recommendation:** approve 1 and 2 as the next batch. Hold 3 to 5 until volumes or Search Console data exist. The production launch matters more than any of them: without it no tool can earn a visit, and the current pages produce no query data.
 
-**Founder decision 2026-12-22:** 1 and 2 are approved to build and exist as drafts (ADR-051). Publishing them needs a separate approval. 3 to 5 stay on hold.
+**Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold.
 
 **New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them.
 

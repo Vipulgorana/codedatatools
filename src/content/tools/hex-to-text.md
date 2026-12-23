@@ -49,7 +49,9 @@ faq:
     answer: Base64 is shorter, with 4 characters for every 3 bytes. Hex needs 6 without separators, but people can read and compare it byte by byte.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## Common use cases

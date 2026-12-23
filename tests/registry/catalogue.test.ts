@@ -57,14 +57,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
 };
 
-/** html-minifier is deferred (ADR-042). The others wait for the founder's content approval. */
-const DRAFTS = [
-  'base64-to-image',
-  'binary-translator',
-  'hex-to-text',
-  'html-minifier',
-  'image-to-base64',
-];
+/** html-minifier is deferred (ADR-042). */
+const DRAFTS = ['html-minifier'];
 
 describe('real catalogue', () => {
   it('contains exactly the 47 tools of docs/TOOLS.md with the right primary categories', () => {
@@ -89,16 +83,20 @@ describe('real catalogue', () => {
     expect(registry.tools.filter((t) => t.status === 'published').map((t) => t.id)).toEqual([
       'base64-decoder',
       'base64-encoder',
+      'base64-to-image',
+      'binary-translator',
       'case-converter',
       'cron-expression-parser',
       'css-formatter',
       'css-minifier',
       'csv-to-json',
       'hash-generator',
+      'hex-to-text',
       'html-entity-decoder',
       'html-entity-encoder',
       'html-formatter',
       'html-viewer',
+      'image-to-base64',
       'json-diff',
       'json-escape',
       'json-formatter',
@@ -134,16 +132,16 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(42 + 10);
+    expect(slugs).toHaveLength(46 + 10);
     for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(42);
+    expect(getTotalCount(registry)).toBe(46);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
       'json-tools': 15,
       'xml-tools': 5,
       'sql-tools': 2,
-      'encoding-tools': 5,
+      'encoding-tools': 9,
       'html-tools': 4,
       'css-tools': 2,
       'generator-tools': 3,
@@ -151,7 +149,7 @@ describe('real catalogue', () => {
       'yaml-tools': 3,
       'developer-tools': 4,
     });
-    expect(toSearchRecords(registry)).toHaveLength(42);
+    expect(toSearchRecords(registry)).toHaveLength(46);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

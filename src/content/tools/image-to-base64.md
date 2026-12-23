@@ -35,7 +35,9 @@ faq:
     answer: An empty alt marks an image as decoration. If the image carries information, write a short description between the quotes.
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## Common use cases

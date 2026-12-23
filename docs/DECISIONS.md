@@ -430,4 +430,4 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Alternatives.** A preview inside Base64 Decoder: it would mix two tasks, and that tool must handle any file type. One page for both image directions: rejected for the reason in `ADR-016`. Binary Translator and Hex to Text each have both directions on one page, because people search for the pair together.
 
-**Consequences.** What the browser cannot decode is reported as not displayable. Image parsing itself is left to the browser's own decoder, as on any page with images. All four tools stay `draft` until the founder approves their content.
+**Consequences.** What the browser cannot decode is reported as not displayable. Image parsing itself is left to the browser's own decoder, as on any page with images. The founder approved publishing all four on 2026-12-23.

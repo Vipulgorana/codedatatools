@@ -132,7 +132,7 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 - CSV to JSON and Hash Generator: published in the registry after founder approval on 2026-12-22 (ADR-049, TESTING.md §28).
 - HTML Viewer: safety design approved 2026-12-22 (ADR-050) and published in the registry after founder approval the same day.
 
-**Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built as drafts (ADR-051, TESTING.md §30). **Open, with the founder:** content review and approval to publish. On publishing: set the status, add the tools to the encoding category text and link to them from Base64 Encoder and Base64 Decoder.
+**Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built and published in the registry after founder approval on 2026-12-23 (ADR-051, TESTING.md §30). They go live with the production deploy.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
