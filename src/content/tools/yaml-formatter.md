@@ -135,7 +135,8 @@ faq:
     answer: 'Formatting is intended to preserve your data, although the resulting file may look different. Inline collections can expand, empty values may be written as null, and comments may move. Our tests compare the data before and after formatting with a second YAML parser. Review the changes before replacing an important configuration file.'
   - question: What is the difference between YAML and YML?
     answer: 'Only the file extension. Both hold the same format, so this page is also a YML formatter. RFC 9512 prefers .yaml. Some programs expect an exact file name, so check before you rename a file.'
-relatedGuideIds: []
+relatedGuideIds:
+  - json-vs-yaml
 review:
   status: approved
   reviewer: Founder

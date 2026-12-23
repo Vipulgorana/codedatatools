@@ -70,6 +70,20 @@ eyJzdWIiOiI0MiIsInJvbGUiOiJhZG1pbiJ9
 
 says `{"sub":"42","role":"admin"}`. The signature stops people from changing the content, but not from reading it. Leave out anything the user should not see. You can look inside a token of your own with the [JWT Decoder](/jwt-decoder).
 
+#### Why JWTs use Base64 at all
+
+A token often travels in an HTTP header or in a URL, where braces, quotes and spaces cause trouble. Base64URL turns the JSON into characters that are safe in both places. It is a variant of Base64 that writes `-` and `_` instead of `+` and `/` and leaves out the `=` padding. It does not make the token smaller: four characters are needed for every three bytes.
+
+A signed token has three parts joined by dots:
+
+| Part | Contains | Can anyone read it? |
+| --- | --- | --- |
+| Header | The signing algorithm | Yes |
+| Payload | The claims, such as the user and the expiry time | Yes |
+| Signature | Proof that the first two parts were not changed | It can be read, but forging it needs the key |
+
+Decoding a token is therefore not the same as checking it. A server has to verify the signature and the expiry time before it trusts any claim. If the claims themselves must stay secret, use an encrypted token (JWE, five parts) or keep the data on the server.
+
 ### Settings and source code
 
 An API key in Base64 inside a mobile app or a script is still in there. Tools that look for leaked keys can decode it as easily as you can.
