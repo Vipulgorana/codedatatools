@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste HTML into Input HTML, or upload an .html file.
   - Select Preview HTML, or press Ctrl+Enter (⌘+Enter on a Mac).
-  - Turn on Phone width to see the page 390 pixels wide.
+  - Choose Tablet width or Phone width to see how the page adapts, or Large view for more room.
   - Change the source and select Preview HTML again to update the frame.
 examples:
   - title: Page with its own styles
@@ -42,8 +42,10 @@ examples:
       <img src="https://example.com/pixel.png" alt="Remote image">
     note: 'You see the red text and the alt text of the image. The script does not run and the image address is never requested.'
 options:
-  - name: Phone width
-    description: Off by default. Narrows the frame so that media queries for small screens apply.
+  - name: Tablet width and Phone width
+    description: Off by default. They set the frame to 768 or 390 pixels, so that media queries for those sizes apply. Select the button again for the full width.
+  - name: Large view
+    description: Opens the preview over almost the whole window. Close brings you back to the source.
   - name: Wrap
     description: On by default. Wraps long lines in the editor and does not affect the preview.
 errorReference:
@@ -83,6 +85,8 @@ To see a picture from your computer in its place, turn the file into a `data:` a
 Email programs support less CSS than browsers, so test an email in real mail clients too. To indent the source first, use the [HTML Formatter](/html-formatter).
 
 ## Preview troubleshooting
+
+**The mobile layout shows on a computer.** The frame beside the source is narrower than your screen, so rules for small screens apply. Select **Large view**, or **Tablet width** and scroll sideways.
 
 **The frame did not change.** The preview updates only when you select **Preview HTML**. Until then it is marked **Out of date**.
 

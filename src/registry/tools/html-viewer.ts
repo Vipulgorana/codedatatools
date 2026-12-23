@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Viewer Online – Preview HTML and CSS',
     description:
-      'See how an HTML file or snippet looks, at full or phone width, without running its scripts or loading remote images, styles or trackers.',
+      'See how an HTML file or snippet looks, at full, tablet or phone width, without running its scripts or loading remote images, styles or trackers.',
   },
   references: [
     {

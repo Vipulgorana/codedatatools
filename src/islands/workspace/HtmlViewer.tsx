@@ -2,7 +2,7 @@
  * Static HTML preview island (ADR-050). Its own two-panel layout, because the result is a rendered
  * document instead of text. The preview changes only when the user asks for it.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { engine } from '../../engines/html-preview';
 import htmlViewer from '../../registry/tools/html-viewer';
@@ -11,7 +11,7 @@ import { formatBytes } from '../../workspace/format';
 import { PROVISIONAL_LIMITS } from '../../workspace/limits';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
-import { HtmlPreviewFrame } from './HtmlPreviewFrame';
+import { HtmlPreviewFrame, type PreviewWidth } from './HtmlPreviewFrame';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
 import { Message, StaleBadge, ToolbarButton, WorkspaceFooter } from './parts';
@@ -36,7 +36,13 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
   const [preview, setPreview] = useState<{ id: number; document: string } | null>(null);
   const [inputBytes, setInputBytes] = useState(0);
   const [wrap, setWrap] = useState(true);
-  const [narrow, setNarrow] = useState(false);
+  const [width, setWidth] = useState<PreviewWidth>('full');
+  const [large, setLarge] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (large) dialogRef.current?.showModal();
+  }, [large]);
 
   function fail(message: string, next: Status = 'failed') {
     setError(message);
@@ -81,6 +87,32 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
   }
 
   const stale = preview !== null && status !== 'success';
+
+  const widthButtons = (['tablet', 'phone'] as const).map((w) => (
+    <ToolbarButton
+      key={w}
+      icon="fullscreen_exit"
+      pressed={width === w}
+      onClick={() => setWidth((current) => (current === w ? 'full' : w))}
+    >
+      {w === 'tablet' ? 'Tablet width' : 'Phone width'}
+    </ToolbarButton>
+  ));
+  const frame = preview && (
+    <div
+      className={`h-full ${width === 'tablet' ? 'overflow-x-auto' : ''}`}
+      role="group"
+      aria-label="Preview area"
+      tabIndex={width === 'tablet' ? 0 : undefined} // the keyboard has to reach what scrolls
+    >
+      <HtmlPreviewFrame
+        key={preview.id}
+        document={preview.document}
+        title="Preview of your HTML"
+        width={width}
+      />
+    </div>
+  );
 
   return (
     <section
@@ -170,23 +202,19 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
               Preview of your HTML
               {stale && <StaleBadge />}
             </span>
+            {widthButtons}
             <ToolbarButton
-              icon="fullscreen_exit"
-              pressed={narrow}
-              onClick={() => setNarrow((n) => !n)}
+              icon="fullscreen"
+              disabled={!preview}
+              reason="Preview your HTML first."
+              onClick={() => setLarge(true)}
             >
-              Phone width
+              Large view
             </ToolbarButton>
           </div>
           <div className="h-[min(52dvh,460px)] p-sm">
-            {preview ? (
-              <HtmlPreviewFrame
-                key={preview.id}
-                document={preview.document}
-                title="Preview of your HTML"
-                narrow={narrow}
-              />
-            ) : (
+            {!large && frame}
+            {!preview && (
               <p className="p-sm text-body-sm text-on-surface-muted">
                 Paste HTML or load Sample, then click Preview HTML.
               </p>
@@ -206,6 +234,30 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
         </span>
         <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
       </div>
+
+      {/* ADR-050 rule 5: our title bar, border and margin stay visible around the pasted page. */}
+      <dialog
+        ref={dialogRef}
+        aria-label="Large preview of your HTML"
+        onClose={() => setLarge(false)}
+        className="m-auto h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)] max-w-none rounded-lg border-2 border-border-strong bg-surface-secondary p-0 text-on-surface backdrop:bg-black/50"
+      >
+        {large && (
+          <div className="flex h-full flex-col">
+            <div className="flex flex-wrap items-center gap-xs border-b border-border px-md py-xs">
+              <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md">
+                Preview of your HTML
+                {stale && <StaleBadge />}
+              </span>
+              {widthButtons}
+              <ToolbarButton icon="close" onClick={() => dialogRef.current?.close()}>
+                Close
+              </ToolbarButton>
+            </div>
+            <div className="min-h-0 flex-1 p-sm">{frame}</div>
+          </div>
+        )}
+      </dialog>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
