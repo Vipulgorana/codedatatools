@@ -85,6 +85,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   const [activeDiffIdx, setActiveDiffIdx] = useState(-1);
   const [copyNote, setCopyNote] = useState<string | null>(null);
 
+  /** Auto-compare is on, but the inputs are too large to compare on every pause in typing. */
+  const [autoPaused, setAutoPaused] = useState(false);
   const runIdRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
 
@@ -112,6 +114,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
     ignoreCase?: boolean;
   }) {
     window.clearTimeout(timerRef.current);
+    setAutoPaused(false);
     setCopyNote(null);
     const leftText = leftRef.current?.getText() ?? '';
     const rightText = rightRef.current?.getText() ?? '';
@@ -177,9 +180,14 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   function scheduleIfAuto() {
     window.clearTimeout(timerRef.current);
     setStatus('dirty');
-    if (auto) {
-      timerRef.current = window.setTimeout(() => runCompare(), limits.debounceMs);
-    }
+    if (!auto) return;
+    timerRef.current = window.setTimeout(() => {
+      const bytes =
+        utf8ByteLength(leftRef.current?.getText() ?? '') +
+        utf8ByteLength(rightRef.current?.getText() ?? '');
+      if (bytes > limits.softBytes) setAutoPaused(true);
+      else runCompare();
+    }, limits.debounceMs);
   }
 
   async function handleFileUpload(target: 'left' | 'right', file: File | undefined) {
@@ -329,6 +337,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             checked={auto}
             onChange={(e) => {
               setAuto(e.target.checked);
+              if (!e.target.checked) setAutoPaused(false);
               try {
                 localStorage.setItem(AUTO_KEY, String(e.target.checked));
               } catch {
@@ -360,6 +369,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             setWarningMsg(null);
             setErrorMsg(null);
             setCopyNote(null);
+            setAutoPaused(false);
             setStatus('empty');
             setSession((s) => s + 1);
             focusMainAction();
@@ -371,6 +381,12 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
       {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
       <StatusRegion>
+        {autoPaused && (
+          <Message tone="warning" title="Auto-compare is paused for these large inputs">
+            Press “Compare Text” to compare them (Auto-compare pauses above{' '}
+            {formatBytes(limits.softBytes)} for both together).
+          </Message>
+        )}
         {!errorMsg && warningMsg && <Message tone="warning" title={warningMsg} />}
       </StatusRegion>
       <Announcer message={announcement} />

@@ -64,6 +64,29 @@ describe('Cron Expression Parser (5-field POSIX)', () => {
     }
   });
 
+  it('requires both day fields when one starts with *, as Vixie cron and cronie do', () => {
+    const runs = (expression: string) => {
+      const res = parseCronExpression(expression, {
+        timeZone: 'UTC',
+        nowMs: Date.UTC(2026, 0, 1),
+        count: 4,
+      });
+      const d = res.data as CronParseData;
+      return {
+        or: d.posixOrSemantics,
+        days: d.nextRuns.map((r) => /\d{4}-(\d\d-\d\d)/.exec(r)?.[1]),
+      };
+    };
+    // Mondays in January and February 2026: 5, 12, 19, 26 and 2, 9, 16, 23.
+    expect(runs('0 0 */2 * 1')).toEqual({ or: false, days: ['01-05', '01-19', '02-09', '02-23'] });
+    expect(runs('0 0 1-31/2 * 1').or).toBe(true);
+    // Sunday, Tuesday, Thursday or Saturday, and the first of the month.
+    expect(runs('0 0 1 * */2')).toEqual({ or: false, days: ['02-01', '03-01', '08-01', '09-01'] });
+
+    const never = parseCronExpression('0 0 31 2 */2');
+    expect(never.diagnostics[0]?.code).toBe('CRON_IMPOSSIBLE_SCHEDULE');
+  });
+
   it('rejects Quartz syntax (?, L, W, #, 6-7 fields) and impossible dates clearly', () => {
     for (const bad of ['0 0 * * ?', '0 0 L * *', '0 0 15W * *', '0 0 * * MON#1', '0 0 12 * * ?']) {
       const r = parseCronExpression(bad);

@@ -78,36 +78,31 @@ export const claims: readonly Claim[] = [
   },
   { tool: 'base64-encoder', input: 'user:pass', output: 'dXNlcjpwYXNz' },
   { tool: 'base64-encoder', input: 'user:pass\n', quoted: false, output: 'dXNlcjpwYXNzCg==' },
-  // css-minifier: the known problems below are defects. Remove a row when the engine is fixed.
+  // css-minifier
   {
     tool: 'css-minifier',
     input: '.menu { & .item { color: teal; } }',
     quoted: false,
-    contains: ['&.item'],
+    output: '.menu{& .item{color:teal;}}',
   },
   {
     tool: 'css-minifier',
     input: '@container sidebar (min-width: 20em) { a { b: c } }',
     quoted: false,
-    contains: ['sidebar(min-width:20em)'],
+    output: '@container sidebar (min-width:20em){a{b:c}}',
   },
   {
     tool: 'css-minifier',
-    input: '@scope (.a) to (.b) { c { d: e } }',
+    input: 'a { width: calc(100% - 10px); height: abs(1px - 2px); }',
     quoted: false,
-    contains: ['to(.b)'],
+    output: 'a{width:calc(100% - 10px);height:abs(1px - 2px);}',
   },
   {
     tool: 'css-minifier',
-    input: 'a { width: abs(1px - 2px); }',
+    input: '@media print { .ad { } } @layer base { }',
+    options: { restructure: true },
     quoted: false,
-    contains: ['abs(1px-2px)'],
-  },
-  {
-    tool: 'css-minifier',
-    input: 'a { width: -webkit-calc(100% - 10px); }',
-    quoted: false,
-    contains: ['-webkit-calc(100%-10px)'],
+    output: '@layer base{}',
   },
   {
     tool: 'css-minifier',
@@ -115,14 +110,6 @@ export const claims: readonly Claim[] = [
     code: 'CSS_UNCLOSED_BRACE',
     message: 'Unclosed "{" brace block in CSS.',
     line: 1,
-  },
-  { tool: 'css-minifier', input: '@media print { .ad { } }', contains: ['.ad{}'] },
-  {
-    tool: 'css-minifier',
-    input: '@media print { .ad { } }',
-    options: { restructure: true },
-    code: 'CSS_UNEXPECTED_CLOSE_BRACE',
-    message: 'Unexpected "}" with no matching "{".',
   },
   // uuid-generator
   {
@@ -366,6 +353,12 @@ export const claims: readonly Claim[] = [
   {
     tool: 'xml-minifier',
     input: '<p><b>Bold</b> <i>Italic</i></p>',
+    output: '<p><b>Bold</b> <i>Italic</i></p>',
+    quoted: false,
+  },
+  {
+    tool: 'xml-minifier',
+    input: '<p><b>Bold</b>\n<i>Italic</i></p>',
     output: '<p><b>Bold</b><i>Italic</i></p>',
     quoted: false,
   },
@@ -391,7 +384,8 @@ export const claims: readonly Claim[] = [
     tool: 'xml-to-json',
     input: '<a id="1"><id>2</id></a>',
     options: { attributePrefix: '' },
-    contains: ['"id": "1",\n    "id": "2"'],
+    contains: ['"@id": "1",\n    "id": "2"'],
+    code: 'XML_JSON_KEY_RENAMED',
   },
   {
     tool: 'xml-to-json',
@@ -435,7 +429,13 @@ export const claims: readonly Claim[] = [
   {
     tool: 'html-formatter',
     input: '<div><p>one<p>two</div>',
-    code: 'HTML_UNCLOSED_TAG',
+    contains: ['<div>\n  <p>one\n  <p>two\n</div>'],
+  },
+  {
+    tool: 'html-formatter',
+    input: '<p>a<div>b</div></p>',
+    quoted: false,
+    code: 'HTML_UNEXPECTED_CLOSING_TAG',
   },
   {
     tool: 'html-formatter',
@@ -514,9 +514,10 @@ export const claims: readonly Claim[] = [
     tool: 'case-converter',
     input: 'user.email',
     options: { mode: 'snake' },
-    output: 'user.email',
+    output: 'user_email',
   },
-  { tool: 'case-converter', input: "it's", options: { mode: 'snake' }, output: "it's" },
+  { tool: 'case-converter', input: "it's", options: { mode: 'snake' }, output: 'its' },
+  { tool: 'case-converter', input: '2nd try', options: { mode: 'snake' }, output: '2_nd_try' },
   {
     tool: 'case-converter',
     input: 'iOS SHA256',
@@ -539,12 +540,31 @@ export const claims: readonly Claim[] = [
     quoted: false,
     code: 'CRON_IMPOSSIBLE_SCHEDULE',
   },
+  {
+    tool: 'cron-expression-parser',
+    input: '0 0 */2 * 1',
+    quoted: false,
+    contains: ['AND on Mon (both must match)'],
+  },
   { tool: 'cron-expression-parser', input: '@reboot', code: 'CRON_UNSUPPORTED_DIALECT' },
   // unix-timestamp-converter
   {
     tool: 'unix-timestamp-converter',
     input: '2023',
     contains: ['Unix seconds: 2023'],
+  },
+  // yaml-formatter
+  {
+    tool: 'yaml-formatter',
+    input: '[80, 443 # HTTPS\n]',
+    quoted: false,
+    output: '- 80\n- 443 # HTTPS\n',
+  },
+  {
+    tool: 'yaml-formatter',
+    input: 'path: {{ app_dir }}',
+    quoted: false,
+    code: 'YAML_UNQUOTED_TEMPLATE',
   },
   // yaml-to-json
   { tool: 'yaml-to-json', input: '012', quoted: false, contains: ['12'] },

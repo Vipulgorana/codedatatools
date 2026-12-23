@@ -80,4 +80,42 @@ describe('html-format', () => {
     expect(tooDeep.ok).toBe(false);
     expect(tooDeep.diagnostics[0]?.code).toBe('INPUT_TOO_DEEP');
   });
+
+  // HTML Standard, "Optional tags".
+  it.each([
+    [
+      '<ul><li>one<li>two<ul><li>x</ul><li>three</ul>',
+      '<ul>|  <li>one|  <li>|    two|    <ul>|      <li>x|    </ul>|  <li>three|</ul>',
+    ],
+    [
+      '<div><p>one<p>two<ul><li>x</ul></div>',
+      '<div>|  <p>one|  <p>two|  <ul>|    <li>x|  </ul>|</div>',
+    ],
+    ['<dl><dt>a<dd>b<dt>c<dd>d</dl>', '<dl>|  <dt>a|  <dd>b|  <dt>c|  <dd>d|</dl>'],
+    [
+      '<table><tr><th>h<tbody><tr><td>1<td>2<tr><td>3</table>',
+      '<table>|  <tr>|    <th>h|  <tbody>|    <tr>|      <td>1|      <td>2|    <tr>|      <td>3|</table>',
+    ],
+    [
+      '<select><optgroup label=a><option>1<option>2<optgroup label=b><option>3</select>',
+      '<select>|  <optgroup label=a>|    <option>1|    <option>2|  <optgroup label=b>|    <option>3|</select>',
+    ],
+    [
+      '<html><head><title>x</title><body><p>a<pre> b </pre>',
+      '<html>|  <head>|    <title>x</title>|  <body>|    <p>a|    <pre> b </pre>',
+    ],
+  ])('ends elements with an optional end tag where a browser does: %s', (input, expected) => {
+    const res = engine(input, undefined, noopCtx);
+    expect(res.output?.split('\n').join('|')).toBe(expected);
+    expect(res.diagnostics).toEqual([]);
+    expect(engine(res.output ?? '', undefined, noopCtx).output).toBe(res.output);
+  });
+
+  it('still warns when a required end tag is missing', () => {
+    const codes = (html: string) => engine(html, undefined, noopCtx).diagnostics.map((d) => d.code);
+    expect(codes('<div><span>x</div>')).toEqual(['HTML_UNCLOSED_TAG']);
+    expect(codes('<ul><li><b>x</ul>')).toEqual(['HTML_UNCLOSED_TAG']);
+    expect(codes('<a><p>x</a>')).toEqual(['HTML_UNCLOSED_TAG']);
+    expect(codes('<p>a<div>b</div></p>')).toEqual(['HTML_UNEXPECTED_CLOSING_TAG']);
+  });
 });

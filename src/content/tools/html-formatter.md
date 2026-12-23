@@ -48,8 +48,8 @@ errorReference:
   - code: HTML_UNEXPECTED_CLOSING_TAG
     description: 'Warning: a closing tag has no matching open element.'
 faq:
-  - question: Why am I warned about p or li tags that HTML allows to be left open?
-    answer: 'The formatter wants to see each closing tag. It does not apply the HTML rules for optional end tags, so a list without closing li tags is indented as if nested. Add the closing tags first.'
+  - question: Can I leave out closing li or p tags?
+    answer: 'Yes, where HTML allows it. The formatter ends a list item, paragraph, table cell or option at the same place as a browser does. It does not write the missing tag for you.'
   - question: Does it repair broken markup?
     answer: 'No. It never adds or removes tags. A warning tells you where to look.'
   - question: Is extra space in text kept?
@@ -67,7 +67,7 @@ review:
 
 Indentation makes a wrongly closed tag easy to spot: the lines after it sit deeper or shallower than they should. Start at the first warning, because one missing tag often causes the ones that follow.
 
-For example, `<div><p>one<p>two</div>` is valid HTML, but here it produces warnings and shows the second paragraph inside the first.
+Some closing tags are optional in HTML. `<div><p>one<p>two</div>` is valid, and the two paragraphs are shown side by side without a warning.
 
 To see the result as a page, open it in the [HTML Viewer](/html-viewer).
 
@@ -75,7 +75,7 @@ To see the result as a page, open it in the [HTML Viewer](/html-viewer).
 
 **A layout changed after formatting.** Line breaks between elements can show as spaces between inline-block items. Compare before you replace a source file.
 
-**Unexpected closing tag.** Nothing with that name is open at that point, often because two tags were closed in the wrong order.
+**Unexpected closing tag.** Nothing with that name is open at that point, often because two tags were closed in the wrong order. For `</p>`, look for a list, table or `div` inside the paragraph: a browser ends the paragraph before it.
 
 **Template syntax looks odd.** Placeholders such as `{{ name }}` are treated as ordinary text. Tags produced by template logic may not pair up.
 

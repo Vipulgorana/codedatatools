@@ -81,6 +81,28 @@ function isWhitespace(c: number): boolean {
   return c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d || c === 0x0c;
 }
 
+const HEX_ESCAPE_RE = /\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|[^\n\r\f])/uy;
+
+/** Length of the escape at `i` (a hex escape includes the space that ends it), or 0. */
+function escapeLength(input: string, i: number): number {
+  if (input.charCodeAt(i) !== 0x5c) return 0;
+  HEX_ESCAPE_RE.lastIndex = i;
+  return HEX_ESCAPE_RE.exec(input)?.[0].length ?? 0;
+}
+
+/** Index after the name characters and escapes that start at `i`. */
+function endOfName(input: string, i: number): number {
+  while (i < input.length) {
+    if (isIdentCont(input.charCodeAt(i))) i++;
+    else {
+      const len = escapeLength(input, i);
+      if (len === 0) break;
+      i += len;
+    }
+  }
+  return i;
+}
+
 /** Tokenizes CSS strictly enough to catch lexical/structural errors and preserve semantics. */
 export function tokenizeCss(
   input: string,
@@ -312,17 +334,15 @@ export function tokenizeCss(
     // @at-keyword
     if (code === 0x40 && isIdentStart(input.charCodeAt(i + 1))) {
       const start = i;
-      i += 2;
-      while (i < n && isIdentCont(input.charCodeAt(i))) i++;
+      i = endOfName(input, i + 1);
       tokens.push({ kind: 'at-keyword', raw: input.slice(start, i), offset: start });
       continue;
     }
 
     // #hash
-    if (code === 0x23 && isIdentCont(input.charCodeAt(i + 1))) {
+    if (code === 0x23 && endOfName(input, i + 1) > i + 1) {
       const start = i;
-      i += 2;
-      while (i < n && isIdentCont(input.charCodeAt(i))) i++;
+      i = endOfName(input, i + 1);
       tokens.push({ kind: 'hash', raw: input.slice(start, i), offset: start });
       continue;
     }
@@ -351,18 +371,14 @@ export function tokenizeCss(
       continue;
     }
 
-    // Identifier / custom property (--foo)
-    if (
-      isIdentStart(code) &&
-      !(
-        code === 0x2d &&
-        !isIdentStart(input.charCodeAt(i + 1)) &&
-        !isDigit(input.charCodeAt(i + 1))
-      )
-    ) {
+    // Identifier / custom property (--foo), including escapes as in `.md\:flex`
+    const startsName =
+      code === 0x2d
+        ? isIdentCont(input.charCodeAt(i + 1)) || escapeLength(input, i + 1) > 0
+        : isIdentStart(code) || escapeLength(input, i) > 0;
+    if (startsName) {
       const start = i;
-      i++;
-      while (i < n && isIdentCont(input.charCodeAt(i))) i++;
+      i = endOfName(input, i);
       tokens.push({ kind: 'ident', raw: input.slice(start, i), offset: start });
       continue;
     }
@@ -414,66 +430,40 @@ export function tokenizeCss(
   return { ok: true, tokens };
 }
 
-function isSelectorSpaceSensitive(a: CssToken, b: CssToken): boolean {
-  // Never collapse whitespace between ancestor selector and pseudo-class/element (`div :hover` vs `div:hover`)
-  const aSel =
-    a.kind === 'ident' ||
-    a.kind === 'hash' ||
-    a.kind === 'rbracket' ||
-    a.kind === 'rparen' ||
-    a.raw === '*';
-  const bSel =
-    b.kind === 'ident' ||
-    b.kind === 'hash' ||
-    b.kind === 'lbracket' ||
-    b.kind === 'colon' ||
-    b.raw === '.' ||
-    b.raw === '*';
-  if (aSel && bSel) return true;
-  if (a.raw === '.' && b.kind === 'ident') return false;
-  return false;
+const WORD_KINDS: ReadonlySet<CssTokenKind> = new Set(['ident', 'at-keyword', 'hash', 'number']);
+
+/** True when two tokens that only a removed comment kept apart would read as one or two others. */
+function wouldMerge(prev: CssToken, next: CssToken): boolean {
+  if (prev.raw === '/' && next.raw === '*') return true;
+  if (WORD_KINDS.has(prev.kind)) {
+    return (
+      WORD_KINDS.has(next.kind) ||
+      next.kind === 'url' ||
+      next.kind === 'lparen' ||
+      next.raw === '-' ||
+      next.raw === '%'
+    );
+  }
+  return /^[-+.@#]$/.test(prev.raw) && (WORD_KINDS.has(next.kind) || next.raw === '.');
 }
 
-function needsMinifiedSpace(prev: CssToken, next: CssToken, inMathParen: boolean): boolean {
-  // Critical CSS media query rule: `@media screen and (` cannot become `and(`
-  if (prev.kind === 'ident' && next.kind === 'lparen' && /^(and|or|not|only)$/i.test(prev.raw)) {
-    return true;
-  }
-  // CSS calc() / min() / max() / clamp(): preserve spaces around + and -
-  if (
-    inMathParen &&
-    ((prev.kind === 'op' && (prev.raw === '+' || prev.raw === '-')) ||
-      (next.kind === 'op' && (next.raw === '+' || next.raw === '-')) ||
-      (next.kind === 'number' && (next.raw.startsWith('+') || next.raw.startsWith('-'))))
-  ) {
-    // Allow minus immediately after '(' or ',' without extra leading space, otherwise keep space around +/-
-    if (prev.kind === 'lparen' || prev.kind === 'comma') return false;
-    return true;
-  }
-  // Separate adjacent word/number/hash/url/string/rparen value tokens cleanly
-  if (
-    (prev.kind === 'ident' ||
-      prev.kind === 'at-keyword' ||
-      prev.kind === 'hash' ||
-      prev.kind === 'number' ||
-      prev.kind === 'string' ||
-      prev.kind === 'url' ||
-      prev.kind === 'rparen' ||
-      prev.kind === 'rbracket') &&
-    (next.kind === 'ident' ||
-      next.kind === 'hash' ||
-      next.kind === 'number' ||
-      next.kind === 'string' ||
-      next.kind === 'url' ||
-      next.kind === 'lbracket' ||
-      next.raw === '*')
-  ) {
-    return true;
-  }
-  // Keep space between selector atom and pseudo-class/combinator `.btn :hover`
-  if (isSelectorSpaceSensitive(prev, next)) return true;
-  // Preserve space after '!' only if next isn't 'important' — actually '!important' works without space, kept safe
-  return false;
+type CssContext = 'selector' | 'value' | 'at-rule';
+
+/**
+ * True when white space between two tokens has no meaning. Anything not listed keeps one space,
+ * so syntax this file does not know about costs a byte and does not break.
+ */
+function canDropSpace(prev: CssToken, next: CssToken, context: CssContext): boolean {
+  if (/^[{};,]$/.test(prev.raw) || /^[{};,]$/.test(next.raw)) return true;
+  if (prev.kind === 'lparen' || prev.kind === 'lbracket' || prev.kind === 'colon') return true;
+  if (next.kind === 'rparen' || next.kind === 'rbracket') return true;
+  if (prev.kind === 'at-keyword' && next.kind === 'lparen') return true;
+  if (/^[<>~=!]$/.test(prev.raw) || /^[<>~=!]$/.test(next.raw)) return true;
+  if (prev.raw === '/' || next.raw === '/') return prev.raw !== '*' && next.raw !== '*';
+  // `a + b` and `2n + 1` in a selector. In a value the spaces make it an addition.
+  if (context === 'selector') return /^[+-]$/.test(prev.raw) || /^[+-]$/.test(next.raw);
+  // `2 * 3` in a value. In a selector `*` is an element.
+  return context === 'value' && (prev.raw === '*' || next.raw === '*');
 }
 
 /** Deterministic CSS formatter preserving comments, @rules, --custom-properties, calc(), and declaration order. */
@@ -575,11 +565,14 @@ export function formatCss(
       append(tok.raw);
     } else if (tok.kind === 'colon') {
       // Declaration colon (`prop: value`) vs selector space before pseudo (`a :hover`) vs (`a:hover`, `a::before`)
-      append(hadWsBeforeCurrent && !curHasColon && lastSignificant?.kind !== 'colon' ? ' :' : ':');
+      const isPropertyColon = endsAsDeclaration[tokIndex] === 1 && !curHasColon && parenDepth === 0;
+      append(hadWsBeforeCurrent && !isPropertyColon ? ' :' : ':');
     } else if (tok.kind === 'semi' || tok.kind === 'rparen' || tok.kind === 'rbracket') {
       append(tok.raw);
     } else if (tok.kind === 'comma') {
-      append(', ');
+      append(',');
+    } else if (lastSignificant?.kind === 'comma') {
+      append(` ${tok.raw}`);
     } else if (lastSignificant?.kind === 'colon' && curTail !== '::') {
       if (depth > 0 && parenDepth === 0 && endsAsDeclaration[tokIndex] === 1) {
         append(` ${tok.raw}`);
@@ -593,10 +586,7 @@ export function formatCss(
     } else if (tok.kind === 'lparen') {
       // Preserve space before '(' after keywords (`@media screen and (` or CSS values), omit directly after fn name `rgb(`
       append(hadWsBeforeCurrent ? ` ${tok.raw}` : tok.raw);
-    } else if (
-      hadWsBeforeCurrent ||
-      (lastSignificant && needsMinifiedSpace(lastSignificant, tok, true))
-    ) {
+    } else if (hadWsBeforeCurrent) {
       append(` ${tok.raw}`);
     } else {
       append(tok.raw);
@@ -651,7 +641,9 @@ export function formatCss(
       }
       if (tok.kind === 'semi') {
         if (parenDepth === 0) {
-          append(';');
+          // `--var: ;` holds a valid empty value.
+          const last = lastSignificant as CssToken | null;
+          append(last?.kind === 'colon' && hadWsBeforeCurrent ? ' ;' : ';');
           flushCur();
         } else {
           appendToken(tok, i);
@@ -719,92 +711,123 @@ export function minifyCss(
   if (!lex.ok) return lex;
   const restructure = options.restructure === true;
 
-  // Drop non-important comments first while tracking whether whitespace separated remaining tokens
-  const kept: { tok: CssToken; hadWsBefore: boolean }[] = [];
-  let pendingWs = false;
+  // Drop comments, but remember whether white space or only a comment separated two tokens.
+  interface Entry {
+    tok: CssToken;
+    gap: 'none' | 'comment' | 'space';
+  }
+  const kept: Entry[] = [];
+  let gap: Entry['gap'] = 'none';
   for (const tok of lex.tokens) {
     if (tok.kind === 'ws') {
-      pendingWs = true;
+      gap = 'space';
       continue;
     }
     if (tok.kind === 'comment' && !tok.importantComment) {
-      pendingWs = true;
+      if (gap === 'none') gap = 'comment';
       continue;
     }
-    kept.push({ tok, hadWsBefore: pendingWs });
-    pendingWs = false;
+    // Cleanup: no semicolon before a closing brace. The gap stays for `--blank: ;`.
+    if (restructure && tok.kind === 'rbrace') {
+      let last = kept[kept.length - 1];
+      while (last?.tok.kind === 'semi') {
+        kept.pop();
+        gap = last.gap;
+        last = kept[kept.length - 1];
+      }
+    }
+    kept.push({ tok, gap });
+    gap = 'none';
   }
 
-  const filtered = restructure
-    ? (() => {
-        // Optional structural cleanup: drop empty selector `{}` blocks and redundant ';' immediately before '}'
-        const pass1: { tok: CssToken; hadWsBefore: boolean }[] = [];
-        for (let i = 0; i < kept.length; i++) {
-          const item = kept[i];
-          if (!item) continue;
-          if (item.tok.kind === 'semi' && kept[i + 1]?.tok.kind === 'rbrace') {
-            continue;
-          }
-          pass1.push(item);
-        }
-        return pass1;
-      })()
-    : kept;
+  /** First boundary token at or after each index: tells a selector from a declaration. */
+  const endsWithBlock = new Uint8Array(kept.length + 1);
+  for (let k = kept.length - 1; k >= 0; k--) {
+    const kind = kept[k]?.tok.kind;
+    endsWithBlock[k] =
+      kind === 'lbrace'
+        ? 1
+        : kind === 'semi' || kind === 'rbrace'
+          ? 0
+          : (endsWithBlock[k + 1] ?? 0);
+  }
 
   const chunks: string[] = [];
-  let parenDepth = 0;
-  let mathParenDepth = 0;
-  const parenTypes: boolean[] = [];
   let prev: CssToken | null = null;
+  let carriedGap: Entry['gap'] = 'none';
+  // The selector or declaration being read, and the blocks around it.
+  interface Run {
+    chunk: number;
+    before: CssToken | null;
+    first: CssToken | null;
+    second: CssToken | null;
+    hasComment: boolean;
+  }
+  const newRun = (): Run => ({
+    chunk: chunks.length,
+    before: prev,
+    first: null,
+    second: null,
+    hasComment: false,
+  });
+  let run = newRun();
+  const blocks: { run: Run; bodyChunk: number }[] = [];
 
-  for (let i = 0; i < filtered.length; i++) {
-    const entry = filtered[i];
+  for (let i = 0; i < kept.length; i++) {
+    const entry = kept[i];
     if (!entry) continue;
-    const { tok, hadWsBefore } = entry;
-
-    // Optional empty rule drop in restructure mode (`selector{}`) when selector ends at lbrace followed directly by rbrace
-    if (restructure && tok.kind === 'lbrace' && filtered[i + 1]?.tok.kind === 'rbrace') {
-      // Remove preceding selector tokens back to previous '}' / ';' / comment / start
-      while (chunks.length > 0) {
-        const last = chunks[chunks.length - 1];
-        if (last === '}' || last === ';' || last?.endsWith('*/')) break;
-        chunks.pop();
-      }
-      i++; // skip '}'
-      prev = filtered[i]?.tok ?? prev;
+    const { tok } = entry;
+    if (tok.kind === 'comment') {
+      if (entry.gap !== 'none') carriedGap = 'space';
+      else if (carriedGap === 'none') carriedGap = 'comment';
+      chunks.push(tok.raw);
+      if (run.first) run.hasComment = true;
+      else run.chunk = chunks.length;
       continue;
     }
 
-    if (prev && prev.kind !== 'comment' && tok.kind !== 'comment') {
-      // Custom property blank fallback preservation (`--var: ;`)
-      const isCustomPropEmptyColon =
-        prev.kind === 'colon' && hadWsBefore && (tok.kind === 'semi' || tok.kind === 'rbrace');
-
-      if (
-        isCustomPropEmptyColon ||
-        (hadWsBefore && needsMinifiedSpace(prev, tok, mathParenDepth > 0))
-      ) {
-        chunks.push(' ');
-      }
+    const between = entry.gap === 'space' || carriedGap === 'space' ? 'space' : entry.gap;
+    carriedGap = 'none';
+    if (prev && between !== 'none') {
+      // `--var: ;` holds a valid empty value.
+      const isBlankValue =
+        prev.kind === 'colon' && (tok.kind === 'semi' || tok.kind === 'rbrace') && !run.hasComment;
+      const context: CssContext =
+        (run.first ?? tok).kind === 'at-keyword'
+          ? 'at-rule'
+          : endsWithBlock[i] === 1
+            ? 'selector'
+            : 'value';
+      const needed =
+        between === 'space' ? !canDropSpace(prev, tok, context) : wouldMerge(prev, tok);
+      if (isBlankValue || needed) chunks.push(' ');
     }
 
-    if (tok.kind === 'lparen') {
-      const isMath = prev?.kind === 'ident' && /^(calc|min|max|clamp|sin|cos|tan)$/i.test(prev.raw);
-      parenDepth++;
-      const enterMath = isMath || mathParenDepth > 0;
-      parenTypes.push(enterMath);
-      if (enterMath) mathParenDepth++;
-    } else if (tok.kind === 'rparen') {
-      parenDepth = Math.max(0, parenDepth - 1);
-      const wasMath = parenTypes.pop();
-      if (wasMath) mathParenDepth = Math.max(0, mathParenDepth - 1);
+    if (tok.kind === 'rbrace') {
+      const block = blocks.pop();
+      if (restructure && block && block.bodyChunk === chunks.length && isRemovable(block.run)) {
+        chunks.length = block.run.chunk;
+        prev = block.run.before;
+        run = newRun();
+        continue;
+      }
     }
 
     chunks.push(tok.raw);
     prev = tok;
+    if (tok.kind === 'lbrace') blocks.push({ run, bodyChunk: chunks.length });
+    if (tok.kind === 'lbrace' || tok.kind === 'rbrace' || tok.kind === 'semi') run = newRun();
+    else if (!run.first) run.first = tok;
+    else if (!run.second) run.second = tok;
   }
 
-  void parenDepth;
+  /** An empty `@layer a {}` or `@keyframes a {}` still has an effect, and `--x: {}` is a value. */
+  function isRemovable({ first, second, hasComment }: Run): boolean {
+    if (!first || hasComment) return false;
+    if (first.kind === 'at-keyword') return /^@(?:media|supports|container)$/i.test(first.raw);
+    return !(first.raw.startsWith('--') && second?.kind === 'colon');
+  }
+
   const output = chunks.join('');
 
   // Verify minified output still lexes cleanly

@@ -34,6 +34,38 @@ function hasMixedContent(el: XmlElement): boolean {
   return false;
 }
 
+/**
+ * Children without layout white space. For the minifier, a space on one line between two elements,
+ * as in `<b>A</b> <i>B</i>`, may separate words and is kept; white space with a line break is
+ * indentation. The formatter replaces both with a line break, so the elements stay apart.
+ */
+function withoutLayoutSpace(
+  children: readonly XmlChildNode[],
+  keepSpaces: boolean,
+): XmlChildNode[] {
+  const out: XmlChildNode[] = [];
+  let sinceElement: XmlChildNode[] = [];
+  let seenElement = false;
+  const flush = (beforeElement: boolean) => {
+    const spaces = sinceElement.filter((c) => c.kind === 'text');
+    const keep =
+      keepSpaces && seenElement && beforeElement && !spaces.some((c) => /[\r\n]/.test(c.raw));
+    out.push(...(keep ? sinceElement : sinceElement.filter((c) => c.kind !== 'text')));
+    sinceElement = [];
+  };
+  for (const ch of children) {
+    if (ch.kind === 'element') {
+      flush(true);
+      out.push(ch);
+      seenElement = true;
+    } else {
+      sinceElement.push(ch);
+    }
+  }
+  flush(false);
+  return out;
+}
+
 function renderOpenTag(el: XmlElement, selfClose: boolean): string {
   if (el.attributes.length === 0) return selfClose ? `<${el.name}/>` : `<${el.name}>`;
   const attrs = el.attributes.map((a) => `${a.name}=${a.quote}${a.rawValue}${a.quote}`).join(' ');
@@ -207,10 +239,9 @@ export function serializeXml(
     }
 
     // Element/comment/PI container (pure structural whitespace safely strips/indents)
-    const filtered = el.children.filter(
-      (ch) =>
-        !(ch.kind === 'text' && isWhitespaceOnlyXmlText(ch.raw)) &&
-        !(removeComments && ch.kind === 'comment'),
+    const filtered = withoutLayoutSpace(
+      removeComments ? el.children.filter((ch) => ch.kind !== 'comment') : el.children,
+      options.mode === 'minify',
     );
 
     stack.push({

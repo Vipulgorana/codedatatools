@@ -6,7 +6,7 @@ headings:
 definition: |-
   CSS Minifier removes comments, line breaks and spaces that a browser does not need. Rules and declarations stay in the same order, so the cascade is not rearranged.
 
-  It is a conservative minifier. Colors are not shortened, 0px stays 0px, and duplicate rules are not merged. A few newer CSS patterns need spaces that it removes. They are listed under known problems below, so test the result before you publish it.
+  It is a conservative minifier. Colors are not shortened, 0px stays 0px, and duplicate rules are not merged. Test the result before you publish it, as with any build step.
 steps:
   - Paste your CSS into Input CSS, or upload a .css file.
   - Leave Safe restructure cleanup off for the first run. It is under Options.
@@ -40,7 +40,7 @@ examples:
     note: 'Both backgrounds stay, because older browsers use the first and ignore the second. The space in --shadow also stays, since it gives the property a valid empty value.'
 options:
   - name: Safe restructure cleanup (off by default)
-    description: 'Also removes empty rules such as .old {} and the semicolon before a closing brace. It can stop with a false error when an empty rule is the first thing inside a media query.'
+    description: 'Also removes empty rules such as .old {} and the semicolon before a closing brace. A media query that ends up empty goes too. An empty @layer or @keyframes stays, because it still has an effect.'
   - name: Auto-process on input (off by default)
     description: Minifies shortly after you stop typing, for input up to 512 KiB.
 errorReference:
@@ -80,21 +80,18 @@ review:
   date: 2026-12-22
 ---
 
-## Known problems with newer CSS
+## Spaces that stay because they mean something
 
-The minifier decides which spaces to keep from a fixed list of cases. These patterns are not on it, and the output has a **different meaning** or stops working. No error is shown.
+A space in CSS can be part of the code. The minifier keeps it in places like these:
 
-| CSS | Output | Effect |
-| --- | --- | --- |
-| `.menu { & .item {…} }` | `&.item` | Matches `.menu.item` instead of an item inside the menu |
-| `@container sidebar (min-width: 20em)` | `sidebar(min-width:20em)` | The browser ignores the whole block |
-| `@scope (.a) to (.b)` | `to(.b)` | The browser ignores the whole block |
-| `abs(1px - 2px)`, `mod(5px + 1px, 2px)`, `hypot(1px + 2px)` | `abs(1px-2px)` and so on | The value becomes invalid |
-| `-webkit-calc(100% - 10px)` | `-webkit-calc(100%-10px)` | The value becomes invalid |
+| CSS | Without the space |
+| --- | --- |
+| `.menu { & .item {…} }` | `&.item` matches `.menu.item` instead of an item inside the menu |
+| `@container sidebar (min-width: 20em)` | `sidebar(` reads as a function, and the browser ignores the block |
+| `calc(100% - 10px)`, `abs(1px - 2px)` | `100%-10px` is not a subtraction, so the value is invalid |
+| `.card :hover` | `.card:hover` matches the card itself |
 
-Two of them are easy to avoid. Write `.menu { .item {…} }` without the `&`, and put a `calc()` inside functions such as `abs()`. Plain `calc()`, `min()`, `max()` and `clamp()` keep their spaces.
-
-Search your file for `& `, `@container`, `@scope` and those function names before you minify. If it uses them, a minifier from your build tool is the better choice.
+If the minifier does not recognize a pattern, it keeps one space there. That can cost a few bytes, but it does not change what the code means.
 
 ## CSS minifier errors and troubleshooting
 
@@ -110,7 +107,7 @@ Here the brace on the last line closes `.sidebar`, and the media query on line 1
 
 **Unterminated CSS string literal.** A quote was opened and not closed, often in `content: "` or a font name.
 
-**Unexpected "}" with no matching "{".** There is one closing brace too many. If your braces are balanced and **Safe restructure cleanup** is on, turn it off. `@media print { .ad { } }` fails only with that option.
+**Unexpected "}" with no matching "{".** There is one closing brace too many.
 
 To find a structural mistake in a long file, run it through the [CSS Formatter](/css-formatter) first and look for rules at the wrong indentation.
 

@@ -265,7 +265,7 @@ function describeSchedule(fields: readonly CronFieldBreakdown[], posixOr: boolea
     const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
     return posixOr
       ? `on day ${domF.raw} of month OR on ${label} (POSIX union)`
-      : `on day ${domF.raw} and ${label}`;
+      : `on day ${domF.raw} of month AND on ${label} (both must match)`;
   })();
 
   const monthStr = monF.wildcard
@@ -481,8 +481,12 @@ export function parseCronExpression(
     };
   }
 
-  // Verify calendar feasibility when DOW is wildcard (e.g. `0 0 31 2 *` is impossible)
-  if (fDow.wildcard) {
+  // Classic cron (Vixie, cronie): a day has to match both fields when either starts with `*`, which
+  // includes `*/2`. Only when both are restricted does a match on one of them suffice.
+  const posixOr = !domRaw.startsWith('*') && !dowRaw.startsWith('*');
+
+  // Verify calendar feasibility when the day of month has to match (e.g. `0 0 31 2 *`)
+  if (!posixOr) {
     const possible = fMon.values.some((m) =>
       fDom.values.some((d) => d <= (DAYS_IN_MONTH_MAX[m] ?? 31)),
     );
@@ -555,8 +559,6 @@ export function parseCronExpression(
   const monSet = new Set(fMon.values);
   const dowSet = new Set(fDow.values);
 
-  // POSIX rule: if both DOM and DOW are restricted (non-wildcard), match DOM OR DOW; else intersection.
-  const posixOr = !fDom.wildcard && !fDow.wildcard;
   const fields: CronFieldBreakdown[] = [
     {
       id: 'minute',
@@ -606,7 +608,7 @@ export function parseCronExpression(
 
     const dayMatches = posixOr
       ? domSet.has(z.day) || dowSet.has(z.weekday)
-      : (fDom.wildcard || domSet.has(z.day)) && (fDow.wildcard || dowSet.has(z.weekday));
+      : domSet.has(z.day) && dowSet.has(z.weekday);
 
     if (!dayMatches) {
       const stepMins = z.hour < 22 ? 60 - z.minute : 15 - (z.minute % 15);
@@ -632,7 +634,9 @@ export function parseCronExpression(
       ? `Found ${nextRuns.length} run(s) within the 8-year lookahead window.`
       : posixOr
         ? 'POSIX union active: triggers when day-of-month OR day-of-week matches.'
-        : undefined;
+        : !fDom.wildcard && !fDow.wildcard
+          ? 'Both day fields must match, because one of them starts with *. Some schedulers, such as Kubernetes, run on either.'
+          : undefined;
 
   const data: CronParseData = {
     expression: raw,

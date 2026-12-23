@@ -25,7 +25,7 @@ options:
   - name: Indentation
     description: 2 spaces (default), 4 spaces or Compact.
   - name: Attribute prefix
-    description: '@ (default), _ or None. See the warning below before you choose None.'
+    description: '@ (default), _ or None. With None, a name used twice is handled as described below.'
   - name: Text content key
     description: '#text (default), $text or text.'
   - name: Child elements
@@ -87,6 +87,8 @@ errorReference:
     description: 'Info notice: leading UTF-8 BOM stripped.'
   - code: XML_JSON_LOSSY_CONVERSION
     description: 'Warning (output still produced): XML comments, processing instructions, CDATA delimiters, mixed-content ordering, or interleaved sibling order cannot be preserved identically in JSON.'
+  - code: XML_JSON_KEY_RENAMED
+    description: 'Warning (output still produced): an attribute or text would have had the same key as another value, so it got the @ prefix or the #text key.'
 faq:
   - question: Why is a list sometimes an object?
     answer: 'With one item element the converter sees no repetition and writes a single value. Choose Always arrays if your code expects a list in every case.'
@@ -107,7 +109,7 @@ review:
 
 Pick **Always arrays** when a program reads the result, so that one item and ten items have the same shape.
 
-Be careful with the prefix **None**. An attribute and a child element with the same name, as in `<a id="1"><id>2</id></a>`, then produce two `id` keys in one object. Most JSON parsers keep only the last one, and no warning is shown. Keep the `@` prefix if your XML can do this.
+With the prefix **None**, an attribute and a child element can have the same name, as in `<a id="1"><id>2</id></a>`. A JSON object should not hold the same key twice, so the element keeps `id`, the attribute becomes `@id`, and a warning names the change. Text is handled the same way: it moves to `#text` when its key is already taken.
 
 For the reverse, see [JSON to XML](/json-to-xml). The two tools use similar conventions, but a round trip does not restore every detail.
 

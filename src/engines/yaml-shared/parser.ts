@@ -513,11 +513,38 @@ function unescapeSingleQuoted(inner: string): string {
   return inner.replace(/''/g, "'");
 }
 
+/** A comment inside an inline collection. `at` is its place in the text with comments removed. */
+interface FlowComment {
+  at: number;
+  text: string;
+  /** Alone on its line, so it describes what follows. */
+  ownLine: boolean;
+}
+
+const isEmptyPlain = (node: YamlNode): boolean =>
+  node.kind === 'scalar' && node.style === 'plain' && node.raw === '' && !node.anchor;
+
+/** `{{ name }}` without quotes: a mapping whose only key is a mapping, and no values anywhere. */
+function isUnquotedTemplate(source: string, entries: readonly YamlMapEntry[]): boolean {
+  const [entry] = entries;
+  return (
+    source.startsWith('{{') &&
+    entries.length === 1 &&
+    entry?.key.kind === 'map' &&
+    entry.key.entries.length > 0 &&
+    isEmptyPlain(entry.value) &&
+    entry.key.entries.every((e) => isEmptyPlain(e.value))
+  );
+}
+
 class YamlParser {
   private lines: RawLine[];
   private idx = 0;
   private nodeCount = 0;
   private warnings: Diagnostic[] = [];
+  /** Comments of the inline collection being parsed that have no entry yet, in order. */
+  private flowComments: FlowComment[] = [];
+  private flowLength = 0;
 
   constructor(
     private readonly input: string,
@@ -614,6 +641,36 @@ class YamlParser {
     };
   }
 
+  /** Takes the comments before `rest`, the text that is still to be parsed. */
+  private takeFlowComments(rest: string): FlowComment[] {
+    const at = this.flowLength - rest.length;
+    let count = 0;
+    while ((this.flowComments[count]?.at ?? Infinity) <= at) count++;
+    return this.flowComments.splice(0, count);
+  }
+
+  /**
+   * Gives the comments after an entry to that entry when they end its line, and otherwise to the
+   * next entry. Returns those for the next one.
+   */
+  private placeFlowComments(entry: YamlSeqItem | YamlMapEntry, rest: string): string[] {
+    const found = this.takeFlowComments(rest);
+    const [first] = found;
+    if (first && !first.ownLine) {
+      found.shift();
+      const { value } = entry;
+      const isBlock =
+        (value.kind === 'seq' && value.items.length > 0) ||
+        (value.kind === 'map' && value.entries.length > 0);
+      if (value.inlineComment || (isBlock && !('key' in entry))) {
+        entry.leadingComments = [...(entry.leadingComments ?? []), first.text];
+      } else {
+        value.inlineComment = first.text;
+      }
+    }
+    return found.map((c) => c.text);
+  }
+
   private parseFlowValue(
     rawSlice: string,
     pos: YamlPos,
@@ -674,6 +731,8 @@ class YamlParser {
     if (s.startsWith('[')) {
       const items: YamlSeqItem[] = [];
       let cur = s.slice(1).trimStart();
+      const opening = this.takeFlowComments(cur).map((c) => c.text);
+      let pending: string[] = [];
       while (cur.length > 0 && !cur.startsWith(']')) {
         const elem = this.parseFlowValue(cur, pos, depth + 1);
         if (!elem.ok) return elem;
@@ -698,13 +757,25 @@ class YamlParser {
         } else if (!cur.startsWith(']')) {
           return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Expected "," or "]" inside flow sequence.');
         }
+        const item = items[items.length - 1];
+        if (item) {
+          if (pending.length) item.leadingComments = pending;
+          pending = this.placeFlowComments(item, cur);
+        }
       }
       if (!cur.startsWith(']')) {
         return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Unclosed "[" flow sequence.');
       }
       return {
         ok: true,
-        node: { kind: 'seq', flow: true, items, ...meta },
+        node: {
+          kind: 'seq',
+          flow: true,
+          items,
+          ...meta,
+          ...(opening.length ? { leadingComments: opening } : {}),
+          ...(pending.length ? { trailingComments: pending } : {}),
+        },
         rest: cur.slice(1),
       };
     }
@@ -713,6 +784,8 @@ class YamlParser {
       const entries: YamlMapEntry[] = [];
       const seenKeys = new Set<string>();
       let cur = s.slice(1).trimStart();
+      const opening = this.takeFlowComments(cur).map((c) => c.text);
+      let pending: string[] = [];
       while (cur.length > 0 && !cur.startsWith('}')) {
         const keyRes = this.parseFlowKey(cur, pos, depth + 1);
         if (!keyRes.ok) return keyRes;
@@ -746,19 +819,40 @@ class YamlParser {
           };
         }
         this.warnDuplicateKey(seenKeys, keyRes.node, pos);
-        entries.push({ key: keyRes.node, value: valNode, pos });
+        const entry: YamlMapEntry = { key: keyRes.node, value: valNode, pos };
+        entries.push(entry);
         if (cur.startsWith(',')) {
           cur = cur.slice(1).trimStart();
         } else if (!cur.startsWith('}')) {
           return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Expected "," or "}" inside flow mapping.');
         }
+        if (pending.length) entry.leadingComments = pending;
+        pending = this.placeFlowComments(entry, cur);
       }
       if (!cur.startsWith('}')) {
         return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Unclosed "{" flow mapping.');
       }
+      if (isUnquotedTemplate(s, entries)) {
+        this.warnings.push({
+          severity: 'warning',
+          code: 'YAML_UNQUOTED_TEMPLATE',
+          message:
+            'Unquoted {{ … }} is read as nested inline mappings, not as text. Put quotes around the value.',
+          line: pos.line,
+          column: pos.column,
+          offset: pos.offset,
+        });
+      }
       return {
         ok: true,
-        node: { kind: 'map', flow: true, entries, ...meta },
+        node: {
+          kind: 'map',
+          flow: true,
+          entries,
+          ...meta,
+          ...(opening.length ? { leadingComments: opening } : {}),
+          ...(pending.length ? { trailingComments: pending } : {}),
+        },
         rest: cur.slice(1),
       };
     }
@@ -940,15 +1034,18 @@ class YamlParser {
     if (body.startsWith('[') || body.startsWith('{')) {
       // Collect balanced flow text across subsequent lines if multiline
       // (the scan state carries over, so each line is read once).
-      const comments: string[] = [];
+      const comments: FlowComment[] = [];
       let closingComment: string | undefined;
       const scan = new FlowScan();
       const parts: string[] = [];
+      let length = 0;
       const add = (separator: string, line: string) => {
         const { text: piece, comment } = scan.feed(line);
         parts.push(separator, piece);
-        if (comment && scan.depth > 0) comments.push(comment);
-        else if (comment) closingComment = comment;
+        length += separator.length + piece.length;
+        if (comment && scan.depth > 0) {
+          comments.push({ at: length, text: comment, ownLine: piece === '' });
+        } else if (comment) closingComment = comment;
       };
       add('', body);
       let blanks = 0;
@@ -965,12 +1062,15 @@ class YamlParser {
         const tail = parts[last] ?? '';
         if (scan.quote === '"' && endsWithEscape(tail)) {
           parts[last] = tail.slice(0, -1);
+          length--;
           add('', content);
         } else {
           add(scan.quote && blanks ? '\n'.repeat(blanks) : ' ', content);
         }
         blanks = 0;
       }
+      this.flowComments = comments;
+      this.flowLength = length;
       const flowRes = this.parseFlowValue(parts.join(''), pos, depth);
       if (!flowRes.ok) return flowRes;
       if (flowRes.rest.trim().length > 0) {
@@ -982,7 +1082,6 @@ class YamlParser {
       }
       applyMeta(flowRes.node);
       if (closingComment) flowRes.node.inlineComment = closingComment;
-      if (comments.length) flowRes.node.leadingComments = comments;
       return { ok: true, node: flowRes.node };
     }
 

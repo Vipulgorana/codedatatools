@@ -68,6 +68,43 @@ describe('CSS Minifier', () => {
     await expect(assertValidCssOracle(out)).resolves.toContain('color: blue');
   });
 
+  // Expected output follows CSS Syntax 3, Selectors 4 and the calc() grammar, not the engine.
+  it.each([
+    ['.a { & .b { x: y } }', '.a{& .b{x:y}}'],
+    ['.a & > .b + .c, * + * { x: y }', '.a &>.b+.c,*+*{x:y}'],
+    ['.a * .b, .a:hover :focus { x: y }', '.a * .b,.a:hover :focus{x:y}'],
+    ['[a] [b], :is(.a) .b { x: y }', '[a] [b],:is(.a) .b{x:y}'],
+    ['li:nth-child( 2n + 1 of .x ) { x: y }', 'li:nth-child(2n+1 of .x){x:y}'],
+    ['@container side (width > 20em) { a { x: y } }', '@container side (width>20em){a{x:y}}'],
+    ['@scope (.a) to (.b) { c { x: y } }', '@scope(.a) to (.b){c{x:y}}'],
+    ['a { b: hypot( 1px + 2px , -1px ) }', 'a{b:hypot(1px + 2px,-1px)}'],
+    ['a { b: -webkit-calc(100% - 2 * 5px) }', 'a{b:-webkit-calc(100% - 2*5px)}'],
+    ['a { --sum: 1px + 2px; --none: ; }', 'a{--sum:1px + 2px;--none: ;}'],
+    [
+      'a { grid-area: 1 / 2; margin: 1px -2px !important }',
+      'a{grid-area:1/2;margin:1px -2px!important}',
+    ],
+    ['.a\\! .b, .w-1\\/2 .c, .\\31  .d { x: y }', '.a\\! .b,.w-1\\/2 .c,.\\31  .d{x:y}'],
+    ['.a/* c */.b { margin: 1px/**/2px }', '.a.b{margin:1px 2px}'],
+    ['.a /*! keep */ .b { x: y }', '.a/*! keep */ .b{x:y}'],
+  ])('keeps the spaces that have a meaning: %s', (input, expected) => {
+    expect(minify(input).output).toBe(expected);
+    expect(minify(expected).output).toBe(expected);
+  });
+
+  it.each([
+    ['@media print { .ad { } }', ''],
+    ['@media print { .ad { } .b { x: y; } }', '@media print{.b{x:y}}'],
+    ['.a { x: y; .b { } }', '.a{x:y;}'],
+    ['@layer base { } @keyframes k { }', '@layer base{}@keyframes k{}'],
+    ['a { --empty: ; } b { --block: {} }', 'a{--empty: }b{--block:{}}'],
+    ['a { /*! keep */ }', 'a{/*! keep */}'],
+  ])('removes empty rules without an error: %s', (input, expected) => {
+    const res = minify(input, { restructure: true });
+    expect(res.diagnostics).toEqual([]);
+    expect(res.output).toBe(expected);
+  });
+
   it('is idempotent and verifies output tokenizes cleanly', () => {
     const css =
       '/*! v1 */ @supports (display: grid) { .a, .b { grid-template-columns: repeat(2, minmax(0, 1fr)); } }';

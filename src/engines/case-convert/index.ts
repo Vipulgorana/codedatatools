@@ -40,10 +40,14 @@ function graphemesOf(text: string): string[] {
   return Array.from(graphemeSegmenter.segment(text), (s) => s.segment);
 }
 
+/** Unicode keeps `it's`, `user.email` and `1,000` together as one word. A name cannot hold these marks. */
+const APOSTROPHES_RE = /['\u2019]/gu;
+const NOT_NAME_CHARS_RE = /[^\p{L}\p{M}\p{N}\u200c\u200d]+/u;
+
 /** Splits a word-like identifier into sub-tokens respecting acronyms (HTTPServer), camelCase, and digits. */
 function splitSubTokens(segment: string): string[] {
   const out: string[] = [];
-  for (const rawPart of segment.split(/_+|\p{Pc}+/u)) {
+  for (const rawPart of segment.replace(APOSTROPHES_RE, '').split(NOT_NAME_CHARS_RE)) {
     if (rawPart === '') continue;
     if (ASCII_RE.test(rawPart)) {
       out.push(...rawPart.split(ASCII_BOUNDARY_RE));
