@@ -6,7 +6,7 @@ export default {
   slug: 'json-to-typescript',
   name: 'JSON to TypeScript',
   icon: 'code',
-  shortDescription: 'Draft TypeScript interfaces from a sample of your JSON.',
+  shortDescription: 'Generate TypeScript interfaces from a sample of your JSON.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['json to ts', 'json to interface', 'json to typescript types'],

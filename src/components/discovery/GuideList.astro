@@ -1,5 +1,5 @@
 ---
-/** Published technical guides as cards (homepage) or a link list (category pages). */
+/** Published technical guides as cards (homepage) or a link list with descriptions (category pages). */
 import TextLink from '../ui/TextLink.astro';
 
 export interface GuideSummary {
@@ -30,10 +30,11 @@ const { guides, variant = 'cards' } = Astro.props;
     ))}
   </ul>
 ) : (
-  <ul class="flex flex-col gap-xs">
+  <ul class="flex flex-col gap-md">
     {guides.map((g) => (
       <li>
         <TextLink href={`/guides/${g.slug}`}>{g.title}</TextLink>
+        <p class="text-body-sm text-on-surface-secondary">{g.description}</p>
       </li>
     ))}
   </ul>
