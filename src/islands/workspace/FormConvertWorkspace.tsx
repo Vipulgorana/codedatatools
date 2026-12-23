@@ -332,7 +332,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     data-result-row={row.id}
                     className="flex flex-wrap items-center justify-between gap-sm px-md py-sm"
                   >
-                    <dt className="min-w-[11.5rem] text-label-md text-on-surface-secondary">
+                    <dt className="min-w-[min(11.5rem,100%)] text-label-md text-on-surface-secondary">
                       {row.label}
                     </dt>
                     <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">

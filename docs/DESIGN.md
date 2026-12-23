@@ -88,6 +88,8 @@ Families: **Inter** (UI, headings, prose), **JetBrains Mono** (code, kbd, byte s
 
 `body-lg` is not from Stitch. The founder asked for it on 2026-12-22 for the long text of `/privacy` and `/terms`; nothing else uses it.
 
+Sizes are listed in px at the browser's default text size and written in `rem`, so they follow the text size a reader sets in the browser (agent default, 2026-12-23). Spacing, control heights and the logo stay in px. Every page must fit a 390px screen with text at 200%.
+
 Font loading [P]: self-host subsetted WOFF2 (Latin) for Inter 400/500/600 and JetBrains Mono 400; `font-display: swap`; preload Inter 400/600 only; size-adjusted fallback (`size-adjust`/`ascent-override`) to minimise CLS. Stitch loads Google Fonts CSS (render-blocking third-party request) — not used in production.
 
 ### 3.3 Spacing [R]
