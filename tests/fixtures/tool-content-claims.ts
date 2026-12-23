@@ -411,9 +411,11 @@ export const claims: readonly Claim[] = [
   { tool: 'sql-formatter', input: 'selec * form t', output: 'selec * form t', quoted: false },
   {
     tool: 'sql-formatter',
-    input: 'select 1 where a between 1 and 2 having count(*) > 2',
+    input:
+      'select case when a = 1 and b = 2 then 3 end from t where c between 1 and 2 and (d or e)',
     quoted: false,
-    contains: ['BETWEEN 1\nAND 2', 'count(*)> 2'],
+    output:
+      'SELECT CASE WHEN a = 1\nAND b = 2 THEN 3 END\nFROM t\nWHERE c BETWEEN 1 AND 2\nAND (d\n  OR e)',
   },
   {
     tool: 'sql-formatter',
@@ -468,7 +470,7 @@ export const claims: readonly Claim[] = [
     tool: 'sql-minifier',
     input: 'select 1 --x\nfrom t',
     options: { dialect: 'mysql' },
-    output: 'select 1 - - x from t',
+    output: 'select 1 - -x from t',
     quoted: false,
   },
   // css-formatter

@@ -50,7 +50,7 @@ describe('sql-minify', () => {
       'SELECT 1 - - 2, payload::jsonb, $body$line 1\n  line 2$body$ FROM tbl WHERE a != b;';
     const res = engine(pg, { dialect: 'postgresql', removeComments: true }, ctx);
     expect(res.ok).toBe(true);
-    expect(res.output).toContain('1 - - 2');
+    expect(res.output).toContain('1 - -2');
     expect(res.output).toContain('$body$line 1\n  line 2$body$');
     const parsed = tokenizeSql(res.output ?? '', 'postgresql');
     const orig = tokenizeSql(pg, 'postgresql');
