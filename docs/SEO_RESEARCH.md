@@ -104,7 +104,7 @@ Traffic estimates vary by source: for `jsonformatter.org` in November 2026, Semr
 |---|---|---|
 | No guide outside JSON | "what is a cron job" 110,000 and "what is a cron expression" 49,500 US/mo (crontab.guru) | Guide: how to read a cron expression |
 | Cron Expression Parser cannot build a schedule | UptimeRobot offers a field builder, common examples and Quartz | Done 2026-12-23: builder and example table on the same page. Quartz is still not supported |
-| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Built 2026-12-23 (TESTING.md §37) |
+| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Built 2026-12-23 (TESTING.md §39) |
 | Base64 Decoder never previews images | CodeBeautify lists Base64 to Image and Image to Base64 as popular | See the shortlist; needs a security decision |
 | SQL Formatter had three dialects | T-SQL was out of scope in v1 | Done 2026-12-23: SQL Server added at the founder's request, before launch data |
 | Encoding pages have no guide | base64 family above | Guide: Base64 encoding is not encryption |
@@ -194,7 +194,7 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 - **Base64 to Image:** the site CSP already allows `img-src 'self' data: blob:`. Browsers disable scripts and external resources in an SVG shown [as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_Image), so an `<img>` is enough and inline SVG stays banned. The ADR should also cover format detection from the bytes and very large pixel dimensions.
 - **Image to Base64:** must differ from Base64 Encoder, which already accepts files: data URI, HTML and CSS output, preview and size increase.
 - **JSON Schema Validator:** Ajv compiles schemas at runtime and [needs `unsafe-eval`](https://ajv.js.org/security.html), which our CSP and R9 forbid. `@cfworker/json-schema` 4.1.9 (MIT, no dependencies listed on npm) covers [drafts 4, 7, 2019-09 and 2020-12](https://json-schema.org/tools) and is the first to evaluate; whether it runs under our CSP is not tested. Patterns in a schema need the Regex Tester's worker timeout.
-- **Markdown to HTML:** show the result as source text. A rendered preview would reuse the locked frame of ADR-050 and its no-ads rule.
+- **Markdown to HTML:** built as the draft Markdown Viewer, which covers viewer, preview and HTML searches (ADR-055). Its preview parses no HTML, so it needs neither the frame of ADR-050 nor its CSP exception.
 
 ### Next measurement
 

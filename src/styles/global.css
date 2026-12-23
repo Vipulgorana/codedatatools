@@ -422,6 +422,103 @@
   padding: var(--spacing-md);
 }
 
+/* ---------- Markdown Viewer preview (MarkdownPreview.tsx) ---------- */
+.cdt-md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  overflow-wrap: anywhere;
+}
+.cdt-md > * {
+  max-width: 100%;
+}
+.cdt-md :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: var(--spacing-sm);
+  font-weight: 600;
+  color: var(--cdt-on-surface);
+}
+.cdt-md > :first-child {
+  margin-top: 0;
+}
+.cdt-md h1 {
+  font-size: 28px;
+  line-height: 36px;
+}
+.cdt-md :is(h1, h2) {
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--cdt-border);
+}
+.cdt-md blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  border-left: 3px solid var(--cdt-border);
+  padding-left: var(--spacing-md);
+}
+.cdt-md li > :is(ul, ol, p, pre, blockquote, div[role='group']) {
+  margin-top: var(--spacing-xs);
+}
+.cdt-md .cdt-md-task {
+  position: relative;
+  list-style: none;
+}
+.cdt-md-task > input {
+  position: absolute;
+  top: 0.35em;
+  left: calc(-1 * var(--spacing-xl) + 2px);
+  width: 14px;
+  height: 14px;
+}
+.cdt-md hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--cdt-border);
+}
+.cdt-md table {
+  width: auto;
+}
+.cdt-md :is(th, td) {
+  border: 1px solid var(--cdt-border);
+  min-width: 4rem;
+  overflow-wrap: normal;
+}
+.cdt-md :is(th, td).text-center {
+  text-align: center;
+}
+.cdt-md :is(th, td).text-right {
+  text-align: right;
+}
+.cdt-md pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  line-height: 1.6;
+  overflow-wrap: normal;
+}
+.cdt-md kbd {
+  border: 1px solid var(--cdt-border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+}
+.cdt-md sub {
+  vertical-align: sub;
+  font-size: smaller;
+}
+.cdt-md sup {
+  vertical-align: super;
+  font-size: smaller;
+}
+.cdt-md-image {
+  display: inline-block;
+  border: 1px dashed var(--cdt-border-input);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--spacing-sm);
+  font-size: var(--text-body-sm);
+  color: var(--cdt-on-surface-secondary);
+}
+
 /* ---------- Privacy Policy and Terms: numbered sections, this browser's stored entries ---------- */
 .cdt-legal,
 .cdt-legal-contents {

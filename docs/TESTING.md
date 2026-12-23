@@ -466,13 +466,13 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Speed** (Node 22.24, Linux container, median of 7, 4,096 characters): a decimal whole number takes 1.3 ms. The slowest input found, a base-36 fraction, takes 76 ms. The limit keeps typing responsive, because conversion runs on the page itself.
 - **Not covered:** phones were not benchmarked, and no screen reader was used.
 
-## 37. Unix Timestamp Converter: microseconds, several lines, day boundaries (2026-12-23)
+## 37. Markdown Viewer (2026-12-23)
 
-- **Microseconds:** values are held as whole microseconds in a `BigInt`, so decimals and 16-digit numbers keep every digit. In Auto, numbers from `1e14` are now microseconds. Before, they were read as milliseconds after the year 5138.
-- **Corrected:** seconds and milliseconds before 1970 are rounded down, as POSIX and the ISO line do. `-1.5` seconds gave `-1` and now gives `-2`. Decimals beyond a millisecond were rounded or dropped.
-- **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
-- **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
-- **Not covered:** physical devices and screen readers.
+- **Scope:** one draft tool (ADR-055). Published pages, routes and counts are unchanged. `ToolWorkspace` gained two optional settings, `outputView` and `wrapInput`; tools that do not set them render as before.
+- **Engine:** `src/engines/markdown-render/index.test.ts` runs the 652 examples of CommonMark 0.31.2 (`tests/fixtures/commonmark-0.31.2.json`, CC-BY-SA-4.0, test data only, not shipped), GFM cases, 20,000 random hostile documents whose output may contain only expected tags, and 17 inputs that make a careless parser slow.
+- **Browser:** `tests/e2e-html-css/markdown-viewer.spec.ts` checks live updates, scroll position, both views, download, 320 px and axe. One test loads scripts, frames, styles, images and script links and expects no script, request or connection.
+- **Benchmarks** (`tests/perf/markdown.perf.ts`, Node 22.24 in a Linux container, median of 5): 32 KiB 8.5 ms, 256 KiB 42 ms, 2 MiB 333 ms. In Chromium, one key press in a 256 KiB document (about 37,600 elements) blocked the page for 121 ms.
+- **Not covered:** phones, screen readers, and Firefox and WebKit until the hosted run on `main`.
 
 ## 38. XML Viewer and the shared tree workspace (2026-12-23)
 
@@ -487,3 +487,11 @@ Audited the reference implementation before preview publication of `json-minifie
 | 10 MiB, 416,101 rows | 864 ms | 32 ms | 88 ms |
 
 - **Not covered:** screen readers, physical devices, and Firefox and WebKit, which run on `main`.
+
+## 39. Unix Timestamp Converter: microseconds, several lines, day boundaries (2026-12-23)
+
+- **Microseconds:** values are held as whole microseconds in a `BigInt`, so decimals and 16-digit numbers keep every digit. In Auto, numbers from `1e14` are now microseconds. Before, they were read as milliseconds after the year 5138.
+- **Corrected:** seconds and milliseconds before 1970 are rounded down, as POSIX and the ISO line do. `-1.5` seconds gave `-1` and now gives `-2`. Decimals beyond a millisecond were rounded or dropped.
+- **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
+- **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
+- **Not covered:** physical devices and screen readers.

@@ -71,6 +71,16 @@ export interface WorkspaceConfig {
   renderBinaryInput?: (bytes: Uint8Array) => ReactNode;
   /** Replaces the "binary data" text in the output panel. `data` is the engine's `data`. */
   renderBinaryOutput?: (data: unknown) => ReactNode;
+  /**
+   * A second way to show the result, drawn from the engine's `data` and shown first. Buttons switch
+   * between it and the output text, which is what Copy and Download always use.
+   */
+  outputView?: {
+    label: string;
+    textLabel: string;
+    regionLabel: string;
+    render: (data: unknown) => ReactNode;
+  };
   /** File type of a binary result, when the engine knows it. */
   binaryFileType?: (data: unknown) => { extension: string; mime: string };
   sampleInput: string;
@@ -84,6 +94,8 @@ export interface WorkspaceConfig {
   downloadMime: string;
   accept: string;
   inputPlaceholder: string;
+  /** Wrap long input lines from the start; for prose. Off by default. */
+  wrapInput?: boolean;
   outputPlaceholder: string;
   acceptOutputLabel?: string;
   dataHandlingHref?: string;
@@ -213,7 +225,7 @@ export function ToolWorkspace<O>({
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const [optionValues, setOptionValues] = useState(() => defaultOptions(config.options));
-  const [wrapInput, setWrapInput] = useState(false);
+  const [wrapInput, setWrapInput] = useState(config.wrapInput ?? false);
   const [wrapOutput, setWrapOutput] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [split, setSplit] = useState(50);
@@ -224,6 +236,7 @@ export function ToolWorkspace<O>({
   const [degraded, setDegraded] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [switchAfterRun, setSwitchAfterRun] = useState(false);
+  const [showView, setShowView] = useState(true);
 
   const stale = isStale(state);
   const exportable = canExport(state);
@@ -235,6 +248,8 @@ export function ToolWorkspace<O>({
       ? (state.outputData as { bytes: Uint8Array }).bytes
       : null;
   const isBinaryOutput = binaryOutputData !== null;
+  const view = showView ? config.outputView : undefined;
+  const copyLabel = config.outputView ? `Copy ${config.outputView.textLabel}` : 'Copy';
   const copyable = exportable && !isBinaryOutput;
   const processing = state.status === 'processing';
   const badge = badgeFor(state, config);
@@ -514,7 +529,7 @@ export function ToolWorkspace<O>({
               disabled={!copyable}
               reason={copyReason}
             >
-              Copy
+              {copyLabel}
             </ToolbarButton>
             <ToolbarButton
               icon="download"
@@ -886,12 +901,30 @@ export function ToolWorkspace<O>({
         >
           <div className={toolbar}>
             <div className="mr-auto flex items-center gap-sm">
-              <span className="text-label-md text-on-surface max-lg:hidden">
-                {config.outputLabel}
-              </span>
-              <span className="rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
-                Read-only
-              </span>
+              {config.outputView ? (
+                <div role="group" aria-label="Show the result as" className="flex gap-xs">
+                  {[true, false].map((asView) => (
+                    <button
+                      key={String(asView)}
+                      type="button"
+                      aria-pressed={showView === asView}
+                      onClick={() => setShowView(asView)}
+                      className={buttonClass(showView === asView ? 'secondary' : 'ghost', 'sm')}
+                    >
+                      {asView ? config.outputView?.label : config.outputView?.textLabel}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <span className="text-label-md text-on-surface max-lg:hidden">
+                    {config.outputLabel}
+                  </span>
+                  <span className="rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+                    Read-only
+                  </span>
+                </>
+              )}
               {stale && <StaleBadge />}
             </div>
             {(!onReset || isDesktop) && (
@@ -902,7 +935,7 @@ export function ToolWorkspace<O>({
                   disabled={!copyable}
                   reason={copyReason}
                 >
-                  Copy
+                  {copyLabel}
                 </ToolbarButton>
                 <ToolbarButton
                   icon="download"
@@ -914,7 +947,7 @@ export function ToolWorkspace<O>({
                 </ToolbarButton>
               </>
             )}
-            {config.outputMode !== 'report' && !isBinaryOutput && (
+            {config.outputMode !== 'report' && !isBinaryOutput && !view && (
               <ToolbarButton
                 icon="wrap_text"
                 pressed={wrapOutput}
@@ -959,6 +992,22 @@ export function ToolWorkspace<O>({
                 The output exceeds the preview limit. Copy or download the full result after
                 processing.
               </p>
+            ) : view ? (
+              <div
+                role="region"
+                // Scrolls when long, so it must be reachable by keyboard (Safari does not do this itself).
+                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                tabIndex={0}
+                aria-label={view.regionLabel}
+                data-output-view
+                className="h-full overflow-auto bg-surface p-lg text-body-md text-on-surface"
+              >
+                {state.outputData === null ? (
+                  <p className="text-body-sm text-on-surface-muted">{config.outputPlaceholder}</p>
+                ) : (
+                  view.render(state.outputData)
+                )}
+              </div>
             ) : config.outputMode === 'report' ? (
               <div
                 role="region"

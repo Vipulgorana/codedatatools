@@ -674,4 +674,43 @@ export const claims: readonly Claim[] = [
     contains: ['"a": 2'],
     code: 'YAML_DUPLICATE_KEY',
   },
+  // markdown-viewer
+  { tool: 'markdown-viewer', input: '#Title', output: '<p>#Title</p>\n', quoted: false },
+  { tool: 'markdown-viewer', input: '# Title', output: '<h1>Title</h1>\n', quoted: false },
+  {
+    tool: 'markdown-viewer',
+    input: '[a](javascript:b) <button onclick="c">d</button>',
+    quoted: false,
+    output: '<p>a &lt;button onclick=&quot;c&quot;&gt;d&lt;/button&gt;</p>\n',
+  },
+  {
+    tool: 'markdown-viewer',
+    input: '---\ntitle: x\n---\n',
+    quoted: false,
+    output: '<hr />\n<h2>title: x</h2>\n',
+  },
+  {
+    tool: 'markdown-viewer',
+    input: '| a |\n| - |\n| x \\| y |',
+    quoted: false,
+    contains: ['<td>x | y</td>'],
+  },
+  {
+    tool: 'markdown-viewer',
+    input: '[a](docs/setup.md)',
+    quoted: false,
+    output: '<p><a href="docs/setup.md">a</a></p>\n',
+  },
+  {
+    tool: 'markdown-viewer',
+    input: '<!-- c -->\n\nH<sub>2</sub>O<br>x',
+    quoted: false,
+    output: '<p>H<sub>2</sub>O<br />x</p>\n',
+  },
+  {
+    tool: 'markdown-viewer',
+    input: '> '.repeat(60) + 'deep',
+    quoted: false,
+    code: 'MARKDOWN_NESTING_LIMIT',
+  },
 ];
