@@ -1,38 +1,45 @@
 ---
-definition: Turn CSV, TSV or other delimited rows into a JSON array in your browser. CSV to JSON takes property names from the header row, reads quoted fields with commas and line breaks, and converts a cell to a number only when no digits can be lost, so ZIP codes and long IDs stay intact.
+headings:
+  definition: What happens to each cell?
+  steps: How to convert CSV to JSON
+  examples: Rows and the JSON they become
+  options: Conversion options
+showExampleSizes: false
+definition: |-
+  CSV to JSON reads the first line as column names and turns every following row into an object. CSV stores only text, so the converter has to decide which cells are numbers or booleans.
+
+  It is cautious. A cell becomes a number only if JSON can hold the same digits, so 02139 and a 17-digit ID stay strings.
 steps:
-  - Paste rows into Input CSV, upload a .csv, .tsv or UTF-8 .txt file, or click Sample.
-  - Leave Delimiter on Detect automatically, or pick Comma, Semicolon, Tab or Pipe. Row shape, indentation and value types are under Options.
-  - Click Convert to JSON or press Ctrl/⌘+Enter.
-  - Read any warnings about uneven rows or repeated headers, then use Copy or Download.
+  - Paste rows into Input CSV, or upload a .csv, .tsv or UTF-8 .txt file.
+  - Leave Delimiter on Detect automatically, or choose it yourself.
+  - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read the warnings above the result, then copy or download the JSON.
 examples:
-  - title: Quoted fields, leading zeros and a long ID
+  - title: A customer export
     input: |
       id,name,zip,balance,active
       90071992547409931,"Lovelace, Ada",02139,1250.50,true
       42,"Grace ""Amazing"" Hopper",10001,,FALSE
-    note: The 17-digit id and the ZIP code 02139 stay strings because a JSON number would change them. The balance keeps its trailing zero.
-  - title: Semicolon-separated export with decimal commas
+    note: 'The long id and the ZIP code stay strings. 1250.50 keeps its zero, FALSE becomes false, and the empty balance becomes an empty string.'
+  - title: Semicolons and decimal commas
     input: |
       city;temperature
       Berlin;3,5
       Oslo;-2
-    note: The semicolon is detected from the first line. "3,5" stays a string because JSON numbers use a decimal point.
+    note: 'The semicolon is detected from the first line. 3,5 stays a string because a JSON number needs a decimal point.'
 options:
   - name: Delimiter
-    description: Detect automatically picks the separator that occurs most often outside quotes in the first line. Choose one yourself if the result has a single column.
+    description: Detect automatically looks at the first line. Choose comma, semicolon, tab or pipe if the result has a single column.
   - name: Rows as
-    description: Objects use the header names as keys. Arrays keep every row, including the header, as a plain list of values.
+    description: Objects use the header names as keys. Arrays write each row, including the header, as a list.
   - name: Indentation
-    description: 2 spaces, 4 spaces, or Compact for JSON on one line.
+    description: 2 spaces, 4 spaces, or Compact for one line.
   - name: First row is a header
-    description: On by default. When off, objects use column_1, column_2 and so on, and the first row becomes data.
+    description: On by default. When off, the keys are column_1, column_2 and so on.
   - name: Detect numbers and booleans
-    description: On by default. Plain decimals of up to 15 digits become numbers, and true or false in any letter case becomes a boolean. Turn it off to keep every cell as a string.
+    description: On by default. Turn it off to keep every cell as a string.
   - name: Write empty cells as null
     description: Off by default, which writes an empty string.
-  - name: Auto-process on input
-    description: Off on first visit. Converts after a short typing pause for input up to 512 KiB.
 errorReference:
   - code: CSV_UNTERMINATED_QUOTE
     description: 'A field starts with a quote that is never closed.'
@@ -63,14 +70,14 @@ errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'The JSON would be larger than 20 MiB. Header names repeat in every object, so try Compact or Arrays of values.'
 faq:
-  - question: Why is my ID or phone number a string instead of a number?
-    answer: A JSON number cannot keep a leading zero or plus sign, and most programs round numbers with more than 15 to 17 digits. Those cells stay strings so that nothing changes. Values such as 1e5 also stay strings, because they are often product codes.
-  - question: What happens when rows have different lengths?
-    answer: Every cell is kept. A short row gets empty values for the missing columns, a long row gets extra keys named by position, and a warning points to the first uneven row.
-  - question: Can it rebuild nested objects from headers such as user.name?
-    answer: No. A header with a dot stays one key, "user.name". JSON to CSV can flatten nested data, but this tool does not reverse that step.
-  - question: Can I convert an Excel file?
-    answer: Not directly. An .xlsx file is a compressed package rather than text. Save the sheet as CSV UTF-8 in Excel first, then upload that file.
+  - question: Why did one of my numbers stay a string?
+    answer: 'It has a leading zero or plus sign, more than 15 digits, an exponent such as 1e5, or a decimal comma. Spaces around a number also keep it a string.'
+  - question: What if rows have different numbers of cells?
+    answer: 'Nothing is thrown away. A short row gets empty values, a long one gets extra keys named by position, and a warning gives the first uneven line.'
+  - question: Do dotted headers become nested objects?
+    answer: 'No. A column called billing.city stays a single key with a dot in it.'
+  - question: Can I open an .xlsx file?
+    answer: 'No. Save the sheet as CSV UTF-8 in your spreadsheet program first.'
 relatedGuideIds: []
 review:
   status: approved
@@ -78,32 +85,32 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Check the types before you import
 
-- Turning a spreadsheet export into seed data or test fixtures for an application.
-- Preparing a CSV download for an API that accepts JSON.
-- Checking why an import fails, using the reported line of the first uneven row or open quote.
+Quotes in CSV do not mark a value as text: `"12"` and `12` both become a number. If a column such as an order number must always be a string, turn off **Detect numbers and booleans** and convert the other columns in your own code.
 
-## How cells become JSON values
+A repeated header gets a number, as in `a (2)`, so that no column overwrites another.
 
-| Cell | JSON value | Reason |
-| --- | --- | --- |
-| `12` or `-3.50` | `12`, `-3.50` | Plain decimal, written exactly as in the CSV |
-| `007` | `"007"` | JSON does not allow leading zeros |
-| `12345678901234567` | `"12345678901234567"` | More than 15 digits can be rounded |
-| `TRUE` | `true` | Spreadsheets often export booleans in capitals |
-| `null` or `N/A` | `"null"`, `"N/A"` | CSV has no null, so the word is treated as text |
+The reverse direction is [JSON to CSV](/json-to-csv).
 
-Quoting does not change the type: `"12"` and `12` both become a number, because many programs quote every field. Spaces around a value are kept, as RFC 4180 requires.
+## CSV troubleshooting
 
-## Common errors and troubleshooting
+**Each object has one long key.** The delimiter was guessed wrong. Select it in the toolbar.
 
-- **Everything lands in one column:** The delimiter is wrong. Choose it in the toolbar instead of using detection.
-- **A quote is never closed (`CSV_UNTERMINATED_QUOTE`):** The position shown is where the field starts. Look for a missing closing quote from there on.
-- **Accented letters are replaced or the file is refused:** The file is not UTF-8. Export it again as CSV UTF-8.
+**"A quoted field is never closed."** The line shown is where the field starts. Find the missing quote from there.
 
-## Limits and resource protection
+**A value begins with a literal quote character.** There is a space between the comma and the quote, so the quote is read as text. Remove the space.
 
-- Conversion runs in browser memory, and in a Web Worker above `128 KiB` with **Cancel** and a `30 s` timeout.
-- Input is capped at `10 MiB`, output at `20 MiB` and rows at `5,000` columns. Blank lines are skipped.
-- Open **Options** → **Reset and discard undo history** to clear the input and output.
+**Accented letters are wrong or the upload is refused.** The file is not UTF-8. Export it again as CSV UTF-8.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Columns | `5,000` |
+| Generated JSON | `20 MiB` |
+
+Blank lines are skipped. Rows are parsed by your browser and are not sent to our servers. Spreadsheet exports often hold names and addresses, so share the output with the same care as the file.

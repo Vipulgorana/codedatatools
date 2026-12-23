@@ -1,35 +1,42 @@
 ---
-definition: Minify XML online locally in your browser without sending files to a server. XML Minifier validates XML 1.0 well-formedness and removes non-significant structural indentation between element-only tags while preserving leaf text, CDATA sections, processing instructions, mixed-content whitespace, and xml:space="preserve" regions.
+headings:
+  definition: What does an XML minifier remove?
+  steps: How to minify XML
+  examples: Indented XML and the compact result
+  options: Minify options
+showExampleSizes: true
+definition: |-
+  Indentation can make up much of an XML file that was saved for people to read. XML Minifier removes the white space between elements and inside tags, which leaves a smaller document with the same element tree.
+
+  Without a schema, a tool cannot know whether a space between two tags matters. Check the case below if your XML holds running text.
 steps:
-  - Paste formatted XML into Input XML, drop or upload an .xml file, or click Sample.
-  - Optionally enable Remove comments if you want <!-- ... --> comments stripped (comments stay by default).
-  - Click Minify XML or press Ctrl/⌘+Enter.
-  - Compare UTF-8 input vs. output byte sizes in the status bar, then Copy or Download.
+  - Paste XML into Input XML, or upload an .xml file.
+  - Turn on Remove comments if the receiver does not need them.
+  - Select Minify XML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Compare the byte counts below the editors, then copy or download.
 examples:
-  - title: Minify formatted XML while preserving leaf text and mixed content
+  - title: An indented settings file
     input: |
-      <doc>
-        <!-- keep comment -->
-        <item   a="1"  b="2" >
-          <msg>  keep spaces  </msg>
-          <p>Hello <b>world</b> <i>again</i></p>
-        </item>
-      </doc>
-    note: Indentation between element-only container tags disappears, while spaces inside <msg> and <p> stay unchanged.
-  - title: Preserve xml:space="preserve" and CDATA sections verbatim
+      <settings>
+        <!-- read at start-up -->
+        <cache   enabled="true"
+                 size="64" />
+        <greeting>  hello  </greeting>
+        <tags></tags>
+      </settings>
+    note: 'The indentation and the extra spaces inside the cache tag go. The spaces around hello are text, so they stay. The comment stays because Remove comments is off.'
+  - title: Protected white space
     input: |
-      <root>
-        <code xml:space="preserve">
-          let x = 1;
-        </code>
-        <raw><![CDATA[  <a>keep</a>  ]]></raw>
-      </root>
-    note: Protected whitespace regions are never collapsed.
+      <job>
+        <script xml:space="preserve">
+          run --all
+        </script>
+        <raw><![CDATA[  keep  ]]></raw>
+      </job>
+    note: 'Everything inside the element marked xml:space="preserve" and inside CDATA is copied exactly.'
 options:
   - name: Remove comments
-    description: Off by default to avoid deleting documentation comments unexpectedly. Enable to strip XML <!-- ... --> comments from the minified output.
-  - name: Auto-process on input
-    description: Off on first load. When enabled, minifies after edits up to 512 KiB.
+    description: Off by default. When on, comments are deleted as well.
 errorReference:
   - code: XML_EMPTY_INPUT
     description: 'Input contains no XML document.'
@@ -86,12 +93,14 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info notice: leading UTF-8 BOM stripped.'
 faq:
-  - question: What whitespace does XML Minifier remove vs. preserve?
-    answer: Only structural indentation between container elements and extra whitespace inside tag attribute lists are removed. Mixed-content whitespace, leaf text content, CDATA, and xml:space="preserve" blocks stay intact because whitespace inside them can affect downstream rendering or parsing.
-  - question: Are XML comments removed automatically?
-    answer: No. Comments stay preserved by default; enable Remove comments only when you explicitly want them stripped.
-  - question: 'Does XML Minifier rewrite <item></item> as <item/>?'
-    answer: 'No. Empty elements keep the form used in the input. The two forms are equivalent in XML, but some consumers treat them differently, so the minifier only removes whitespace and, if you ask for it, comments.'
+  - question: Are empty elements rewritten?
+    answer: 'No. <tags></tags> stays as two tags and <cache/> stays self-closing. Only the space before /> is removed.'
+  - question: Should I minify or compress?
+    answer: 'If your server already sends XML with gzip or Brotli, minifying adds only a small gain. It helps more where a size limit applies to the text itself, such as a message queue.'
+  - question: Can I undo minification?
+    answer: 'You can indent the result again, but the original line breaks are gone and so are removed comments. Keep the source file.'
+  - question: Is a signed XML document safe to minify?
+    answer: 'No. An XML signature covers the content including white space, so removing it can break verification.'
 relatedGuideIds: []
 review:
   status: approved
@@ -99,20 +108,34 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## When a space between tags matters
 
-- Shrinking verbose XML feeds, sitemaps, configuration manifests, or test fixtures without modifying character data.
-- Checking well-formedness before embedding compact XML payloads into transport wrappers.
+Look at this sentence written as markup:
 
-## Conservative preservation rules
+<pre tabindex="0"><code>&lt;p&gt;&lt;b&gt;Bold&lt;/b&gt; &lt;i&gt;Italic&lt;/i&gt;&lt;/p&gt;</code></pre>
 
-Without a schema or DTD, it is unsafe to strip whitespace inside mixed content (`<p><b>A</b> <i>B</i></p>`) or text-bearing elements. XML Minifier preserves all such regions verbatim.
+The `p` element contains only two elements and a space, so the minifier treats the space as layout and removes it. The words would then run together. Add `xml:space="preserve"` to such an element before minifying, and it is left alone.
 
-## Common errors and troubleshooting
+An element that also holds real text, as in `<p>Hello <b>you</b></p>`, keeps its spaces.
 
-- **Little size reduction:** Whitespace inside text and mixed content is kept, so documents that are mostly prose shrink only slightly.
-- **Declaration error (`XML_INVALID_DECLARATION`):** Remove any blank line or space before `<?xml`.
+## Minifier troubleshooting
 
-## Limits and resource protection
+**The size barely changed.** The file was already compact, or most of it is text.
 
-- Runs locally in browser memory (`10 MiB` hard input limit, Web Worker above `128 KiB`, `2,500`-level nesting cap, `500,000` nodes, `30 s` timeout). No external DTDs or entity fetches run.
+**Words are joined in the output.** See the case above.
+
+**The declaration is rejected.** `<?xml` has to be the first thing in the file. Remove the blank line or space before it.
+
+To read the result again, use the [XML Formatter](/xml-formatter).
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Nodes | `500,000` |
+
+Your XML is minified on your own device and is not uploaded to our servers.

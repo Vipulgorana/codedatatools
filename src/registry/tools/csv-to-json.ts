@@ -6,8 +6,7 @@ export default {
   slug: 'csv-to-json',
   name: 'CSV to JSON',
   icon: 'data_object',
-  shortDescription:
-    'Convert CSV or TSV rows to a JSON array without damaging IDs or large numbers.',
+  shortDescription: 'Turn CSV or TSV rows into JSON without damaging IDs or ZIP codes.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['convert csv to json', 'csv json converter', 'tsv to json'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['json-to-csv', 'json-formatter', 'json-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'CSV to JSON Converter – Convert CSV Online',
     description:
-      'Convert CSV or TSV to a JSON array in your browser. Detects the delimiter, reads quoted fields, and keeps leading zeros and long IDs exactly as written.',
+      'Convert CSV, TSV or semicolon files to a JSON array. ZIP codes, long IDs and trailing zeros survive, and uneven rows are reported instead of dropped.',
   },
   references: [
     {

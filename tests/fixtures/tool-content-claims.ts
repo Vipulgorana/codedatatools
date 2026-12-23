@@ -328,4 +328,75 @@ export const claims: readonly Claim[] = [
     quoted: false,
     code: 'XML_UNSUPPORTED_CHARACTER',
   },
+  // csv-to-json
+  {
+    tool: 'csv-to-json',
+    input: 'a,b\n "1",2',
+    quoted: false,
+    contains: ['" \\"1\\""'],
+  },
+  {
+    tool: 'csv-to-json',
+    input: 'a\n"12"\n12',
+    quoted: false,
+    contains: ['"a": 12\n  },\n  {\n    "a": 12'],
+  },
+  {
+    tool: 'csv-to-json',
+    input: 'a,a\n1,2',
+    quoted: false,
+    contains: ['"a (2)": 2'],
+    code: 'CSV_DUPLICATE_HEADER',
+  },
+  {
+    tool: 'csv-to-json',
+    input: 'a,b\n"x,2',
+    quoted: false,
+    code: 'CSV_UNTERMINATED_QUOTE',
+    message: 'A quoted field is never closed.',
+  },
+  // xml-formatter
+  {
+    tool: 'xml-formatter',
+    input: '<p><b>Bold</b> <i>Italic</i></p>',
+    quoted: false,
+    contains: ['<b>Bold</b>\n  <i>Italic</i>'],
+  },
+  // xml-minifier
+  {
+    tool: 'xml-minifier',
+    input: '<p><b>Bold</b> <i>Italic</i></p>',
+    output: '<p><b>Bold</b><i>Italic</i></p>',
+    quoted: false,
+  },
+  {
+    tool: 'xml-minifier',
+    input: '<p xml:space="preserve"><b>A</b> <i>B</i></p>',
+    quoted: false,
+    contains: ['</b> <i>'],
+  },
+  {
+    tool: 'xml-minifier',
+    input: '<p>Hello <b>you</b></p>',
+    output: '<p>Hello <b>you</b></p>',
+  },
+  // xml-validator
+  { tool: 'xml-validator', input: '<a href="/s?q=1&page=2"/>', code: 'XML_INVALID_ENTITY_REF' },
+  { tool: 'xml-validator', input: '<a width=10/>', code: 'XML_INVALID_ATTRIBUTE' },
+  { tool: 'xml-validator', input: '<ul></UL>', code: 'XML_TAG_MISMATCH' },
+  { tool: 'xml-validator', input: '<a/><b/>', code: 'XML_MULTIPLE_ROOTS' },
+  { tool: 'xml-validator', input: '<m:entry/>', code: 'XML_UNBOUND_NAMESPACE' },
+  // xml-to-json
+  {
+    tool: 'xml-to-json',
+    input: '<a id="1"><id>2</id></a>',
+    options: { attributePrefix: '' },
+    contains: ['"id": "1",\n    "id": "2"'],
+  },
+  {
+    tool: 'xml-to-json',
+    input: '<p>Hello <b>big</b> world</p>',
+    contains: ['"#text": "Hello  world"'],
+    code: 'XML_JSON_LOSSY_CONVERSION',
+  },
 ];

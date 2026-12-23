@@ -1,23 +1,33 @@
 ---
-definition: Validate XML syntax locally in your browser without sending documents to a server. XML Validator checks XML 1.0 well-formedness and Namespaces in XML 1.0, pinpointing the first syntax error with 1-based line, Unicode code-point column, and direct editor jump. It checks syntax only, not XSD or DTD schemas.
+headings:
+  definition: What does well formed mean?
+  steps: How to validate an XML file
+  examples: Documents that pass
+  options: Validation options
+showExampleSizes: false
+definition: |-
+  A parser stops at the first broken rule of XML syntax, often with a message that is hard to place. XML Validator shows that first error with its line and column and takes you there.
+
+  It checks that the document is well formed, including namespace prefixes. It does not check it against a DTD or an XSD.
 steps:
-  - Paste XML into Input XML, drop or upload an .xml file, or click Sample.
-  - Click Validate XML or press Ctrl/⌘+Enter.
-  - Review the validation report (root tag, element count, attribute count, depth) or click Jump to line/column on errors.
+  - Paste the document into Input XML, or upload an .xml file.
+  - Select Validate XML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - If there is an error, select the line and column to jump to it.
+  - Fix it and validate again, because later errors appear one at a time.
 examples:
-  - title: Check XML 1.0 well-formedness and namespaces
+  - title: A feed with a namespace
     input: |
-      <?xml version="1.0" encoding="UTF-8"?>
-      <catalog xmlns:bk="urn:books">
-        <bk:book id="101"><title>Clean XML</title></bk:book>
-      </catalog>
-    note: Well-formed documents report element counts, attributes, and nesting depth clearly separated from schema checks.
-  - title: Validate comments, CDATA, and numeric character references
-    input: '<entry><!-- safe comment --><value>&#x03A9; &amp; &lt;ok&gt;</value><![CDATA[raw <tag>]]></entry>'
-    note: Predefined XML entities and valid Unicode references pass without DTD loading.
+      <feed xmlns:m="urn:m">
+        <m:entry id="1"/>
+        <m:entry id="2"/>
+      </feed>
+    note: 'The report names the root element and counts three elements and three attributes, including the namespace declaration.'
+  - title: Entities and CDATA
+    input: '<entry><value>&#x3A9; &amp; &lt;ok&gt;</value><![CDATA[a < b && c]]></entry>'
+    note: 'Numeric references and the five built-in entities are accepted. Inside CDATA, < and & need no escaping.'
 options:
   - name: Auto-process on input
-    description: Disabled on first load. Enable to validate as you type up to 512 KiB.
+    description: Off on first visit. Validates again shortly after you stop typing.
 errorReference:
   - code: XML_EMPTY_INPUT
     description: 'Input is empty or whitespace only.'
@@ -72,12 +82,14 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info notice: leading UTF-8 BOM stripped.'
 faq:
-  - question: What is the difference between XML well-formedness and schema validation?
-    answer: Well-formedness verifies structural XML 1.0 rules (matching tags, valid names, quoted attributes, escaped < and &, bound namespace prefixes, single root). Schema validation checks element names, data types, and cardinality against an XSD, DTD, or RelaxNG grammar, which this tool does not run.
-  - question: Does XML Validator retrieve external DTDs or entities?
-    answer: No. All checks execute strictly in local browser memory with DOCTYPE and external entity resolution disabled to prevent Billion Laughs expansion and external requests.
-  - question: 'Why is &nbsp; an error in XML when it works in HTML?'
-    answer: 'XML predefines only five named entities: &amp;, &lt;, &gt;, &quot; and &apos;. Names such as &nbsp; come from HTML and would need a DTD, which this tool does not load. Use the numeric reference &#160; instead.'
+  - question: My file passes here but the application rejects it. Why?
+    answer: 'The application probably checks it against a schema: a required element is missing, or a value has the wrong type. Use a validator that reads your XSD.'
+  - question: Why is only one error shown?
+    answer: 'After a syntax error the rest of the document cannot be read reliably, so further messages would often be false.'
+  - question: Can I validate HTML with it?
+    answer: 'Only if the page is written as XHTML. Ordinary HTML allows things XML forbids, such as <br> without a closing slash.'
+  - question: Does a BOM make the file invalid?
+    answer: 'No. A byte order mark at the start is removed before parsing, and a note says so.'
 relatedGuideIds: []
 review:
   status: approved
@@ -85,17 +97,33 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Five errors and their fixes
 
-- Catching unclosed tags, duplicate namespace-qualified attributes, or unescaped `&`/`<` characters before parsing feeds in production services.
-- Verifying exported XML files obey XML 1.0 character and namespace rules locally without uploading sensitive payloads.
+| Text | Problem | Fix |
+| --- | --- | --- |
+| `<a href="/s?q=1&page=2"/>` | A bare `&` | Write `&amp;` |
+| `<a width=10/>` | Value without quotes | `width="10"` |
+| `<ul></UL>` | Names differ in case | `</ul>` |
+| `<a/><b/>` | Two root elements | Wrap both in one |
+| `<m:entry/>` | Prefix never declared | Add `xmlns:m="..."` |
 
-## Common errors and troubleshooting
+Once the file passes, you can indent it with the [XML Formatter](/xml-formatter) or turn it into JSON with [XML to JSON](/xml-to-json).
 
-- **Bare ampersand (`XML_INVALID_ENTITY_REF`):** Write `&` as `&amp;`, which is commonly missed in URLs.
-- **Unquoted attribute (`XML_INVALID_ATTRIBUTE`):** HTML allows `width=10`, but XML requires `width="10"`.
-- **Multiple roots (`XML_MULTIPLE_ROOTS`):** Wrap the fragments in one parent element.
+## Validator troubleshooting
 
-## Limits and resource protection
+**The column points at a place that looks correct.** The mistake is often earlier: an unclosed tag is noticed only when a different closing tag arrives.
 
-- Runs fail-fast well-formedness checks locally (`10 MiB` hard limit, Web Worker above `128 KiB`, `2,500` nesting depth, `500,000` nodes, `30 s` timeout). No XSD/DTD schema checking or external network lookups occur.
+**"XML declaration may only appear at byte 0".** Something precedes `<?xml`, often a blank line added by a script.
+
+**A comment is rejected.** XML does not allow `--` inside a comment.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Nodes | `500,000` |
+
+Validation runs locally. The document is not sent to our servers, and no DTD or schema is downloaded.
