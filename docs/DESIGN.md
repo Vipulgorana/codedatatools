@@ -194,7 +194,7 @@ Sections in order (`ToolDocumentation.astro`): What does X do? · Related guides
 
 ### 5.11 Directory & category [R screens 4, 6]
 Directory: H1 "All Developer Tools" + count, category tablist filter, grid/list toggle, reset filters, cards with star. Pagination shown in mockup; production omits it until ADR-018 threshold.
-Category: breadcrumb, H1 + count badge, description, in-category filter, task-grouped `h3` sections with 4-col grid, related categories (with counts) and technical guides.
+Category: breadcrumb, H1 + count badge, description, in-category filter, task-grouped `h3` sections with 4-col grid, related categories (with counts) and technical guides, each with its description (founder, 2026-12-23).
 
 ## 6. Accessibility specifications
 

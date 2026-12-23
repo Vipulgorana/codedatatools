@@ -6,7 +6,7 @@ export default {
   slug: 'sql-formatter',
   name: 'SQL Formatter',
   icon: 'database',
-  shortDescription: 'Lay out SQL clause by clause without touching strings or placeholders.',
+  shortDescription: 'Format SQL clause by clause without changing strings or placeholders.',
   primaryCategory: 'sql-tools',
   secondaryCategories: [],
   aliases: ['sql beautifier', 'pretty print sql', 'format sql', 'tsql formatter'],

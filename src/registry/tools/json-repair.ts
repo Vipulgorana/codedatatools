@@ -7,7 +7,7 @@ export default {
   name: 'JSON Repair',
   icon: 'tune',
   shortDescription:
-    'Fix common mistakes such as trailing commas and single quotes, and see each change.',
+    'Fix common JSON mistakes such as trailing commas and single quotes, and see each change.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['fix json', 'repair malformed json'],

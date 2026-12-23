@@ -6,7 +6,7 @@ export default {
   slug: 'sql-minifier',
   name: 'SQL Minifier',
   icon: 'compress',
-  shortDescription: 'Put SQL on one line without breaking strings, hints or comments.',
+  shortDescription: 'Minify SQL to one line without breaking strings, hints or comments.',
   primaryCategory: 'sql-tools',
   secondaryCategories: [],
   aliases: ['compress sql', 'minify sql'],

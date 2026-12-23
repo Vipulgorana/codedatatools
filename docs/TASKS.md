@@ -152,7 +152,7 @@ Ongoing.
 
 **JSON guides (founder, 2026-12-23: "Okay continue"):** `fix-invalid-json` is rewritten around real error messages, and `large-numbers-in-json` is new and published in the registry. Eight JSON, CSV and number pages link to the new guide, and the JSON guides link to each other. No page-by-page review is recorded. `tests/unit/guide-content.test.ts` checks the JavaScript messages, values and tool claims. The Python, Go, PHP and jq results were run by hand on Python 3.13, 64-bit PHP and jq 1.7.
 
-**Guide links and sharing images (founder request, 2026-12-23):** new guide `jwt-base64url`; `twitter:image` on every page; a sharing image per guide; related guides moved up on tool pages; tool and guide links go both ways. The leads of URL Encoder, URL Decoder, Case Converter and Hash Generator now say what the tool does. The Python results in the new guide were run by hand; `tests/unit/guide-content.test.ts` checks the rest.
+**Guide links and sharing images (founder request, 2026-12-23):** new guide `jwt-base64url`; `twitter:image` on every page; a sharing image per guide; related guides moved up on tool pages; tool and guide links go both ways. The leads of URL Encoder, URL Decoder, Case Converter, Hash Generator, JSON Repair, JSON to TypeScript, HTML Entity Encoder, Regex Tester, SQL Formatter and SQL Minifier now say what the tool does. The Python results in the new guide were run by hand; `tests/unit/guide-content.test.ts` checks the rest.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

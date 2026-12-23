@@ -5,7 +5,7 @@ export default {
   slug: 'regex-tester',
   name: 'Regex Tester',
   icon: 'regular_expression',
-  shortDescription: 'Try a JavaScript regular expression and inspect matches and groups.',
+  shortDescription: 'Test a JavaScript regular expression and see its matches and capture groups.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
   aliases: ['regular expression tester', 'regexp tester', 'js regex tester'],
