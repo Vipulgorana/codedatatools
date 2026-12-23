@@ -788,4 +788,25 @@ export const claims: readonly Claim[] = [
     quoted: false,
     contains: ['Property "b" is not allowed here'],
   },
+  // svg-viewer
+  { tool: 'svg-viewer', input: '<button><svg/></button>', quoted: false, code: 'SVG_NOT_FOUND' },
+  {
+    tool: 'svg-viewer',
+    input: '<svg fill={color}/>',
+    quoted: false,
+    code: 'XML_INVALID_ATTRIBUTE',
+  },
+  {
+    tool: 'svg-viewer',
+    input: '<svg xmlns="http://www.w3.org/2000/svg"><text>&nbsp;</text></svg>',
+    quoted: false,
+    code: 'XML_UNKNOWN_ENTITY',
+  },
+  {
+    tool: 'svg-viewer',
+    input: '<svg viewBox="0 0 1 1"><path/></svg>',
+    quoted: false,
+    output: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path/></svg>',
+    code: 'SVG_NAMESPACE_ADDED',
+  },
 ];

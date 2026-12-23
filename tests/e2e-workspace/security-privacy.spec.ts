@@ -24,11 +24,12 @@ const PAYLOADS: Record<string, string> = {
   // Used as the schema and as the data: the missing property puts the name into an error message.
   'json-schema-validator': JSON.stringify({ title: MARKUP, required: [MARKUP] }),
   'image-to-base64': SVG,
+  'svg-viewer': SVG,
   'base64-to-image': `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`,
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
-const DRAWS_IMAGE = new Set(['image-to-base64', 'base64-to-image']);
+const DRAWS_IMAGE = new Set(['image-to-base64', 'base64-to-image', 'svg-viewer']);
 function payloadFor(id: string): string {
   const special = PAYLOADS[id];
   if (special) return special;
@@ -41,7 +42,7 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(50);
+  expect(TOOLS).toHaveLength(51);
 });
 
 // HTML Viewer renders its input on purpose; tests/e2e-html-css/html-viewer.spec.ts covers it (ADR-050).

@@ -12,7 +12,7 @@ export default {
   aliases: ['base64 image decoder', 'data uri to image', 'base64 to png', 'base64 to jpg'],
   template: 'transform',
   io: { input: ['base64'], output: ['binary'] },
-  relatedToolIds: ['image-to-base64', 'base64-decoder', 'html-viewer'],
+  relatedToolIds: ['image-to-base64', 'base64-decoder', 'svg-viewer', 'html-viewer'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

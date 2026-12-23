@@ -53,7 +53,7 @@ The media type in the data URI comes from the first bytes of the file, not from 
 ## Common errors and troubleshooting
 
 - **The file is not recognized:** Check that it opens in an image viewer. To encode any other kind of file, use Base64 Encoder.
-- **The SVG does not appear in the page:** An embedded SVG needs `xmlns="http://www.w3.org/2000/svg"` on its first element. Code copied from an HTML page often lacks it.
+- **The SVG does not appear in the page:** An embedded SVG needs `xmlns="http://www.w3.org/2000/svg"` on its first element. Code copied from an HTML page often lacks it. [SVG Viewer](/svg-viewer) adds it and shows the drawing.
 - **The image is blocked on a live site:** The Content Security Policy of that site must allow `data:` under `img-src`.
 - **The image does not show in an email:** Several email programs remove data URIs. Attach or host the image instead.
 

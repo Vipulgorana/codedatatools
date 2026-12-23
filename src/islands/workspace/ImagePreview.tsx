@@ -2,7 +2,7 @@
  * The only place where user image bytes are drawn (ADR-051, SECURITY.md §3). ESLint bans <img> in
  * every other island. An <img> runs no scripts and loads no other files, also for SVG.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { encodeBase64Bytes } from '../../engines/base64-shared';
 import {
   describeImage,
@@ -10,6 +10,7 @@ import {
   previewVerdict,
   type ImageInfo,
 } from '../../engines/image-shared';
+import { ToolbarButton } from './parts';
 
 const REASONS = {
   'too-large': `No preview: the image has more than ${(MAX_PREVIEW_PIXELS / 1e6).toLocaleString('en-US')} million pixels.`,
@@ -58,6 +59,116 @@ export function ImagePreview({ bytes, info }: { bytes: Uint8Array; info: ImageIn
             alt={`Preview: ${describeImage(info)}`}
             className="max-h-full max-w-full object-contain"
             onError={() => setFailedBytes(bytes)}
+            data-image-preview
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32];
+/** Longest side drawn while zooming, so that a large drawing cannot use up the memory. */
+const MAX_DRAWN_SIDE = 8_000;
+
+const BACKDROPS = {
+  checker: { label: 'Checkerboard', className: 'bg-image-checker' },
+  white: { label: 'White', className: 'bg-white' },
+  black: { label: 'Black', className: 'bg-black' },
+} as const;
+type Backdrop = keyof typeof BACKDROPS;
+
+/** An SVG drawn at any zoom. `markup` needs its own width, height and viewBox (ADR-057). */
+export function SvgCanvas({
+  markup,
+  width,
+  height,
+}: {
+  markup: string;
+  width: number;
+  height: number;
+}) {
+  const image = useRef<HTMLImageElement>(null);
+  /** null fits the drawing into the panel. */
+  const [zoom, setZoom] = useState<number | null>(null);
+  const [backdrop, setBackdrop] = useState<Backdrop>('checker');
+  const [failedMarkup, setFailedMarkup] = useState<string | null>(null);
+  const failed = failedMarkup === markup;
+  const src = useMemo(
+    () =>
+      `data:image/svg+xml;base64,${encodeBase64Bytes(new TextEncoder().encode(markup)).output ?? ''}`,
+    [markup],
+  );
+  const largest = Math.max(width, height);
+  const steps = ZOOM_STEPS.filter((z) => z <= 1 || z * largest <= MAX_DRAWN_SIDE);
+
+  /** The zoom on screen, also while the drawing is fitted. */
+  const shown = () => {
+    const el = image.current;
+    return zoom ?? (el ? Math.min(el.clientWidth / width, el.clientHeight / height) : 1);
+  };
+  const larger = () => setZoom(steps.find((z) => z > shown() * 1.01) ?? steps.at(-1) ?? 1);
+  const smaller = () => setZoom(steps.findLast((z) => z < shown() * 0.99) ?? steps[0] ?? 1);
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-xs" role="group" aria-label="View">
+        <ToolbarButton icon="zoom_out" variant="secondary" onClick={smaller}>
+          Smaller
+        </ToolbarButton>
+        <ToolbarButton icon="zoom_in" variant="secondary" onClick={larger}>
+          Larger
+        </ToolbarButton>
+        <ToolbarButton
+          icon="fit_screen"
+          variant="secondary"
+          pressed={zoom === null}
+          onClick={() => setZoom(null)}
+        >
+          Fit
+        </ToolbarButton>
+        <span className="text-center font-mono text-mono-sm tabular-nums" role="status">
+          {zoom === null ? '' : `${Math.round(zoom * 100)}%`}
+        </span>
+        <label className="inline-flex min-h-control items-center gap-xs text-label-md">
+          <span>Background</span>
+          <select
+            className="min-h-control rounded-base border border-border-input bg-surface px-sm text-body-sm"
+            value={backdrop}
+            onChange={(e) => setBackdrop(e.target.value as Backdrop)}
+          >
+            {Object.entries(BACKDROPS).map(([id, { label }]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {failed ? (
+        <p className="text-body-sm text-on-surface-secondary" data-image-failed>
+          Your browser cannot draw this SVG.
+        </p>
+      ) : (
+        <div
+          role="region"
+          aria-label="Drawing"
+          // Scrolls when zoomed in, so it must be reachable by keyboard.
+          // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+          tabIndex={0}
+          className={`flex min-h-48 flex-1 overflow-auto rounded-sm border border-border-input p-sm ${BACKDROPS[backdrop].className}`}
+          data-backdrop={backdrop}
+        >
+          <img
+            ref={image}
+            src={src}
+            alt="Your SVG"
+            {...(zoom !== null && {
+              width: Math.max(1, Math.round(width * zoom)),
+              height: Math.max(1, Math.round(height * zoom)),
+            })}
+            className={zoom === null ? 'size-full object-contain' : 'm-auto max-w-none shrink-0'}
+            onError={() => setFailedMarkup(markup)}
             data-image-preview
           />
         </div>

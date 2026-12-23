@@ -516,3 +516,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Evidence.** The official test suite runs in `suite.test.ts`: 6,865 cases pass. Not run: files about features we do not have (remote files, custom vocabularies, content decoding, `idn-hostname`) and 39 cases that need another document, counted in the test.
 
 **Consequences.** We maintain the validator ourselves; a new draft means work. Checking is recursive, so nesting is limited to 200 levels. The founder approved publishing it on 2026-12-23.
+
+## ADR-057 SVG tools: one reader, drawn only as an image — Proposed (founder allowed the recommended tools, 2026-12-23; Prompt 26)
+
+**Context.** SVG Viewer and SVG to PNG need the size of a drawing, plain warnings and a preview of unknown files. `ADR-051` allows user images in an `<img>` only.
+
+**Decision.**
+1. `src/engines/svg-shared` reads the file with the existing XML parser. No new dependency.
+2. The drawing is a copy, not the user's bytes: root element only, with an explicit `width`, `height` and `viewBox`. The DOCTYPE is removed. Entities with plain text are replaced first, because old Illustrator files name their namespaces that way; nested and external entities are errors. The browser therefore never sees an entity.
+3. The copy is shown by `SvgCanvas` in `ImagePreview.tsx`, through a `data:` address (`ADR-051` rule 3).
+4. Elements are counted with every `<use>` and `url(#…)` reference followed. Above 200,000 nothing is drawn. The number is chosen, not measured.
+5. Missing `xmlns` and `xmlns:xlink` are added to the output, with a warning. Nothing else in the user's code changes.
+6. SVG tools live under HTML Tools. An image category would need more members than these.
+
+**Consequences.** A warning list is not a security scanner, and the page says so. Costly filters are not counted, so such a file can still be slow to draw.
