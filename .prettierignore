@@ -10,3 +10,5 @@ docs/
 playwright-report/
 test-results/
 dist-fixtures/
+# One specification example per line, as published.
+tests/fixtures/commonmark-0.31.2.json

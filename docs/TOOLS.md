@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (47 tools, 10 categories)
+## 3. Provisional catalogue (48 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
 
@@ -74,9 +74,10 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Binary Translator | transform | S | in-house (ADR-051) | UTF-8, not one character per byte; error positions |
 | Hex to Text | transform | S | in-house (ADR-051) | Accepts `0x`, `\x`, colons, commas and spaces |
 
-### HTML (`/html-tools`) — 5
+### HTML (`/html-tools`) — 6, of which 1 is a new draft
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
 | HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Static preview in a locked frame; no scripts and no remote files |
+| Markdown Viewer (draft) | transform (Preview and HTML views) | L | in-house (ADR-055) | CommonMark and GFM rules; preview without parsing HTML; no remote images |
 | HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
@@ -309,6 +310,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **YAML to JSON** — Out: JSON (array for multi-document, opt). Edge: non-string keys (stringified + warning), timestamps (kept as strings in core schema), big ints, anchors. Tests: YAML test-suite subset (licence check) / fixtures. Docs: type mapping table.
 
 **HTML Viewer** (`transform` with its own preview panel, because only one tool needs it) — In: HTML text or file. Out: rendered static page. Opt: phone width (390 px). How: `srcdoc` frame, rules in ADR-050. Edge: fragments, pages with their own CSP, large pages. Lim: 2 MiB. Sec: SECURITY.md §3 exception. Tests: hostile page in every browser. Docs: what is shown and what is blocked.
+**Markdown Viewer** (`transform` with `outputView`) — In: Markdown text or file. Out: live preview and HTML. Opt: content only or full page; source HTML as text (default) or kept in the output. How: ADR-055. Edge: raw HTML, script links, front matter, deep nesting. Lim: 2 MiB, automatic up to 256 KiB, preview up to 50,000 elements. Sec: SECURITY.md §3. Tests: CommonMark examples, hostile input. Docs: supported syntax and what GitHub adds.
 
 ### Developer utilities
 **Regex Tester** (`regex`) — In: pattern, flags, test text. Out: matches, groups (named), indices; optional replace preview. How: platform `RegExp` in worker with hard timeout; terminate on timeout. Edge: invalid pattern → error message from engine; zero-length matches; `v` flag availability per browser (feature-detect). Sec: ReDoS contained by timeout. Tests: fixtures; timeout test with catastrophic pattern. Docs: JavaScript flavour only; flag meanings.

@@ -20,6 +20,7 @@ export type DataFormat =
   | 'csv'
   | 'sql'
   | 'html'
+  | 'markdown'
   | 'css'
   | 'text'
   | 'binary'

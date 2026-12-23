@@ -449,3 +449,11 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Removed:** the operator's name and country, and the governing-law clause that depended on the country (`docs/legal/README.md`). About no longer has the four cards; Contact keeps its cards, because they are links.
 - **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
 - **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.
+
+## 37. Markdown Viewer (2026-12-23)
+
+- **Scope:** one draft tool (ADR-055). Published pages, routes and counts are unchanged. `ToolWorkspace` gained two optional settings, `outputView` and `wrapInput`; tools that do not set them render as before.
+- **Engine:** `src/engines/markdown-render/index.test.ts` runs the 652 examples of CommonMark 0.31.2 (`tests/fixtures/commonmark-0.31.2.json`, CC-BY-SA-4.0, test data only, not shipped), GFM cases, 20,000 random hostile documents whose output may contain only expected tags, and 17 inputs that make a careless parser slow.
+- **Browser:** `tests/e2e-html-css/markdown-viewer.spec.ts` checks live updates, scroll position, both views, download, 320 px and axe. One test loads scripts, frames, styles, images and script links and expects no script, request or connection.
+- **Benchmarks** (`tests/perf/markdown.perf.ts`, Node 22.24 in a Linux container, median of 5): 32 KiB 8.5 ms, 256 KiB 42 ms, 2 MiB 333 ms. In Chromium, one key press in a 256 KiB document (about 37,600 elements) blocked the page for 121 ms.
+- **Not covered:** phones, screen readers, and Firefox and WebKit until the hosted run on `main`.
