@@ -7,7 +7,7 @@ headings:
 definition: |-
   A YAML formatter rewrites a YAML file with consistent indentation, so you can see at a glance which settings belong together. In YAML that matters more than in most formats, because indentation is the structure. Move a line two spaces to the left and it can end up under a different parent.
 
-  Say a Compose file has been edited by three people with three different editors. This tool reads it, writes every level with 2 or 4 spaces and expands inline lists such as [80, 443] to one item per line. Anchors, aliases, multiple documents and most comments are kept.
+  Say a Compose file has been edited by three people with three different editors. This tool reads it, writes every level with 2 or 4 spaces and expands inline lists such as [80, 443] to one item per line. Anchors, aliases, comments and multiple documents are kept.
 
   If the input has a syntax error, you get the line, the column and a short explanation, and no output. The tool does not guess what you meant, so the correction is yours to make.
 steps:
@@ -68,9 +68,9 @@ options:
   - name: 'Indent: 2 spaces (default)'
     description: Works for any file and is what most Kubernetes, Compose and GitHub Actions examples use.
   - name: 'Indent: 4 spaces'
-    description: Useful when a project already uses 4 spaces for its settings files. Do not use it for files with lists of objects, such as Kubernetes containers or GitHub Actions steps. If a list item has more than one key, the 4-space output is currently not valid YAML.
+    description: Pick this when a project already uses 4 spaces, so that formatting does not touch every line. The keys of a list item still line up with the first key after the hyphen.
   - name: 'Preserve # comments (on by default)'
-    description: 'Keeps most comments. When it is off, every comment is removed and the values stay the same. A line starting with # inside a multiline string is text, so it stays either way.'
+    description: 'Keeps every comment next to the entry it belongs to. When it is off, every comment is removed and the values stay the same. A line starting with # inside a multiline string is text, so it stays either way.'
   - name: Auto-process on input (off by default)
     description: Formats shortly after you stop typing, for input up to 256 KiB. Larger input waits for the Format YAML button. Your browser remembers whether this is on.
 errorReference:
@@ -79,9 +79,9 @@ errorReference:
   - code: YAML_TAB_INDENT
     description: 'A line is indented with a tab. Use spaces.'
   - code: YAML_BAD_INDENT
-    description: 'A line is indented further than the entries around it allow. Values that continue on the next line without | or > are also reported here, although YAML allows them.'
+    description: 'A line is indented further than the entries around it allow.'
   - code: YAML_UNCLOSED_STRING
-    description: 'A quoted value has no closing quote on the same line. YAML lets quoted text continue on the next line, but this tool does not support that.'
+    description: 'A quoted value has no closing quote. Text that continues on the next line must be indented further than its key.'
   - code: YAML_UNCLOSED_FLOW
     description: 'An inline list or mapping has no closing bracket, or a comma is missing between two entries.'
   - code: YAML_INVALID_ESCAPE
@@ -120,9 +120,9 @@ faq:
   - question: Can this tool fix YAML indentation automatically?
     answer: 'It makes valid indentation consistent, but it does not repair broken indentation. A misplaced line could belong to either of two parents, and only you know which. The error message shows where to look. A line in the wrong place can also be valid YAML, and then no formatter will notice it.'
   - question: Should I use two or four spaces in YAML?
-    answer: 'Both are valid. YAML asks only that entries of the same mapping or list line up and that nested ones are indented further. Two spaces are common, partly because nested files stay narrower. In this tool, choose 2 spaces for any file that has lists of objects.'
+    answer: 'Both are valid. YAML asks only that entries of the same mapping or list line up and that nested ones are indented further. Two spaces are common, partly because deeply nested files stay narrower. Follow what the project already uses.'
   - question: Can I format YAML without removing comments?
-    answer: 'Mostly. Comments at the top of the file and at the end of a line with a value are kept. Some comments on their own line are lost, for example one between two services in a Compose file. Compare the output with your original before you replace it.'
+    answer: 'Yes. Preserve # comments is on by default. Comments keep their text and stay with the entry they describe, but their indentation changes with it. Comments inside a bracketed list move above the list when it is expanded.'
   - question: Does it validate Kubernetes or Docker Compose files?
     answer: 'No. It checks YAML syntax only. A manifest with a misspelled field or an image that does not exist can format without an error. Use kubectl apply --dry-run=server for Kubernetes and docker compose config for Compose.'
   - question: Can I format several YAML documents in one file?
@@ -130,7 +130,7 @@ faq:
   - question: Why are yes, no, on and off treated as strings?
     answer: 'In the YAML 1.2 Core Schema only true and false are booleans, also written True, TRUE, False or FALSE. Parsers that follow YAML 1.1, such as PyYAML, also read yes, no, on and off as booleans. The formatter leaves these words as you wrote them. Quote them if you mean text.'
   - question: Can formatting change the meaning of my YAML?
-    answer: 'It should not, and for ordinary settings files the values stay the same. There are exceptions, including the 4-space setting with lists of objects, anchors on list items, and comments inside brackets. They are listed under "What to check before you replace a file".'
+    answer: 'It is built not to. Keys, values, order, anchors and quotes are kept, and our tests compare the data before and after formatting with a second YAML parser. The file will not be identical, because blank lines are removed and empty values are written as null.'
   - question: What is the difference between YAML and YML?
     answer: 'Only the file extension. Both .yaml and .yml hold the same format, and RFC 9512 names .yaml as the preferred one. Some programs look for one exact name, so check their documentation before renaming a file.'
 relatedGuideIds: []
@@ -176,7 +176,7 @@ Quotes make it plain text:
 
 Colons without a space after them don't need quotes. `http://localhost:8080` and `12:30` work as they are.
 
-A missing space is a mistake too. `port:8080` is one piece of text, not a key with a value. On the first line of a file this may not be reported: the output is then split in two by a `---` that you didn't write.
+A missing space is a mistake too. `port:8080` is one piece of text, not a key with a value.
 
 ### What happens when a YAML key appears twice
 
@@ -186,7 +186,7 @@ Keys in a mapping must be unique, but programs handle a repeated one differently
 port: 80
 image: nginx:1.27</code></pre>
 
-This tool shows a warning and leaves both lines in the output, which is still not valid YAML. Delete the one you don't want. Repeated keys inside `{ }`, and a repeat of the first key in a list item, are not detected.
+This tool shows a warning and leaves both lines in the output, which is still not valid YAML. Delete the one you don't want.
 
 ### Unclosed quotes and brackets
 
@@ -200,22 +200,16 @@ A value that starts with `{{`, as in Ansible templates, needs quotes around all 
 
 Tags such as `!Ref` in CloudFormation or `!vault` in Ansible are valid YAML, but this tool accepts only the standard ones and stops with an error. Format those files with an editor or linter that knows the tag.
 
-## What to check before you replace a file
+## What changes besides indentation
 
-The formatter builds the file again from what it has read, so more than the indentation changes:
+The formatter builds the file again from what it has read. Expect these differences:
 
-- Blank lines are removed, and there is no line break at the end of the output.
+- Blank lines are removed, and the file ends with one line break.
 - Empty values are written as `null`.
-- Quoted keys get single quotes, and escapes such as `\u00e9` may become the character itself.
+- Inline lists and mappings are expanded. Comments inside the brackets move above the list.
+- An unquoted or quoted value that runs over several lines is joined. Multiline strings with `|` or `>` keep their lines.
 
-A few inputs lose information at the moment. Compare the output with your original if the file has any of these:
-
-- **Comments on their own line** that come first inside a nested block, directly after one, at the end of a document or next to a `---` line. They are dropped.
-- **Comments inside brackets** that span several lines. They are dropped, and one between two values can damage the value after it.
-- **An anchor on a list or mapping that is itself a list item**, such as `- &web`. The anchor is dropped, and aliases to it stop working.
-- **Multiline strings** that start with `|+`, or that have a comment after the `|`. The first can lose blank lines at its end, and the second gets the comment added to its text.
-
-Some valid YAML is refused or misread: values that continue on the next line without `|` or `>`, lists nested on one line (`- - item`), `|2` style indentation hints and `%YAML` directives.
+Quotes, escapes, number formats and the order of keys stay as you wrote them.
 
 ## Practical use cases
 

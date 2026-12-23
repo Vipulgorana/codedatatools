@@ -357,6 +357,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision & authorization boundary:** Ship Option B (in-house YAML 1.2 Core Schema parser) keeping zero unapproved runtime dependencies in `package.json`, while keeping `yaml@2.9.1` in `devDependencies` as the independent unit-test spec oracle. Surface Option A cleanly here for founder review should full CST preservation on exotic flow/explicit-key edge cases later justify promoting `yaml@2.9.1`.
 
+**Update 2026-12-23 (engine fixes).** Formatting could write invalid YAML (4-space lists of mappings), drop comments and drop anchors on list items. `src/engines/yaml-shared/roundtrip.test.ts` now compares the data before and after formatting with `yaml@2.9.1`, for hand-written cases and 1,500 generated documents. YAML to JSON shares the parser, so folded (`>`) strings now follow the specification there too.
+
 ## ADR-046 Cron Expression Parser: external cron libraries vs. in-house 5-field POSIX parser — Accepted (founder, 2026-12-22; Prompt 18C)
 
 **Context (`AGENTS R3`, `TOOLS.md §6`, Prompt 18C).** External packages (`cron-parser`, `croner`, `cronstrue`) add ~15–150 KiB gzipped runtime payloads (especially with IANA timezone helpers) and require founder authorization under `AGENTS R3`. Meanwhile browser-native `Intl.DateTimeFormat` already ships full IANA timezone + DST tables cleanly.

@@ -7,7 +7,7 @@ export default {
   name: 'YAML Formatter',
   icon: 'tune',
   shortDescription:
-    'Format YAML with consistent indentation and find syntax errors. Most comments, anchors and aliases are kept, and everything runs in your browser.',
+    'Format YAML with consistent indentation and find syntax errors. Comments, anchors and aliases are kept, and everything runs in your browser.',
   primaryCategory: 'yaml-tools',
   secondaryCategories: [],
   aliases: ['yaml beautifier', 'pretty print yaml', 'yaml validator', 'yml formatter'],
@@ -28,7 +28,7 @@ export default {
   seo: {
     title: 'YAML Formatter Online – Beautify YAML 1.2',
     description:
-      'Format YAML online with 2 or 4 spaces, find syntax errors by line and keep most comments. Your YAML is processed locally in your browser.',
+      'Format YAML online with 2 or 4 spaces, find syntax errors by line and keep your comments. Your YAML is processed locally in your browser.',
   },
   references: [
     {

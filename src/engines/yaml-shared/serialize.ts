@@ -6,10 +6,12 @@ import {
   YAML_MAX_ALIAS_EXPANSIONS,
   YAML_MAX_EXPANDED_NODES,
   type YamlDocument,
+  type YamlMapEntry,
   type YamlMapNode,
   type YamlNode,
   type YamlPos,
   type YamlScalarNode,
+  type YamlSeqItem,
   type YamlSeqNode,
 } from './parser';
 
@@ -23,9 +25,6 @@ export interface YamlToJsonOptions {
   multiDocument?: 'array' | 'first';
 }
 
-const CORE_AMBIGUOUS_PLAIN_RE =
-  /^(?:null|Null|NULL|~|true|True|TRUE|false|False|FALSE|[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+|[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?|\.?inf|[+-]\.inf|\.nan)$/i;
-
 /**
  * Rewrites a YAML Core decimal as an RFC 8259 number without changing its digits' value: drops a
  * leading "+", redundant leading zeros (012) and an empty fraction (5.), and adds a missing
@@ -38,228 +37,186 @@ function toJsonNumber(raw: string): string {
   return `${m[1] === '-' ? '-' : ''}${int}${m[3] ? `.${m[3]}` : ''}${m[4] ?? ''}`;
 }
 
-function needsQuotesForScalar(node: YamlScalarNode): boolean {
-  const v = node.value;
-  if (node.resolvedType === 'str' && node.style !== 'plain') {
-    // Keep quoted if empty, looks like bool/null/number in Core or 1.1, or contains unsafe YAML chars
-    if (
-      v === '' ||
-      CORE_AMBIGUOUS_PLAIN_RE.test(v) ||
-      /^(?:yes|no|on|off|y|n)$/i.test(v) ||
-      /[:#[\]{}&*!|>'%@`?]/.test(v) ||
-      /^\s|\s$/.test(v) ||
-      v.includes('\n')
-    ) {
-      return true;
-    }
-    return false;
-  }
-  return false;
+const singleQuoted = (text: string): string => `'${text.replace(/'/g, "''")}'`;
+
+/** Tag and anchor, each followed by a space. */
+function propsOf(node: YamlNode): string {
+  return `${node.explicitTag ? `${node.explicitTag} ` : ''}${node.anchor ? `&${node.anchor} ` : ''}`;
 }
 
-function formatScalarText(node: YamlScalarNode, indentStr: string): string {
-  const props = `${node.explicitTag ? `${node.explicitTag} ` : ''}${node.anchor ? `&${node.anchor} ` : ''}`;
-
-  if (node.resolvedType !== 'str') {
-    if (node.raw === '') return `${props}null`;
-    return `${props}${node.raw}`;
+/** A scalar on one line. Quoted values keep the exact text they were written with. */
+function scalarText(node: YamlScalarNode): string {
+  if (node.source !== undefined && !node.source.includes('\n')) return node.source;
+  if (node.style === 'plain' && !node.value.includes('\n')) {
+    if (node.raw !== '') return node.raw;
+    return node.resolvedType === 'str' ? '""' : 'null';
   }
-
-  if (node.style === 'literal' || node.style === 'folded') {
-    const bodyLines = node.value.split('\n');
-    if (bodyLines.length > 1 || node.value.includes('\n')) {
-      const hasTrailing = node.value.endsWith('\n');
-      const lines = hasTrailing ? bodyLines.slice(0, -1) : bodyLines;
-      const chomp = hasTrailing ? '' : '-';
-      const header = node.style === 'literal' ? `|${chomp}` : `>${chomp}`;
-      return `${props}${header}\n${lines.map((l) => (l === '' ? '' : `${indentStr}${l}`)).join('\n')}`;
-    }
-  }
-
-  const hasControl = (() => {
-    for (let i = 0; i < node.value.length; i++) {
-      const c = node.value.charCodeAt(i);
-      if (c < 0x20 || c === 0x7f) return true;
-    }
-    return false;
-  })();
-
-  if (node.value.includes('\n') || node.style === 'double' || hasControl) {
-    return `${props}${JSON.stringify(node.value)}`;
-  }
-
-  if (node.style === 'single' || needsQuotesForScalar(node)) {
-    return `${props}'${node.value.replace(/'/g, "''")}'`;
-  }
-
-  if (node.value === '') return `${props}""`;
-  return `${props}${node.value}`;
+  if (node.style === 'single' && !node.value.includes('\n')) return singleQuoted(node.value);
+  return JSON.stringify(node.value);
 }
 
-function formatMapKey(node: YamlNode): string {
+/** Inline form, used where YAML allows no block: a collection as a mapping key. */
+function flowText(node: YamlNode): string {
+  if (node.kind === 'alias') return `*${node.name} `;
   if (node.kind === 'scalar') {
-    if (
-      node.resolvedType === 'str' &&
-      (node.style !== 'plain' || node.value === '' || /[:#\n]/.test(node.value))
-    ) {
-      return `'${node.value.replace(/'/g, "''")}'`;
-    }
-    return node.raw === '' ? '""' : node.raw;
+    const text = scalarText(node);
+    const unsafe = node.source === undefined && /[,[\]{}]/.test(text) && !text.startsWith('"');
+    return `${propsOf(node)}${unsafe ? JSON.stringify(node.value) : text}`;
   }
-  if (node.kind === 'alias') return `*${node.name}`;
-  return JSON.stringify(scalarizeCollectionPreview(node));
+  const inner =
+    node.kind === 'seq'
+      ? `[${node.items.map((i) => flowText(i.value)).join(', ')}]`
+      : `{${node.entries.map((e) => `${flowText(e.key)}: ${flowText(e.value)}`).join(', ')}}`;
+  return propsOf(node) + inner;
 }
 
-function scalarizeCollectionPreview(node: YamlNode): string {
-  if (node.kind === 'scalar') return node.value;
-  if (node.kind === 'alias') return `*${node.name}`;
-  if (node.kind === 'seq')
-    return `[${node.items.map((i) => scalarizeCollectionPreview(i.value)).join(', ')}]`;
-  return `{${node.entries.map((e) => `${scalarizeCollectionPreview(e.key)}: ${scalarizeCollectionPreview(e.value)}`).join(', ')}}`;
+class YamlWriter {
+  private readonly lines: string[] = [];
+
+  constructor(
+    private readonly unit: string,
+    private readonly comments: boolean,
+  ) {}
+
+  toString(): string {
+    return this.lines.length > 0 ? `${this.lines.join('\n')}\n` : '';
+  }
+
+  push(line: string): void {
+    this.lines.push(line);
+  }
+
+  pushComments(comments: readonly string[] | undefined, pad: string): void {
+    if (this.comments) for (const c of comments ?? []) this.lines.push(`${pad}${c}`);
+  }
+
+  inlineComment(node: YamlNode): string {
+    return this.comments && node.inlineComment ? ` ${node.inlineComment}` : '';
+  }
+
+  /** Writes `<head> <value>`; a non-empty collection goes below the head at `childPad`. */
+  value(head: string, node: YamlNode, childPad: string): void {
+    const comment = this.inlineComment(node);
+    const lead = head === '' ? '' : `${head} `;
+    if (node.kind === 'alias') {
+      this.push(`${lead}*${node.name}${comment}`);
+    } else if (node.kind === 'scalar') {
+      this.scalar(lead, node, comment, childPad);
+    } else if (isEmptyCollection(node)) {
+      this.push(`${lead}${propsOf(node)}${node.kind === 'seq' ? '[]' : '{}'}${comment}`);
+    } else {
+      const line = `${lead}${propsOf(node)}`.trimEnd() + comment;
+      if (line !== '') this.push(line);
+      this.collection(node, childPad);
+    }
+  }
+
+  private scalar(lead: string, node: YamlScalarNode, comment: string, childPad: string): void {
+    const { block } = node;
+    // An explicit indentation number is needed when the text itself starts with a space.
+    const indented = /^[ \t]/.test(block?.lines.find((l) => l !== '') ?? '');
+    if (!block || (lead === '' && indented)) {
+      this.push(`${lead}${propsOf(node)}${scalarText(node)}${comment}`);
+      return;
+    }
+    const marker = node.style === 'literal' ? '|' : '>';
+    const digit = indented ? String(this.unit.length) : '';
+    this.push(`${lead}${propsOf(node)}${marker}${digit}${block.chomp}${comment}`);
+    for (const l of block.lines) this.push(l === '' ? '' : `${childPad}${l}`);
+  }
+
+  collection(node: YamlSeqNode | YamlMapNode, pad: string): void {
+    this.pushComments(node.leadingComments, pad);
+    if (node.kind === 'seq') {
+      for (const item of node.items) this.item(item, pad);
+    } else {
+      for (const entry of node.entries) this.entry(entry, pad);
+    }
+    this.pushComments(node.trailingComments, pad);
+  }
+
+  private entry(entry: YamlMapEntry, pad: string): void {
+    this.pushComments(entry.leadingComments, pad);
+    if (isOneLine(entry.value)) this.pushComments(entry.value.leadingComments, pad);
+    this.pushComments(entry.key.leadingComments, pad);
+    const { key: k } = entry;
+    const key = k.kind === 'scalar' ? propsOf(k) + scalarText(k) : flowText(k);
+    this.value(`${pad}${key}:`, entry.value, pad + this.unit);
+  }
+
+  private item(item: YamlSeqItem, pad: string): void {
+    const { value } = item;
+    this.pushComments(item.leadingComments, pad);
+    if (isOneLine(value)) this.pushComments(value.leadingComments, pad);
+    // `- key: value`: the other keys line up with the first one, whatever the indent setting.
+    const itemPad = `${pad}  `;
+    const compact =
+      value.kind === 'map' &&
+      !isEmptyCollection(value) &&
+      !propsOf(value) &&
+      !(this.comments && startsWithComment(value));
+    if (compact) {
+      const at = this.lines.length;
+      this.collection(value, itemPad);
+      this.lines[at] = `${pad}- ${(this.lines[at] ?? '').slice(itemPad.length)}`;
+      return;
+    }
+    this.value(`${pad}-`, value, value.kind === 'map' ? itemPad : pad + this.unit);
+  }
 }
 
-function formatNode(
-  node: YamlNode,
-  depth: number,
-  indentUnit: string,
-  preserveComments: boolean,
-): string {
-  const pad = indentUnit.repeat(depth);
-  const props = `${node.explicitTag ? `${node.explicitTag} ` : ''}${node.anchor ? `&${node.anchor}` : ''}`;
-  const inlineC = preserveComments && node.inlineComment ? ` ${node.inlineComment}` : '';
-
-  if (node.kind === 'alias') {
-    return `*${node.name}${inlineC}`;
-  }
-  if (node.kind === 'scalar') {
-    return `${formatScalarText(node, indentUnit.repeat(depth + 1))}${inlineC}`;
-  }
-
-  if (node.kind === 'seq') {
-    if (node.items.length === 0) {
-      return `${props ? `${props} ` : ''}[]${inlineC}`;
-    }
-    const lines: string[] = [];
-    for (const item of node.items) {
-      if (preserveComments && item.leadingComments) {
-        for (const c of item.leadingComments) lines.push(`${pad}${c}`);
-      }
-      const val = item.value;
-      if (
-        val.kind === 'scalar' ||
-        val.kind === 'alias' ||
-        (val.kind === 'seq' && val.items.length === 0) ||
-        (val.kind === 'map' && val.entries.length === 0)
-      ) {
-        lines.push(`${pad}- ${formatNode(val, depth + 1, indentUnit, preserveComments)}`);
-      } else if (val.kind === 'map') {
-        const firstEntry = val.entries[0];
-        const restEntries = val.entries.slice(1);
-        const headLine = firstEntry
-          ? `${pad}- ${formatMapEntryInline(firstEntry.key, firstEntry.value, depth + 1, indentUnit, preserveComments)}`
-          : `${pad}- {}`;
-        lines.push(headLine);
-        for (const e of restEntries) {
-          if (preserveComments && e.leadingComments) {
-            for (const c of e.leadingComments) lines.push(`${indentUnit.repeat(depth + 1)}${c}`);
-          }
-          lines.push(
-            `${indentUnit.repeat(depth + 1)}${formatMapEntryInline(e.key, e.value, depth + 1, indentUnit, preserveComments)}`,
-          );
-        }
-      } else {
-        lines.push(`${pad}-`);
-        lines.push(formatNode(val, depth + 1, indentUnit, preserveComments));
-      }
-    }
-    return lines.join('\n');
-  }
-
-  // map
-  if (node.entries.length === 0) {
-    return `${props ? `${props} ` : ''}{}${inlineC}`;
-  }
-  const lines: string[] = [];
-  for (const e of node.entries) {
-    if (preserveComments && e.leadingComments) {
-      for (const c of e.leadingComments) lines.push(`${pad}${c}`);
-    }
-    lines.push(
-      `${pad}${formatMapEntryInline(e.key, e.value, depth, indentUnit, preserveComments)}`,
-    );
-  }
-  return lines.join('\n');
+function isEmptyCollection(node: YamlNode): boolean {
+  return (
+    (node.kind === 'seq' && node.items.length === 0) ||
+    (node.kind === 'map' && node.entries.length === 0)
+  );
 }
 
-function formatMapEntryInline(
-  key: YamlNode,
-  val: YamlNode,
-  depth: number,
-  indentUnit: string,
-  preserveComments: boolean,
-): string {
-  const keyText = formatMapKey(key);
-  const valProps = `${val.explicitTag ? `${val.explicitTag} ` : ''}${val.anchor ? `&${val.anchor}` : ''}`;
+/** Values written on the line of their key; comments above them move above the key. */
+function isOneLine(node: YamlNode | undefined): boolean {
+  return !!node && (node.kind === 'scalar' || node.kind === 'alias' || isEmptyCollection(node));
+}
 
-  if (
-    val.kind === 'scalar' ||
-    val.kind === 'alias' ||
-    (val.kind === 'seq' && val.items.length === 0) ||
-    (val.kind === 'map' && val.entries.length === 0)
-  ) {
-    return `${keyText}: ${formatNode(val, depth + 1, indentUnit, preserveComments)}`;
-  }
-
-  const headComment = preserveComments && val.inlineComment ? ` ${val.inlineComment}` : '';
-  const body = formatNode(val, depth + 1, indentUnit, preserveComments);
-  return `${keyText}:${valProps ? ` ${valProps}` : ''}${headComment}\n${body}`;
+/** True when a comment has to be written before the first key of a mapping. */
+function startsWithComment(node: YamlMapNode): boolean {
+  const first = node.entries[0];
+  return Boolean(
+    node.inlineComment ||
+    node.leadingComments ||
+    first?.leadingComments ||
+    first?.key.leadingComments ||
+    (isOneLine(first?.value) && first?.value.leadingComments),
+  );
 }
 
 export function formatYamlDocuments(
   docs: readonly YamlDocument[],
   options: YamlFormatOptions = {},
 ): string {
-  const indentUnit = options.indent === '4' ? '    ' : '  ';
-  const preserveComments = options.preserveComments !== false;
-  const multi = docs.length > 1;
-  const chunks: string[] = [];
+  const out = new YamlWriter(
+    options.indent === '4' ? '    ' : '  ',
+    options.preserveComments !== false,
+  );
 
-  for (let i = 0; i < docs.length; i++) {
-    const d = docs[i];
-    if (!d) continue;
-    const lines: string[] = [];
-    if (preserveComments) {
-      for (const c of d.leadingComments) lines.push(c);
+  for (const d of docs) {
+    const { root } = d;
+    out.pushComments(d.leadingComments, '');
+    for (const directive of d.directives) out.push(directive);
+    if (d.explicitStart || docs.length > 1) {
+      const comment = options.preserveComments !== false ? d.startComment : undefined;
+      out.push(comment ? `--- ${comment}` : '---');
     }
-    if (d.explicitStart || (multi && i > 0) || (multi && i === 0)) {
-      lines.push('---');
+    if (isOneLine(root)) out.pushComments(root.leadingComments, '');
+    // A file with only comments has no value to write.
+    const isBlank = root.kind === 'scalar' && root.style === 'plain' && root.raw === '';
+    if (!isBlank || propsOf(root) || docs.length > 1 || d.explicitStart) {
+      out.value('', root, isOneLine(root) ? '  ' : '');
     }
-    if (preserveComments && d.root.leadingComments) {
-      for (const c of d.root.leadingComments) lines.push(c);
-    }
-    if (
-      d.root.kind === 'scalar' &&
-      d.root.style === 'plain' &&
-      d.root.raw === '' &&
-      docs.length === 1 &&
-      !d.explicitStart
-    ) {
-      // Preserve comment-only files cleanly
-    } else {
-      const rootProps =
-        (d.root.kind === 'seq' || d.root.kind === 'map') && d.root.anchor
-          ? `&${d.root.anchor}\n`
-          : '';
-      lines.push(`${rootProps}${formatNode(d.root, 0, indentUnit, preserveComments)}`);
-    }
-    if (d.explicitEnd) lines.push('...');
-    if (preserveComments) {
-      for (const c of d.trailingComments) lines.push(c);
-    }
-    chunks.push(lines.join('\n'));
+    out.pushComments(d.endComments, '');
+    if (d.explicitEnd) out.push('...');
+    out.pushComments(d.trailingComments, '');
   }
-
-  return chunks.join('\n');
+  return out.toString();
 }
 
 /** Verifies anchor/alias references are non-cyclic, defined, and within the expansion cap before formatting. */
@@ -514,7 +471,10 @@ export function convertYamlDocsToJson(
       };
 
       for (const entry of mapNode.entries) {
-        const kNode = entry.key;
+        // An alias used as a key stands for its value.
+        const aliased = entry.key.kind === 'alias' ? anchors.get(entry.key.name) : undefined;
+        const kNode = aliased?.kind === 'scalar' ? aliased : entry.key;
+        if (kNode.kind === 'scalar' && kNode.anchor) anchors.set(kNode.anchor, kNode);
         let keyStr: string;
         let nonString = false;
 
