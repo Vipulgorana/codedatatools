@@ -11,7 +11,7 @@ Authoritative for: URLs, indexation, metadata, structured data, sitemap/robots, 
 | Tool | `/<tool-slug>` | `/json-minifier` | ADR-008 |
 | Guide | `/guides/<guide-slug>` | `/guides/json-minification` | |
 | Guides index | `/guides` | | needed: header nav links to it |
-| Editorial/legal | `/about` `/contact` `/privacy` `/terms` `/licenses` (`noindex`, ADR-053) `/changelog` (`/cookies` only if cookies/ads exist) | | |
+| Editorial/legal | `/about` `/contact` `/privacy` `/terms` `/changelog` (`/cookies` only if cookies/ads exist) | | |
 
 Rules: lowercase, hyphenated, ASCII; no trailing slash except `/` (ADR-015); no file extensions; no query parameters in canonical URLs; slugs are permanent — changes require a `_redirects` 301 entry and a registry `previousSlugs` record checked by CI.
 

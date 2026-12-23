@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import cloudflareFiles from './integrations/cloudflare-files.mjs';
 import fixtureRoutes from './integrations/fixture-routes.mjs';
-import thirdPartyNotices from './integrations/third-party-notices.mjs';
 
 // Policies: ADR-001 (static), ADR-015 (no trailing slash, file output), ADR-027 (no inlined CSS).
 export default defineConfig({
@@ -31,7 +30,6 @@ export default defineConfig({
     },
     cloudflareFiles(),
     fixtureRoutes(),
-    thirdPartyNotices(),
   ],
   vite: {
     plugins: [tailwindcss()],

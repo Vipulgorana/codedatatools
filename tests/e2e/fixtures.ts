@@ -61,7 +61,6 @@ export const PAGES = [
   '/guides/base64-is-not-encryption',
   '/privacy',
   '/terms',
-  '/licenses',
   '/about',
   '/contact',
   '/no-such-page',

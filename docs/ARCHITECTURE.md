@@ -61,7 +61,7 @@ Principles: static first (ADR-001); hydrate only what is interactive; engines ar
 │  ├─ lib/                       # prefs.ts, theme.ts and search.ts
 │  ├─ pages/
 │  │  ├─ index.astro  tools.astro  [slug].astro  guides/[slug].astro
-│  │  ├─ about.astro  privacy.astro  terms.astro  contact.astro  licenses.astro  changelog.astro  404.astro
+│  │  ├─ about.astro  privacy.astro  terms.astro  contact.astro  changelog.astro  404.astro
 │  │  ├─ sitemap.xml.ts  robots.txt.ts  search-index.json.ts
 │  └─ styles/global.css          # Tailwind v4 + @theme tokens (DESIGN.md §3)
 ├─ tests/
