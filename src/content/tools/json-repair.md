@@ -15,17 +15,18 @@ steps:
   - Read the list of changes. Select a line number to see that place in your text.
   - Copy or download the result. Apply repaired JSON to input replaces the left editor, and you can undo that.
 examples:
-  - title: A Python dictionary from a log
-    input: "{'user': 'O\\'Brien', 'active': True, 'manager': None, 'roles': ['admin', 'audit',]}"
-    note: "This is what print() shows for a Python dictionary. The quotes, True, None and the last comma are converted. The apostrophe in O'Brien no longer needs a backslash."
   - title: A settings file with comments
     input: |
       {
         // used by staging only
         endpoint: "http://10.0.0.5:9200//logs",
         retries: 3, /* was 5 */
+        active: True,
       }
-    note: 'Comments are removed because JSON has no place for them. The two slashes inside the address are part of a string, so they stay.'
+    note: 'Comments are removed because JSON has no place for them, and True becomes true. The two slashes inside the address are part of a string, so they stay.'
+  - title: A Python dictionary from a log
+    input: "{'user': 'O\\'Brien', 'active': True, 'manager': None, 'roles': ['admin', 'audit',]}"
+    note: "This is what print() shows for a Python dictionary. The quotes, True, None and the last comma are converted. The apostrophe in O'Brien no longer needs a backslash."
 options:
   - name: '2 spaces (default), 4 spaces or Compact'
     description: The layout of the result. Compact writes everything on one line. Valid input is laid out again as well, because the output always gets the chosen format.

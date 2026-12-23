@@ -15,12 +15,10 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   const response = await page.goto('/json-minifier');
   expect(response?.status()).toBe(200);
   expect(response?.headers()['content-security-policy']).toContain("style-src 'self'");
-  await expect(page).toHaveTitle(
-    'JSON Minifier — Compress & Validate JSON Locally | CodeDataTools',
-  );
+  await expect(page).toHaveTitle('JSON Minifier – Compress JSON Online | CodeDataTools');
   await expect(page.locator('meta[name=description]')).toHaveAttribute(
     'content',
-    /Minify and validate JSON locally/,
+    /Minify JSON online by removing spaces and line breaks/,
   );
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('JSON Minifier');
@@ -110,7 +108,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
     );
   }
   await expect(page.locator('[data-panel=output] .cm-content')).toContainText(
-    '{"service":"api","limits":{"rps":100},"enabled":true}',
+    '{"orderId":90071992547409931,"currency":"EUR","total":49.90,"items":[{"sku":"MUG-01","qty":2,"note":"gift  wrap"},{"sku":"TEE-M","qty":1,"note":null}]}',
   );
   await expect(page.locator('[data-ad-slot]')).toBeHidden();
   await shot('success-ad-unavailable');
@@ -123,14 +121,14 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   if (isChromium) {
     await copyBtn.click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      '{"service":"api","limits":{"rps":100},"enabled":true}',
+      '{"orderId":90071992547409931,"currency":"EUR","total":49.90,"items":[{"sku":"MUG-01","qty":2,"note":"gift  wrap"},{"sku":"TEE-M","qty":1,"note":null}]}',
     );
   }
   const [dl] = await Promise.all([page.waitForEvent('download'), downloadBtn.click()]);
   expect(dl.suggestedFilename()).toBe('minified.json');
   const dlPath = await dl.path();
   expect((await readFile(dlPath)).toString('utf8')).toBe(
-    '{"service":"api","limits":{"rps":100},"enabled":true}',
+    '{"orderId":90071992547409931,"currency":"EUR","total":49.90,"items":[{"sku":"MUG-01","qty":2,"note":"gift  wrap"},{"sku":"TEE-M","qty":1,"note":null}]}',
   );
 
   // Axe in light mode (success state)

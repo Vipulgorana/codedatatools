@@ -60,6 +60,6 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('h1')).toHaveText('JSON Minifier');
     await expect(page.locator('#doc-definition + p')).toContainText('JSON Minifier');
     await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
-    await expect(page.locator('article a[href="/json-formatter"]')).toBeVisible();
+    await expect(page.locator('article a[href="/json-formatter"]').first()).toBeVisible();
   });
 });

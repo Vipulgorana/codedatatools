@@ -15,8 +15,8 @@ steps:
   - Copy the result, or download it. An uploaded user.json is saved as user.formatted.json.
 examples:
   - title: Read an API error response
-    input: '{"error":{"status":422,"title":"Validation failed","fields":[{"name":"email","reason":"already registered"},{"name":"age","reason":"must be a number"}]},"requestId":"9f2c"}'
-    note: 'On one line it is easy to miss that two fields failed. Indented, the fields array clearly belongs to error, and requestId sits next to it.'
+    input: '{"service":"billing","error":{"status":422,"title":"Validation failed","fields":[{"name":"email","reason":"already registered"},{"name":"age","reason":"must be a number"}]},"tags":[],"requestId":"9f2c"}'
+    note: 'On one line it is easy to miss that two fields failed. Indented, the fields array clearly belongs to error, and requestId sits next to it. The empty tags array stays on one line.'
   - title: Empty objects and arrays stay short
     input: '{"filters":{},"results":[],"page":1,"next":null}'
     note: 'Empty containers stay on one line, so a response without results is still quick to scan.'

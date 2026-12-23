@@ -107,7 +107,7 @@ test.describe('discovery pages — published catalogue', () => {
   }) => {
     await page.goto('/json-minifier');
     await expect(page.locator('nav[aria-label="Breadcrumb"]')).toContainText('JSON Tools');
-    await expect(page.locator('[data-doc="tool"] a[href="/json-formatter"]')).toBeVisible();
+    await expect(page.locator('[data-doc="tool"] a[href="/json-formatter"]').first()).toBeVisible();
     await expect(
       page.locator('[data-doc="tool"] a[href="/guides/json-minification"]'),
     ).toBeVisible();

@@ -8,18 +8,18 @@ showExampleSizes: false
 definition: |-
   JSON to CSV turns an array of objects into a table. Each object becomes a row and each field name becomes a column, in the order in which the names first appear.
 
-  A field inside a nested object gets a column such as customer.city. Values are copied as text, so an ID with more than 16 digits is not rounded on the way into the file.
+  A field inside a nested object gets a column such as user.city. Values are copied as text, so an ID with more than 16 digits is not rounded on the way into the file.
 steps:
   - Paste a JSON array of objects into Input JSON, or upload a .json file. A single object works too and gives one row.
   - Choose a delimiter. The other settings are under Options.
   - Select Convert to CSV, or press Ctrl+Enter (⌘+Enter on a Mac), and read any warnings above the result.
   - Copy the text or download it. An uploaded orders.json is saved as orders.csv.
 examples:
-  - title: Orders with a nested customer
+  - title: Orders with a nested user
     input: |
       [
-        {"id": 90071992547409931, "customer": {"name": "Lindqvist, Maja", "city": "Malmö"}, "total": 149.50},
-        {"id": 90071992547409932, "customer": {"name": "Osei Ltd"}, "total": 20.00, "coupon": "WINTER"}
+        {"id": 90071992547409931, "user": {"name": "Lindqvist, Maja", "city": "Malmö"}, "total": 149.50},
+        {"id": 90071992547409932, "user": {"name": "Osei Ltd"}, "total": 20.00, "coupon": "WINTER"}
       ]
     note: 'The name that contains a comma is quoted. The second order has no city, so that cell is empty, and coupon becomes the last column because it first appears in the second object.'
   - title: Lists, null and empty values
@@ -89,7 +89,7 @@ faq:
   - question: Is it safe to open the CSV in a spreadsheet?
     answer: 'Check the warnings first. If a value starts with =, +, - or @, Excel and Google Sheets may treat it as a formula. That matters when the text came from your users. The apostrophe option makes such cells plain text.'
   - question: Can I convert the CSV back to the same JSON?
-    answer: 'Not always. The CSV no longer records which cells were numbers, which were null and which were missing. CSV to JSON gives you rows again, but it does not rebuild nested objects from names such as customer.city.'
+    answer: 'Not always. The CSV no longer records which cells were numbers, which were null and which were missing. CSV to JSON gives you rows again, but it does not rebuild nested objects from names such as user.city.'
 relatedGuideIds:
   - fix-invalid-json
 review:

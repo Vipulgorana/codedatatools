@@ -3,7 +3,7 @@ headings:
   steps: How to minify JSON
   examples: JSON minification examples
 definition: |-
-  A JSON minifier removes the spaces, tabs and line breaks that only make JSON easier to read. The result is one line of text that means the same to a parser and takes fewer bytes.
+  JSON Minifier removes the spaces, tabs and line breaks that only make JSON easier to read. The result is one line of text that means the same to a parser and takes fewer bytes.
 
   This tool copies every key, string and number as you typed it. It does not rebuild the document with JSON.parse and JSON.stringify, so a long ID such as 90071992547409931 is not rounded and 49.90 does not turn into 49.9.
 steps:

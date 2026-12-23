@@ -15,9 +15,9 @@ steps:
   - Type in the filter box to show only matching keys, values and paths.
   - Select a row, then Copy path or Copy value.
 examples:
-  - title: A product with variants
-    input: '{"product":"Trail Shoe","variants":[{"sku":"TS-41","stock":3},{"sku":"TS-42","stock":0}]}'
-    note: 'This is a text version of the tree, with the path of each node in brackets. To read the stock of the second variant in code, copy $.variants[1].stock.'
+  - title: An order response with two items
+    input: '{"service":"shop","items":[{"id":90071992547409931234,"price":89.00,"stock":3},{"id":90071992547409931235,"price":89.00,"stock":0}]}'
+    note: 'This is a text version of the tree, with the path of each node in brackets. To read the stock of the second item in code, copy $.items[1].stock. The long IDs and the .00 are shown as written.'
   - title: Keys that need brackets
     input: '{"content-type":"image/png","x y":{"2024":17}}'
     note: 'A key with a hyphen, a space or a digit at the start cannot follow a dot, so its path uses brackets and quotes.'

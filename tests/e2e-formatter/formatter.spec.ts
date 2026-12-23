@@ -18,12 +18,14 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await expect(page).toHaveTitle('JSON Formatter Online – Beautify JSON | CodeDataTools');
   await expect(page.locator('meta[name=description]')).toHaveAttribute(
     'content',
-    /Format, beautify and indent JSON locally/,
+    /Format JSON with 2 spaces, 4 spaces or tabs/,
   );
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('JSON Formatter');
   await expect(
-    page.getByText('Format, beautify and validate JSON without changing its values or key order.'),
+    page.getByText(
+      'Turn one-line JSON into indented text you can read, without changing its values.',
+    ),
   ).toBeVisible();
   if (!info.project.name.includes('mobile')) {
     await expect(page.locator('header [data-search-open="all"]').first()).toContainText(
