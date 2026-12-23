@@ -134,12 +134,13 @@ export const categories = [
     id: 'yaml-tools',
     name: 'YAML Tools',
     icon: 'tune',
-    intro: 'Utilities for formatting YAML documents and converting between YAML and JSON.',
-    shortDescription: 'Format YAML and convert between YAML and JSON.',
+    intro:
+      'Utilities for checking and formatting YAML documents and converting between YAML and JSON.',
+    shortDescription: 'Check and format YAML, and convert between YAML and JSON.',
     seo: {
-      title: 'YAML Tools: Format and Convert to JSON',
+      title: 'YAML Tools: Validate, Format, Convert',
       description:
-        'Format YAML, convert it to JSON to see how each value is read, or turn JSON into YAML. Syntax errors are shown with their line and column.',
+        'Check YAML for syntax errors by line, format it, convert it to JSON to see how each value is read, or turn JSON into YAML.',
     },
   },
   {

@@ -12,7 +12,7 @@ export default {
   aliases: ['convert yaml to json', 'yaml parser json'],
   template: 'transform',
   io: { input: ['yaml'], output: ['json'] },
-  relatedToolIds: ['json-to-yaml', 'yaml-formatter'],
+  relatedToolIds: ['yaml-validator', 'json-to-yaml', 'yaml-formatter'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

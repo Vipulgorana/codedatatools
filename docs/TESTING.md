@@ -526,3 +526,10 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Engine:** `src/engines/svg-shared/index.test.ts`: lengths against the CSS unit table, sizes, the drawn copy, namespaces, entities, error positions, each warning with a counterexample, references that multiply, and seven inputs made to be slow.
 - **Browser:** `tests/e2e-html-css/svg-viewer.spec.ts` checks the drawn size, zoom, backgrounds, download, 320 px and axe. A hostile file with scripts, linked files and HTML must run nothing and open no connection.
 - **Not covered:** phones, screen readers, and drawings with costly filters.
+
+## 44. YAML Validator (2026-12-23)
+
+- **Engine:** `src/engines/yaml-validate/index.test.ts`. The `yaml` package (test only) is the second opinion on which files are valid, and its YAML 1.1 mode on what a value used to mean.
+- **Stricter than the formatter:** the shared parser accepts some unquoted text that YAML forbids, such as `@name` or `a: - b`. The validator rejects it. Formatter and YAML to JSON are unchanged. A parser option, `customTags`, lets the validator accept `!Ref`.
+- **Random edits:** 145,165 damaged copies of real files, compared with the `yaml` package (not in the repo). Of those counted, 95% had the same verdict. The rest are lines of inline collections or quoted text that are not indented enough (accepted here), odd tag names, and text below a finished value (rejected here). The page names the first and the last case.
+- **Browser:** `tests/e2e-yaml-advanced/yaml-validator.spec.ts`: verdicts, jump to a value, custom tags, 320 px and axe.

@@ -59,7 +59,7 @@ Out of scope v1: accounts, server processing, URL-fetch input, shareable result 
 "Request a tool" and "Report a bug": covered by `/contact` with `mailto:` links (no backend, RISKS.md Q6).
 
 ### 4.2 Tool catalogue
-52 registered tools in 10 categories, 51 of them published (HTML Minifier deferred, ADR-042): TOOLS.md §3. The first plan had 40; the founder approved the others under Prompt 26.
+53 registered tools in 10 categories, 52 of them published (HTML Minifier deferred, ADR-042): TOOLS.md §3. The first plan had 40; the founder approved the others under Prompt 26.
 
 ## 5. Release plan (follows the founder's prompt sequence; detail in TASKS.md)
 

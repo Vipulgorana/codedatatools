@@ -12,7 +12,7 @@ export default {
   aliases: ['convert json to yaml', 'json yaml converter'],
   template: 'transform',
   io: { input: ['json'], output: ['yaml'] },
-  relatedToolIds: ['yaml-to-json', 'json-to-xml', 'json-to-csv'],
+  relatedToolIds: ['yaml-validator', 'yaml-to-json', 'json-to-xml', 'json-to-csv'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',
