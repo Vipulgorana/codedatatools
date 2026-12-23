@@ -217,4 +217,8 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## About and Contact review (branch `claude/project-thread-jhxlqd`)
 - **Text and tests (Done, 2026-12-22):** claims checked against the code, both pages revised (`docs/TESTING.md §33`).
+- **Superseded (2026-12-23):** included in the plain-language revision below.
+
+## Plain-language revision of the four site pages (branch `claude/project-thread-8scgg7`)
+- **Text and tests (Done, 2026-12-23):** About, Contact, Privacy and Terms rewritten; the operator's name and country removed (`docs/TESTING.md §34`, `docs/legal/README.md`).
 - **Open:** the founder reads the text before the merge.

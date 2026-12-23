@@ -118,16 +118,15 @@ describe('Privacy: quoted values', () => {
 });
 
 describe('Privacy and Terms: shared facts', () => {
-  it('give the same operator, effective date and contact addresses', () => {
+  it('give the same effective date and contact addresses', () => {
     const facts = ['privacy', 'terms'].map((id) => {
       const text = page(id);
       return {
         date: /^dateModified: (.+)$/m.exec(text)?.[1],
-        operator: /operated by ([^,]+), an individual based in (\w+)/.exec(text)?.slice(1),
         addresses: [...new Set(text.match(/[\w.]+@[\w.]+\.com/g))].sort(),
       };
     });
-    expect(facts[0]?.operator).toHaveLength(2);
+    expect(facts[0]?.date).toBeTruthy();
     expect(facts[0]).toEqual(facts[1]);
     expect(facts[0]?.addresses).toEqual([
       'security@codedatatools.com',
@@ -178,12 +177,19 @@ describe('About: tool behaviour', () => {
 });
 
 describe('About and Contact: shared facts', () => {
-  it('name the operator and addresses of the Privacy Policy', () => {
-    const operator = /operated by ([^,]+, an individual based in \w+)/.exec(page('privacy'))?.[1];
-    expect(operator).toBeTruthy();
-    expect(page('about')).toContain(operator);
-    expect(page('contact')).toContain(operator?.split(',')[0]);
+  it('Contact gives the addresses of the Privacy Policy', () => {
     const addresses = (id: string) => [...new Set(page(id).match(/[\w.]+@[\w.]+\.com/g))].sort();
     expect(addresses('contact')).toEqual(addresses('privacy'));
+  });
+});
+
+describe('All four pages', () => {
+  // Founder, 2026-12-23: brand only, like comparable tool sites (docs/legal/README.md).
+  it('name no person or country as the operator, and claim no company', () => {
+    const layout = readFileSync('src/components/content/LegalPage.astro', 'utf8');
+    for (const text of [layout, ...['about', 'contact', 'privacy', 'terms'].map(page)])
+      expect(text).not.toMatch(/\bVipul\b|\bIndia\b/i);
+    for (const id of ['about', 'privacy', 'terms'])
+      expect(page(id), id).toContain('an independent project, not a registered company');
   });
 });
