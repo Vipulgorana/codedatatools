@@ -9,7 +9,7 @@ Legacy phase names used in other docs: **Phase 0** = Prompts 00–02, **Phase 1*
 Effort unit: developer-days (d) of ~6 productive hours, one experienced developer with AI assistance. See §Estimates.
 
 ## Current state (2026-12-23)
-- **Done:** Prompts 00–19. The registry has 51 tools, 50 published; `html-minifier` is deferred (ADR-042). Six guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
+- **Done:** Prompts 00–19. The registry has 51 tools, 50 published; `html-minifier` is deferred (ADR-042). Twelve guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
 - **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
 - **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; every new tool needs the founder's approval.

@@ -60,7 +60,7 @@ faq:
     answer: 'Its last microsecond, 23:59:59.999999 on most days. For a database query it is safer to ask for times before the start of the next day.'
   - question: Can it convert dates before 1970?
     answer: 'Yes. They are negative numbers.'
-relatedGuideIds: []
+relatedGuideIds: [unix-timestamps]
 review:
   status: approved
   reviewer: Founder

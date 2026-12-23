@@ -88,7 +88,7 @@ faq:
     answer: 'It can. Between elements it adds line breaks and spaces, which a parser reports as text unless told to ignore them. Keep the original if the exact bytes matter, for example for a signature.'
   - question: Are attributes reordered?
     answer: 'No. They stay in their order on the same line as the tag. Extra spaces between them are reduced to one.'
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Founder

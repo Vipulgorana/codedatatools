@@ -50,7 +50,7 @@ faq:
     answer: 'Codes 128 to 159 are treated as Windows-1252 characters, because browsers do the same for old documents.'
   - question: Why do I see a diamond with a question mark?
     answer: 'The reference pointed at a number that is not a character, such as 0, so the standard replacement character is used.'
-relatedGuideIds: []
+relatedGuideIds: [escape-html]
 review:
   status: approved
   reviewer: Founder

@@ -90,7 +90,7 @@ faq:
     answer: 'Upload it here. Browsers show a tree only when the server sends the file as XML, and they drop it when a stylesheet or a syntax error gets in the way.'
   - question: Does the viewer load a stylesheet, schema or DTD?
     answer: 'No. An xml-stylesheet instruction is shown as a row and is not followed. A document with a DOCTYPE is refused.'
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Founder

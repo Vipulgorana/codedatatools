@@ -44,7 +44,7 @@ faq:
     answer: 'It shows that the file is the one the publisher hashed. If an attacker controls the page, they can change both the file and the checksum. A signature is stronger.'
   - question: Is there an HMAC option?
     answer: 'No. There is no field for a secret key. Use your programming language for HMAC.'
-relatedGuideIds: []
+relatedGuideIds: [verify-file-checksum]
 review:
   status: approved
   reviewer: Founder

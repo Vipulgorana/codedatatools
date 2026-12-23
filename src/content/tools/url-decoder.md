@@ -46,7 +46,7 @@ faq:
     answer: 'Decoding only reads the text. Nothing is opened. The risk is in visiting the address afterwards.'
   - question: Will a + in a Base64 value survive?
     answer: 'Yes, as long as the + option stays off.'
-relatedGuideIds: []
+relatedGuideIds: [url-encoding]
 review:
   status: approved
   reviewer: Founder

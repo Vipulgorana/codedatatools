@@ -3,12 +3,18 @@ import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
 import { engine as diff } from '../../src/engines/json-diff';
+import { engine as hash } from '../../src/engines/hash-generate';
+import { engine as decodeHtml } from '../../src/engines/html-entity-decode';
+import { engine as encodeHtml } from '../../src/engines/html-entity-encode';
 import { engine as escape } from '../../src/engines/json-escape';
 import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
 import { engine as toCsv } from '../../src/engines/json-to-csv';
 import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
 import { engine as toYaml } from '../../src/engines/json-to-yaml';
+import { engine as decodeUrl } from '../../src/engines/url-decode';
+import { engine as encodeUrl } from '../../src/engines/url-encode';
+import { engine as validateXml } from '../../src/engines/xml-validate';
 import { engine as fromYaml } from '../../src/engines/yaml-to-json';
 import { engine as validate } from '../../src/engines/json-validate';
 
@@ -206,5 +212,138 @@ describe('json-vs-yaml', () => {
   it('keeps strings as strings when converting to YAML', () => {
     const json = '{"a":"1.10","b":"yes","c":"012"}';
     expect(read(toYaml(json, undefined, ctx).output ?? '')).toEqual(JSON.parse(json));
+  });
+});
+
+describe('unix-timestamps', () => {
+  it('gives the dates that JavaScript returns', async () => {
+    const body = await guide('unix-timestamps');
+    expect(body).toContain('`1767225600` is midnight UTC at the start of 1 January 2026');
+    expect(new Date(1767225600 * 1000).toISOString()).toBe('2026-01-01T00:00:00.000Z');
+    expect(body).toContain('new Date(1767225600); // 21 January 1970');
+    expect(new Date(1767225600).toISOString()).toMatch(/^1970-01-21/);
+    expect(body).toContain('A 9-digit number of seconds is a date before September 2001');
+    expect(new Date(1e9 * 1000).toISOString()).toMatch(/^2001-09-09/);
+    expect(body).toContain('`2147483647`, on 19 January 2038 at 03:14:07 UTC');
+    expect(new Date((2 ** 31 - 1) * 1000).toISOString()).toBe('2038-01-19T03:14:07.000Z');
+  });
+
+  it('describes the short day in New York', async () => {
+    expect(await guide('unix-timestamps')).toContain('lands at 01:00 on the next day');
+    const start = Date.parse('2026-03-08T05:00:00Z'); // midnight at UTC-5
+    const local = (ms: number) =>
+      new Date(ms).toLocaleString('sv-SE', { timeZone: 'America/New_York' });
+    expect(local(start)).toBe('2026-03-08 00:00:00');
+    expect(local(start + 86_400_000)).toBe('2026-03-09 01:00:00');
+  });
+});
+
+describe('url-encoding', () => {
+  it('shows what the JavaScript functions return', async () => {
+    const body = await guide('url-encoding');
+    expect(body).toContain(`// ${encodeURIComponent('fish & chips')}\n`);
+    expect(body).toContain(`// ${encodeURI('fish & chips')}\n`);
+    expect(body).toContain(`\`${new URLSearchParams({ q: 'fish & chips' }).toString().slice(2)}\``);
+    expect(body).toContain(encodeURIComponent('https://example.com/cart?id=7&step=2'));
+  });
+
+  it('describes how servers read a query', async () => {
+    const body = await guide('url-encoding');
+    expect(body).toContain('the parameter `q` with the value "fish " and a second parameter');
+    expect([...new URLSearchParams('q=fish & chips')]).toEqual([
+      ['q', 'fish '],
+      [' chips', ''],
+    ]);
+    expect(body).toContain('many servers see a C and two spaces');
+    expect(new URLSearchParams('q=C++').get('q')).toBe('C  ');
+  });
+
+  it('describes our tools correctly', async () => {
+    const body = await guide('url-encoding');
+    expect(body).toContain('`é` is `%C3%A9`');
+    expect(encodeUrl('é', undefined, ctx).output).toBe('%C3%A9');
+    expect(decodeUrl('%E9', undefined, ctx).diagnostics[0]?.code).toBe('URL_INVALID_UTF8');
+    expect(decodeUrl('a%2520b', undefined, ctx).output).toBe('a%20b');
+  });
+});
+
+describe('escape-html', () => {
+  it('lists the characters that our encoder escapes', async () => {
+    const body = await guide('escape-html');
+    const rows = [...body.matchAll(/^\| `(.)` \| `(&[^`]+;)` \|/gm)];
+    expect(rows).toHaveLength(5);
+    for (const [, char = '', entity] of rows)
+      expect(encodeHtml(char, undefined, ctx).output).toBe(entity);
+    // A scheme with none of the five characters passes through unchanged.
+    expect(encodeHtml('javascript:alert(1)', undefined, ctx).output).toBe('javascript:alert(1)');
+  });
+
+  it('describes double escaping and names without a semicolon', async () => {
+    const once = encodeHtml('<', undefined, ctx).output ?? '';
+    const twice = encodeHtml(once, undefined, ctx).output ?? '';
+    expect(await guide('escape-html')).toContain(`\`${twice}\``);
+    expect(decodeHtml(twice, undefined, ctx).output).toBe('&lt;');
+    expect(decodeHtml('&copy=2', undefined, ctx).output).toBe('©=2');
+  });
+});
+
+describe('fix-xml-errors', () => {
+  const messages = (xml: string) =>
+    validateXml(xml, undefined, ctx).diagnostics.map((d) => d.message);
+
+  it('shows broken examples and a correct CDATA section', async () => {
+    const body = await guide('fix-xml-errors');
+    const blocks = [...body.matchAll(/```xml\n([\s\S]*?)\n```/g)].map((m) => m[1] ?? '');
+    expect(blocks.map((b) => validateXml(b, undefined, ctx).ok)).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it.each([
+    ['<company>Tom & Jerry</company>', 'Unterminated entity reference missing ";".'],
+    ['<order><item>Tea</order></item>', 'Closing tag </order> does not match open element <item>.'],
+    ['<p>&nbsp;</p>', 'Unsupported or undeclared entity "&nbsp;".'],
+    [
+      '\n<?xml version="1.0"?><a/>',
+      'XML declaration "<?xml ...?>" may only appear at byte 0 of the document.',
+    ],
+    ['<item>Tea</item>\n<item>Coffee</item>', 'Second root element <item> found.'],
+    ['<x:a/>', 'Unbound namespace prefix "x" on element <x:a>.'],
+  ])('%s gives the quoted message', async (xml, message) => {
+    expect(await guide('fix-xml-errors')).toContain(`\`${message}\``);
+    expect(messages(xml)[0]).toContain(message);
+  });
+
+  it('is right about names, numbers, attributes and control characters', () => {
+    const ok = (xml: string) => validateXml(xml, undefined, ctx).ok;
+    expect(ok('<Item>x</item>')).toBe(false);
+    expect(messages('<p>a<br>b</p>')[0]).toMatch(/^Closing tag <\/p> does not match/);
+    expect(ok('<a>&amp;&lt;&gt;&quot;&apos;&#160;</a>')).toBe(true);
+    for (const bad of ['<a id=5/>', '<input disabled/>', '<a id="1" id="2"/>', '<a>&#1;</a>'])
+      expect(ok(bad), bad).toBe(false);
+    for (const good of ['<a id="5"/>', '<input disabled="disabled"/>'])
+      expect(ok(good), good).toBe(true);
+  });
+});
+
+describe('uuid-v4-vs-v7', () => {
+  it('reads the date out of the example', async () => {
+    const body = await guide('uuid-v4-vs-v7');
+    expect(body).toContain('`01a2a1ce-2642-7…`');
+    expect(body).toContain('here 23 December 2026');
+    expect(new Date(parseInt('01a2a1ce2642', 16)).toISOString()).toMatch(/^2026-12-23/);
+  });
+});
+
+describe('verify-file-checksum', () => {
+  it.each([
+    ['hello', '2cf24dba'],
+    ['hello\n', '5891b5b5'],
+  ])('%j has the checksum in the guide', async (text, start) => {
+    expect(await guide('verify-file-checksum')).toContain(`\`${start}\``);
+    expect((await hash(text, undefined, ctx)).output).toMatch(new RegExp(`^${start}`));
   });
 });
