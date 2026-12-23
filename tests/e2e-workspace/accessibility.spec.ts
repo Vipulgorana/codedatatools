@@ -12,6 +12,7 @@ const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
   return /^ {2}engine: /m.test(src) ? [f.replace(/\.ts$/, '')] : [];
 });
 const FORM_ONLY = new Set([
+  'color-converter',
   'uuid-generator',
   'password-generator',
   'random-string-generator',
@@ -61,7 +62,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(53);
+  expect(TOOLS).toHaveLength(54);
 });
 
 for (const id of TOOLS) {

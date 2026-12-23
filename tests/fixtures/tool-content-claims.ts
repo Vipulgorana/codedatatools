@@ -788,6 +788,16 @@ export const claims: readonly Claim[] = [
     quoted: false,
     contains: ['Property "b" is not allowed here'],
   },
+  // color-converter
+  { tool: 'color-converter', input: 'rgb(0 0 0 0.5)', code: 'COLOR_INVALID_VALUE' },
+  { tool: 'color-converter', input: 'rgb(0 0 0 / 0.5)', contains: ['HEX: #00000080'] },
+  { tool: 'color-converter', input: 'var(--brand)', code: 'COLOR_UNSUPPORTED' },
+  { tool: 'color-converter', input: 'teal', contains: ['HEX: #008080'] },
+  {
+    tool: 'color-converter',
+    input: '#0f766e80',
+    contains: ['RGB: rgba(15, 118, 110, 0.5)'],
+  },
   // svg-to-png
   { tool: 'svg-to-png', input: '<html/>', quoted: false, code: 'SVG_NOT_FOUND' },
   {

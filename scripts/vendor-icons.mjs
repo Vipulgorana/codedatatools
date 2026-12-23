@@ -13,6 +13,7 @@ const ICONS = [
   'check_circle',
   'close',
   'code',
+  'colorize',
   'compress',
   'content_copy',
   'content_paste',

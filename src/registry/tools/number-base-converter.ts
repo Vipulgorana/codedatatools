@@ -20,7 +20,12 @@ export default {
   ],
   template: 'form-convert',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['hex-to-text', 'binary-translator', 'unix-timestamp-converter'],
+  relatedToolIds: [
+    'hex-to-text',
+    'binary-translator',
+    'unix-timestamp-converter',
+    'color-converter',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

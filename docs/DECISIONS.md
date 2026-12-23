@@ -543,3 +543,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. If a browser blocks the export of an SVG with `<foreignObject>`, the tool says so.
 
 **Consequences.** The same file can differ slightly between browsers, and fonts must be installed or embedded.
+
+## ADR-059 Color Converter: in-house color math, sRGB output — Proposed (founder allowed the recommended tools, 2026-12-23; Prompt 26)
+
+**Context.** One page converts between HEX, RGB, HSL and OKLCH. Libraries such as culori cover far more formats than the page needs.
+
+**Decision.**
+1. `src/engines/color` has its own parser and the published OKLab matrices. No dependency.
+2. Results are sRGB. A color outside it keeps lightness and hue and loses chroma, as CSS Color 4 recommends, and the page says so. Browsers may show such a color differently.
+3. `lab()`, `lch()`, `color()` and CMYK are refused by name, not guessed.
+4. The contrast ratio follows WCAG 2, uses the mixed color when there is transparency, and is never rounded up.
+5. The page shows the visitor's colors only as `style` properties set by React, from values the engine wrote itself.
+
+**Consequences.** The OKLCH value is rounded, so reading it back can change a channel by 1 of 255.

@@ -96,8 +96,8 @@ describe('Prompt 16 — HTML & CSS category audit', () => {
     }
   });
 
-  it('isolated 39-tool fixture yields valid html-tools and css-tools routing and search discovery without html-minifier', () => {
-    const published39: Registry = {
+  it('isolated 40-tool fixture yields valid html-tools and css-tools routing and search discovery without html-minifier', () => {
+    const published40: Registry = {
       categories: registry.categories,
       tools: registry.tools.map((t) =>
         t.engine &&
@@ -113,13 +113,13 @@ describe('Prompt 16 — HTML & CSS category audit', () => {
           : { ...t, status: 'draft' as const },
       ),
     };
-    const routes = buildSlugRoutes(published39);
+    const routes = buildSlugRoutes(published40);
     for (const id of PROMPT_16_SHIPPED_IDS) {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'html-minifier')).toBe(false);
     expect(routes.some((r) => r.params.slug === 'html-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'css-tools')).toBe(true);
-    expect(toSearchRecords(published39)).toHaveLength(39);
+    expect(toSearchRecords(published40)).toHaveLength(40);
   });
 });

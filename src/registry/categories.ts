@@ -96,12 +96,13 @@ export const categories = [
     id: 'css-tools',
     name: 'CSS Tools',
     icon: 'palette',
-    intro: 'Utilities for formatting and minifying CSS stylesheets.',
-    shortDescription: 'Format and minify CSS.',
+    intro:
+      'Utilities for formatting and minifying CSS stylesheets, and for converting colors between HEX, RGB, HSL and OKLCH.',
+    shortDescription: 'Format and minify CSS, and convert colors.',
     seo: {
-      title: 'CSS Tools: Format and Minify Stylesheets',
+      title: 'CSS Tools: Format, Minify, Convert Colors',
       description:
-        'Make a minified stylesheet readable again, or remove comments and spaces for a smaller file. Rules and declarations keep their order either way.',
+        'Make a minified stylesheet readable again, remove comments and spaces for a smaller file, or convert a color to HEX, RGB, HSL or OKLCH.',
     },
   },
   {
