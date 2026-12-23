@@ -13,7 +13,7 @@ export default {
   aliases: ['text to hex', 'hex decoder', 'hexadecimal to text', 'hex to ascii', 'hex to string'],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['binary-translator', 'base64-decoder', 'url-decoder', 'hash-generator'],
+  relatedToolIds: ['binary-translator', 'number-base-converter', 'base64-decoder', 'url-decoder'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

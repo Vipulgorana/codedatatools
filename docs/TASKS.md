@@ -117,7 +117,7 @@ Legal pages final content (RISKS.md Q5) must be complete before the production d
 
 **First preview deployed 2026-12-22, production not deployed.** Prepared: manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** domain and DNS (he will set this up later), Windows contrast check, whether to get a legal review, production approval.
 
-**Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`46` since 2026-12-23, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
+**Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`50` since 2026-12-23, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
 
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
@@ -140,11 +140,15 @@ Ongoing.
 
 **Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built and published in the registry after founder approval on 2026-12-23 (ADR-051, TESTING.md §30). They go live with the production deploy.
 
-**Number Base Converter (founder, 2026-12-23: "continue with all the tools"):** built as a draft (TESTING.md, "Number Base Converter"). **Open, with the founder:** content review and approval to publish. On publishing: set the status, add the tool to the developer category text and link to it from Hex to Text and Binary Translator.
+**Number Base Converter (founder, 2026-12-23: "continue with all the tools"):** built (TESTING.md, "Number Base Converter") and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
 
-**XML Viewer (founder approved building, 2026-12-23):** built as a draft (ADR-054, TESTING.md §38). **Open, with the founder:** content review and approval to publish. On publishing: set the status and the review data, name viewing in the XML category text, and link to it from XML Formatter, XML Validator and JSON Viewer.
+**XML Viewer (founder approved building, 2026-12-23):** built (ADR-054, TESTING.md §38) and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
 
-**Third batch (founder approved building, 2026-12-23):** Markdown Viewer is built as a draft (ADR-055, TESTING.md §37). **Open, with the founder:** content review and approval to publish. On publishing: set the status, mention Markdown in the HTML category text and link to it from HTML Viewer and HTML Formatter.
+**Third batch (founder approved building, 2026-12-23):** Markdown Viewer is built (ADR-055, TESTING.md §37) and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
+
+**JSON Schema Validator (founder approved building the shortlist, 2026-12-23):** built (ADR-056, TESTING.md §40) and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
+
+**Guides (same message):** `read-cron-expressions` and `base64-is-not-encryption` are published in the registry. The message approved publishing; no page-by-page review is recorded.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

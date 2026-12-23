@@ -8,7 +8,7 @@ async function expectRobotsTag(page: Page) {
   else await expect(robots).toHaveAttribute('content', /noindex/);
 }
 
-/** Production build (real registry: 46 published tools + 2 guides; two tools are drafts). */
+/** Production build (real registry: 50 published tools + 4 guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
   test('homepage: approved hero, 11 featured cards, 10 categories, robots tag, no Draft badges', async ({
     page,
@@ -18,7 +18,7 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.getByText('Free online tools for code, text and data.')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     await expect(page.locator('[data-tool-card]')).toHaveCount(11);
-    await expect(page.locator('main')).toContainText('All 46 tools');
+    await expect(page.locator('main')).toContainText('All 50 tools');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expect(page.locator('[data-category-tile]')).toHaveCount(10);
     await expect(page.locator('[data-category-tile]').first()).toContainText('JSON Tools');
@@ -27,13 +27,13 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('footer')).toContainText('Less interface. More utility.');
   });
 
-  test('/tools: shows 46 published tools without Draft badges or unfinished drafts', async ({
+  test('/tools: shows 50 published tools without Draft badges or unfinished drafts', async ({
     page,
   }) => {
     await page.goto('/tools');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('All Developer Tools');
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
-    await expect(page.locator('[data-tool-card]')).toHaveCount(46);
+    await expect(page.locator('[data-tool-card]')).toHaveCount(50);
     await expect(page.locator('main')).not.toContainText('HTML Minifier');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expectRobotsTag(page);

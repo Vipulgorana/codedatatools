@@ -12,7 +12,7 @@ export default {
   aliases: ['json lint', 'json checker', 'validate json', 'json validator online'],
   template: 'transform',
   io: { input: ['json'], output: ['report'] },
-  relatedToolIds: ['json-formatter', 'json-repair', 'json-minifier'],
+  relatedToolIds: ['json-schema-validator', 'json-formatter', 'json-repair', 'json-minifier'],
   featured: true,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

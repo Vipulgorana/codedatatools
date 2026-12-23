@@ -88,8 +88,8 @@ describe('Prompt 17 — Generators & text utilities category audit', () => {
     }
   });
 
-  it('isolated 42-tool fixture yields valid generator-tools and text-tools routing and search discovery', () => {
-    const published42: Registry = {
+  it('isolated 43-tool fixture yields valid generator-tools and text-tools routing and search discovery', () => {
+    const published43: Registry = {
       categories: registry.categories,
       tools: registry.tools.map((t) =>
         t.engine &&
@@ -107,12 +107,12 @@ describe('Prompt 17 — Generators & text utilities category audit', () => {
           : { ...t, status: 'draft' as const },
       ),
     };
-    const routes = buildSlugRoutes(published42);
+    const routes = buildSlugRoutes(published43);
     for (const id of PROMPT_17_IDS) {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'generator-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'text-tools')).toBe(true);
-    expect(toSearchRecords(published42)).toHaveLength(42);
+    expect(toSearchRecords(published43)).toHaveLength(43);
   });
 });

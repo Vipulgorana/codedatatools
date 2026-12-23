@@ -46,7 +46,8 @@ const examples = d.examples.map((ex) => {
 const shownInput = (input: string) => {
   if (tool.template !== 'compare') return input;
   const pair = JSON.parse(input) as { left: string; right: string };
-  return `Left:\n${pair.left}\n\nRight:\n${pair.right}`;
+  const { left, right } = tool.inputNames ?? { left: 'Left', right: 'Right' };
+  return `${left}:\n${pair.left}\n\n${right}:\n${pair.right}`;
 };
 const liveRelated = related.filter(isPublished);
 const liveGuides =

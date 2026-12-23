@@ -88,8 +88,8 @@ describe('Prompt 14 — XML & SQL category audit', () => {
     }
   });
 
-  it('isolated 20-tool fixture yields valid XML/SQL category routing and search discovery', () => {
-    const published20: Registry = {
+  it('isolated 21-tool fixture yields valid XML/SQL category routing and search discovery', () => {
+    const published21: Registry = {
       categories: registry.categories,
       tools: registry.tools.map((t) =>
         t.engine && ['json-tools', 'xml-tools', 'sql-tools'].includes(t.primaryCategory)
@@ -97,12 +97,12 @@ describe('Prompt 14 — XML & SQL category audit', () => {
           : { ...t, status: 'draft' as const },
       ),
     };
-    const routes = buildSlugRoutes(published20);
+    const routes = buildSlugRoutes(published21);
     for (const id of PROMPT_14_IDS) {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'xml-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'sql-tools')).toBe(true);
-    expect(toSearchRecords(published20)).toHaveLength(20);
+    expect(toSearchRecords(published21)).toHaveLength(21);
   });
 });

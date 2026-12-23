@@ -12,7 +12,7 @@ export default {
   aliases: ['xml well-formedness check', 'validate xml'],
   template: 'transform',
   io: { input: ['xml'], output: ['report'] },
-  relatedToolIds: ['xml-formatter', 'xml-minifier', 'xml-to-json'],
+  relatedToolIds: ['xml-formatter', 'xml-viewer', 'xml-minifier', 'xml-to-json'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

@@ -12,7 +12,7 @@ export default {
   aliases: ['xml beautifier', 'pretty print xml', 'format xml'],
   template: 'transform',
   io: { input: ['xml'], output: ['xml'] },
-  relatedToolIds: ['xml-minifier', 'xml-validator', 'xml-to-json'],
+  relatedToolIds: ['xml-minifier', 'xml-validator', 'xml-viewer', 'xml-to-json'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

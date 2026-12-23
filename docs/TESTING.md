@@ -460,7 +460,7 @@ Audited the reference implementation before preview publication of `json-minifie
 
 ## 36. Number Base Converter (2026-12-23)
 
-- **Scope:** a new draft tool on the `form-convert` template. The template itself is unchanged.
+- **Scope:** a new tool on the `form-convert` template. The template itself is unchanged.
 - **Engine:** `src/engines/number-base/index.test.ts`. A 201-bit number and the endless fraction 1/10 are compared with values computed in Python. Five numbers go through all 35 bases and back.
 - **Browser:** `tests/e2e-yaml-advanced/number-base.spec.ts` checks a 64-bit value, every option, the download, an error, 320 px and axe.
 - **Speed** (Node 22.24, Linux container, median of 7, 4,096 characters): a decimal whole number takes 1.3 ms. The slowest input found, a base-36 fraction, takes 76 ms. The limit keeps typing responsive, because conversion runs on the page itself.
@@ -468,7 +468,7 @@ Audited the reference implementation before preview publication of `json-minifie
 
 ## 37. Markdown Viewer (2026-12-23)
 
-- **Scope:** one draft tool (ADR-055). Published pages, routes and counts are unchanged. `ToolWorkspace` gained two optional settings, `outputView` and `wrapInput`; tools that do not set them render as before.
+- **Scope:** one new tool (ADR-055), published in the registry on 2026-12-23. `ToolWorkspace` gained two optional settings, `outputView` and `wrapInput`; tools that do not set them render as before.
 - **Engine:** `src/engines/markdown-render/index.test.ts` runs the 652 examples of CommonMark 0.31.2 (`tests/fixtures/commonmark-0.31.2.json`, CC-BY-SA-4.0, test data only, not shipped), GFM cases, 20,000 random hostile documents whose output may contain only expected tags, and 17 inputs that make a careless parser slow.
 - **Browser:** `tests/e2e-html-css/markdown-viewer.spec.ts` checks live updates, scroll position, both views, download, 320 px and axe. One test loads scripts, frames, styles, images and script links and expects no script, request or connection.
 - **Benchmarks** (`tests/perf/markdown.perf.ts`, Node 22.24 in a Linux container, median of 5): 32 KiB 8.5 ms, 256 KiB 42 ms, 2 MiB 333 ms. In Chromium, one key press in a 256 KiB document (about 37,600 elements) blocked the page for 121 ms.
@@ -476,7 +476,7 @@ Audited the reference implementation before preview publication of `json-minifie
 
 ## 38. XML Viewer and the shared tree workspace (2026-12-23)
 
-- **Scope:** the XML Viewer draft and the move of the JSON Viewer body to `TreeWorkspace.tsx` (ADR-054).
+- **Scope:** XML Viewer and the move of the JSON Viewer body to `TreeWorkspace.tsx` (ADR-054).
 - **Engine:** `src/engines/xml-viewer/index.test.ts` covers row kinds, white space, attribute normalization, XPath positions and namespaces, source ranges, the filter, 2,500 levels and the row limit.
 - **Browser:** `tests/e2e-xml-sql/xml-viewer.spec.ts` evaluates every generated path with the browser's own XPath engine and expects exactly the right node. It also covers copying, keyboard, errors, the worker, 320 px and axe. The JSON Viewer tests are unchanged except for one renamed test attribute.
 - **Benchmarks** (`tests/perf/xml-viewer.perf.ts`, Node 22.24 in a Linux container, median of 5):
@@ -495,3 +495,20 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
 - **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
 - **Not covered:** physical devices and screen readers.
+
+## 40. JSON Schema Validator (2026-12-23)
+
+- **Engine:** `src/engines/json-schema-validate`. `suite.test.ts` runs the official JSON Schema Test Suite for drafts 4 to 2020-12 (`tests/fixtures/json-schema-suite`): 6,865 cases pass. Five kinds of file are left out by name, and 39 cases need another document; the test fails if that number changes. `index.test.ts` covers what the suite does not: positions, messages, exact numbers, warnings, limits.
+- **Browser:** `tests/e2e-json-tools/json-schema-validator.spec.ts` runs the built page with the real CSP: errors and jumps, versions, formats, a pattern that never ends, 200 nested levels, no request to an address in the schema, 320 px and axe.
+- **Benchmarks** (`tests/perf/json-schema.perf.ts`, Node 22.24 in a Linux container, median of 5, a list of orders with formats, a pattern and references):
+
+| Input | Valid | With errors |
+|---|---:|---:|
+| 128 KiB | 20 ms | 9 ms |
+| 1 MiB | 134 ms | 52 ms |
+| 5 MiB | 696 ms | 252 ms |
+| 10 MiB | 1,376 ms | 472 ms |
+
+- Documents with errors are faster because listing stops at 200.
+- **WebKit:** the hosted run on 2026-12-23 showed that WebKit ends a runaway pattern by itself before our 15 s limit and reports no match. In that test no match is the right answer. A text that would match only after very long backtracking could be reported wrongly there; this was not tested.
+- **Not covered:** phones were not benchmarked; no screen reader or physical device was used.

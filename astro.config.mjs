@@ -15,6 +15,8 @@ export default defineConfig({
     format: 'file',
     inlineStylesheets: 'never',
   },
+  // Shiki writes style="" attributes, which the CSP blocks (style-src 'self'). Guides use plain code blocks.
+  markdown: { syntaxHighlight: false },
   integrations: [
     react(),
     {
