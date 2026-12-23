@@ -5,11 +5,11 @@ headings:
   examples: YAML formatting examples
   options: Formatting options
 definition: |-
-  A YAML formatter rewrites a YAML file with consistent indentation, so you can see at a glance which settings belong together. In YAML that matters more than in most formats, because indentation is the structure. Move a line two spaces to the left and it can end up under a different parent.
+  A YAML formatter, also called a YAML beautifier or pretty printer, makes configuration files easier to read by applying consistent indentation and spacing. It can also expand inline lists and mappings into separate lines.
 
-  Say a Compose file has been edited by three people with three different editors. This tool reads it, writes every level with 2 or 4 spaces and expands inline lists such as [80, 443] to one item per line. Anchors, aliases, comments and multiple documents are kept.
+  In YAML, indentation determines which settings belong together. A misplaced line can change the structure of a file even when the syntax is valid.
 
-  If the input has a syntax error, you get the line, the column and a short explanation, and no output. The tool does not guess what you meant, so the correction is yours to make.
+  This formatter supports YAML 1.2 files with comments, anchors, aliases and multiple documents, but not custom tags such as !Ref. If it finds a syntax error, it shows the line and column. Correct the syntax error before formatting the file again.
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
   - Pick 2 spaces or 4 spaces under Indent. The Preserve comments setting is in the Options menu, and on a small screen Indent is there too.
@@ -28,7 +28,7 @@ examples:
               - api
           api:
               image: node:22-alpine
-    note: Formatted with 2 spaces. Four-space levels become two, the inline ports and environment values get a line for each entry, and the api item moves under depends_on. The quotes around the ports stay, so they are still strings.
+    note: Each port and environment variable gets its own line, so a later change is easy to spot in a diff. The api item already belonged to depends_on, because YAML allows a list to start in the same column as its key. Indenting it only makes that easier to see. The ports keep their quotes and stay strings.
   - title: Share settings with an anchor and keep the comments
     input: |
       # Log rotation shared by both services
@@ -43,7 +43,7 @@ examples:
           api:
               image: node:22-alpine
               logging: *default-logging
-    note: The settings are written once, after &default-logging, and both services point to them. The formatter leaves those references in place and does not paste in copies. The three comments stay next to the lines they describe.
+    note: The formatter keeps both references to &default-logging, so the log limits can still be changed in one place. In this file, each comment stays with the same entry.
   - title: Two Kubernetes documents and a multiline string
     input: |
       apiVersion: v1
@@ -63,16 +63,16 @@ examples:
       spec:
           selector: {app: web}
           ports: [{port: 80, targetPort: 8080}]
-    note: The first document gets its own --- line because the file has more than one. The nginx.conf text sits at a different depth, but the string itself is unchanged, including the extra spaces before listen.
+    note: The documents stay separate, and the first one also gets a --- line. The nginx.conf text moves with its key, but the string is the same, including the extra spaces before listen.
 options:
   - name: 'Indent: 2 spaces (default)'
-    description: Works for any file and is what most Kubernetes, Compose and GitHub Actions examples use.
+    description: A common choice for Kubernetes manifests, Docker Compose files and GitHub Actions workflows.
   - name: 'Indent: 4 spaces'
-    description: Pick this when a project already uses 4 spaces, so that formatting does not touch every line. The keys of a list item still line up with the first key after the hyphen.
+    description: Useful when a project already uses 4 spaces, because formatting then changes fewer lines.
   - name: 'Preserve # comments (on by default)'
-    description: 'Keeps every comment next to the entry it belongs to. When it is off, every comment is removed and the values stay the same. A line starting with # inside a multiline string is text, so it stays either way.'
+    description: 'Preserves YAML comments during formatting. Their indentation and position may change when inline lists or mappings are expanded. Disable this option to remove comments. A # inside a quoted or multiline string is part of the text.'
   - name: Auto-process on input (off by default)
-    description: Formats shortly after you stop typing, for input up to 256 KiB. Larger input waits for the Format YAML button. Your browser remembers whether this is on.
+    description: Formats shortly after you stop typing. Input above 256 KiB waits for the Format YAML button.
 errorReference:
   - code: YAML_EMPTY_INPUT
     description: 'The input is empty or has only spaces and line breaks.'
@@ -116,23 +116,23 @@ errorReference:
     description: 'Reserved for input that stops where a value is expected.'
 faq:
   - question: Is it safe to format YAML online here?
-    answer: 'Your YAML is processed in your browser and is not uploaded to our servers, and the site does not save it. Browser extensions, clipboard history and anyone who uses your device are outside our control, so replace passwords and tokens with dummy values before you paste a file.'
+    answer: 'Your YAML is processed in your browser. It is not uploaded to our servers, and the site does not save it. Still, replace passwords and tokens with dummy values first, because browser extensions and clipboard managers may be able to read what you paste.'
   - question: Can this tool fix YAML indentation automatically?
-    answer: 'It makes valid indentation consistent, but it does not repair broken indentation. A misplaced line could belong to either of two parents, and only you know which. The error message shows where to look. A line in the wrong place can also be valid YAML, and then no formatter will notice it.'
+    answer: 'It makes valid indentation consistent, but it does not repair broken indentation. If the indentation causes a syntax error, the message shows where to look. A line under the wrong parent can still be valid YAML, so check the structure too.'
   - question: Should I use two or four spaces in YAML?
-    answer: 'Both are valid. YAML asks only that entries of the same mapping or list line up and that nested ones are indented further. Two spaces are common, partly because deeply nested files stay narrower. Follow what the project already uses.'
+    answer: 'YAML does not require a fixed indentation width. Two and four spaces are both valid choices. Two spaces keep deeply nested files narrower, while four spaces may suit an existing project. Follow the indentation style already used in your repository.'
   - question: Can I format YAML without removing comments?
-    answer: 'Yes. Preserve # comments is on by default. Comments keep their text and stay with the entry they describe, but their indentation changes with it. Comments inside a bracketed list move above the list when it is expanded.'
+    answer: 'Yes. Preserve # comments is on by default and keeps the text of your comments. Comments inside an inline list or mapping move above its entries when it is expanded, so check that they still describe the right value.'
   - question: Does it validate Kubernetes or Docker Compose files?
-    answer: 'No. It checks YAML syntax only. A manifest with a misspelled field or an image that does not exist can format without an error. Use kubectl apply --dry-run=server for Kubernetes and docker compose config for Compose.'
+    answer: 'No. It is a YAML syntax checker, so a manifest with a misspelled field can format without an error. For Kubernetes, run kubectl apply --dry-run=server -f manifest.yaml, which needs access to a cluster. For Compose, run docker compose -f compose.yaml config --quiet. Replace the file names with your own.'
   - question: Can I format several YAML documents in one file?
-    answer: 'Yes. Separate them with a line that contains only three hyphens. Each document is formatted on its own and the order stays the same. If the first one has no --- line, it gets one. A closing ... line is kept but never added.'
+    answer: 'Yes. Separate them with a line that contains only three hyphens. The documents keep their order. If the first one has no --- line, it gets one.'
   - question: Why are yes, no, on and off treated as strings?
-    answer: 'In the YAML 1.2 Core Schema only true and false are booleans, also written True, TRUE, False or FALSE. Parsers that follow YAML 1.1, such as PyYAML, also read yes, no, on and off as booleans. The formatter leaves these words as you wrote them. Quote them if you mean text.'
+    answer: 'In the YAML 1.2 Core Schema only true and false are booleans, also written True, TRUE, False or FALSE. Parsers that follow YAML 1.1, such as PyYAML, also read yes, no, on and off as booleans. The formatter does not change these words. Quote them if you mean text.'
   - question: Can formatting change the meaning of my YAML?
-    answer: 'It is built not to. Keys, values, order, anchors and quotes are kept, and our tests compare the data before and after formatting with a second YAML parser. The file will not be identical, because blank lines are removed and empty values are written as null.'
+    answer: 'Formatting is intended to preserve your data, although the resulting file may look different. Inline collections can expand, empty values may be written as null, and comments may move. Our tests compare the data before and after formatting with a second YAML parser. Review the changes before replacing an important configuration file.'
   - question: What is the difference between YAML and YML?
-    answer: 'Only the file extension. Both .yaml and .yml hold the same format, and RFC 9512 names .yaml as the preferred one. Some programs look for one exact name, so check their documentation before renaming a file.'
+    answer: 'Only the file extension. Both hold the same format, so this page is also a YML formatter. RFC 9512 prefers .yaml. Some programs expect an exact file name, so check before you rename a file.'
 relatedGuideIds: []
 review:
   status: approved
@@ -142,27 +142,27 @@ review:
 
 ## Common YAML errors and troubleshooting
 
-Formatting stops at the first error, so fix it and run the tool again. An error in a long value may be reported at the line where that value starts.
+Formatting stops at the first syntax error. If a value spans several lines, the error may be reported where it starts.
 
 ### How to fix YAML indentation errors
 
-Entries that belong together must start in the same column. Here `port` is indented further than `host`, but `host` already has a value and can't have children:
+Keys in the same mapping must start in the same column. Here `host` already has a value, so `port` can't be nested under it:
 
 <pre tabindex="0"><code>server:
   host: localhost
     port: 8080</code></pre>
 
-The message is "Unexpected indentation inside YAML mapping". Line up the two keys yourself:
+The message is "Unexpected indentation inside YAML mapping". Align both keys under `server`:
 
 <pre tabindex="0"><code>server:
   host: localhost
   port: 8080</code></pre>
 
-Had `port` been moved all the way to the left, the file would be valid but `port` would no longer be part of `server`. When a file parses and still behaves strangely, [convert it to JSON](/yaml-to-json) and check where each value ended up.
+If `port` started in the first column, the file would be valid, but `port` would no longer be part of `server`. To check where each value belongs, [convert the file to JSON](/yaml-to-json).
 
 ### Why tabs cause YAML parsing errors
 
-YAML does not allow tabs for indentation, because editors show them at different widths. This is the usual cause when the indentation looks right and the file still fails. Replace the tabs at the start of the lines with spaces, and set your editor to insert spaces in YAML files. A tab inside a quoted value is fine.
+YAML does not allow tabs for indentation, and a tab can look the same as spaces in an editor. Replace tabs at the start of lines with spaces, and set your editor to insert spaces in YAML files.
 
 ### How to include a colon in a YAML value
 
@@ -170,63 +170,62 @@ A colon followed by a space separates a key from its value, so an unquoted title
 
 <pre tabindex="0"><code>title: Part 1: Setup</code></pre>
 
-Quotes make it plain text:
+Wrap the value in quotes so the colon is treated as part of the string:
 
 <pre tabindex="0"><code>title: "Part 1: Setup"</code></pre>
 
 Colons without a space after them don't need quotes. `http://localhost:8080` and `12:30` work as they are.
 
-A missing space is a mistake too. `port:8080` is one piece of text, not a key with a value.
+Without the space, `port:8080` is one string, not a key with a value. It is valid YAML, so no error is shown.
 
 ### What happens when a YAML key appears twice
 
-Keys in a mapping must be unique, but programs handle a repeated one differently. Many keep the last value without telling you.
+The YAML specification requires unique keys within a mapping. Some programs report a repeated key, and others silently keep one of the values.
 
 <pre tabindex="0"><code>image: nginx:1.26
 port: 80
 image: nginx:1.27</code></pre>
 
-This tool shows a warning and leaves both lines in the output, which is still not valid YAML. Delete the one you don't want.
+This tool shows a warning and keeps both lines, so the output is still invalid. Delete the one you don't need.
 
 ### Unclosed quotes and brackets
 
-Look for a value that starts with `"`, `'`, `[` or `{` and never ends. For `branches: [main, develop` the message is `Expected "," or "]" inside flow sequence`, and a closing `]` fixes it. "Flow" is the name the YAML specification uses for the inline style with brackets.
+Check that each opening quote or bracket has a closing one. For `branches: [main, develop` the message is `Expected "," or "]" inside flow sequence`, and a closing `]` fixes it. "Flow" is the YAML term for the inline style.
 
-A value that starts with `{{`, as in Ansible templates, needs quotes around all of it: `path: "{{ app_dir }}"`. Without them YAML reads the braces as a mapping.
+Put quotes around a value that starts with `{{`, as in Ansible templates: `path: "{{ app_dir }}"`. Without them, YAML reads the braces as inline mappings, sometimes without an error.
 
 ### Undefined aliases and unsupported tags
 
-`*default-logging` works only if `&default-logging` appears earlier in the same document. Check the spelling and the order.
+`*default-logging` works only if `&default-logging` appears earlier in the same document.
 
-Tags such as `!Ref` in CloudFormation or `!vault` in Ansible are valid YAML, but this tool accepts only the standard ones and stops with an error. Format those files with an editor or linter that knows the tag.
+Tags such as `!Ref` in CloudFormation or `!vault` in Ansible are valid YAML, but this tool accepts only the standard tags and stops with an error. Use an editor or formatter that supports those tags.
 
 ## What changes besides indentation
 
-The formatter builds the file again from what it has read. Expect these differences:
-
-- Blank lines are removed, and the file ends with one line break.
+- Extra blank lines between entries are generally removed. Line breaks within multiline strings are handled according to the string's YAML block style, such as `|` or `>`.
 - Empty values are written as `null`.
-- Inline lists and mappings are expanded. Comments inside the brackets move above the list.
-- An unquoted or quoted value that runs over several lines is joined. Multiline strings with `|` or `>` keep their lines.
+- Inline lists and mappings are expanded. A comment inside the brackets moves above the entries, so in `[80, 443 # HTTPS` it no longer points to `443`.
+- An unquoted or quoted value that runs over several lines is joined into one line.
 
-Quotes, escapes, number formats and the order of keys stay as you wrote them.
+Keys stay in the same order. Values written on one line keep their quotes, escapes and number formats.
 
 ## Practical use cases
 
-- **Docker Compose:** Files often mix `["8080:80"]` with one port per line. After formatting, a changed port shows up as a single line in the diff.
-- **Kubernetes:** Format a manifest before you commit it, so that reviewers see the changed field and not a block of moved lines.
-- **GitHub Actions:** Check that `run`, `with` and `env` line up under the step they belong to. An `env` one level too far left applies to the whole job.
-- **OpenAPI:** Expand the inline schemas in a specification to make long `properties` and `required` lists readable.
-- **Ansible:** Find the task that breaks a playbook. The message points to a line, and templates that start with `{{` are a common reason.
-- **Shared settings files:** Agree on one indentation width in the team and format existing files once, in a commit of their own.
+- **Docker Compose:** Put each port or variable on its own line, so that changes are easy to review.
+- **Kubernetes:** Format manifests before a commit, so that later diffs show changed fields and not indentation.
+- **GitHub Actions:** Check whether [environment variables](https://docs.github.com/actions/learn-github-actions/variables) are defined at the workflow, job or step level. Their position determines where they apply.
+- **OpenAPI:** Expand inline schemas to make long `properties` and `required` lists readable.
+- **Ansible:** Find the line and column of a syntax error before you run a playbook.
 
-Valid YAML can still be a wrong configuration. This tool does not know which fields Kubernetes, Compose, GitHub Actions or your application accept, so run their own checks as well.
+Valid YAML can still be a wrong configuration. This tool does not know which fields [Kubernetes](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_apply/), [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/config/), GitHub Actions or your application accept, so run their own checks as well.
 
 ## <span id="limits-and-resource-protection"></span>Privacy and file limits
 
-The text you paste and the files you upload are read by JavaScript in your browser and are not sent to our servers. Downloads are created in the browser too. The site does not save your YAML, only whether **Auto-process on input** is on. **Share** passes on the address of this page, never your text.
+Pasted text and uploaded files are processed in your browser and are not sent to our servers. Downloads are created there too. **Share** passes on the address of this page, not your text.
 
-You need a connection to open the page, and it is not built for offline use. The [Privacy Policy](/privacy) explains what our hosting provider sees when you visit.
+The site does not save your YAML. It keeps a few preferences in your browser, such as the **Auto-process on input** setting, your theme, favorites and recently opened tools.
+
+The [Privacy Policy](/privacy) explains what our hosting provider sees when you visit.
 
 ### Limits and processing
 
