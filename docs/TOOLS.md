@@ -19,7 +19,7 @@ Introduce a template only when at least two real tools need it.
 | `transform` | 1 | Formatters, minifiers, validators, converters, encoders/decoders, escape, case converter, JWT decoder (structured output panels) | One input editor → one output editor (or report), options panel, status bar, stale-output rule, worker runner |
 | `generate` | 1 (wave 1) | UUID, Password, Random String | Options form → generated list output; no input editor; Regenerate; copy all/one |
 | `compare` | 2 | JSON Diff, Text Diff | Two inputs → diff view (side-by-side ≥lg, unified <lg) |
-| `form-convert` | 2 | Unix Timestamp, Cron Parser | Small labelled inputs → structured result table; live as you type |
+| `form-convert` | 2 | Unix Timestamp, Cron Parser, Number Base Converter | Small labelled inputs → structured result table; live as you type |
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
 | `tree` | 3 (specialized) | JSON Viewer | Custom renderer reusing scanner; WAI-ARIA tree; virtualised |
@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (47 tools, 10 categories)
+## 3. Provisional catalogue (48 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
 
@@ -99,11 +99,12 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
-### Developer utilities (`/developer-tools`) — 4
+### Developer utilities (`/developer-tools`) — 5, of which 1 is a draft
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
 | Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
+| Number Base Converter (draft) | form-convert | S | in-house, `BigInt` fractions | Bases 2 to 36 without rounding; a fraction that never ends is cut and marked; two's complement at a fixed width |
 
 ### Deferral recommendations (founder decision — not applied; RISKS.md D13)
 | Tool | Recommendation | Reason | Consequence if accepted |
@@ -315,3 +316,4 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Unix Timestamp Converter** (`form-convert`) — In: timestamp or date. Out: ISO 8601 UTC, local time, relative time, seconds/ms. Opt: unit (auto: ≥1e11 treated as ms — rule stated), time zone (Intl). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented.
 **Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 optional only if implemented). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly.
 **Hash Generator** (`transform`) — In: text (UTF-8) or any file (raw bytes). Out: digest as hex or Base64. Opt: algorithm (SHA-256 default, SHA-384, SHA-512, SHA-1, MD5), format. How: in-house, synchronous. Edge: empty input, lone surrogates (rejected), CRLF in files kept. Lim: 10 MiB. Tests: published vectors and `node:crypto` comparison. Docs: hashing is not encryption; not for passwords.
+**Number Base Converter** (`form-convert`) — In: whole number or fraction, with optional sign, `0x`/`0b`/`0o` prefix and separators. Out: decimal, binary, octal, hex and one more base. Opt: input base (Auto by default), extra base, fixed width (8 to 128 bits), digit groups. How: in-house, exact `BigInt` fractions. Edge: digits without a prefix are decimal unless they contain A to F (stated above the result), decimal comma (rejected), fractions that never end (cut after 64 digits and marked). Lim: 4,096 characters. Tests: values from Python, round trip through all bases. Docs: detection rule, two's complement.

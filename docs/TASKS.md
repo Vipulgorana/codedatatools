@@ -134,6 +134,8 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
 **Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built and published in the registry after founder approval on 2026-12-23 (ADR-051, TESTING.md §30). They go live with the production deploy.
 
+**Number Base Converter (founder, 2026-12-23: "continue with all the tools"):** built as a draft (TESTING.md, "Number Base Converter"). **Open, with the founder:** content review and approval to publish. On publishing: set the status, add the tool to the developer category text and link to it from Hex to Text and Binary Translator.
+
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
 
