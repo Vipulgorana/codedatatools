@@ -1,32 +1,32 @@
 ---
 headings:
-  definition: What is a Unix timestamp?
-  steps: How to convert a timestamp
-  examples: Seconds, milliseconds and microseconds
+  definition: What is Unix epoch time?
+  steps: How to convert epoch time to a date
+  examples: Epoch conversion examples
   options: Reading the input
 showExampleSizes: false
 definition: |-
-  It is the number of seconds since 00:00 UTC on 1 January 1970. Logs, databases and tokens store time this way because one number means the same moment everywhere.
+  Epoch time, also called a Unix timestamp, is the number of seconds since 00:00 UTC on 1 January 1970, the Unix epoch. Logs, databases and tokens store time this way because one number means the same moment everywhere.
 
-  JavaScript and many APIs count milliseconds instead, and some databases and tracing tools count microseconds. The converter works out which one you have, and you can override it.
+  JavaScript and many APIs count milliseconds instead. The converter works out which one you have, and you can override it.
 steps:
   - Enter a number or a date, or select Now. For several, put each on its own line.
   - Leave Input interpretation on Auto unless the guess is wrong.
   - Choose a time zone. To get the first or last moment of that day, change Time of day.
   - Copy the field you need, or all of them. With several lines you get a table, and each column has its own Copy button.
 examples:
-  - title: Auto-detected Unix seconds to UTC, zoned time, milliseconds and microseconds
+  - title: Epoch seconds to a date
     input: 'value=1700000000 unit=auto timeZone=UTC'
     note: 'A ten-digit value is read as seconds.'
-  - title: Auto-detected milliseconds formatted in a DST-observing zone
+  - title: Epoch milliseconds to a date in New York
     input: 'value=1772955000000 unit=auto timeZone=America/New_York'
     note: 'A thirteen-digit value is read as milliseconds, and New York time is shown with its offset on that date.'
-  - title: Auto-detected microseconds
-    input: 'value=1700000000123456 unit=auto timeZone=UTC'
-    note: 'A sixteen-digit value is read as microseconds. All six decimals are kept in the ISO 8601 line.'
   - title: Start of a day in New York
     input: 'value=2026-03-08 day=start timeZone=America/New_York'
     note: 'The day begins at midnight in New York, which is 05:00 UTC on this date.'
+  - title: Auto-detected microseconds
+    input: 'value=1700000000123456 unit=auto timeZone=UTC'
+    note: 'A sixteen-digit value is read as microseconds. All six decimals are kept in the ISO 8601 line.'
 options:
   - name: Input interpretation
     description: Auto, Seconds, Milliseconds, Microseconds or Date. Auto treats numbers of at least 100,000,000,000 as milliseconds and numbers of at least 100,000,000,000,000 as microseconds. It decides for each line separately.
