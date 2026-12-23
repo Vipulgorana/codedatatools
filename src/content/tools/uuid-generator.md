@@ -1,34 +1,48 @@
 ---
-definition: Generate universally unique identifiers (UUID v4 and RFC 9562 UUID v7) locally in your browser using the Web Crypto API. Create 1 to 1,000 identifiers per batch with toggleable uppercase hex and hyphen formatting, single-row copy, bulk copy, and plain-text download—without sending generated IDs over the network or storing history.
+headings:
+  definition: What is a UUID?
+  steps: How to generate UUIDs in bulk
+  examples: Example UUIDs
+  options: Version and format settings
+definition: |-
+  A UUID is a 128-bit identifier that any computer can create without asking a central server. It is normally written as 32 hexadecimal digits in five groups. GUID is the name Microsoft uses for the same thing.
+
+  This generator creates version 4 UUIDs, which are random, and version 7 UUIDs, which start with the current time and therefore sort in the order in which they were created. A new batch appears when the page opens and each time you change a setting.
 steps:
-  - Choose UUID v4 (random, default) or UUID v7 (Unix timestamp sortable per RFC 9562).
-  - Set the batch count (1 to 1,000) and toggle Uppercase hex or Include hyphens as needed.
-  - Click Regenerate UUIDs to produce a fresh batch.
-  - Copy any individual UUID or click Copy all / Download to export uuids.txt.
+  - Choose v4 or v7 under UUID version.
+  - Set Count to a number from 1 to 1,000, and choose the letter case and hyphens.
+  - Select Regenerate UUIDs for a new batch.
+  - Copy a single row, use Copy all, or download the list as uuids.txt with one UUID per line.
 examples:
-  - title: Standard UUID v4 batch (lowercase, hyphenated)
-    input: 'version=v4 count=3 uppercase=false hyphens=true'
-    note: Each call uses crypto.randomUUID() with version 4 bits and RFC 9562 variant 1 bits.
-  - title: Monotonic UUID v7 batch without hyphens in uppercase
-    input: 'version=v7 count=3 uppercase=true hyphens=false'
-    note: Encodes a 48-bit millisecond Unix timestamp followed by a monotonic 12-bit batch sequence counter and 62 random bits so IDs sort strictly ascending.
+  - title: Three random identifiers
+    input: 'version=v4 count=3'
+    note: 'The first digit of the third group is always 4, which is the version. The first digit of the fourth group is 8, 9, a or b. The other digits are random.'
+  - title: Three time-ordered identifiers
+    input: 'version=v7 count=3'
+    note: 'The first 12 digits are the time in milliseconds, so these three begin almost the same. The version digit is 7.'
 options:
-  - name: UUID version (v4 / v7)
-    description: v4 (default) is pure cryptographic randomness (122 random bits) with zero embedded timing metadata. v7 follows RFC 9562 with a 48-bit Unix millisecond timestamp prefix and monotonic sub-millisecond counter so batches sort chronologically in databases.
-  - name: Count (1–1,000)
-    description: Number of UUIDs generated per batch.
-  - name: Uppercase hex & Include hyphens
-    description: Output format toggles (36-char canonical hyphenated vs 32-char compact hex).
+  - name: 'UUID version: v4 (default) or v7'
+    description: 'v4 has 122 random bits and says nothing about when it was made. v7 has a 48-bit timestamp in front, which keeps new database rows close together in an index.'
+  - name: Count
+    description: How many UUIDs to create at once, from 1 to 1,000. The default is 5.
+  - name: Uppercase hex (off by default)
+    description: RFC 9562 writes UUIDs in lowercase and tells programs to accept both. Use uppercase only if a system asks for it.
+  - name: Include hyphens (on by default)
+    description: Turn it off for the 32-character form that some databases and file names use.
 errorReference:
   - code: UUID_INVALID_COUNT
     description: 'Count must be an integer between 1 and 1,000.'
 faq:
-  - question: When should I choose UUID v4 versus UUID v7?
-    answer: Choose UUID v4 when identifiers must reveal zero creation-time information or match legacy systems. Choose UUID v7 (RFC 9562) for database primary keys and event logs where B-tree index locality and chronological sort order improve insert performance—keeping in mind that v7 exposes creation milliseconds.
-  - question: How does batch ordering work for UUID v7 generated in the same millisecond?
-    answer: UUID Generator initializes a monotonic 12-bit sub-millisecond counter (rand_a) and increments it sequentially across identifiers created during the same millisecond, advancing the virtual millisecond if 4,096 values would be exceeded so batches remain strictly sorted.
-  - question: Are generated UUIDs stored or sent to any server?
-    answer: No. All randomness comes strictly from browser Web Crypto APIs (crypto.randomUUID / crypto.getRandomValues) and exists only in active page memory.
+  - question: Should I use UUID v4 or v7 for a database key?
+    answer: 'v7 is usually the better choice for a primary key. New values go to the end of the index instead of random places, which means less work on large tables. Use v4 if the creation time must not be visible, for example in a public URL.'
+  - question: Can two UUIDs be the same?
+    answer: 'It is possible but extremely unlikely. You would need to create about 2.7 quintillion v4 UUIDs before the chance of one repeat reaches 50 percent. A unique constraint in the database is still good practice, because copied rows and bugs are far more common causes.'
+  - question: Can I use a UUID as a password or secret token?
+    answer: 'It is better not to. A UUID is made to be unique, and it often ends up in logs and URLs. Use the Random String Generator for API keys and the Password Generator for passwords.'
+  - question: Does a v7 UUID reveal anything?
+    answer: 'Yes, the time at which it was created, to the millisecond. Anyone who sees the ID can read it. The rest is a counter and random bits, and there is no MAC address in it.'
+  - question: Are the UUIDs in one v7 batch always in order?
+    answer: 'Yes. Within one batch, a counter orders the UUIDs that share a millisecond. Two separate batches made in the same millisecond may overlap, because each batch starts its own counter.'
 relatedGuideIds: []
 review:
   status: approved
@@ -36,16 +50,38 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## How to read a UUID
 
-- Generating database primary keys (`v7`) or correlation/request IDs (`v4`) offline without installing CLI packages.
-- Preparing bulk test fixtures in canonical hyphenated or compact hex format.
+Take `01a2a1ce-2642-70df-8ba6-f58cbd73d225`:
 
-## Common errors and troubleshooting
+| Part | Meaning in v7 | Meaning in v4 |
+| --- | --- | --- |
+| `01a2a1ce-2642` | Unix time in milliseconds | Random |
+| `7` | Version | Always `4` |
+| `0df` | Counter within the batch | Random |
+| `8` | Variant, one of `8`, `9`, `a`, `b` | The same |
+| `ba6-f58cbd73d225` | Random | Random |
 
-- **Count rejected (`UUID_INVALID_COUNT`):** Enter a whole number from 1 to 1,000.
-- **A system rejects the value:** Turn on **Include hyphens** and turn off **Uppercase hex** to get the canonical form.
+To read the time, convert the first 12 digits from hexadecimal to decimal and paste the number into the [Unix Timestamp Converter](/unix-timestamp-converter).
 
-## Limits and resource protection
+## Creating UUIDs in your own code
 
-- Runs synchronously in browser memory using native Web Crypto APIs, capped at `1,000` UUIDs per batch. No values are persisted to `localStorage`, URLs, logs, or network requests.
+For test data or a handful of rows, a list from this page is enough. A program should create its own:
+
+- **Browser and Node.js:** `crypto.randomUUID()` returns a v4 UUID. In a browser it works only on HTTPS pages and localhost.
+- **PostgreSQL:** `gen_random_uuid()` returns v4 from version 13. Version 18 added `uuidv7()`.
+- **Python:** `uuid.uuid4()` is in the standard library. `uuid.uuid7()` arrived in Python 3.14.
+
+Store UUIDs in a `uuid` or 16-byte binary column where the database has one. As text, each takes 36 bytes.
+
+## Troubleshooting
+
+**"Count must be an integer between 1 and 1000."** The Count field is empty, has a decimal or is outside the range. For more than 1,000, generate several batches and combine the files.
+
+**A system rejects the UUID.** Many validators accept only the 36-character form, so turn **Include hyphens** on and **Uppercase hex** off. Some older libraries know only versions 1 to 5 and refuse v7.
+
+**v7 UUIDs do not sort correctly in SQL Server.** The `uniqueidentifier` type compares the last group first, so the time at the front does not decide the order.
+
+## Limits and privacy<span id="limits-and-resource-protection"></span>
+
+One batch has at most `1,000` UUIDs. They are created with your browser's cryptographic random number generator, are not sent to our servers and are gone when you reload the page. We keep no list, so the site cannot tell you whether an ID was used before.

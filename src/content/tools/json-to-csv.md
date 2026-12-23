@@ -1,28 +1,41 @@
 ---
-definition: Convert a JSON array of objects (or a single JSON object) to RFC 4180 CSV locally in your browser. JSON to CSV builds columns in first-appearance key order, flattens nested objects with dot paths or preserves them as JSON strings, keeps large integers exact, and warns before spreadsheet formula prefixes are exported.
+headings:
+  definition: How does JSON become CSV?
+  steps: Convert JSON to CSV
+  examples: Example conversions
+  options: Delimiter, nesting and formula options
+showExampleSizes: false
+definition: |-
+  JSON to CSV turns an array of objects into a table. Each object becomes a row and each field name becomes a column, in the order in which the names first appear.
+
+  A field inside a nested object gets a column such as customer.city. Values are copied as text, so an ID with more than 16 digits is not rounded on the way into the file.
 steps:
-  - Paste a JSON array of objects (or a single object) into Input JSON, upload a .json or UTF-8 .txt file, or click Sample.
-  - Pick your Delimiter (Comma, Semicolon, or Tab) in the toolbar (or under Options on smaller screens), and set nested object flattening or spreadsheet formula protection if needed.
-  - Click Convert to CSV or press Ctrl/⌘+Enter.
-  - Inspect any formula-prefix or duplicate-key warnings, then use Copy or Download (<name>.csv or output.csv).
+  - Paste a JSON array of objects into Input JSON, or upload a .json file. A single object works too and gives one row.
+  - Choose a delimiter. The other settings are under Options.
+  - Select Convert to CSV, or press Ctrl+Enter (⌘+Enter on a Mac), and read any warnings above the result.
+  - Copy the text or download it. An uploaded orders.json is saved as orders.csv.
 examples:
-  - title: Flatten heterogeneous objects into aligned CSV columns
-    input: '[{"id":1,"user":{"name":"Ada, \"Creator\"","city":"London"},"active":true},{"id":2,"user":{"name":"Grace"},"role":"admin"}]'
-    note: Columns appear in first-appearance order and missing fields stay empty; embedded commas, quotes, and line breaks follow RFC 4180 escaping.
-  - title: Preserve large integers and negative zero without rounding
-    input: '[{"order":"ORD-1","total":1.00,"id":90071992547409931234,"delta":-0}]'
-    note: Numeric tokens are emitted verbatim rather than rounded through JavaScript Number conversion.
+  - title: Orders with a nested customer
+    input: |
+      [
+        {"id": 90071992547409931, "customer": {"name": "Lindqvist, Maja", "city": "Malmö"}, "total": 149.50},
+        {"id": 90071992547409932, "customer": {"name": "Osei Ltd"}, "total": 20.00, "coupon": "WINTER"}
+      ]
+    note: 'The name that contains a comma is quoted. The second order has no city, so that cell is empty, and coupon becomes the last column because it first appears in the second object.'
+  - title: Lists, null and empty values
+    input: '[{"sku":"TEE-M","tags":["cotton","sale"],"weight":null,"note":""}]'
+    note: 'The tags array stays together in one cell as JSON text. After conversion you can no longer tell null from an empty string, because CSV has only text and both become an empty cell.'
 options:
-  - name: Delimiter (Comma / Semicolon / Tab)
-    description: Sets the field separator between cells. Comma (RFC 4180) is the default; Semicolon suits European Excel locales; Tab exports TSV-compatible lines.
+  - name: 'Delimiter: Comma (default), Semicolon or Tab'
+    description: 'Choose the semicolon if your spreadsheet uses a decimal comma, as Excel does in many European locales. Tab gives TSV, which pastes cleanly into a sheet.'
   - name: Nested objects
-    description: Choose "Flatten with dot paths" (default, e.g. user.name) or "Keep compact JSON string". Arrays inside rows are always serialized as compact JSON strings.
-  - name: Include header row
-    description: Checked by default to emit the column header names as the first row.
-  - name: Prefix formula cells (=, +, -, @) with '
-    description: Unchecked by default so numeric values like -0 or literal values stay untouched. Enable to prepend a leading apostrophe before any cell starting with =, +, -, @, tab, or CR before opening the CSV in spreadsheet applications.
-  - name: Auto-process on input
-    description: Off on first visit. Converts automatically after a 300 ms typing pause up to 512 KiB.
+    description: 'Flatten with dot paths (default) makes one column per nested field. Keep compact JSON string puts the whole nested object into one cell, which is useful when another program will parse it again.'
+  - name: Include header row (on by default)
+    description: Turn it off when you append rows to a file that already has a header.
+  - name: 'Prefix formula cells (=, +, -, @) with an apostrophe (off by default)'
+    description: 'Adds an apostrophe in front of cells that a spreadsheet could run as a formula. Negative numbers are changed as well, so use it for files that people will open, not for imports.'
+  - name: Auto-process on input (off by default)
+    description: Converts shortly after you stop typing, for input up to 512 KiB.
 errorReference:
   - code: CSV_UNSUPPORTED_SHAPE
     description: 'Input was an empty array, top-level scalar, or array containing non-object items. Supply an array of objects or a single object.'
@@ -67,16 +80,17 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra data after the first complete JSON root value.'
 faq:
-  - question: What happens to nested objects and arrays in JSON to CSV?
-    answer: By default, nested non-empty objects flatten using dot paths (for example, user.city), and arrays inside rows serialize as compact JSON strings (like ["a","b"]). You can switch nested objects to compact JSON strings in Options.
-  - question: Does JSON to CSV distinguish null from an empty string or missing key?
-    answer: No—plain CSV has no null or undefined types. Both JSON null values, empty strings, and omitted object keys appear as empty CSV cells.
-  - question: Why does the tool warn about =, +, -, or @ at the start of a cell?
-    answer: Spreadsheet tools such as Microsoft Excel and Google Sheets can evaluate cells beginning with =, +, -, or @ as formulas (CSV/formula injection). The converter keeps your values exact by default, raises a warning, and offers a one-click option to prefix those cells with a leading apostrophe (').
-  - question: Can a top-level list of primitives like [1, 2, 3] be converted?
-    answer: No. CSV tables require named fields or rows of records; supply an array of objects or a single object.
+  - question: What JSON structure can I convert to CSV?
+    answer: 'An array of objects, or one object. A list of plain values such as [1, 2] has no field names, so it is refused. If the records sit inside a wrapper such as {"data": [...]}, copy only the array.'
+  - question: How are arrays inside an object converted?
+    answer: 'They are written into one cell as JSON text, for example ["cotton","sale"]. The tool does not create one row per array item. If you need that, reshape the data first so that each item is its own object.'
+  - question: Why do long numbers change when I open the CSV in Excel?
+    answer: 'The file has the full number, but Excel keeps only 15 significant digits when it reads a cell as a number. Import the file through Data and set that column to Text instead of opening the file with a double click.'
+  - question: Is it safe to open the CSV in a spreadsheet?
+    answer: 'Check the warnings first. If a value starts with =, +, - or @, Excel and Google Sheets may treat it as a formula. That matters when the text came from your users. The apostrophe option makes such cells plain text.'
+  - question: Can I convert the CSV back to the same JSON?
+    answer: 'Not always. The CSV no longer records which cells were numbers, which were null and which were missing. CSV to JSON gives you rows again, but it does not rebuild nested objects from names such as customer.city.'
 relatedGuideIds:
-  - json-minification
   - fix-invalid-json
 review:
   status: approved
@@ -84,27 +98,49 @@ review:
   date: 2026-12-16
 ---
 
-## Common use cases
+## How fields become columns
 
-- Exporting REST API JSON arrays into spreadsheet-ready RFC 4180 CSV or semicolon-separated sheets.
-- Flattening log payloads and event objects into columns without losing full 64-bit numeric IDs or string formatting.
+- Columns are the union of all fields. A field that exists in only one record still gets a column, and the other rows are empty there.
+- Nested objects are followed to the last level, so `{"a":{"b":{"c":1}}}` becomes `a.b.c`. An empty object is written as `{}`.
+- If two fields end up with the same column name, the second is numbered. `[{"a.b":1,"a":{"b":2}}]` gives the columns `a.b` and `a.b (2)`. A key that is repeated in one object is treated the same way and also produces a warning.
+- Cells that contain the delimiter, a quote or a line break are put in double quotes, and quotes inside them are doubled, as [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180#section-2) describes.
+- Rows end with a line feed. RFC 4180 specifies CRLF, but common spreadsheets and CSV libraries read both.
 
-## Mapping rules and lossy conversions
+## Spreadsheet formulas in exported data
 
-- **First-appearance headers:** Union columns appear in exact encounter order—numeric keys like `"10"` stay before `"2"`.
-- **Nulls and types:** Plain CSV stores text only; `null`, empty strings, and missing fields all become empty cells, and numbers/booleans are no longer type-tagged once parsed into spreadsheets unless preserved as text.
-- **Duplicate keys:** Rather than silently dropping repeated members, JSON to CSV warns with `JSON_DUPLICATE_KEY` and emits disambiguated columns (`key (2)`).
+Someone who types `=HYPERLINK(...)` into a form on your site can have it run on a colleague's computer when the export is opened. This is known as [CSV injection](https://owasp.org/www-community/attacks/CSV_Injection).
 
-## Common errors and troubleshooting
+The converter leaves values alone by default and warns you. With the apostrophe option on, `[{"balance":-5,"note":"=SUM(A1)"}]` becomes:
 
-- **All records end up in one cell:** The array is inside another object, as in `{"items":[...]}`, so the outer object becomes the only row. Paste just the array.
-- **Array of values or of arrays refused (`CSV_UNSUPPORTED_SHAPE`):** `[1,2]` and `[[1,2],[3,4]]` have no field names. Turn each item into an object, such as `{"value":1}`.
-- **One JSON object per line refused (`JSON_TRAILING_CONTENT`):** Put commas between the lines and wrap them in `[` and `]`.
-- **Negative numbers begin with an apostrophe:** The formula prefix option also applies to values such as `-5`. Turn it off when the file is meant for another program instead of a spreadsheet.
-- **`007` opens as `7`:** The CSV contains `007`, but the spreadsheet read the column as numbers. Import that column as text.
+<pre tabindex="0"><code>balance,note
+'-5,'=SUM(A1)</code></pre>
 
-## Limits and resource protection
+The formula is now harmless, and the number is now text.
 
-- **Local Web Worker conversion:** Inputs above `128 KiB` run in a local Web Worker with **Cancel** and a `30 s` timeout.
-- **Application caps:** Input is capped at `10 MiB`, nesting at `2,500` levels, AST nodes at `2,000,000`, columns at `5,000`, and generated CSV output at `20 MiB`. Outputs above `512 KiB` skip preview rendering while staying downloadable.
-- **Session clear:** Open **Options** → **Reset and discard undo history** to clear editor text and output.
+## Troubleshooting a JSON to CSV conversion
+
+**Everything ended up in one cell.** The top level is an object with the list inside it. `{"items":[{"id":1}]}` is one record with one field. Paste only the part from `[` to `]`.
+
+**"Array item 0 is number; expected a JSON array of objects or a single object."** The list holds plain values. Give each one a name, for example `[{"value":1},{"value":2}]`.
+
+**The file has one JSON object per line.** This is NDJSON. Put a comma after each line except the last, and wrap everything in `[` and `]`.
+
+**`00123` shows as `123`.** The zeros are in the CSV. The spreadsheet removed them when it read the column as numbers, so import that column as text.
+
+**Accented letters look wrong in Excel.** The download is UTF-8 without a byte order mark, and Excel may guess a different encoding when you double-click the file. Use **Data → From Text/CSV** and choose UTF-8.
+
+If the JSON itself has a syntax error, the message gives the line and column. The [JSON Validator](/json-validator) shows the same error without converting anything.
+
+## Limits and privacy<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
+| CSV size | `20 MiB` |
+| Columns | `5,000` |
+
+Input above `128 KiB` runs in a background thread for at most `30 s`.
+
+Customer exports often contain personal data. The conversion happens in your browser and the records are not sent to our servers, but the downloaded file is an ordinary unprotected file on your computer. To go the other way, use [CSV to JSON](/csv-to-json).

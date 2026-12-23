@@ -6,7 +6,7 @@ export default {
   slug: 'json-to-csv',
   name: 'JSON to CSV',
   icon: 'table_chart',
-  shortDescription: 'Convert JSON arrays of objects (or a single object) to RFC 4180 CSV locally.',
+  shortDescription: 'Turn a JSON array of objects into CSV rows, with nested fields as columns.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['convert json to csv', 'json csv converter'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['csv-to-json', 'json-to-xml', 'json-to-yaml', 'json-formatter'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON to CSV Converter – RFC 4180 CSV Online',
     description:
-      'Convert JSON arrays or objects to RFC 4180 CSV in your browser. Flattens nested keys, preserves large numbers, quotes delimiters and flags formulas.',
+      'Convert a JSON array of objects to CSV with a header row. Flattens nested objects, keeps long IDs exact and warns about cells that act as formulas.',
   },
   references: [
     {

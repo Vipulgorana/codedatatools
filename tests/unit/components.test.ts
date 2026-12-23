@@ -178,9 +178,9 @@ describe('ToolDocumentation', () => {
 
     const order = [
       'What does JSON Minifier do?',
-      'How to use JSON Minifier',
-      'Examples',
-      'Common use cases',
+      'How to minify JSON',
+      'JSON minification examples',
+      'When a one-line JSON file helps',
       'Full error and warning code reference',
       'Frequently asked questions',
       'Related tools &amp; guides',

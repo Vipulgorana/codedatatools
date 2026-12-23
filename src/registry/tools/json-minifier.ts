@@ -6,7 +6,7 @@ export default {
   slug: 'json-minifier',
   name: 'JSON Minifier',
   icon: 'compress',
-  shortDescription: 'Remove whitespace from JSON locally without changing values, keys or escapes.',
+  shortDescription: 'Remove the whitespace around JSON values to make files and payloads smaller.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['compress json', 'compact json', 'minify json'],
@@ -22,7 +22,7 @@ export default {
   ],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-16',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 20 * 1024 * 1024,
@@ -32,9 +32,9 @@ export default {
   },
   engine: { module: 'json-minify', worker: 'threshold' },
   seo: {
-    title: 'JSON Minifier — Compress & Validate JSON Locally',
+    title: 'JSON Minifier – Compress JSON Online',
     description:
-      'Minify and validate JSON locally in your browser. Removes insignificant whitespace while preserving number precision, duplicate keys, member order and string escapes.',
+      'Minify JSON online by removing spaces and line breaks. Numbers, key order and escapes stay exactly as written, and you see how many bytes you saved.',
   },
   references: [
     {

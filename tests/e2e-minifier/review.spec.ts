@@ -35,11 +35,12 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   const docHeadings = await page.locator('[data-doc="tool"] h2').allInnerTexts();
   expect(docHeadings).toEqual([
     'What does JSON Minifier do?',
-    'How to use JSON Minifier',
-    'Examples',
-    'Common use cases',
-    'Validation and file handling',
-    'Common errors and troubleshooting',
+    'How to minify JSON',
+    'JSON minification examples',
+    'When a one-line JSON file helps',
+    'What stays the same and what changes',
+    'JSON minifier errors and troubleshooting',
+    'Limits and privacy',
     'Frequently asked questions',
     'Related tools & guides',
     'Technical references',
