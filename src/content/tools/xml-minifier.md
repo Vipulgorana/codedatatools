@@ -101,7 +101,7 @@ faq:
     answer: 'You can indent the result again, but the original line breaks are gone and so are removed comments. Keep the source file.'
   - question: Is a signed XML document safe to minify?
     answer: 'No. An XML signature covers the content including white space, so removing it can break verification.'
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Founder

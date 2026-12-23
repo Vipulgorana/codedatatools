@@ -98,7 +98,7 @@ faq:
     answer: 'No. The prefix stays part of the key, as in x:item, and xmlns declarations appear as attributes.'
   - question: Which constructs are lost?
     answer: 'Comments, processing instructions, CDATA markers, the position of text between tags, and the order of interleaved elements. A warning names the ones that occurred.'
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Founder

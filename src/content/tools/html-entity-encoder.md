@@ -42,7 +42,7 @@ faq:
     answer: 'Everything you paste is treated as text, including an existing entity. Encode once, from the original.'
   - question: How is this different from URL encoding?
     answer: 'Entities are for text inside HTML. A value in a web address uses percent codes, which the URL Encoder writes.'
-relatedGuideIds: []
+relatedGuideIds: [escape-html]
 review:
   status: approved
   reviewer: Founder

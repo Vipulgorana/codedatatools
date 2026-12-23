@@ -43,7 +43,7 @@ faq:
     answer: 'Yes, the time at which it was created, to the millisecond. Anyone who sees the ID can read it. The rest is a counter and random bits, and there is no MAC address in it.'
   - question: Are the UUIDs in one v7 batch always in order?
     answer: 'Yes. Within one batch, a counter orders the UUIDs that share a millisecond. Two separate batches made in the same millisecond may overlap, because each batch starts its own counter.'
-relatedGuideIds: []
+relatedGuideIds: [uuid-v4-vs-v7]
 review:
   status: approved
   reviewer: Founder

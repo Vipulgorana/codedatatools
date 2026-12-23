@@ -60,7 +60,7 @@ faq:
     answer: 'Pages that build their content with JavaScript, such as many single-page applications, have nothing to show here. Use a local development server for those.'
   - question: Is a preview proof that a file is harmless?
     answer: 'No. The frame stops it from acting here, but the text may still try to mislead you, and the same file can run scripts when opened elsewhere.'
-relatedGuideIds: []
+relatedGuideIds: [escape-html]
 review:
   status: approved
   reviewer: Founder
