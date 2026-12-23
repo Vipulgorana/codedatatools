@@ -87,7 +87,7 @@ Delivered via `_headers` (DEPLOYMENT.md §4):
 ```text
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
 ```
-- **One route differs (ADR-050):** `/html-viewer` uses `style-src 'self' 'unsafe-inline'` and adds `frame-src 'none'`, because its preview frame inherits the page policy. A unit test keeps every other directive equal and stops other routes from doing the same. No third-party script, including ads, may run on this route.
+- **One route differs (ADR-050):** `/html-viewer` uses `style-src 'self' 'unsafe-inline'` and adds `frame-src 'none'`, because its preview frame inherits the page policy. Its `img-src` has no `'self'`, so that a pasted page cannot request images from our host; the page embeds its tab icons instead. A unit test keeps every other directive equal and stops other routes from doing the same. No third-party script, including ads, may run on this route.
 - `public/theme-init.js` runs before first paint as a same-origin external script (ADR-033). `check:build` checks built HTML for inline executable scripts, styles and style attributes.
 - The workspace mounts React from an external bundle. Each CodeMirror view uses a shadow root with constructable stylesheets (ADR-036). Workspace E2E exercises the editor and worker with the actual `_headers` served by Wrangler.
 - `connect-src 'self'` restricts connections to the current origin. Workspace processing uses in-memory engine calls or worker messages. Browser tests check that sample user content stays out of requests and storage.
