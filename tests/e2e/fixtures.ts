@@ -61,6 +61,7 @@ export const PAGES = [
   '/guides/json-vs-yaml',
   '/guides/read-cron-expressions',
   '/guides/base64-is-not-encryption',
+  '/guides/jwt-base64url',
   '/guides/escape-html',
   '/guides/fix-xml-errors',
   '/guides/unix-timestamps',

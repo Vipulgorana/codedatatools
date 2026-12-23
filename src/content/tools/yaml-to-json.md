@@ -95,6 +95,7 @@ faq:
     answer: 'Expansion stops at 100 aliases and 200,000 values.'
 relatedGuideIds:
   - json-vs-yaml
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder

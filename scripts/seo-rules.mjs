@@ -75,6 +75,7 @@ function analysePage(file, source) {
     ogUrl: meta('property', 'og:url')[0],
     ogImages: meta('property', 'og:image'),
     ogImageAlt: meta('property', 'og:image:alt')[0],
+    twitterImages: meta('name', 'twitter:image'),
     noindex: /noindex/.test(robots),
     headings: all(/<h([1-6])\b/g, html).map((m) => Number(m[1])),
     links: all(/<a\b[^>]*href="([^"]*)"/g, html).map((m) => decode(m[1])),
@@ -152,6 +153,8 @@ export function checkSeo(files, ctx) {
     else if (!names.has(image.slice(SITE.length + 1)))
       err(p.file, `og:image file is missing: ${image}`);
     if (!p.ogImageAlt) err(p.file, 'og:image has no og:image:alt');
+    if (p.twitterImages.length !== 1 || p.twitterImages[0] !== image)
+      err(p.file, 'twitter:image must repeat og:image');
 
     if (isError) {
       if (!p.noindex) err(p.file, '404 page must be noindex');

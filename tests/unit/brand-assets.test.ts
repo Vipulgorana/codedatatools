@@ -1,9 +1,10 @@
+import { getCollection } from 'astro:content';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LOGO_CENTER_PATH, LOGO_TILE_PATHS, LOGO_VIEWBOX } from '../../src/brand/logo-paths';
 import { categories } from '../../src/registry/categories';
-import { SITE_URL, SOCIAL_IMAGE, categorySocialImage } from '../../src/seo/site';
+import { SITE_URL, SOCIAL_IMAGE, categorySocialImage, guideSocialImage } from '../../src/seo/site';
 
 /**
  * Independent verification of generated brand assets against the untouched original
@@ -75,9 +76,15 @@ describe('brand assets', () => {
     expect(png.readUInt32BE(20)).toBe(180);
   });
 
-  it('social cards are PNGs with the size the page metadata declares, one per category', () => {
-    const images = [SOCIAL_IMAGE, ...categories.map(categorySocialImage)];
-    expect(new Set(images.map((i) => i.url)).size).toBe(categories.length + 1);
+  it('social cards are PNGs with the size the page metadata declares, one per category and guide', async () => {
+    const guides = await getCollection('guides');
+    expect(guides.length).toBeGreaterThan(0);
+    const images = [
+      SOCIAL_IMAGE,
+      ...categories.map(categorySocialImage),
+      ...guides.map((g) => guideSocialImage(g.id, g.data.title)),
+    ];
+    expect(new Set(images.map((i) => i.url)).size).toBe(images.length);
     for (const image of images) {
       const png = readFileSync(`public${image.url.replace(SITE_URL, '')}`);
       expect(png.subarray(1, 4).toString()).toBe('PNG');

@@ -49,7 +49,9 @@ faq:
     answer: 'No. An uploaded file is read as raw bytes, including any byte order mark and Windows line endings. Text pasted into the editor is different, because the editor uses a single line feed for each line break.'
   - question: Can I put the result into an img tag?
     answer: 'It also needs a prefix with the image type, such as data:image/png;base64, and Image to Base64 adds that for you.'
-relatedGuideIds: [base64-is-not-encryption]
+relatedGuideIds:
+  - base64-is-not-encryption
+  - jwt-base64url
 review:
   status: approved
   reviewer: Founder

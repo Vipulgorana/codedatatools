@@ -51,7 +51,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     'Troubleshooting: JSON that cannot be formatted',
     'Limits and data handling',
     'Frequently asked questions',
-    'Related tools & guides',
+    'Related tools',
     'Technical references',
   ]);
   const errorDetails = page.locator('[aria-label="Full error and warning code reference"] details');

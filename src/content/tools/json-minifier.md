@@ -78,6 +78,7 @@ faq:
     answer: Paste it into the JSON Formatter. The original indentation is not stored anywhere, so you choose a new one, but no data has been lost.
 relatedGuideIds:
   - json-minification
+  - large-numbers-in-json
   - fix-invalid-json
 review:
   status: approved

@@ -122,6 +122,17 @@ describe('Prompt 19 — documentation audit', () => {
   });
 });
 
+describe('links between tools and guides', () => {
+  it('go both ways, so neither side is a dead end', async () => {
+    const tools = await getCollection('tools');
+    const guides = await getCollection('guides');
+    const fromTools = tools.flatMap((t) => t.data.relatedGuideIds.map((g) => `${t.id} ~ ${g}`));
+    const fromGuides = guides.flatMap((g) => g.data.relatedToolIds.map((t) => `${t} ~ ${g.id}`));
+    expect(fromTools.length).toBeGreaterThan(0);
+    expect(fromTools.sort()).toEqual(fromGuides.sort());
+  });
+});
+
 describe('reference link checker', () => {
   it('collects registry and Markdown URLs once per page', () => {
     expect(

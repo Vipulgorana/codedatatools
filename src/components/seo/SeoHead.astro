@@ -2,7 +2,8 @@
 /**
  * The only place page <head> SEO tags are produced (SEO.md §3). Usage:
  *   <head><SeoHead seo={toolSeo({...})} /></head>
- * Social image: one per category, and one for all other pages (DESIGN.md §3.8). X reads the og: values for its card.
+ * Social image: one per category, one per guide, and one for all other pages (DESIGN.md §3.8).
+ * The twitter: image tags repeat it; X takes the title and description from the og: tags.
  */
 import { readFileSync } from 'node:fs';
 import type { PageSeo } from '../../seo/meta';
@@ -51,6 +52,8 @@ const icon = (file: string) => {
 <meta property="og:image:height" content={String(seo.image.height)} />
 <meta property="og:image:alt" content={seo.image.alt} />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={seo.image.url} />
+<meta name="twitter:image:alt" content={seo.image.alt} />
 
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)" />

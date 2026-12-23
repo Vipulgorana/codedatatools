@@ -39,8 +39,8 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 | `meta description` | Registry/content; unique; describes actual functionality |
 | `link rel=canonical` | Absolute `https://codedatatools.com/<path>` |
 | `meta robots` | Only when not `index,follow` |
-| Open Graph | `og:locale` (`en_US`; the protocol requires language_TERRITORY), `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (1200×630 PNG: one per category for its page and tools, one for all other pages, DESIGN.md §3.8) with `og:image:type`, `:width`, `:height` and `:alt`; `pnpm check:seo` fails if the file or alt text is missing |
-| Twitter | `twitter:card=summary_large_image` (reuses OG values) |
+| Open Graph | `og:locale` (`en_US`; the protocol requires language_TERRITORY), `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (1200×630 PNG: one per category for its page and tools, one per guide, one for all other pages, DESIGN.md §3.8) with `og:image:type`, `:width`, `:height` and `:alt`; `pnpm check:seo` fails if the file or alt text is missing |
+| Twitter | `twitter:card=summary_large_image`, and `twitter:image` with `:alt`, which repeat `og:image` (checked by `check:seo`). Title and description come from the OG tags |
 | `html lang` | `en` |
 | Theme colour | `meta name=theme-color` light/dark media variants |
 | Favicons | SVG light/dark with `media`, `apple-touch-icon` 180×180 (DESIGN.md §3.7) |
@@ -123,6 +123,6 @@ English only at launch, no country variants. Future languages use `/es/...` pref
 | Page manifest → sitemap, live paths | `src/seo/site-pages.ts`; endpoints `sitemap.xml.ts`, `robots.txt.ts`, `redirects.json.ts` |
 | `_redirects`, preview `X-Robots-Tag` | `integrations/cloudflare-files.mjs` (`astro:build:done`; removes the JSON manifest) |
 | Built-output validation | `scripts/seo-rules.mjs` (pure rules, unit-tested with broken fixtures) + `scripts/check-seo.mjs` (`pnpm check:seo`) |
-Open Graph image: one image for all pages with `twitter:card=summary_large_image` (DESIGN.md §3.8). Verified behaviour (fixture experiment, reverted): production sitemap lists exactly the indexable pages with real lastmod only for tools/guides; `/json-compressor` → 301; `/json-minifier/` → 307 canonical; unknown and draft URLs → HTTP 404 with the noindex 404 page.
+Open Graph image: per category, per guide, and one for other pages, with `twitter:card=summary_large_image` (DESIGN.md §3.8). Verified behaviour (fixture experiment, reverted): production sitemap lists exactly the indexable pages with real lastmod only for tools/guides; `/json-compressor` → 301; `/json-minifier/` → 307 canonical; unknown and draft URLs → HTTP 404 with the noindex 404 page.
 
 **Prompt 08 update:** home, directory and category templates are final (`TEMPLATE_READY` true). Home and `/tools` additionally require ≥1 published tool (a finished design over an empty catalogue stays `noindex` and out of the sitemap); category pages exist only with published members. Category titles = category name; descriptions = registry `shortDescription` (factual, unique; commercial keyword work deferred to ADR-028 research). Verified by a reverted single-tool production build: `/`, `/tools`, `/json-tools` indexable and in the sitemap, tool page still `noindex`.

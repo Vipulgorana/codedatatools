@@ -8,7 +8,20 @@ review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
-relatedToolIds: [json-validator, json-repair, json-formatter, json-schema-validator]
+relatedToolIds:
+  - json-validator
+  - json-repair
+  - json-formatter
+  - json-schema-validator
+  - json-diff
+  - json-escape
+  - json-minifier
+  - json-to-csv
+  - json-to-typescript
+  - json-to-xml
+  - json-to-yaml
+  - json-unescape
+  - json-viewer
 ---
 
 A JSON error message tells you where the parser gave up. The mistake is at that place or shortly before it. Start with the first error only, correct it and parse again, because later errors are often caused by the first one.

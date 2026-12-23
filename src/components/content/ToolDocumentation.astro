@@ -76,6 +76,23 @@ const relatedGuides = d.relatedGuideIds
     ))}
   </section>
 
+  {relatedGuides.length > 0 && (
+    <nav
+      aria-label="Related guides"
+      class="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md"
+      data-related-guides
+    >
+      <p class="text-title-md">{relatedGuides.length === 1 ? 'Related guide' : 'Related guides'}</p>
+      <ul class="flex flex-col gap-xs">
+        {relatedGuides.map((g) => (
+          <li>
+            <TextLink href={`/guides/${g.slug}`}>{g.title}</TextLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
   {d.steps.length > 0 && (
     <section class="flex flex-col gap-sm">
       <h2 class="text-headline-md">{d.headings.steps ?? `How to use ${tool.name}`}</h2>
@@ -193,9 +210,9 @@ const relatedGuides = d.relatedGuideIds
     </section>
   )}
 
-  {(liveRelated.length > 0 || relatedGuides.length > 0) && (
+  {liveRelated.length > 0 && (
     <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">Related tools &amp; guides</h2>
+      <h2 class="text-headline-md">Related tools</h2>
       <ul class="flex flex-col gap-xs">
         {liveRelated.map((t) => (
           <li>
@@ -206,12 +223,6 @@ const relatedGuides = d.relatedGuideIds
               </Badge>
             )}
             <span class="text-body-sm text-on-surface-secondary"> — {t.shortDescription}</span>
-          </li>
-        ))}
-        {relatedGuides.map((g) => (
-          <li>
-            <TextLink href={`/guides/${g.slug}`}>Guide: {g.title}</TextLink>
-            <span class="text-body-sm text-on-surface-secondary"> — {g.description}</span>
           </li>
         ))}
       </ul>

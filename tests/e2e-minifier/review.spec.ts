@@ -40,7 +40,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
     'JSON minifier errors and troubleshooting',
     'Limits and privacy',
     'Frequently asked questions',
-    'Related tools & guides',
+    'Related tools',
     'Technical references',
   ]);
   const errorDetails = page.locator('[aria-label="Full error and warning code reference"] details');

@@ -6,7 +6,7 @@ export default {
   slug: 'url-encoder',
   name: 'URL Encoder',
   icon: 'swap_horiz',
-  shortDescription: 'Percent-encode a value or a whole URL.',
+  shortDescription: 'Percent-encode text so it is safe in a URL, as one value or a whole address.',
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['percent encode', 'encode url', 'uri encoder', 'encodeuricomponent'],

@@ -58,7 +58,9 @@ faq:
     answer: 'The bytes are not valid UTF-8. They may be a file, compressed or encrypted data, or text in an older encoding.'
   - question: Does it keep my line endings?
     answer: 'Yes. The bytes are decoded as they are, including any carriage returns that were in the original.'
-relatedGuideIds: [base64-is-not-encryption]
+relatedGuideIds:
+  - base64-is-not-encryption
+  - jwt-base64url
 review:
   status: approved
   reviewer: Founder

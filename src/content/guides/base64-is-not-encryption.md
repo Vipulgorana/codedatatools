@@ -70,9 +70,7 @@ eyJzdWIiOiI0MiIsInJvbGUiOiJhZG1pbiJ9
 
 says `{"sub":"42","role":"admin"}`. The signature stops people from changing the content, but not from reading it. Leave out anything the user should not see. You can look inside a token of your own with the [JWT Decoder](/jwt-decoder).
 
-#### Why JWTs use Base64 at all
-
-A token often travels in an HTTP header or in a URL, where braces, quotes and spaces cause trouble. Base64URL turns the JSON into characters that are safe in both places. It is a variant of Base64 that writes `-` and `_` instead of `+` and `/` and leaves out the `=` padding. It does not make the token smaller: four characters are needed for every three bytes.
+The encoding is there so that the token fits into an HTTP header or a URL. [Why JWTs use Base64URL](/guides/jwt-base64url) explains how it differs from plain Base64 and how to decode it without errors.
 
 A signed token has three parts joined by dots:
 

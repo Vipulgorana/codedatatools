@@ -151,7 +151,8 @@ describe('ToolDocumentation', () => {
       related: [draft('json-formatter')],
       guidesOverride: [],
     });
-    expect(draftOnly).not.toContain('Related tools &amp; guides');
+    expect(draftOnly).not.toContain('Related tools</h2>');
+    expect(draftOnly).not.toContain('data-related-guides');
     expect(draftOnly).toContain('whitespace-pre-wrap');
     expect(draftOnly).toContain('[overflow-wrap:anywhere]');
 
@@ -171,19 +172,20 @@ describe('ToolDocumentation', () => {
         },
       ],
     });
-    expect(withPublished).toContain('Related tools &amp; guides');
+    expect(withPublished).toContain('Related tools</h2>');
     expect(withPublished).toContain('href="/json-formatter"');
     expect(withPublished).toContain('href="/guides/json-minification"');
     expect(withPublished).not.toContain('href="/json-diff"');
 
     const order = [
       'What does JSON Minifier do?',
+      'aria-label="Related guides"',
       'How to minify JSON',
       'JSON minification examples',
       'When a one-line JSON file helps',
       'Full error and warning code reference',
       'Frequently asked questions',
-      'Related tools &amp; guides',
+      'Related tools</h2>',
       'Technical references',
     ].map((heading) => withPublished.indexOf(heading));
     expect(order.every((pos, i) => pos >= 0 && (i === 0 || pos > (order[i - 1] ?? -1)))).toBe(true);
@@ -233,7 +235,7 @@ describe('ToolDocumentation', () => {
         },
       ],
     });
-    expect(html).toContain('Related tools &amp; guides');
+    expect(html).toContain('Related tools</h2>');
     expect(html).toContain('href="/json-minifier"');
     expect(html).toContain('href="/guides/json-minification"');
     expect(html).not.toContain('href="/json-validator"');

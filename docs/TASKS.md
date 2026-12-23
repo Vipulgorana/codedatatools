@@ -9,7 +9,7 @@ Legacy phase names used in other docs: **Phase 0** = Prompts 00–02, **Phase 1*
 Effort unit: developer-days (d) of ~6 productive hours, one experienced developer with AI assistance. See §Estimates.
 
 ## Current state (2026-12-23)
-- **Done:** Prompts 00–19. The registry has 51 tools, 50 published; `html-minifier` is deferred (ADR-042). Twelve guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
+- **Done:** Prompts 00–19. The registry has 51 tools, 50 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
 - **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
 - **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; every new tool needs the founder's approval.
@@ -151,6 +151,8 @@ Ongoing.
 **Guides (same message):** `read-cron-expressions` and `base64-is-not-encryption` are published in the registry. The message approved publishing; no page-by-page review is recorded.
 
 **JSON guides (founder, 2026-12-23: "Okay continue"):** `fix-invalid-json` is rewritten around real error messages, and `large-numbers-in-json` is new and published in the registry. Eight JSON, CSV and number pages link to the new guide, and the JSON guides link to each other. No page-by-page review is recorded. `tests/unit/guide-content.test.ts` checks the JavaScript messages, values and tool claims. The Python, Go, PHP and jq results were run by hand on Python 3.13, 64-bit PHP and jq 1.7.
+
+**Guide links and sharing images (founder request, 2026-12-23):** new guide `jwt-base64url`; `twitter:image` on every page; a sharing image per guide; related guides moved up on tool pages; tool and guide links go both ways. The leads of URL Encoder, URL Decoder, Case Converter and Hash Generator now say what the tool does. The Python results in the new guide were run by hand; `tests/unit/guide-content.test.ts` checks the rest.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
