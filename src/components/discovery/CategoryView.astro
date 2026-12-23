@@ -56,34 +56,34 @@ const relatedGuides = guides.filter((g) => g.relatedToolIds.some((id) => memberI
   </section>
 )}
 
-{(data.related.length > 0 || relatedGuides.length > 0) && (
-  <div class="grid grid-cols-1 gap-xl border-t border-border pt-xl md:grid-cols-2">
-    {data.related.length > 0 && (
-      <section class="flex flex-col gap-sm" aria-labelledby="related-categories">
-        <h2 id="related-categories" class="text-headline-md">
-          Related Categories
-        </h2>
-        <ul class="flex flex-wrap gap-sm">
-          {data.related.map((r) => (
-            <li>
-              <a
-                href={`/${r.category.id}`}
-                class="inline-flex min-h-control items-center rounded-base border border-border bg-surface-secondary px-md text-label-md text-on-surface hover:border-border-strong"
-              >
-                {r.category.name} ({r.count})
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-    {relatedGuides.length > 0 && (
-      <section class="flex flex-col gap-sm" aria-labelledby="category-guides">
-        <h2 id="category-guides" class="text-headline-md">
-          Technical Guides
-        </h2>
-        <GuideList guides={relatedGuides} variant="links" />
-      </section>
-    )}
-  </div>
+{relatedGuides.length > 0 && (
+  <section
+    class="flex flex-col gap-md border-t border-border pt-xl"
+    aria-labelledby="category-guides"
+  >
+    <h2 id="category-guides" class="text-headline-md">
+      Technical Guides
+    </h2>
+    <GuideList guides={relatedGuides} />
+  </section>
+)}
+
+{data.related.length > 0 && (
+  <section class="flex flex-col gap-sm" aria-labelledby="related-categories">
+    <h2 id="related-categories" class="text-headline-md">
+      Related Categories
+    </h2>
+    <ul class="flex flex-wrap gap-sm">
+      {data.related.map((r) => (
+        <li>
+          <a
+            href={`/${r.category.id}`}
+            class="inline-flex min-h-control items-center rounded-base border border-border bg-surface-secondary px-md text-label-md text-on-surface hover:border-border-strong"
+          >
+            {r.category.name} ({r.count})
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 )}

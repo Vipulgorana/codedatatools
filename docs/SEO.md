@@ -42,7 +42,7 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 | Open Graph | `og:locale` (`en_US`; the protocol requires language_TERRITORY), `og:site_name`, `og:type` (`website`/`article`), `og:title`, `og:description`, `og:url` = canonical, `og:image` (1200×630 PNG: one per category for its page and tools, one per guide, one for all other pages, DESIGN.md §3.8) with `og:image:type`, `:width`, `:height` and `:alt`; `pnpm check:seo` fails if the file or alt text is missing |
 | Twitter | `twitter:card=summary_large_image`, and `twitter:image` with `:alt`, which repeat `og:image` (checked by `check:seo`). Title and description come from the OG tags |
 | `html lang` | `en` |
-| Theme colour | `meta name=theme-color` light/dark media variants |
+| Theme colour | `meta name=theme-color` light/dark media variants; the theme toggle switches them too |
 | Favicons | SVG light/dark with `media`, `apple-touch-icon` 180×180 (DESIGN.md §3.7) |
 | Keywords meta | Not used |
 

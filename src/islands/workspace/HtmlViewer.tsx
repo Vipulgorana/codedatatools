@@ -93,6 +93,7 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
       key={w}
       icon="fullscreen_exit"
       pressed={width === w}
+      hideOnPhone={w === 'phone'}
       onClick={() => setWidth((current) => (current === w ? 'full' : w))}
     >
       {w === 'tablet' ? 'Tablet width' : 'Phone width'}
@@ -199,7 +200,9 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
         >
           <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
             <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md text-on-surface">
-              Preview of your HTML
+              <span>
+                Preview<span className="max-sm:hidden"> of your HTML</span>
+              </span>
               {stale && <StaleBadge />}
             </span>
             {widthButtons}

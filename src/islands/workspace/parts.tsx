@@ -28,12 +28,14 @@ export function ToolbarButton(props: {
   variant?: 'ghost' | 'secondary';
   /** Icon only at 1024–1279 px, where two panels leave no room for every label. */
   compact?: boolean;
+  /** Left out below 640 px, for actions that change nothing on a phone. */
+  hideOnPhone?: boolean;
 }) {
   const { icon, children, onClick, disabled, reason, pressed, variant = 'ghost', compact } = props;
   return (
     <button
       type="button"
-      className={buttonClass(variant, 'sm')}
+      className={`${buttonClass(variant, 'sm')} ${props.hideOnPhone ? 'max-sm:hidden' : ''}`}
       aria-disabled={disabled ? 'true' : undefined}
       aria-pressed={pressed}
       title={compact && typeof children === 'string' ? children : undefined}
