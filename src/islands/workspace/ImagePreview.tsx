@@ -101,12 +101,14 @@ export function SvgCanvas({
 }) {
   const image = useRef<HTMLImageElement>(null);
   /** null fits the drawing into the panel. */
-  const [zoom, setZoom] = useState<number | null>(null);
+  const [chosenZoom, setZoom] = useState<number | null>(null);
   const [backdrop, setBackdrop] = useState<Backdrop>('checker');
   const [failedMarkup, setFailedMarkup] = useState<string | null>(null);
   const failed = failedMarkup === markup;
   const src = useMemo(() => svgAddress(markup), [markup]);
   const largest = Math.max(width, height);
+  // The zoom stays when the code changes, and the next drawing can be much larger.
+  const zoom = chosenZoom === null ? null : Math.min(chosenZoom, MAX_DRAWN_SIDE / largest);
   const steps = ZOOM_STEPS.filter((z) => z * largest <= MAX_DRAWN_SIDE);
 
   /** The zoom on screen, also while the drawing is fitted. */

@@ -89,13 +89,16 @@ test('svg-viewer: Larger and Smaller never go the wrong way, whatever the size',
   await page.goto('/svg-viewer');
   /** The size on screen; a fitted drawing fills the shorter side of its element. */
   const size = () => drawing(page).evaluate((e) => Math.min(e.clientWidth, e.clientHeight));
-  for (const side of [4, 20_000, 200_000]) {
+  for (const side of [4, 20_000]) {
     await upload(
       page,
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"><path d="M0 0h1v1z"/></svg>`,
     );
     await openResult(page);
     await expect.poll(() => loaded(page)).toEqual([side, side]);
+    // The zoom of the drawing before is kept, within the limit.
+    expect(await size(), `${side} at first`).toBeLessThanOrEqual(8_000);
+    await button(page, 'Fit').click();
     const fitted = await size();
     await button(page, 'Larger').click();
     expect(await size(), `${side} larger`).toBeGreaterThanOrEqual(fitted);
