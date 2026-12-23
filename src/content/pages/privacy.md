@@ -1,53 +1,49 @@
 ---
 title: Privacy Policy
-description: 'How CodeDataTools handles data: tools process your input in the browser, a few preferences stay on your device, and Cloudflare hosts the site.'
-lead: CodeDataTools processes your input directly in your browser. Text and files that you enter into a tool are not uploaded to our servers. Our hosting provider, Cloudflare, processes limited technical information when you visit, such as your IP address and the page you request.
-dateModified: 2026-12-22
+description: 'What CodeDataTools does with your data: tools run in your browser, a few preferences stay on your device, and Cloudflare hosts the site.'
+lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for.
+dateModified: 2026-12-23
 review:
   status: approved
   reviewer: Founder
-  date: 2026-12-22
+  date: 2026-12-23
 ---
 
-## <span id="what-you-put-in-a-tool"></span>How we process your data
+## <span id="what-you-put-in-a-tool"></span>What you put into a tool
 
-Every tool runs as JavaScript in your browser. If you format a configuration file in [JSON Formatter](/json-formatter), Cloudflare receives a request for the page, but not the contents of the file. **Your input is not uploaded to our servers.** The site consists of static files and has no server-side application that processes tool input.
+Every tool is JavaScript that runs in your browser. If you format a config file in [JSON Formatter](/json-formatter), Cloudflare gets a request for the page but never sees the file. **Your input is not uploaded to our servers.** The site is a set of static files, and there is no program on our side that could process it.
 
-- **Files:** when you select a file, the browser reads it from your device into memory.
-- **Large inputs:** many tools process larger inputs in a Web Worker, which is a background thread in the same browser. This helps to keep the page responsive.
-- **Generated values:** passwords, UUIDs and random strings are created with your browser's cryptographic random number generator. We do not receive them, and the site does not keep a history of them.
-- **Copies and downloads:** tools read your clipboard only when you use a paste command, and write to it only when you use a copy command. Downloads are created in the browser.
+When you open a file, your browser reads it from your device into memory. Many tools hand larger inputs to a Web Worker, a background thread in the same browser, which helps the page stay responsive. Passwords, UUIDs and random strings are made with your browser's cryptographic random number generator. We don't receive them, and the site keeps no history of them.
 
-The site does not save your input or output, so we cannot recover it. Some copies are outside our control:
+Tools read your clipboard only when you use a paste command and write to it only when you use a copy command. Downloads are created in the browser too.
 
-- Browser extensions with access to this site can read what is on the page, including input and output.
-- Copied text can stay on the clipboard, in clipboard history or on devices that share a clipboard.
+We can't recover your input or output for you, because the site doesn't save either. Other software might, though:
+
+- Browser extensions that have access to this site can read what is on the page.
+- Copied text can stay on the clipboard, in clipboard history, or on other devices that share your clipboard.
 - Downloaded files stay on your device until you delete them.
 - Your browser or operating system may keep page data in memory or on disk, for example to restore a tab.
 
-## <span id="see-for-yourself"></span>How to verify local processing
+## <span id="see-for-yourself"></span>How to check this yourself
 
-You can inspect the requests that a tool makes:
+1. Open your browser's developer tools and go to the **Network** panel.
+2. Clear the requests that are already listed.
+3. Run a tool with some made-up data.
+4. Look at the address and payload of each new request.
 
-1. Open your browser's developer tools.
-2. Select the **Network** panel.
-3. Clear the existing requests.
-4. Run a tool with fictional sample data.
-5. Inspect each new request, including its address and payload.
+You may see the page load its own files, such as a script, a worker or the search index. Your sample data should not be in any of those requests.
 
-You may see requests for the site's own files, such as a script, a worker or the search index. None of them should contain your sample data.
-
-Each page is also served with a Content Security Policy (CSP), a response header that restricts what the page can load. It includes these directives:
+Every page also comes with a Content Security Policy (CSP), a response header that limits what the page can load. It includes these directives:
 
 <pre>
 Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'
 </pre>
 
-These directives tell the browser to run scripts only from this site and to block scripts on the page from connecting to other sites. They do not restrict requests to this site, so the header alone does not prove that input stays in the browser. It is an additional control alongside local processing, and the Network panel lets you check both.
+They tell the browser to run scripts only from this site and to stop scripts on the page from connecting to other sites. They don't restrict requests to this site, so the header is not proof on its own that your input stays in the browser. That is what the Network panel is for.
 
-## <span id="what-stays-in-your-browser"></span>Browser storage and preferences
+## <span id="what-stays-in-your-browser"></span>What the site stores in your browser
 
-The site stores a small number of preferences in your browser's local storage. It does not send them to us, and none of them contains tool input or output. These are all the keys it uses:
+A few preferences are kept in your browser's local storage. They are not sent to us, and none of them contains anything you typed into a tool. This is the full list:
 
 <div class="cdt-table-scroll" role="region" aria-label="Browser storage keys" tabindex="0">
 
@@ -61,85 +57,77 @@ The site stores a small number of preferences in your browser's local storage. I
 
 </div>
 
-These entries have no expiry date. They remain until you remove them, or until your browser clears them. The recent tools list records which tools you opened and when, but not what you entered. Other people who use the same browser profile can see it.
+These entries don't expire. They stay until you remove them or your browser clears them. If you share a browser profile, anyone else who uses it can see which tools you opened and when.
 
-To remove everything, use the button below or clear the site data for codedatatools.com in your browser settings. Clearing the data resets your theme, favorites, history and tool settings.
+The button below removes everything at once. Clearing the site data for codedatatools.com in your browser settings does the same. Either way, your theme, favorites, history and tool settings are reset.
 
 <div data-stored-here hidden></div>
 
-The site does not use session storage, IndexedDB, Cache Storage or a service worker. Your browser may cache the site's own files in the usual way.
+We don't use session storage, IndexedDB, Cache Storage or a service worker. Your browser may still cache the site's own files, as it does for any website.
 
-## <span id="what-cloudflare-sees"></span>Hosting and security
+## What Cloudflare sees
 
-[Cloudflare](https://www.cloudflare.com/) hosts and protects the site. The information involved falls into three groups:
+[Cloudflare](https://www.cloudflare.com/) hosts the site and protects it from attacks. To do that it processes your IP address, details about your browser and the request, the page or file you asked for, and the time. What you put into a tool is not part of these requests.
 
-- **Processed by Cloudflare:** your IP address, browser and request information, the page or file requested, and the time of the request. Cloudflare needs this information to deliver pages and to detect abuse. Tool input is not part of these requests.
-- **Available to us in summary:** traffic statistics, such as request counts, countries and error rates.
-- **Available to us for security monitoring:** records of security events and samples of individual requests. These can include an IP address, country, browser and requested page. Their purpose is to protect the site and to investigate technical problems.
+We can see some of this in our Cloudflare account. Most of it is totals: how many requests there were, from which countries, and how many failed. We can also see records of security events and samples of individual requests, and those can include an IP address, country, browser and requested page. We use them to protect the site and to track down technical problems.
 
-Cloudflare's documentation states that [security events](https://developers.cloudflare.com/waf/analytics/security-events/) are available to site operators for up to 31 days. The site itself does not record visits.
+According to Cloudflare's documentation, [security events](https://developers.cloudflare.com/waf/analytics/security-events/) are available to site operators for up to 31 days. The site itself does not record visits.
 
 ### Cookies
 
-CodeDataTools does not set cookies. Cloudflare may set the following security cookies, depending on which of its protections are active:
+CodeDataTools does not set any cookies. Cloudflare may set two, depending on which of its protections are switched on. `__cf_bm` helps it recognize automated traffic and expires after 30 minutes of inactivity. `cf_clearance` remembers that your browser passed a security challenge, so that you don't get one on every request. Both are described in Cloudflare's [cookie documentation](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/).
 
-- `__cf_bm` helps Cloudflare's bot protection to identify automated traffic. It expires after 30 minutes of inactivity.
-- `cf_clearance` records that your browser passed a Cloudflare security challenge, so that the challenge is not repeated on every request.
+### Error reports and other countries
 
-Cloudflare describes both in its [cookie documentation](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/).
+If a connection to this site fails, Cloudflare may ask your browser to report it. The report goes straight to Cloudflare and describes the failed request, including its address and the type of error. Their [Network Error Logging page](https://developers.cloudflare.com/network-error-logging/) has the details.
 
-### Error reports and international processing
+Cloudflare's network is worldwide, so your request may be handled outside your country. [Its privacy policy](https://www.cloudflare.com/privacypolicy/) covers international transfers and how long data is kept.
 
-Cloudflare may ask your browser to report failed connections to this site. The browser sends these reports directly to Cloudflare. They describe the failed request, such as its address and the type of error, as explained in Cloudflare's [Network Error Logging documentation](https://developers.cloudflare.com/network-error-logging/).
+## If you email us
 
-Cloudflare operates a global network, so your request may be processed outside your country. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/) for its transfer and retention practices.
+When you write to [support@codedatatools.com](mailto:support@codedatatools.com) or [security@codedatatools.com](mailto:security@codedatatools.com), we get your email address, your message and anything you attach. Cloudflare forwards the message to our mailbox, and our email provider stores it there.
 
-## <span id="if-you-email-us"></span>Support communications
+We use it to answer you and to look into and fix the problem. We keep it only for as long as that takes. If you want the conversation deleted sooner, ask us at the support address.
 
-If you email [support@codedatatools.com](mailto:support@codedatatools.com) or [security@codedatatools.com](mailto:security@codedatatools.com), we receive your email address, your message and any attachments. Cloudflare forwards messages sent to these addresses to our mailbox, where our email provider stores them.
+Please send a made-up or redacted example, never production files, passwords, tokens or customer data.
 
-We use this information to reply, to investigate the issue and to fix it. We keep it only for as long as that requires. You can ask us to delete the conversation sooner by writing to [support@codedatatools.com](mailto:support@codedatatools.com).
+## <span id="ads-analytics-and-selling-data"></span>Ads, analytics and sharing
 
-Send a fictional or redacted example that shows the same problem. Do not send production files, passwords, tokens or customer data.
+There are currently no ads on the site. There are also no analytics scripts, tracking pixels, session recordings or social media widgets, and no scripts loaded from other companies.
 
-## <span id="ads-analytics-and-selling-data"></span>Advertising and analytics
+The **Share** button on tool pages passes on the public address of the page and nothing else. Your input and output are not included. If your browser supports sharing, the button opens your device's share menu and the app you pick receives the address. If not, the address is copied to your clipboard.
 
-The site does not currently include advertising, analytics scripts, tracking pixels, session recording or embedded social media widgets. It does not load scripts from other companies.
+We do not sell personal data. We disclose it only to the service providers named or described in this policy, or where the law requires it.
 
-Tool pages have a **Share** button. It shares only the public address of the tool page, never your input or output. If your browser supports sharing, the button opens the device's share menu, and the app you choose receives the address. Otherwise, the address is copied to your clipboard.
+If we add advertising or analytics, or make any other significant change to how data is processed, we will update this policy first and name the companies involved.
 
-We do not sell personal data. We disclose it only to the service providers described in this policy, or where the law requires it.
+## Your rights
 
-We will update this policy before we introduce advertising, analytics or any other material change to how data is processed. The update will name the companies involved.
+There are no user accounts, so the only personal data we can get at is what's described above: support emails and Cloudflare's security records.
 
-## <span id="your-rights"></span>Your privacy rights
+The rights you have by law depend on where you live. Whatever your country, you can ask us to:
 
-The personal data available to us consists of support emails and the security records described above. There are no user accounts.
-
-Privacy laws differ between countries, and your statutory rights depend on where you live and which law applies. As a voluntary commitment, we accept the following requests from anyone, in any country. You can ask us to:
-
-- confirm what personal data we hold about you, and provide a copy;
-- correct or delete it;
+- tell you what personal data we hold about you and send you a copy;
+- correct it or delete it;
 - stop using it for a particular purpose, if you object to that use;
-- deal with a person you have nominated to act for you.
+- deal with someone you have nominated to act for you.
 
-Send your request to [support@codedatatools.com](mailto:support@codedatatools.com). We may ask you to confirm that an email address is yours. We may be unable to match a security record to you, because an IP address can be shared or can change.
+Write to [support@codedatatools.com](mailto:support@codedatatools.com). We may ask you to confirm that an email address is yours. Security records are harder, because an IP address can be shared or can change, and we may not be able to tell which ones are about you.
 
-This commitment does not limit any right the law gives you. If you are not satisfied with our response, you can complain to the data protection authority where you live.
+None of this limits any right the law gives you. If you're not happy with our answer, you can complain to the data protection authority where you live.
 
 ### Legal basis
 
-Where the GDPR or the UK GDPR applies, we rely on legitimate interests: operating and protecting the site, and responding to people who contact us. Other laws, including India's Digital Personal Data Protection Act, define their own grounds for processing.
+Where the GDPR or the UK GDPR applies, we rely on legitimate interests: running and protecting the site, and replying to people who contact us. Privacy laws in other countries set their own grounds for processing.
 
-## <span id="children"></span>Children's privacy
+## Children
 
-The site is intended for people who work with code and data. It is not directed at children, and we do not knowingly collect personal data from them. If a child has sent us an email, contact us and we will delete it.
+This site is meant for people who work with code and data. It is not aimed at children, and we do not knowingly collect personal data from them. If a child has emailed us, let us know and we will delete the message.
 
-## <span id="who-is-responsible"></span>Operator and contact information
+## <span id="who-is-responsible"></span>Contact
 
-CodeDataTools (codedatatools.com) is operated by Vipul G, an individual based in India, who is responsible for the personal data described in this policy.
+CodeDataTools (codedatatools.com) is an independent project, not a registered company. In this policy, "we" and "us" mean its operator, who is responsible for the personal data described here.
 
-- **Privacy questions, requests and complaints:** [support@codedatatools.com](mailto:support@codedatatools.com)
-- **Security reports:** [security@codedatatools.com](mailto:security@codedatatools.com)
+Send privacy questions, requests and complaints to [support@codedatatools.com](mailto:support@codedatatools.com), and security reports to [security@codedatatools.com](mailto:security@codedatatools.com).
 
-The date at the top of this page shows when the current version took effect. The [Terms of Use](/terms) cover the use of the site, and the [About](/about) and [Contact](/contact) pages have more information.
+This version of the policy took effect on the date at the top of the page. The [Terms of Use](/terms) cover the use of the site itself.

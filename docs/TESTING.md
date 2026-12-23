@@ -431,3 +431,21 @@ Audited the reference implementation before preview publication of `json-minifie
 | snake_case | 15.3 → 2.8 s | 13.8 → 9.7 s |
 
 - **Not covered:** browsers and phones were not benchmarked.
+
+## 33. About and Contact review (2026-12-22)
+
+- **Scope:** the text and facts of `/about` and `/contact`, and one heading on `/about`. The layout is unchanged.
+- **Statements that were too broad and are corrected:**
+  - "When input is broken, the tools aim to show where the problem is": now limited to syntax errors in JSON, YAML, XML and CSV, which have a tested line and column.
+  - "Works on a phone, and is tested for keyboard use and accessibility": the checks are automated and use emulated phones. The page now says so, and that automated checks do not find every problem.
+  - "Names the standards it follows": some tool pages refer to MDN or vendor documentation, not a standard.
+  - "The tool's page explains its error codes" (Contact): the workspace shows a message and position, not the code. The bug report list asks for the message.
+- **Regression tests:** `tests/unit/legal-pages.test.ts` runs the About examples through their engines, checks every published tool for limits, an error reference and references, and compares the operator and addresses with the Privacy Policy. `tests/e2e/legal.spec.ts` checks that section links between the four pages have a target.
+- **Not covered:** screen readers, physical devices, and whether the two mailboxes receive mail.
+
+## 34. Plain-language revision of the four site pages (2026-12-23)
+
+- **Scope:** the text of `/about`, `/contact`, `/privacy` and `/terms`, and the facts row of `LegalPage.astro`. The storage table, the CSP excerpt and the tool examples are unchanged.
+- **Removed:** the operator's name and country, and the governing-law clause that depended on the country (`docs/legal/README.md`). About no longer has the four cards; Contact keeps its cards, because they are links.
+- **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
+- **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.

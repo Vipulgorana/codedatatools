@@ -34,11 +34,11 @@ for (const [path, anchors] of Object.entries(OLD_ANCHORS)) {
       await page.goto(path);
       const order = await page
         .locator('.cdt-legal h2')
-        .evaluateAll((all) => all.map((h) => h.querySelector('span')?.id));
+        .evaluateAll((all) => all.map((h) => h.querySelector('span')?.id ?? h.id));
       expect(order).toEqual(anchors);
       for (const id of anchors.slice(0, 4)) {
         await page.goto(`${path}#${id}`);
-        const heading = page.locator(`h2:has(#${id})`);
+        const heading = page.locator(`h2#${id}, h2:has(#${id})`);
         await expect(heading).toBeInViewport();
         const header = (await page.locator('header').first().boundingBox())?.height ?? 0;
         expect((await heading.boundingBox())?.y).toBeGreaterThanOrEqual(header);
@@ -99,7 +99,28 @@ test('the contents list marks the section in view', async ({ page, isMobile }) =
       .getByRole('link', { name })
       .evaluate((a) => getComputedStyle(a).fontWeight);
   await expect.poll(() => weight('Limitation of liability')).toBe('600');
-  expect(await weight('Permitted use')).toBe('400');
+  expect(await weight('Using the tools')).toBe('400');
+});
+
+test('links to sections of the About, Contact, Privacy and Terms pages have a target', async ({
+  page,
+}) => {
+  const paths = ['/about', '/contact', '/privacy', '/terms'];
+  const links = new Set<string>();
+  for (const path of paths) {
+    await page.goto(path);
+    const hrefs = await page
+      .locator('main a[href*="#"]')
+      .evaluateAll((all) => (all as HTMLAnchorElement[]).map((a) => a.pathname + a.hash));
+    for (const href of hrefs) if (paths.includes(href.split('#')[0] ?? '')) links.add(href);
+  }
+  expect([...links]).toContain('/about#built-with-open-source');
+  expect([...links]).toContain('/contact#reporting-a-security-problem');
+  for (const link of links) {
+    const [path = '', id = ''] = link.split('#');
+    await page.goto(path);
+    expect(await page.locator(`[id="${id}"]`).count(), link).toBe(1);
+  }
 });
 
 test('blocked storage is not reported as empty', async ({ page }) => {

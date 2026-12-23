@@ -4,20 +4,26 @@
 
 The founder asked for a rewrite of `/privacy` and `/terms` on 2026-12-22 because they read as generic, and later the same day for a second, more professional and technically checked revision (branch `enhancement/privacy-terms-review`). The founder approved merging the second revision on 2026-12-22 ("merge it", PR 25), after a list of the changes and open points. That is not a legal review and not approval of a production deploy.
 
+`/about` and `/contact` were revised in the same style on 2026-12-22 (branch `claude/project-thread-jhxlqd`). That version was not merged on its own.
+
+On 2026-12-23 the founder asked for all four pages to follow comparable tool sites (Code Beautify, JSON Formatter, JSON Minify, BeautifyTools, JSON Checker) and to read as if a person wrote them. He had just asked whether those sites name a developer or a country, and they do not. The revision (branch `claude/project-thread-8scgg7`) therefore uses the site name only. The founder approved merging it on 2026-12-23 ("Merge as written", PR 32). That is not a legal review and not approval of a production deploy.
+
 ## Facts supplied by the founder (2026-12-22)
+
+The name and country are kept here for the legal review. Since 2026-12-23 the pages do not show them.
 
 - Operator: Vipul G, an individual. CodeDataTools is the site's name, not a registered company.
 - Country: India.
 - Public contact: `support@codedatatools.com`. The founder confirmed that it receives mail.
 
-"The laws of India" in the terms follows from the country. The founder has not confirmed it separately.
+The earlier terms said that "the laws of India" apply. The founder never confirmed that separately, and the clause was removed on 2026-12-23 because it names the country.
 
 ## Questions for a legal review
 
-1. The operator is an individual, named as "Vipul G". Do the pages need a full legal name or a postal address?
+1. The operator is an individual, and the pages no longer name him or his country. Must they? Where the GDPR applies, [Article 13](https://eur-lex.europa.eu/eli/reg/2016/679/oj) requires the identity and contact details of the controller, so the policy as written may fall short.
 2. Which privacy laws apply to the operator and to visitors (for example India's DPDP Act, the GDPR and UK GDPR, US state laws), and do they require more wording, such as a legal basis, a named grievance contact or a representative?
 3. Is storing preferences in `localStorage` without a consent banner acceptable in the target markets?
-4. Are the warranty and liability sections enforceable under the chosen law?
+4. The terms name no governing law. Is that acceptable, and are the warranty and liability sections enforceable without one?
 5. The privacy policy names legitimate interest as the reason for handling connection details and emails. Is that right for each target market?
 6. India's DPDP Rules give up to 90 days to answer a request. The policy gives no number. Should it?
 7. The policy relies on legitimate interests only "where the GDPR or the UK GDPR applies". India's DPDP Act has no general ground of that kind ([section 7](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf) lists specific uses). Which ground covers support emails and security records under Indian law, and must the policy name it?
@@ -54,7 +60,7 @@ The founder needs to be able to keep these:
 
 - Set `dateModified` to the launch date if production goes live later, and whenever the text changes.
 - Update the privacy policy before adding analytics (Prompt 24), ads (Prompt 25), a new `localStorage` key or any third party.
-- `tests/unit/legal-pages.test.ts` fails if a tool result, limit, stored value or header quoted in the text is no longer true, or if the two pages name a different operator, date or address.
+- `tests/unit/legal-pages.test.ts` fails if a tool result, limit, stored value or header quoted in the text is no longer true, if the pages give different addresses or dates, or if one of them names a person or country as the operator.
 - `tests/e2e/legal.spec.ts` checks old section links, the Share button, blocked storage, reflow from 320 px and accessibility in both themes.
 - `tests/unit/security-audit.test.ts` fails if the code uses a `localStorage` key that the privacy policy does not name.
 - `pnpm check:build` fails if a placeholder such as `[[EFFECTIVE_DATE]]` reaches a built page.

@@ -1,55 +1,42 @@
 ---
 title: About CodeDataTools
-description: 'What CodeDataTools is, how its browser-based tools for code, text and data work, what they aim for, and who runs the site.'
-lead: You have a wall of minified JSON, a cron expression nobody remembers writing, or a token you need to look inside. CodeDataTools helps you deal with it in the same tab and get back to work.
-highlights:
-  heading: What to expect
-  items:
-    - icon: terminal
-      title: The tool comes first
-      text: Open a page and start. The workspace is at the top, and the documentation is below it when you want it.
-    - icon: code
-      title: Your input stays with you
-      text: Tools run in your browser. Your input is not uploaded to our servers.
-    - icon: error
-      title: Errors that help
-      text: When input is broken, the tools aim to show where the problem is and what to do about it.
-    - icon: description
-      title: Limits in plain sight
-      text: Each tool page says what the tool does not do, and names the standards it follows.
-dateModified: 2026-12-22
+description: 'CodeDataTools is a free set of online tools for JSON, XML, YAML, SQL, CSV, encoded text and more. How the tools work and how they are tested.'
+lead: CodeDataTools is a free set of online tools for working with code, text and data. Use it to format JSON, check why an XML file won't parse, decode a token, compare two files or generate a password. You don't need an account.
+dateModified: 2026-12-23
 review:
   status: approved
   reviewer: Founder
-  date: 2026-12-22
+  date: 2026-12-23
 ---
 
-## Why it exists
+## How the site works
 
-Small data jobs come up all day: a config file that will not parse, two API responses that should match but do not, a timestamp in the wrong unit. The job takes a minute, but the data is often something you would rather not paste into a stranger's server.
+Most of the tools do one small job. You paste some text or open a file, and the result appears on the same page. The documentation is underneath, so you can ignore it until you need to know a limit, look up an error or read the specification behind a format.
 
-CodeDataTools is built around that problem. The tools do their work in your browser, so using one does not mean handing over the data. The [Privacy Policy](/privacy#see-for-yourself) shows how to check this for yourself.
+If your JSON, YAML, XML or CSV has a syntax error, the message gives the line and column where the parser found it.
 
-## Built for awkward data
+## Your data
 
-Tidy examples are easy. Real files have duplicate keys, very large numbers, odd indentation and text in many scripts. We test the tools against inputs like these, and against published standards such as [RFC 8259](https://datatracker.ietf.org/doc/html/rfc8259) for JSON and [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) for Base64.
+The tools are written in JavaScript and run in your browser. What you enter is not uploaded to our servers, which matters when the file on your screen is a server config or an API response with customer records in it.
 
-When a conversion cannot keep everything, we would rather tell you than drop it quietly. YAML to JSON, for example, warns you about duplicate keys and values that JSON cannot represent.
+You can check this in the Network panel of your browser. The Privacy Policy has [the steps](/privacy#see-for-yourself), along with details of what the site stores on your device and what our hosting provider sees.
 
-## What we leave out
+## When a conversion changes something
 
-There are no accounts and no waiting before a download. The site has a light and a dark theme, works on a phone, and is tested for keyboard use and accessibility. If something gets in your way, [tell us](/contact).
+Formats don't always line up. [JSON Formatter](/json-formatter) leaves the digits of a large number exactly as you wrote them, and if an object has the same key twice it keeps both and warns you. [YAML to JSON](/yaml-to-json) keeps only the last value of a repeated key, again with a warning. You'll also see one when it has to replace a value that JSON can't represent, such as `.nan`.
+
+Some changes come without a warning. The Terms of Use show [a few results you might not expect](/terms#where-results-can-surprise-you), and each tool page explains the rules for that tool.
+
+## Testing
+
+Automated tests run on every change to the site. The JSON parser is tested against [JSONTestSuite](https://github.com/nst/JSONTestSuite), and the Base64 tools against the test vectors in [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648#section-10). We also run [axe](https://github.com/dequelabs/axe-core) to look for accessibility problems, in the light and dark themes and at desktop and phone sizes.
+
+Automated tests miss things. If a tool gives you a wrong answer, or is hard to use with a keyboard or screen reader, please [tell us](/contact).
 
 ## Built with open source
 
-The site stands on work that other people share:
+The pages are generated with [Astro](https://astro.build/). The tools use [React](https://react.dev/), with [CodeMirror](https://codemirror.net/) for the text editors, and the styling is built on [Tailwind CSS](https://tailwindcss.com/). The fonts are [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/). The icons come from [Material Symbols](https://fonts.google.com/icons).
 
-- [CodeMirror](https://codemirror.net/) for the editors, [React](https://react.dev/) for the workspaces and [Astro](https://astro.build/) for the pages
-- [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for the type
-- [Material Symbols](https://fonts.google.com/icons) for the icons
+## <span id="who-runs-it"></span>Get in touch
 
-Thank you to everyone who maintains them.
-
-## Who runs it
-
-CodeDataTools is built and run by Vipul G, based in India. It is an independent project, so your message goes to the person who can fix the problem. Bug reports, corrections and ideas for new tools are all welcome on the [contact page](/contact).
+CodeDataTools is an independent project, not a registered company. Bug reports, corrections and requests for new tools are welcome, and the [Contact page](/contact) has the addresses.
