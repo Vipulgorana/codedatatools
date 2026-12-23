@@ -489,4 +489,22 @@ export const claims: readonly Claim[] = [
   // jwt-decoder
   { tool: 'jwt-decoder', input: 'abc.def', quoted: false, code: 'JWT_INVALID_SEGMENTS' },
   { tool: 'jwt-decoder', input: 'Bearer a.b.c', quoted: false, code: 'JWT_BEARER_PREFIX' },
+  // base64-decoder
+  {
+    tool: 'base64-decoder',
+    input: 'Zg=',
+    code: 'BASE64_INVALID_PADDING',
+  },
+  { tool: 'base64-decoder', input: 'a+b-', quoted: false, code: 'BASE64_MIXED_ALPHABET' },
+  {
+    tool: 'base64-decoder',
+    input: 'Basic dXNlcjpwYXNz',
+    quoted: false,
+    code: 'BASE64_WHITESPACE_NOT_ALLOWED',
+  },
+  // binary-translator
+  { tool: 'binary-translator', input: '01000001', output: 'A' },
+  // hex-to-text
+  { tool: 'hex-to-text', input: '5A 6F C3 AB', quoted: false, output: 'Zoë' },
+  { tool: 'hex-to-text', input: '%48%69', code: 'BYTES_INVALID_DIGIT' },
 ];
