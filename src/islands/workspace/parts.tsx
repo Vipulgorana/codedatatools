@@ -26,20 +26,23 @@ export function ToolbarButton(props: {
   reason?: string;
   pressed?: boolean;
   variant?: 'ghost' | 'secondary';
+  /** Icon only at 1024–1279 px, where two panels leave no room for every label. */
+  compact?: boolean;
 }) {
-  const { icon, children, onClick, disabled, reason, pressed, variant = 'ghost' } = props;
+  const { icon, children, onClick, disabled, reason, pressed, variant = 'ghost', compact } = props;
   return (
     <button
       type="button"
       className={buttonClass(variant, 'sm')}
       aria-disabled={disabled ? 'true' : undefined}
       aria-pressed={pressed}
+      title={compact && typeof children === 'string' ? children : undefined}
       onClick={() => {
         if (!disabled) onClick();
       }}
     >
       <Icon name={icon} size={16} />
-      <span>{children}</span>
+      <span className={compact ? 'lg:max-xl:sr-only' : undefined}>{children}</span>
       {disabled && reason && <span className="sr-only"> (unavailable: {reason})</span>}
     </button>
   );

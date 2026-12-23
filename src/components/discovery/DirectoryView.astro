@@ -53,7 +53,7 @@ const categoryOptions = [
 ) : (
   <div class="flex flex-col gap-lg" data-directory data-view="grid">
     <div
-      class="cdt-js-only flex flex-col gap-md rounded-md border border-border bg-surface-secondary p-md lg:flex-row lg:items-end"
+      class="cdt-js-only grid grid-cols-1 gap-md rounded-md border border-border bg-surface-secondary p-md sm:grid-cols-2 lg:flex lg:items-end"
       role="search"
       aria-label="Filter tools"
     >
@@ -63,7 +63,7 @@ const categoryOptions = [
         hideLabel
         search
         placeholder={`Filter ${data.total} tools…`}
-        class="flex-1"
+        class="flex-1 sm:max-lg:col-span-2"
         data-dir-filter
       />
       <Select
@@ -84,10 +84,23 @@ const categoryOptions = [
         ]}
         data-dir-sort
       />
-      <Checkbox id="dir-favorites" label="Favorites only" boxed data-dir-favorites />
-      <div class="flex items-center gap-xs" role="group" aria-label="View">
-        <IconButton icon="grid_view" label="Grid view" aria-pressed="true" data-dir-view="grid" />
-        <IconButton icon="view_list" label="List view" aria-pressed="false" data-dir-view="list" />
+      <div class="flex items-center gap-md sm:max-lg:col-span-2">
+        <Checkbox
+          id="dir-favorites"
+          label="Favorites only"
+          boxed
+          class="max-sm:flex-1"
+          data-dir-favorites
+        />
+        <div class="flex items-center gap-xs" role="group" aria-label="View">
+          <IconButton icon="grid_view" label="Grid view" aria-pressed="true" data-dir-view="grid" />
+          <IconButton
+            icon="view_list"
+            label="List view"
+            aria-pressed="false"
+            data-dir-view="list"
+          />
+        </div>
       </div>
     </div>
     <div class="flex min-h-control items-center justify-between gap-md">

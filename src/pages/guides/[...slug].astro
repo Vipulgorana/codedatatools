@@ -9,7 +9,8 @@ import { isPublished } from '../../registry/queries';
 import type { ToolDefinition } from '../../registry/types';
 import { guidePage, guidesIndexPage, publishedGuides } from '../../seo/site-pages';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TextLink from '../../components/ui/TextLink.astro';
+import GuideList from '../../components/discovery/GuideList.astro';
+import ToolGrid from '../../components/discovery/ToolGrid.astro';
 
 export async function getStaticPaths() {
   const guides = await publishedGuides();
@@ -51,27 +52,18 @@ const relatedTools: ToolDefinition[] = guide
       {relatedTools.length > 0 && (
         <section class="flex flex-col gap-sm">
           <h2 class="text-headline-md">Related tools</h2>
-          <ul>
-            {relatedTools.map((t) => (
-              <li>
-                <TextLink href={`/${t.slug}`}>{t.name}</TextLink>
-              </li>
-            ))}
-          </ul>
+          <ToolGrid tools={relatedTools} columns={2} favoritable={false} />
         </section>
       )}
     </article>
   ) : (
     <>
       <h1 class="text-headline-lg-mobile md:text-headline-lg">Technical Guides</h1>
-      <ul class="flex flex-col gap-sm">
-        {guides.map((g) => (
-          <li>
-            <TextLink href={`/guides/${g.id}`}>{g.data.title}</TextLink>
-            <p class="text-body-sm text-on-surface-secondary">{g.data.description}</p>
-          </li>
-        ))}
-      </ul>
+      <GuideList
+        guides={guides.map((g) => ({ slug: g.id, ...g.data }))}
+        columns={2}
+        headingLevel={2}
+      />
     </>
   )}
 </BaseLayout>
