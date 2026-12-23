@@ -34,6 +34,7 @@ export const BASE_RESERVED = [
   'contact',
   'privacy',
   'terms',
+  'licenses',
   'cookies',
   'changelog',
   'request-tool',

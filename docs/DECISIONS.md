@@ -455,3 +455,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.
 
 **Update 2026-12-23.** The site-wide content pass (PR 38) adopted them: 42 of 46 tool pages set `headings` and 38 set `showExampleSizes`. The founder approved merging that pull request. No separate decision on this ADR is recorded.
+
+## ADR-053 Open-source license page generated from the build — Proposed (2026-12-23)
+
+**Context.** The site sends third-party code, fonts and icons to browsers. MIT, BSD, Apache-2.0 and OFL-1.1 ask for the license text to go with them, and the served site had only the two font licenses (`docs/legal/README.md`, question 9). The founder approved building a notices page on 2026-12-23. A list kept by hand goes wrong with the next dependency update.
+
+**Decision.**
+1. `/licenses` shows every component with its full license text, linked from the footer.
+2. `integrations/third-party-notices.mjs` records the packages whose code is in the browser bundles and workers. The data is in `src/notices/notices.json`. If it does not match, the build fails; `pnpm notices:build` rewrites it. No new dependency.
+3. Tailwind CSS, the fonts, the icons and the HTML entity table are listed by name in the integration, because the bundle cannot reveal them. **Adding copied code, data, a font or an icon set means adding it there.**
+4. The page is `noindex` and not in the sitemap: the text is other people's and identical on many sites.
+
+**Alternatives.** A license plugin (`rollup-plugin-license` and similar) would be a new dependency and does not cover fonts, icons or copied data. A plain text file would be simpler but harder to read on a phone and harder to find.
+
+**Consequences.** Every update of a shipped package, versions included, needs `pnpm notices:build` in the same change. Build tools and test software are not listed, because they are not sent to visitors.

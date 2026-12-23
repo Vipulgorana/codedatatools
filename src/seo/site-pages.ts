@@ -144,6 +144,27 @@ export function infoPage(entry: CollectionEntry<'pages'>): PageSeo {
   return { ...seo, breadcrumb, jsonLd: [breadcrumbList(breadcrumb)] };
 }
 
+/**
+ * /licenses: licence texts written by others, so it stays out of search results and the sitemap.
+ * Unlike the pages above it has no review gate; its content is generated (ADR-053).
+ */
+export function licensesPage(): PageSeo {
+  const title = 'Open-Source Licenses';
+  const path = '/licenses';
+  const breadcrumb = [
+    { name: 'Home', path: '/' },
+    { name: title, path },
+  ];
+  const seo = infoSeo({
+    title,
+    description:
+      'The open-source software, fonts and icons that CodeDataTools sends to your browser, with the full text of each license.',
+    path,
+    ready: false,
+  });
+  return { ...seo, breadcrumb, jsonLd: [breadcrumbList(breadcrumb)] };
+}
+
 export interface SitemapEntry {
   loc: string;
   lastmod?: string;
@@ -172,7 +193,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
 
 /** Every live page path (used for redirect validation and link checks). */
 export async function livePaths(): Promise<Set<string>> {
-  const paths = new Set<string>(['/', '/tools']);
+  const paths = new Set<string>(['/', '/tools', '/licenses']);
   for (const c of getPublishedCategories(registry)) paths.add(`/${c.id}`);
   for (const t of getPublishedTools(registry)) paths.add(toolPath(t));
   const guides = await publishedGuides();
