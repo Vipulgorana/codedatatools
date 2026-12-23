@@ -7,7 +7,7 @@ export default {
   name: 'JSON Diff',
   icon: 'difference',
   shortDescription:
-    'Compare two JSON documents structurally with added, removed and changed paths.',
+    'Compare two JSON documents and list the fields that were added, removed or changed.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['compare json', 'json compare', 'structural json diff'],
@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['text-diff', 'json-formatter', 'json-viewer'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -26,9 +26,9 @@ export default {
   },
   engine: { module: 'json-diff', worker: 'threshold' },
   seo: {
-    title: 'JSON Diff – Structural JSON Compare Online',
+    title: 'JSON Diff – Compare Two JSON Files Online',
     description:
-      'Compare two JSON documents structurally in your browser. Highlight added, removed, and changed paths with configurable key-order and exact numeric rules.',
+      'Compare two JSON documents by structure and see which fields were added, removed or changed, with the path to each. Key order can be ignored.',
   },
   references: [
     {

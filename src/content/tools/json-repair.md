@@ -1,29 +1,34 @@
 ---
-definition: Conservatively repair common near-JSON syntax errors locally in your browser without guessing missing values or silently dropping errors. JSON Repair handles trailing commas, JavaScript comments, single-quoted strings, simple unquoted keys, Python True/False/None literals, and raw control characters inside strings, lists up to 50 changes with their line and column and reports the total, and revalidates output against strict RFC 8259 before presenting the result.
+headings:
+  definition: What can JSON Repair fix?
+  steps: How to repair broken JSON
+  examples: Before and after a repair
+  options: Output format
+showExampleSizes: false
+definition: |-
+  JSON Repair corrects text that is almost JSON: a JavaScript object, a printed Python dictionary, or a config file with comments. It makes only changes with one clear meaning and lists them with their line and column.
+
+  If a value or bracket is missing, it stops instead of guessing. The result is checked with a strict JSON parser before you see it, and your original text stays in the left editor.
 steps:
-  - Paste malformed near-JSON into Malformed JSON input, upload a file, or click Sample.
-  - Pick an Output format (2 spaces, 4 spaces, or Compact) in the toolbar (or Options on mobile).
-  - Click Repair JSON or press Ctrl/⌘+Enter. Your original input stays intact in the left editor.
-  - Inspect every change listed in the Changes / Notices panel (clicking any line jumps to that token). Optionally click **Apply repaired JSON to input** to replace the left editor (undoable with Ctrl/⌘+Z), or copy/download <name>.repaired.json directly.
+  - Paste the text into Malformed JSON input, or upload a file.
+  - Select Repair JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read the list of changes. Select a line number to see that place in your text.
+  - Copy or download the result. Apply repaired JSON to input replaces the left editor, and you can undo that.
 examples:
-  - title: Repair comments, unquoted keys, single quotes, Python literals and trailing commas
+  - title: A Python dictionary from a log
+    input: "{'user': 'O\\'Brien', 'active': True, 'manager': None, 'roles': ['admin', 'audit',]}"
+    note: "This is what print() shows for a Python dictionary. The quotes, True, None and the last comma are converted. The apostrophe in O'Brien no longer needs a backslash."
+  - title: A settings file with comments
     input: |
       {
-        // config comment
-        service: 'billing',
-        active: True,
-        fallback: None,
-        tags: ['api',],
+        // used by staging only
+        endpoint: "http://10.0.0.5:9200//logs",
+        retries: 3, /* was 5 */
       }
-    note: Every heuristic replacement is listed with line and column so you can audit changes before exporting, and all output is revalidated as strict RFC 8259 JSON.
-  - title: Keep valid JSON intact with 0 heuristic changes
-    input: '{"id":90071992547409931234,"precision":1.00}'
-    note: When input already obeys strict RFC 8259 syntax, formatting applies cleanly and reports REPAIR_NO_CHANGES instead of inventing fixes.
+    note: 'Comments are removed because JSON has no place for them. The two slashes inside the address are part of a string, so they stay.'
 options:
-  - name: Output format (2 spaces / 4 spaces / Compact)
-    description: Controls formatting applied by the strict RFC 8259 revalidation pass once conservative repairs succeed.
-  - name: Auto-process on input
-    description: Off by default so you inspect fixes intentionally; enable in the toolbar to run automatically after a 300 ms pause up to 512 KiB.
+  - name: '2 spaces (default), 4 spaces or Compact'
+    description: The layout of the result. Compact writes everything on one line. Valid input is laid out again as well, because the output always gets the chosen format.
 errorReference:
   - code: REPAIR_APPLIED
     description: 'Warning (repaired output produced). Indicates heuristic changes ran; inspect the numbered Change log with line/column jumps before treating output as authoritative data.'
@@ -72,38 +77,75 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Multiple top-level values or NDJSON lines cannot be repaired into a single JSON root without structural rewriting.'
 faq:
-  - question: How is JSON Repair different from JSON Validator?
-    answer: JSON Validator checks strict RFC 8259 syntax cleanly without altering tokens. JSON Repair applies heuristic fixes to known near-JSON mistakes, reports how many changes it made and lists the first 50, and revalidates the result against strict RFC 8259—always distinguishing repaired output from valid original input.
-  - question: Which syntax errors are NOT repaired automatically?
-    answer: 'Anything ambiguous or value-inventing is rejected cleanly: missing values ({"a": }), missing commas or colons, unclosed quotes or brackets, multiple JSON documents (NDJSON), NaN, Infinity, undefined, and non-standard numeric spellings such as hex (0x10) or bare decimals (.5).'
-  - question: Does JSON Repair overwrite my original text?
-    answer: Never. Your input remains untouched in Malformed JSON input with full CodeMirror undo/redo and session reset, while repaired text appears separately in the read-only Repaired JSON panel.
-  - question: Never use repaired JSON silently in automated pipelines—why?
-    answer: Because heuristic syntax conversion can reinterpret comments or near-JSON notations, human review of the per-line change log is essential before feeding repaired payloads into production systems.
+  - question: Can it complete JSON that was cut off?
+    answer: 'No. If the end of a response is missing, nobody can know which values belonged there, so the tool reports the missing end. Get the complete document again.'
+  - question: Is the repaired JSON always what the author meant?
+    answer: 'It is valid JSON, but check the changes. A comment that explained a value is gone, and in rare cases True or None may have been meant as text. Do not use the result in production without looking at the list.'
+  - question: How is this different from the validator?
+    answer: 'JSON Validator tells you what is wrong and leaves the text alone. JSON Repair changes the text. Use the validator when the file should have been correct, so that you can fix the program that wrote it.'
+  - question: Why does it refuse NaN and Infinity?
+    answer: 'JSON has no such values. null, 0 and the text "NaN" would all be possible, and each changes the data in a different way. Decide which one your application expects and replace it yourself.'
+  - question: Can it fix JSON from an AI chatbot?
+    answer: 'Often, if the mistakes are trailing commas, comments or single quotes. Remove the Markdown fence and any sentence around the JSON first, because text before the first bracket is refused.'
 relatedGuideIds:
   - fix-invalid-json
-  - json-minification
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
 ---
 
-## Supported repairs vs. explicit rejections
+## Fixed, and refused on purpose
 
-- **Supported deterministic repairs:** Trailing commas before `}` or `]`, `//` and `/* ... */` comments, single-quoted `'...'` strings/keys, unquoted identifier keys (`foo:`), Python `True` / `False` / `None`, raw C0 control characters inside strings, and outer NBSP whitespace.
-- **Rejected without guessing:** Empty missing values (`{"a": }`), missing colons/commas, unclosed strings or containers, `NaN`, `Infinity`, `undefined`, hex/octal/leading-zero/bare-decimal numbers, unsupported `\x` escapes, and multi-root NDJSON streams.
+| Problem | Result |
+| --- | --- |
+| Comma after the last item | Removed |
+| `//` and `/* */` comments | Removed |
+| Single quotes around keys and strings | Changed to double quotes |
+| Keys without quotes, such as `user-id:` | Quoted |
+| `True`, `False`, `None` | `true`, `false`, `null` |
+| Line break or tab inside a string | Written as `\n` or `\t` |
+| Missing comma, colon or value | Refused |
+| Missing closing bracket or quote | Refused |
+| `NaN`, `Infinity`, `undefined`, `0x10`, `007`, `.5` | Refused |
+| Curly quotes | Refused |
 
-## Common errors and troubleshooting
+## Troubleshooting a refused repair
 
-- **"Missing comma or unexpected token" in a line that has its commas (`REPAIR_AMBIGUOUS_SYNTAX`):** Look for an unescaped quote just before the reported column. In `'it's'` or `"5" wide"` the string ends early. Escape the inner quote with a backslash.
-- **Curly quotes are refused:** Word processors and chat apps can turn `"` into `“` and `”`. Replace them with straight quotes. They are not converted automatically because they can also be part of the text.
-- **Extra text around the JSON:** A trailing semicolon, a `callback(...)` wrapper or a second document after the first is refused. Delete the extra text, or repair each document separately.
-- **Cut-off input (`JSON_UNEXPECTED_END`, `JSON_UNTERMINATED_STRING`):** The end of a truncated response is unknown, so brackets and quotes are not added. Get the complete document again.
-- **No repairs are listed, yet a file path is wrong:** `"C:\new\temp"` is valid JSON in which `\n` is a line break and `\t` is a tab. Write `"C:\\new\\temp"` instead.
+### An apostrophe ends the string too early
 
-## Limits and resource protection
+<pre tabindex="0"><code>{'status': 'can't connect'}</code></pre>
 
-- **Local Web Worker repair & revalidation:** Inputs larger than `128 KiB` run in a Web Worker with **Cancel** and a `30 s` timeout, ending with a strict `scanJson` pass before emitting output.
-- **Application caps:** Input is capped at `5 MiB`, nesting at `2,500` levels, repaired output at `10 MiB`, per-line detail tracking at `10,000` repairs, and inline displayed change items at `50` (`REPAIR_CHANGE_LIMIT` summarizes overflow). Outputs above `512 KiB` skip preview rendering while staying downloadable.
-- **Session clear:** Open **Options** → **Reset and discard undo history** to clear input, repaired output, change logs, and undo state.
+The message is "Missing comma or unexpected token between items". The string ends after `can`, and the rest makes no sense. Put a backslash before the apostrophe, or use double quotes around the value:
+
+<pre tabindex="0"><code>{'status': "can't connect"}</code></pre>
+
+### Text around the JSON
+
+`callback({"id":1})`, `const x = {"id":1}` and a semicolon at the end are all refused. Delete everything before the first bracket and after the last one.
+
+### More than one document
+
+`{"id":1}` followed by another object on the next line is a JSON Lines file. Repair one line at a time.
+
+### A Windows path
+
+<pre tabindex="0"><code>{"dir": "C:\data"}</code></pre>
+
+The tool cannot know whether `\d` was meant as a backslash and a letter, so it asks you to decide. Double the backslash: `C:\\data`. Be careful with `C:\new`, which is valid JSON and contains a line break.
+
+When the document is valid again, the [JSON Formatter](/json-formatter) can indent it with tabs, and [JSON Diff](/json-diff) can compare it with an older version.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `5 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
+| Repaired size | `10 MiB` |
+| Changes listed | The first `50`, with the total |
+
+Input above `128 KiB` is repaired in a background thread within `30 s`.
+
+The text is not sent to our servers, and no AI service is involved. The fixes are fixed rules that run in your browser, so the same input gives the same result.

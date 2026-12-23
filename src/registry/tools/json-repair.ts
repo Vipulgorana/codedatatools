@@ -6,7 +6,8 @@ export default {
   slug: 'json-repair',
   name: 'JSON Repair',
   icon: 'tune',
-  shortDescription: 'Conservatively fix common near-JSON syntax errors and list the changes made.',
+  shortDescription:
+    'Fix common mistakes such as trailing commas and single quotes, and see each change.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['fix json', 'repair malformed json'],
@@ -15,7 +16,7 @@ export default {
   relatedToolIds: ['json-validator', 'json-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 5 * 1024 * 1024,
@@ -25,9 +26,9 @@ export default {
   },
   engine: { module: 'json-repair', worker: 'threshold' },
   seo: {
-    title: 'JSON Repair – Fix Malformed JSON Locally',
+    title: 'JSON Repair – Fix Broken JSON Online',
     description:
-      'Repair trailing commas, comments, single quotes, unquoted keys and Python literals locally. Logs its changes and rejects ambiguous syntax safely.',
+      'Fix JSON with trailing commas, comments, single quotes, unquoted keys or Python True and None. See each change, and get valid JSON or a clear refusal.',
   },
   references: [
     {

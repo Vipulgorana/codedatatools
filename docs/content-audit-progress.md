@@ -15,11 +15,11 @@ Progress of the site-wide editorial pass requested by the founder on 2026-12-23.
 | [base64-encoder](../src/content/tools/base64-encoder.md) | encoding-tools | 1 | PASS | PASS | PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
 | [css-minifier](../src/content/tools/css-minifier.md) | css-tools | 1 | PASS | PASS | CONDITIONAL PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
 | [uuid-generator](../src/content/tools/uuid-generator.md) | generator-tools | 1 | PASS | PASS | PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
-| [json-formatter](../src/content/tools/json-formatter.md) | json-tools | 2 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
-| [json-validator](../src/content/tools/json-validator.md) | json-tools | 2 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
-| [json-viewer](../src/content/tools/json-viewer.md) | json-tools | 2 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
-| [json-repair](../src/content/tools/json-repair.md) | json-tools | 2 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
-| [json-diff](../src/content/tools/json-diff.md) | json-tools | 2 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
+| [json-formatter](../src/content/tools/json-formatter.md) | json-tools | 2 | PASS | PASS | PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
+| [json-validator](../src/content/tools/json-validator.md) | json-tools | 2 | PASS | PASS | PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
+| [json-viewer](../src/content/tools/json-viewer.md) | json-tools | 2 | PASS | PASS | PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
+| [json-repair](../src/content/tools/json-repair.md) | json-tools | 2 | PASS | PASS | PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
+| [json-diff](../src/content/tools/json-diff.md) | json-tools | 2 | PASS | PASS | CONDITIONAL PASS | PASS | PASS | PASS | PENDING | PENDING | IN PROGRESS |
 | [json-escape](../src/content/tools/json-escape.md) | json-tools | 3 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
 | [json-unescape](../src/content/tools/json-unescape.md) | json-tools | 3 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
 | [json-to-typescript](../src/content/tools/json-to-typescript.md) | json-tools | 3 | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
@@ -70,6 +70,7 @@ Progress of the site-wide editorial pass requested by the founder on 2026-12-23.
 Engines were not changed. The pages describe these for readers.
 
 - **css-minifier:** removes spaces that change or break newer CSS: `& .item` becomes `&.item`, `@container name (…)` and `@scope … to (…)` become functions, and `+`/`-` lose their spaces in `abs()`, `mod()`, `hypot()`, `calc-size()` and `-webkit-calc()`. No error is shown. With cleanup on, an empty rule at the start of a block causes a false "Unexpected }" error. Needs an engine fix (`needsMinifiedSpace`, `minifyCss` in `src/engines/css-shared`).
+- **json-diff:** Auto-compare has no size pause, unlike the other tools, so large documents are compared on every pause in typing. Invalid input shows the message without line and column. The page says both.
 
 ## Notes
 

@@ -1,22 +1,26 @@
 ---
-definition: View and explore a JSON file locally in your browser as a searchable, collapsible tree. JSON Viewer renders objects and arrays hierarchically with keyboard navigation, keeps duplicate keys and large numbers intact, limits active DOM rows on large files for responsiveness, and copies exact JSONPath addresses with one click.
+headings:
+  definition: When is a tree better than text?
+  steps: How to open a JSON file
+  examples: How JSON appears in the tree
+showExampleSizes: false
+definition: |-
+  A JSON viewer shows objects and arrays as branches that you can open and close. In a long response you see the top level first and open only the part you need, instead of scrolling through thousands of lines.
+
+  Select a row to see its path, such as $.items[0].price. You can copy that path, or copy everything below the row as JSON.
 steps:
-  - Paste JSON into Input JSON, upload a .json or UTF-8 .txt file, or click Sample.
-  - Click View JSON Tree or press Ctrl/⌘+Enter to build the interactive tree.
-  - Expand or collapse branches by clicking or using Arrow keys, or filter matching keys, values, and paths from the search box.
-  - Select any node and click Copy path or Copy value from the inspector bar. Copy value on an object or array copies everything inside it.
+  - Upload a .json file or paste JSON into Input JSON.
+  - Select View JSON Tree, or press Ctrl+Enter (⌘+Enter on a Mac). The first level opens.
+  - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
+  - Type in the filter box to show only matching keys, values and paths.
+  - Select a row, then Copy path or Copy value.
 examples:
-  - title: Inspect nested objects, arrays and big integers in tree view
-    input: '{"service":"catalog","items":[{"id":90071992547409931234,"price":1.00,"active":true}]}'
-    note: Numeric tokens remain verbatim rather than rounding through JavaScript Number objects, and every node shows its RFC 9535 JSONPath.
-  - title: Keep duplicate keys visible inside the same object
-    input: '{"env":"staging","\\u0065nv":"production"}'
-    note: Both members render in order with an explicit duplicate indicator and a JSON_DUPLICATE_KEY warning.
-options:
-  - name: Filter JSON tree
-    description: Filters keys, primitive values, and JSONPath expressions across expanded or deeply nested branches while keeping matching parent paths visible.
-  - name: Auto-process on input
-    description: Off by default. When enabled, rebuilds the tree automatically after a 300 ms typing pause up to 512 KiB.
+  - title: A product with variants
+    input: '{"product":"Trail Shoe","variants":[{"sku":"TS-41","stock":3},{"sku":"TS-42","stock":0}]}'
+    note: 'This is a text version of the tree, with the path of each node in brackets. To read the stock of the second variant in code, copy $.variants[1].stock.'
+  - title: Keys that need brackets
+    input: '{"content-type":"image/png","x y":{"2024":17}}'
+    note: 'A key with a hyphen, a space or a digit at the start cannot follow a dot, so its path uses brackets and quotes.'
 errorReference:
   - code: INPUT_TOO_COMPLEX
     description: 'Document exceeds the 500,000-node viewer limit.'
@@ -53,38 +57,58 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra content after the first complete JSON root value.'
 faq:
-  - question: How do I view a large JSON file locally without freezing my browser?
-    answer: Upload your .json file directly using the Upload button. Files over 128 KiB parse in a background Web Worker, and the tree renders only currently expanded nodes in bounded batches of 500 rows at a time so the browser DOM never grows unboundedly.
-  - question: What path syntax does Copy path produce?
-    answer: Copy path generates standard JSONPath expressions starting with $ (for example, $.items[0].price or $["weird key"] for keys with spaces, digits, or punctuation).
-  - question: Does JSON Viewer modify or round large numbers like 90071992547409931234?
-    answer: No. Tree nodes store exact source number text directly from the lossless AST, so arbitrary-precision IDs, trailing zeros (1.00), and -0 display exactly as written.
-  - question: Is any value rendered as HTML or executed in the tree?
-    answer: Never. Every key and string value renders strictly as inert DOM text.
+  - question: What is JSONPath?
+    answer: 'A short way to point to a value inside a JSON document, standardized as RFC 9535. $ is the whole document, .name goes into a field and [0] takes the first item of an array. Libraries exist for most languages, and kubectl supports a similar syntax.'
+  - question: Can I edit values in the tree?
+    answer: 'No. The tree is for reading. Change the text in Input JSON and build the tree again.'
+  - question: How large a file can I open?
+    answer: 'Up to 10 MiB and 500,000 nodes, where each object, array and value counts as one node. The tree draws 500 rows at first and adds more when you ask, so a long list does not freeze the page.'
+  - question: Why do two rows have the same path?
+    answer: 'The object contains the same key twice, and the second one is marked as a duplicate. JSONPath cannot tell them apart, so a program that uses the path may get either value.'
 relatedGuideIds:
   - fix-invalid-json
-  - json-minification
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
 ---
 
-## How to view a JSON file step by step
+## Moving around with the keyboard
 
-1. Click **Upload** (or drop a `.json` file into **Input JSON**) so the file is decoded in browser memory and not uploaded to our servers.
-2. Click **View JSON Tree** to inspect the root object or array. Only the root expands initially so large payloads stay responsive.
-3. Click branch rows or use `ArrowRight` / `ArrowLeft` / `ArrowUp` / `ArrowDown` keyboard shortcuts to walk nodes, or type a key name in **Filter JSON tree** to jump straight to nested matches.
+Select any row, then use these keys:
 
-## Common errors and troubleshooting
+| Key | Action |
+| --- | --- |
+| `↓` and `↑` | Next or previous visible row |
+| `→` | Open the branch |
+| `←` | Close the branch, or go to its parent |
+| `Home` and `End` | First or last visible row |
 
-- **A key seems to be missing:** Only the root is open at first, and long lists show 500 rows at a time. Type part of the key in **Filter JSON tree**, or use **Expand level** and **Load 500 more**.
-- **Copied objects have no line breaks:** **Copy value** gives the whole object or array as compact JSON. Paste it into [JSON Formatter](/json-formatter) to indent it.
-- **Two rows have the same path:** The object contains the same key twice, and both rows are marked as duplicates. A JSONPath cannot point to just one of them.
-- **A log file is refused (`JSON_TRAILING_CONTENT`):** Files with one JSON value per line are not a single document. View one line at a time, or wrap the lines in an array.
+## Finding something in an unfamiliar API
 
-## Limits and resource protection
+Start with the filter and type a value you can see in the application, such as an order number. The tree keeps the matching rows and the branches above them, so you learn which field holds the value. Copy its path into your code or test.
 
-- **Local Web Worker parsing:** Inputs larger than `128 KiB` parse in a local Web Worker with **Cancel** and a `30 s` timeout.
-- **Bounded DOM rendering:** Tree rendering caps visible rows at `500` per incremental batch (`Load 500 more` when expanded further), caps total nodes at `500,000` (`INPUT_TOO_COMPLEX`), nesting depth at `2,500` levels (`INPUT_TOO_DEEP`), and input size at `10 MiB` (`INPUT_TOO_LARGE`).
-- **Session reset:** Click **Reset session** to clear the editor, parsed tree, search filter, and session history.
+To find what changed between two responses, use [JSON Diff](/json-diff). To get the whole document as indented text, use the [JSON Formatter](/json-formatter).
+
+## Troubleshooting the tree view
+
+**A key seems to be missing.** Only the first level is open at the start, and long lists stop after 500 rows. Filter by part of the key, or select **Load 500 more** at the end of the list.
+
+**The copied value has no line breaks.** **Copy value** returns compact JSON for objects and arrays. A string is copied with its quotes, because that is its JSON form.
+
+**A string contains more JSON.** Some APIs put JSON inside a string, as in `"{\"id\":1}"`. The viewer shows it as text. Copy the value, decode it with [JSON Unescape](/json-unescape) and open the result here.
+
+**"This looks like NDJSON (one JSON value per line), which this tool does not process."** The file is a log with one document per line. View one line at a time.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Nodes | `500,000` |
+| Nesting | `2,500` levels |
+
+Files above `128 KiB` are parsed in a background thread that stops after `30 s`.
+
+Opening a file here means that your browser reads it from your disk. It is not uploaded to our servers. **Reset session** clears the text, the tree and the filter.

@@ -6,7 +6,8 @@ export default {
   slug: 'json-formatter',
   name: 'JSON Formatter',
   icon: 'data_object',
-  shortDescription: 'Format, beautify and validate JSON without changing its values or key order.',
+  shortDescription:
+    'Turn one-line JSON into indented text you can read, without changing its values.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['json beautifier', 'beautify json', 'pretty print json', 'format json'],
@@ -15,7 +16,7 @@ export default {
   relatedToolIds: ['json-minifier', 'json-validator', 'json-viewer'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-16',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +28,7 @@ export default {
   seo: {
     title: 'JSON Formatter Online – Beautify JSON',
     description:
-      'Format, beautify and indent JSON locally in your browser with 2-space, 4-space or tab indentation. Preserves large numbers, duplicate keys and string escapes.',
+      'Format JSON with 2 spaces, 4 spaces or tabs to read an API response or log entry. Long numbers, key order and escapes stay as they are in the input.',
   },
   references: [
     {
