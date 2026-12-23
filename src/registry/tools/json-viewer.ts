@@ -12,7 +12,7 @@ export default {
   aliases: ['json tree viewer', 'view json file', 'json explorer'],
   template: 'tree',
   io: { input: ['json'], output: ['json'] },
-  relatedToolIds: ['json-formatter', 'json-diff', 'json-validator'],
+  relatedToolIds: ['json-formatter', 'json-diff', 'json-validator', 'xml-viewer'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

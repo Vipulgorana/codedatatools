@@ -484,7 +484,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Alternatives.** A second copy of the tree component: rejected, because each accessibility fix would be needed twice. Readable paths such as `/urlset/url` for default namespaces: rejected, because they fail in the reader's code. Table view, XPath queries and CSV export, which one competitor has: not built, no demand data.
 
-**Consequences.** A change to `TreeWorkspace.tsx` affects two tools and needs the tests of both. XML Viewer stays `draft` until the founder approves its content.
+**Consequences.** A change to `TreeWorkspace.tsx` affects two tools and needs the tests of both. The founder approved publishing it on 2026-12-23.
 
 ## ADR-055 Markdown Viewer: in-house parser, preview without parsing HTML — Proposed (founder approved building the draft, 2026-12-23; Prompt 26)
 
@@ -517,4 +517,4 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Evidence.** The official test suite runs in `suite.test.ts`: 6,865 cases pass. Not run: files about features we do not have (remote files, custom vocabularies, content decoding, `idn-hostname`) and 39 cases that need another document, counted in the test.
 
-**Consequences.** We maintain the validator ourselves; a new draft means work. Checking is recursive, so nesting is limited to 200 levels. The tool stays `draft` until the founder approves its content.
+**Consequences.** We maintain the validator ourselves; a new draft means work. Checking is recursive, so nesting is limited to 200 levels. The founder approved publishing it on 2026-12-23.

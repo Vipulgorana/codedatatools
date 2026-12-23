@@ -183,18 +183,18 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 
 **Recommendation:** approve 1 and 2 as the next batch. Hold 3 to 5 until volumes or Search Console data exist. The production launch matters more than any of them: without it no tool can earn a visit, and the current pages produce no query data.
 
-**Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold. **Update 2026-12-23:** the founder approved building the rest of the shortlist. JSON Schema Validator exists as a draft (ADR-055).
+**Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold. **Update 2026-12-23:** the founder approved building the rest of the shortlist. JSON Schema Validator is built (ADR-056). Publishing was approved the same day.
 
-**Founder decision 2026-12-23:** 3 to 5 are approved to build. Keyword Planner (all locations) puts "xml viewer" and "xml viewer online" at 10,000 to 100,000 searches a month each. XML Viewer exists as a draft (ADR-054); publishing it needs a separate approval.
+**Founder decision 2026-12-23:** 3 to 5 are approved to build. Keyword Planner (all locations) puts "xml viewer" and "xml viewer online" at 10,000 to 100,000 searches a month each. XML Viewer is built (ADR-054). Publishing was approved the same day.
 
-**New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them. Built as a draft on 2026-12-23 after the founder asked for all the new tools.
+**New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them. Built and published in the registry on 2026-12-23 after the founder asked for all the new tools.
 
 ### Technical notes for a later build
 
 - **Base64 to Image:** the site CSP already allows `img-src 'self' data: blob:`. Browsers disable scripts and external resources in an SVG shown [as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_Image), so an `<img>` is enough and inline SVG stays banned. The ADR should also cover format detection from the bytes and very large pixel dimensions.
 - **Image to Base64:** must differ from Base64 Encoder, which already accepts files: data URI, HTML and CSS output, preview and size increase.
 - **JSON Schema Validator:** Ajv compiles schemas at runtime and [needs `unsafe-eval`](https://ajv.js.org/security.html), which our CSP and R9 forbid. `@cfworker/json-schema` 4.1.9 (MIT, no dependencies listed on npm) covers [drafts 4, 7, 2019-09 and 2020-12](https://json-schema.org/tools) and is the first to evaluate; whether it runs under our CSP is not tested. Patterns in a schema need the Regex Tester's worker timeout.
-- **Markdown to HTML:** built as the draft Markdown Viewer, which covers viewer, preview and HTML searches (ADR-055). Its preview parses no HTML, so it needs neither the frame of ADR-050 nor its CSP exception.
+- **Markdown to HTML:** built as Markdown Viewer, which covers viewer, preview and HTML searches (ADR-055). Its preview parses no HTML, so it needs neither the frame of ADR-050 nor its CSP exception.
 
 ### Next measurement
 
@@ -217,7 +217,7 @@ Source: Google Keyword Planner historical metrics, exported by the founder. All 
 ### What this changes
 
 - **New tools.** Markdown Viewer moves to first: "markdown viewer" is the largest term for a tool we do not have, and it moved up one range in a year. XML Viewer has visible demand for the first time. JSON Schema Validator moves down: 1K–10K, one range lower than a year ago. "number base converter" is also 1K–10K; the demand is in the single conversions, where dedicated sites already rank first or second. This replaces the "Proposed order" of the second pass.
-- **Founder decision 2026-12-23:** after seeing these figures, he approved continuing "with all the tools". Markdown Viewer, XML Viewer, JSON Schema Validator and Number Base Converter are being built as drafts. Publishing them needs his separate approval.
+- **Founder decision 2026-12-23:** after seeing these figures, he approved continuing "with all the tools". Markdown Viewer, XML Viewer, JSON Schema Validator and Number Base Converter are built. He approved publishing them the same day ("publish everything you build").
 - **Unix Timestamp Converter.** "epoch converter" is one range above "unix timestamp converter", so give that wording more weight. "epoch time in microseconds" is 10–100.
 - **Cron.** "cron expression generator" is 1K–10K and "cron schedule builder" 10–100, so call the builder a generator where it reads naturally. "what is a cron job" is 1K–10K worldwide, which contradicts the 110,000 US searches in the first pass. Do not plan guide traffic on the higher figure.
 - **Base64 guide.** "is base64 encryption" is 10–100 and "what is base64 encoding" 1K–10K. The guide is worth having for accuracy, not for traffic.

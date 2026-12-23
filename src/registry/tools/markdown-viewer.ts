@@ -21,7 +21,7 @@ export default {
   io: { input: ['markdown'], output: ['html'] },
   relatedToolIds: ['html-viewer', 'html-formatter', 'html-entity-encoder', 'word-counter'],
   featured: false,
-  status: 'draft',
+  status: 'published',
   lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {

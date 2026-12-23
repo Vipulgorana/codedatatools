@@ -22,7 +22,7 @@ Introduce a template only when at least two real tools need it.
 | `form-convert` | 2 | Unix Timestamp, Cron Parser, Number Base Converter | Small labelled inputs → structured result table; live as you type |
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
-| `tree` | 3 (specialized) | JSON Viewer, XML Viewer (draft) | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
+| `tree` | 3 (specialized) | JSON Viewer, XML Viewer | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
 | `image` | Deferred | — | Not in launch catalogue |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
@@ -33,13 +33,13 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
-### JSON (`/json-tools`) — 14, of which 1 is a draft
+### JSON (`/json-tools`) — 14
 | Tool | Template | Cx | Engine / candidate deps | Correctness & security notes |
 |---|---|---|---|---|
 | JSON Minifier | transform | (ref) | in-house scanner (§5) | Reference implementation |
 | JSON Formatter | transform | S | same scanner, emits indentation | Lossless: preserve numbers/escapes; options indent 2/4/tab |
 | JSON Validator | transform(report) | S | same scanner | Scanner is fail-fast: reports the first error only (stated in docs); multi-error recovery is a later enhancement |
-| JSON Schema Validator (draft) | compare | L | in-house interpreter (ADR-055) | Drafts 4 to 2020-12; no code generation (CSP) and no download of other schemas; always in a worker because of patterns |
+| JSON Schema Validator | compare | L | in-house interpreter (ADR-056) | Drafts 4 to 2020-12; no code generation (CSP) and no download of other schemas; always in a worker because of patterns |
 | JSON Escape | transform | S | in-house | Define: text → JSON string literal content; document quoting option |
 | JSON Unescape | transform | S | in-house | Inverse; invalid escapes → diagnostics |
 | JSON Viewer | transform(tree) | M | scanner → lossless token tree | Tree must show raw number text; large docs need virtualisation |
@@ -51,7 +51,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
 | JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
 
-### XML (`/xml-tools`) — 5, of which 1 is a draft
+### XML (`/xml-tools`) — 5
 Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).
 | Tool | Template | Cx |
 |---|---|---|
@@ -59,7 +59,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | XML Minifier | transform | M (preserve `xml:space="preserve"`, CDATA, mixed content) |
 | XML Validator | transform(report) | M |
 | XML to JSON | transform | M (document mapping conventions; same as JSON to XML inverse where possible) |
-| XML Viewer (draft) | tree | M (ADR-054; every copied XPath must select exactly its node) |
+| XML Viewer | tree | M (ADR-054; every copied XPath must select exactly its node) |
 
 ### SQL (`/sql-tools`) — 2
 | SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
@@ -79,7 +79,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 ### HTML (`/html-tools`) — 6, of which 1 is a new draft
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
 | HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Static preview in a locked frame; no scripts and no remote files |
-| Markdown Viewer (draft) | transform (Preview and HTML views) | L | in-house (ADR-055) | CommonMark and GFM rules; preview without parsing HTML; no remote images |
+| Markdown Viewer | transform (Preview and HTML views) | L | in-house (ADR-055) | CommonMark and GFM rules; preview without parsing HTML; no remote images |
 | HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
@@ -102,12 +102,12 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
-### Developer utilities (`/developer-tools`) — 5, of which 1 is a draft
+### Developer utilities (`/developer-tools`) — 5
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
 | Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
-| Number Base Converter (draft) | form-convert | S | in-house, `BigInt` fractions | Bases 2 to 36 without rounding; a fraction that never ends is cut and marked; two's complement at a fixed width |
+| Number Base Converter | form-convert | S | in-house, `BigInt` fractions | Bases 2 to 36 without rounding; a fraction that never ends is cut and marked; two's complement at a fixed width |
 
 ### Deferral recommendations (historical; outcome: only HTML Minifier is deferred, ADR-042)
 | Tool | Recommendation | Reason | Consequence if accepted |

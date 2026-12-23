@@ -14,7 +14,7 @@ export default {
   io: { input: ['xml'], output: ['report'] },
   relatedToolIds: ['xml-formatter', 'xml-validator', 'xml-to-json', 'json-viewer'],
   featured: false,
-  status: 'draft',
+  status: 'published',
   lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {

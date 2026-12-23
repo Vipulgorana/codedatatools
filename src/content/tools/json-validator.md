@@ -57,7 +57,7 @@ errorReference:
     description: 'Input exceeds the 20 MiB application limit and was not processed.'
 faq:
   - question: Does this validator check JSON Schema?
-    answer: 'No. It checks syntax only. It cannot tell you that a required field is missing or that a price should be a number. For that you need a schema and a validator such as Ajv in your own project.'
+    answer: 'No. It checks syntax only. It cannot tell you that a required field is missing or that a price should be a number. For that, write a schema and use the JSON Schema Validator on this site.'
   - question: Why does it show only one error?
     answer: 'After a missing quote or bracket, a parser has to guess where the next value starts, and most later messages would be wrong. Fix the first error and run it again.'
   - question: Is a single number or string valid JSON?

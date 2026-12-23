@@ -12,7 +12,7 @@ export default {
   aliases: ['html preview', 'view html', 'render html', 'open html file'],
   template: 'transform',
   io: { input: ['html'], output: ['report'] },
-  relatedToolIds: ['html-formatter', 'html-entity-decoder', 'css-formatter'],
+  relatedToolIds: ['html-formatter', 'markdown-viewer', 'html-entity-decoder', 'css-formatter'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

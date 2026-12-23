@@ -92,7 +92,9 @@ faq:
     answer: 'No. An xml-stylesheet instruction is shown as a row and is not followed. A document with a DOCTYPE is refused.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## What each row means

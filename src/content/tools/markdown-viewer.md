@@ -64,7 +64,9 @@ faq:
     answer: 'A single line break inside a paragraph counts as a space. End the line with two spaces or a backslash to force a break, or leave an empty line to start a paragraph.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## Supported Markdown

@@ -199,7 +199,6 @@ describe('Prompt 20 — privacy', () => {
     expect(writers).toEqual([
       'src/islands/workspace/JsonDiff.tsx',
       'src/islands/workspace/JsonSchemaValidator.tsx',
-      'src/islands/workspace/JsonViewer.tsx',
       'src/islands/workspace/JwtDecoder.tsx',
       'src/islands/workspace/RegexWorkspace.tsx',
       'src/islands/workspace/StatsWorkspace.tsx',

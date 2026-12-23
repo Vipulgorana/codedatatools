@@ -16,7 +16,10 @@ export const categories = [
     // Headings retrieved from Stitch screen 6; membership limited to the launch catalogue.
     taskGroups: [
       { heading: 'Format and Optimize', toolIds: ['json-minifier', 'json-formatter'] },
-      { heading: 'Validate and Repair', toolIds: ['json-validator', 'json-repair'] },
+      {
+        heading: 'Validate and Repair',
+        toolIds: ['json-validator', 'json-schema-validator', 'json-repair'],
+      },
       { heading: 'View, Edit and Compare', toolIds: ['json-viewer', 'json-diff'] },
       {
         heading: 'Convert JSON',
@@ -38,8 +41,8 @@ export const categories = [
     name: 'XML Tools',
     icon: 'code',
     intro:
-      'Utilities for XML 1.0 documents: formatting, minifying, checking well-formedness and converting between XML and JSON.',
-    shortDescription: 'Format, minify, check and convert XML documents.',
+      'Utilities for XML 1.0 documents: formatting, minifying, viewing them as a tree, checking well-formedness and converting between XML and JSON.',
+    shortDescription: 'Format, minify, view, check and convert XML documents.',
   },
   {
     id: 'sql-tools',
@@ -61,8 +64,8 @@ export const categories = [
     name: 'HTML Tools',
     icon: 'html',
     intro:
-      'Utilities for formatting HTML markup, previewing pages and converting characters to and from HTML entities.',
-    shortDescription: 'Format and preview HTML, and convert HTML entities.',
+      'Utilities for formatting HTML markup, previewing pages, turning Markdown into HTML and converting characters to and from HTML entities.',
+    shortDescription: 'Format and preview HTML, view Markdown, and convert HTML entities.',
   },
   {
     id: 'css-tools',
@@ -99,8 +102,9 @@ export const categories = [
     name: 'Developer Utilities',
     icon: 'terminal',
     intro:
-      'Utilities for testing JavaScript regular expressions, converting Unix timestamps, explaining cron schedules and calculating hashes.',
-    shortDescription: 'Test regular expressions, convert timestamps, parse cron and hash files.',
+      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules and calculating hashes.',
+    shortDescription:
+      'Test regular expressions, convert timestamps and number bases, parse cron and hash files.',
   },
 ] as const satisfies readonly CategoryDefinition[];
 

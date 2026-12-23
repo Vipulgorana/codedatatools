@@ -103,7 +103,9 @@ faq:
     answer: 'Not a whole OpenAPI file. You can paste a single schema from it. OpenAPI 3.1 uses JSON Schema 2020-12, while 3.0 has its own variant with keywords such as nullable, which are ignored here.'
 relatedGuideIds: []
 review:
-  status: draft
+  status: approved
+  reviewer: Founder
+  date: 2026-12-23
 ---
 
 ## Where it helps

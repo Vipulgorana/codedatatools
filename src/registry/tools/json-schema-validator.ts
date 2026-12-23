@@ -1,6 +1,6 @@
 import type { ToolDefinition } from '../types';
 
-// ADR-056. Draft until the founder approves its content.
+// ADR-056.
 export default {
   id: 'json-schema-validator',
   slug: 'json-schema-validator',
@@ -15,7 +15,8 @@ export default {
   io: { input: ['json'], output: ['report'] },
   relatedToolIds: ['json-validator', 'json-formatter', 'json-to-typescript'],
   featured: false,
-  status: 'draft',
+  status: 'published',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
