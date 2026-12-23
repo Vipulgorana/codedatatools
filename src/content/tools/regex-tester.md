@@ -1,22 +1,31 @@
 ---
-definition: Test JavaScript (ECMAScript) regular expressions against local text inside an isolated Web Worker. Inspect numbered capture groups, named capture groups, UTF-16 match indices, and live replacement previews with a hard worker timeout to contain catastrophic backtracking (ReDoS).
+headings:
+  definition: What can you test here?
+  steps: How to test a regular expression
+  examples: Patterns with their matches
+  options: Flags and replacement preview
+showExampleSizes: false
+definition: |-
+  Regex Tester runs your pattern with the same engine that JavaScript uses in your browser. You see each match, its position and what every capture group caught, and you can preview a replacement.
+
+  Other languages have their own dialects, so test those patterns in their own tools.
 steps:
-  - Enter a JavaScript regular expression pattern and toggle flags (g, i, m, s, u, v, y).
-  - Optionally enable Replace preview and supply a replacement template using $&, $1, $<name>, or $$.
-  - Paste text or upload a file in the Test text editor, then click Test Regex (or press Ctrl+Enter).
-  - Inspect the matches table and capture groups, copy matched substrings, or download the structured JSON report.
+  - Type the pattern without slashes, and set the flags.
+  - Paste or upload the text to search.
+  - Turn on Replace preview if you want to try a replacement.
+  - Select Test Regex, or press Ctrl+Enter (⌘+Enter on a Mac).
 examples:
   - title: Named & numbered capture groups with replacement preview
     input: '{"pattern":"(?<year>\\d{4})-(\\d{2})-(\\d{2})","flags":"g","text":"2026-12-18 and 2027-01-05","replacement":"$2/$3/$<year>"}'
-    note: Captures both named and numbered groups with [start..end] character ranges and previews JavaScript String.prototype.replace substitutions safely.
+    note: 'A named group and numbered groups on two dates. The replacement rearranges each one.'
   - title: Whole-word matches with the Unicode flag
     input: '{"pattern":"\\b\\w+\\b","flags":"gu","text":"hello_world 123"}'
-    note: Uses \b word boundaries to report each complete word with its [start..end] range.
+    note: 'The g flag finds every word, not only the first.'
 options:
-  - name: JavaScript Flags (g, i, m, s, u, v, y)
-    description: Supports ECMAScript flags natively. Flags u (unicode) and v (unicodeSets) are mutually exclusive; ES2024 v is enabled when supported by the current browser engine.
+  - name: Flags
+    description: g, i, m, s, u, v and y, as in JavaScript. u and v cannot be combined.
   - name: Replace preview
-    description: Runs String.prototype.replace in the same isolated Web Worker and displays escaped plain text output without executing HTML or user templates.
+    description: Shows what String.replace would return, with $1, $<name>, $& and $$.
 errorReference:
   - code: REGEX_EMPTY_PATTERN
     description: 'Enter a regular expression pattern before running a test.'
@@ -37,12 +46,14 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Pattern exceeds 8,192 characters or test text exceeds 512 KiB.'
 faq:
-  - question: Which regular expression flavor does Regex Tester use?
-    answer: 'Regex Tester uses your browser’s native ECMAScript RegExp engine. PCRE-only features such as possessive quantifiers (*+), a leading inline flag such as (?i), and Python or Go extensions are rejected as invalid syntax. Scoped modifiers such as (?i:abc) work only in browsers that support ES2025.'
-  - question: How does it protect against catastrophic backtracking (ReDoS)?
-    answer: 'Every pattern evaluation executes exclusively inside a dedicated Web Worker with a hard 2.5-second termination timer, never on the UI thread. If a nested quantifier pattern stalls, the tool terminates the worker and displays a timeout alert without freezing the tab.'
-  - question: Are patterns or test data evaluated with eval() or sent anywhere?
-    answer: 'No. Patterns are compiled solely with new RegExp(pattern, flags), and your pattern and test text are not uploaded to our servers or written to browser storage.'
+  - question: Will my pattern work in Python, Go or PCRE?
+    answer: 'Not necessarily. Possessive quantifiers and a leading (?i) are rejected here, and other features behave differently between languages.'
+  - question: Why did my test time out?
+    answer: 'Some patterns, such as (a+)+b, try a huge number of paths on text that almost matches. The test is stopped after 2.5 seconds. The same pattern can stall a server.'
+  - question: Why are positions different from what I count?
+    answer: 'They are JavaScript string indexes. An emoji takes two of them.'
+  - question: Is a passing pattern safe for validating input?
+    answer: 'It shows how the pattern behaves on your samples. Also test input that should be rejected, and anchor the pattern with ^ and $ when the whole value must match.'
 relatedGuideIds: []
 review:
   status: approved
@@ -50,17 +61,27 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Testing a validation pattern
 
-- Debugging ECMAScript validation patterns, log parsers, and structured string extractors safely before deploying client or Node code.
-- Verifying capture group indices and string replacements offline without pasting private logs into remote servers.
+Put several values on separate lines, add the flags `g` and `m`, and anchor with `^` and `$`. A line that does not appear in the matches is one your rule rejects.
 
-## Common errors and troubleshooting
+## Regex troubleshooting
 
-- **Only one match appears:** Turn on the `g` flag. Without it, JavaScript stops after the first match.
-- **Invalid pattern (`REGEX_INVALID_PATTERN`):** Enter the pattern without surrounding slashes, and set flags with the flag controls.
-- **Timeout:** Look for nested quantifiers such as `(a+)+` and rewrite them so that each character can match in only one way.
+**Only the first match appears.** Turn on `g`.
 
-## Limits and resource protection
+**"Invalid regular expression".** Remove the surrounding slashes and check for an unclosed group or bracket.
 
-- Runs strictly in an isolated Web Worker (`worker: 'always'`) with a `2.5 s` hard termination timeout, `512 KiB` test text cap, `8,192`-character pattern cap, `1,000` displayed match cap, `2 MiB` captured text cap, and `2 MiB` replacement preview cap.
+**A dot does not cross lines.** Turn on the `s` flag.
+
+**`^` matches only at the very start.** Turn on `m` to make it match at each line.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `512 KiB` |
+| Pattern length | `8,192` characters |
+| Matches shown | `1,000` |
+| Running time | `2.5 s` |
+
+The pattern runs in a background thread of your browser. Neither the pattern nor the text is uploaded to our servers.

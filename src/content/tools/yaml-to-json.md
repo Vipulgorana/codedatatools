@@ -1,10 +1,19 @@
 ---
-definition: Convert YAML 1.2 Core Schema documents to strict RFC 8259 JSON locally in your browser. Resolves standard Core scalars (null, true/false, decimal/hex/octal integers, floats), bounded anchors/aliases, merge keys (<<), and multi-document streams while treating YAML 1.1 keywords (yes, no, on, off) as strings and explicitly warning when non-string keys are stringified.
+headings:
+  definition: How are YAML values read?
+  steps: How to convert YAML to JSON
+  examples: YAML and the JSON it becomes
+  options: Output and multiple documents
+showExampleSizes: false
+definition: |-
+  Converting to JSON shows what a YAML file really means: which values are numbers, which are text and what an alias stands for.
+
+  The converter follows the YAML 1.2 core rules. There, yes and no are ordinary words, while older readers treat them as true and false.
 steps:
-  - Paste YAML into Input YAML, upload a .yaml/.yml file, or click Sample.
-  - Choose JSON Indent (2 spaces, 4 spaces, or Compact) and Multi-document stream handling (Array of documents or First document only).
-  - Click Convert to JSON or press Ctrl/⌘+Enter.
-  - Check any non-string-key, non-finite-number, or duplicate-key warnings, then copy or download converted.json.
+  - Paste YAML into Input YAML, or upload a .yaml or .yml file.
+  - Choose the JSON indentation and what to do with several documents.
+  - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read the warnings, then copy or download the JSON.
 examples:
   - title: YAML 1.2 Core booleans, octal/hex ints, aliases, and YAML 1.1 yes/no string preservation
     input: |
@@ -15,19 +24,19 @@ examples:
         <<: *base
         flags: [true, false, null]
         hexMask: 0xFF
-    note: Treats "yes" strictly as a string under YAML 1.2 Core Schema, resolves the << anchor merge cleanly, and emits hex integers in decimal JSON form.
+    note: 'yes stays a string, the merge key copies retries and mode into prod, and 0xFF becomes 255.'
   - title: Multi-document YAML stream serialized as a JSON array
     input: |
       ---
       env: dev
       ---
       env: prod
-    note: Outputs multiple YAML documents wrapped inside a JSON array by default.
+    note: 'Two documents become an array with two objects.'
 options:
-  - name: JSON Indent (2 spaces / 4 spaces / Compact)
-    description: Formats converted JSON output with 2 spaces (default), 4 spaces, or single-line minified output.
-  - name: Multi-document stream (Array / First document only)
-    description: Wraps multiple `---` separated documents into a JSON array by default, or emits only the first document with a warning.
+  - name: JSON indentation
+    description: 2 spaces (default), 4 spaces or Compact.
+  - name: Multi-document stream
+    description: Array of documents (default), or First document only with a warning.
 errorReference:
   - code: YAML_NON_STRING_KEY
     description: 'Warning: numeric, boolean, null, or collection keys in YAML mappings are converted to JSON string keys.'
@@ -74,12 +83,14 @@ errorReference:
   - code: INPUT_TOO_COMPLEX
     description: 'Document exceeds 100,000 parsed nodes.'
 faq:
-  - question: How do YAML types map to JSON types?
-    answer: 'YAML ~ and null become JSON null; true/false become booleans; decimal/0x/0o integers and finite floats become JSON numbers (with .inf/-.inf/.nan mapped to JSON null plus a warning); YAML 1.1 words yes/no/on/off stay strings; sequences become JSON arrays; mappings become JSON objects with non-string keys stringified and flagged.'
-  - question: What happens if a YAML mapping uses __proto__ or constructor as a key?
-    answer: 'YAML to JSON serializes keys without mutating JavaScript object prototypes, so __proto__ becomes a safe literal JSON property cleanly.'
-  - question: Can aliases cause browser crashes on malicious inputs?
-    answer: 'No. Anchor resolution enforces a strict 100-alias-expansion limit, cycle detection, and 200,000-node ceiling.'
+  - question: Why did my version number or ZIP code change?
+    answer: 'Unquoted 012 is the number 12. Put quotes around anything that is a label rather than a quantity.'
+  - question: What happens to comments?
+    answer: 'They are dropped, because JSON has nowhere to keep them.'
+  - question: Are custom tags supported?
+    answer: 'Do not rely on application tags such as those in CloudFormation templates. They have meaning only to the program that defines them.'
+  - question: Can a file with many aliases freeze the page?
+    answer: 'Expansion stops at 100 aliases and 200,000 values.'
 relatedGuideIds: []
 review:
   status: approved
@@ -87,23 +98,34 @@ review:
   date: 2026-12-22
 ---
 
-## Type mapping (YAML 1.2 Core Schema → JSON)
+## What happens to each kind of value
 
-| YAML input | JSON output | Notes |
-|---|---|---|
-| `~`, `null`, empty value | `null` | Canonical null |
-| `true` / `false` | `true` / `false` | YAML 1.2 Core booleans only |
-| `yes`, `no`, `on`, `off` | `"yes"`, `"no"`, `"on"`, `"off"` | Preserved as strings per Core Schema |
-| `42`, `012`, `0xFF`, `0o75` | `42`, `12`, `255`, `61` | Decimal JSON numbers |
-| `.inf`, `-.inf`, `.nan` | `null` + warning | RFC 8259 JSON forbids non-finite numbers |
-| `123: value` (non-string key) | `{"123": "value"}` + warning | Keys converted to JSON strings |
+| YAML | JSON |
+| --- | --- |
+| `~`, `null` or nothing | `null` |
+| `true`, `false` | booleans |
+| `yes`, `no`, `on`, `off` | strings |
+| `012`, `0xFF`, `0o75` | `12`, `255`, `61` |
+| `.inf`, `.nan` | `null`, with a warning |
+| a number used as a key | a string key, with a warning |
 
-## Common errors and troubleshooting
+To tidy the file without converting it, use the [YAML Formatter](/yaml-formatter). For the reverse, use [JSON to YAML](/json-to-yaml).
 
-- **Duplicate key (`YAML_DUPLICATE_KEY`):** Only the last value reaches the JSON output. Rename or remove the earlier key if you need both.
-- **Second colon in a value (`YAML_SYNTAX_ERROR`):** Quote the text, as in `note: "see: below"`.
-- **A leading zero disappeared:** Unquoted `012` is the integer 12 in YAML 1.2. Quote identifiers such as ZIP codes to keep them as strings.
+## YAML conversion troubleshooting
 
-## Limits and resource protection
+**A value with a second colon is refused.** Quote it, as in `note: "see: below"`.
 
-- Runs locally in browser memory (Web Worker above `64 KiB`, `30 s` timeout, `2 MiB` input limit, `250`-level nesting limit, `100` alias-expansion cap).
+**A key vanished.** It appeared twice. Only the last value is kept, and a warning names it.
+
+**Indentation errors.** Use spaces, not tabs.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `2 MiB` |
+| Automatic processing | Up to `256 KiB` |
+| Output preview | Up to `256 KiB` |
+| Nesting | `250` levels |
+
+The YAML is read in your browser and is not sent to our servers.

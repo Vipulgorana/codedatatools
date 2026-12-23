@@ -6,8 +6,7 @@ export default {
   slug: 'unix-timestamp-converter',
   name: 'Unix Timestamp Converter',
   icon: 'schedule',
-  shortDescription:
-    'Convert Unix epoch timestamps (seconds or ms) to ISO 8601 UTC, IANA timezones, and relative dates locally.',
+  shortDescription: 'Convert between Unix timestamps and dates in any listed time zone.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
   aliases: ['epoch converter', 'unix time converter', 'epoch to iso 8601'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['cron-expression-parser', 'uuid-generator'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Unix Timestamp Converter – Epoch to Date',
     description:
-      'Convert Unix epoch seconds or milliseconds to ISO 8601 UTC, IANA timezones, and relative time locally, or convert dates back with DST-aware formatting.',
+      'Convert a Unix timestamp in seconds or milliseconds to a readable date, or turn a date into a timestamp, in UTC or a chosen time zone.',
   },
   references: [
     {

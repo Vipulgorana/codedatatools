@@ -532,4 +532,33 @@ export const claims: readonly Claim[] = [
   },
   // word-counter
   { tool: 'word-counter', input: 'browser-local', contains: ['Words: 2'] },
+  // cron-expression-parser
+  {
+    tool: 'cron-expression-parser',
+    input: '0 0 30 2 *',
+    quoted: false,
+    code: 'CRON_IMPOSSIBLE_SCHEDULE',
+  },
+  { tool: 'cron-expression-parser', input: '@reboot', code: 'CRON_UNSUPPORTED_DIALECT' },
+  // unix-timestamp-converter
+  {
+    tool: 'unix-timestamp-converter',
+    input: '2023',
+    contains: ['Unix seconds: 2023'],
+  },
+  // yaml-to-json
+  { tool: 'yaml-to-json', input: '012', quoted: false, contains: ['12'] },
+  {
+    tool: 'yaml-to-json',
+    input: 'note: see: below',
+    quoted: false,
+    code: 'YAML_SYNTAX_ERROR',
+  },
+  {
+    tool: 'yaml-to-json',
+    input: 'a: 1\na: 2',
+    quoted: false,
+    contains: ['"a": 2'],
+    code: 'YAML_DUPLICATE_KEY',
+  },
 ];
