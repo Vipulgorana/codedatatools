@@ -82,7 +82,10 @@ export const engine: Engine<DedupeLinesOptions | undefined> = (input, options, c
   let emptyRemoved = 0;
   let kept = lines.filter((line, i) => {
     if (blank(line)) {
-      if (removeEmpty) emptyRemoved++;
+      if (removeEmpty) {
+        emptyRemoved++;
+        if (firstRemoved < 0) firstRemoved = i;
+      }
       return !removeEmpty;
     }
     const seen = copies.get(keyOf(line));

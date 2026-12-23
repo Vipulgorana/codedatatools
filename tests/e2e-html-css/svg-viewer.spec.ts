@@ -83,6 +83,33 @@ test('svg-viewer: drawing, zoom, background, code, download, 320 px and axe', as
   await expect(page.getByRole('alert')).toContainText('line 1, column 9');
 });
 
+test('svg-viewer: Larger and Smaller never go the wrong way, whatever the size', async ({
+  page,
+}) => {
+  await page.goto('/svg-viewer');
+  /** The size on screen; a fitted drawing fills the shorter side of its element. */
+  const size = () => drawing(page).evaluate((e) => Math.min(e.clientWidth, e.clientHeight));
+  for (const side of [4, 20_000]) {
+    await upload(
+      page,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"><path d="M0 0h1v1z"/></svg>`,
+    );
+    await openResult(page);
+    await expect.poll(() => loaded(page)).toEqual([side, side]);
+    // The zoom of the drawing before is kept, within the limit.
+    expect(await size(), `${side} at first`).toBeLessThanOrEqual(8_000);
+    await button(page, 'Fit').click();
+    const fitted = await size();
+    await button(page, 'Larger').click();
+    expect(await size(), `${side} larger`).toBeGreaterThanOrEqual(fitted);
+    for (let i = 0; i < 16; i++) await button(page, 'Larger').click();
+    expect(await size(), `${side} largest`).toBeLessThanOrEqual(8_000);
+    await button(page, 'Fit').click();
+    await button(page, 'Smaller').click();
+    expect(await size(), `${side} smaller`).toBeLessThanOrEqual(fitted);
+  }
+});
+
 test('svg-viewer: a hostile file runs nothing and opens no connection', async ({ page }) => {
   // Counts raw connections: a browser can reveal the visitor without sending a request (ADR-050).
   let connections = 0;

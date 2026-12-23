@@ -33,7 +33,7 @@ options:
   - name: Keep
     description: The first copy (default), the last copy, only lines that occur once, one copy of each line that repeats, or all lines. Use All lines when you only want to sort or trim.
   - name: Sort
-    description: Original order (default), A to Z or Z to A. Numbers are compared by value, so item 2 comes before item 10. Empty lines are left out of a sorted list.
+    description: Original order (default), A to Z or Z to A. Whole numbers are compared by value, so item 2 comes before item 10. Minus signs and decimals are not, so 1.5 comes before 1.10. Empty lines are left out of a sorted list.
   - name: Ignore upper and lower case
     description: Off by default. Treats Blue and blue as the same line. The copy that stays keeps its own spelling.
   - name: Trim spaces

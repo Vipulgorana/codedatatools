@@ -43,7 +43,8 @@ const BOOLEAN_WORD = /^(?:yes|Yes|YES|no|No|NO|on|On|ON|off|Off|OFF)$/;
 function yaml11Number(raw: string): string | null {
   const sign = raw.startsWith('-') ? '-' : '';
   const digits = raw.replace(/^[-+]/, '');
-  if (/^0[0-7_]+$/.test(digits) && /[1-7]/.test(digits)) {
+  // 07 is 7 in both versions.
+  if (/^0[0-7_]+$/.test(digits) && !/^[0_]*[0-7]_*$/.test(digits)) {
     const value = BigInt(`0o${digits.replaceAll('_', '')}`);
     return `the octal number ${sign}${value}`;
   }
@@ -93,7 +94,7 @@ function doubt(node: YamlScalarNode, isKey: boolean): { code: Code; message: str
  * can live with that, a validator cannot. Returns what is wrong with an unquoted value.
  */
 function plainProblem(raw: string, inline: boolean): string | null {
-  if (/^-\s/.test(raw))
+  if (/^-(?:\s|$)/.test(raw))
     return 'A list cannot start on the line of its key. Move the - to the next line.';
   if (/^\?\s/.test(raw)) return 'The ? of a key cannot follow a colon. Put the value in quotes.';
   const first = raw.charAt(0);
