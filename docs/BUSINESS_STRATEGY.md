@@ -28,4 +28,6 @@ Review indexed URLs, impressions, CTR, clicks, country mix and query-to-page mat
 
 ## Commercial checkpoint after 13J
 
+Historical figures from 2026-12-16. Current counts: README.md.
+
 Reported implementation covers 12/40 tools (30%). All twelve JSON tools are reported registry-published. Public launch remains unverified. This figure measures catalogue implementation only. No evidence of public traffic or AdSense earnings is supplied. Keep search research and editorial review in parallel with the XML/SQL planning phase.

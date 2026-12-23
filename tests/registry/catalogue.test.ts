@@ -25,7 +25,7 @@ const EXPECTED: Record<string, string[]> = {
     'JSON Escape',
     'JSON Unescape',
   ],
-  'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON'],
+  'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
     'Base64 Encoder',
@@ -55,15 +55,16 @@ const EXPECTED: Record<string, string[]> = {
     'Unix Timestamp Converter',
     'Cron Expression Parser',
     'Hash Generator',
+    'Number Base Converter',
   ],
 };
 
-/** html-minifier is deferred (ADR-042); markdown-viewer waits for founder approval (ADR-055). */
-const DRAFTS = ['html-minifier', 'markdown-viewer'];
+/** html-minifier is deferred (ADR-042). The others wait for the founder's content approval. */
+const DRAFTS = ['html-minifier', 'markdown-viewer', 'number-base-converter', 'xml-viewer'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 48 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(48);
+  it('contains exactly the 50 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(50);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)

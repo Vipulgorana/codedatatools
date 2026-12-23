@@ -6,7 +6,7 @@ headings:
   options: Minify options
 showExampleSizes: true
 definition: |-
-  Indentation can make up much of an XML file that was saved for people to read. XML Minifier removes the white space between elements and inside tags, which leaves a smaller document with the same element tree.
+  Indentation can make up much of an XML file that was saved for people to read. XML Minifier removes that indentation and the extra spaces inside tags, which leaves a smaller document with the same element tree.
 
   Without a schema, a tool cannot know whether a space between two tags matters. Check the case below if your XML holds running text.
 steps:
@@ -114,15 +114,17 @@ Look at this sentence written as markup:
 
 <pre tabindex="0"><code>&lt;p&gt;&lt;b&gt;Bold&lt;/b&gt; &lt;i&gt;Italic&lt;/i&gt;&lt;/p&gt;</code></pre>
 
-The `p` element contains only two elements and a space, so the minifier treats the space as layout and removes it. The words would then run together. Add `xml:space="preserve"` to such an element before minifying, and it is left alone.
+The space separates two words, so the minifier keeps it. The rule is simple: between two elements on the same line, white space stays. If it contains a line break, it is treated as indentation and removed.
+
+That means a line break between two inline elements goes as well, and their words then run together. Add `xml:space="preserve"` to such an element before minifying, and it is left alone.
 
 An element that also holds real text, as in `<p>Hello <b>you</b></p>`, keeps its spaces.
 
 ## Minifier troubleshooting
 
-**The size barely changed.** The file was already compact, or most of it is text.
+**The size barely changed.** The file was already compact, most of it is text, or its elements are separated by spaces and not by line breaks.
 
-**Words are joined in the output.** See the case above.
+**Words are joined in the output.** There was a line break between two inline elements. See the case above.
 
 **The declaration is rejected.** `<?xml` has to be the first thing in the file. Remove the blank line or space before it.
 

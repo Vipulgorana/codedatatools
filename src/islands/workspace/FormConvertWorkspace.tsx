@@ -1,10 +1,11 @@
 /**
  * Reusable form-input -> structured result table workspace (`template: 'form-convert'`).
- * Used by Unix Timestamp Converter and Cron Expression Parser.
+ * Used by Unix Timestamp Converter, Cron Expression Parser and Number Base Converter.
  * Evaluates live as inputs change with zero storage/network persistence of user input.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
+import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
@@ -18,6 +19,8 @@ export type FormFieldSpec =
       placeholder?: string;
       monospace?: boolean;
       presets?: readonly { label: string; value: string | (() => string) }[];
+      /** Takes several lines, and grows with them. */
+      multiline?: boolean;
     }
   | {
       type: 'select';
@@ -44,9 +47,18 @@ export interface FormConvertRow {
   monospace?: boolean;
 }
 
+/** Results for several inputs at once. The first cell of a row names its input. */
+export interface FormConvertTable {
+  columns: readonly string[];
+  rows: readonly { id: string; cells: readonly string[]; error?: string }[];
+}
+
 export interface FormConvertOutput {
   ok: true;
   rows: FormConvertRow[];
+  /** Shown instead of `rows`. */
+  table?: FormConvertTable;
+  infoTone?: StatusTone;
   listTitle?: string;
   listItems?: string[];
   info?: string;
@@ -66,6 +78,17 @@ export interface FormConvertConfig {
   downloadName: string;
   fields: readonly FormFieldSpec[];
   convert: (values: FormValues) => FormConvertOutput | FormConvertError;
+  /** Extra controls between the fields and the buttons. `set` changes fields like typing does. */
+  extra?: (values: FormValues, set: (patch: FormValues) => void) => ReactNode;
+}
+
+function tableToTsv(table: FormConvertTable): string {
+  return [
+    table.columns,
+    ...table.rows.map((row) => (row.error ? [...row.cells, row.error] : row.cells)),
+  ]
+    .map((cells) => cells.join('\t'))
+    .join('\n');
 }
 
 function buildDefaults(fields: readonly FormFieldSpec[]): FormValues {
@@ -131,6 +154,9 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
           {config.fields.map((field) => {
             const val = values[field.id] ?? field.default;
             if (field.type === 'text') {
+              const controlClass = `min-h-9 min-w-[min(100%,14rem)] flex-1 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface ${
+                field.monospace ? 'font-mono' : ''
+              }`;
               return (
                 <div key={field.id} className="flex flex-col gap-xs sm:col-span-2 lg:col-span-2">
                   <label
@@ -139,17 +165,27 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   >
                     {field.label}
                   </label>
-                  <div className="flex flex-wrap gap-xs">
-                    <input
-                      id={`fc-${field.id}`}
-                      type="text"
-                      value={String(val)}
-                      placeholder={field.placeholder}
-                      className={`min-h-9 min-w-[min(100%,14rem)] flex-1 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface ${
-                        field.monospace ? 'font-mono' : ''
-                      }`}
-                      onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
-                    />
+                  <div className={`flex flex-wrap gap-xs ${field.multiline ? 'items-start' : ''}`}>
+                    {field.multiline ? (
+                      <textarea
+                        id={`fc-${field.id}`}
+                        value={String(val)}
+                        placeholder={field.placeholder}
+                        rows={Math.min(Math.max(String(val).split('\n').length, 2), 10)}
+                        spellCheck={false}
+                        className={`${controlClass} resize-y`}
+                        onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                      />
+                    ) : (
+                      <input
+                        id={`fc-${field.id}`}
+                        type="text"
+                        value={String(val)}
+                        placeholder={field.placeholder}
+                        className={controlClass}
+                        onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                      />
+                    )}
                     {field.presets?.map((p) => (
                       <button
                         key={p.label}
@@ -219,6 +255,8 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
           })}
         </div>
 
+        {config.extra?.(values, (patch) => evaluate({ ...values, ...patch }))}
+
         <div className="flex flex-wrap items-center gap-sm">
           <button type="submit" className={buttonClass('primary', 'md')} data-action="process">
             <Icon name={config.processIcon} size={18} />
@@ -231,7 +269,9 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
             reason="invalid input"
             onClick={() => {
               if (!output.ok) return;
-              const summary = output.rows.map((r) => `${r.label}: ${r.value}`).join('\n');
+              const summary = output.table
+                ? tableToTsv(output.table)
+                : output.rows.map((r) => `${r.label}: ${r.value}`).join('\n');
               void copyText(summary, '__all__', 'Copied all results');
             }}
           >
@@ -264,7 +304,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
         <Message tone="error" role="alert" title={output.message} />
       ) : (
         <div className="flex flex-col gap-md" data-panel="output">
-          {output.info && <Message tone="info" title={output.info} />}
+          {output.info && <Message tone={output.infoTone ?? 'info'} title={output.info} />}
 
           <div className="rounded-md border border-border bg-surface-secondary">
             <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border px-md py-xs">
@@ -276,40 +316,50 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
               </span>
             </div>
 
-            <dl className="divide-y divide-border bg-editor">
-              {output.rows.map((row) => (
-                <div
-                  key={row.id}
-                  data-result-row={row.id}
-                  className="flex flex-wrap items-center justify-between gap-sm px-md py-sm"
-                >
-                  <dt className="min-w-[10rem] text-label-md text-on-surface-secondary">
-                    {row.label}
-                  </dt>
-                  <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
-                    <span
-                      className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
-                        row.monospace ? 'font-mono break-all' : 'break-words'
-                      }`}
-                    >
-                      {row.value}
-                    </span>
-                    <button
-                      type="button"
-                      className={buttonClass('ghost', 'sm')}
-                      aria-label={`${copiedId === row.id ? 'Copied' : 'Copy'} ${row.label}`}
-                      onClick={() => void copyText(row.value, row.id, `Copied ${row.label}`)}
-                    >
-                      <Icon
-                        name={copiedId === row.id ? 'check_circle' : 'content_copy'}
-                        size={16}
-                      />
-                      <span>{copiedId === row.id ? 'Copied' : 'Copy'}</span>
-                    </button>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {output.table && (
+              <ResultTable
+                table={output.table}
+                label={config.resultHeading}
+                copiedId={copiedId}
+                onCopy={(text, id, note) => void copyText(text, id, note)}
+              />
+            )}
+            {!output.table && (
+              <dl className="divide-y divide-border bg-editor">
+                {output.rows.map((row) => (
+                  <div
+                    key={row.id}
+                    data-result-row={row.id}
+                    className="flex flex-wrap items-center justify-between gap-sm px-md py-sm"
+                  >
+                    <dt className="min-w-[10rem] text-label-md text-on-surface-secondary">
+                      {row.label}
+                    </dt>
+                    <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
+                      <span
+                        className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
+                          row.monospace ? 'font-mono break-all' : 'break-words'
+                        }`}
+                      >
+                        {row.value}
+                      </span>
+                      <button
+                        type="button"
+                        className={buttonClass('ghost', 'sm')}
+                        aria-label={`${copiedId === row.id ? 'Copied' : 'Copy'} ${row.label}`}
+                        onClick={() => void copyText(row.value, row.id, `Copied ${row.label}`)}
+                      >
+                        <Icon
+                          name={copiedId === row.id ? 'check_circle' : 'content_copy'}
+                          size={16}
+                        />
+                        <span>{copiedId === row.id ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
           {output.listItems && output.listItems.length > 0 && (
@@ -331,5 +381,101 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
+  );
+}
+
+function ResultTable({
+  table,
+  label,
+  copiedId,
+  onCopy,
+}: {
+  table: FormConvertTable;
+  label: string;
+  copiedId: string | null;
+  onCopy: (text: string, id: string, note: string) => void;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      // Focusable so the keyboard can scroll it (WCAG 2.1.1).
+      // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+      tabIndex={0}
+      className="max-h-[60dvh] overflow-auto bg-editor"
+    >
+      <table className="w-full border-collapse text-left text-body-sm text-on-editor">
+        <thead>
+          <tr>
+            {table.columns.map((column) => (
+              <th
+                key={column}
+                scope="col"
+                className="px-md pt-sm text-label-md whitespace-nowrap text-on-surface-secondary"
+              >
+                {column}
+              </th>
+            ))}
+          </tr>
+          <tr className="border-b border-border">
+            {table.columns.map((column, index) => {
+              const id = `column-${index}`;
+              const copied = copiedId === id;
+              return (
+                <td key={column} className="px-xs pb-xs">
+                  {index > 0 && (
+                    <button
+                      type="button"
+                      className={buttonClass('ghost', 'sm')}
+                      aria-label={`${copied ? 'Copied' : 'Copy'} ${column} column`}
+                      onClick={() =>
+                        // A row without a result stays as an empty line, so rows still line up.
+                        onCopy(
+                          table.rows.map((row) => row.cells[index] ?? '').join('\n'),
+                          id,
+                          `Copied ${column}`,
+                        )
+                      }
+                    >
+                      <Icon name={copied ? 'check_circle' : 'content_copy'} size={16} />
+                      <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {table.rows.map((row) => (
+            <tr key={row.id} data-result-row={row.id}>
+              {row.cells.map((cell, index) =>
+                index === 0 ? (
+                  <th
+                    key={index}
+                    scope="row"
+                    className="max-w-[20rem] min-w-[12rem] px-md py-xs font-mono font-normal break-all"
+                  >
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={index} className="px-md py-xs font-mono whitespace-nowrap">
+                    {cell}
+                  </td>
+                ),
+              )}
+              {row.error && (
+                <td
+                  colSpan={table.columns.length - row.cells.length}
+                  className="px-md py-xs text-error-fg"
+                >
+                  {row.error}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

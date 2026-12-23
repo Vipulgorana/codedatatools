@@ -11,7 +11,7 @@ definition: |-
   It works on the text only. There is no database connection, so it cannot tell you whether a table exists or the query is valid.
 steps:
   - Paste the query into Input SQL, or upload a .sql file.
-  - Choose Standard SQL, PostgreSQL or MySQL under Dialect.
+  - Choose Standard SQL, PostgreSQL, MySQL or SQL Server under Dialect.
   - Select Format SQL, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy or download the result.
 examples:
@@ -23,7 +23,7 @@ examples:
     note: 'The optimizer hint stays as a comment in place, and the question mark for the bound value is not changed.'
 options:
   - name: Dialect
-    description: Decides how quotes, comments and dollar-quoted text are read. Pick the database that will run the query.
+    description: Decides how names, quotes and comments are read. Pick the database that will run the query.
   - name: Indentation
     description: 2 spaces (default), 4 spaces or a tab.
   - name: Keywords
@@ -36,9 +36,9 @@ errorReference:
   - code: SQL_UNTERMINATED_DOLLAR_QUOTE
     description: 'PostgreSQL dollar-quoted literal ($tag$...$tag$) has no closing tag.'
   - code: SQL_UNTERMINATED_IDENTIFIER
-    description: 'Quoted identifier ("..." or `...`) is missing its closing delimiter.'
+    description: 'Quoted identifier ("...", `...` or [...]) is missing its closing delimiter.'
   - code: SQL_UNTERMINATED_COMMENT
-    description: 'Block comment /* ... */ is missing closing */ (PostgreSQL supports nested /* ... */).'
+    description: 'Block comment /* ... */ is missing closing */ (PostgreSQL and SQL Server allow nested /* ... */).'
   - code: SQL_UNBALANCED_PARENS
     description: 'Unmatched "(" or ")" parenthesis detected.'
   - code: SQL_TOKEN_MISMATCH_INTERNAL
@@ -60,8 +60,10 @@ errorReference:
 faq:
   - question: Does it check my SQL?
     answer: 'Only that quotes, comments and parentheses are closed. A misspelled word such as selec passes through unchanged. Your database reports grammar errors.'
-  - question: Are SQL Server or Oracle queries supported?
-    answer: 'Not as dialects. Square-bracket names from SQL Server and the q quoting of Oracle are not recognized, so check the result carefully or format with a tool made for that database.'
+  - question: Can I format T-SQL stored procedures?
+    answer: 'Yes. Choose SQL Server. Statements start on their own lines even without semicolons, and the code between BEGIN and END is indented. The single statement after an IF without BEGIN is not indented.'
+  - question: Are Oracle queries supported?
+    answer: 'Not as a dialect. The q quoting of Oracle is not recognized, so check the result carefully or use a tool made for Oracle.'
   - question: Is it safe for PostgreSQL function bodies?
     answer: 'Choose PostgreSQL. It treats text between $$ marks as a string and leaves it alone. Under the other dialects the spacing inside can change.'
   - question: Can it change what my query does?
@@ -77,6 +79,24 @@ review:
 
 The formatter follows clause keywords, not the full grammar. You may see `BETWEEN 1 AND 2` broken at `AND`, or a space missing before an operator that follows a closing parenthesis, as in `count(*)> 2`. The query means the same, and you can adjust such lines by hand.
 
+## Formatting SQL Server scripts
+
+Select **SQL Server** for T-SQL. Names in square brackets, `#temp` tables and `@variables` then stay in one piece, and `GO` keeps a line to itself:
+
+<pre tabindex="0"><code>select top (10) o.id, o.[Order Date] from dbo.Orders o with (nolock) where o.total&gt;@min
+go</code></pre>
+
+becomes
+
+<pre tabindex="0"><code>SELECT TOP (10) o.id, o.[Order Date]
+FROM dbo.Orders o WITH (nolock)
+WHERE o.total &gt; @min
+GO</code></pre>
+
+Only reserved T-SQL keywords change case. Words such as `nolock` and `nocount` stay as you typed them, because a database can treat `Offset` and `offset` as different column names.
+
+Under another dialect, `GO` can end up on the same line as the query before it. SQL Server then reads it as a column alias or reports an error. sqlcmd commands such as `:setvar` are not supported, so remove those lines first.
+
 To put a formatted query back on one line, use the [SQL Minifier](/sql-minifier).
 
 ## Formatting troubleshooting
@@ -85,7 +105,7 @@ To put a formatted query back on one line, use the [SQL Minifier](/sql-minifier)
 
 **Unclosed parenthesis.** The column shown is the opening parenthesis without a partner.
 
-**Comments or strings look broken.** The dialect does not match the script. `#` comments and backtick names belong to MySQL.
+**Comments or strings look broken.** The dialect does not match the script. `#` comments and backtick names belong to MySQL, square brackets to SQL Server.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
 

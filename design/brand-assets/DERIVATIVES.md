@@ -11,6 +11,7 @@
 | `public/brand/logo-symbol-light.svg` | Paths 1–7 (symbol) copied byte-for-byte; background path 0 and wordmark paths 8–28 omitted; viewBox `-4.5 222.3 324 324`; metadata not copied. Fills unchanged (`#111827`, `#05FCC0`). | Light favicon, static symbol |
 | `public/brand/logo-symbol-dark.svg` | As above; the six `#111827` tile fills replaced with `#FFFFFF`. Geometry and `#05FCC0` centre unchanged. | Dark favicon |
 | `public/brand/apple-touch-icon.png` | Light symbol rasterised (sharp, 600 dpi) to 136×136, centred on an opaque white 180×180 canvas. | iOS home-screen icon |
+| `public/brand/social-card.png` | Dark symbol SVG drawn unchanged at 64×64 beside live text, by `scripts/build-og-image.mjs`. | Social sharing image |
 | `src/brand/logo-paths.ts` | Path data of paths 1–7 copied verbatim; colours applied by CSS tokens (`--cdt-logo-tile`, `--cdt-logo-center`). | Inline `BrandLogo` component |
 
 Every derivative is checked against the original by `tests/unit/brand-assets.test.ts` (identical path data, expected fills, no metadata/background).

@@ -17,6 +17,7 @@ const FORM_ONLY = new Set([
   'random-string-generator',
   'unix-timestamp-converter',
   'cron-expression-parser',
+  'number-base-converter',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -60,7 +61,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(47);
+  expect(TOOLS).toHaveLength(49);
 });
 
 for (const id of TOOLS) {
@@ -94,8 +95,7 @@ for (const id of TOOLS) {
       await workspace(page).locator('.cm-content').first().click();
       await page.keyboard.type('x');
       await expect(workspace(page)).toHaveAttribute('data-stale', 'true');
-      if (id !== 'json-viewer')
-        await expect(workspace(page).locator('[data-stale-badge]')).toBeVisible();
+      await expect(workspace(page).locator('[data-stale-badge]')).toBeVisible();
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
         expect(await violations(page), colorScheme).toEqual([]);
@@ -141,7 +141,14 @@ test.describe('focus stays put when the focused control disappears', () => {
       await expect(mainAction(page)).toBeFocused();
     });
 
-  for (const id of ['json-viewer', 'json-diff', 'text-diff', 'word-counter', 'regex-tester'])
+  for (const id of [
+    'json-viewer',
+    'xml-viewer',
+    'json-diff',
+    'text-diff',
+    'word-counter',
+    'regex-tester',
+  ])
     test(`resetting ${id}`, async ({ page }) => {
       await runSample(page, id);
       await workspace(page)

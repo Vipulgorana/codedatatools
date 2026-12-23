@@ -70,7 +70,7 @@ options:
   - name: 'Indent: 4 spaces'
     description: Useful when a project already uses 4 spaces, because formatting then changes fewer lines.
   - name: 'Preserve # comments (on by default)'
-    description: 'Preserves YAML comments during formatting. Their indentation and position may change when inline lists or mappings are expanded. Disable this option to remove comments. A # inside a quoted or multiline string is part of the text.'
+    description: 'Preserves YAML comments during formatting. Their indentation and line may change when inline lists or mappings are expanded. Disable this option to remove comments. A # inside a quoted or multiline string is part of the text.'
   - name: Auto-process on input (off by default)
     description: Formats shortly after you stop typing. Input above 256 KiB waits for the Format YAML button.
 errorReference:
@@ -94,6 +94,8 @@ errorReference:
     description: 'An alias points to a value that contains the alias itself. YAML can represent this, but this tool refuses it.'
   - code: YAML_UNKNOWN_ALIAS
     description: 'An alias such as *name has no matching &name earlier in the same document.'
+  - code: YAML_UNQUOTED_TEMPLATE
+    description: 'Warning. An unquoted {{ … }} is read as nested inline mappings, not as text. Put quotes around the value.'
   - code: YAML_DUPLICATE_KEY
     description: 'Warning. The same key appears twice in a mapping. Both lines are kept in the output.'
   - code: INPUT_TOO_LARGE
@@ -122,7 +124,7 @@ faq:
   - question: Should I use two or four spaces in YAML?
     answer: 'YAML does not require a fixed indentation width. Two and four spaces are both valid choices. Two spaces keep deeply nested files narrower, while four spaces may suit an existing project. Follow the indentation style already used in your repository.'
   - question: Can I format YAML without removing comments?
-    answer: 'Yes. Preserve # comments is on by default and keeps the text of your comments. Comments inside an inline list or mapping move above its entries when it is expanded, so check that they still describe the right value.'
+    answer: 'Yes. Preserve # comments is on by default and keeps the text of your comments. When an inline list or mapping is expanded, a comment at the end of a line stays with the entry before it. A comment after a nested list or mapping can move above it, so check those.'
   - question: Does it validate Kubernetes or Docker Compose files?
     answer: 'No. It is a YAML syntax checker, so a manifest with a misspelled field can format without an error. For Kubernetes, run kubectl apply --dry-run=server -f manifest.yaml, which needs access to a cluster. For Compose, run docker compose -f compose.yaml config --quiet. Replace the file names with your own.'
   - question: Can I format several YAML documents in one file?
@@ -192,7 +194,7 @@ This tool shows a warning and keeps both lines, so the output is still invalid. 
 
 Check that each opening quote or bracket has a closing one. For `branches: [main, develop` the message is `Expected "," or "]" inside flow sequence`, and a closing `]` fixes it. "Flow" is the YAML term for the inline style.
 
-Put quotes around a value that starts with `{{`, as in Ansible templates: `path: "{{ app_dir }}"`. Without them, YAML reads the braces as inline mappings, sometimes without an error.
+Put quotes around a value that starts with `{{`, as in Ansible templates: `path: "{{ app_dir }}"`. Without them, YAML reads the braces as inline mappings. The tool then shows a warning, or an error if more text follows the braces.
 
 ### Undefined aliases and unsupported tags
 
@@ -204,7 +206,7 @@ Tags such as `!Ref` in CloudFormation or `!vault` in Ansible are valid YAML, but
 
 - Extra blank lines between entries are generally removed. Line breaks within multiline strings are handled according to the string's YAML block style, such as `|` or `>`.
 - Empty values are written as `null`.
-- Inline lists and mappings are expanded. A comment inside the brackets moves above the entries, so in `[80, 443 # HTTPS` it no longer points to `443`.
+- Inline lists and mappings are expanded. A comment inside the brackets stays with its entry, so `# HTTPS` in `[80, 443 # HTTPS` still follows `443`.
 - An unquoted or quoted value that runs over several lines is joined into one line.
 
 Keys stay in the same order. Values written on one line keep their quotes, escapes and number formats.

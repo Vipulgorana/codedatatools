@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LOGO_CENTER_PATH, LOGO_TILE_PATHS, LOGO_VIEWBOX } from '../../src/brand/logo-paths';
+import { SITE_URL, SOCIAL_IMAGE } from '../../src/seo/site';
 
 /**
  * Independent verification of generated brand assets against the untouched original
@@ -71,5 +72,12 @@ describe('brand assets', () => {
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     expect(png.readUInt32BE(16)).toBe(180);
     expect(png.readUInt32BE(20)).toBe(180);
+  });
+
+  it('social card is a PNG with the size the page metadata declares', () => {
+    const png = readFileSync(`public${SOCIAL_IMAGE.url.replace(SITE_URL, '')}`);
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect([SOCIAL_IMAGE.width, SOCIAL_IMAGE.height]).toEqual([1200, 630]);
   });
 });

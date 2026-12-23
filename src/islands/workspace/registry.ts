@@ -31,6 +31,7 @@ export const workspaceLoaders: Record<
   'xml-minifier': () => import('./XmlMinifier').then((m) => m.XmlMinifier),
   'xml-validator': () => import('./XmlValidator').then((m) => m.XmlValidator),
   'xml-to-json': () => import('./XmlToJson').then((m) => m.XmlToJson),
+  'xml-viewer': () => import('./XmlViewer').then((m) => m.XmlViewer),
   'sql-formatter': () => import('./SqlFormatter').then((m) => m.SqlFormatter),
   'sql-minifier': () => import('./SqlMinifier').then((m) => m.SqlMinifier),
   'base64-encoder': () => import('./Base64Encoder').then((m) => m.Base64Encoder),
@@ -60,6 +61,7 @@ export const workspaceLoaders: Record<
   'yaml-to-json': () => import('./YamlToJson').then((m) => m.YamlToJson),
   'unix-timestamp-converter': () =>
     import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
+  'number-base-converter': () => import('./NumberBaseConverter').then((m) => m.NumberBaseConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
   'hash-generator': () => import('./HashGenerator').then((m) => m.HashGenerator),
   'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),

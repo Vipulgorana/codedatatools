@@ -4,7 +4,7 @@ All contributor rules live in [AGENTS.md](AGENTS.md). Read it first; it is bindi
 
 Claude-Code-specific notes only:
 
-- Start each session by reading `AGENTS.md` (including §1a precedence), then `docs/check_list.txt` and `docs/TASKS.md` to find the current prompt and its tasks, then the authoritative doc listed in `README.md` for that area.
+- Start each session by reading `AGENTS.md` (including §1a precedence), then `docs/TASKS.md` to find the current status and tasks, then the authoritative doc listed in `README.md` for that area.
 - The Google Stitch MCP server (project `5490626456366120637`) may be used **read-only** (`list_*`, `get_*`, `download_file`) to check visual details. Never call `generate_*`, `edit_screens`, `update_*`, `apply_design_system`, `create_*`, `upload_design_md` or `delete_project`.
 - Treat Stitch HTML as visual reference only. Production markup follows `docs/DESIGN.md §7` and `docs/ARCHITECTURE.md`.
 - Use the scratchpad for experiments; do not leave benchmark or probe files in `src/`.

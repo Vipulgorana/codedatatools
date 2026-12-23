@@ -1,5 +1,5 @@
 import type { EngineContext, EngineResult } from '../../workspace/contracts';
-import { SQL_ERROR_CODES, type SqlDialect } from '../sql-shared/tokenizer';
+import { SQL_ERROR_CODES, toSqlDialect, type SqlDialect } from '../sql-shared/tokenizer';
 import { transformSql, type SqlIndentChoice, type SqlKeywordCase } from '../sql-shared/transform';
 
 export interface SqlFormatOptions {
@@ -18,7 +18,7 @@ const INDENT_UNITS: Record<SqlIndentChoice, string> = {
 };
 
 /**
- * Formats Standard SQL, PostgreSQL, and MySQL using dialect-aware lexical tokenization
+ * Formats Standard SQL, PostgreSQL, MySQL, and SQL Server using dialect-aware lexical tokenization
  * with strict token-sequence preservation. Syntax formatting only — never validates full SQL grammar or executes queries.
  */
 export function engine(
@@ -31,10 +31,7 @@ export function engine(
     indentChoice === '4' || indentChoice === 'tab' || indentChoice === '2'
       ? INDENT_UNITS[indentChoice]
       : INDENT_UNITS['2'];
-  const dialect: SqlDialect =
-    options?.dialect === 'postgresql' || options?.dialect === 'mysql'
-      ? options.dialect
-      : 'standard';
+  const dialect = toSqlDialect(options?.dialect);
   const keywordCase: SqlKeywordCase =
     options?.keywordCase === 'lower' || options?.keywordCase === 'preserve'
       ? options.keywordCase

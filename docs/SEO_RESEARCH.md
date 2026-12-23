@@ -1,4 +1,6 @@
-# SEO research | Prompt 12A in progress
+# SEO research
+
+Started as Prompt 12A. The newest results are in the two "Prompt 26" sections below.
 
 Evidence: founder-supplied Semrush Keyword Overview screenshots dated 16 December 2026, US desktop. Values are transcribed estimates. KD is Semrush's organic difficulty score. CPC is an advertiser metric in USD. Zero is the displayed figure. These rows overlap in search intent and cannot be summed into expected traffic.
 
@@ -101,10 +103,10 @@ Traffic estimates vary by source: for `jsonformatter.org` in November 2026, Semr
 | Gap | Evidence | Proposal |
 |---|---|---|
 | No guide outside JSON | "what is a cron job" 110,000 and "what is a cron expression" 49,500 US/mo (crontab.guru) | Guide: how to read a cron expression |
-| Cron Expression Parser cannot build a schedule | UptimeRobot offers a field builder, common examples and Quartz | Add a builder and example table to the same page, not a new page |
-| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Extend the tool |
+| Cron Expression Parser cannot build a schedule | UptimeRobot offers a field builder, common examples and Quartz | Done 2026-12-23: builder and example table on the same page. Quartz is still not supported |
+| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Built 2026-12-23 (TESTING.md §39) |
 | Base64 Decoder never previews images | CodeBeautify lists Base64 to Image and Image to Base64 as popular | See the shortlist; needs a security decision |
-| SQL Formatter has three dialects | T-SQL is out of scope in v1 | Consider T-SQL after launch data |
+| SQL Formatter had three dialects | T-SQL was out of scope in v1 | Done 2026-12-23: SQL Server added at the founder's request, before launch data |
 | Encoding pages have no guide | base64 family above | Guide: Base64 encoding is not encryption |
 
 ### New tool shortlist (founder approval required)
@@ -183,7 +185,9 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 
 **Founder decision 2026-12-22:** 1 and 2 are approved to build (ADR-051), and publishing them was approved on 2026-12-23. 3 to 5 stay on hold.
 
-**New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them.
+**Founder decision 2026-12-23:** 3 to 5 are approved to build. Keyword Planner (all locations) puts "xml viewer" and "xml viewer online" at 10,000 to 100,000 searches a month each. XML Viewer exists as a draft (ADR-054); publishing it needs a separate approval.
+
+**New candidate, not on the shortlist:** a Number Base Converter (hex, decimal, binary) has 18,100, 9,900 and 8,100 US searches for its three main terms, but one dedicated site already ranks first or second for them. Built as a draft on 2026-12-23 after the founder asked for all the new tools.
 
 ### Technical notes for a later build
 
@@ -195,3 +199,30 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 ### Next measurement
 
 Get US and India volumes and KD from Google Keyword Planner or Semrush for: base64 to image, hex to text, text to binary, xml viewer, json schema validator and markdown viewer, plus uuid generator, jwt decoder, epoch converter and html formatter. After launch, replace this list with Search Console queries in positions 4 to 20.
+
+## Keyword Planner export: worldwide ranges (2026-12-23)
+
+Source: Google Keyword Planner historical metrics, exported by the founder. All locations (confirmed by the founder, the file does not state it), December 2025 to November 2026. 49 of the 50 submitted keywords came back: "minify html" is missing.
+
+**Limits.** The account sees ranges, not exact volumes. The file gives one figure per range (500,000, 50,000, 5,000, 500 or 50), read here as the ranges below. A yearly change of -90% or 900% in the file means a move by one range, not a measured change. Close variants may share data. The file has no organic difficulty (KD), and its "Competition" column is about advertisers. Compare worldwide ranges with the US figures above only roughly.
+
+| Searches per month | Keywords |
+|---|---|
+| 100K–1M | epoch converter, hex to decimal, html viewer, json validator, jwt decoder, markdown viewer, uuid generator |
+| 10K–100K | base64 to image, binary to decimal, cron expression, csv to json, decimal to binary, decimal to hex, hex to binary, hex to text, html formatter, html minifier, image to base64, json editor online, json to csv, markdown preview, markdown to html, sql formatter, text to binary, unix timestamp converter, xml to json, xml viewer, xml viewer online, yaml formatter, yaml validator |
+| 1K–10K | cron expression generator, cron job every 5 minutes, css minifier, hash generator, json schema generator, json schema validator, json to typescript, markdown to html converter, number base converter, sha256 generator, what is a cron job, what is base64 encoding |
+| 100–1K | cron expression examples, json schema validator online, sql server formatter, t sql formatter |
+| 10–100 | cron schedule builder, epoch time in microseconds, is base64 encryption |
+
+### What this changes
+
+- **New tools.** Markdown Viewer moves to first: "markdown viewer" is the largest term for a tool we do not have, and it moved up one range in a year. XML Viewer has visible demand for the first time. JSON Schema Validator moves down: 1K–10K, one range lower than a year ago. "number base converter" is also 1K–10K; the demand is in the single conversions, where dedicated sites already rank first or second. This replaces the "Proposed order" of the second pass.
+- **Founder decision 2026-12-23:** after seeing these figures, he approved continuing "with all the tools". Markdown Viewer, XML Viewer, JSON Schema Validator and Number Base Converter are being built as drafts. Publishing them needs his separate approval.
+- **Unix Timestamp Converter.** "epoch converter" is one range above "unix timestamp converter", so give that wording more weight. "epoch time in microseconds" is 10–100.
+- **Cron.** "cron expression generator" is 1K–10K and "cron schedule builder" 10–100, so call the builder a generator where it reads naturally. "what is a cron job" is 1K–10K worldwide, which contradicts the 110,000 US searches in the first pass. Do not plan guide traffic on the higher figure.
+- **Base64 guide.** "is base64 encryption" is 10–100 and "what is base64 encoding" 1K–10K. The guide is worth having for accuracy, not for traffic.
+- **SQL Server.** Both dialect terms are 100–1K.
+
+### Next measurement
+
+This replaces the Keyword Planner request above. Next: Search Console queries after launch. KD still needs Semrush or a similar source.

@@ -37,6 +37,7 @@ test.describe('layout & navigation', () => {
         '/contact',
         '/privacy',
         '/terms',
+        '/licenses',
       ]),
     );
     // Search inputs exist only as real, working controls (palette dialog + directory filter).

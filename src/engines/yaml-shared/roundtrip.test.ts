@@ -246,6 +246,51 @@ describe('YAML formatting keeps comments', () => {
     expect(output).toContain('image: nginx # c8\n    # c9\n');
   });
 
+  it('next to the same entry of an inline collection', () => {
+    const text = lines(
+      'ports: [ # all',
+      '  80, # http',
+      '  # secure',
+      '  443 # https',
+      '  # last',
+      ']',
+      'env: {A: 1, # one',
+      '  B: [x, # in',
+      '    y], # list',
+      '  C: {} # none',
+      '}',
+      'hosts: [{ip: 1}, # first',
+      '  {ip: 2}]',
+    );
+    const { output = '', diagnostics } = formatYaml(text);
+    expect(diagnostics).toEqual([]);
+    expect(output).toBe(
+      lines(
+        'ports:',
+        '  # all',
+        '  - 80 # http',
+        '  # secure',
+        '  - 443 # https',
+        '  # last',
+        'env:',
+        '  A: 1 # one',
+        '  B: # list',
+        '    - x # in',
+        '    - y',
+        '  C: {} # none',
+        'hosts:',
+        '  # first',
+        '  - ip: 1',
+        '  - ip: 2',
+      ),
+    );
+    expect(data(output)).toBe(data(text));
+    expect(formatYaml(output).output).toBe(output);
+
+    // The oracle cannot read a comment above a key like this one, although it is valid YAML.
+    expect(formatYaml('? [k, # key\n  l]\n: 1\n').output).toBe('# key\n[k, l]: 1\n');
+  });
+
   it('removes them all, but no text, when the option is off', () => {
     const { output = '' } = formatYaml(input, { preserveComments: false });
     expect(output).not.toMatch(/# c\d/);
@@ -272,6 +317,14 @@ describe('YAML mistakes are reported, not absorbed', () => {
       yamlOracle.parseAllDocuments(text).some((d) => d.errors.length > 0) || text.includes('  - c'),
     ).toBe(true);
     expect(code(text)).toMatchObject({ code: expected, line });
+  });
+
+  it('warns about an unquoted template, but not about other nested braces', () => {
+    const codes = (text: string) => formatYaml(text).diagnostics.map((d) => d.code);
+    expect(codes('a: 1\npath: {{ app_dir }}\n')).toEqual(['YAML_UNQUOTED_TEMPLATE']);
+    expect(formatYaml('a: 1\npath: {{ app_dir }}\n').diagnostics[0]?.line).toBe(2);
+    expect(codes('- {{ x | default(1) }}\n')).toEqual(['YAML_UNQUOTED_TEMPLATE']);
+    expect(codes('path: "{{ app_dir }}"\nb: {{a: 1}: 2}\nc: {x: {y: }}\n')).toEqual([]);
   });
 
   it('warns about a repeated key in list items and inline mappings too', () => {

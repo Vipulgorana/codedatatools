@@ -30,6 +30,17 @@ describe('Case Converter', () => {
     expect(convertCase('日本語 testCase', { mode: 'snake' }).output).toBe('日本語_test_case');
   });
 
+  it('writes names without dots, apostrophes or other punctuation', () => {
+    const snake = (text: string) => convertCase(text, { mode: 'snake' }).output;
+    expect(snake('user.email')).toBe('user_email');
+    expect(snake("it's user's")).toBe('its_users');
+    expect(snake('don\u2019t stop')).toBe('dont_stop');
+    expect(snake('1,000 items')).toBe('1_000_items');
+    expect(convertCase('node.js version', { mode: 'camel' }).output).toBe('nodeJsVersion');
+    // A combining mark is part of its letter.
+    expect(snake('नमस्ते दुनिया')).toBe('नमस्ते_दुनिया');
+  });
+
   it('uses locale-independent Unicode case mapping by default (not Turkish dotless-i)', () => {
     expect(convertCase('i_index', { mode: 'constant' }).output).toBe('I_INDEX');
     expect(convertCase('I_INDEX', { mode: 'lower' }).output).toBe('i_index');

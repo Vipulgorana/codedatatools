@@ -206,3 +206,52 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
 
   expect(thirdPartyRequests).toEqual([]);
 });
+
+test('Unix Timestamp Converter handles microseconds, day boundaries and several lines', async ({
+  page,
+}) => {
+  await gotoAndAssertCsp(page, '/unix-timestamp-converter', 'Unix Timestamp Converter');
+  const workspace = page.locator('[data-workspace]');
+  const input = page.getByLabel('Unix timestamp or ISO 8601 date');
+  const row = (id: string) => page.locator(`[data-result-row="${id}"]`);
+
+  await input.fill('1700000000123456');
+  await expect(row('isoUtc')).toContainText('2023-11-14T22:13:20.123456Z');
+  await expect(row('epochMicroseconds')).toContainText('1700000000123456');
+
+  await input.fill('2026-03-08');
+  await page.getByLabel('Target timezone').selectOption('America/New_York');
+  await page.getByLabel('Time of day').selectOption('start');
+  await expect(row('epochSeconds')).toContainText('1772946000');
+  await page.getByLabel('Time of day').selectOption('end');
+  await expect(row('epochSeconds')).toContainText('1773028799');
+  await expect(workspace).toContainText('End of day in America/New_York.');
+
+  await page.getByLabel('Time of day').selectOption('exact');
+  await input.fill('1700000000\nnot-a-date\n1700000000123456');
+  await expect(workspace).toHaveAttribute('data-status', 'success');
+  await expect(workspace).toContainText('Converted 2 of 3 lines.');
+  await expect(page.getByRole('row')).toHaveCount(5);
+  await expect(row('line-2')).toContainText('Unrecognized date or timestamp');
+  await expect(row('line-3')).toContainText('2023-11-14T22:13:20.123456Z');
+  await expect(page.getByRole('button', { name: 'Copy Unix seconds column' })).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download JSON' }).click();
+  expect((await download).suggestedFilename()).toBe('timestamp.json');
+
+  // The table scrolls inside its own region, so the page stays within a narrow screen.
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  // A 16-digit input stays on one line there instead of breaking into pieces.
+  const cell = await row('line-3').getByRole('rowheader').boundingBox();
+  expect(cell?.height).toBeLessThan(40);
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+});

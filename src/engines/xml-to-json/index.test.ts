@@ -50,6 +50,27 @@ describe('xml-to-json', () => {
     expect(p2.order.total[0]?._currency).toBe('USD');
   });
 
+  it('never writes the same key twice in an object and says what it renamed', () => {
+    const cases = [
+      ['<a id="1"><id>2</id></a>', { attributePrefix: '' }, { a: { '@id': '1', id: '2' } }],
+      ['<a id="1"><_id/></a>', { attributePrefix: '_' }, { a: { '@id': '1', _id: null } }],
+      [
+        '<a text="1">t</a>',
+        { attributePrefix: '', textKey: 'text' },
+        { a: { text: '1', '#text': 't' } },
+      ],
+      ['<a><text>1</text>t</a>', { textKey: 'text' }, { a: { '#text': 't', text: '1' } }],
+    ] as const;
+    for (const [xml, options, expected] of cases) {
+      const res = engine(xml, options, ctx);
+      expect(JSON.parse(res.output ?? '')).toEqual(expected);
+      expect(scanJson(res.output ?? '', { mode: 'validate' }).diagnostics, xml).toEqual([]);
+      expect(res.diagnostics.map((d) => d.code)).toContain('XML_JSON_KEY_RENAMED');
+    }
+    const free = engine('<a id="1"><b>2</b></a>', { attributePrefix: '' }, ctx);
+    expect(free.diagnostics).toEqual([]);
+  });
+
   it('prevents prototype pollution on __proto__ / constructor keys and flags lossy XML semantics explicitly', () => {
     const hostile =
       '<!-- c --><root><__proto__ polluted="yes">1</__proto__><a/><b>2</b><a/><p>hi <b>bold</b></p><c><![CDATA[raw]]></c></root>';

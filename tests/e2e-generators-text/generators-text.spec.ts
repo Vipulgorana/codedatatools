@@ -202,3 +202,33 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
 
   expect(thirdPartyRequests).toEqual([]);
 });
+
+test('Text Diff pauses Auto-compare above the soft limit and still compares on request', async ({
+  page,
+}) => {
+  await page.goto('/text-diff');
+  await expect(page.locator('[data-panel="right"] .cm-content')).toBeAttached();
+  await page.getByLabel('Auto-compare').check();
+  const upload = (side: string, text: string) =>
+    page
+      .locator(`[data-panel="${side}"] input[type=file]`)
+      .setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
+  const workspace = page.locator('[data-workspace]');
+  const paused = page.getByText('Auto-compare is paused for these large inputs');
+
+  await upload('left', 'one\n');
+  await upload('right', 'two\n');
+  await expect(workspace).toHaveAttribute('data-status', 'success');
+  await expect(paused).toHaveCount(0);
+
+  // Each side is below 256 KiB, both together are above it.
+  const large = `${'x'.repeat(99)}\n`.repeat(1500);
+  await upload('left', large);
+  await upload('right', `${large}end\n`);
+  await expect(paused).toBeVisible();
+  await expect(workspace).toHaveAttribute('data-status', 'dirty');
+
+  await page.getByRole('button', { name: 'Compare Text', exact: true }).click();
+  await expect(workspace).toHaveAttribute('data-status', 'success');
+  await expect(paused).toHaveCount(0);
+});

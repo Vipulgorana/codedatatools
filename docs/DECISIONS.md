@@ -167,14 +167,16 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 ## ADR-026 Counting rules — Accepted
 **Decision (AUD-08).** "Total tools" = number of unique published tools. A category's count = published tools whose primary **or** secondary categories include it, so category counts may sum to more than the total; the UI never presents a sum of category counts as the total. Directory and category listings show each tool once per listing. All counts derive from registry selectors (ADR-017).
 
-## ADR-027 No inlined CSS/JS in production HTML — Proposed (verify in Prompt 03/04)
+## ADR-027 No inlined CSS/JS in production HTML — Accepted (verified; adopted in ADR-029)
 **Decision (AUD-18).** Set Astro `build.inlineStylesheets: 'never'` (Astro's default `'auto'` inlines small stylesheets, which would violate `style-src 'self'`). Verify in the built output that no inline `<script>`/`<style>` exist except the hashed theme-init script (SECURITY.md §7); the SEO/build checker fails on unexpected inline code.
+**Verified 2026-12-23.** `astro.config.mjs` sets it, `tests/unit/astro-config.test.ts` asserts it, and `check:build` fails CI on any inline executable script or `<style>`. The hashed exception is not used: `public/theme-init.js` is an external script (ADR-033). ADR-029 adopted the setting; there is no separate founder approval on record.
 
-## ADR-028 Timing of keyword and competitor research — Open (founder; recommended before Prompt 13)
+## ADR-028 Timing of keyword and competitor research — Closed (overtaken by events, 2026-12-22)
 **Context (AUD-04).** The founder roadmap places keyword research at Prompt 26, after all 40 tools are built (Prompts 13–18). Building the whole catalogue before validating demand risks spending most of the effort on low-value pages and locks in decisions such as ADR-016 (paired encoder/decoder pages).
 **Recommendation.** Run a lightweight research pass (no paid tools required to start: Search Console is unavailable pre-launch, so use keyword tools' free tiers and SERP inspection) in parallel with Prompts 10–12, before Prompt 13, to order Prompts 13–18 and decide ADR-016. Prompt 26 remains the ongoing expansion step.
 **Impact if not adopted.** Catalogue order stays as provisional; ADR-016 defaults apply.
 **Update 2026-12-22 (Prompt 26).** The catalogue was built before this research. A first pass is now in `docs/SEO_RESEARCH.md` and supports keeping the ADR-016 page pairs. New tools remain a founder decision.
+**Outcome.** The recommendation was not followed, so there is nothing left to decide. The research continues under Prompt 26 (volumes and KD are still missing).
 
 ## ADR-029 Toolchain versions and repository setup (Prompt 03) — Accepted
 **Founder decisions applied:** private repository, proprietary code (`UNLICENSED`), no remote.
@@ -307,6 +309,12 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision & authorization boundary:** Implement in-house pure TypeScript XML and SQL engines plus `@codemirror/language` `StreamLanguage` definitions with **zero new runtime or dev dependencies**, remaining strictly inside existing founder-approved dependency scope until explicit founder review in PR.
 
+**Addition (2026-12-23, founder request): SQL Server dialect.** Both SQL tools accept `tsql`, still in-house.
+- `GO` alone on a line is its own token and always gets its own line, because on a shared line SQL Server reads it as a column alias. sqlcmd commands (`:setvar`, `:r`) are not supported.
+- Only reserved T-SQL keywords, and a few other words where the context leaves no doubt, change case. SQL Server databases can be case-sensitive, so changing a word that may be a column name could break the query.
+- Line starts and `BEGIN … END` indentation come from `src/engines/sql-shared/tsql.ts`. The output of the other dialects is unchanged.
+- Editor highlighting can follow an option (`languageForOptions` in `WorkspaceConfig`), because `#` starts a comment in MySQL and a temporary table name in SQL Server.
+
 ## ADR-041 Prompt 16 HTML & CSS formatter/minifier dependency evaluation — Accepted (founder, 2026-12-22; Prompt 16)
 
 **Context (`AGENTS R3`, `TOOLS.md §3 & §6`, Prompt 16B–16D).** Adopting any external runtime package requires explicit founder sign-off. We evaluated existing candidates on disk and npm against size, worker compatibility, spec fidelity, and security before implementing HTML Formatter, CSS Formatter, and CSS Minifier:
@@ -363,6 +371,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Context (`AGENTS R3`, `TOOLS.md §6`, Prompt 18C).** External packages (`cron-parser`, `croner`, `cronstrue`) add ~15–150 KiB gzipped runtime payloads (especially with IANA timezone helpers) and require founder authorization under `AGENTS R3`. Meanwhile browser-native `Intl.DateTimeFormat` already ships full IANA timezone + DST tables cleanly.
 - **Decision & scope:** Ship an **in-house 5-field POSIX cron parser, plain-English explainer, and DST-aware run calculator (`src/engines/cron-parse/`, ~4 KiB gzip, 0 new runtime deps)** supporting commas/ranges/steps, `JAN–DEC`, `SUN–SAT` (`7` = `0`), `@hourly`/`@daily`/`@weekly`/`@monthly`/`@yearly`, POSIX DOM-or-DOW union semantics, and calendar impossibility checks. Explicitly reject 6/7-field expressions and Quartz tokens (`?`, `L`, `W`, `#`) with `CRON_UNSUPPORTED_DIALECT` rather than shipping untested heuristics. The founder can still authorize `croner` later for full Quartz support.
+
+**Corrected (2026-12-23).** The union applies only when neither day field starts with `*`. With `*/2` in one of them, a day has to match both, as in the cronie source (`DOM_STAR`, `DOW_STAR`). The first version ran on either. `robfig/cron` v3, which Kubernetes uses, does run on either for `*/n` with a step above 1; the page says so.
 
 ## ADR-047 Lighthouse gate: `lighthouse` with a small script vs. `@lhci/cli` — Accepted (founder, 2026-12-22; Prompt 22)
 
@@ -438,13 +448,43 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** What the browser cannot decode is reported as not displayable. Image parsing itself is left to the browser's own decoder, as on any page with images. The founder approved publishing all four on 2026-12-23.
 
-## ADR-052 Tool content: own section headings and optional example sizes — Proposed (2026-12-23)
+## ADR-052 Tool content: own section headings and optional example sizes — Proposed (2026-12-23; in use, no founder decision on record)
 
 **Context.** The founder asked for headings that match what people search for on `/yaml-formatter`, examples without byte counts, and 7–10 questions. The template had fixed headings ("How to use <name>"), always showed sizes, and `AEO.md §2` allowed six questions.
 
 **Decision.** Two optional fields in `src/content.config.ts`: `headings` and `showExampleSizes`. A blank line in `definition` starts a new paragraph. The higher FAQ limit applies to YAML Formatter only, by name, in `documentation-audit.test.ts`.
 
 **Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.
+
+**Update 2026-12-23.** The site-wide content pass (PR 38) adopted them: 42 of 46 tool pages set `headings` and 38 set `showExampleSizes`. The founder approved merging that pull request. No separate decision on this ADR is recorded.
+
+## ADR-053 Open-source license page generated from the build — Proposed (2026-12-23)
+
+**Context.** The site sends third-party code, fonts and icons to browsers. MIT, BSD, Apache-2.0 and OFL-1.1 ask for the license text to go with them, and the served site had only the two font licenses (`docs/legal/README.md`, question 9). The founder approved building a notices page on 2026-12-23. A list kept by hand goes wrong with the next dependency update.
+
+**Decision.**
+1. `/licenses` shows every component with its full license text, linked from the footer.
+2. `integrations/third-party-notices.mjs` records the packages whose code is in the browser bundles and workers. The data is in `src/notices/notices.json`. If it does not match, the build fails; `pnpm notices:build` rewrites it. No new dependency.
+3. Tailwind CSS, the fonts, the icons and the HTML entity table are listed by name in the integration, because the bundle cannot reveal them. **Adding copied code, data, a font or an icon set means adding it there.**
+4. The page is `noindex` and not in the sitemap: the text is other people's and identical on many sites.
+
+**Alternatives.** A license plugin (`rollup-plugin-license` and similar) would be a new dependency and does not cover fonts, icons or copied data. A plain text file would be simpler but harder to read on a phone and harder to find.
+
+**Consequences.** Every update of a shipped package, versions included, needs `pnpm notices:build` in the same change. Build tools and test software are not listed, because they are not sent to visitors.
+
+## ADR-054 XML Viewer and one shared tree workspace — Proposed (2026-12-23; Prompt 26)
+
+**Context.** The founder approved building an XML Viewer. JSON Viewer already had the editor, tree, filter and keyboard handling, but inside one JSON-only component of about 700 lines.
+
+**Decision.**
+1. The body of `JsonViewer.tsx` moves to `TreeWorkspace.tsx`. A tool passes a config that says how to read a row, match a filter and copy. JSON Viewer behaves as before, except that it now shows the "Out of date" badge that the other tools have.
+2. The `xml-viewer` engine uses the shared XML parser. The parser now also records source ranges and the namespace of each element. No new dependency.
+3. A copied XPath 1.0 path selects exactly one node. Elements in a default namespace use `local-name()`, because a plain name would select nothing. Prefixed names stay, and the reader registers the prefix. The XML declaration and namespace declarations get no path.
+4. An element with one text and nothing else is a single row. Attributes have their own rows, so that they can be filtered and copied, and also appear next to the element name.
+
+**Alternatives.** A second copy of the tree component: rejected, because each accessibility fix would be needed twice. Readable paths such as `/urlset/url` for default namespaces: rejected, because they fail in the reader's code. Table view, XPath queries and CSV export, which one competitor has: not built, no demand data.
+
+**Consequences.** A change to `TreeWorkspace.tsx` affects two tools and needs the tests of both. XML Viewer stays `draft` until the founder approves its content.
 
 ## ADR-055 Markdown Viewer: in-house parser, preview without parsing HTML — Proposed (founder approved building the draft, 2026-12-23; Prompt 26)
 

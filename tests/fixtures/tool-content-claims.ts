@@ -78,36 +78,31 @@ export const claims: readonly Claim[] = [
   },
   { tool: 'base64-encoder', input: 'user:pass', output: 'dXNlcjpwYXNz' },
   { tool: 'base64-encoder', input: 'user:pass\n', quoted: false, output: 'dXNlcjpwYXNzCg==' },
-  // css-minifier: the known problems below are defects. Remove a row when the engine is fixed.
+  // css-minifier
   {
     tool: 'css-minifier',
     input: '.menu { & .item { color: teal; } }',
     quoted: false,
-    contains: ['&.item'],
+    output: '.menu{& .item{color:teal;}}',
   },
   {
     tool: 'css-minifier',
     input: '@container sidebar (min-width: 20em) { a { b: c } }',
     quoted: false,
-    contains: ['sidebar(min-width:20em)'],
+    output: '@container sidebar (min-width:20em){a{b:c}}',
   },
   {
     tool: 'css-minifier',
-    input: '@scope (.a) to (.b) { c { d: e } }',
+    input: 'a { width: calc(100% - 10px); height: abs(1px - 2px); }',
     quoted: false,
-    contains: ['to(.b)'],
+    output: 'a{width:calc(100% - 10px);height:abs(1px - 2px);}',
   },
   {
     tool: 'css-minifier',
-    input: 'a { width: abs(1px - 2px); }',
+    input: '@media print { .ad { } } @layer base { }',
+    options: { restructure: true },
     quoted: false,
-    contains: ['abs(1px-2px)'],
-  },
-  {
-    tool: 'css-minifier',
-    input: 'a { width: -webkit-calc(100% - 10px); }',
-    quoted: false,
-    contains: ['-webkit-calc(100%-10px)'],
+    output: '@layer base{}',
   },
   {
     tool: 'css-minifier',
@@ -115,14 +110,6 @@ export const claims: readonly Claim[] = [
     code: 'CSS_UNCLOSED_BRACE',
     message: 'Unclosed "{" brace block in CSS.',
     line: 1,
-  },
-  { tool: 'css-minifier', input: '@media print { .ad { } }', contains: ['.ad{}'] },
-  {
-    tool: 'css-minifier',
-    input: '@media print { .ad { } }',
-    options: { restructure: true },
-    code: 'CSS_UNEXPECTED_CLOSE_BRACE',
-    message: 'Unexpected "}" with no matching "{".',
   },
   // uuid-generator
   {
@@ -366,6 +353,12 @@ export const claims: readonly Claim[] = [
   {
     tool: 'xml-minifier',
     input: '<p><b>Bold</b> <i>Italic</i></p>',
+    output: '<p><b>Bold</b> <i>Italic</i></p>',
+    quoted: false,
+  },
+  {
+    tool: 'xml-minifier',
+    input: '<p><b>Bold</b>\n<i>Italic</i></p>',
     output: '<p><b>Bold</b><i>Italic</i></p>',
     quoted: false,
   },
@@ -391,13 +384,28 @@ export const claims: readonly Claim[] = [
     tool: 'xml-to-json',
     input: '<a id="1"><id>2</id></a>',
     options: { attributePrefix: '' },
-    contains: ['"id": "1",\n    "id": "2"'],
+    contains: ['"@id": "1",\n    "id": "2"'],
+    code: 'XML_JSON_KEY_RENAMED',
   },
   {
     tool: 'xml-to-json',
     input: '<p>Hello <b>big</b> world</p>',
     contains: ['"#text": "Hello  world"'],
     code: 'XML_JSON_LOSSY_CONVERSION',
+  },
+  // xml-viewer
+  {
+    tool: 'xml-viewer',
+    input: '<!DOCTYPE a><a/>',
+    quoted: false,
+    code: 'XML_DTD_UNSUPPORTED',
+    message: 'DOCTYPE declarations and DTD/ENTITY constructs are disabled for local security',
+  },
+  {
+    tool: 'xml-viewer',
+    input: '<?xml-stylesheet href="a.xsl"?><a>R &amp; D</a>',
+    quoted: false,
+    contains: ['?xml-stylesheet: href="a.xsl"', 'a: R & D'],
   },
   // sql-formatter
   { tool: 'sql-formatter', input: 'selec * form t', output: 'selec * form t', quoted: false },
@@ -414,7 +422,42 @@ export const claims: readonly Claim[] = [
     code: 'SQL_UNTERMINATED_STRING',
     message: 'Unterminated single-quoted string literal.',
   },
+  {
+    tool: 'sql-formatter',
+    input:
+      'select top (10) o.id, o.[Order Date] from dbo.Orders o with (nolock) where o.total>@min\ngo',
+    options: { dialect: 'tsql' },
+    output:
+      'SELECT TOP (10) o.id, o.[Order Date]\nFROM dbo.Orders o WITH (nolock)\nWHERE o.total > @min\nGO',
+  },
+  {
+    tool: 'sql-formatter',
+    input: 'set nocount on if @a = 1 begin print 1 end if @a = 2 print 2',
+    options: { dialect: 'tsql' },
+    quoted: false,
+    output: 'SET nocount ON\nIF @a = 1\nBEGIN\n  PRINT 1\nEND\nIF @a = 2\nPRINT 2',
+  },
+  {
+    tool: 'sql-formatter',
+    input: 'select 1\ngo\nselect 2',
+    quoted: false,
+    output: 'SELECT 1 go\nSELECT 2',
+  },
   // sql-minifier
+  {
+    tool: 'sql-minifier',
+    input: 'select 1\ngo\nselect 2',
+    options: { dialect: 'tsql' },
+    output: 'select 1\ngo\nselect 2',
+    quoted: false,
+  },
+  {
+    tool: 'sql-minifier',
+    input: 'select 1\ngo\nselect 2',
+    output: 'select 1 go select 2',
+    quoted: false,
+    contains: ['select 1 go select 2'],
+  },
   {
     tool: 'sql-minifier',
     input: 'select 1 # x\nfrom t',
@@ -435,7 +478,13 @@ export const claims: readonly Claim[] = [
   {
     tool: 'html-formatter',
     input: '<div><p>one<p>two</div>',
-    code: 'HTML_UNCLOSED_TAG',
+    contains: ['<div>\n  <p>one\n  <p>two\n</div>'],
+  },
+  {
+    tool: 'html-formatter',
+    input: '<p>a<div>b</div></p>',
+    quoted: false,
+    code: 'HTML_UNEXPECTED_CLOSING_TAG',
   },
   {
     tool: 'html-formatter',
@@ -514,9 +563,10 @@ export const claims: readonly Claim[] = [
     tool: 'case-converter',
     input: 'user.email',
     options: { mode: 'snake' },
-    output: 'user.email',
+    output: 'user_email',
   },
-  { tool: 'case-converter', input: "it's", options: { mode: 'snake' }, output: "it's" },
+  { tool: 'case-converter', input: "it's", options: { mode: 'snake' }, output: 'its' },
+  { tool: 'case-converter', input: '2nd try', options: { mode: 'snake' }, output: '2_nd_try' },
   {
     tool: 'case-converter',
     input: 'iOS SHA256',
@@ -539,12 +589,75 @@ export const claims: readonly Claim[] = [
     quoted: false,
     code: 'CRON_IMPOSSIBLE_SCHEDULE',
   },
+  {
+    tool: 'cron-expression-parser',
+    input: '0 0 */2 * 1',
+    quoted: false,
+    contains: ['AND on Mon (both must match)'],
+  },
   { tool: 'cron-expression-parser', input: '@reboot', code: 'CRON_UNSUPPORTED_DIALECT' },
   // unix-timestamp-converter
   {
     tool: 'unix-timestamp-converter',
     input: '2023',
     contains: ['Unix seconds: 2023'],
+  },
+  {
+    tool: 'unix-timestamp-converter',
+    input: '2026-03-08',
+    options: { day: 'start', timeZone: 'America/New_York' },
+    contains: ['Unix seconds: 1772946000', 'ISO 8601 (UTC): 2026-03-08T05:00:00.000Z'],
+  },
+  {
+    tool: 'unix-timestamp-converter',
+    input: '2026-03-08',
+    options: { day: 'end', timeZone: 'America/New_York' },
+    contains: ['Unix seconds: 1773028799'],
+  },
+  // number-base-converter
+  {
+    tool: 'number-base-converter',
+    input: '0x1F4',
+    quoted: false,
+    contains: ['Decimal: 500'],
+  },
+  {
+    tool: 'number-base-converter',
+    input: '0xFFFFFFFFFFFFFFFF',
+    contains: ['18446744073709551615'],
+  },
+  { tool: 'number-base-converter', input: 'DEAD BEEF', contains: ['Decimal: 3735928559'] },
+  { tool: 'number-base-converter', input: '1_000_000', contains: ['Decimal: 1000000'] },
+  { tool: 'number-base-converter', input: '1,234,567', contains: ['Decimal: 1234567'] },
+  { tool: 'number-base-converter', input: '1010', contains: ['Decimal: 1010'] },
+  { tool: 'number-base-converter', input: '0b1010', contains: ['Decimal: 10\n'] },
+  { tool: 'number-base-converter', input: '0755', contains: ['Decimal: 755'] },
+  { tool: 'number-base-converter', input: '0o755', contains: ['Decimal: 493'] },
+  { tool: 'number-base-converter', input: '1e5', contains: ['Decimal: 485'] },
+  {
+    tool: 'number-base-converter',
+    input: 'FF',
+    options: { bits: '8' },
+    contains: ['Decimal: 255', '8-bit signed: -1'],
+  },
+  {
+    tool: 'number-base-converter',
+    input: '-1',
+    options: { bits: '8' },
+    contains: ['11111111', '8-bit unsigned: 255'],
+  },
+  // yaml-formatter
+  {
+    tool: 'yaml-formatter',
+    input: '[80, 443 # HTTPS\n]',
+    quoted: false,
+    output: '- 80\n- 443 # HTTPS\n',
+  },
+  {
+    tool: 'yaml-formatter',
+    input: 'path: {{ app_dir }}',
+    quoted: false,
+    code: 'YAML_UNQUOTED_TEMPLATE',
   },
   // yaml-to-json
   { tool: 'yaml-to-json', input: '012', quoted: false, contains: ['12'] },

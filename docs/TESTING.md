@@ -93,7 +93,7 @@ Fonts: ≤ 2 preloaded files on any page.
 The GitHub Actions workflow (`.github/workflows/ci.yml`) splits PR verification from the full multi-engine matrix so PR turnaround stays fast without sacrificing regression coverage:
 
 - **`verify` (every PR + push to `main`):** frozen install on Node `24.24.0` (`.node-version`), production dependency audit (`high+`), `pnpm check`, `pnpm lint`, `pnpm check:registry`, `pnpm test` (with `tests/setup/astro-content-sync.ts` ensuring clean-checkout Astro content sync), preview & production `pnpm build` + `check:build` + `check:seo`, and Chromium `test:e2e` (built routes under Wrangler with CSP & axe).
-- **`tools-e2e` (same triggers, runs beside `verify` as two jobs):** each builds `dist-fixtures/` and tests on Chromium desktop/mobile. `workspace` runs the shared workspace E2E for all 39 tools (`playwright.workspace.config.ts`); `tools` runs the per-tool suites one group at a time and reports every group that fails.
+- **`tools-e2e` (same triggers, runs beside `verify` as two jobs):** each builds `dist-fixtures/` and tests on Chromium desktop/mobile. `workspace` runs the shared workspace E2E for every implemented tool (`playwright.workspace.config.ts`); `tools` runs the per-tool suites one group at a time and reports every group that fails.
 - **`cross-browser` (`push` to `main`, daily cron, and `workflow_dispatch`; skipped on PRs):** installs Playwright Firefox & WebKit and runs `firefox`, `webkit` (Desktop Safari), and `mobile` (iPhone 13 emulation) for Minifier, Formatter, all 12 JSON tools, and all 6 XML/SQL tools against `dist-fixtures/`. Keeping Firefox/WebKit off PRs avoids ~1 GB browser binary installs and ~8–12 min of serialized multi-engine runs per PR commit while catching WebKit/Firefox regressions automatically on `main` and nightly runs.
 - **`lighthouse` (same triggers as `cross-browser`):** production build and `pnpm lhci` (§6).
 - **`deploy.yml` (started by hand only):** refuses commits without a green `ci.yml` run, then runs `pnpm check:live` on the deployed host and, on preview, `tests/e2e` with `E2E_BASE_URL` (DEPLOYMENT.md §5). First preview, 2026-12-22 (`1c6ff59`): `check:live` passed, `56` of `74` browser tests passed. The other `18` failed only because the guard expected `404 (Not Found)`, and HTTP/2 sends no reason phrase. The guard now accepts both, and all `74` passed on the second preview (`d6aec0e`).
@@ -450,6 +450,22 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
 - **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.
 
+## 35. Open-source license page (2026-12-23)
+
+- **Scope:** `/licenses` and the build check behind it (`ADR-053`).
+- **Build:** every `pnpm build` compares `src/notices/notices.json` with the packages in the browser bundles and workers, and fails on a difference.
+- **Unit:** `tests/unit/notices.test.ts` checks how a bundled module is traced to its package, that generated code from an unknown tool stops the build, and that the font, icon and entity-table texts equal their license files.
+- **Browser:** `tests/e2e/licenses.spec.ts` checks the footer link, `noindex`, keyboard use, and 320 px and axe with every text open in both themes.
+- **Not covered:** copied code or data that nobody adds to the integration's list, and whether the page satisfies each license, which is a legal question.
+
+## 36. Number Base Converter (2026-12-23)
+
+- **Scope:** a new draft tool on the `form-convert` template. The template itself is unchanged.
+- **Engine:** `src/engines/number-base/index.test.ts`. A 201-bit number and the endless fraction 1/10 are compared with values computed in Python. Five numbers go through all 35 bases and back.
+- **Browser:** `tests/e2e-yaml-advanced/number-base.spec.ts` checks a 64-bit value, every option, the download, an error, 320 px and axe.
+- **Speed** (Node 22.24, Linux container, median of 7, 4,096 characters): a decimal whole number takes 1.3 ms. The slowest input found, a base-36 fraction, takes 76 ms. The limit keeps typing responsive, because conversion runs on the page itself.
+- **Not covered:** phones were not benchmarked, and no screen reader was used.
+
 ## 37. Markdown Viewer (2026-12-23)
 
 - **Scope:** one draft tool (ADR-055). Published pages, routes and counts are unchanged. `ToolWorkspace` gained two optional settings, `outputView` and `wrapInput`; tools that do not set them render as before.
@@ -457,3 +473,25 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Browser:** `tests/e2e-html-css/markdown-viewer.spec.ts` checks live updates, scroll position, both views, download, 320 px and axe. One test loads scripts, frames, styles, images and script links and expects no script, request or connection.
 - **Benchmarks** (`tests/perf/markdown.perf.ts`, Node 22.24 in a Linux container, median of 5): 32 KiB 8.5 ms, 256 KiB 42 ms, 2 MiB 333 ms. In Chromium, one key press in a 256 KiB document (about 37,600 elements) blocked the page for 121 ms.
 - **Not covered:** phones, screen readers, and Firefox and WebKit until the hosted run on `main`.
+
+## 38. XML Viewer and the shared tree workspace (2026-12-23)
+
+- **Scope:** the XML Viewer draft and the move of the JSON Viewer body to `TreeWorkspace.tsx` (ADR-054).
+- **Engine:** `src/engines/xml-viewer/index.test.ts` covers row kinds, white space, attribute normalization, XPath positions and namespaces, source ranges, the filter, 2,500 levels and the row limit.
+- **Browser:** `tests/e2e-xml-sql/xml-viewer.spec.ts` evaluates every generated path with the browser's own XPath engine and expects exactly the right node. It also covers copying, keyboard, errors, the worker, 320 px and axe. The JSON Viewer tests are unchanged except for one renamed test attribute.
+- **Benchmarks** (`tests/perf/xml-viewer.perf.ts`, Node 22.24 in a Linux container, median of 5):
+
+| Input | Build tree | Filter by value | Filter by path |
+|---|---:|---:|---:|
+| 128 KiB, 7,621 rows | 23.8 ms | 0.6 ms | 1.4 ms |
+| 10 MiB, 416,101 rows | 864 ms | 32 ms | 88 ms |
+
+- **Not covered:** screen readers, physical devices, and Firefox and WebKit, which run on `main`.
+
+## 39. Unix Timestamp Converter: microseconds, several lines, day boundaries (2026-12-23)
+
+- **Microseconds:** values are held as whole microseconds in a `BigInt`, so decimals and 16-digit numbers keep every digit. In Auto, numbers from `1e14` are now microseconds. Before, they were read as milliseconds after the year 5138.
+- **Corrected:** seconds and milliseconds before 1970 are rounded down, as POSIX and the ISO line do. `-1.5` seconds gave `-1` and now gives `-2`. Decimals beyond a millisecond were rounded or dropped.
+- **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
+- **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
+- **Not covered:** physical devices and screen readers.

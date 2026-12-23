@@ -19,19 +19,19 @@ Introduce a template only when at least two real tools need it.
 | `transform` | 1 | Formatters, minifiers, validators, converters, encoders/decoders, escape, case converter, JWT decoder (structured output panels) | One input editor → one output editor (or report), options panel, status bar, stale-output rule, worker runner |
 | `generate` | 1 (wave 1) | UUID, Password, Random String | Options form → generated list output; no input editor; Regenerate; copy all/one |
 | `compare` | 2 | JSON Diff, Text Diff | Two inputs → diff view (side-by-side ≥lg, unified <lg) |
-| `form-convert` | 2 | Unix Timestamp, Cron Parser | Small labelled inputs → structured result table; live as you type |
+| `form-convert` | 2 | Unix Timestamp, Cron Parser, Number Base Converter | Small labelled inputs → structured result table; live as you type |
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
-| `tree` | 3 (specialized) | JSON Viewer | Custom renderer reusing scanner; WAI-ARIA tree; virtualised |
+| `tree` | 3 (specialized) | JSON Viewer, XML Viewer (draft) | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
 | `image` | Deferred | — | Not in launch catalogue |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (48 tools, 10 categories)
+## 3. Provisional catalogue (50 tools, 10 categories)
 
-Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). Launch order is provisional; keyword research pending (RISKS.md Q1).
+Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
 ### JSON (`/json-tools`) — 13
 | Tool | Template | Cx | Engine / candidate deps | Correctness & security notes |
@@ -50,7 +50,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
 | JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
 
-### XML (`/xml-tools`) — 4
+### XML (`/xml-tools`) — 5, of which 1 is a draft
 Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).
 | Tool | Template | Cx |
 |---|---|---|
@@ -58,6 +58,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | XML Minifier | transform | M (preserve `xml:space="preserve"`, CDATA, mixed content) |
 | XML Validator | transform(report) | M |
 | XML to JSON | transform | M (document mapping conventions; same as JSON to XML inverse where possible) |
+| XML Viewer (draft) | tree | M (ADR-054; every copied XPath must select exactly its node) |
 
 ### SQL (`/sql-tools`) — 2
 | SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
@@ -100,13 +101,14 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
-### Developer utilities (`/developer-tools`) — 4
+### Developer utilities (`/developer-tools`) — 5, of which 1 is a draft
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
 | Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
+| Number Base Converter (draft) | form-convert | S | in-house, `BigInt` fractions | Bases 2 to 36 without rounding; a fraction that never ends is cut and marked; two's complement at a fixed width |
 
-### Deferral recommendations (founder decision — not applied; RISKS.md D13)
+### Deferral recommendations (historical; outcome: only HTML Minifier is deferred, ADR-042)
 | Tool | Recommendation | Reason | Consequence if accepted |
 |---|---|---|---|
 | JSON Repair | Defer until after launch | Heuristic output can silently change meaning; needs a change-report UI and large fixture set | 39 tools; JSON category 11 |
@@ -115,7 +117,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Encoder/decoder pairs | Keep separate (ADR-016 default) until research | Distinct intent is plausible (decode errors vs encode options) but unverified; risk of near-duplicate pages mitigated by distinct docs | Possible later merge with 301s |
 Not recommended for deferral: XML tools (needed for category; risk handled by parser evaluation), Regex Tester (demand unverified like all tools, but risk is well-contained by worker timeout).
 
-### Recommended waves (pending keyword research)
+### Recommended waves (historical; all built except HTML Minifier)
 *Note: the governing order is the founder's prompt sequence (TASKS.md, Prompts 13–18, grouped by category). The waves below are a risk-ordered recommendation only (see TASKS.md AUD-02 note); "Wave" labels do not override prompt order.*
 - **Wave 0 (reference):** JSON Minifier.
 - **Wave 1 (reuse, low dependency risk):** JSON Formatter, JSON Validator, JSON Escape, JSON Unescape, Base64 Encoder/Decoder, URL Encoder/Decoder, JWT Decoder, UUID, Password, Random String, Case Converter, Word Counter. Introduces `generate` template.
@@ -266,13 +268,14 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 ### XML (shared: worker-compatible parser, DTD/external entities disabled, entity-expansion cap; well-formedness only)
 **XML Formatter** — In: XML. Out: indented XML. Opt: indent; preserve whitespace in mixed content (default on). Edge: CDATA, comments, PIs, `xml:space="preserve"`, namespaces, encoding declaration. Err: not well-formed → first error with line/col. Tests: well-formedness corpus; output re-parses to same infoset (whitespace rules aside). Docs: no schema validation; whitespace handling.
-**XML Minifier** — Out: whitespace between elements removed where not significant; comments optionally removed. Edge: mixed content and `xml:space` preserved. Tests: infoset equality fixtures. Docs: what is considered insignificant.
+**XML Minifier** — Out: whitespace between elements removed where not significant (a space on one line between two elements stays, white space with a line break is indentation); comments optionally removed. Edge: mixed content and `xml:space` preserved. Tests: infoset equality fixtures. Docs: what is considered insignificant.
 **XML Validator** — Out: well-formed or first error. Docs: explicitly "well-formedness check, not DTD/XSD validation". Tests: W3C XML conformance subset (licence check) or curated fixtures.
-**XML to JSON** — Opt: attribute prefix, text key, always-array option. Edge: mixed content, namespaces, repeated elements → arrays. Tests: fixtures; documented mapping inverse of JSON to XML where possible.
+**XML to JSON** — Opt: attribute prefix, text key, always-array option. No object gets the same key twice: on a clash the attribute becomes `@name` or the text `#text`, with a warning. Edge: mixed content, namespaces, repeated elements → arrays. Tests: fixtures; documented mapping inverse of JSON to XML where possible.
+**XML Viewer** (`tree`) — In: XML text or file. Out: collapsible tree of elements, attributes, namespace declarations, text, CDATA, comments, instructions and the XML declaration; copy XPath, value or source. How: shared XML parser, source ranges kept. Edge: default namespace → `*[local-name()='x']`, because a plain name matches nothing in XPath 1.0; text next to CDATA is one text node, as in the XPath data model; layout white space has no row. Err: first error with position; DOCTYPE refused. Sec: text nodes only. Lim: 10 MiB, 500,000 rows with attributes. Tests: every path evaluated by the browser's own XPath engine. Docs: prefixes, positions, what is left out.
 
 ### SQL
-**SQL Formatter** — In: SQL. Out: formatted SQL. Opt: dialect (standard, MySQL, PostgreSQL, SQL Server, SQLite …), keyword case, indent. How: `sql-formatter` candidate. Edge: unknown syntax → formatter must not drop tokens (test: token sequence preserved ignoring whitespace). Err: library parse errors surfaced with location. Tests: token-preservation property; dialect fixtures. Docs: formatting only — not validation or execution.
-**SQL Minifier** — Out: single-line SQL. Opt: remove comments (default on, except optimizer hints `/*+ … */` kept). How: tokenizer (same lib if exposed, else in-house). Edge: `--` comments need newline conversion, string literals with quotes/escapes per dialect, quoted identifiers. Tests: token-preservation property. Docs: dialect caveats.
+**SQL Formatter** — In: SQL. Out: formatted SQL. Opt: dialect (standard, PostgreSQL, MySQL, SQL Server), keyword case, indent. How: in-house tokenizer (ADR-040). Edge: unknown syntax → formatter must not drop tokens (test: token sequence preserved ignoring whitespace). Err: library parse errors surfaced with location. Tests: token-preservation property; dialect fixtures. Docs: formatting only — not validation or execution.
+**SQL Minifier** — Out: single-line SQL (`GO` keeps its own line for SQL Server). Opt: dialect (as SQL Formatter), remove comments (default on, except optimizer hints `/*+ … */` kept). How: tokenizer (same lib if exposed, else in-house). Edge: `--` comments need newline conversion, string literals with quotes/escapes per dialect, quoted identifiers. Tests: token-preservation property. Docs: dialect caveats.
 
 ### Encoding
 **Base64 Encoder** — In: text (UTF-8) or file bytes. Out: Base64. Opt: standard / URL-safe (RFC 4648 §5), padding, 76-char line wrap (MIME). How: platform (`btoa` on binary string is unsafe for non-Latin1 → use byte-based encoder). Edge: emoji, empty input, large files (worker). Tests: RFC 4648 test vectors. Docs: Base64 is encoding not encryption.
@@ -286,14 +289,14 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Hex to Text** (`transform`) — In: hex digits or text. Out: the other one. Opt: direction, separator, uppercase, invalid bytes. Edge: prefixes, odd digit count, invalid UTF-8. Lim: 10 MiB. Tests: round trip, positions. Docs: accepted formats.
 
 ### HTML
-**HTML Formatter** — In: HTML. Out: formatted HTML (text). Opt: indent, wrap width. How: Prettier standalone HTML (candidate; heavy, lazy-loaded) — evaluate size/worker compatibility first. Edge: `pre`/`textarea` content, inline elements whitespace, embedded script/style. Sec: never rendered. Tests: idempotence; fixture outputs. Docs: formatting may change whitespace-sensitive inline layout — stated.
+**HTML Formatter** — In: HTML. Out: formatted HTML (text). Opt: indent, wrap width. Elements with an optional end tag end where the HTML Standard says, without a warning. How: Prettier standalone HTML (candidate; heavy, lazy-loaded) — evaluate size/worker compatibility first. Edge: `pre`/`textarea` content, inline elements whitespace, embedded script/style. Sec: never rendered. Tests: idempotence; fixture outputs. Docs: formatting may change whitespace-sensitive inline layout — stated.
 **HTML Minifier** (deferral recommended) — see deferral table; spec to be written only if a library passes evaluation.
 **HTML Entity Encoder** — In: text. Out: entities. Opt: only `& < > " '` (minimal, default) / all non-ASCII numeric / named where available. Tests: round-trip with Decoder. Docs: which characters must be escaped in which context.
 **HTML Entity Decoder** — How: in-house HTML5 named-entity table + numeric references (no `innerHTML`/`DOMParser`). Edge: legacy entities without semicolon, invalid code points (replace per HTML spec), unknown names left as-is. Tests: WHATWG entity list fixtures. Docs: decoding rules.
 
 ### CSS
 **CSS Formatter** — How: Prettier standalone CSS (candidate). Opt: indent. Edge: comments, `@media`/`@supports`, custom properties. Tests: idempotence, fixtures. Docs: no semantic changes.
-**CSS Minifier** — How: `csso` or Lightning CSS WASM (candidates, evaluate size/browser support). Opt: restructure on/off (off = safe whitespace/comment removal only, default). Edge: `/*! preserved */` comments, custom properties, `calc()` spaces. Tests: fixtures; minified output parses. Docs: what each level removes.
+**CSS Minifier** — How: `csso` or Lightning CSS WASM (candidates, evaluate size/browser support). Opt: restructure on/off (off = safe whitespace/comment removal only, default). Edge: `/*! preserved */` comments, custom properties, `calc()` spaces. White space is removed only where it is known to have no meaning. Tests: fixtures; minified output parses. Docs: what each level removes.
 
 ### Generators (`generate`)
 **UUID Generator** — Out: list of UUIDs. Opt: version v4 (default) / v7; count (1–1000, limit benchmarked); uppercase; hyphens. How: `crypto.randomUUID` (v4); in-house v7 per RFC 9562 with monotonic counter within batch. Tests: format/version/variant bits; v7 ordering within batch. Docs: v4 vs v7 trade-offs.
@@ -301,12 +304,12 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Random String Generator** — Opt: charset presets/custom, length, count. Shares sampler. Tests/Docs as above, noting not for cryptographic keys unless length/charset adequate (entropy shown).
 
 ### Text
-**Case Converter** (`transform`) — Opt: UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE. How: in-house; word splitting via `Intl.Segmenter` + case-boundary rules. Edge: acronyms (`HTTPServer`), digits, non-Latin scripts (no case), locale (Turkish dotless i — default locale-independent). Tests: fixture table per mode. Docs: splitting rules.
+**Case Converter** (`transform`) — Opt: UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE. How: in-house; word splitting via `Intl.Segmenter` + case-boundary rules. Edge: acronyms (`HTTPServer`), digits, punctuation inside words (a dot splits, an apostrophe is dropped), non-Latin scripts (no case), locale (Turkish dotless i — default locale-independent). Tests: fixture table per mode. Docs: splitting rules.
 **Word Counter** (`stats`) — Out: words, characters (graphemes), characters without spaces, bytes (UTF-8), lines, paragraphs, sentences (approximate), reading time (assumption stated). How: `Intl.Segmenter`. Edge: CJK (no spaces), emoji sequences. Tests: fixtures incl. CJK/emoji. Docs: definitions of each metric.
-**Text Diff** (`compare`) — Opt: line/word/char granularity; ignore whitespace; ignore case. How: `diff` (jsdiff) candidate in worker. Lim: timeout + size limit. Tests: fixture diffs. Docs: algorithm (Myers) and limits.
+**Text Diff** (`compare`) — Opt: line/word/char granularity; ignore whitespace; ignore case. Auto-compare pauses above the soft limit, as in JSON Diff. How: `diff` (jsdiff) candidate in worker. Lim: timeout + size limit. Tests: fixture diffs. Docs: algorithm (Myers) and limits.
 
 ### YAML (shared: `yaml` candidate, core schema, alias-count cap, no custom tags)
-**YAML Formatter** — Opt: indent; preserve comments (default on, if library supports). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.
+**YAML Formatter** — Opt: indent; preserve comments (default on; a comment in an inline collection stays with its entry). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.
 **YAML to JSON** — Out: JSON (array for multi-document, opt). Edge: non-string keys (stringified + warning), timestamps (kept as strings in core schema), big ints, anchors. Tests: YAML test-suite subset (licence check) / fixtures. Docs: type mapping table.
 
 **HTML Viewer** (`transform` with its own preview panel, because only one tool needs it) — In: HTML text or file. Out: rendered static page. Opt: phone width (390 px). How: `srcdoc` frame, rules in ADR-050. Edge: fragments, pages with their own CSP, large pages. Lim: 2 MiB. Sec: SECURITY.md §3 exception. Tests: hostile page in every browser. Docs: what is shown and what is blocked.
@@ -314,6 +317,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 ### Developer utilities
 **Regex Tester** (`regex`) — In: pattern, flags, test text. Out: matches, groups (named), indices; optional replace preview. How: platform `RegExp` in worker with hard timeout; terminate on timeout. Edge: invalid pattern → error message from engine; zero-length matches; `v` flag availability per browser (feature-detect). Sec: ReDoS contained by timeout. Tests: fixtures; timeout test with catastrophic pattern. Docs: JavaScript flavour only; flag meanings.
-**Unix Timestamp Converter** (`form-convert`) — In: timestamp or date. Out: ISO 8601 UTC, local time, relative time, seconds/ms. Opt: unit (auto: ≥1e11 treated as ms — rule stated), time zone (Intl). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented.
-**Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 optional only if implemented). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly.
+**Unix Timestamp Converter** (`form-convert`) — In: timestamp or date, or up to 1,000 of them, one per line. Out: ISO 8601 UTC, local time, relative time, seconds/ms/µs; several lines give a table, with unreadable lines marked in place. Opt: unit (auto: ≥1e11 treated as ms, ≥1e14 as µs — rule stated), time zone (Intl), time of day (as entered, start or end of the day in the target zone; a date without a time names a day in that zone). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented.
+**Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 optional only if implemented). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), but both must match when either field starts with `*`, including `*/n` (Vixie cron and cronie), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly. **Builder** (`src/engines/cron-build/`, `CronBuilder.tsx`, passed to the form through `FormConvertConfig.extra`): form choices write the expression, and a typed expression sets the form when the form can show it exactly. Only steps that divide an hour or a day evenly are offered. `COMMON_SCHEDULES` feeds both the menu and the table on the page; a test keeps them equal.
 **Hash Generator** (`transform`) — In: text (UTF-8) or any file (raw bytes). Out: digest as hex or Base64. Opt: algorithm (SHA-256 default, SHA-384, SHA-512, SHA-1, MD5), format. How: in-house, synchronous. Edge: empty input, lone surrogates (rejected), CRLF in files kept. Lim: 10 MiB. Tests: published vectors and `node:crypto` comparison. Docs: hashing is not encryption; not for passwords.
+**Number Base Converter** (`form-convert`) — In: whole number or fraction, with optional sign, `0x`/`0b`/`0o` prefix and separators. Out: decimal, binary, octal, hex and one more base. Opt: input base (Auto by default), extra base, fixed width (8 to 128 bits), digit groups. How: in-house, exact `BigInt` fractions. Edge: digits without a prefix are decimal unless they contain A to F (stated above the result), decimal comma (rejected), fractions that never end (cut after 64 digits and marked). Lim: 4,096 characters. Tests: values from Python, round trip through all bases. Docs: detection rule, two's complement.

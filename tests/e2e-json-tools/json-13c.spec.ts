@@ -22,7 +22,7 @@ test('json-viewer: accessible tree navigation, search, path copy, CSP, screensho
   await expect(ws).toHaveAttribute('data-status', 'success');
   await page.getByRole('button', { name: 'Expand level' }).click();
   await page.getByRole('button', { name: 'Expand level' }).click();
-  await expect(ws.locator('[data-json-tree]')).toContainText('90071992547409931234');
+  await expect(ws.locator('[data-tree]')).toContainText('90071992547409931234');
 
   // Filter + Copy path
   await page.getByLabel('Filter JSON tree').fill('price');
@@ -92,4 +92,22 @@ test('json-diff: two independent editors, structural comparison, step navigation
         .analyze()
     ).violations,
   ).toEqual([]);
+});
+
+test('json-diff: Auto-compare pauses above the soft limit', async ({ page }) => {
+  await page.goto('/json-diff');
+  await expect(page.locator('[data-panel="right"] .cm-content')).toBeAttached();
+  await page.getByLabel('Auto-compare').check();
+  const json = JSON.stringify({ text: 'x'.repeat(300 * 1024) });
+  for (const side of ['left', 'right']) {
+    await page
+      .locator(`[data-panel="${side}"] input[type=file]`)
+      .setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(json) });
+  }
+  const paused = page.getByText('Auto-compare is paused for these large inputs');
+  await expect(paused).toBeVisible();
+  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'dirty');
+  await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();
+  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
+  await expect(paused).toHaveCount(0);
 });

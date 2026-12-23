@@ -9,7 +9,7 @@ export default {
   shortDescription: 'Lay out SQL clause by clause without touching strings or placeholders.',
   primaryCategory: 'sql-tools',
   secondaryCategories: [],
-  aliases: ['sql beautifier', 'pretty print sql', 'format sql'],
+  aliases: ['sql beautifier', 'pretty print sql', 'format sql', 'tsql formatter'],
   template: 'transform',
   io: { input: ['sql'], output: ['sql'] },
   relatedToolIds: ['sql-minifier'],
@@ -25,9 +25,9 @@ export default {
   },
   engine: { module: 'sql-format', worker: 'threshold' },
   seo: {
-    title: 'SQL Formatter Online – PostgreSQL & MySQL',
+    title: 'SQL Formatter: SQL Server, PostgreSQL, MySQL',
     description:
-      'Lay out a long SQL query clause by clause for PostgreSQL, MySQL or standard SQL. Strings and placeholders stay as written, and nothing is executed.',
+      'Lay out a long SQL query clause by clause for SQL Server, PostgreSQL, MySQL or standard SQL. Strings stay as written and nothing is executed.',
   },
   references: [
     {
@@ -37,6 +37,10 @@ export default {
     {
       title: 'MySQL 8.4 Language Structure & Comment Syntax',
       url: 'https://dev.mysql.com/doc/refman/8.4/en/language-structure.html',
+    },
+    {
+      title: 'Transact-SQL Reserved Keywords',
+      url: 'https://learn.microsoft.com/en-us/sql/t-sql/language-elements/reserved-keywords-transact-sql',
     },
   ],
 } satisfies ToolDefinition;

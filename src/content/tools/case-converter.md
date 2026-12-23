@@ -8,12 +8,12 @@ showExampleSizes: false
 definition: |-
   Renaming a list of database columns into JavaScript properties by hand is slow and easy to get wrong. Case Converter rewrites each line in the style you choose.
 
-  It splits words at spaces, hyphens, underscores, changes from small to capital letters and digits. UPPERCASE, lowercase, Title Case and Sentence case are for ordinary text.
+  It splits words at spaces, punctuation, changes from small to capital letters and digits. UPPERCASE, lowercase, Title Case and Sentence case are for ordinary text.
 steps:
   - Paste names or text into Input text, or upload a file.
   - Pick a style under Case style. camelCase is selected first.
   - Select Convert Case, or press Ctrl+Enter (⌘+Enter on a Mac).
-  - Check names with dots or apostrophes, then copy the result.
+  - Check acronyms and names with digits, then copy the result.
 examples:
   - title: Mixed identifiers to camelCase
     input: |
@@ -47,9 +47,11 @@ review:
   date: 2026-12-22
 ---
 
-## Check dots and apostrophes
+## Dots, apostrophes and digits
 
-A dot or apostrophe inside a word is not treated as a separator. In snake_case, `user.email` stays `user.email`, and `it's` stays `it's`. Neither is a valid identifier in most languages, so replace those characters before converting.
+In the five programming styles, a dot separates words and an apostrophe is dropped. In snake_case, `user.email` becomes `user_email`, and `it's` becomes `its`.
+
+A name that starts with a digit keeps it: `2nd try` becomes `2_nd_try`. Most languages do not allow that as a variable name, so add a letter or an underscore in front.
 
 Which style is usual where: camelCase for JavaScript variables, PascalCase for class names, snake_case for Python and SQL, kebab-case for URLs and CSS, CONSTANT_CASE for environment variables.
 

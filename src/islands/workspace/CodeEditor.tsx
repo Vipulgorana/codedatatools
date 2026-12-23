@@ -100,7 +100,6 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
     mount.style.height = '100%';
     shadow.append(mount);
 
-    const languageExtension: Extension = getLanguageExtension(init.language);
     const extensions: Extension[] = [
       cdtTheme,
       diagnostic.current.of([]),
@@ -109,7 +108,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
       drawSelection(),
       highlightActiveLine(),
       highlightActiveLineGutter(),
-      languageCompartment.current.of(languageExtension),
+      languageCompartment.current.of(getLanguageExtension(init.language)),
       wrapCompartment.current.of(init.wrap ? EditorView.lineWrapping : []),
       darkCompartment.current.of(EditorView.darkTheme.of(init.dark)),
       EditorView.contentAttributes.of({
@@ -133,7 +132,9 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
             queueMicrotask(() =>
               viewRef.current?.dispatch({
                 effects: [
-                  languageCompartment.current.reconfigure(tooBig ? [] : languageExtension),
+                  languageCompartment.current.reconfigure(
+                    tooBig ? [] : getLanguageExtension(callbacks.current.language),
+                  ),
                   ...(!init.readOnly
                     ? [undoHistory.current.reconfigure(tooBig ? [] : history())]
                     : []),
@@ -229,6 +230,13 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
       effects: wrapCompartment.current.reconfigure(props.wrap ? EditorView.lineWrapping : []),
     });
   }, [props.wrap]);
+
+  useEffect(() => {
+    if (degraded.current) return;
+    viewRef.current?.dispatch({
+      effects: languageCompartment.current.reconfigure(getLanguageExtension(props.language)),
+    });
+  }, [props.language]);
 
   useEffect(() => {
     viewRef.current?.dispatch({

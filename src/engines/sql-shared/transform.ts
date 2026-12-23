@@ -4,10 +4,13 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import {
   SQL_CLAUSE_KEYWORDS,
   SQL_MAX_OUTPUT_BYTES,
+  SQL_MAX_PAREN_DEPTH,
   tokenizeSql,
+  toSqlDialect,
   type SqlDialect,
   type SqlToken,
 } from './tokenizer';
+import { isTsqlKeyword, planTsqlLayout, tsqlSpaceBeforeParen } from './tsql';
 
 export type SqlKeywordCase = 'upper' | 'lower' | 'preserve';
 export type SqlIndentChoice = '2' | '4' | 'tab';
@@ -59,7 +62,7 @@ function isWordLike(t: SqlToken): boolean {
   return t.kind === 'word' || t.kind === 'number' || t.kind === 'placeholder';
 }
 
-function needsSpaceBetween(prev: SqlToken, next: SqlToken): boolean {
+function needsSpaceBetween(prev: SqlToken, next: SqlToken, dialect: SqlDialect): boolean {
   if (prev.kind === 'comment-line') return false;
   if (prev.kind === 'punct' && (prev.raw === '(' || prev.raw === '.')) return false;
   if (
@@ -70,7 +73,9 @@ function needsSpaceBetween(prev: SqlToken, next: SqlToken): boolean {
   }
   if (prev.kind === 'ident-quoted' && next.kind === 'punct' && next.raw === '(') return false;
   if (prev.kind === 'word' && next.kind === 'punct' && next.raw === '(') {
-    return SQL_CLAUSE_KEYWORDS.has(prev.raw.toUpperCase());
+    return dialect === 'tsql'
+      ? tsqlSpaceBeforeParen(prev.raw)
+      : SQL_CLAUSE_KEYWORDS.has(prev.raw.toUpperCase());
   }
   if (prev.kind === 'operator' && prev.raw === '::' && next.kind === 'word') return false;
   if (
@@ -122,11 +127,23 @@ function needsSpaceBetween(prev: SqlToken, next: SqlToken): boolean {
   return true;
 }
 
-function tokenText(tok: SqlToken, keywordCase: SqlKeywordCase, prev: SqlToken | undefined): string {
-  if (tok.kind !== 'word' || keywordCase === 'preserve') return tok.raw;
-  if (prev && prev.kind === 'punct' && prev.raw === '.') return tok.raw;
+function tokenText(
+  tokens: readonly SqlToken[],
+  i: number,
+  keywordCase: SqlKeywordCase,
+  dialect: SqlDialect,
+): string {
+  const tok = tokens[i];
+  if (!tok) return '';
+  if (keywordCase === 'preserve' || (tok.kind !== 'word' && tok.kind !== 'batch')) return tok.raw;
   const upper = tok.raw.toUpperCase();
-  if (!SQL_CLAUSE_KEYWORDS.has(upper)) return tok.raw;
+  if (tok.kind === 'word') {
+    const prev = tokens[i - 1];
+    if (prev && prev.kind === 'punct' && prev.raw === '.') return tok.raw;
+    const isKeyword =
+      dialect === 'tsql' ? isTsqlKeyword(tokens, i) : SQL_CLAUSE_KEYWORDS.has(upper);
+    if (!isKeyword) return tok.raw;
+  }
   return keywordCase === 'upper' ? upper : tok.raw.toLowerCase();
 }
 
@@ -158,7 +175,7 @@ function verifyTokenInvariant(
     const a = expected[i];
     const b = actual[i];
     if (!a || !b || a.kind !== b.kind) return false;
-    if (a.kind === 'word' && opts.keywordCase !== 'preserve') {
+    if ((a.kind === 'word' || a.kind === 'batch') && opts.keywordCase !== 'preserve') {
       if (a.raw.toLowerCase() !== b.raw.toLowerCase()) return false;
     } else if (a.raw !== b.raw) {
       return false;
@@ -176,8 +193,7 @@ export function transformSql(
   options: SqlTransformOptions,
   ctx?: EngineContext,
 ): EngineResult {
-  const dialect: SqlDialect =
-    options.dialect === 'postgresql' || options.dialect === 'mysql' ? options.dialect : 'standard';
+  const dialect = toSqlDialect(options.dialect);
   const parsed = tokenizeSql(input, dialect, ctx);
   if (!parsed.ok) return parsed;
 
@@ -216,10 +232,10 @@ export function transformSql(
       if (!tok) continue;
       const prev = i > 0 ? keptTokens[i - 1] : undefined;
       if (prev) {
-        if (prev.kind === 'comment-line') {
+        if (prev.kind === 'comment-line' || prev.kind === 'batch' || tok.kind === 'batch') {
           const err = push('\n');
           if (err) return { ok: false, diagnostics: [err] };
-        } else if (needsSpaceBetween(prev, tok)) {
+        } else if (needsSpaceBetween(prev, tok, dialect)) {
           const err = push(' ');
           if (err) return { ok: false, diagnostics: [err] };
         }
@@ -230,9 +246,12 @@ export function transformSql(
   } else {
     let parenDepth = 0;
     let atLineStart = true;
+    const tsql = dialect === 'tsql' ? planTsqlLayout(keptTokens) : null;
 
-    const emitNewline = (depth: number): Diagnostic | null => {
+    /** Starts the line on which token `at` will stand. */
+    const emitNewline = (at: number): Diagnostic | null => {
       atLineStart = true;
+      const depth = Math.min(parenDepth + (tsql?.block[at] ?? 0), SQL_MAX_PAREN_DEPTH);
       return push('\n' + indentUnit.repeat(depth));
     };
 
@@ -267,48 +286,49 @@ export function transformSql(
         (upper === 'ALL' && prevUpper === 'UNION');
 
       const notAfterDot = !(prev?.kind === 'punct' && prev.raw === '.');
-      if (
-        prev &&
-        !atLineStart &&
-        tok.kind === 'word' &&
-        notAfterDot &&
-        LINE_START_CLAUSES.has(upper) &&
-        !isCompoundSecond &&
-        !(upper === 'AND' && prevUpper === 'BETWEEN')
-      ) {
+      const startsLine = tsql
+        ? tsql.newline[i] === 1 || tok.kind === 'batch'
+        : tok.kind === 'word' &&
+          notAfterDot &&
+          LINE_START_CLAUSES.has(upper) &&
+          !isCompoundSecond &&
+          !(upper === 'AND' && prevUpper === 'BETWEEN');
+      if (prev && !atLineStart && startsLine) {
         // Keep `BETWEEN ... AND ...` inline when paired cleanly? Simple clause newline check:
-        const nlErr = emitNewline(parenDepth);
+        const nlErr = emitNewline(i);
         if (nlErr) return { ok: false, diagnostics: [nlErr] };
       }
 
       if (prev && prev.kind === 'comment-line' && !atLineStart) {
-        const nlErr = emitNewline(parenDepth);
+        const nlErr = emitNewline(i);
         if (nlErr) return { ok: false, diagnostics: [nlErr] };
       }
 
-      if (prev && !atLineStart && needsSpaceBetween(prev, tok)) {
+      if (prev && !atLineStart && needsSpaceBetween(prev, tok, dialect)) {
         const spErr = push(' ');
         if (spErr) return { ok: false, diagnostics: [spErr] };
       }
 
-      const tokErr = push(tokenText(tok, keywordCase, prev));
+      const tokErr = push(tokenText(keptTokens, i, keywordCase, dialect));
       if (tokErr) return { ok: false, diagnostics: [tokErr] };
       atLineStart = false;
 
       if (tok.kind === 'punct' && tok.raw === '(') {
         parenDepth++;
         if (next && next.kind === 'word' && next.raw.toUpperCase() === 'SELECT') {
-          const nlErr = emitNewline(parenDepth);
+          const nlErr = emitNewline(i + 1);
           if (nlErr) return { ok: false, diagnostics: [nlErr] };
         }
-      } else if (tok.kind === 'punct' && tok.raw === ';') {
+      } else if ((tok.kind === 'punct' && tok.raw === ';') || tok.kind === 'batch') {
         if (next) {
-          const nlErr = push('\n\n');
+          // Inside a BEGIN block, and before GO, statements stay together without a blank line.
+          const together = next.kind === 'batch' || (tsql?.block[i] ?? 0) > 0;
+          const nlErr = together ? emitNewline(i + 1) : push('\n\n');
           if (nlErr) return { ok: false, diagnostics: [nlErr] };
           atLineStart = true;
         }
       } else if (tok.kind === 'comment-line' && next) {
-        const nlErr = emitNewline(parenDepth);
+        const nlErr = emitNewline(i + 1);
         if (nlErr) return { ok: false, diagnostics: [nlErr] };
       }
     }

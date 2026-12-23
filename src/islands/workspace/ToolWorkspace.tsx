@@ -55,6 +55,8 @@ export interface WorkspaceConfig {
   inputLabel: string;
   outputLabel: string;
   language: EditorLanguage;
+  /** Highlighting that depends on an option, such as the SQL dialect. Replaces `language`. */
+  languageForOptions?: (options: Record<string, unknown>) => EditorLanguage;
   /** Output editor language when different from `language` (e.g. JSON input → YAML/CSV/XML output). */
   outputLanguage?: EditorLanguage;
   /** 'editor' (default) renders read-only CodeMirror; 'report' renders plain text summary without an output editor. */
@@ -870,7 +872,7 @@ export function ToolWorkspace<O>({
                 ref={editorIn}
                 errorOffset={firstError?.offset}
                 label={config.inputLabel}
-                language={config.language}
+                language={config.languageForOptions?.(optionValues) ?? config.language}
                 wrap={wrapInput}
                 dark={dark}
                 placeholder={config.inputPlaceholder}
@@ -1024,7 +1026,11 @@ export function ToolWorkspace<O>({
             ) : (
               <CodeEditor
                 label={config.outputLabel}
-                language={config.outputLanguage ?? config.language}
+                language={
+                  config.outputLanguage ??
+                  config.languageForOptions?.(optionValues) ??
+                  config.language
+                }
                 readOnly
                 wrap={wrapOutput}
                 dark={dark}

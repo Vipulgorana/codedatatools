@@ -9,12 +9,12 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | ~~Prompt 04~~ | **Resolved:** ADR-005 Material Symbols; D1 contrast corrections approved and implemented; screenshots in `design/mockups/`; logo source supplied |
 | Prompt 08 (resolved) | ADR-019 records founder approval of the category slug pattern and names. |
 | Prompt 07 (resolved) | ADR-004 records the founder’s choice of React. ADR-035 keeps discovery interactions in plain TypeScript. |
-| Prompt 08 | Q6 contact / security / request-tool mechanism; D3 homepage H1 |
+| Prompt 08 | Q6 contact and security: resolved 2026-12-22. D3 homepage H1: default applied |
 | Prompt 09 | D7 palette recent searches |
 | Prompt 10 | D10 mobile action bar; D8 Share semantics |
 | Prompt 11 | D4 minifier option toggles |
-| Prompt 13 | ADR-028 research timing; D13 deferrals (JSON Repair, JSON to TypeScript); split of Prompt 13 (TASKS.md) |
-| Prompt 15 | ADR-016 encoder/decoder pages |
+| Prompt 13 (overtaken) | ADR-028: catalogue built first, first research pass 2026-12-22. D13: JSON Repair and JSON to TypeScript were built. Prompt 13 was not split |
+| Prompt 15 (recorded) | ADR-016: separate encoder and decoder pages. Accepted 2026-12-22 |
 | Prompt 16 (recorded) | `ADR-041` / `ADR-042`: D13 HTML Minifier deferred. Accepted by the founder 2026-12-22 |
 | Prompt 18 (recorded) | `ADR-045` (YAML in-house Core Schema vs `yaml@2.9.1`) & `ADR-046` (5-field POSIX cron parser vs deps): both zero-dep in-house. Accepted by the founder 2026-12-22 |
 | Prompt 23 | Q5 legal review; D14 launch timing |
@@ -40,7 +40,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | T11 | Single-maintainer bus factor | High | Medium | Docs-first approach, ADRs, tests |
 | T12 | Mockup–catalogue mismatch (217 tools shown vs 40) leads to UI that looks empty | Medium | Low–Medium | Design check of small-count states in T1.4a |
 | T13 | Schedule: full roadmap is ~845–1,365 h vs earlier provisional 148–259 h (TASKS.md §Estimates) | High | High | Re-estimate after Prompt 12; consider D14/D13 scope options |
-| T14 | Building all 40 tools before keyword validation (research at Prompt 26) | Medium | High | ADR-028 |
+| T14 | Building all 40 tools before keyword validation (research at Prompt 26) | Medium | High | **Happened:** the catalogue was built first. A first research pass followed on 2026-12-22 (SEO_RESEARCH.md); new tools now need demand evidence and founder approval |
 | T15 | AI-generated code passes tests that assert mocks rather than behaviour | Medium | Medium | AGENTS R15, independent fixtures, review |
 | T16 | Unverified whether `_headers`/`_redirects` are still applied if listed in `.assetsignore`; currently not ignored, so they are publicly readable (harmless content) | Low | Low | Verify on first preview deploy (Prompt 07) |
 | T17 | `pnpm audit --prod`: 3 **moderate** advisories in `css-what@7.0.0` (patched ≥8.1.0) via astro@7.5.1 → svgo@4.1.0 → css-select@6.0.0 (re-reviewed Prompt 04). Exposure: svgo runs only at build time when `.svg` files are imported as components; the project imports none (logo/icons are generated path data), and nothing reaches browsers. Advisories concern untrusted/deeply nested selectors — not a input we supply. CI gate stays high+. | Low | Low | Do not force a css-what override (major version jump could break svgo). Upgrade when Astro/svgo ship a fix; re-check each dependency update. Re-checked in Prompt 20 (2026-12-22): the latest `svgo` (4.1.0) still requires `css-what` ^7, so no fix is available |
@@ -57,7 +57,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | T34 | "compress json" returns 1 result vs 3 illustrative rows in the Stitch palette (AND semantics) | Certain | Low | Intentional; revisit with usability feedback, not by loosening ranking blindly |
 | T35 | localStorage history is per-browser and unencrypted; it contains only tool IDs/timestamps, but a shared computer reveals which tools were used | Low | Low | Clear history/favorites controls on the homepage; documented in the privacy policy (Prompt 23) |
 | T36 | Search on low-end mobile is slower than the desktop benchmark | Low | Low | Measured in Prompt 22 with 4× CPU throttling: p95 12.5 ms at 500 tools (TESTING.md §27). No action needed |
-| T24 | Catalogue metadata (aliases, short descriptions, related tools, featured flags) was written from TOOLS.md and Stitch screens without keyword research | Medium | Low–Medium | Review in Prompt 19 / with ADR-028 research; all are one-file edits |
+| T24 | Catalogue metadata (aliases, short descriptions, related tools, featured flags) was written from TOOLS.md and Stitch screens without keyword research | Medium | Low–Medium | Titles were aligned with searched wording on 2026-12-22 (Prompt 26); all are one-file edits |
 | T22 | Inline logo SVG repeated in header + footer | Low (measured) | Low | **Measured Prompt 07:** full page HTML 24 KB raw / 6.9 KB gzip including both logos; acceptable, no change |
 | T23 | Self-hosted fonts load with `swap` without metric-matched fallbacks → possible CLS | Low (mitigated) | Low–Medium | **Mitigated in Prompt 12:** Latin WOFF2 fonts preloaded in `BaseLayout.astro` (≤2 fonts) with `Inter Fallback` / `JetBrains Mono Fallback` `size-adjust` metrics; Lighthouse CLS = `0` on `/`, `/tools`, `/json-tools`, `/json-minifier`, `/guides/json-minification` |
 | T37 | Case Converter is slow on large text with accents or other non-ASCII letters: up to about 16 s for 10 MiB (`Intl.Segmenter`) | Low | Low | **Mitigated 2026-12-22:** plain English text now takes about 3 s for 10 MiB, down from 30 s (TESTING.md §32). Large inputs run in a worker and can be cancelled. Lower the 10 MiB limit if slow devices still reach the 30 s timeout |
@@ -103,20 +103,16 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | D12 | Dark `primary-hover` not specified | `#93C5FD` pending approval |
 | D13 | Defer JSON Repair, HTML Minifier, JSON to TypeScript (TOOLS.md deferral table) | HTML Minifier deferred (`ADR-042`, accepted 2026-12-22); JSON Repair and JSON to TypeScript built |
 | D14 | Earlier production launch with ~13 tools vs launch at Prompt 23 | Launch at Prompt 23 (founder roadmap) |
-| D15 | Standalone wordmark/lockup SVG (e.g. for OG image): original letter counters are white-filled paths, so dark/transparent variants need letter+counter paths combined with `fill-rule="evenodd"` (geometry-preserving but a structural change) or a designer-supplied file | No lockup SVG; header/footer use symbol + live text (matches Stitch). Needed before an OG image is produced (Prompt 06) |
+| D15 | Standalone wordmark/lockup SVG (e.g. for OG image): original letter counters are white-filled paths, so dark/transparent variants need letter+counter paths combined with `fill-rule="evenodd"` (geometry-preserving but a structural change) or a designer-supplied file | No lockup SVG; header/footer use symbol + live text (matches Stitch). The sharing image (DESIGN.md §3.8) also uses the symbol + live text, so it did not need the lockup |
 | D16 | Original logo contains a C2PA content-credentials block | **Resolved (Prompt 05):** original preserved with its manifest; derivatives don't copy it and are documented in `design/brand-assets/DERIVATIVES.md` |
 
 ## Open questions (Q-series)
 | ID | Question | Impact |
 |---|---|---|
-| Q1 | Keyword & competitor research: which tools/intents first, combined vs separate pages | Wave order, ADR-016, content priorities |
+| Q1 | Keyword & competitor research: which tools/intents first, combined vs separate pages. **First pass done 2026-12-22** (SEO_RESEARCH.md; ADR-016 pairs kept). Open: volumes and KD | Wave order, ADR-016, content priorities |
 | Q2 | Is a premium tier planned within 12 months? | Would require accounts/backend ADR; affects nothing in Phase 1 |
 | Q3 | Current AdSense consent/CMP and placement policy requirements; iframe isolation compatibility. **Researched 2026-12-22** (ADS_RESEARCH.md): a certified CMP is needed for personalised ads in the EEA, UK and Switzerland. Open: whether Google accepts an ad page that frames its own editor (matters only for ADR-012 option c), and the legal questions on limited ads and the DPDP Rules (Q5) | ADR-012 |
 | Q4 | AI crawler policy in robots.txt | Default allow |
 | Q5 | Legal review of privacy policy/terms. Operator: an individual in India (founder, 2026-12-22). The pages are written and published in the repository without a legal review; the open questions are in `docs/legal/README.md`. The founder approved merging the second revision on 2026-12-22 (PR 25) | Founder decides whether to launch without the review |
 | Q6 | Security contact **resolved 2026-12-22:** `security@codedatatools.com`, published in security.txt. General contact, bugs and requests: `support@codedatatools.com` (founder, 2026-12-22). The founder confirmed that both mailboxes receive mail, and later that day the plan to set up Cloudflare Email Routing for them, so test both again before launch | Footer pages |
 | Q7 | Analytics need at launch (default: none) | ADR-011 |
-
-Prompt 14 XML & SQL implementation (2026-12-18): Implemented all 4 XML tools (`xml-formatter`, `xml-minifier`, `xml-validator`, `xml-to-json`) and 2 SQL tools (`sql-formatter`, `sql-minifier`) with zero new dependencies (`ADR-040`), keeping all 6 tools and their documentation as `draft` pending founder review (`18` implemented, `12` published, `28` drafts, `22` remaining unimplemented). Hosted PR CI verification and founder publication approval remain before Prompt 15.
-
-Prompt 15 Encoding & Decoding implementation (2026-12-18): Implemented all 5 encoding tools (`base64-encoder`, `base64-decoder`, `url-encoder`, `url-decoder`, `jwt-decoder`) with zero new dependencies, keeping all 5 tools and docs as `draft` behind dev review mode (`40` registered, `23` implemented, `12` published, `28` drafts, `17` remaining unimplemented). Separate paired pages with header `"Switch to Encoder/Decoder"` links follow `ADR-016` pending Semrush/GKP keyword pairing evidence (`ADR-028`).
