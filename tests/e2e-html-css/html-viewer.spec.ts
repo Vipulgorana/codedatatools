@@ -71,7 +71,7 @@ test('html-viewer: only this route gets the relaxed style policy', async ({ requ
   expect(viewer.filter((d) => !site.includes(d))).toEqual([
     "style-src 'self' 'unsafe-inline'",
     // No 'self': Firefox can start image loads before the preview's own policy applies.
-    'img-src data: blob: https://codedatatools.com/brand/logo-symbol-light.svg https://codedatatools.com/brand/logo-symbol-dark.svg https://codedatatools.com/brand/apple-touch-icon.png',
+    'img-src data: blob:',
     "frame-src 'none'",
   ]);
   expect(site.filter((d) => !viewer.includes(d))).toEqual([

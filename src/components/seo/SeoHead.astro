@@ -4,10 +4,13 @@
  *   <head><SeoHead seo={toolSeo({...})} /></head>
  * Social image: none yet (OG image asset pending, RISKS D15) — so twitter:card is "summary".
  */
+import { readFileSync } from 'node:fs';
 import type { PageSeo } from '../../seo/meta';
 import { fullTitle } from '../../seo/meta';
-import { OG_LOCALE, SITE_NAME } from '../../seo/site';
+import { OG_LOCALE, SITE_NAME, absoluteUrl } from '../../seo/site';
 import { serializeJsonLd } from '../../seo/jsonld';
+import htmlViewer from '../../registry/tools/html-viewer';
+import { toolPath } from '../../registry/queries';
 import JsonLd from './JsonLd.astro';
 
 interface Props {
@@ -16,6 +19,17 @@ interface Props {
 const { seo } = Astro.props;
 const title = fullTitle(seo.title);
 const jsonLd = serializeJsonLd(seo.jsonLd);
+
+// HTML Viewer's policy allows no image files, not even ours (ADR-050), so that page embeds its icons.
+const embedIcons = seo.canonical === absoluteUrl(toolPath(htmlViewer));
+const icon = (file: string) => {
+  if (!embedIcons) return `/brand/${file}`;
+  const bytes = readFileSync(`public/brand/${file}`);
+  // Text rather than base64 for SVG: the two are nearly equal, so they compress to about one.
+  return file.endsWith('.svg')
+    ? `data:image/svg+xml,${encodeURIComponent(bytes.toString('utf8'))}`
+    : `data:image/png;base64,${bytes.toString('base64')}`;
+};
 ---
 
 <meta charset="utf-8" />
@@ -38,14 +52,14 @@ const jsonLd = serializeJsonLd(seo.jsonLd);
 <link
   rel="icon"
   type="image/svg+xml"
-  href="/brand/logo-symbol-light.svg"
+  href={icon('logo-symbol-light.svg')}
   media="(prefers-color-scheme: light)"
 />
 <link
   rel="icon"
   type="image/svg+xml"
-  href="/brand/logo-symbol-dark.svg"
+  href={icon('logo-symbol-dark.svg')}
   media="(prefers-color-scheme: dark)"
 />
-<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+<link rel="apple-touch-icon" href={icon('apple-touch-icon.png')} />
 {jsonLd && <JsonLd json={jsonLd} />}

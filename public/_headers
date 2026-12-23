@@ -23,8 +23,8 @@
 
 # ADR-050: the preview frame inherits this page's policy, and pasted pages need their inline styles.
 # Images leave out 'self' because Firefox starts loading a pasted page's images before the preview's own
-# policy applies. Only the tab icons are listed, by exact address, so off production they are blocked.
+# policy applies. The page embeds its own tab icons instead (SeoHead.astro).
 # `!` drops the policy above first; without it both would apply.
 /html-viewer
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob: https://codedatatools.com/brand/logo-symbol-light.svg https://codedatatools.com/brand/logo-symbol-dark.svg https://codedatatools.com/brand/apple-touch-icon.png; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
