@@ -104,7 +104,7 @@ Traffic estimates vary by source: for `jsonformatter.org` in November 2026, Semr
 |---|---|---|
 | No guide outside JSON | "what is a cron job" 110,000 and "what is a cron expression" 49,500 US/mo (crontab.guru) | Guide: how to read a cron expression |
 | Cron Expression Parser cannot build a schedule | UptimeRobot offers a field builder, common examples and Quartz | Done 2026-12-23: builder and example table on the same page. Quartz is still not supported |
-| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Extend the tool |
+| Unix Timestamp Converter has no microseconds, batch input or start/end of day | epochconverter.com offers all of them | Built 2026-12-23 (TESTING.md §37) |
 | Base64 Decoder never previews images | CodeBeautify lists Base64 to Image and Image to Base64 as popular | See the shortlist; needs a security decision |
 | SQL Formatter had three dialects | T-SQL was out of scope in v1 | Done 2026-12-23: SQL Server added at the founder's request, before launch data |
 | Encoding pages have no guide | base64 family above | Guide: Base64 encoding is not encryption |

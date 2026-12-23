@@ -465,3 +465,11 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Browser:** `tests/e2e-yaml-advanced/number-base.spec.ts` checks a 64-bit value, every option, the download, an error, 320 px and axe.
 - **Speed** (Node 22.24, Linux container, median of 7, 4,096 characters): a decimal whole number takes 1.3 ms. The slowest input found, a base-36 fraction, takes 76 ms. The limit keeps typing responsive, because conversion runs on the page itself.
 - **Not covered:** phones were not benchmarked, and no screen reader was used.
+
+## 37. Unix Timestamp Converter: microseconds, several lines, day boundaries (2026-12-23)
+
+- **Microseconds:** values are held as whole microseconds in a `BigInt`, so decimals and 16-digit numbers keep every digit. In Auto, numbers from `1e14` are now microseconds. Before, they were read as milliseconds after the year 5138.
+- **Corrected:** seconds and milliseconds before 1970 are rounded down, as POSIX and the ISO line do. `-1.5` seconds gave `-1` and now gives `-2`. Decimals beyond a millisecond were rounded or dropped.
+- **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
+- **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
+- **Not covered:** physical devices and screen readers.

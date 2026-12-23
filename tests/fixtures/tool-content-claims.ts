@@ -588,6 +588,18 @@ export const claims: readonly Claim[] = [
     input: '2023',
     contains: ['Unix seconds: 2023'],
   },
+  {
+    tool: 'unix-timestamp-converter',
+    input: '2026-03-08',
+    options: { day: 'start', timeZone: 'America/New_York' },
+    contains: ['Unix seconds: 1772946000', 'ISO 8601 (UTC): 2026-03-08T05:00:00.000Z'],
+  },
+  {
+    tool: 'unix-timestamp-converter',
+    input: '2026-03-08',
+    options: { day: 'end', timeZone: 'America/New_York' },
+    contains: ['Unix seconds: 1773028799'],
+  },
   // number-base-converter
   {
     tool: 'number-base-converter',
