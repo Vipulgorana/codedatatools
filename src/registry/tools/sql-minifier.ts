@@ -38,5 +38,9 @@ export default {
       title: 'MySQL 8.4 Optimizer Hints Syntax',
       url: 'https://dev.mysql.com/doc/refman/8.4/en/optimizer-hints.html',
     },
+    {
+      title: 'SQL Server GO Command',
+      url: 'https://learn.microsoft.com/en-us/sql/t-sql/language-elements/sql-server-utilities-statements-go',
+    },
   ],
 } satisfies ToolDefinition;

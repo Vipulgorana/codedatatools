@@ -307,6 +307,12 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision & authorization boundary:** Implement in-house pure TypeScript XML and SQL engines plus `@codemirror/language` `StreamLanguage` definitions with **zero new runtime or dev dependencies**, remaining strictly inside existing founder-approved dependency scope until explicit founder review in PR.
 
+**Addition (2026-12-23, founder request): SQL Server dialect.** Both SQL tools accept `tsql`, still in-house.
+- `GO` alone on a line is its own token and always gets its own line, because on a shared line SQL Server reads it as a column alias. sqlcmd commands (`:setvar`, `:r`) are not supported.
+- Only reserved T-SQL keywords, and a few other words where the context leaves no doubt, change case. SQL Server databases can be case-sensitive, so changing a word that may be a column name could break the query.
+- Line starts and `BEGIN … END` indentation come from `src/engines/sql-shared/tsql.ts`. The output of the other dialects is unchanged.
+- Editor highlighting can follow an option (`languageForOptions` in `WorkspaceConfig`), because `#` starts a comment in MySQL and a temporary table name in SQL Server.
+
 ## ADR-041 Prompt 16 HTML & CSS formatter/minifier dependency evaluation — Accepted (founder, 2026-12-22; Prompt 16)
 
 **Context (`AGENTS R3`, `TOOLS.md §3 & §6`, Prompt 16B–16D).** Adopting any external runtime package requires explicit founder sign-off. We evaluated existing candidates on disk and npm against size, worker compatibility, spec fidelity, and security before implementing HTML Formatter, CSS Formatter, and CSS Minifier:

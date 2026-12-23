@@ -19,6 +19,7 @@ export function SqlFormatter({
     inputLabel: 'Input SQL',
     outputLabel: 'Formatted SQL',
     language: 'sql',
+    languageForOptions: (o) => (o.dialect === 'tsql' ? 'tsql' : 'sql'),
     sampleInput: sample,
     processLabel: 'Format SQL',
     processIcon: 'database',
@@ -28,7 +29,7 @@ export function SqlFormatter({
     downloadUploadedSuffix: '.formatted.sql',
     downloadMime: 'application/sql;charset=utf-8',
     accept: '.sql,application/sql,text/plain',
-    inputPlaceholder: 'Paste Standard SQL, PostgreSQL, or MySQL queries, or drop a .sql file',
+    inputPlaceholder: 'Paste a SQL query and choose its dialect, or drop a .sql file',
     outputPlaceholder: 'Formatted SQL will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
@@ -42,6 +43,7 @@ export function SqlFormatter({
           { value: 'standard', label: 'Standard SQL' },
           { value: 'postgresql', label: 'PostgreSQL' },
           { value: 'mysql', label: 'MySQL' },
+          { value: 'tsql', label: 'SQL Server' },
         ],
       },
       {

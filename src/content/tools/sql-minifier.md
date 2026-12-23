@@ -23,7 +23,7 @@ examples:
     note: 'The two minus signs keep a space between them, because -- would start a comment. Both statements keep their semicolons.'
 options:
   - name: Dialect
-    description: Standard SQL, PostgreSQL or MySQL. It decides what counts as a string or a comment.
+    description: Standard SQL, PostgreSQL, MySQL or SQL Server. It decides what counts as a name, a string or a comment.
   - name: Remove comments
     description: On by default. Optimizer hints and MySQL /*! */ comments are kept either way.
 errorReference:
@@ -34,7 +34,7 @@ errorReference:
   - code: SQL_UNTERMINATED_DOLLAR_QUOTE
     description: 'PostgreSQL dollar-quoted body ($tag$...$tag$) is unclosed.'
   - code: SQL_UNTERMINATED_IDENTIFIER
-    description: 'Quoted identifier missing closing quote or backtick.'
+    description: 'Quoted identifier missing closing quote, backtick or square bracket.'
   - code: SQL_UNTERMINATED_COMMENT
     description: 'Block comment /* ... */ is unclosed.'
   - code: SQL_UNBALANCED_PARENS
@@ -59,7 +59,7 @@ faq:
   - question: Does a shorter query run faster?
     answer: 'Not noticeably. The database parses it into the same plan. Minify for transport and storage, not for speed.'
   - question: Why is the output still on two lines?
-    answer: 'Remove comments is off and the script has a line comment. The line break after it has to stay, or the rest of the query would be commented out.'
+    answer: 'Remove comments is off and the script has a line comment. The line break after it has to stay, or the rest of the query would be commented out. In SQL Server scripts, GO also keeps its own line.'
   - question: Can I minify several statements at once?
     answer: 'Yes. They stay in order, separated by their semicolons, on the same line.'
   - question: Does it hide or protect my query?
@@ -75,11 +75,15 @@ review:
 
 `#` starts a comment only in MySQL. With another dialect selected, `select 1 # x` followed by `from t` on the next line becomes `select 1 # x from t`. A MySQL server would then ignore `from t`. Select MySQL for MySQL scripts.
 
+## Choose SQL Server when the script has GO
+
+`GO` separates batches only when it stands alone on a line. With **SQL Server** selected, `select 1`, `go` and `select 2` stay on three lines. With another dialect they become `select 1 go select 2`, where `go` is read as a column name. Remove sqlcmd commands such as `:setvar` first, because they are not supported.
+
 To make a minified query readable again, use the [SQL Formatter](/sql-formatter). To place it in a JSON value, run it through [JSON Escape](/json-escape).
 
 ## SQL minifier troubleshooting
 
-**Unterminated string or comment.** Check the dialect first, because `\'` and nested block comments are not read the same way by all three.
+**Unterminated string or comment.** Check the dialect first, because `\'` and nested block comments are not read the same way by every database.
 
 **`--x` turned into `- - x` under MySQL.** MySQL needs a space after `--` for a comment, so without it the text means minus minus. Add the space if you meant a comment.
 
