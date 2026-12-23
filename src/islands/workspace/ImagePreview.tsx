@@ -67,6 +67,17 @@ export function ImagePreview({ bytes, info }: { bytes: Uint8Array; info: ImageIn
   );
 }
 
+const svgAddress = (markup: string) =>
+  `data:image/svg+xml;base64,${encodeBase64Bytes(new TextEncoder().encode(markup)).output ?? ''}`;
+
+/** Loads an SVG the same way an <img> does, for drawing on a canvas (ADR-058). */
+export async function loadSvgImage(markup: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = svgAddress(markup);
+  await image.decode();
+  return image;
+}
+
 const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32];
 /** Longest side drawn while zooming, so that a large drawing cannot use up the memory. */
 const MAX_DRAWN_SIDE = 8_000;
@@ -94,11 +105,7 @@ export function SvgCanvas({
   const [backdrop, setBackdrop] = useState<Backdrop>('checker');
   const [failedMarkup, setFailedMarkup] = useState<string | null>(null);
   const failed = failedMarkup === markup;
-  const src = useMemo(
-    () =>
-      `data:image/svg+xml;base64,${encodeBase64Bytes(new TextEncoder().encode(markup)).output ?? ''}`,
-    [markup],
-  );
+  const src = useMemo(() => svgAddress(markup), [markup]);
   const largest = Math.max(width, height);
   const steps = ZOOM_STEPS.filter((z) => z <= 1 || z * largest <= MAX_DRAWN_SIDE);
 

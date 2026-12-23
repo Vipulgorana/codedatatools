@@ -533,3 +533,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Stricter than the formatter:** the shared parser accepts some unquoted text that YAML forbids, such as `@name` or `a: - b`. The validator rejects it. Formatter and YAML to JSON are unchanged. A parser option, `customTags`, lets the validator accept `!Ref`.
 - **Random edits:** 145,165 damaged copies of real files, compared with the `yaml` package (not in the repo). Of those counted, 95% had the same verdict. The rest are lines of inline collections or quoted text that are not indented enough (accepted here), odd tag names, and text below a finished value (rejected here). The page names the first and the last case.
 - **Browser:** `tests/e2e-yaml-advanced/yaml-validator.spec.ts`: verdicts, jump to a value, custom tags, 320 px and axe.
+
+## 45. SVG to PNG (2026-12-23)
+
+- **Engine:** `src/engines/svg-to-png/index.test.ts`: sizes that keep the proportions, size limits, and the refusal of files that draw too much.
+- **Browser:** `tests/e2e-html-css/svg-to-png.spec.ts` reads the downloaded file: PNG size, transparent and filled pixels, sharp edges after enlarging, and a picture embedded in the SVG. `<foreignObject>` must give an image or the message. A hostile file must open no connection.
+- **Not covered:** a physical phone, and copying the PNG in Firefox and WebKit.

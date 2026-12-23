@@ -788,6 +788,15 @@ export const claims: readonly Claim[] = [
     quoted: false,
     contains: ['Property "b" is not allowed here'],
   },
+  // svg-to-png
+  { tool: 'svg-to-png', input: '<html/>', quoted: false, code: 'SVG_NOT_FOUND' },
+  {
+    tool: 'svg-to-png',
+    input: '<svg><defs><path/></defs></svg>',
+    quoted: false,
+    code: 'SVG_NOTHING_DRAWN',
+  },
+  { tool: 'svg-to-png', input: '<svg><path/></svg>', quoted: false, code: 'SVG_NO_SIZE' },
   // svg-viewer
   { tool: 'svg-viewer', input: '<button><svg/></button>', quoted: false, code: 'SVG_NOT_FOUND' },
   {

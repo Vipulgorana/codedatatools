@@ -79,7 +79,9 @@ export interface WorkspaceConfig {
     label: string;
     textLabel: string;
     regionLabel: string;
-    render: (data: unknown) => ReactNode;
+    render: (data: unknown, uploadedName: string | undefined) => ReactNode;
+    /** The view has its own export buttons, so the text output and its buttons are not offered. */
+    ownExport?: boolean;
   };
   /** File type of a binary result, when the engine knows it. */
   binaryFileType?: (data: unknown) => { extension: string; mime: string };
@@ -251,6 +253,7 @@ export function ToolWorkspace<O>({
   const view = showView ? config.outputView : undefined;
   const copyLabel = config.outputView ? `Copy ${config.outputView.textLabel}` : 'Copy';
   const copyable = exportable && !isBinaryOutput;
+  const ownExport = config.outputView?.ownExport === true;
   const processing = state.status === 'processing';
   const badge = badgeFor(state, config);
   const firstError = state.diagnostics.find((d) => d.severity === 'error');
@@ -521,7 +524,7 @@ export function ToolWorkspace<O>({
           <Icon name={config.processIcon ?? 'compress'} size={18} />
           {processing ? 'Processing…' : config.processLabel}
         </button>
-        {onReset && !isDesktop && (
+        {onReset && !isDesktop && !ownExport && (
           <>
             <ToolbarButton
               icon="content_copy"
@@ -905,7 +908,7 @@ export function ToolWorkspace<O>({
         >
           <div className={toolbar}>
             <div className="flex flex-1 items-center gap-sm">
-              {config.outputView ? (
+              {config.outputView && !ownExport ? (
                 <div role="group" aria-label="Show the result as" className="flex gap-xs">
                   {[true, false].map((asView) => (
                     <button
@@ -924,14 +927,16 @@ export function ToolWorkspace<O>({
                   <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
                     {config.outputLabel}
                   </span>
-                  <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
-                    Read-only
-                  </span>
+                  {!ownExport && (
+                    <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+                      Read-only
+                    </span>
+                  )}
                 </>
               )}
               {stale && <StaleBadge />}
             </div>
-            {(!onReset || isDesktop) && (
+            {(!onReset || isDesktop) && !ownExport && (
               <>
                 <ToolbarButton
                   icon="content_copy"
@@ -1011,7 +1016,7 @@ export function ToolWorkspace<O>({
                 {state.outputData === null ? (
                   <p className="text-body-sm text-on-surface-muted">{config.outputPlaceholder}</p>
                 ) : (
-                  view.render(state.outputData)
+                  view.render(state.outputData, uploadedName)
                 )}
               </div>
             ) : config.outputMode === 'report' ? (
@@ -1090,7 +1095,7 @@ export function ToolWorkspace<O>({
                     : '—'}
             </dd>
           </div>
-          {config.outputMode !== 'report' && (
+          {config.outputMode !== 'report' && !ownExport && (
             <>
               <div className="flex gap-xs">
                 <dt>Output:</dt>

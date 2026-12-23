@@ -50,6 +50,7 @@ export const workspaceLoaders: Record<
   'html-viewer': () => import('./HtmlViewer').then((m) => m.HtmlViewer),
   'markdown-viewer': () => import('./MarkdownViewer').then((m) => m.MarkdownViewer),
   'svg-viewer': () => import('./SvgViewer').then((m) => m.SvgViewer),
+  'svg-to-png': () => import('./SvgToPng').then((m) => m.SvgToPng),
   'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
   'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
   'uuid-generator': () => import('./UuidGenerator').then((m) => m.UuidGenerator),
