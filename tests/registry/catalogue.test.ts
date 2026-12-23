@@ -41,6 +41,7 @@ const EXPECTED: Record<string, string[]> = {
   'html-tools': [
     'HTML Formatter',
     'HTML Viewer',
+    'Markdown Viewer',
     'HTML Minifier',
     'HTML Entity Encoder',
     'HTML Entity Decoder',
@@ -57,12 +58,12 @@ const EXPECTED: Record<string, string[]> = {
   ],
 };
 
-/** html-minifier is deferred (ADR-042). */
-const DRAFTS = ['html-minifier'];
+/** html-minifier is deferred (ADR-042); markdown-viewer waits for founder approval (ADR-055). */
+const DRAFTS = ['html-minifier', 'markdown-viewer'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 47 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(47);
+  it('contains exactly the 48 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(48);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)

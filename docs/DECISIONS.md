@@ -445,3 +445,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** Two optional fields in `src/content.config.ts`: `headings` and `showExampleSizes`. A blank line in `definition` starts a new paragraph. The higher FAQ limit applies to YAML Formatter only, by name, in `documentation-audit.test.ts`.
 
 **Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.
+
+## ADR-055 Markdown Viewer: in-house parser, preview without parsing HTML — Proposed (founder approved building the draft, 2026-12-23; Prompt 26)
+
+**Context.** "markdown viewer", "markdown preview" and "markdown to html" need a rendered live preview and HTML text. Markdown may contain raw HTML, script links and remote images. The founder has not approved a new runtime dependency.
+
+**Decision.**
+1. **Parser:** `src/engines/markdown-render/`, in-house, no dependency. CommonMark 0.31.2 plus GFM tables, task lists, strikethrough and bare addresses. All 652 examples of the specification run as a unit test. Five give a different result on purpose, because GFM links bare addresses.
+2. **Preview:** React elements built from the document tree in one file, `MarkdownPreview.tsx`. No HTML is parsed, so `innerHTML`, `srcdoc` and the locked frame of `ADR-050` are not needed, and the CSP does not change. HTML in the source is shown as text, except a short list of tags without attributes, such as `kbd`.
+3. **No loading:** images appear as a box with their description. Only `http`, `https`, `mailto` and `tel` links work; they open in a new tab with `noopener noreferrer nofollow`. A relative address is not a link, because it would lead to our own pages.
+4. **Live update** while typing. `ADR-050` rule 5 (update on a button press) exists because that preview draws foreign markup. Here only our own elements can appear. The panel stays labelled and bordered.
+5. **HTML output:** safe by default: tags are escaped and addresses need a scheme from an allowlist. An option keeps the source HTML and all addresses, and its label says that it is for trusted text only. It never affects the preview.
+6. **Bounds:** 50 levels of blocks and of inline elements, 1,000,000 elements, and a limit on text added by repeated link references. The preview stops at 50,000 elements.
+
+**Alternatives.** `micromark` with its GFM extension or `markdown-it`: well tested, but a new runtime dependency that needs founder approval, and the preview would still need a tree or a frame. `micromark` was used once, outside the repository, to compare 70,000 random documents; the differences reviewed were bare addresses in unusual places, white space, or cases where our result follows the specification's own algorithm. The frame of `ADR-050`: it would reload on every key press, lose the scroll position and need a second route with a weaker style policy.
+
+**Consequences.** We maintain about 1,700 lines of parser and HTML writer. Footnotes, alerts, emoji codes, front matter, diagrams and maths are not supported, and the page says so. Showing remote images would need a CSP change and a decision by the founder.

@@ -190,7 +190,7 @@ Changes from the first pass: JSON Schema Validator moves up because two known va
 - **Base64 to Image:** the site CSP already allows `img-src 'self' data: blob:`. Browsers disable scripts and external resources in an SVG shown [as an image](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_Image), so an `<img>` is enough and inline SVG stays banned. The ADR should also cover format detection from the bytes and very large pixel dimensions.
 - **Image to Base64:** must differ from Base64 Encoder, which already accepts files: data URI, HTML and CSS output, preview and size increase.
 - **JSON Schema Validator:** Ajv compiles schemas at runtime and [needs `unsafe-eval`](https://ajv.js.org/security.html), which our CSP and R9 forbid. `@cfworker/json-schema` 4.1.9 (MIT, no dependencies listed on npm) covers [drafts 4, 7, 2019-09 and 2020-12](https://json-schema.org/tools) and is the first to evaluate; whether it runs under our CSP is not tested. Patterns in a schema need the Regex Tester's worker timeout.
-- **Markdown to HTML:** show the result as source text. A rendered preview would reuse the locked frame of ADR-050 and its no-ads rule.
+- **Markdown to HTML:** built as the draft Markdown Viewer, which covers viewer, preview and HTML searches (ADR-055). Its preview parses no HTML, so it needs neither the frame of ADR-050 nor its CSP exception.
 
 ### Next measurement
 
