@@ -1,24 +1,31 @@
 ---
-definition: Convert JSON to clean YAML 1.2 in your browser without sorting keys or rounding large numbers. JSON to YAML turns JSON objects, arrays, numbers, booleans, and strings into readable block YAML while safely quoting ambiguous words like yes, no, true, or null and avoiding unsafe custom YAML tags.
+headings:
+  definition: What changes when JSON becomes YAML?
+  steps: How to convert JSON to YAML
+  examples: JSON and the YAML it becomes
+  options: YAML layout options
+showExampleSizes: false
+definition: |-
+  The data stays the same and the punctuation goes. Braces and brackets turn into indentation and dashes, and most quotes disappear.
+
+  The quotes that remain matter. In YAML a bare no, on or 1.10 can be read as a boolean or a number, so this converter keeps quotes around strings like these.
 steps:
-  - Paste valid JSON into Input JSON, upload a .json or UTF-8 .txt file, or click Sample.
-  - Pick 2 spaces (default) or 4 spaces from Indentation in the toolbar (or Options on mobile), or enable Quote all strings.
-  - Click Convert to YAML or press Ctrl/⌘+Enter.
-  - Copy the YAML result or download it as <name>.yaml or output.yaml.
+  - Paste JSON into Input JSON, or upload a .json file.
+  - Choose 2 or 4 spaces under Indentation.
+  - Select Convert to YAML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read any warning, then copy or download the YAML.
 examples:
-  - title: Convert nested objects and arrays while quoting ambiguous YAML strings
-    input: '{"service":"billing","enabled":true,"retries":3,"flagWord":"yes","pin":"007","ports":[80,443],"notes":"line 1\nline 2"}'
-    note: Words such as "yes" and leading-zero codes like "007" are double-quoted so YAML 1.1 and 1.2 parsers read them back as strings rather than booleans or numbers.
-  - title: Preserve numeric key order, decimals and large integers
-    input: '{"10":"ten","2":"two","prec":1.00,"id":90071992547409931234}'
-    note: Large integers and decimal precision pass through verbatim instead of being rounded through JavaScript Number serialization.
+  - title: Strings that look like other types
+    input: '{"service":"billing","flagWord":"yes","country":"NO","version":"1.10","zip":"02134","on":true}'
+    note: 'yes, NO, 1.10 and 02134 were strings in the JSON and are quoted, so they stay strings. The key on is quoted for the same reason, and true is left bare because it was a boolean.'
+  - title: Lists, empty values and a long string
+    input: '{"ports":[80,443],"labels":{},"motd":"Welcome\nMaintenance at 22:00","ratio":1.50}'
+    note: 'A string with line breaks becomes a block after |-, which is easier to edit. The empty object stays {}, and 1.50 keeps its zero.'
 options:
-  - name: Indentation (2 spaces / 4 spaces)
-    description: Sets spaces per nested block level. Array object items align subsequent keys directly below the first key following "- ".
+  - name: Indentation
+    description: 2 spaces (default) or 4 spaces for each level.
   - name: Quote all strings
-    description: Off by default. Enable to emit every string scalar and key in double quotes instead of clean unquoted text or literal | blocks.
-  - name: Auto-process on input
-    description: Unchecked on first use. Converts after a 300 ms pause up to 512 KiB.
+    description: Puts double quotes around every key and string, and writes line breaks as \n instead of blocks.
 errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Generated YAML would exceed the 20 MiB output limit.'
@@ -59,14 +66,14 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra content after the first complete JSON root value.'
 faq:
-  - question: Why does JSON to YAML quote strings like "yes", "no", or "007"?
-    answer: Older YAML 1.1 parsers silently interpret unquoted yes/no/on/off as booleans and 007 as octal integers, and all YAML parsers coerce unquoted true/false/null/numbers. Quoting ambiguous scalars guarantees they stay strings everywhere.
-  - question: How are multi-line JSON strings converted?
-    answer: Printable multi-line strings containing newlines emit cleanly as YAML literal blocks (| or |-). Strings containing tabs, carriage returns, or other control characters use YAML double-quoted escapes (\t, \r, \n) so no character is altered.
-  - question: What happens if my JSON contains duplicate keys?
-    answer: JSON to YAML preserves both entries in original order and emits a JSON_DUPLICATE_KEY warning. Be aware that the YAML 1.2 specification requires unique mapping keys, so strict YAML consumers typically fail or keep only one key unless duplicates are resolved first.
-  - question: Does YAML output include custom tags or anchors?
-    answer: No. Output uses plain YAML 1.2 syntax with zero !! custom tags or anchors, making it safe to load in standard YAML parsers.
+  - question: Is JSON already valid YAML?
+    answer: 'Mostly, under YAML 1.2, so many tools accept a .json file as it is. Converting is about making a file that people can read and edit.'
+  - question: Are comments added to the result?
+    answer: 'No. JSON has no comments, so there are none to carry over. Add them to the YAML afterwards.'
+  - question: Can I convert several documents at once?
+    answer: 'No. The input is one JSON value. A JSON array becomes a YAML list, not a series of documents separated by ---.'
+  - question: Why are dates in quotes?
+    answer: 'Older YAML readers turn a bare 2026-12-23 into a date object. The quotes keep it as the text that your JSON held.'
 relatedGuideIds:
   - json-minification
   - fix-invalid-json
@@ -76,25 +83,30 @@ review:
   date: 2026-12-16
 ---
 
-## Common use cases
+## Using the result in a config file
 
-- Turning JSON payloads, Kubernetes manifests, or OpenAPI fragments into human-friendly YAML config files.
-- Inspecting deeply nested JSON settings with block indentation and literal multi-line string blocks (`|`).
+YAML depends on indentation. When you paste the result under an existing key, indent the whole block by the same amount, with spaces and not tabs.
 
-## Representational notes
+The converter does not know the schema of Kubernetes, GitHub Actions or any other program. It changes the notation only, so a wrong field name stays wrong.
 
-- **Type coercion protection:** Ambiguous strings (`true`, `false`, `null`, `~`, `yes`, `no`, `on`, `off`, numeric patterns, `12:30`, dates such as `2026-12-16`, leading indicators like `-` or `#`, or empty `""`) are double-quoted cleanly.
-- **Duplicate keys disclosure:** While JSON allows repeated keys syntactically (and this converter emits them verbatim with a warning), standard YAML mappings forbid duplicate keys; resolve duplicate keys in JSON before passing the YAML to strict validators.
+To read a YAML file back as JSON, use [YAML to JSON](/yaml-to-json). To tidy YAML that you have edited, use the [YAML Formatter](/yaml-formatter).
 
-## Common errors and troubleshooting
+## Conversion troubleshooting
 
-- **A YAML parser rejects the result because of a repeated key (`JSON_DUPLICATE_KEY`):** The JSON has the same key twice and both were kept. Remove one of them in the JSON.
-- **Keys such as `"on"`, `"n"` or `"8080"` have quotes:** They would otherwise be read as a boolean or a number by some parsers. The quotes are not part of the key.
-- **A long text stays on one line with `\t` or `\r\n` in it:** Block style (`|`) is used only for text without tabs and carriage returns. The value is unchanged. If you don't need Windows line endings, replace `\r\n` with `\n` in the JSON first.
-- **One JSON object per line refused (`JSON_TRAILING_CONTENT`):** Convert one line at a time, or wrap the lines in an array.
+**The YAML reader reports a duplicate key.** The JSON had the same key twice, and both were written. Delete one in the JSON and convert again.
 
-## Limits and resource protection
+**A multi-line string appears as `"...\r\n..."`.** Text with carriage returns or tabs cannot be written as a block without losing them, so it is escaped. The value is unchanged.
 
-- **Local Web Worker conversion:** Inputs above `128 KiB` run locally in a Web Worker with **Cancel** and a `30 s` timeout.
-- **Application caps:** Input size stops at `10 MiB`, container nesting at `2,500` levels, AST nodes at `2,000,000`, and generated YAML output at `20 MiB`. Outputs above `512 KiB` skip preview rendering while remaining copyable and downloadable.
-- **Session clear:** Open **Options** → **Reset and discard undo history** to clear text and undo state.
+**The input is refused.** Check for comments or a trailing comma. The message gives the line and column, and [JSON Repair](/json-repair) can fix both.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Generated YAML | `20 MiB` |
+
+Conversion runs on your own computer, and the JSON is not uploaded to our servers. Config files tend to hold passwords, so remove them or replace them with placeholders before you share the result.

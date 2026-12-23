@@ -6,7 +6,7 @@ export default {
   slug: 'json-to-yaml',
   name: 'JSON to YAML',
   icon: 'swap_horiz',
-  shortDescription: 'Convert JSON to readable YAML 1.2 locally without unsafe tags or rounding.',
+  shortDescription: 'Turn JSON into block-style YAML without changing value types.',
   primaryCategory: 'json-tools',
   secondaryCategories: ['yaml-tools'],
   aliases: ['convert json to yaml', 'json yaml converter'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['yaml-to-json', 'json-to-xml', 'json-to-csv'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON to YAML Converter – YAML 1.2 Output',
     description:
-      'Convert JSON to clean YAML 1.2 in your browser. Safely quotes ambiguous words like yes/no/true, preserves large numbers and key order, and avoids unsafe tags.',
+      'Convert JSON to block-style YAML for config files. Strings such as yes, NO or 1.10 stay quoted so they remain strings, and number digits are kept.',
   },
   references: [
     {

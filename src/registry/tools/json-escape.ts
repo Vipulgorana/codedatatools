@@ -6,7 +6,7 @@ export default {
   slug: 'json-escape',
   name: 'JSON Escape',
   icon: 'text_fields',
-  shortDescription: 'Escape plain text for use inside a JSON string literal.',
+  shortDescription: 'Turn text with quotes and line breaks into a valid JSON string.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['escape json string', 'json string escape'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-unescape', 'url-encoder', 'html-entity-encoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 5 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON Escape – Escape Text for JSON Strings',
     description:
-      'Escape quotes, backslashes, newlines, control characters and Unicode for JSON string literals in your browser. Supports outer quotes and \\uXXXX output.',
+      'Turn multi-line text, quotes, backslashes and tabs into a valid JSON string. Add the outer quotes, or escape non-ASCII characters when you need to.',
   },
   references: [
     {

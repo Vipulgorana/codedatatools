@@ -1,42 +1,52 @@
 ---
-definition: Escape plain text for use inside a JSON string literal directly in your browser. JSON Escape converts double quotes, backslashes, line breaks, tabs, and ASCII control characters into valid RFC 8259 escape sequences without normalizing spacing or silently modifying your original text.
+headings:
+  definition: When do you need to escape text for JSON?
+  steps: How to escape text for a JSON string
+  examples: Text before and after escaping
+  options: Escaping options
+showExampleSizes: false
+definition: |-
+  A JSON string cannot contain a raw line break or tab, and a double quote or backslash inside it needs a backslash in front. JSON Escape makes those changes, so that you can put a SQL query, a certificate or a block of HTML into a JSON field.
+
+  By default the result has no surrounding quotes, ready to paste between quotes that are already in your file.
 steps:
-  - Paste raw text into Plain text input, upload a UTF-8 .txt or .json file, or click Sample.
-  - Open Options if you want to wrap the result in surrounding double quotes, escape forward slashes (\/), or convert non-ASCII characters into \uXXXX escapes.
-  - Click Escape JSON or press Ctrl/⌘+Enter. Optionally enable Auto-process on input (up to 512 KiB).
-  - Copy the escaped string body (or quoted JSON string) or download it as .txt.
+  - Paste your text into Plain text input, or upload a .txt file.
+  - Turn on Wrap output in double quotes under Options if you need a complete string value.
+  - Select Escape JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the result and paste it into your JSON.
 examples:
-  - title: Escape quotes, backslashes and line breaks (string body)
+  - title: Quotes and a Windows path
     input: |
       Hello "Ada"
       Path: C:\logs\app.json
-    note: Default output produces the inner JSON string content ready to paste between quotes.
-  - title: Escape tabs and control characters cleanly
-    input: "col1\tcol2\nline2"
-    note: Literal tab and newline characters become \t and \n while UTF-8 characters remain readable unless Escape non-ASCII is enabled.
+    note: 'The two lines become one, with \n between them. Each quote gets a backslash, and each backslash is doubled.'
+  - title: A query on several lines
+    input: |
+      SELECT name
+      FROM users
+      WHERE role = "admin";
+    note: 'The line breaks survive as \n, so the program that reads the JSON gets the query on three lines again.'
 options:
   - name: Wrap output in double quotes
-    description: Unchecked by default so output is the inner JSON string body. Enable to wrap the escaped output in surrounding "..." quotes as a complete JSON string value.
+    description: Adds the opening and closing quote, so the result is a JSON value by itself.
   - name: Escape non-ASCII as \uXXXX
-    description: Unchecked by default. Enable when targeting legacy ASCII-only systems; astral Unicode characters become UTF-16 surrogate pairs (\udXXX\udYYY).
+    description: Writes characters such as é or € as codes, for systems that only accept ASCII. An emoji becomes two codes.
   - name: Escape forward slash (\/)
-    description: Unchecked by default. Enable when embedding JSON inside HTML <script> tags where </ sequences should be avoided.
-  - name: Auto-process on input
-    description: Unchecked on first use. Escapes after a 300 ms pause for inputs up to 512 KiB.
+    description: Writes / as \/. JSON does not require it, but it stops the text </script> from ending a script block in an HTML page.
 errorReference:
   - code: INPUT_UNPAIRED_SURROGATE
     description: 'Warning (output still produced). Input text contains an unpaired UTF-16 surrogate, escaped as \uXXXX. Strictly compliant UTF-8 JSON interchange forbids lone surrogates.'
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 5 MiB limit (escaped strings can expand up to 6× input size when non-ASCII or control characters are converted).'
 faq:
-  - question: Does JSON Escape wrap the output in double quotes by default?
-    answer: No. By default it outputs the string content without outer quotes so you can paste directly inside an existing JSON string literal. Check "Wrap output in double quotes" in Options when you need a standalone quoted JSON string value.
-  - question: How does JSON Escape handle Windows (CRLF) vs. Unix (LF) line endings?
-    answer: The escape engine writes each carriage return as \r and each line feed as \n, without normalizing line breaks. Note that CodeMirror normalizes multi-line editor text to LF (\n) on paste or file load, so multi-line text entered in the browser editor uses \n.
-  - question: How does JSON escaping differ from JavaScript string escaping?
-    answer: JSON (RFC 8259) is stricter than JavaScript strings. Single quotes do not need escaping (\' is invalid in JSON), and hex escapes (\xXX), octal escapes, and literal multi-line line breaks are forbidden—every escape uses JSON's exact short codes or \uXXXX.
-  - question: What happens if I paste already-escaped JSON into JSON Escape?
-    answer: It treats your input as literal plain text and escapes every backslash again (for example, \n becomes \\n). Use JSON Unescape to decode an already-escaped JSON string.
+  - question: Which characters have to be escaped in JSON?
+    answer: 'The double quote, the backslash and the control characters below U+0020, which include line breaks and tabs. Single quotes and forward slashes can stay as they are.'
+  - question: Can I escape a whole JSON document this way?
+    answer: 'Yes, and that is how JSON is stored inside a string field of another document. Turn on the outer quotes, then paste the result as the value. If you only want the file on one line, use a minifier instead.'
+  - question: What happens to Windows line endings?
+    answer: 'The editor turns CRLF into LF when you paste or upload, so the result contains \n. If the receiving system needs \r\n, replace each \n in the result.'
+  - question: Why did my backslashes double?
+    answer: 'The tool treats everything you paste as plain text. If it was already escaped, the existing \n is two ordinary characters and becomes \\n. Decode it first, or use it as it is.'
 relatedGuideIds:
   - fix-invalid-json
 review:
@@ -45,27 +55,34 @@ review:
   date: 2026-12-16
 ---
 
-## Common use cases
+## Putting the result into a file
 
-- Preparing multi-line prompts, SQL queries, shell scripts, HTML snippets, or Windows file paths to embed inside a JSON configuration file.
-- Escaping text for APIs expecting a JSON string field without pulling out a browser console.
-- Generating ASCII-safe `\uXXXX` sequences (including surrogate pairs for emoji) when legacy parsers expect pure ASCII JSON payloads.
+With the default settings, paste between the quotes of an existing value:
 
-## Encoding rules and edge cases
+<pre tabindex="0"><code>"query": "SELECT name\nFROM users"</code></pre>
 
-- **RFC 8259 §7 compliance:** Escapes `"`, `\`, `\b`, `\f`, `\n`, `\r`, `\t`, and C0 control characters `U+0000`–`U+001F` (`\u00xx`). Never emits invalid JSON escapes like `\'` or `\x20`.
-- **Single-pass behavior:** Processes your input once without stripping leading/trailing spaces or guessing whether text was already escaped.
-- **Unpaired UTF-16 surrogates:** Emits `\uXXXX` and raises an `INPUT_UNPAIRED_SURROGATE` warning noting the RFC 8259 UTF-8 interchange caveat.
+With **Wrap output in double quotes**, paste directly after the colon. Doing both gives two quotes in a row, which is invalid JSON.
 
-## Common errors and troubleshooting
+Escaping does not make text safe to run. A query that is escaped for JSON can still carry an SQL injection when your program executes it.
 
-- **Every backslash is doubled:** The input was already escaped. `\n` typed as two characters becomes `\\n`. Decode it with [JSON Unescape](/json-unescape) first, or use it as it is.
-- **The result fails when pasted as a complete JSON value:** The default output has no surrounding quotes. Turn on **Wrap output in double quotes**, or paste it between quotes that are already there.
-- **A `</script>` sequence ends the script block early:** Turn on **Escape forward slash (\/)** so the output contains `<\/script>`, which decodes to the same text.
-- **Unpaired surrogate warning (`INPUT_UNPAIRED_SURROGATE`):** Half of an emoji or other character is missing, often because the text was cut at a fixed length. Copy the text again from its source.
+## Escape troubleshooting
 
-## Limits and resource protection
+**The file is invalid after pasting.** Check for a missing or doubled quote at each end of the value. The [JSON Validator](/json-validator) shows the line and column.
 
-- **Local Web Worker execution:** Inputs above `128 KiB` run in a background Web Worker with **Cancel** and a `30 s` timeout. Your input is not uploaded to our servers.
-- **5 MiB input cap:** Because escaping every control or non-ASCII character to `\uXXXX` expands text up to `6×`, input is capped at `5 MiB`, auto-process pauses above `512 KiB`, and outputs above `512 KiB` skip preview rendering while remaining copyable and downloadable.
-- **Session cleanup:** Open **Options** → **Reset and discard undo history** to clear text and undo state.
+**A `</script>` in the value breaks an HTML page.** Turn on **Escape forward slash (\/)**. The string still reads back as `</script>`.
+
+**Warning `INPUT_UNPAIRED_SURROGATE`.** The text holds half of a character, often because it was cut at a fixed length. Copy it again from the source.
+
+To go the other way, use [JSON Unescape](/json-unescape).
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `5 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+
+Text above `128 KiB` is escaped in a background thread that you can cancel. A result too large to preview can still be copied or downloaded.
+
+The text is escaped by your browser and is not sent to our servers. Think before you paste a private key or password, because the result on your clipboard is just as sensitive.

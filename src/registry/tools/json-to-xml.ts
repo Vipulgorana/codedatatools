@@ -6,7 +6,7 @@ export default {
   slug: 'json-to-xml',
   name: 'JSON to XML',
   icon: 'code',
-  shortDescription: 'Convert JSON to well-formed XML 1.0 using clear mapping conventions.',
+  shortDescription: 'Turn JSON into XML, with arrays, attributes and key names handled.',
   primaryCategory: 'json-tools',
   secondaryCategories: ['xml-tools'],
   aliases: ['convert json to xml', 'json xml converter'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['xml-to-json', 'json-to-csv', 'json-to-yaml'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON to XML Converter – Well-Formed XML 1.0',
     description:
-      'Convert JSON to well-formed XML 1.0 in your browser. Escapes entities, preserves key order and large numbers, supports @attributes and guards XML names.',
+      'Convert JSON to XML with one root element. See how arrays, null and awkward key names are written, and turn @ keys into attributes if you want to.',
   },
   references: [
     {

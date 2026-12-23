@@ -266,4 +266,66 @@ export const claims: readonly Claim[] = [
     code: 'DIFF_LEFT_INVALID',
     message: 'Left JSON: Expected a complete JSON value.',
   },
+  // json-escape
+  {
+    tool: 'json-escape',
+    input: 'SELECT name\nFROM users',
+    quoted: false,
+    output: 'SELECT name\\nFROM users',
+  },
+  {
+    tool: 'json-escape',
+    input: 'a </script>',
+    quoted: false,
+    options: { escapeSlash: true },
+    output: 'a <\\/script>',
+  },
+  // json-unescape
+  { tool: 'json-unescape', input: 'C:\\new\\Users', code: 'JSON_INVALID_ESCAPE' },
+  { tool: 'json-unescape', input: 'C:\\new', quoted: false, output: 'C:\new' },
+  { tool: 'json-unescape', input: '{"a":"b"}', code: 'JSON_UNESCAPED_QUOTE' },
+  { tool: 'json-unescape', input: "it\\'s", code: 'JSON_INVALID_ESCAPE' },
+  { tool: 'json-unescape', input: ' "a"', quoted: false, code: 'JSON_UNESCAPED_QUOTE' },
+  { tool: 'json-unescape', input: '\\uD83D\\uDE00', quoted: false, output: '😀' },
+  // json-to-typescript
+  { tool: 'json-to-typescript', input: '[{"a":null},{"a":1}]', contains: ['null | number'] },
+  {
+    tool: 'json-to-typescript',
+    input: '{"date":{"year":2026}}',
+    quoted: false,
+    contains: ['date: DateType'],
+  },
+  {
+    tool: 'json-to-typescript',
+    input: '{"id":9007199254740993}',
+    quoted: false,
+    code: 'TS_PRECISION_LOSS_WARNING',
+  },
+  // json-to-yaml
+  {
+    tool: 'json-to-yaml',
+    input: '{"when":"2026-12-23","s":"a\\r\\nb"}',
+    quoted: false,
+    contains: ['when: "2026-12-23"', 's: "a\\r\\nb"'],
+  },
+  // json-to-xml
+  {
+    tool: 'json-to-xml',
+    input: '{"line":{"@sku":"X1","#text":"Widget & tax <v2>"}}',
+    options: { useAttributePrefix: true },
+    contains: ['<line sku="X1">Widget &amp; tax &lt;v2&gt;</line>'],
+  },
+  {
+    tool: 'json-to-xml',
+    input: '{"a b":1,"a_b":2,"soap:Body":3}',
+    quoted: false,
+    contains: ['<a_b>1</a_b>', '<a_b>2</a_b>', '<soap_Body>3</soap_Body>'],
+    code: 'XML_KEY_SANITIZED',
+  },
+  {
+    tool: 'json-to-xml',
+    input: '{"x":"\\u0000"}',
+    quoted: false,
+    code: 'XML_UNSUPPORTED_CHARACTER',
+  },
 ];
