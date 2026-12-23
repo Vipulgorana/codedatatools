@@ -17,6 +17,7 @@ export const workspaceLoaders: Record<
   'json-minifier': () => import('./JsonMinifier').then((m) => m.JsonMinifier),
   'json-formatter': () => import('./JsonFormatter').then((m) => m.JsonFormatter),
   'json-validator': () => import('./JsonValidator').then((m) => m.JsonValidator),
+  'json-schema-validator': () => import('./JsonSchemaValidator').then((m) => m.JsonSchemaValidator),
   'json-escape': () => import('./JsonEscape').then((m) => m.JsonEscape),
   'json-unescape': () => import('./JsonUnescape').then((m) => m.JsonUnescape),
   'json-to-csv': () => import('./JsonToCsv').then((m) => m.JsonToCsv),

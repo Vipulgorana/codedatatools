@@ -445,3 +445,20 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** Two optional fields in `src/content.config.ts`: `headings` and `showExampleSizes`. A blank line in `definition` starts a new paragraph. The higher FAQ limit applies to YAML Formatter only, by name, in `documentation-audit.test.ts`.
 
 **Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.
+
+## ADR-055 JSON Schema Validator: in-house interpreter — Proposed (2026-12-23; Prompt 26)
+
+**Context.** The founder approved building this tool. Ajv, the usual library, turns a schema into JavaScript at runtime and needs `unsafe-eval`, which our CSP and `AGENTS R9` forbid. `@cfworker/json-schema` interprets the schema, but would be a new runtime dependency (`AGENTS R3`), works on parsed JavaScript values, and so gives no line numbers and rounds large numbers.
+
+**Decision.**
+1. Write the validator in-house (`src/engines/json-schema-validate`) on the existing lossless JSON tree. No new dependency.
+2. Support drafts 4, 6, 7, 2019-09 and 2020-12. `$schema` decides; without it, 2020-12 applies. Users can override it.
+3. Never load another file. A reference that leaves the schema is an error that says how to include the other schema. The meta-schemas are not built in; the tool checks the keywords itself, with its own messages.
+4. Check `format` by default, although the standard makes it optional since 2019-09. A switch turns it off.
+5. Warn where the standard is silent but people lose time: misspelled keywords, keywords of another version, rules ignored next to `$ref`.
+6. Run only in the worker with a 15 s limit, because a pattern or a branching schema can take very long.
+7. Reuse the `compare` template. An optional registry field, `inputNames`, names the two inputs.
+
+**Evidence.** The official test suite runs in `suite.test.ts`: 6,865 cases pass. Not run: files about features we do not have (remote files, custom vocabularies, content decoding, `idn-hostname`) and 39 cases that need another document, counted in the test.
+
+**Consequences.** We maintain the validator ourselves; a new draft means work. Checking is recursive, so nesting is limited to 200 levels. The tool stays `draft` until the founder approves its content.

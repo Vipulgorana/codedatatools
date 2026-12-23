@@ -134,6 +134,8 @@ Ongoing. ADR-028 recommends a first research pass before Prompt 13.
 
 **Second batch (founder approved building as drafts, 2026-12-22):** Image to Base64, Base64 to Image, Binary Translator and Hex to Text are built and published in the registry after founder approval on 2026-12-23 (ADR-051, TESTING.md §30). They go live with the production deploy.
 
+**JSON Schema Validator (founder approved building the shortlist, 2026-12-23):** built as a draft (ADR-055, TESTING.md §37). **Open, with the founder:** content review and approval to publish. On publishing: set the status, the review and `lastMeaningfulModified`, add the tool to the "Validate and Repair" group and link to it from JSON Validator, whose FAQ now sends people to Ajv.
+
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
 

@@ -66,6 +66,8 @@ export interface ToolDefinition {
   aliases: readonly string[];
   template: TemplateId;
   io: { input: readonly DataFormat[]; output: readonly DataFormat[] };
+  /** Compare template only: names of the two inputs when they are not two versions of one text. */
+  inputNames?: { left: string; right: string };
   /** Required once published. Absent while no implementation exists. */
   engine?: EngineBinding;
   limits?: {
