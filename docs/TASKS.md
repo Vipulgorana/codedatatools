@@ -221,4 +221,4 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## Plain-language revision of the four site pages (branch `claude/project-thread-8scgg7`)
 - **Text and tests (Done, 2026-12-23):** About, Contact, Privacy and Terms rewritten; the operator's name and country removed (`docs/TESTING.md §34`, `docs/legal/README.md`).
-- **Open:** the founder reads the text before the merge.
+- **Approved (2026-12-23):** the founder chose "Merge as written" for PR 32. This is not a legal review and not approval of a production deploy.
