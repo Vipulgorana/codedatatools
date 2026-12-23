@@ -93,7 +93,8 @@ faq:
     answer: 'Do not rely on application tags such as those in CloudFormation templates. They have meaning only to the program that defines them.'
   - question: Can a file with many aliases freeze the page?
     answer: 'Expansion stops at 100 aliases and 200,000 values.'
-relatedGuideIds: []
+relatedGuideIds:
+  - json-vs-yaml
 review:
   status: approved
   reviewer: Founder

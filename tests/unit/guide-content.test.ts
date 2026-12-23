@@ -8,6 +8,8 @@ import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
 import { engine as toCsv } from '../../src/engines/json-to-csv';
 import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
+import { engine as toYaml } from '../../src/engines/json-to-yaml';
+import { engine as fromYaml } from '../../src/engines/yaml-to-json';
 import { engine as validate } from '../../src/engines/json-validate';
 
 async function guide(id: string) {
@@ -179,5 +181,30 @@ describe('large-numbers-in-json', () => {
     expect(toTypeScript(json, undefined, ctx).diagnostics.map((d) => d.severity)).toContain('info');
     const pair = JSON.stringify({ left: json, right: JSON.stringify(JSON.parse(json)) });
     expect(diff(pair, undefined, ctx).output).toContain(ID);
+  });
+});
+
+describe('json-vs-yaml', () => {
+  const read = (yaml: string) => JSON.parse(fromYaml(yaml, undefined, ctx).output ?? '') as unknown;
+
+  it('shows the same data in both formats', async () => {
+    const body = await guide('json-vs-yaml');
+    const yaml = /```yaml\n([\s\S]*?)\n```/.exec(body)?.[1] ?? '';
+    expect(read(yaml)).toEqual(JSON.parse(jsonBlocks(body)[0] ?? ''));
+  });
+
+  it.each([
+    ['version: 1.10', { version: 1.1 }],
+    ['zip: 012', { zip: 12 }],
+    ['country: NO', { country: 'NO' }],
+    ['enabled: yes', { enabled: 'yes' }],
+  ])('%s is read as the guide says', async (line, value) => {
+    expect(await guide('json-vs-yaml')).toContain(`\`${line}\``);
+    expect(read(line)).toEqual(value);
+  });
+
+  it('keeps strings as strings when converting to YAML', () => {
+    const json = '{"a":"1.10","b":"yes","c":"012"}';
+    expect(read(toYaml(json, undefined, ctx).output ?? '')).toEqual(JSON.parse(json));
   });
 });
