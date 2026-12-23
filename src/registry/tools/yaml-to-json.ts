@@ -6,8 +6,7 @@ export default {
   slug: 'yaml-to-json',
   name: 'YAML to JSON',
   icon: 'data_object',
-  shortDescription:
-    'Convert YAML 1.2 Core Schema documents to strict JSON locally with alias-expansion limits and non-string key warnings.',
+  shortDescription: 'Convert YAML to JSON and see how each value is read.',
   primaryCategory: 'yaml-tools',
   secondaryCategories: ['json-tools'],
   aliases: ['convert yaml to json', 'yaml parser json'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['json-to-yaml', 'yaml-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 2 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'YAML to JSON Converter – YAML 1.2 Online',
     description:
-      'Convert YAML 1.2 Core Schema documents to JSON locally. Keeps YAML 1.1 yes/no strings intact, handles multi-document streams, and caps alias expansion.',
+      'Convert YAML to JSON and check what each value becomes. Aliases and merge keys are expanded, and duplicate or non-text keys are reported.',
   },
   references: [
     {

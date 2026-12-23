@@ -6,8 +6,7 @@ export default {
   slug: 'sql-minifier',
   name: 'SQL Minifier',
   icon: 'compress',
-  shortDescription:
-    'Compact SQL safely while preserving literals, dollar-quoting, placeholders and hints.',
+  shortDescription: 'Put SQL on one line without breaking strings, hints or comments.',
   primaryCategory: 'sql-tools',
   secondaryCategories: [],
   aliases: ['compress sql', 'minify sql'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['sql-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'SQL Minifier Online – Compact SQL Queries',
     description:
-      'Minify Standard SQL, PostgreSQL and MySQL in browser memory without touching literals, identifiers, PostgreSQL dollar quotes or /*+ optimizer hints */.',
+      'Put a multi-line SQL query on one line for a config value or JSON field. Strings and hints are kept, and ordinary comments can be removed or kept.',
   },
   references: [
     {

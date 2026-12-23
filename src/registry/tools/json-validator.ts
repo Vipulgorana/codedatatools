@@ -6,8 +6,7 @@ export default {
   slug: 'json-validator',
   name: 'JSON Validator',
   icon: 'check_circle',
-  shortDescription:
-    'Validate JSON syntax locally against RFC 8259 with line, column and duplicate-key warnings.',
+  shortDescription: 'Check JSON syntax and find the exact position of the first error.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['json lint', 'json checker', 'validate json', 'json validator online'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['json-formatter', 'json-repair', 'json-minifier'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-16',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 20 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'JSON Validator Online – Validate JSON Syntax',
     description:
-      'Validate and lint JSON locally against RFC 8259 with exact line and column errors and duplicate-key warnings. No JSON Schema or server upload.',
+      'Check whether JSON is valid and see the line and column of the first error. Also warns about duplicate keys. Checks syntax, not JSON Schema.',
   },
   references: [
     {

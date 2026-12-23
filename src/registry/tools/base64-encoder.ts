@@ -6,8 +6,7 @@ export default {
   slug: 'base64-encoder',
   name: 'Base64 Encoder',
   icon: 'swap_horiz',
-  shortDescription:
-    'Encode UTF-8 text or uploaded file bytes into standard or URL-safe Base64 locally.',
+  shortDescription: 'Encode text or a file as standard or URL-safe Base64.',
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['encode base64', 'text to base64', 'base64url encoder', 'file to base64'],
@@ -22,7 +21,7 @@ export default {
   ],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -34,7 +33,7 @@ export default {
   seo: {
     title: 'Base64 Encoder – Encode Text & Files Online',
     description:
-      'Encode UTF-8 text, emoji, or binary file bytes into standard or URL-safe Base64 locally. Supports padding toggles and 76-character MIME wrapping.',
+      'Encode text or any file to Base64 online. Handles accents and emoji as UTF-8, with URL-safe characters, optional padding and 76-character lines.',
   },
   references: [
     {

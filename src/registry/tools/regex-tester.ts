@@ -5,8 +5,7 @@ export default {
   slug: 'regex-tester',
   name: 'Regex Tester',
   icon: 'regular_expression',
-  shortDescription:
-    'Test JavaScript regular expressions, capture groups, indices, and replacements in an isolated Web Worker.',
+  shortDescription: 'Try a JavaScript regular expression and inspect matches and groups.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
   aliases: ['regular expression tester', 'regexp tester', 'js regex tester'],
@@ -22,12 +21,12 @@ export default {
   relatedToolIds: ['text-diff', 'cron-expression-parser', 'case-converter'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   seo: {
     title: 'Regex Tester – JS Regular Expression Tester',
     description:
-      'Test ECMAScript regular expressions locally with capture groups, named groups, match indices, replace preview, and ReDoS worker timeout protection.',
+      'Try a JavaScript regular expression on sample text and see matches, groups and replacements. A slow pattern is stopped before it freezes the tab.',
   },
   references: [
     {

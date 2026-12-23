@@ -1,24 +1,31 @@
 ---
-definition: Percent-encode text, query values, or URLs locally in your browser using UTF-8 bytes. URL Encoder offers Component mode (encodeURIComponent) for individual query parameters and path segments, Full URL mode (encodeURI) to preserve scheme/path delimiters, and optional HTML form "+" encoding for spaces.
+headings:
+  definition: What needs encoding in a URL?
+  steps: How to URL-encode text
+  examples: Values before and after encoding
+  options: Component or full URL
+showExampleSizes: false
+definition: |-
+  Some characters have a job in a web address: & separates parameters and # starts the fragment. A value that contains one has to be percent-encoded, or the server receives something else.
+
+  URL Encoder offers both of the usual methods: one for a single value and one for a complete address.
 steps:
-  - Paste text or a URL into Input text or URL, upload a .txt file, or click Sample.
-  - Select Component (encodeURIComponent, default) or Full URL (encodeURI) from the toolbar.
-  - Optionally enable "+" space encoding in Options for application/x-www-form-urlencoded query values.
-  - Click Encode URL or press Ctrl/⌘+Enter, then copy or download the output.
+  - Paste the value or address into Input text or URL.
+  - Choose Component for one value, or Full URL for a whole address.
+  - Turn on the + option under Options if the receiver expects form encoding.
+  - Select Encode URL, or press Ctrl+Enter (⌘+Enter on a Mac), and copy the result.
 examples:
-  - title: Percent-encode a query parameter value containing reserved symbols and spaces
-    input: 'hello world & status=ok/ready'
-    note: Component mode encodes &, =, /, and spaces so the value never splits into separate query parameters.
-  - title: Encode multi-byte UTF-8 text and emoji
-    input: 'café 🚀'
-    note: Non-ASCII characters are encoded as uppercase UTF-8 %XX byte sequences.
+  - title: A search term with symbols
+    input: 'fish & chips=50% off/now'
+    note: 'Every character that could split the address is encoded, so the whole text arrives as one value.'
+  - title: A return address as a parameter
+    input: 'https://example.com/a b?q=x&y=1#top'
+    note: 'Use this form after ?next= so that its own ? and & are not read as part of the outer address.'
 options:
-  - name: Mode (Component vs Full URL)
-    description: 'Component (encodeURIComponent) encodes reserved delimiters (/, ?, &, =, :, #, +) and is safe for parameter keys, parameter values, and single path segments. Full URL (encodeURI) keeps URI structure punctuation intact while encoding spaces and non-ASCII text.'
-  - name: Encode spaces as "+" (form query parameter style)
-    description: Converts %20 spaces to + in Component mode to match application/x-www-form-urlencoded forms while leaving existing + symbols encoded as %2B.
-  - name: Auto-process on input
-    description: Disabled on first load. Automatically re-encodes edits up to 512 KiB when checked.
+  - name: Mode
+    description: 'Component (default) encodes separators such as / ? & = and #. Full URL keeps them and encodes spaces, non-ASCII text and other unsafe characters.'
+  - name: Encode spaces as "+"
+    description: For form-style query strings, in Component mode only. A real plus sign is still written as %2B.
 errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'Text contains an unpaired UTF-16 surrogate code unit, which has no valid UTF-8 percent encoding.'
@@ -29,12 +36,14 @@ errorReference:
   - code: URL_FORM_SPACE_COMPONENT_ONLY
     description: 'Info: "+" form space encoding applies only in Component mode; Full URL mode encodes spaces as %20.'
 faq:
-  - question: When should I choose Component mode instead of Full URL mode?
-    answer: Choose Component mode (encodeURIComponent) when encoding individual query parameter values, keys, or fragments—especially values that contain ?, &, =, or / that must be treated as data rather than separators. Choose Full URL mode (encodeURI) only when passing an entire https://... link whose syntax separators should remain active.
-  - question: Does URL Encoder preserve literal "+" inside query values?
-    answer: Yes. In Component mode, literal "+" is encoded as %2B whether or not "+" space encoding is checked, preventing receivers from confusing a literal plus with a space.
-  - question: Does URL Encoder validate domain names or perform HTTP requests?
-    answer: No. Encoding transforms character strings locally per ECMAScript URI/RFC 3986 byte rules with zero network requests.
+  - question: Which mode should I use?
+    answer: 'Component for anything you are inserting into an address. Full URL only for an address that is already put together and just contains spaces or accented letters.'
+  - question: Why are ! and * not encoded?
+    answer: 'The browser functions behind this tool leave a few marks alone, including ! * ( ) and the apostrophe. Some signing schemes want them encoded, so check the receiver.'
+  - question: Is percent-encoding encryption?
+    answer: 'No. Anyone can decode it. Do not put passwords or tokens in a URL, which is often written to logs.'
+  - question: How are accented letters and emoji written?
+    answer: 'As their UTF-8 bytes, so é becomes %C3%A9.'
 relatedGuideIds: []
 review:
   status: approved
@@ -42,16 +51,31 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Building a query string
 
-- Preparing query string values (`?next=...`, `?q=...`) without accidentally breaking `=` or `&` parameter boundaries.
-- Escaping non-ASCII internationalized paths and emoji in test fixtures cleanly.
+Encode each value separately, then join the pairs yourself:
 
-## Common errors and troubleshooting
+<pre tabindex="0"><code>?q=fish%20%26%20chips&amp;page=2</code></pre>
 
-- **`%20` became `%2520`:** The input was already encoded. Decode it first, or encode only the original text.
-- **An `&` or `=` split a parameter:** Full URL mode leaves separators alone. Encode each parameter value on its own in Component mode.
+Encoding the finished query string in Component mode would turn the `=` and `&` that you need into data.
 
-## Limits and resource protection
+To check what a server will read, use the [URL Decoder](/url-decoder).
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `5 MiB` input limit, `20 MiB` output cap). Zero URLs or parameters are logged or transmitted.
+## URL encoding troubleshooting
+
+**`%20` became `%2520`.** The input was already encoded. Start from the plain text.
+
+**A parameter is cut off at `&`.** It was encoded in Full URL mode, which leaves `&` alone.
+
+**Square brackets in an IPv6 host were encoded.** Full URL mode encodes `[` and `]`. Keep the host out of the text you encode.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `5 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Result | `20 MiB` |
+
+Encoding happens in your browser. The address is not requested and is not sent to our servers.

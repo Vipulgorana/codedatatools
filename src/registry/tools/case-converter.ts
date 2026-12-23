@@ -6,8 +6,7 @@ export default {
   slug: 'case-converter',
   name: 'Case Converter',
   icon: 'text_fields',
-  shortDescription:
-    'Convert identifiers and prose between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, Title, and Sentence case locally.',
+  shortDescription: 'Change names and lists between camelCase, snake_case and other styles.',
   primaryCategory: 'text-tools',
   secondaryCategories: [],
   aliases: ['camelcase converter', 'snake case converter', 'uppercase converter'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['word-counter', 'text-diff'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Case Converter – Upper, Lower & camelCase',
     description:
-      'Convert text between UPPER, lower, Title, Sentence, camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE locally using Unicode word boundaries.',
+      'Change text or a list of names to camelCase, snake_case, kebab-case, CONSTANT_CASE, Title Case and more, one line at a time.',
   },
   references: [
     {

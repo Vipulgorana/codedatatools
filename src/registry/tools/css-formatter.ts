@@ -6,8 +6,7 @@ export default {
   slug: 'css-formatter',
   name: 'CSS Formatter',
   icon: 'css',
-  shortDescription:
-    'Format and indent CSS stylesheets locally while preserving comments, custom properties, @media rules, and cascade order.',
+  shortDescription: 'Indent minified CSS so each rule and declaration can be read.',
   primaryCategory: 'css-tools',
   secondaryCategories: [],
   aliases: ['css beautifier', 'pretty print css', 'indent css'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['css-minifier', 'html-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'CSS Formatter Online – Beautify & Indent CSS',
     description:
-      'Format and beautify CSS locally in your browser with 2-space, 4-space, or tab indent. Preserves comments, @media rules, custom properties, and order.',
+      'Turn a minified stylesheet into one declaration per line with 2 spaces, 4 spaces or tabs. Rule order, duplicates, comments and values stay as written.',
   },
   references: [
     {

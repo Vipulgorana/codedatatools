@@ -1,23 +1,25 @@
 ---
-definition: Validate JSON syntax locally in your browser without changing or uploading your data. JSON Validator checks any JSON object, array, or top-level scalar value against RFC 8259, highlights the first syntax mistake with line and column navigation, and summarizes structure and duplicate keys in a read-only report.
+headings:
+  definition: What does it mean for JSON to be valid?
+  steps: How to check a JSON file
+  examples: What the report shows
+showExampleSizes: false
+definition: |-
+  JSON is valid when it follows the grammar in RFC 8259: keys and strings in double quotes, commas between items but not after the last one, and one value at the top level. A strict parser refuses anything else.
+
+  This validator reads your text without changing it. If there is a mistake, it shows the line and column. If there is none, you get a short report on what the document contains.
 steps:
-  - Paste JSON into Input JSON, upload a .json or UTF-8 .txt file, drop a file into the editor, or click Sample.
-  - Click Validate JSON or press Ctrl/⌘+Enter. Optionally turn on Auto-process on input to validate as you type (up to 1 MiB).
-  - Read the Valid JSON or Invalid JSON badge and Validation report panel, or click Jump to go directly to a reported error or duplicate-key line and column.
-  - For trailing commas, use the undoable Remove trailing comma action if you want to test the remainder of the document.
+  - Paste JSON into Input JSON, or upload a file.
+  - Select Validate JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - If the badge says Invalid JSON, use the Jump to line button and correct the text there.
+  - Validate again. Only the first error is shown at a time, so a file can need more than one round.
 examples:
-  - title: Validate an API response object with nested arrays
-    input: '{"service":"payments","healthy":true,"retries":0,"regions":["us-east","eu-west"]}'
-    note: Valid RFC 8259 documents produce a structural summary noting syntax-only scope.
-  - title: Validate top-level primitive JSON values
-    input: '90071992547409931234'
-    note: RFC 8259 permits any single JSON value at the document root, including large integers, strings, booleans and null.
-  - title: Flag duplicate object keys without discarding them
-    input: '{"role":"viewer","\\u0072ole":"admin"}'
-    note: Repeated decoded key names emit a warning with exact line and column while still passing RFC 8259 syntax checks.
-options:
-  - name: Auto-process on input
-    description: Off on first visit. When enabled, validates after a 300 ms typing pause for inputs up to 1 MiB; only explicit checkbox changes are saved in browser storage.
+  - title: A valid webhook payload
+    input: '{"event":"invoice.paid","livemode":false,"data":{"amount":4200,"currency":"usd","lines":["pro-plan"],"discount":null}}'
+    note: 'The report confirms the syntax and counts what it found. If you expected 20 records and see 1 object, the problem is in the data and not in the syntax.'
+  - title: Valid, but a key appears twice
+    input: '{"port":8080,"host":"db1","port":9090}'
+    note: 'This is valid JSON, so it passes with a warning. Most parsers keep 9090 and drop 8080 without telling you, which is a common reason why a changed setting has no effect.'
 errorReference:
   - code: JSON_TRAILING_COMMA
     description: 'Comma right before } or ]. Remove the comma or use the one-click undoable removal button in the banner.'
@@ -54,45 +56,82 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 20 MiB application limit and was not processed.'
 faq:
-  - question: Does JSON Validator modify or reformat my input?
-    answer: No. Validation scans your input without altering editor text and writes a read-only summary report instead of rewriting your JSON.
-  - question: Does JSON Validator check against a JSON Schema?
-    answer: No. It validates syntax strictly against RFC 8259 (brackets, quotes, commas, escapes, numbers, and UTF-8). It does not evaluate JSON Schema keywords, required fields, or business rules.
-  - question: Why are top-level strings, numbers, true, false, and null marked valid?
-    answer: Since RFC 7159 and RFC 8259, any valid JSON value—not just an object or array—is valid at the document root.
-  - question: Why does validation stop at the first syntax error?
-    answer: Because an unclosed quote or missing bracket shifts how everything after it parses, the single-pass scanner stops reliably at the first concrete error location and lets you jump directly there.
-  - question: How are duplicate object keys treated?
-    answer: RFC 8259 permits duplicate keys grammatically while warning that receivers behave inconsistently. Validation marks the file valid and emits a JSON_DUPLICATE_KEY warning pointing to the repeated member.
+  - question: Does this validator check JSON Schema?
+    answer: 'No. It checks syntax only. It cannot tell you that a required field is missing or that a price should be a number. For that you need a schema and a validator such as Ajv in your own project.'
+  - question: Why does it show only one error?
+    answer: 'After a missing quote or bracket, a parser has to guess where the next value starts, and most later messages would be wrong. Fix the first error and run it again.'
+  - question: Is a single number or string valid JSON?
+    answer: 'Yes. Since RFC 7159 in 2014, any JSON value can stand alone, so 42, "text" and null are valid documents. Some older libraries still expect an object or array at the top.'
+  - question: Are duplicate keys an error?
+    answer: 'Not in the grammar. RFC 8259 says that names should be unique, and that the result is unpredictable when they are not. You get a warning with the position of the first repeated key.'
+  - question: Is tsconfig.json or VS Code settings.json valid JSON?
+    answer: 'Often not. These files allow comments and trailing commas, a dialect usually called JSONC. This tool reports both as errors, and that is correct if the file is meant for a strict parser.'
 relatedGuideIds:
   - fix-invalid-json
-  - json-minification
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
 ---
 
-## Common use cases
+## How to find the real mistake
 
-- Checking API webhooks, configuration files, and log snippets for strict JSON syntax without altering formatting or key order.
-- Spotting subtle errors such as trailing commas, unescaped newlines, comments, or leading zeros before uploading config files to strict parsers.
-- Detecting duplicate keys (including escaped equivalents like `"a"` and `"\u0061"`) that standard `JSON.parse` checks silently overwrite.
+The reported position is where the text stopped making sense. The mistake itself is there or just before it.
 
-## What validation checks (and what it does not)
+| Message | Look for |
+| --- | --- |
+| `Remove the trailing comma.` | A comma before `}` or `]` |
+| `Expected a comma or the closing delimiter.` | A missing comma on the line above, or an unescaped quote inside a string |
+| `Expected a double-quoted member name.` | Single quotes or no quotes around a key |
+| `Expected a JSON value.` | `True`, `None`, curly quotes, or text before the first bracket |
+| `Invalid number continuation.` | A number with a leading zero, such as `01234` |
+| `Escape the control character.` | A real line break or tab inside a string |
+| `Expected a complete JSON value.` | A bracket that is never closed, or a file that was cut off |
 
-- **Strict RFC 8259 syntax:** Rejects JavaScript extensions like comments, trailing commas, single-quoted strings, hex numbers, `NaN`, and `Infinity`.
-- **Syntax only, not Schema:** A valid check guarantees RFC 8259 grammar and valid UTF-8 text; it does not check JSON Schema rules, data types expected by a downstream API, or value semantics.
-- **No silent modification:** Validating input never rewrites quotes, numbers (`1.00`, `-0`, `90071992547409931234`), or member order.
+## Troubleshooting examples
 
-## Limits and resource protection
+### A bracket closed with the wrong character
 
-- **Local Web Worker validation:** Documents larger than `256 KiB` run in a background Web Worker with progress reporting, **Cancel**, and a `30 s` timeout. Your input is not uploaded to our servers.
-- **Application-enforced caps:** Auto-processing pauses above `1 MiB`, syntax highlighting and undo history turn off above `1,000,000` UTF-16 characters, file/input size stops at `20 MiB` (`INPUT_TOO_LARGE`), and iterative stack nesting stops cleanly above `100,000` levels (`INPUT_TOO_DEEP`).
-- **Session cleanup:** Open **Options** → **Reset and discard undo history** to clear editor text, report output, and session undo state.
+<pre tabindex="0"><code>{
+  "name": "nightly",
+  "days": [1, 3, 5}
+}</code></pre>
 
-## Common errors and troubleshooting
+The error is on line 3, at the `}`. The list was opened with `[`, so it must end with `]`:
 
-- **Trailing commas (`JSON_TRAILING_COMMA`):** Delete the extra comma before `}` or `]`, or click **Remove trailing comma (undoable)**.
-- **Line breaks in strings (`JSON_CONTROL_CHARACTER_IN_STRING`):** Raw Enter newlines or literal tabs inside quotes are invalid in RFC 8259; replace them with `\n` and `\t`.
-- **Multiple JSON objects (`JSON_TRAILING_CONTENT`):** If validating NDJSON / JSON Lines (`{...}\n{...}`), check one line or wrap records in `[...]` separately.
+<pre tabindex="0"><code>{
+  "name": "nightly",
+  "days": [1, 3, 5]
+}</code></pre>
+
+### A postcode or ID that starts with zero
+
+`{"zip": 01234}` is invalid, because JSON numbers cannot start with an extra zero. If the zero matters, the value is text:
+
+<pre tabindex="0"><code>{"zip": "01234"}</code></pre>
+
+### A date without quotes
+
+`{"due": 2024-01-05}` gives a missing comma error after `2024`. JSON has no date type, so write the date as a string.
+
+### Curly quotes from a document or chat
+
+`“name”` and `"name"` look alike, but only the straight quotes are JSON. Word processors and chat apps replace them while you type.
+
+If the file has many mistakes of the same kind, such as single quotes everywhere, [JSON Repair](/json-repair) can fix them together and lists every change.
+
+## What a passing result does not tell you
+
+A document can be valid JSON and still be wrong for the program that reads it. The validator does not know which fields are required, which values are allowed or how large a number may be. It also accepts numbers that some languages cannot store, such as `1e400`.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `20 MiB` |
+| Automatic processing | Up to `1 MiB` |
+| Nesting | `100,000` levels |
+
+Files above `256 KiB` are checked in a background thread, for at most `30 s`.
+
+The check runs in your browser and the file is not sent to our servers. The report contains counts, not your values, so you can share it without sharing the data.

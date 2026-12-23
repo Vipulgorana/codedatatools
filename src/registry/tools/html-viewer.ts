@@ -6,7 +6,7 @@ export default {
   slug: 'html-viewer',
   name: 'HTML Viewer',
   icon: 'html',
-  shortDescription: 'Preview pasted HTML and inline CSS with scripts and remote files blocked.',
+  shortDescription: 'Preview HTML and inline CSS with scripts and remote files blocked.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],
   aliases: ['html preview', 'view html', 'render html', 'open html file'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['html-formatter', 'html-entity-decoder', 'css-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 2 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Viewer Online – Preview HTML and CSS',
     description:
-      'Paste HTML or open an .html file and see how it looks, at full or phone width. Scripts, forms and remote files are blocked, and nothing is uploaded.',
+      'See how an HTML file or snippet looks, at full or phone width, without running its scripts or loading remote images, styles or trackers.',
   },
   references: [
     {

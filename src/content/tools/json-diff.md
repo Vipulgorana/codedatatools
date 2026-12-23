@@ -1,31 +1,40 @@
 ---
-definition: Compare two JSON documents structurally in your browser to find added, removed, changed, and unchanged paths. JSON Diff parses both sides without sorting objects implicitly, supports toggling key-order sensitivity and numeric equivalence (1.0 vs 1), pairs duplicate keys deterministically, and provides keyboard-friendly diff navigation without relying on color alone.
+headings:
+  definition: Why not use a normal text diff?
+  steps: How to compare two JSON files
+  examples: Comparing two versions
+  options: Comparison rules
+showExampleSizes: false
+definition: |-
+  A text diff compares lines. If one JSON file is minified, or a program wrote the keys in another order, nearly every line looks different although the data is the same.
+
+  JSON Diff parses both documents and compares values. For each difference it shows the path, such as $.limits.rps, with the old and the new value. By default, the order of keys does not count and the order of array items does.
 steps:
-  - Paste or upload the original document in Left JSON (Original) and the updated document in Right JSON (Modified), or click Sample pair.
-  - Choose whether Numbers compare by Exact text (1.0 != 1) or Numeric value (1.0 == 1), and whether to Ignore key order (default on).
-  - Click Compare JSON to run the structural diff.
-  - Review the summary counts and use Previous diff / Next diff to step through differences, or check Show unchanged to inspect matching fields.
+  - Paste or upload the old document on the left and the new one on the right.
+  - Choose how numbers are compared, and whether to ignore key order.
+  - Select Compare JSON, or press Ctrl+Enter (⌘+Enter on a Mac) in either editor.
+  - Read the list, or step through it with Previous diff and Next diff. Show unchanged also lists the fields that match.
 examples:
-  - title: Structural diff ignoring object key reordering
-    input: '{"left":"{\"a\":1,\"b\":2,\"tags\":[\"v1\"]}","right":"{\"b\":3,\"a\":1,\"tags\":[\"v1\",\"v2\"],\"ok\":true}"}'
-    note: Reordered keys ("a" and "b") still match by name when Ignore key order is enabled, while value edits and new array items are itemized by JSONPath.
-  - title: Distinguish exact numeric spelling from mathematical equality
-    input: '{"left":"{\"total\":1.00,\"id\":90071992547409931234}","right":"{\"total\":1,\"id\":90071992547409920000}"}'
-    note: Exact-text mode flags 1.00 vs 1 as changed; both modes distinguish large integers beyond JavaScript's 53-bit precision limit cleanly.
+  - title: A deployment setting before and after a release
+    input: '{"left":"{\"image\":\"api:4.1\",\"replicas\":2,\"env\":{\"LOG\":\"info\",\"REGION\":\"eu\"}}","right":"{\"env\":{\"REGION\":\"eu\",\"LOG\":\"debug\",\"TRACE\":\"1\"},\"image\":\"api:4.2\",\"replicas\":2}"}'
+    note: 'The keys are in a different order on the right, but only the three real differences are listed. replicas and REGION match and count as unchanged.'
+  - title: A new item at the start of a list
+    input: '{"left":"{\"queue\":[\"build\",\"test\"]}","right":"{\"queue\":[\"lint\",\"build\",\"test\"]}"}'
+    note: 'Arrays are compared position by position. One new item at the front moves the others, so they show up as changed as well.'
 options:
-  - name: Numbers (Exact text vs Numeric value)
-    description: Exact text (default) compares raw numeric tokens character-for-character (1.0 differs from 1). Numeric value treats mathematically equal decimal forms like 1.00, 1, 1e0, and -0/0 as equal using exact digit normalization without floating-point rounding.
-  - name: Ignore key order
-    description: Checked by default so objects match members by key name regardless of position. Uncheck to flag positional mismatches as removed/added when strict member ordering matters.
-  - name: Show unchanged
-    description: Unchecked by default to focus on differences. Check to include matching unchanged (= Same) entries inline.
-  - name: Auto-compare
-    description: Unchecked on first visit. Automatically compares after a 300 ms typing pause when enabled.
+  - name: 'Numbers: Exact text (default)'
+    description: '1.0 and 1 count as different. Use it to see whether a serializer changed the way numbers are written.'
+  - name: 'Numbers: Numeric value'
+    description: '1.0, 1 and 1e0 count as equal. Long IDs are still compared digit by digit, without rounding.'
+  - name: Ignore key order (on by default)
+    description: 'Turn it off to have moved keys reported as removed and added. JSON itself gives key order no meaning, but a signature or a snapshot test may depend on it.'
+  - name: Auto-compare (off by default)
+    description: Compares again shortly after you stop typing. It does not pause for large documents, so leave it off for those.
 errorReference:
   - code: DIFF_LEFT_INVALID
-    description: 'Left JSON failed strict RFC 8259 syntax validation at the reported line and column.'
+    description: 'The left document is not valid JSON. Check it in the JSON Validator to see the line and column.'
   - code: DIFF_RIGHT_INVALID
-    description: 'Right JSON failed strict RFC 8259 syntax validation at the reported line and column.'
+    description: 'The right document is not valid JSON. Check it in the JSON Validator to see the line and column.'
   - code: DIFF_OUTPUT_TRUNCATED
     description: 'Warning (comparison still shown). Output stopped at 25,000 entries to prevent browser slowdown on massive diffs.'
   - code: JSON_DUPLICATE_KEY
@@ -63,39 +72,56 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra content after the first complete JSON root value.'
 faq:
-  - question: How does JSON Diff compare objects, arrays, and duplicate keys?
-    answer: By default, object members match by decoded key name regardless of key order (disable "Ignore key order" to require matching positions). Arrays are compared element-by-element at each index ([0], [1], ...). Duplicate keys inside the same object pair deterministically by occurrence index (key, then key (2)) with a warning.
-  - question: Why does JSON Diff offer two numeric comparison modes?
-    answer: Some APIs preserve raw number formatting (such as currency strings "1.00" vs "1"), while others treat 1.00 and 1 as identical. Choosing between Exact text and Numeric value lets you enforce whichever rule your system expects without losing precision on 64-bit IDs.
-  - question: Does JSON Diff rely solely on color to indicate added, removed, or changed paths?
-    answer: No. Every diff entry renders explicit text badges (+ Added, - Removed, ~ Changed, = Same), explicit Left/Right labels, summary counts, and Previous/Next step controls.
-  - question: How are large diffs protected from slow O(n^2) comparisons?
-    answer: Object comparisons use O(n) key maps, array comparisons run linearly by index, depth caps at 1,000 levels, nodes cap at 200,000 per side, output entries cap at 25,000, and combined payloads over 128 KiB run in a cancellable Web Worker with a 30 s timeout.
-relatedGuideIds:
-  - fix-invalid-json
-  - json-minification
+  - question: Is a missing field the same as null?
+    answer: 'No. If the field is null on one side and missing on the other, it is listed as added or removed. Many APIs treat the two differently, for example "clear this value" and "leave it alone" in a PATCH request.'
+  - question: Can it match array items by ID?
+    answer: 'No. Item 0 is compared with item 0, item 1 with item 1 and so on. If your lists come back in random order, sort both by the same field before you compare them.'
+  - question: Are "5" and 5 the same?
+    answer: 'No. One is a string and the other a number, so the field is listed as changed. The number setting does not affect this.'
+  - question: Does whitespace or indentation count?
+    answer: 'Not outside strings. You can compare a minified file with a formatted one. Spaces inside a string are data and do count.'
+  - question: Can I export the result?
+    answer: 'There is no download. Select the text in the list to copy it, or run diff on two formatted files if you need a patch file.'
+relatedGuideIds: []
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
 ---
 
-## Comparison semantics at a glance
+## Typical uses
 
-- **Object key order:** Ignored by default (`Ignore key order` checked); unchecking flags positional mismatches explicitly.
-- **Array comparison:** Compared by index (`[0]`, `[1]`, …); appended or trailing elements appear as `+ Added` or `- Removed`.
-- **Duplicate keys:** Never silently overwritten; both occurrences are kept and compared in order with a `JSON_DUPLICATE_KEY` warning.
-- **Numeric precision:** Large numbers such as `90071992547409931234` vs `90071992547409920000` are never converted to 53-bit IEEE-754 floats, so both numeric modes compare all significant digits accurately.
+- **API versions.** Save the response before and after a release. A removed field or a changed type is what breaks clients.
+- **Environments.** Compare the exported configuration of staging and production when something works in only one of them.
+- **Failed snapshot tests.** Paste the expected and the received JSON to see the one field that moved.
 
-## Common errors and troubleshooting
+For plain text, code or JSON with errors, use [Text Diff](/text-diff). It compares lines and accepts anything.
 
-- **Most of an array is reported as changed:** Items are compared by position. One item inserted at the start shifts every later index, so `[1,2,3]` against `[0,1,2,3]` gives three changes and one addition. Sort both arrays the same way first if their order has no meaning.
-- **Identical objects differ:** **Ignore key order** is probably unchecked. With it off, a member in another position is listed as removed and added again.
-- **`1.0` and `1` are flagged:** Set **Numbers** to numeric value. The string `"1"` and the number `1` still differ in that mode, because their types differ.
-- **"Left JSON:" or "Right JSON:" before an error (`DIFF_LEFT_INVALID`, `DIFF_RIGHT_INVALID`):** That side is not valid JSON, and the line and column belong to that side. An empty side counts as invalid too.
+## Reading the paths
 
-## Limits and resource protection
+`$` is the whole document. `$.env.LOG` is a field, and `$.queue[0]` is the first item of an array. Keys with spaces or hyphens are written as `$["x-id"]`.
 
-- **Local Web Worker execution:** Combined inputs larger than `128 KiB` run in a local Web Worker with **Cancel** and a `30 s` timeout.
-- **Application caps:** Combined input stops at `10 MiB`, nesting depth at `1,000` levels, AST nodes at `200,000` per side, and displayed diff rows at `25,000` (`DIFF_OUTPUT_TRUNCATED` warning when exceeded).
-- **Session clear:** Click **Reset** to clear both editors and the diff report cleanly.
+If a key occurs twice in one object, the second one is compared separately and appears as `$["port (2)"]`. You also get a warning, because most programs read only one of them.
+
+## Troubleshooting a comparison
+
+**Nearly every array item is marked as changed.** An item was added or removed near the start, and all later positions moved. Compare the lengths first, then look at the first changed item.
+
+**"Left JSON: Expected a complete JSON value."** One side is not valid JSON, and the message says which. It does not show the position, so paste that side into the [JSON Validator](/json-validator) to find it.
+
+**Numbers look equal but are listed.** One side has `10.0` and the other `10`. Switch Numbers to **Numeric value**.
+
+**No differences, although the files are not identical.** The files differ only in spacing, key order or escapes such as `\u00e9` for `é`. The data is the same.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` for both documents together |
+| Values per document | `200,000` |
+| Nesting | `1,000` levels |
+| Results | The first `25,000` compared values, with a warning |
+
+Larger comparisons run in a background thread for at most `30 s`.
+
+Both documents are compared in your browser and neither is sent to our servers. That makes it practical for configuration exports, but remove passwords first if you plan to share a screenshot.

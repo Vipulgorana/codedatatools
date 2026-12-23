@@ -1,6 +1,6 @@
 # AEO — Technical Content and Answer Discoverability
 
-Authoritative for: per-tool and guide content structure, accuracy rules and review process. Technical SEO mechanics: SEO.md.
+Authoritative for: per-tool and guide content structure, accuracy rules and review process. Technical SEO mechanics: SEO.md. How page text is researched, written and tested: content-editorial-guidelines.md.
 
 ## 1. Position
 "Answer Engine Optimization" has no published ranking specification. This document separates:

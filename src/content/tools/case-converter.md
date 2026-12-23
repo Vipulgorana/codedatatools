@@ -1,34 +1,45 @@
 ---
-definition: Convert identifiers, headings, and multi-line lists locally between UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE. Built on Unicode Intl.Segmenter word boundaries plus acronym and digit splitting rules so identifiers such as HTTPServer or v2API_config divide cleanly without locale-specific surprises.
+headings:
+  definition: Which case styles can you convert between?
+  steps: How to change the case of text
+  examples: Names before and after
+  options: Case styles
+showExampleSizes: false
+definition: |-
+  Renaming a list of database columns into JavaScript properties by hand is slow and easy to get wrong. Case Converter rewrites each line in the style you choose.
+
+  It splits words at spaces, hyphens, underscores, changes from small to capital letters and digits. UPPERCASE, lowercase, Title Case and Sentence case are for ordinary text.
 steps:
-  - Paste text or identifiers into Input text, upload a file, or click Sample.
-  - Choose one of the nine target styles from Case style on the toolbar (default camelCase).
-  - Click Convert Case or press Ctrl/⌘+Enter (or enable Auto-process on input up to 512 KiB).
-  - Copy or download converted.txt directly.
+  - Paste names or text into Input text, or upload a file.
+  - Pick a style under Case style. camelCase is selected first.
+  - Select Convert Case, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Check names with dots or apostrophes, then copy the result.
 examples:
-  - title: Split mixed acronyms, camel boundaries, and digits line by line
+  - title: Mixed identifiers to camelCase
     input: |
       HTTPServer v2API_config
-      userProfileUrl
-    note: Splits acronyms before lowercase runs (HTTPServer -> http + server), digit transitions (v2API -> v + 2 + api), and processes each line independently.
-  - title: Convert plain prose phrases cleanly
-    input: 'max retry count_limit'
-    note: Produces camelCase identifiers by lowercasing the first token and capitalizing subsequent tokens.
+      user_profile_url
+    note: 'Each line becomes one name. HTTP is recognized as a word of its own before Server, and the digit is split from the letters.'
+  - title: A phrase
+    input: 'max retry count'
+    note: 'The first word is lowercased and the others start with a capital.'
 options:
   - name: Case style
-    description: Select UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or CONSTANT_CASE. Programming identifier modes process each line separately and preserve newlines.
+    description: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case or CONSTANT_CASE.
 errorReference:
   - code: CASE_EMPTY_INPUT
     description: 'Enter or paste text to convert.'
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 10 MiB Case Converter limit.'
 faq:
-  - question: How does Case Converter split acronyms such as HTTPServer or XMLHttpRequest?
-    answer: 'Using Intl.Segmenter root word segmentation combined with Unicode case-transition detection: a split occurs between lowercase and uppercase (aB), before an uppercase letter followed by lowercase inside an uppercase run (HTTPServer -> HTTP + Server), and at letter-digit transitions.'
-  - question: Why is case mapping locale-independent by default?
-    answer: 'Turkish casing rules uppercase "i" to "İ" and lowercase "I" to "ı", which breaks ASCII code identifiers like "id" or "index". Case Converter uses standard locale-independent Unicode case mapping by default while keeping non-Latin caseless scripts (such as CJK) unchanged.'
-  - question: Does Title Case or Sentence case alter multi-line formatting?
-    answer: 'UPPERCASE, lowercase, Title Case, and Sentence case preserve spaces and punctuation. Identifier modes (camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE) normalize separators per line while preserving line breaks.'
+  - question: Does Title Case follow a style guide?
+    answer: 'No. It capitalizes each word, including short ones, so you get The Lord Of The Rings. Lower the small words yourself if your style guide asks for it.'
+  - question: What happens to names like iOS or SHA256?
+    answer: 'The split rules treat the changes as word boundaries, so snake_case gives i_os and sha_256. Fix brand names and algorithm names afterwards.'
+  - question: Are Turkish letters handled?
+    answer: 'Case is changed without a language setting, so i becomes I. That keeps code identifiers predictable, but it is not correct Turkish.'
+  - question: Is the line order kept?
+    answer: 'Yes. A list of twenty names gives twenty lines in the same order.'
 relatedGuideIds: []
 review:
   status: approved
@@ -36,16 +47,24 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Check dots and apostrophes
 
-- Refactoring variable names, JSON field keys, CSS variables, or environment constants across lines (`CONSTANT_CASE`, `snake_case`, `kebab-case`).
-- Standardizing prose titles or sentences offline.
+A dot or apostrophe inside a word is not treated as a separator. In snake_case, `user.email` stays `user.email`, and `it's` stays `it's`. Neither is a valid identifier in most languages, so replace those characters before converting.
 
-## Common errors and troubleshooting
+Which style is usual where: camelCase for JavaScript variables, PascalCase for class names, snake_case for Python and SQL, kebab-case for URLs and CSS, CONSTANT_CASE for environment variables.
 
-- **Acronyms lose their capitals:** Title Case and Sentence case lowercase the rest of each word, so `HTTPServer` becomes `Httpserver`. Restore acronyms by hand afterwards.
-- **Punctuation disappears:** Identifier styles keep only words and digits. Use Title Case, Sentence case, UPPERCASE or lowercase when punctuation must stay.
+## Case conversion troubleshooting
 
-## Limits and resource protection
+**Acronyms lost their capitals.** Title Case and Sentence case lowercase the rest of each word, so `HTTPServer` becomes `Httpserver`.
 
-- Runs locally in browser memory (Web Worker above `16 KiB`, `30 s` timeout, `10 MiB` input cap).
+**Punctuation is gone.** The programming styles drop separators and most punctuation. Use one of the four text styles to keep it.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+
+Text is converted in your browser and is not sent to our servers.

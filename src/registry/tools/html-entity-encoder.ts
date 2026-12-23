@@ -6,8 +6,7 @@ export default {
   slug: 'html-entity-encoder',
   name: 'HTML Entity Encoder',
   icon: 'html',
-  shortDescription:
-    'Escape HTML characters into minimal, numeric, or WHATWG named HTML5 entities locally.',
+  shortDescription: 'Escape markup so it shows as text instead of being read as HTML.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],
   aliases: ['html escape', 'escape html entities', 'html character reference encoder'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['html-entity-decoder', 'html-formatter', 'url-encoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Entity Encoder – Escape HTML Online',
     description:
-      'Encode reserved HTML characters and non-ASCII Unicode into minimal, numeric, or named HTML5 entities locally without double-decoding input.',
+      'Escape angle brackets, ampersands and quotes so markup shows as text on a page. Optionally write accented letters and symbols as entities.',
   },
   references: [
     {

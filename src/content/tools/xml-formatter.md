@@ -1,24 +1,29 @@
 ---
-definition: Format XML online locally in your browser without sending files to a server. XML Formatter checks XML 1.0 well-formedness and Namespaces, indents container elements with 2 spaces, 4 spaces, or tabs, and preserves declarations, comments, processing instructions, CDATA, mixed content, and xml:space="preserve" text verbatim.
+headings:
+  definition: What does formatting XML change?
+  steps: How to format XML
+  examples: Compact XML and the indented result
+  options: Indentation options
+showExampleSizes: false
+definition: |-
+  XML from a server often arrives on one line. XML Formatter puts each child element on its own line and indents it, so that you can see what is inside what.
+
+  Text is left alone when an element mixes words and tags, holds only text, or carries xml:space="preserve". The tool also checks that the document is well formed.
 steps:
-  - Paste XML into Input XML, upload an .xml file, or click Sample.
-  - Choose 2 spaces (default), 4 spaces, or Tab indentation from the toolbar (or inside Options on small screens).
-  - Click Format XML or press Ctrl/⌘+Enter (or enable Auto-process on input for files up to 512 KiB).
-  - Review the formatted output, inspect any well-formedness error line and column, or use Copy and Download.
+  - Paste XML into Input XML, or upload an .xml file.
+  - Choose 2 spaces, 4 spaces or Tab under Indentation.
+  - Select Format XML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy or download the result, or jump to the line named in an error.
 examples:
-  - title: Format a compact XML payload with namespaces and CDATA
-    input: '<?xml version="1.0" encoding="UTF-8"?><catalog xmlns:ns="urn:ex"><ns:item id="1"><name>Widget</name><note><![CDATA[raw <text> & amp]]></note></ns:item></catalog>'
-    note: XML declaration, namespace prefixes, attributes, and CDATA stay intact while element structure indents.
-  - title: Preserve mixed content and xml:space="preserve" conservatively
-    input: |
-      <doc><p>Hello <b>world</b> and <i>team</i>!</p><pre xml:space="preserve">  line 1
-        line 2</pre></doc>
-    note: Whitespace inside mixed inline content or xml:space="preserve" regions is never trimmed or re-wrapped.
+  - title: An order on one line
+    input: '<order id="7"><items><item sku="A1"><name>Mug</name><qty>2</qty></item></items><!--paid--><note/></order>'
+    note: 'Each level moves in by two spaces. The comment stays where it was, and Mug and 2 remain on the same line as their tags.'
+  - title: A sentence with inline tags
+    input: '<notice><body>Please <b>restart</b> the <i>worker</i>.</body><code><![CDATA[a < b]]></code></notice>'
+    note: 'The body element mixes text and tags, so it is not broken into lines. The CDATA section is copied as it is.'
 options:
-  - name: Indentation (2 spaces / 4 spaces / Tab)
-    description: Controls indentation added between element-only container tags. Defaults to 2 spaces. Never alters text-node whitespace or mixed content.
-  - name: Auto-process on input
-    description: Disabled on first load. When checked, re-formats automatically after edits up to 512 KiB.
+  - name: Indentation
+    description: 2 spaces (default), 4 spaces or a tab for each level.
 errorReference:
   - code: XML_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only. Provide an XML document with a root element.'
@@ -75,12 +80,14 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info notice: leading UTF-8 BOM was stripped before parsing.'
 faq:
-  - question: Does XML Formatter change whitespace inside text elements or mixed content?
-    answer: No. Leaf element text, CDATA sections, mixed-content paragraphs (such as <p>Hello <b>world</b></p>), and elements with xml:space="preserve" keep their exact whitespace verbatim. Indentation changes apply only between element-only container children.
-  - question: Why are DOCTYPE and custom entities rejected?
-    answer: To prevent entity-expansion attacks (such as Billion Laughs) and guarantee no external DTD network lookups ever occur, DOCTYPE declarations and custom DTD entities are disabled locally. Standard predefined entities (&amp;, &lt;, &gt;, &quot;, &apos;) and numeric character references (&#...;, &#x...;) work normally.
-  - question: Does XML Formatter validate against XSD schemas?
-    answer: No. It verifies XML 1.0 well-formedness and Namespaces in XML 1.0 syntax. XSD, DTD, and RelaxNG schema validation are outside scope.
+  - question: Why is my DOCTYPE refused?
+    answer: 'The tool does not process DTDs or the entities they define. That rules out entity expansion attacks and requests for external files. Remove the DOCTYPE line and try again.'
+  - question: Does it check the file against an XSD?
+    answer: 'No. It checks XML syntax and namespace prefixes. Whether an element is allowed in a certain place is a question for a schema validator.'
+  - question: Will formatting change what my program reads?
+    answer: 'It can. Between elements it adds line breaks and spaces, which a parser reports as text unless told to ignore them. Keep the original if the exact bytes matter, for example for a signature.'
+  - question: Are attributes reordered?
+    answer: 'No. They stay in their order on the same line as the tag. Extra spaces between them are reduced to one.'
 relatedGuideIds: []
 review:
   status: approved
@@ -88,22 +95,29 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## One case to check
 
-- Beautifying single-line SOAP, RSS, Atom, SVG, or Maven/configuration XML payloads for code review.
-- Inspecting namespace declarations, processing instructions, and attribute quoting across deeply structured exports.
+An element that holds only child elements and spaces is treated as layout. In `<li><em>New</em> <a href="/x">guide</a></li>` the space between the two children is replaced by a line break and indentation. If that space has to stay exactly as it is, mark the element with `xml:space="preserve"` before formatting.
 
-## Conservative whitespace rules
+To shrink a file again, use the [XML Minifier](/xml-minifier). To check without changing anything, use the [XML Validator](/xml-validator).
 
-- **Element-only containers:** Structural whitespace separating child tags, comments, or processing instructions is normalized and indented cleanly.
-- **Mixed content and leaf nodes:** If an element mixes child elements with non-whitespace text, or holds text/CDATA only, its whitespace stays untouched because significance cannot be inferred without a schema.
-- **`xml:space="preserve"`:** Cascading `xml:space="preserve"` attributes disable indentation changes for the entire subtree until overridden by `xml:space="default"`.
+## Formatting troubleshooting
 
-## Common errors and troubleshooting
+**A closing tag does not match.** A tag before the reported line was probably left open. Names are case-sensitive, so `</UL>` does not close `<ul>`.
 
-- **Mismatched tag (`XML_TAG_MISMATCH`):** The closing tag does not match the element that is currently open. Look for a missing closing tag just before the reported position.
-- **Undeclared prefix (`XML_UNBOUND_NAMESPACE`):** Fragments often lose the `xmlns:prefix` declaration of their parent. Add it to the root element of the fragment.
+**"Unbound namespace prefix".** A fragment cut from a larger file has lost the `xmlns` declaration on its parent. Add it to the top element.
 
-## Limits and resource protection
+**`&nbsp;` is rejected.** XML knows only `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&apos;`. Write `&#160;` instead.
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level nesting cap, `500,000`-node cap, `20 MiB` output cap). DTDs and external entity lookups are disabled.
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Nodes | `500,000` |
+| Generated XML | `20 MiB` |
+
+The document is parsed in your browser and is not sent to our servers. No external file that it refers to is fetched.

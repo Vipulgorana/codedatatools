@@ -6,8 +6,7 @@ export default {
   slug: 'random-string-generator',
   name: 'Random String Generator',
   icon: 'shuffle',
-  shortDescription:
-    'Generate unbiased random strings from preset or custom character sets locally via Web Crypto.',
+  shortDescription: 'Generate random IDs and test tokens from a set of characters you choose.',
   primaryCategory: 'generator-tools',
   secondaryCategories: [],
   aliases: ['random text generator', 'random token generator'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['password-generator', 'uuid-generator', 'hash-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Random String Generator – Random Tokens',
     description:
-      'Generate uniform random strings locally from preset or custom character sets using Web Crypto rejection sampling with instant entropy calculation.',
+      'Generate random strings for test data, IDs and tokens from hex, URL-safe or your own characters, and see how many bits of entropy each one has.',
   },
   references: [
     {

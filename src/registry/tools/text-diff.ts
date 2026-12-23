@@ -6,8 +6,7 @@ export default {
   slug: 'text-diff',
   name: 'Text Diff',
   icon: 'difference',
-  shortDescription:
-    'Compare two plain-text blocks by line, word, or character locally with side-by-side and unified diff views.',
+  shortDescription: 'Compare two texts and see what was added or removed.',
   primaryCategory: 'text-tools',
   secondaryCategories: [],
   aliases: ['compare text', 'diff checker', 'online text diff'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['json-diff', 'case-converter', 'word-counter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 2 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Text Diff – Online Diff Checker & Compare',
     description:
-      'Compare two texts side by side or unified locally in your browser. Supports line, word, and character diffs with ignore-whitespace and ignore-case options.',
+      'Compare two texts by line, word or character and see what was added or removed. Ignore spacing or letter case, and save the result as a diff.',
   },
   references: [
     {

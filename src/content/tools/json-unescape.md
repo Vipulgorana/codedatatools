@@ -1,22 +1,31 @@
 ---
-definition: Decode a quoted or unquoted JSON string literal back to plain text in your browser. JSON Unescape turns \n, \t, \", \\, and UTF-16 \uXXXX escape sequences (including emoji surrogate pairs) into readable text with strict RFC 8259 validation and zero code execution.
+headings:
+  definition: What does JSON Unescape do?
+  steps: How to decode an escaped string
+  examples: Escaped strings and their text
+  options: Input handling
+showExampleSizes: false
+definition: |-
+  Logs and APIs often carry text as a JSON string: one long line full of \n and \". JSON Unescape turns it back into the text it stands for, so a stack trace has its lines again and a nested payload can be read.
+
+  It decodes one level. It does not run anything in the text.
 steps:
-  - Paste an escaped JSON string (with or without surrounding double quotes) into Escaped JSON string, upload a file, or click Sample.
-  - 'Pick Input handling in the toolbar (or inside Options on mobile): Auto detects outer quotes, or force Quoted ("…") or Unquoted body.'
-  - Click Unescape JSON or press Ctrl/⌘+Enter. Optionally turn on Auto-process on input (up to 1 MiB).
-  - Copy the decoded text or download it as unescaped.txt.
+  - Paste the string into Escaped JSON string, with or without its outer quotes.
+  - Leave Input handling on Auto unless you need to force one reading.
+  - Select Unescape JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the text, or download it.
 examples:
-  - title: Unescape a quoted JSON string literal
-    input: '"Line 1\n\"Quoted\" path: C:\\apps\\config.json\t\u00e9"'
-    note: Leading and trailing double quotes are stripped when decoding a quoted JSON string value.
-  - title: Decode surrogate-pair Unicode escapes (unquoted body)
-    input: 'Hello \uD83D\uDE00 from \u0055\u0054\u0046-16'
-    note: High and low \uXXXX surrogate pairs combine into the full Unicode character.
+  - title: A message with lines, quotes and a path
+    input: '"Line 1\n\"Quoted\" path: C:\\apps\\config.json"'
+    note: 'The outer quotes are removed, \n starts a new line and each doubled backslash becomes one.'
+  - title: A JSON payload stored inside a string
+    input: '"{\"event\":\"signup\",\"note\":\"line one\\nline two\"}"'
+    note: 'The result is JSON again. The \n inside the note stays, because it belongs to the inner document.'
 options:
-  - name: Input handling (Auto / Quoted / Unquoted body)
-    description: Auto inspects character 0—if input begins with ", it parses a single quoted JSON string; otherwise it treats input as a string body. Choose Quoted or Unquoted body explicitly when you want strict enforcement of one format.
-  - name: Auto-process on input
-    description: Unchecked on first use. Decodes after a 300 ms pause for inputs up to 1 MiB.
+  - name: Auto (default)
+    description: If the first character is a double quote, the input is read as one quoted string. Otherwise it is read as the inside of a string.
+  - name: Quoted or Unquoted body
+    description: Require the outer quotes, or treat the input as the part between them.
 errorReference:
   - code: JSON_INVALID_ESCAPE
     description: 'Unsupported escape sequence (such as \x20, \'', short \u12, or a trailing backslash). Only RFC 8259 escapes are accepted.'
@@ -35,14 +44,14 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 10 MiB limit and was not processed.'
 faq:
-  - question: Does JSON Unescape ever use eval() or execute strings as JavaScript?
-    answer: Never. It uses a single-pass character parser written for RFC 8259 §7 string rules. Even strings containing HTML, script tags, or JavaScript syntax remain inert plain text.
-  - question: Why does an input containing literal newlines fail in JSON Unescape?
-    answer: Under RFC 8259, raw line breaks and tabs inside a JSON string literal are invalid—they must be written as \n, \r, or \t.
-  - question: Will JSON Unescape accidentally decode the same string twice?
-    answer: No. Decoding runs strictly once per request (for example, \\n decodes to the two characters \n, not a newline character).
-  - question: Can it decode \x41, single-quoted strings, or ES6 \u{1F600}?
-    answer: No. Those are JavaScript or JSON5 string extensions, not standard RFC 8259 JSON, and are rejected cleanly with their exact error position.
+  - question: How do I decode text that was escaped twice?
+    answer: 'Run the tool, then put the result into the input and run it again. Only do this if the remaining backslashes are escapes. In a file path they are part of the text.'
+  - question: Why is \x41 rejected?
+    answer: 'JSON has no \x escapes. That form comes from JavaScript and other languages. The JSON way to write the same letter is \u0041.'
+  - question: Can I paste a whole JSON object?
+    answer: 'Not here. An object such as {"a":"b"} is not a string, so there is nothing to decode. Paste only the escaped string value, or format the whole object.'
+  - question: Does it handle emoji written as two \u codes?
+    answer: 'Yes. A pair such as \uD83D\uDE00 is joined into one character. A single half is kept, with a warning.'
 relatedGuideIds:
   - fix-invalid-json
 review:
@@ -51,27 +60,30 @@ review:
   date: 2026-12-16
 ---
 
-## Common use cases
+## Getting the string out of a log line
 
-- Inspecting stringified JSON payloads or escaped SQL/HTML/log blobs captured inside API fields without losing tabs or indentation.
-- Verifying `\uXXXX` and UTF-16 surrogate pair sequences decode to the expected Unicode characters.
-- Catching broken escapes, unescaped quotes, or trailing text when debugging serialized strings.
+Copy only the value: from its opening quote to the matching closing quote. A trailing comma or the field name makes the input more than one string, and the tool says so.
 
-## Strict decoding and edge cases
+If the decoded text is JSON, paste it into the [JSON Formatter](/json-formatter) to indent it. To put edited text back into a string, use [JSON Escape](/json-escape).
 
-- **No silent trimming:** Surrounding spaces are preserved unless outside quotes cause `JSON_TRAILING_CONTENT` in quoted mode.
-- **Unicode surrogate pairs:** Adjacent valid high (`\uD800`–`\uDBFF`) and low (`\uDC00`–`\uDFFF`) escapes merge into one code point; lone surrogate escapes produce a warning (`INPUT_UNPAIRED_SURROGATE`) instead of crashing.
+## Decoding troubleshooting
 
-## Common errors and troubleshooting
+**"Invalid JSON escape sequence" on a Windows path.** `C:\new\Users` was never escaped: `\U` is not a JSON escape. Worse, `C:\new` alone decodes without an error and turns `\n` into a line break. Only decode paths that have two backslashes in each place.
 
-- **`{"a":"b"}` is refused (`JSON_UNESCAPED_QUOTE`):** That is ordinary JSON, not an escaped string, so there is nothing to decode. Use [JSON Formatter](/json-formatter) to read it.
-- **A quoted string is refused at column 2:** There is a space or another character before the opening quote, so **Auto** treats the input as an unquoted body. Delete whatever comes before the quote.
-- **Backslashes remain in the result:** The text may have been escaped twice. Copy the output into the input and run it once more, but only if the backslashes left are escapes and not part of the text, as in a file path.
-- **A Windows path is refused, or gains line breaks (`JSON_INVALID_ESCAPE`):** `C:\new\Users` is not escaped text. `\n` would become a line break and `\U` is not a JSON escape. A path that was escaped has two backslashes in each place.
-- **`\'` is refused:** JavaScript and Python allow it, but JSON does not. Replace `\'` with `'`.
+**`JSON_UNESCAPED_QUOTE` at column 2.** Something, often a space, comes before the opening quote, so **Auto** read the input as a string body. Delete it.
 
-## Limits and resource protection
+**`it\'s` is refused.** JSON does not escape single quotes. Remove that backslash.
 
-- **Local Web Worker processing:** Inputs larger than `256 KiB` run in a background Web Worker with **Cancel** and a `30 s` timeout.
-- **Application limits:** Input size is capped at `10 MiB` (`INPUT_TOO_LARGE`), auto-processing pauses above `1 MiB`, and outputs above `1 MiB` skip preview rendering while staying copyable and downloadable.
-- **Session cleanup:** Open **Options** → **Reset and discard undo history** to clear input, output, and undo history.
+**"Unescaped control character".** The string was wrapped onto two lines, usually by a terminal. Join the lines and try again.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `1 MiB` |
+| Output preview | Up to `1 MiB` |
+
+Input above `256 KiB` is decoded in a background thread that stops after `30 s`.
+
+Decoding happens on your device, and the string is not uploaded to our servers. Log lines often hold tokens and email addresses, so check the result before you share it.

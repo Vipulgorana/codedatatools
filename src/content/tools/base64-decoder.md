@@ -1,24 +1,33 @@
 ---
-definition: Decode standard Base64 or Base64URL text back into UTF-8 text or a downloadable binary file locally in your browser. Base64 Decoder validates characters and "=" padding strictly with exact line and column errors, renders valid UTF-8 output as text, and provides a byte-exact binary download without rendering images or arbitrary binary previews.
+headings:
+  definition: What comes out of a Base64 string?
+  steps: How to decode Base64
+  examples: Encoded values and their content
+  options: Decoding options
+showExampleSizes: false
+definition: |-
+  Base64 writes bytes as letters, digits and two symbols. Base64 Decoder turns them back into the original bytes and shows them as text when they are valid UTF-8.
+
+  If they are not, for example an image or a ZIP file, you get the byte count and a download instead of a screen of symbols.
 steps:
-  - Paste Base64 or Base64URL text into Input Base64, upload a .b64/.txt file, or click Sample.
-  - Optionally toggle URL-safe auto-detection or Ignore whitespace (for MIME-wrapped lines) in Options.
-  - Click Decode Base64 or press Ctrl/⌘+Enter.
-  - Copy or download UTF-8 output, or use Download to save non-UTF-8 decoded payloads safely as decoded.bin.
+  - Paste the value into Input Base64, or upload a .b64 or .txt file.
+  - For a value wrapped over several lines, turn on Ignore whitespace under Options.
+  - Select Decode Base64, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the text, or download the bytes.
 examples:
-  - title: Decode UTF-8 text with non-Latin1 characters and emoji
-    input: 'Y2Fmw6kg5pel5pys6KqeIPCfmIA='
-    note: Reconstructs multi-byte UTF-8 characters and Astral-plane emoji faithfully.
-  - title: Decode unpadded RFC 4648 §5 Base64URL text
-    input: 'Zm9vYmFy'
-    note: Accepts URL-safe Base64URL payloads cleanly while rejecting mixed alphabets or invalid characters.
+  - title: A small JSON value
+    input: 'eyJ1c2VyIjoiYWRhIiwicm9sZSI6ImVkaXRvciJ9'
+    note: 'Base64 often wraps JSON, for instance in cursors and configuration values. Anyone can read it this way.'
+  - title: The URL-safe alphabet without padding
+    input: 'PDw_Pz8-Pg'
+    note: 'The _ and - characters mark Base64URL. The missing = at the end is accepted while auto-detect is on.'
 options:
-  - name: Auto-detect URL-safe (- _) and unpadded Base64URL
-    description: Enabled by default so Base64URL strings using - and _ (or omitting trailing = padding) decode cleanly without mixing + and / characters.
-  - name: Ignore whitespace (spaces and line breaks)
-    description: Disabled by default for strict validation. Enable to tolerate spaces, tabs, and 76-character MIME line breaks inside Base64 payloads.
+  - name: Auto-detect URL-safe
+    description: On by default. Accepts - and _ and a missing = at the end.
+  - name: Ignore whitespace
+    description: Off by default. Skips spaces and line breaks, such as in email attachments.
   - name: Auto-process on input
-    description: Disabled on first load. Automatically decodes pasted edits up to 512 KiB when checked.
+    description: Off on first visit. Decodes shortly after you stop typing.
 errorReference:
   - code: BASE64_EMPTY_INPUT
     description: 'Input is empty. Provide valid Base64 or Base64URL data.'
@@ -41,12 +50,14 @@ errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Decoded output would exceed the 20 MiB limit.'
 faq:
-  - question: What happens when decoded Base64 bytes are binary data instead of UTF-8 text?
-    answer: When decoded bytes fail strict RFC 3629 UTF-8 validation (such as images, PDFs, or compressed archives), Base64 Decoder displays the exact byte count without rendering images or raw binary garbage and enables the Download button to save decoded.bin.
-  - question: Why did valid MIME-wrapped Base64 report a whitespace error?
-    answer: Whitespace tolerance is optional so accidental spaces inside strict tokens are caught immediately. Open Options and enable "Ignore whitespace" to decode line-wrapped MIME payloads.
-  - question: Why is mixing "+" and "-" rejected?
-    answer: Standard Base64 (RFC 4648 §4) uses + and /, whereas Base64URL (RFC 4648 §5) uses - and _. Mixing both alphabets in one token indicates corruption or concatenated payloads.
+  - question: Is Base64 encryption?
+    answer: 'No. It has no key. A password in an HTTP Basic header is readable by anyone who sees the header.'
+  - question: How do I decode a data URI?
+    answer: 'Remove everything up to and including the comma, or use Base64 to Image if it holds a picture.'
+  - question: Why is my result a download instead of text?
+    answer: 'The bytes are not valid UTF-8. They may be a file, compressed or encrypted data, or text in an older encoding.'
+  - question: Does it keep my line endings?
+    answer: 'Yes. The bytes are decoded as they are, including any carriage returns that were in the original.'
 relatedGuideIds: []
 review:
   status: approved
@@ -54,21 +65,31 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Recognizing what you decoded
 
-- Inspecting encoded API headers, Basic authentication payloads, or UTF-8 fixtures locally with exact error locations.
-- Extracting raw binary attachments (`decoded.bin`) from MIME/Base64 strings without uploading data to third-party sites.
+| The Base64 starts with | It is probably |
+| --- | --- |
+| `eyJ` | JSON, such as a JWT header |
+| `iVBORw0KGgo` | A PNG image |
+| `JVBERi0` | A PDF |
+| `UEsDB` | A ZIP or Office file |
 
-## Binary safety and validation
+For a three-part token, use the [JWT Decoder](/jwt-decoder). To make Base64 from text or a file, use the [Base64 Encoder](/base64-encoder).
 
-- **No binary or image preview:** Non-UTF-8 decoded payloads are never rendered as HTML, SVG, or `<img>` elements to avoid active content execution and browser parser edge cases.
+## Decoding troubleshooting
 
-## Common errors and troubleshooting
+**"Whitespace is not allowed".** Turn on **Ignore whitespace** for wrapped values. If you pasted `Basic dXNl…`, remove the word `Basic` first.
 
-- **Whitespace error (`BASE64_WHITESPACE_NOT_ALLOWED`):** Turn on **Ignore whitespace** in Options when the value was wrapped across lines.
-- **Invalid length (`BASE64_INVALID_LENGTH`):** One leftover character cannot form a byte, so the value was probably cut off when it was copied.
-- **Wrong padding (`BASE64_INVALID_PADDING`):** `Zg=` has too few `=` characters; copy the complete value, which here is `Zg==`.
+**"Incorrect padding" or "Invalid Base64 length".** Characters were lost in copying. `Zg=` should be `Zg==`.
 
-## Limits and resource protection
+**Mixed alphabets.** A value uses either `+ /` or `- _`. Both together usually means two values were joined.
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `20 MiB` input limit). Base64 payloads are never persisted or transmitted.
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `20 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+
+The value is decoded in your browser and is not sent to our servers. Decoded bytes are never run or shown as a page.

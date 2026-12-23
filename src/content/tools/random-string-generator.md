@@ -1,22 +1,31 @@
 ---
-definition: Generate uniform random strings locally from built-in presets or your own custom alphabet using crypto.getRandomValues() and rejection sampling. Designed for test tokens, verification codes, sample identifiers, and alphanumeric strings, with automatic duplicate removal on custom alphabets and instant bit-entropy estimation.
+headings:
+  definition: When do you need a random string?
+  steps: How to generate random strings
+  examples: Presets and sample output
+  options: Alphabet and size
+showExampleSizes: false
+definition: |-
+  Test fixtures, file names, invite codes and sample API keys all need strings that do not follow a pattern. Random String Generator makes up to a thousand at once from a preset or from characters you type.
+
+  How hard a string is to guess depends on both its length and the number of different characters.
 steps:
-  - Pick a preset alphabet (Alphanumeric, URL-safe, Hex, Lowercase, Digits) or choose Custom alphabet.
-  - Set Length (1–512 characters) and Count (1–1,000).
-  - Click Regenerate Strings and review the computed entropy estimate.
-  - Copy single strings, copy all lines, or download as plain text.
+  - Choose a preset, or Custom alphabet and type the characters.
+  - Set Length and Count.
+  - Select Regenerate Strings and read the entropy estimate.
+  - Copy the list or download it as text.
 examples:
-  - title: 32-character Base64URL token batch
+  - title: URL-safe tokens
     input: 'preset=base64url length=32 count=2'
-    note: Draws uniformly from 64 URL-safe characters (192.0 bits of entropy per string).
-  - title: Lowercase hex identifiers
+    note: 'With 64 possible characters, 32 of them give 192 bits. They can go into a path or query without encoding.'
+  - title: Short hex identifiers
     input: 'preset=hex length=16 count=3'
-    note: Produces 16-char lowercase hexadecimal strings (64.0 bits—suitable for short sample IDs, not cryptographic secrets).
+    note: '64 bits is enough to tell test records apart, but too little for a secret.'
 options:
-  - name: Character set preset / Custom alphabet
-    description: Choose preset character pools or supply a Custom alphabet. Duplicate characters entered in Custom alphabet are automatically deduplicated so every unique symbol carries equal probability.
-  - name: Length (1–512) & Count (1–1,000)
-    description: Configures output string length and batch size.
+  - name: Preset or custom alphabet
+    description: Alphanumeric, URL-safe, hex, lowercase, digits, or your own characters. A character typed twice counts once.
+  - name: Length and count
+    description: 1 to 512 characters, and 1 to 1,000 strings.
 errorReference:
   - code: EMPTY_CHARSET
     description: 'Custom character set cannot be empty.'
@@ -25,12 +34,14 @@ errorReference:
   - code: RANDOM_STRING_INVALID_COUNT
     description: 'Count must be an integer between 1 and 1,000.'
 faq:
-  - question: Can generated random strings be used as cryptographic keys or API secrets?
-    answer: Not unless both length and alphabet provide sufficient entropy (at least 128 bits, and 256 bits for symmetric secrets). Short tokens or small alphabets (such as 8 digits = ~26.6 bits) are flagged with a low-entropy warning and should only be used for test fixtures or display IDs.
-  - question: What happens if I type duplicate letters into a custom alphabet?
-    answer: Custom alphabets are deduplicated to unique characters before rejection sampling runs, preventing accidental weight skew toward repeated letters.
-  - question: Are generated strings stored anywhere?
-    answer: No. Output exists only in browser memory and uses no localStorage, cookies, URL state, or network requests.
+  - question: Are these UUIDs?
+    answer: 'No. A UUID has a fixed layout with version bits. Use the UUID Generator if a system expects one.'
+  - question: Can two strings be the same?
+    answer: 'It can happen, and it becomes likely when the set is small and the strings are short. Four digits allow only 10,000 values. Enforce uniqueness in your database.'
+  - question: How many bits do I need for an API key?
+    answer: 'At least 128 bits is a common target. The page shows a warning below that.'
+  - question: Why is my repeated letter not more frequent?
+    answer: 'Duplicates in a custom alphabet are removed before drawing, so each distinct character has the same chance.'
 relatedGuideIds: []
 review:
   status: approved
@@ -38,16 +49,23 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Picking a preset
 
-- Producing fixed-length hex, URL-safe, or custom-charset test strings and synthetic identifiers.
-- Checking how alphabet size and length affect bit entropy before selecting a token format.
+| Use | Preset |
+| --- | --- |
+| Part of a URL | URL-safe |
+| Looks like a hash or commit ID | Hex |
+| Read aloud or typed by hand | Custom, without look-alikes |
+| One-time numeric code for a test | Digits |
 
-## Common errors and troubleshooting
+For account passwords, use the [Password Generator](/password-generator), which can require several character types.
 
-- **Empty alphabet (`EMPTY_CHARSET`):** Enter at least one character when the **Custom alphabet** preset is selected.
-- **Low-entropy warning:** The estimate is below 128 bits. Increase **Length** or choose a larger alphabet if the value must be hard to guess.
+## Generator troubleshooting
 
-## Limits and resource protection
+**Low-entropy warning.** The string is easy to guess by trying values. Make it longer or use a larger set.
 
-- Runs locally with `crypto.getRandomValues()` rejection sampling (`1–512` length, `1–1,000` count per batch) and zero storage or network transmission.
+**Nothing appears with Custom alphabet.** The field is empty. Type at least one character.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+Strings are `1` to `512` characters long, in batches of up to `1,000`. They come from `crypto.getRandomValues()` in your browser and are not stored by the page or sent to our servers.

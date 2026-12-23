@@ -1,24 +1,35 @@
 ---
-definition: Format JSON online in your browser without sending data to a server. JSON Formatter turns compact or minified JSON into readable, cleanly indented output using 2 spaces, 4 spaces, or tabs while preserving every value, key order, duplicate key, number format, and string escape.
+headings:
+  steps: How to format JSON
+  examples: From one line to readable JSON
+  options: Indentation
+showExampleSizes: false
+definition: |-
+  A JSON formatter adds line breaks and indentation, so you can see which values belong together. People also call it a JSON beautifier or pretty printer.
+
+  Only the spacing changes. The tool does not sort keys, round long numbers or turn 1.00 into 1, which happens when you print JSON through JSON.parse and JSON.stringify in a browser console.
 steps:
-  - Paste compact or unformatted JSON into Input JSON, choose Upload (.json or UTF-8 .txt), drag and drop a file, or click Sample.
-  - Choose 2 spaces (default), 4 spaces, or Tab from the Indentation menu in the toolbar (or inside Options on small screens).
-  - Click Format JSON or press Ctrl/⌘+Enter. Optionally enable Auto-process on input to format as you type (up to 512 KiB).
-  - Check the status bar for input and output UTF-8 byte sizes, inspect any error location, or use Copy and Download (<name>.formatted.json or formatted.json).
+  - Paste the JSON into Input JSON, or upload a .json file.
+  - Choose 2 spaces, 4 spaces or Tab. On a small screen this setting is under Options.
+  - Select Format JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the result, or download it. An uploaded user.json is saved as user.formatted.json.
 examples:
-  - title: Format and beautify a compact API payload
-    input: '{"service":"billing","active":true,"tags":[],"meta":{},"items":[{"id":1,"ok":true}]}'
-    note: Empty objects ({}) and empty arrays ([]) stay on one line instead of adding blank lines.
-  - title: Preserve numeric spelling and duplicate keys
-    input: '{"total":1.00,"total":-0,"id":90071992547409931234}'
-    note: Numbers are never rounded or reformatted, and duplicate keys stay in place with a warning.
-  - title: Preserve string escapes and inner whitespace
-    input: '{"greeting":"hello   world\\n","path":"\\/v2\\/format","accent":"\\u00e9"}'
+  - title: Read an API error response
+    input: '{"service":"billing","error":{"status":422,"title":"Validation failed","fields":[{"name":"email","reason":"already registered"},{"name":"age","reason":"must be a number"}]},"tags":[],"requestId":"9f2c"}'
+    note: 'On one line it is easy to miss that two fields failed. Indented, the fields array clearly belongs to error, and requestId sits next to it. The empty tags array stays on one line.'
+  - title: Empty objects and arrays stay short
+    input: '{"filters":{},"results":[],"page":1,"next":null}'
+    note: 'Empty containers stay on one line, so a response without results is still quick to scan.'
+  - title: Numbers that JavaScript would change
+    input: '{"tweetId":1846987139428634858,"price":12.50,"offset":-0}'
+    note: 'JSON.parse would return 1846987139428635000, 12.5 and -0, and JSON.stringify would then print the last one as 0. The formatter copies the digits from the input.'
 options:
-  - name: Indentation (2 spaces / 4 spaces / Tab)
-    description: Sets how nested objects and arrays indent in the output. Shown in the desktop toolbar and inside Options on narrow screens; defaults to 2 spaces. Changing it marks existing output out of date until you click Format JSON (or re-formats automatically when Auto-process on input is enabled).
-  - name: Auto-process on input
-    description: Unchecked on first use. When enabled, formats after a 300 ms pause as you type for inputs up to 512 KiB; only explicit changes are saved locally.
+  - name: 2 spaces (default)
+    description: The most common choice in JavaScript projects, and narrow enough for deeply nested data.
+  - name: 4 spaces
+    description: Easier to follow in short files, and the default of many Python tools.
+  - name: Tab
+    description: One character for each level, so readers can set the width in their editor. It also gives the smallest file of the three.
 errorReference:
   - code: JSON_TRAILING_COMMA
     description: 'Comma immediately before } or ]. Remove the trailing comma manually or use the undoable Remove trailing comma action in the error banner.'
@@ -57,53 +68,68 @@ errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Formatted output would exceed the application-enforced 20 MiB output limit due to added indentation. Switch to Tab indentation or split the file externally.'
 faq:
-  - question: Is a JSON Formatter the same as a JSON Beautifier?
-    answer: Yes. "JSON formatter" and "JSON beautifier" (or pretty-printer) refer to the same tool—adding line breaks and consistent indentation to compact JSON so it is easy to read while checking its syntax.
-  - question: Does JSON Formatter change key order, duplicate keys, or large numbers?
-    answer: No. Unlike tools built on JSON.parse and JSON.stringify, JSON Formatter reads JSON text directly without converting numbers or rebuilding objects. Large integers, trailing decimals (1.00), -0, duplicate keys (flagged with a warning), and original key order all stay unchanged.
-  - question: Can I choose 2-space, 4-space, or tab indentation?
-    answer: Yes. Pick 2 spaces (default), 4 spaces, or Tab from the Indentation menu in the toolbar (or under Options on smaller screens). Empty objects ({}) and empty arrays ([]) stay on one line.
-  - question: When should I use JSON Formatter instead of JSON Minifier?
-    answer: Use JSON Formatter when you want readable, indented JSON for inspection, logs, configs, or diffs. Switch to JSON Minifier when you want to remove whitespace and reduce byte size before storage or transfer.
-  - question: How are comments, trailing commas, and invalid JSON handled?
-    answer: Strict RFC 8259 validation runs before formatted output is produced. Formatting stops at the first syntax error and reports its line and column; trailing commas include a one-click undoable fix button.
-  - question: Why are formatter input and output limits smaller than minifier limits?
-    answer: Indenting compact or deeply nested JSON can multiply text size several times over. To keep browser memory predictable without stalling the tab, input is capped at 10 MiB, nesting depth at 2,500 levels, and formatted output at 20 MiB, while outputs over 512 KiB skip the preview editor and remain downloadable.
+  - question: Is formatting the same as validating?
+    answer: 'Formatting includes a syntax check, because broken JSON cannot be indented reliably. If you only want to know whether a document is valid, the JSON Validator also counts the objects, keys and values in it.'
+  - question: Why does JavaScript show a different number than this tool?
+    answer: 'JavaScript stores numbers as 64-bit floating point, which is exact only up to 9007199254740991. Longer IDs are rounded when they are parsed. This tool never turns the digits into a number, so it shows what the server sent.'
+  - question: Can it sort the keys alphabetically?
+    answer: 'No. Keys stay in their original order. To compare two documents whose keys are in a different order, use JSON Diff, which ignores key order by default.'
+  - question: Can it format JSON that has an error?
+    answer: 'No. It stops at the first error and shows the line and column. It can remove a trailing comma for you after you confirm. For comments, single quotes or Python values, try JSON Repair.'
+  - question: Does it keep short arrays on one line?
+    answer: 'No. Every item of a filled array gets its own line, which makes long lists of coordinates or numbers tall. Only empty arrays and objects stay on one line.'
 relatedGuideIds:
-  - json-minification
   - fix-invalid-json
+  - json-minification
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-16
 ---
 
-## Common use cases
+## Reading a large response
 
-- Beautifying single-line API responses, webhook payloads, and compact config blobs for reading and debugging.
-- Re-indenting fixture files consistently with 2 spaces, 4 spaces, or tabs without reordering keys or changing decimals.
-- Checking HTTP log payloads for valid JSON syntax before saving or sharing examples.
+Formatting is the quickest way to answer a specific question about a payload: is this field inside the right object, is that value a string or a number, did the list come back empty?
 
-## Formatting options and data preservation
+For a document with thousands of lines, indentation alone does not help much. The JSON Viewer, listed below, shows the same data as a tree that you can fold and filter, and it copies the path to a value.
 
-- **Exact value preservation:** Every string, number, boolean, and `null` is copied character-for-character—only whitespace outside string quotes changes.
-- **No automatic sorting or silent repair:** Numeric keys such as `"10"` and `"2"` are never re-sorted, duplicate keys stay in original order with a `JSON_DUPLICATE_KEY` warning, and syntax errors stop processing instead of guessing a fix.
-- **Consistent results:** Re-formatting already formatted JSON with the same indentation setting produces byte-identical output.
+Before you commit a formatted file, check which indentation the project uses. Changing it rewrites almost every line in the diff.
 
-## Token preservation vs. identical source text
+## What formatting does not change
 
-Formatting deliberately inserts or adjusts newlines and indentation between values, so the output text differs from raw input whenever spacing changes. File uploads also validate UTF-8 bytes strictly (`INPUT_INVALID_UTF8` on invalid bytes), remove any leading UTF-8 byte-order mark (BOM) with a notice, and normalize Windows line endings (`\r\n` to `\n`) inside the editor, so reported UTF-8 sizes reflect the normalized text.
+- **Order.** Numeric keys such as `"10"` and `"2"` are not moved to the front, as JavaScript objects do.
+- **Escapes.** `\/` and `\u00e9` stay in that form.
+- **Repeated keys.** Both entries stay and you get a warning, because most programs will use only one of them.
+- **Text inside strings.** A line break written as `\n` is not turned into a real one, so a long log message or an embedded JSON string stays on one line. Use [JSON Unescape](/json-unescape) to read it.
 
-## Limits and resource protection
+Outside strings, all spacing is replaced. If you format the result again with the same setting, nothing changes.
 
-- **Local background processing:** Inputs above `128 KiB` run locally in a Web Worker with progress updates, **Cancel**, and a `30 s` timeout. Nothing is uploaded to a server; only a manual toggle of **Auto-process on input** is saved in `localStorage`.
-- **Application-enforced size and nesting caps:** Auto-processing pauses above `512 KiB`, syntax highlighting and undo history pause above `1,000,000` UTF-16 characters, input size is capped at `10 MiB` (`INPUT_TOO_LARGE`), container nesting is capped at `2,500` levels (`INPUT_TOO_DEEP`), and formatted output stops before allocation if expansion would exceed `20 MiB` (`OUTPUT_TOO_LARGE`).
-- **Large-output preview safeguard:** Formatted outputs larger than `512 KiB` skip the preview editor to keep scrolling responsive, while **Copy** and **Download** still export the complete formatted output.
-- **Session clear:** Open **Options** → **Reset and discard undo history** to clear editor text, output, and undo history for the current session.
+## Troubleshooting: JSON that cannot be formatted
 
-## Common errors and troubleshooting
+**"Expected a comma or the closing delimiter."** A comma is missing, or a string ended early at an unescaped quote. The position is where the parser noticed, which is often just after the mistake:
 
-- **Trailing commas (`JSON_TRAILING_COMMA`):** Remove the final comma before `}` or `]`, or click **Remove trailing comma (undoable)** in the error banner.
-- **Comments and quotes (`JSON_COMMENT_NOT_ALLOWED`, `JSON_EXPECTED_KEY`):** Remove `//` or `/* ... */` comments and wrap object keys in double quotes (`"name"`).
-- **Unsupported number syntax (`JSON_INVALID_NUMBER`):** Remove leading `+` or extra zeros (`01`), write a leading zero on decimals (`0.5`), avoid `0x` hex literals, and replace `NaN` or `Infinity`.
-- **Output expansion (`OUTPUT_TOO_LARGE`, `INPUT_TOO_DEEP`):** A compact or deeply nested payload can grow several times larger when indented. Switch to **Tab** indentation or split large arrays externally if formatted text would cross the `20 MiB` limit.
+<pre tabindex="0"><code>{"size": "5" wide"}</code></pre>
+
+Here the string ends after `5`. Write the inner quote as `\"`:
+
+<pre tabindex="0"><code>{"size": "5\" wide"}</code></pre>
+
+**"Expected a JSON value." at the first character.** The response is probably not JSON. An HTML error page starts with `<`, and some APIs put `)]}'` in front of the data to stop other sites from reading it. Look at the start of the raw response.
+
+**"Expected a double-quoted member name."** The keys have single quotes or none, which is normal in JavaScript source and invalid in JSON.
+
+**The output limit is reached.** Indentation can make deeply nested data several times larger. Choose Tab, or format one part of the document.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
+| Formatted size | `20 MiB` |
+| Nesting | `2,500` levels |
+
+Above `128 KiB`, formatting moves to a background thread with a **Cancel** button and a limit of `30 s`. Above one million characters, syntax colors and undo are off.
+
+Responses often contain tokens or personal data. The text is formatted in your browser, is not sent to our servers and is gone when you close the page, but it stays in your clipboard after you copy it.

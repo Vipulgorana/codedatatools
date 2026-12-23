@@ -1,22 +1,31 @@
 ---
-definition: Minify SQL queries online locally in your browser without executing SQL or connecting to a database. SQL Minifier removes redundant whitespace and optional ordinary comments across Standard SQL, PostgreSQL, and MySQL while preserving string literals, quoted identifiers, dollar-quoting, placeholders, optimizer hints (/*+ ... */), MySQL executable comments (/*!... */), and statement boundaries.
+headings:
+  definition: When is a one-line query useful?
+  steps: How to minify SQL
+  examples: Multi-line SQL and the one-line result
+  options: Dialect and comment options
+showExampleSizes: true
+definition: |-
+  An environment variable, a shell command or a JSON field is easier to handle when the query has no line breaks. SQL Minifier joins the lines and squeezes the spacing outside quotes.
+
+  Line comments are the risk when you do this by hand: everything after -- would become part of the comment. The tool removes them, or keeps a line break after each one.
 steps:
-  - Paste formatted SQL into Input SQL, drop or upload a .sql file, or click Sample.
-  - Choose Standard SQL, PostgreSQL, or MySQL from Dialect, and decide whether to keep Remove comments checked (optimizer hints and MySQL executable comments are always kept).
-  - Click Minify SQL or press Ctrl/⌘+Enter.
-  - Review input vs. output byte reduction in the status bar, then Copy or Download.
+  - Paste the query into Input SQL, or upload a .sql file.
+  - Choose the Dialect, and decide whether Remove comments stays on.
+  - Select Minify SQL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the line or download it.
 examples:
-  - title: Compact multi-line SQL while preserving literals and optimizer hints
-    input: "-- query comment removed\nSELECT /*+ INDEX(u idx_email) */\n  u.id,\n  '  keep   spaces  ' AS label\nFROM users u\nWHERE u.tenant_id = :tenant AND u.active = ?;"
-    note: Standard comments strip when Remove comments is checked, while /*+ ... */ optimizer hints, strings, and placeholders stay verbatim.
-  - title: Prevent operator pasting and preserve statement separators
-    input: "SELECT 1 - - 2;\nSELECT 'first' || 'second';"
-    note: Spaces between adjacent minus signs or identifiers are preserved so tokens never merge into comments or new operators.
+  - title: A script with comments and a hint
+    input: "-- nightly report\nSELECT /*+ INDEX(o idx) */ id,\n       total   -- in cents\nFROM orders\nWHERE note = 'two  spaces';"
+    note: 'Both line comments are removed. The hint is kept, and so are the two spaces inside the string.'
+  - title: Characters that must not touch
+    input: "SELECT 1 - - 2;\nSELECT 'a' || 'b';"
+    note: 'The two minus signs keep a space between them, because -- would start a comment. Both statements keep their semicolons.'
 options:
-  - name: Dialect (Standard SQL / PostgreSQL / MySQL)
-    description: 'Governs string escape syntax, dollar quotes ($tag$...$tag$), backtick identifiers, -- comments (MySQL requires a space after --), # comments, nested block comments, and MySQL /*! ... */ executable comments.'
-  - name: Remove comments (keeps optimizer hints)
-    description: 'Enabled by default to remove ordinary --, #, and /* ... */ comments while preserving /*+ optimizer hints */ and MySQL /*! ... */ comments. When unchecked, line comments keep a trailing newline so following SQL is never commented out.'
+  - name: Dialect
+    description: Standard SQL, PostgreSQL or MySQL. It decides what counts as a string or a comment.
+  - name: Remove comments
+    description: On by default. Optimizer hints and MySQL /*! */ comments are kept either way.
 errorReference:
   - code: SQL_EMPTY_INPUT
     description: 'Input contains no SQL statements.'
@@ -47,12 +56,14 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info notice: leading UTF-8 BOM stripped.'
 faq:
-  - question: Does SQL Minifier strip optimizer hints or MySQL conditional comments?
-    answer: No. Even with Remove comments enabled, /*+ ... */ optimizer hints and MySQL /*!50001 ... */ executable comments are always retained verbatim so query plans and dialect behavior stay intact.
-  - question: How does SQL Minifier handle -- line comments if Remove comments is off?
-    answer: 'When keeping comments, a single newline is preserved immediately after each -- or # line comment so the next SQL clause is never swallowed into the comment.'
-  - question: 'Does SQL Minifier change keyword case or merge statements?'
-    answer: 'No. Keywords and identifiers keep the casing you typed, and every semicolon stays in place, so a script with several statements still contains the same statements in the same order.'
+  - question: Does a shorter query run faster?
+    answer: 'Not noticeably. The database parses it into the same plan. Minify for transport and storage, not for speed.'
+  - question: Why is the output still on two lines?
+    answer: 'Remove comments is off and the script has a line comment. The line break after it has to stay, or the rest of the query would be commented out.'
+  - question: Can I minify several statements at once?
+    answer: 'Yes. They stay in order, separated by their semicolons, on the same line.'
+  - question: Does it hide or protect my query?
+    answer: 'No. Anyone can read or reformat a one-line query. Do not treat it as a way to conceal logic or secrets.'
 relatedGuideIds: []
 review:
   status: approved
@@ -60,20 +71,28 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Choose MySQL for hash comments
 
-- Compressing long multi-line SQL queries for environment variables, REST/GraphQL payloads, or log inspection without altering literals or hints.
-- Safely stripping documentation comments from queries across Standard SQL, PostgreSQL, and MySQL.
+`#` starts a comment only in MySQL. With another dialect selected, `select 1 # x` followed by `from t` on the next line becomes `select 1 # x from t`. A MySQL server would then ignore `from t`. Select MySQL for MySQL scripts.
 
-## Supported dialects and lexical boundaries
+To make a minified query readable again, use the [SQL Formatter](/sql-formatter). To place it in a JSON value, run it through [JSON Escape](/json-escape).
 
-- Supports Standard SQL, PostgreSQL (dollar quotes `$tag$`, `E'...'`, nested `/* ... */`), and MySQL (backticks, `#` comments, backslash escapes, `/*!... */`). Never executes SQL or connects to a database.
+## SQL minifier troubleshooting
 
-## Common errors and troubleshooting
+**Unterminated string or comment.** Check the dialect first, because `\'` and nested block comments are not read the same way by all three.
 
-- **Unterminated string or comment (`SQL_UNTERMINATED_STRING`, `SQL_UNTERMINATED_COMMENT`):** Check that the selected dialect matches the script, because escape and comment rules differ between dialects.
-- **A `#` comment was not removed:** `#` starts a comment only in the MySQL dialect. In the other dialects it is treated as an operator character.
+**`--x` turned into `- - x` under MySQL.** MySQL needs a space after `--` for a comment, so without it the text means minus minus. Add the space if you meant a comment.
 
-## Limits and resource protection
+**A comment you need disappeared.** Turn off **Remove comments** and minify again.
 
-- Runs locally in browser memory (`10 MiB` input limit, Web Worker above `128 KiB`, `2,500` paren depth, `1,500,000` tokens, `20 MiB` output cap, `30 s` timeout).
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Parenthesis depth | `2,500` |
+| Generated SQL | `20 MiB` |
+
+Your browser does the work. The script is not uploaded to our servers and is never run.

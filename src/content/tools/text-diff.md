@@ -1,26 +1,35 @@
 ---
-definition: Compare two plain-text snippets or files locally using a linear-space Myers sequence diff algorithm. Inspect changes line by line, word by word, or character by character with optional whitespace and case insensitivity. Displays side-by-side columns on desktop screens, unified blocks on smaller viewports, and escapes every displayed diff token cleanly as plain text.
+headings:
+  definition: What does a text comparison show?
+  steps: How to compare two texts
+  examples: Comparisons by line and by word
+  options: Comparison options
+showExampleSizes: false
+definition: |-
+  Text Diff puts an original and a changed version side by side and marks the differences. It helps when you have two copies of a config file, a paragraph or a log and no version control to tell you what moved.
+
+  On a narrow screen the two sides are shown as one combined column.
 steps:
-  - Paste or upload text into Original text and Modified text, or click Sample pair.
-  - Choose Line (default), Word, or Character granularity, and toggle Ignore whitespace or Ignore case if needed.
-  - Click Compare Text or press Ctrl/⌘+Enter.
-  - Step between edits with Previous diff / Next diff, or Copy diff / Download changes.diff.
+  - Paste or upload the first version into Original text and the second into Modified text.
+  - Choose Line, Word or Character.
+  - Select Compare Text, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Step through the changes with Next diff, then copy or download them.
 examples:
   - title: Line-level comparison of configuration notes
     input: |
       {"left":"version: 1.0.0\nmode: local\n","right":"version: 1.2.0\nmode: local\ndiff: enabled\n"}
-    note: Pairs modified adjacent deletions and insertions into readable changed rows while preserving original line numbers.
+    note: 'A changed version number is shown as one removed and one added line, and the new line at the end as an addition.'
   - title: Word-level prose comparison
     input: |
       {"left":"The quick brown fox jumps.","right":"The fast brown fox leaps.","granularity":"word"}
-    note: Highlights only the replaced words using non-color badges and inline delimiters.
+    note: 'Word mode points at quick and jumps, not at the whole sentence.'
 options:
-  - name: Granularity (Line / Word / Character)
-    description: Diffs line-by-line (up to 25,000 lines per side), word-by-word via Intl.Segmenter (up to 25,000 tokens per side), or grapheme character-by-character (up to 12,000 graphemes per side).
-  - name: Ignore whitespace & Ignore case
-    description: Normalizes whitespace or casing when matching tokens while continuing to display your original text untouched.
-  - name: Auto-compare (off by default)
-    description: Recomputes differences after edits up to 256 KiB; larger comparisons run in a background Web Worker when you click Compare Text.
+  - name: Granularity
+    description: Line for files and code, Word for prose, Character for a short value such as a key.
+  - name: Ignore whitespace and Ignore case
+    description: Treats lines that differ only in spacing or capitals as equal. The text shown is still your own.
+  - name: Auto-compare
+    description: Off on first visit. When it is on, every pause in typing compares again, whatever the size.
 errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Combined left and right inputs exceed the 2 MiB Text Diff limit.'
@@ -31,12 +40,14 @@ errorReference:
   - code: DIFF_OUTPUT_TRUNCATED
     description: 'Warning: output exceeds 30,000 diff hunks and was truncated to keep rendering fast.'
 faq:
-  - question: What diff algorithm does Text Diff use?
-    answer: 'Text Diff runs a browser-local linear-space Myers O((N+M)D) sequence difference algorithm, capped at 2 MiB combined input, 25,000 line/word tokens (12,000 graphemes in character mode), and 4,000 Myers edit steps.'
-  - question: When should I use Text Diff versus JSON Diff?
-    answer: 'Use Text Diff for arbitrary text, Markdown, logs, code, or line-ordered diffs. Use JSON Diff when you want structural comparison across reordered object keys, typed values, or nested JSON paths.'
-  - question: Is diff output safe when comparing HTML or script files?
-    answer: 'Yes. All diff output renders strictly as escaped plain text nodes—HTML tags, scripts, and markup are never executed or injected via innerHTML.'
+  - question: Why is a moved paragraph shown as removed and added?
+    answer: 'The comparison keeps the order of the text. A block that moved has no partner in its new place.'
+  - question: Should I use this for JSON?
+    answer: 'Use JSON Diff. It ignores key order and formatting, which a text comparison reports as changes.'
+  - question: Can I apply the downloaded file with git or patch?
+    answer: 'Check it first. It is meant for reading and sharing, and it has not been tested here as input for patching tools.'
+  - question: Is HTML in my text executed?
+    answer: 'No. All of it is shown as characters.'
 relatedGuideIds: []
 review:
   status: approved
@@ -44,17 +55,27 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Getting a useful result
 
-- Reviewing line or word revisions across configuration files, prompts, logs, and documentation drafts offline.
-- Exporting unified `.diff` patches without sending proprietary text to external servers.
+Put the older version on the left, so that removed and added mean what you expect. If two files were saved on different systems and each line seems different, check the indentation and try **Ignore whitespace**.
 
-## Common errors and troubleshooting
+To compare data by structure, use [JSON Diff](/json-diff). Format minified code first, for example with the [CSS Formatter](/css-formatter), or the whole file is one long line.
 
-- **Too many differences (`DIFF_EDIT_LIMIT_EXCEEDED`):** The two texts have little in common. Compare smaller sections, or use **Line** granularity.
-- **Too large for the chosen granularity (`DIFF_INPUT_TOO_LARGE_FOR_GRANULARITY`):** Switch from **Character** to **Word** or **Line**.
-- **Every line looks changed:** Turn on **Ignore whitespace** if only the indentation differs.
+## Comparison troubleshooting
 
-## Limits and resource protection
+**"Too many differences".** The two texts have little in common. Compare smaller parts, or switch to Line.
 
-- Runs locally in a Web Worker above `32 KiB` (`30 s` timeout, `2 MiB` combined input limit, `25,000` line/word tokens or `12,000` graphemes per side, `4,000` edit-step cap).
+**Character mode is refused.** It is limited to shorter texts. Use Word.
+
+**The page feels slow while typing.** Auto-compare has no size limit for pausing. Turn it off for large texts.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `2 MiB` |
+| Lines or words per side | `25,000` |
+| Characters per side in Character mode | `12,000` |
+| Differences | `4,000` edit steps |
+
+The input limit applies to the two texts together. They are compared in your browser and are not sent to our servers.

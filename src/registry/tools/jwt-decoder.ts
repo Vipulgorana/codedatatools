@@ -6,8 +6,7 @@ export default {
   slug: 'jwt-decoder',
   name: 'JWT Decoder',
   icon: 'key',
-  shortDescription:
-    'Decode compact JWT headers, claims, raw signature, and timestamps locally without verifying signatures.',
+  shortDescription: "Read a JWT's header, claims and expiry time without verifying it.",
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['decode jwt', 'jwt parser', 'inspect jwt', 'jwt debugger'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['base64-decoder', 'json-formatter', 'json-validator'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 512 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'JWT Decoder Online – Inspect Header & Claims',
     description:
-      'Decode JWT headers, payload claims, raw signature bytes, and exp/iat/nbf timestamps locally. Flags alg: none, 5-part JWEs, and unverified status.',
+      'Read the header and claims of a JSON Web Token, with exp, iat and nbf shown as dates. The token stays in your browser and is not verified.',
   },
   references: [
     {

@@ -1,28 +1,35 @@
 ---
-definition: Convert JSON to well-formed XML 1.0 in your browser using predictable mapping conventions. JSON to XML wraps the document in a single root element, escapes XML characters, maps arrays to <item> tags, optionally turns @-prefixed keys into attributes, and explicitly rejects characters forbidden by XML 1.0.
+headings:
+  definition: How is JSON mapped to XML?
+  steps: How to convert JSON to XML
+  examples: JSON and the XML it becomes
+  options: XML output options
+showExampleSizes: false
+definition: |-
+  XML has no arrays and no number type, so a converter has to choose how to write them. Here the document goes inside one root element, each key becomes an element, and list items become item elements.
+
+  Another system may expect different names or attributes. Check its schema or a sample message before you send the result.
 steps:
-  - Paste valid JSON into Input JSON, upload a .json or UTF-8 .txt file, or click Sample.
-  - Choose Indentation (2 spaces, 4 spaces, or Compact) in the toolbar (or Options on mobile), plus Root element, XML declaration, or @-attribute mapping in Options.
-  - Click Convert to XML or press Ctrl/⌘+Enter.
-  - Review any XML_KEY_SANITIZED or duplicate-key notices, then use Copy or Download (<name>.xml or output.xml).
+  - Paste JSON into Input JSON, or upload a .json file.
+  - Under Options, pick the root element, the XML declaration and whether @ keys become attributes.
+  - Select Convert to XML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read any notice about renamed keys, then copy or download the XML.
 examples:
-  - title: Convert objects, escaped strings, numbers and arrays to XML elements
-    input: '{"service":"billing & tax <v2>","active":true,"id":90071992547409931234,"nil":null,"tags":["api","fast"]}'
-    note: Special characters (&, <, >, quotes) are XML-escaped, null emits an empty self-closing element, and arrays expand into <item> elements.
-  - title: Map @-prefixed keys to attributes and preserve order
-    input: '{"@version":"2","#text":"Ready","item":{"123":"numeric-key"}}'
-    note: Invalid XML tag starts like "@version", "#text", and "123" are deterministically prefixed or normalized (_version, _text, _123) by default with an XML_KEY_SANITIZED notice; enable "Map @key fields to attributes" in Options to emit XML attributes instead.
+  - title: Text that needs escaping, and a list
+    input: '{"service":"billing & tax <v2>","active":true,"note":null,"tags":["api","fast"]}'
+    note: 'The characters & and < are written as entities, null becomes an empty element, and the two tags become two item elements.'
+  - title: Keys that are not XML names
+    input: '{"first name":"Ada","2":"second","@id":"A-7"}'
+    note: 'A space becomes an underscore, and a leading digit or @ gets one in front. A notice tells you that keys were renamed.'
 options:
-  - name: Indentation (2 spaces / 4 spaces / Compact)
-    description: Formats nested XML tags with 2 spaces, 4 spaces, or compact single-line output.
-  - name: Root element (<root> / <data> / <document>)
-    description: Wraps the entire JSON value in one top-level XML element so arrays, scalars, empty objects, and multi-key objects always produce a single-root XML 1.0 document.
+  - name: Indentation
+    description: 2 spaces (default), 4 spaces or Compact, which writes the document on one line.
+  - name: Root element
+    description: root (default), data or document.
   - name: Include XML declaration
-    description: Checked by default to prepend <?xml version="1.0" encoding="UTF-8"?>.
+    description: On by default. Turn it off when you paste the result into a larger XML document.
   - name: Map @key fields to attributes
-    description: 'Off by default. When enabled, primitive fields starting with @ (like @id) become attributes on the parent tag, and #text becomes element text content.'
-  - name: Auto-process on input
-    description: Unchecked on first use. Converts after a 300 ms pause up to 512 KiB.
+    description: 'A key such as @id with a simple value becomes id="..." on its parent, and #text becomes the text of that element.'
 errorReference:
   - code: XML_UNSUPPORTED_CHARACTER
     description: 'JSON string or key contains a control character (such as \u0000 or \u0007), U+FFFE/U+FFFF, or unpaired surrogate that is illegal in XML 1.0.'
@@ -67,14 +74,14 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra content after the first complete JSON root value.'
 faq:
-  - question: Is there a single standard way to convert JSON to XML?
-    answer: No. JSON and XML use different data models (JSON has arrays and typed numbers/booleans/nulls; XML has attributes, named elements, and text nodes). JSON to XML uses explicit, documented conventions—single root tag, <item> elements for arrays, and optional @key attribute mapping.
-  - question: What JSON semantics cannot be preserved identically in XML?
-    answer: Without an external schema, XML text nodes do not distinguish numbers, booleans, and strings once written as <tag>42</tag> or <tag>true</tag>, and both null and empty string "" emit empty elements (<tag />). Empty arrays emit an empty element rather than repeated <item> tags.
-  - question: What happens if a JSON key has spaces, starts with a digit, or is empty?
-    answer: XML 1.0 forbids spaces, leading digits, and empty element names. Invalid characters are replaced with _ (and leading digits or reserved "xml..." prefixes get a leading _), and an XML_KEY_SANITIZED notice alerts you.
-  - question: Why are characters like \u0000 or \u0007 rejected instead of stripped?
-    answer: XML 1.0 explicitly forbids ASCII control characters outside tab, LF, and CR. Silently stripping bytes could corrupt data, so the converter rejects them with an exact position error.
+  - question: Can I convert the XML back to the same JSON?
+    answer: 'Not exactly. 42 and "42" are written the same way, and so are null and an empty string. A list with one item cannot be told apart from an object with a key named item without extra rules.'
+  - question: Can I choose another name instead of item?
+    answer: 'No. List items are written as item. Rename them in the result, or with a transformation in your own code.'
+  - question: Does it write namespaces?
+    answer: 'No. A colon in a key is replaced, so soap:Body becomes soap_Body. Add the namespace prefix and its declaration by hand.'
+  - question: Is the result valid against my XSD?
+    answer: 'The tool makes well-formed XML, which only means that the syntax is right. It does not read a schema.'
 relatedGuideIds:
   - json-minification
   - fix-invalid-json
@@ -84,26 +91,32 @@ review:
   date: 2026-12-16
 ---
 
-## Common use cases
+## Writing attributes
 
-- Turning JSON API responses into well-formed XML payloads for SOAP, legacy ERP integrations, or XML schema testing.
-- Serializing JSON arrays and numeric records without JavaScript floating-point rounding.
+Some systems expect values as attributes. Name those keys with a leading `@` and turn on **Map @key fields to attributes**. This input
 
-## Mapping rules and semantic limitations
+<pre tabindex="0"><code>{"line":{"@sku":"X1","#text":"Widget &amp; tax &lt;v2&gt;"}}</code></pre>
 
-- **Root & array convention:** Output always has one wrapping element (`<root>`, `<data>`, or `<document>`), and array items expand to `<item>` child elements so multi-root XML errors never occur.
-- **Non-reversible type details:** XML text elements carry raw strings, numbers, and booleans uniformly (`null` and `""` both produce `<tag />`), and key sanitization (`XML_KEY_SANITIZED`) normalizes illegal tag characters.
-- **Duplicate keys:** Repeated keys in a JSON object are emitted as sibling XML elements in original order and flagged with `JSON_DUPLICATE_KEY`.
+then produces `<line sku="X1">Widget &amp; tax &lt;v2&gt;</line>` inside the root.
 
-## Common errors and troubleshooting
+To check a finished document, use the [XML Validator](/xml-validator). For the other direction, use [XML to JSON](/xml-to-json).
 
-- **Element names differ from the JSON keys (`XML_KEY_SANITIZED`):** `first name` becomes `first_name`, `2` becomes `_2` and `soap:Body` becomes `soap_Body`. Namespace prefixes are not supported, so add them after the conversion.
-- **Two different keys became the same element:** `a b` and `a_b` both turn into `<a_b>`. Rename one of them in the JSON if the receiving system must tell them apart.
-- **`@id` became an element named `_id`:** Turn on **Map @key fields to attributes**. Only simple values can be attributes, so an `@` key that holds an object or array stays an element.
-- **A character is refused (`XML_UNSUPPORTED_CHARACTER`):** XML 1.0 cannot contain characters such as `U+0000`, not even as an escape. Remove it from the JSON string at the reported position, or encode that value, for example as Base64.
+## XML output troubleshooting
 
-## Limits and resource protection
+**Two keys became the same element.** `a b` and `a_b` are both written as `a_b`. Rename one in the JSON if the difference matters.
 
-- **Local Web Worker conversion:** Inputs above `128 KiB` run in a Web Worker with **Cancel** and a `30 s` timeout.
-- **Application caps:** Input stops at `10 MiB`, nesting at `2,500` levels, AST nodes at `2,000,000`, and XML output at `20 MiB`. Outputs above `512 KiB` skip preview rendering while staying exportable.
-- **Session clear:** Open **Options** → **Reset and discard undo history** to clear editor text and output.
+**`XML_UNSUPPORTED_CHARACTER`.** A string holds a control character such as `\u0000`, which XML 1.0 cannot contain in any form. Remove it, or encode that value, for example as Base64.
+
+**An `@` key stayed an element.** Its value is an object or a list, and an attribute can only hold simple text.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Generated XML | `20 MiB` |
+
+The XML is produced in your browser. Neither the JSON nor the result is sent to our servers.

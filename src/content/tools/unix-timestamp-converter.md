@@ -1,22 +1,31 @@
 ---
-definition: Convert Unix epoch timestamps (in seconds or milliseconds) to ISO 8601 UTC, RFC 2822 UTC, DST-aware IANA timezone formats, and human-readable relative time—or parse ISO 8601 and date strings back into epoch timestamps locally in your browser. In Auto mode, numeric inputs with magnitude >= 1e11 (100,000,000,000) are interpreted as milliseconds while smaller numbers are treated as seconds.
+headings:
+  definition: What is a Unix timestamp?
+  steps: How to convert a timestamp
+  examples: Seconds and milliseconds
+  options: Reading the input
+showExampleSizes: false
+definition: |-
+  It is the number of seconds since 00:00 UTC on 1 January 1970. Logs, databases and tokens store time this way because one number means the same moment everywhere.
+
+  JavaScript and many APIs count milliseconds instead, so the converter works out which one you have, and you can override it.
 steps:
-  - Enter a Unix timestamp, paste an ISO 8601 date string, or click Now / Epoch 0 / Y2038.
-  - Keep Input interpretation on Auto (or override explicitly to Seconds, Milliseconds, or Date string) and choose a Target timezone.
-  - View live ISO UTC, zoned local/IANA time, epoch seconds/ms, and relative delta immediately.
-  - Copy any individual field, Copy all rows, or Download JSON.
+  - Enter a number or a date, or select Now.
+  - Leave Input interpretation on Auto unless the guess is wrong.
+  - Choose a time zone.
+  - Copy the field you need, or all of them.
 examples:
   - title: Auto-detected Unix seconds to UTC, zoned time, and milliseconds
     input: 'value=1700000000 unit=auto timeZone=UTC'
-    note: Numbers with |value| < 1e11 are treated as Unix seconds (1700000000 -> 2023-11-14T22:13:20.000Z).
+    note: 'A ten-digit value is read as seconds.'
   - title: Auto-detected milliseconds formatted in a DST-observing zone
     input: 'value=1772955000000 unit=auto timeZone=America/New_York'
-    note: Numbers with |value| >= 1e11 are detected automatically as milliseconds and rendered with the active DST offset.
+    note: 'A thirteen-digit value is read as milliseconds, and New York time is shown with its offset on that date.'
 options:
-  - name: Input interpretation (Auto / Seconds / Milliseconds / Date)
-    description: Auto distinguishes seconds vs milliseconds at the ±1e11 threshold (dates from ±1973 in ms vs ±year 5138 in seconds) and falls back to ISO/date parsing for non-numeric text.
+  - name: Input interpretation
+    description: Auto, Seconds, Milliseconds or Date. Auto treats numbers of at least 100,000,000,000 as milliseconds.
   - name: Target timezone
-    description: Formats the target local date/time via Intl.DateTimeFormat across UTC, browser local time, or major IANA zones with live DST offset calculation.
+    description: UTC, your local zone or a listed city.
 errorReference:
   - code: TIMESTAMP_EMPTY_INPUT
     description: 'Enter a Unix timestamp or date string to convert.'
@@ -29,12 +38,14 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Timestamp or date text is longer than 256 characters.'
 faq:
-  - question: How does Auto mode tell Unix seconds apart from milliseconds?
-    answer: 'Any numeric input whose absolute value is at least 100,000,000,000 (1e11) is interpreted as milliseconds; smaller magnitudes are treated as seconds. You can override this threshold anytime with the explicit Seconds or Milliseconds selector.'
-  - question: Are leap seconds represented in Unix timestamps?
-    answer: 'No. Following POSIX Unix epoch semantics and ECMAScript Date, every day is treated as exactly 86,400 seconds and UTC leap seconds are not explicitly represented.'
-  - question: Does this handle negative pre-1970 dates and values after January 19, 2038?
-    answer: 'Yes. Both pre-1970 negative timestamps and post-2038 64-bit timestamps work cleanly up to JavaScript Date bounds (±8.64e15 ms), with an informational badge calling out the signed 32-bit time_t overflow threshold.'
+  - question: Does a timestamp have a time zone?
+    answer: 'No. It marks a moment. A zone is applied only when the moment is written as a date and time.'
+  - question: What is the year 2038 problem?
+    answer: 'A signed 32-bit counter of seconds runs out on 19 January 2038. The converter handles later dates and tells you when a value passes that line.'
+  - question: Are leap seconds counted?
+    answer: 'No. Unix time treats each day as 86,400 seconds.'
+  - question: Can it convert dates before 1970?
+    answer: 'Yes. They are negative numbers.'
 relatedGuideIds: []
 review:
   status: approved
@@ -42,17 +53,20 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Typing dates without surprises
 
-- Debugging JWT `exp`/`iat` claims, database epoch columns, and API webhook timestamps across UTC and DST-sensitive timezones offline.
-- Checking the `>= 1e11` seconds-vs-milliseconds heuristic and year-2038 32-bit boundaries.
+Write dates as ISO 8601 with a zone, such as `2026-03-08T09:30:00+05:30` or with `Z` for UTC. A date without a time is read as UTC. A date and time without a zone is read in the zone of your browser.
 
-## Common errors and troubleshooting
+To see the times inside a token, use the [JWT Decoder](/jwt-decoder). For schedules, use the [Cron Expression Parser](/cron-expression-parser).
 
-- **The year is far in the future:** The value is probably in microseconds or nanoseconds. Divide by 1,000 or 1,000,000 to get milliseconds.
-- **A date is off by some hours:** An ISO date without a time is read as UTC, but a date with a time and no offset is read in your browser's time zone. Add `Z` or an offset such as `+05:30`.
-- **A year was read as a timestamp:** In Auto mode `2023` means 2,023 seconds. Choose **Date / ISO 8601 string**.
+## Timestamp troubleshooting
 
-## Limits and resource protection
+**The year is absurdly large.** The number is probably in microseconds or nanoseconds. Remove 3 or 6 digits.
 
-- Runs synchronously in browser memory using native `Date` and `Intl.DateTimeFormat` (`±8.64e15 ms` ECMAScript bound, zero network or storage calls).
+**The date is 1970.** A small number was read as seconds. `2023` means 2,023 seconds, so choose **Date** if you meant the year.
+
+**Off by a few hours.** The input had no zone. Add `Z` or an offset.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+Values can be up to `8.64e15` milliseconds either side of 1970, which is the range of JavaScript dates. Conversion happens in your browser with its own time zone data, and nothing is sent to our servers.

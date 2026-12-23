@@ -6,8 +6,7 @@ export default {
   slug: 'word-counter',
   name: 'Word Counter',
   icon: 'text_fields',
-  shortDescription:
-    'Count words, Unicode graphemes, characters without spaces, UTF-8 bytes, lines, paragraphs, and reading time locally.',
+  shortDescription: 'Count words, characters, bytes and reading time in your text.',
   primaryCategory: 'text-tools',
   secondaryCategories: [],
   aliases: ['character counter', 'count words', 'grapheme counter'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['case-converter', 'text-diff'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Word Counter – Word & Character Count Online',
     description:
-      'Count words, grapheme characters, UTF-8 bytes, lines, paragraphs, sentences, and reading time locally using Intl.Segmenter. Handles CJK and emoji accurately.',
+      'Count words, characters, bytes, lines, sentences and reading time. Emoji count as one character, and Japanese or Chinese text is split into words.',
   },
   references: [
     {

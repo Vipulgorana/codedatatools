@@ -1,28 +1,48 @@
 ---
-definition: Safely compress CSS stylesheets locally in your browser by stripping insignificant whitespace and standard comments while preserving /*! */ license banners, CSS custom properties, @media query spacing, calc() operators, and cascade order. Rules are never merged or reordered, with or without the optional cleanup.
+headings:
+  steps: How to minify a stylesheet
+  examples: CSS before and after
+  options: The cleanup option
+definition: |-
+  CSS Minifier removes comments, line breaks and spaces that a browser does not need. Rules and declarations stay in the same order, so the cascade is not rearranged.
+
+  It is a conservative minifier. Colors are not shortened, 0px stays 0px, and duplicate rules are not merged. A few newer CSS patterns need spaces that it removes. They are listed under known problems below, so test the result before you publish it.
 steps:
-  - Paste CSS rules into Input CSS, upload a .css file, or click Sample.
-  - Keep Safe restructure cleanup unchecked for strict whitespace/comment-only compression, or enable it in Options to also strip empty rule blocks and redundant trailing semicolons.
-  - Click Minify CSS or press Ctrl/⌘+Enter (or enable Auto-process on input up to 512 KiB).
-  - Verify byte savings and copy or download the minified .min.css file.
+  - Paste your CSS into Input CSS, or upload a .css file.
+  - Leave Safe restructure cleanup off for the first run. It is under Options.
+  - Select Minify CSS, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Compare the size in the status bar, then copy the result or download it. An uploaded theme.css is saved as theme.min.css.
 examples:
-  - title: Safe default whitespace and standard comment removal
+  - title: A card component with a media query
     input: |
-      /*! Brand UI v1 */
-      /* Dev note removed in minified CSS */
-      @media screen and (min-width: 768px) {
+      /*! Acme UI 2.4 | MIT */
+      /* Card grid */
+      .card {
+        padding: 16px 24px;
+        width: calc(100% - 2rem);
+      }
+
+      @media screen and (min-width: 48em) {
         .card :hover {
-          width: calc(100% - 1rem);
-          color: #111;
+          color: #004499;
         }
       }
-    note: Strips standard comments and redundant newlines while keeping /*! */ banners, @media keyword spaces, descendant selector spaces, and calc() subtraction spaces.
-  - title: Preserving CSS custom properties and cascade fallbacks
-    input: ':root { --gap: 1rem; --fallback: ; } .btn { color: #000; color: oklch(0.3 0.1 240); }'
-    note: 'Custom property empty fallbacks (--fallback: ;) and stacked fallback declarations stay intact.'
+    note: 'The license comment starts with /*! and is kept, while the other comment goes. Three spaces have a meaning and stay: around the minus in calc(), after "and", and before :hover, where removing it would select the card itself instead of the elements inside it.'
+  - title: Fallback values and an empty custom property
+    input: |
+      :root {
+        --shadow: ;
+      }
+      .btn {
+        background: #0a7d55;
+        background: oklch(0.52 0.12 160);
+      }
+    note: 'Both backgrounds stay, because older browsers use the first and ignore the second. The space in --shadow also stays, since it gives the property a valid empty value.'
 options:
   - name: Safe restructure cleanup (off by default)
-    description: Off by default (safe level removes only insignificant whitespace and non-/*! */ comments). When enabled, also removes empty selector {} blocks and redundant semicolons immediately before closing braces while never reordering cascade rules or merging selectors.
+    description: 'Also removes empty rules such as .old {} and the semicolon before a closing brace. It can stop with a false error when an empty rule is the first thing inside a media query.'
+  - name: Auto-process on input (off by default)
+    description: Minifies shortly after you stop typing, for input up to 512 KiB.
 errorReference:
   - code: CSS_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
@@ -33,7 +53,7 @@ errorReference:
   - code: CSS_UNCLOSED_BRACE
     description: 'One or more opening { braces have no matching closing }.'
   - code: CSS_UNEXPECTED_CLOSE_BRACE
-    description: 'Found a closing } brace with no matching opening {.'
+    description: 'A closing } has no matching opening {. With Safe restructure cleanup on, an empty rule at the start of a block can also cause this.'
   - code: CSS_UNCLOSED_PAREN
     description: 'Unbalanced () or [] bracket inside selectors, functions, or at-rules.'
   - code: INPUT_TOO_LARGE
@@ -45,12 +65,14 @@ errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Minified output exceeds the 20 MiB cap.'
 faq:
-  - question: What does each compression level remove?
-    answer: 'Default mode (restructure off) removes only insignificant whitespace and standard /* ... */ comments while preserving /*! ... */ license comments, custom properties, @media keyword spacing, and all rules verbatim. Enabling Safe restructure cleanup additionally removes empty rule blocks (selector {}) and trailing semicolons before }, without merging selectors or altering cascade order.'
-  - question: Why does CSS Minifier preserve spaces inside calc() and @media queries?
-    answer: 'CSS requires whitespace on both sides of + and - inside calc(). Without it, calc(100%-1rem) reads -1rem as a negative length with no operator before it, which is invalid. Similarly, removing the space in @media screen and (min-width: 768px) creates an invalid function token and(.'
-  - question: Does CSS Minifier verify that its output still parses?
-    answer: 'Yes. After building the compressed output, CSS Minifier re-tokenizes the result to confirm balanced syntax before returning it.'
+  - question: What does this minifier leave alone?
+    answer: 'Everything that is not a comment or a space. It keeps long color values, units on zero, repeated declarations, vendor prefixes and the order of all rules. Build tools such as Lightning CSS or cssnano go further, and they need more testing in return.'
+  - question: Why is a comment still in the output?
+    answer: 'It starts with /*!, which is the usual mark for license text that must stay with the code. Change the start to /* to have it removed.'
+  - question: Do I still need gzip or Brotli?
+    answer: 'Yes. Minifying removes characters from the file, and compression then makes the transfer smaller. Compression usually saves more on CSS, so set it up on the server first.'
+  - question: Can I minify SCSS or Less with this tool?
+    answer: 'No. Compile it to CSS first. A // comment is the biggest risk, because it is not a CSS comment. The line break after it is removed, and the browser then ignores the rule that follows.'
 relatedGuideIds: []
 review:
   status: approved
@@ -58,17 +80,48 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Known problems with newer CSS
 
-- Producing deterministic, cascade-safe `.min.css` assets without changing selector specificity or declaration order.
-- Preserving `/*! */` copyright headers and CSS custom property blank fallbacks cleanly offline.
+The minifier decides which spaces to keep from a fixed list of cases. These patterns are not on it, and the output has a **different meaning** or stops working. No error is shown.
 
-## Common errors and troubleshooting
+| CSS | Output | Effect |
+| --- | --- | --- |
+| `.menu { & .item {…} }` | `&.item` | Matches `.menu.item` instead of an item inside the menu |
+| `@container sidebar (min-width: 20em)` | `sidebar(min-width:20em)` | The browser ignores the whole block |
+| `@scope (.a) to (.b)` | `to(.b)` | The browser ignores the whole block |
+| `abs(1px - 2px)`, `mod(5px + 1px, 2px)`, `hypot(1px + 2px)` | `abs(1px-2px)` and so on | The value becomes invalid |
+| `-webkit-calc(100% - 10px)` | `-webkit-calc(100%-10px)` | The value becomes invalid |
 
-- **Unclosed block (`CSS_UNCLOSED_BRACE`):** Go to the reported `{` and add its closing brace; nothing is minified until the braces balance.
-- **A comment is still there:** Comments that start with `/*!` are kept as license banners. Change the opening to `/*` if you want one removed.
-- **Empty rules remain:** Turn on **Safe restructure cleanup** in Options to remove them.
+Two of them are easy to avoid. Write `.menu { .item {…} }` without the `&`, and put a `calc()` inside functions such as `abs()`. Plain `calc()`, `min()`, `max()` and `clamp()` keep their spaces.
 
-## Limits and resource protection
+Search your file for `& `, `@container`, `@scope` and those function names before you minify. If it uses them, a minifier from your build tool is the better choice.
 
-- Runs locally in browser memory (Web Worker above `128 KiB`, `30 s` timeout, `10 MiB` input limit, `2,500`-level block nesting limit, `1,500,000`-token limit, `20 MiB` output cap).
+## CSS minifier errors and troubleshooting
+
+The tool checks that brackets, quotes and comments are closed. It does not check property names or values, so `colr: red` passes without a message.
+
+**Unclosed "{" brace block in CSS.** A rule is missing its closing brace. The position points to the opening brace of the innermost open rule:
+
+<pre tabindex="0"><code>@media print {
+  .sidebar { display: none;
+}</code></pre>
+
+Here the brace on the last line closes `.sidebar`, and the media query on line 1 stays open.
+
+**Unterminated CSS string literal.** A quote was opened and not closed, often in `content: "` or a font name.
+
+**Unexpected "}" with no matching "{".** There is one closing brace too many. If your braces are balanced and **Safe restructure cleanup** is on, turn it off. `@media print { .ad { } }` fails only with that option.
+
+To find a structural mistake in a long file, run it through the [CSS Formatter](/css-formatter) first and look for rules at the wrong indentation.
+
+## Limits and privacy<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
+
+Stylesheets above `128 KiB` are processed in a background thread for at most `30 s`.
+
+The CSS stays in your browser and is not sent to our servers. The site remembers your **Auto-process on input** choice, not the code.

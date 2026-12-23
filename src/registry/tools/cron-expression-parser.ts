@@ -6,8 +6,7 @@ export default {
   slug: 'cron-expression-parser',
   name: 'Cron Expression Parser',
   icon: 'schedule',
-  shortDescription:
-    'Explain 5-field POSIX cron schedules in plain English and calculate DST-aware upcoming run times locally.',
+  shortDescription: 'Read a cron expression in words and see when it runs next.',
   primaryCategory: 'developer-tools',
   secondaryCategories: [],
   aliases: ['cron explainer', 'crontab parser', 'cron schedule calculator'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['unix-timestamp-converter', 'regex-tester'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'Cron Expression Parser – Explain Crontab',
     description:
-      'Explain 5-field POSIX cron schedules in plain English, inspect every field, and compute DST-aware next execution times locally in any IANA timezone.',
+      'Turn a five-field cron expression into words and list its next run times in the time zone you choose, including daylight saving changes.',
   },
   references: [
     {

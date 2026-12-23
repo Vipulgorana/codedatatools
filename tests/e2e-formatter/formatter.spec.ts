@@ -18,12 +18,14 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await expect(page).toHaveTitle('JSON Formatter Online – Beautify JSON | CodeDataTools');
   await expect(page.locator('meta[name=description]')).toHaveAttribute(
     'content',
-    /Format, beautify and indent JSON locally/,
+    /Format JSON with 2 spaces, 4 spaces or tabs/,
   );
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('JSON Formatter');
   await expect(
-    page.getByText('Format, beautify and validate JSON without changing its values or key order.'),
+    page.getByText(
+      'Turn one-line JSON into indented text you can read, without changing its values.',
+    ),
   ).toBeVisible();
   if (!info.project.name.includes('mobile')) {
     await expect(page.locator('header [data-search-open="all"]').first()).toContainText(
@@ -41,14 +43,13 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   const docHeadings = await page.locator('[data-doc="tool"] h2').allInnerTexts();
   expect(docHeadings).toEqual([
     'What does JSON Formatter do?',
-    'How to use JSON Formatter',
-    'Examples',
-    'Options',
-    'Common use cases',
-    'Formatting options and data preservation',
-    'Token preservation vs. identical source text',
-    'Limits and resource protection',
-    'Common errors and troubleshooting',
+    'How to format JSON',
+    'From one line to readable JSON',
+    'Indentation',
+    'Reading a large response',
+    'What formatting does not change',
+    'Troubleshooting: JSON that cannot be formatted',
+    'Limits and data handling',
     'Frequently asked questions',
     'Related tools & guides',
     'Technical references',

@@ -6,8 +6,7 @@ export default {
   slug: 'xml-minifier',
   name: 'XML Minifier',
   icon: 'compress',
-  shortDescription:
-    'Remove insignificant structural whitespace from XML while preserving text and CDATA.',
+  shortDescription: 'Remove the line breaks and indentation between XML elements.',
   primaryCategory: 'xml-tools',
   secondaryCategories: [],
   aliases: ['compress xml', 'minify xml'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['xml-formatter', 'xml-validator', 'xml-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'XML Minifier Online – Compress XML Locally',
     description:
-      'Strip non-significant whitespace from XML documents locally in your browser while preserving text content, CDATA, namespaces and xml:space="preserve".',
+      'Remove indentation and line breaks between XML elements and see the bytes saved. Text and CDATA stay as written, and comments go only if you ask.',
   },
   references: [
     {

@@ -20,6 +20,8 @@ Each topic has exactly one authoritative document. Other documents link to it ra
 | [docs/TOOLS.md](docs/TOOLS.md) | Tool catalogue, templates, JSON Minifier reference spec |
 | [docs/SEO.md](docs/SEO.md) | URLs, metadata, structured data, sitemap, indexation |
 | [docs/AEO.md](docs/AEO.md) | Per-tool documentation content standard |
+| [docs/content-editorial-guidelines.md](docs/content-editorial-guidelines.md) | How tool page text is researched, written and tested |
+| [docs/content-audit-progress.md](docs/content-audit-progress.md) | Status of the site-wide content pass |
 | [docs/ADS_RESEARCH.md](docs/ADS_RESEARCH.md) | AdSense, consent and ad-policy requirements (research for ADR-012) |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model, privacy, CSP, third-party script policy |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, quality gates, performance budgets |

@@ -6,8 +6,7 @@ export default {
   slug: 'xml-formatter',
   name: 'XML Formatter',
   icon: 'code',
-  shortDescription:
-    'Indent and format XML locally while preserving text, CDATA, comments and namespaces.',
+  shortDescription: 'Indent XML so the element tree is easy to read.',
   primaryCategory: 'xml-tools',
   secondaryCategories: [],
   aliases: ['xml beautifier', 'pretty print xml', 'format xml'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['xml-minifier', 'xml-validator', 'xml-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'XML Formatter Online – Beautify & Indent XML',
     description:
-      'Format and indent XML locally in your browser. Preserves CDATA, namespaces, comments, mixed content and xml:space="preserve" with line/column diagnostics.',
+      'Indent XML with 2 spaces, 4 spaces or tabs to read a feed, SOAP message or config file. Text, CDATA and comments are kept, and errors show a line.',
   },
   references: [
     {

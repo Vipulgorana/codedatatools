@@ -1,26 +1,35 @@
 ---
-definition: Convert well-formed XML to JSON locally in your browser without sending files to a server. XML to JSON maps elements, attributes, repeated tags, and text nodes deterministically while flagging XML semantics (comments, processing instructions, CDATA boundaries, and mixed-content order) that JSON cannot represent losslessly.
+headings:
+  definition: How are elements and attributes written?
+  steps: How to convert XML to JSON
+  examples: XML and the JSON it becomes
+  options: Mapping options
+showExampleSizes: false
+definition: |-
+  Each element becomes a key. Its attributes get an @ in front, repeated elements become an array, and an element with only text becomes a string.
+
+  JSON has no comments and no mix of words and tags, so some documents lose detail. The tool tells you when that happens.
 steps:
-  - Paste XML into Input XML, upload an .xml file, or click Sample.
-  - Optionally adjust Indentation, Attribute prefix (@, _, or none), Text content key (#text, $text, or text), and Child elements array behavior.
-  - Click Convert to JSON or press Ctrl/⌘+Enter.
-  - Check any XML_JSON_LOSSY_CONVERSION notice if comments/CDATA/mixed-content were simplified, then Copy or Download.
+  - Paste XML into Input XML, or upload an .xml file.
+  - Set the attribute prefix, the text key and Child elements to match your code.
+  - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read any conversion warning, then copy or download the JSON.
 examples:
-  - title: Convert elements, attributes, and repeated sibling tags
-    input: '<order id="007"><total currency="USD">19.50</total><tag>a</tag><tag>b</tag><empty/></order>'
-    note: Numeric strings such as "007" and "19.50" remain JSON strings to preserve leading zeros and formatting.
-  - title: Map an element with attributes and text content
+  - title: Attributes and repeated elements
+    input: '<order id="007"><item sku="A"><qty>1</qty></item><item sku="B"><qty>2</qty></item><note/><memo></memo></order>'
+    note: 'The two item elements form an array. All values are strings, so 007 keeps its zeros. The self-closing note becomes null and the empty memo becomes an empty string.'
+  - title: Text next to an attribute
     input: '<price currency="EUR">42.00</price>'
-    note: 'Attributes map with @ prefix alongside the #text key cleanly.'
+    note: 'The attribute and the text cannot both be the value of price, so the text goes under #text.'
 options:
-  - name: Indentation (2 spaces / 4 spaces / Compact)
-    description: Sets output JSON formatting. Defaults to 2 spaces. Shown in desktop toolbar and Options drawer.
-  - name: Attribute prefix (@ / _ / None)
-    description: Prefix applied to XML attribute keys inside element objects. Defaults to @, aligning with JSON to XML.
-  - name: Text content key (#text / $text / text)
-    description: Key name used for an element's character data when that element also carries attributes or child tags.
-  - name: Child elements (Array when repeated / Always arrays)
-    description: Default wraps repeated sibling tags in a JSON array and keeps single tags as objects/values; Always arrays ensures predictable array schemas for every child element.
+  - name: Indentation
+    description: 2 spaces (default), 4 spaces or Compact.
+  - name: Attribute prefix
+    description: '@ (default), _ or None. See the warning below before you choose None.'
+  - name: Text content key
+    description: '#text (default), $text or text.'
+  - name: Child elements
+    description: Array when repeated (default), or Always arrays for every child element.
 errorReference:
   - code: XML_EMPTY_INPUT
     description: 'Input contains no XML document.'
@@ -79,12 +88,14 @@ errorReference:
   - code: XML_JSON_LOSSY_CONVERSION
     description: 'Warning (output still produced): XML comments, processing instructions, CDATA delimiters, mixed-content ordering, or interleaved sibling order cannot be preserved identically in JSON.'
 faq:
-  - question: Why are XML text numbers and booleans converted as JSON strings?
-    answer: XML has no schema-free distinction between text, integers, and booleans—keeping values as strings preserves leading zeros like "007", trailing decimals like "19.50", and ZIP codes without data corruption.
-  - question: When is XML-to-JSON conversion lossy?
-    answer: Whenever XML uses comments, processing instructions, CDATA sections, mixed text/element interleaving, or non-adjacent repeated element ordering. A warning banner lists the exact simplified semantics whenever any of those constructs appear.
-  - question: 'Why is the same element sometimes an object and sometimes an array?'
-    answer: 'By default an element becomes a JSON array only when it repeats under the same parent, so a list with one entry is converted to a single value. Set Child elements to Always arrays when your code needs one consistent shape.'
+  - question: Why is a list sometimes an object?
+    answer: 'With one item element the converter sees no repetition and writes a single value. Choose Always arrays if your code expects a list in every case.'
+  - question: Why are numbers in quotes?
+    answer: 'XML has only text. Turning 007 into 7 or 1.50 into 1.5 would change data, so convert types in your own code where you know them.'
+  - question: Are namespaces resolved?
+    answer: 'No. The prefix stays part of the key, as in x:item, and xmlns declarations appear as attributes.'
+  - question: Which constructs are lost?
+    answer: 'Comments, processing instructions, CDATA markers, the position of text between tags, and the order of interleaved elements. A warning names the ones that occurred.'
 relatedGuideIds: []
 review:
   status: approved
@@ -92,22 +103,31 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Choosing the mapping
 
-- Turning structured API, SVG, or feed XML payloads into JSON objects for quick inspection or downstream JSON pipelines.
-- Controlling array consistency with **Always arrays** when single vs. multiple child elements must decode to uniform JSON shapes.
+Pick **Always arrays** when a program reads the result, so that one item and ten items have the same shape.
 
-## Mapping conventions and information loss
+Be careful with the prefix **None**. An attribute and a child element with the same name, as in `<a id="1"><id>2</id></a>`, then produce two `id` keys in one object. Most JSON parsers keep only the last one, and no warning is shown. Keep the `@` prefix if your XML can do this.
 
-- **Root wrapper:** JSON output wraps the root element `{ "<rootTag>": ... }`. Self-closing empty elements `<tag/>` become `null`; explicit `<tag></tag>` becomes `""`.
-- **Attributes & text:** Element attributes emit under `<prefix><name>` (`@id` by default), matching [JSON to XML](/json-to-xml). Elements containing both attributes/children and character data store text under `#text` (configurable).
-- **Prototype safety:** Object entries are serialized directly without mutating JavaScript object prototypes, keeping `__proto__` XML names completely inert.
+For the reverse, see [JSON to XML](/json-to-xml). The two tools use similar conventions, but a round trip does not restore every detail.
 
-## Common errors and troubleshooting
+## Conversion troubleshooting
 
-- **Lossy conversion notice (`XML_JSON_LOSSY_CONVERSION`):** The document contains comments, CDATA, mixed content or interleaved elements. Keep the XML if you need to convert back exactly.
-- **DOCTYPE rejected (`XML_DTD_UNSUPPORTED`):** Remove the DOCTYPE line and replace any custom entities with their text.
+**Words have run together or moved.** With mixed content such as `<p>Hello <b>big</b> world</p>`, the text parts are joined under `#text` and the `b` value is stored separately.
 
-## Limits and resource protection
+**A DOCTYPE is refused.** Remove it and replace any custom entity with its text.
 
-- Runs locally in browser memory (`10 MiB` hard input limit, Web Worker above `128 KiB`, `2,500`-level nesting cap, `500,000` nodes, `20 MiB` output cap). DTDs and external entities are disabled.
+**The XML is rejected.** The [XML Validator](/xml-validator) explains the message and jumps to the position.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Nesting | `2,500` levels |
+| Nodes | `500,000` |
+| Generated JSON | `20 MiB` |
+
+Conversion happens in your browser. The XML and the JSON are not sent to our servers.

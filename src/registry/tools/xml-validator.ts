@@ -6,7 +6,7 @@ export default {
   slug: 'xml-validator',
   name: 'XML Validator',
   icon: 'check_circle',
-  shortDescription: 'Check XML 1.0 well-formedness and namespaces without DTD or schema fetching.',
+  shortDescription: 'Find the first syntax error in an XML document, with line and column.',
   primaryCategory: 'xml-tools',
   secondaryCategories: [],
   aliases: ['xml well-formedness check', 'validate xml'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['xml-formatter', 'xml-minifier', 'xml-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'XML Validator – Check XML Well-Formedness',
     description:
-      'Check XML 1.0 well-formedness and Namespaces locally with 1-based line and column diagnostics. No DTD/XSD entity fetching or data upload.',
+      'Find out why an XML file does not parse. Get the line and column of the first error, such as a bare ampersand, an unclosed tag or a second root.',
   },
   references: [
     {

@@ -7,7 +7,7 @@ export default {
   name: 'CSS Minifier',
   icon: 'compress',
   shortDescription:
-    'Safely minify CSS locally by removing insignificant whitespace and comments without reordering selectors or breaking calc().',
+    'Remove comments and unneeded spaces from CSS without merging or reordering rules.',
   primaryCategory: 'css-tools',
   secondaryCategories: [],
   aliases: ['compress css', 'css compressor', 'minify css'],
@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['css-formatter', 'html-minifier'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -26,9 +26,9 @@ export default {
   },
   engine: { module: 'css-minify', worker: 'threshold' },
   seo: {
-    title: 'CSS Minifier Online – Compress CSS Safely',
+    title: 'CSS Minifier Online – Compress CSS Code',
     description:
-      'Minify CSS locally in your browser without structural reordering. Preserves /*! */ license banners, custom properties, @media spacing, and calc().',
+      'Minify CSS online by removing comments and spaces. Rule order, custom properties and license comments stay, and nothing is merged or rewritten.',
   },
   references: [
     {

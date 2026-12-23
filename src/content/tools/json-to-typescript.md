@@ -1,24 +1,31 @@
 ---
-definition: Generate clean TypeScript interfaces or type aliases from sample JSON directly in your browser without executing or transmitting user data. JSON to TypeScript infers nested object interfaces, array item unions, optional keys across inconsistent records, safe quoting for invalid property identifiers, and reserved-word disambiguation.
+headings:
+  definition: What can a JSON sample tell TypeScript?
+  steps: How to generate types from JSON
+  examples: Samples and the types they produce
+  options: Output options
+showExampleSizes: false
+definition: |-
+  JSON to TypeScript reads a sample document and writes the matching type declarations, one for each nested object. It saves typing out an API response by hand.
+
+  The result describes your sample, not the API. A field that happens to be filled in today gets no null, so compare the types with the documentation before you rely on them.
 steps:
-  - Paste a representative JSON object or array into Input JSON, upload a .json file, or click Sample.
-  - Pick interface (default) or type alias from Output syntax in the toolbar (or Options on smaller screens), and optionally enable Add readonly modifiers.
-  - Click Generate TypeScript or press Ctrl/⌘+Enter.
-  - Review any numeric precision or duplicate-key notices, then Copy or Download (<name>.types.ts or types.ts).
+  - Paste a representative response into Input JSON. Include more than one item in each list.
+  - Choose interface or type under Output syntax, and readonly if you want it.
+  - Select Generate TypeScript, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Copy the code or download it as a .ts file, then rename Root.
 examples:
-  - title: Infer optional properties, mixed unions and quoted keys
-    input: '{"service":"auth","first-name":"Ada","empty":[],"tags":[1,"alpha",null],"users":[{"id":1,"role":"admin"},{"id":2,"active":true}]}'
-    note: Keys missing from one array object become optional (?) properties; non-identifier keys such as "first-name" keep quotes cleanly, and empty arrays default to unknown[].
-  - title: Disambiguate reserved names and colliding nested types
-    input: '{"class":"tier-1","id":90071992547409931234,"meta":{"created":{"ok":true}},"audit":{"created":{"at":"2026-12-16"}}}'
-    note: Colliding nested objects become Created and Created2 deterministically, and integers beyond ±2^53−1 raise a precision reminder.
+  - title: A list with fields that differ
+    input: '{"first-name":"Ada","orders":[{"id":1,"total":9.5,"coupon":null},{"id":2,"total":12,"gift":true,"coupon":"SPRING"}],"tags":[]}'
+    note: 'gift is optional because only one order has it, and coupon is null or string. The empty tags array gives unknown[], and first-name needs quotes.'
+  - title: A key that would shadow a built-in type
+    input: '{"date":{"year":2026},"owner":{"id":7},"editor":{"id":9}}'
+    note: 'The nested date object is named DateType so that it does not hide Date. owner and editor get separate interfaces although their shape is the same.'
 options:
-  - name: Output syntax (interface / type alias)
-    description: Emits export interface blocks (default) or export type aliases. Both compile identically under strict TypeScript.
+  - name: Output syntax
+    description: interface (default) or type alias.
   - name: Add readonly modifiers
-    description: Unchecked by default. Enable to emit readonly property modifiers and readonly array tuples/slices.
-  - name: Auto-process on input
-    description: Unchecked on first visit. Generates automatically after a 300 ms typing pause up to 512 KiB.
+    description: Marks each property and array as readonly, which suits data that your code should not change.
 errorReference:
   - code: TS_PRECISION_LOSS_WARNING
     description: 'Info notice (TypeScript still generated). Input contains an integer exceeding JavaScript Number.MAX_SAFE_INTEGER (±2^53−1). TypeScript types all JSON numbers as `number`, so runtime JSON.parse would lose low digits unless parsed via custom string/bigint handling.'
@@ -59,14 +66,14 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra content after the first complete JSON root value.'
 faq:
-  - question: Does JSON to TypeScript guarantee a complete API schema from one sample?
-    answer: No. A single JSON example cannot reveal nullable fields that happen to have non-null values in the sample, or optional fields absent from the sample object. Empty arrays infer as unknown[]. Review and tighten generated types against your API specification.
-  - question: How are invalid JavaScript identifiers or reserved words handled?
-    answer: Object property keys with hyphens, spaces, or leading digits (like "first-name") stay double-quoted on the interface member. Interface names that would shadow a built-in type get a suffix (a nested "date" object becomes DateType), and colliding names are numbered (Item, Item2).
-  - question: Why does a warning appear for large integers like 90071992547409931234?
-    answer: TypeScript's type system models JSON numbers as `number` (IEEE-754 double). While the lossless AST avoids losing those digits during type generation, standard runtime JSON.parse rounds integers beyond ±2^53−1—so a TS_PRECISION_LOSS_WARNING notice reminds you to handle large IDs as strings or bigints if needed.
-  - question: Is any input executed or evaluated to infer types?
-    answer: Never. Output is derived purely from syntax-validated AST nodes without eval, Function, or DOM execution.
+  - question: Does it check my data at run time?
+    answer: 'No. TypeScript types are removed when the code is compiled. If the server can send something else, validate the response in your code as well.'
+  - question: Why is an ID typed as number when it is too large for one?
+    answer: 'The JSON value is a number, so the type says number. JSON.parse rounds integers beyond 9007199254740991, and the tool warns you when the sample holds one. Ask for the ID as a string if you can.'
+  - question: Will it make enums from repeated words?
+    answer: 'No. A status of "open" is typed as string. If you know all the values, write the union yourself.'
+  - question: Should I paste a full response or a small one?
+    answer: 'A small one that still shows the variations: two or three list items, including one with a missing field and one with null.'
 relatedGuideIds:
   - fix-invalid-json
   - json-minification
@@ -76,21 +83,32 @@ review:
   date: 2026-12-16
 ---
 
-## Type inference rules and limitations
+## Before you commit the types
 
-- **Sample-driven inference:** Types describe only shapes visible in the provided JSON sample. Optional markers (`?`) appear when objects inside an array omit keys present in sibling elements.
-- **Deterministic naming:** Output is byte-identical on repeated runs, disambiguates colliding sub-interface names numerically (`Item`, `Item2`), and avoids TypeScript reserved keywords.
+- Rename `Root` to what the data is, such as `OrderResponse`.
+- Add `| null` to fields that the API documents as nullable.
+- Replace `unknown[]` with the item type.
+- Where keys are data, such as dates, replace the many similar interfaces with a `Record`.
 
-## Common errors and troubleshooting
+<pre tabindex="0"><code>type DailyTotals = Record&lt;string, { count: number }&gt;;</code></pre>
 
-- **A property has type `null`:** The sample only contained `null` there. Add a record with a real value: `[{"a":null},{"a":1}]` gives `null | number`.
-- **A property has type `unknown[]`:** The array was empty in the sample. Add one typical item.
-- **An optional property is missing its `?`:** Optional properties are found by comparing objects in the same array. Paste an array with several records, including one without that key.
-- **Hundreds of similar interfaces:** Keys that are data, such as dates or IDs, each get their own interface. Keep one entry in the sample, then replace the result with a `Record<string, ...>` type by hand.
-- **Large ID notice (`TS_PRECISION_LOSS_WARNING`):** The generated type is `number`, but `JSON.parse` can round that value. Have the API send the ID as a string if you control it.
+## Type generation troubleshooting
 
-## Limits and resource protection
+**A field is typed only as `null`.** The sample never had a value there. Add an item that does, for example `[{"a":null},{"a":1}]`, which gives `null | number`.
 
-- **Local Web Worker execution:** Inputs above `128 KiB` run in a dedicated Web Worker with **Cancel** and a `30 s` timeout.
-- **Application caps:** Input stops at `5 MiB`, AST depth at `500` levels, AST nodes at `200,000`, and generated TypeScript at `10 MiB`. Outputs above `512 KiB` skip preview rendering while staying exportable.
-- **Session clear:** Open **Options** → **Reset and discard undo history** to reset both editors and undo history.
+**A field should be optional but has no `?`.** The generator can only see that a key is missing by comparing objects in the same list.
+
+**The sample is rejected.** The input must be strict JSON. Comments and trailing commas are reported with a line and column, and [JSON Repair](/json-repair) can remove them.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `5 MiB` |
+| Automatic processing | Up to `512 KiB` |
+| Output preview | Up to `512 KiB` |
+| Values in the document | `200,000` |
+| Nesting | `500` levels |
+| Generated code | `10 MiB` |
+
+The types are built by code running in your browser, and your sample is not sent to our servers. Real responses often contain customer data, so trim the sample to what the types need.

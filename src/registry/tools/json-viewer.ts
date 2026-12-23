@@ -6,7 +6,7 @@ export default {
   slug: 'json-viewer',
   name: 'JSON Viewer',
   icon: 'account_tree',
-  shortDescription: 'Inspect JSON files as a searchable, collapsible tree with JSONPath copy.',
+  shortDescription: 'Browse JSON as a tree, filter it and copy the path to any value.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['json tree viewer', 'view json file', 'json explorer'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-formatter', 'json-diff', 'json-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON Viewer Online – JSON Tree Explorer',
     description:
-      'Open and view JSON files locally as a collapsible, keyboard-accessible tree. Search keys or values, preserve duplicate keys and big numbers, and copy JSONPath.',
+      'Open a JSON file as a tree you can fold, filter and walk with the keyboard. Copy the JSONPath or value of any node. Long numbers stay exact.',
   },
   references: [
     {

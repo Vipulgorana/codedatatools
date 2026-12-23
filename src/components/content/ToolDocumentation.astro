@@ -42,6 +42,12 @@ const examples = d.examples.map((ex) => {
     savedBytes !== undefined && inputBytes > 0 ? (savedBytes / inputBytes) * 100 : undefined;
   return { ...ex, output, inputBytes, outputBytes, savedBytes, savedPercent };
 });
+/** Compare tools store both sides as one JSON payload; show the texts a visitor would paste. */
+const shownInput = (input: string) => {
+  if (tool.template !== 'compare') return input;
+  const pair = JSON.parse(input) as { left: string; right: string };
+  return `Left:\n${pair.left}\n\nRight:\n${pair.right}`;
+};
 const liveRelated = related.filter(isPublished);
 const liveGuides =
   guidesOverride ??
@@ -110,7 +116,7 @@ const relatedGuides = d.relatedGuideIds
             <pre
               tabindex="0"
               class="min-w-0 overflow-x-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-            >{ex.input}</pre>
+            >{shownInput(ex.input)}</pre>
           </div>
           {ex.output !== undefined && ex.outputBytes !== undefined && (
             <div class="flex min-w-0 flex-col gap-xs">

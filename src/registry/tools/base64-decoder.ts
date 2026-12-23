@@ -6,8 +6,7 @@ export default {
   slug: 'base64-decoder',
   name: 'Base64 Decoder',
   icon: 'swap_horiz',
-  shortDescription:
-    'Decode Base64 or Base64URL to UTF-8 text or a downloadable binary file locally.',
+  shortDescription: 'Decode Base64 to text, or download the bytes when it is a file.',
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['decode base64', 'base64 to text', 'base64url decoder'],
@@ -22,7 +21,7 @@ export default {
   ],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 20 * 1024 * 1024,
@@ -34,7 +33,7 @@ export default {
   seo: {
     title: 'Base64 Decoder – Decode Base64 Text & Files',
     description:
-      'Decode Base64 and Base64URL strings locally with strict alphabet/padding diagnostics. Renders UTF-8 text or lets you download raw binary bytes safely.',
+      'Decode Base64 or Base64URL to text, or download the bytes when it is a file. Wrong padding, mixed alphabets and line breaks are explained.',
   },
   references: [
     {

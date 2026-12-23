@@ -6,7 +6,7 @@ export default {
   slug: 'uuid-generator',
   name: 'UUID Generator',
   icon: 'fingerprint',
-  shortDescription: 'Generate RFC 9562 UUID v4 and monotonic UUID v7 identifiers locally in bulk.',
+  shortDescription: 'Create random v4 or time-ordered v7 UUIDs, one or up to 1,000 at a time.',
   primaryCategory: 'generator-tools',
   secondaryCategories: [],
   aliases: ['guid generator', 'uuid v4', 'uuid v7'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['random-string-generator', 'password-generator', 'hash-generator'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'UUID Generator Online – Generate UUID v4 & v7',
     description:
-      'Generate bulk RFC 9562 UUID v4 and timestamp-ordered UUID v7 identifiers locally using the Web Crypto API. Customize count, casing, and hyphenation.',
+      'Generate up to 1,000 random v4 or time-ordered v7 UUIDs at once. Copy one or all of them, with or without hyphens, in upper or lower case.',
   },
   references: [
     {

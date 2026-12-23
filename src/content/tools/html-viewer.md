@@ -1,10 +1,19 @@
 ---
-definition: Paste HTML or open an .html file to see how the page looks. HTML Viewer shows markup, inline CSS and embedded images in a locked frame inside your browser. JavaScript does not run and remote files are not loaded, so you can look at an unfamiliar file without contacting the servers it links to.
+headings:
+  definition: What can you check with an HTML viewer?
+  steps: How to preview HTML
+  examples: Pages and what the preview shows
+  options: Preview options
+showExampleSizes: false
+definition: |-
+  HTML Viewer draws a page or a fragment next to its source. It is a safe way to look at an email template, a saved report or a file that someone sent you.
+
+  The page is shown in a locked frame. Scripts do not run and nothing is fetched from other servers, so what you see is the HTML and the CSS inside the file itself.
 steps:
-  - Paste a page or a fragment into Input HTML, upload an .html file, or click Sample.
-  - Click Preview HTML or press Ctrl/⌘+Enter.
-  - Select Phone width to see the page at up to 390 pixels wide.
-  - Edit the HTML and preview it again. An older preview is marked Out of date.
+  - Paste HTML into Input HTML, or upload an .html file.
+  - Select Preview HTML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Turn on Phone width to see the page 390 pixels wide.
+  - Change the source and select Preview HTML again to update the frame.
 examples:
   - title: Page with its own styles
     input: |
@@ -25,18 +34,18 @@ examples:
           </main>
         </body>
       </html>
-    note: The style block works. The media query makes the margin smaller when you select Phone width. The output is the document given to the frame, which is your HTML after one added policy line. Link, frame and anchor tags are changed so that they cannot connect to other sites.
+    note: 'The style block applies, and Phone width triggers the media query. The second panel shows the document that the frame receives: your HTML with one policy line added.'
   - title: Fragment with a script and a remote image
     input: |
       <p style="color: #b91c1c">This text is red.</p>
       <script>document.body.textContent = 'Changed by a script';</script>
       <img src="https://example.com/pixel.png" alt="Remote image">
-    note: The red text appears. The script does not run and the image is not requested, so its alt text is shown.
+    note: 'You see the red text and the alt text of the image. The script does not run and the image address is never requested.'
 options:
   - name: Phone width
-    description: Off by default. Limits the preview to 390 pixels, so media queries for narrow screens apply.
+    description: Off by default. Narrows the frame so that media queries for small screens apply.
   - name: Wrap
-    description: On by default. Wraps long lines in the input editor and does not affect the preview.
+    description: On by default. Wraps long lines in the editor and does not affect the preview.
 errorReference:
   - code: HTML_EMPTY_INPUT
     description: 'The input is empty or has only spaces and line breaks.'
@@ -44,13 +53,13 @@ errorReference:
     description: 'The input is larger than 2 MiB.'
 faq:
   - question: Why does my page look unstyled?
-    answer: Its CSS is probably in a separate file, and the viewer does not load files. Copy the CSS into a <style> element in the page and preview it again.
-  - question: Why are images missing?
-    answer: Images with a web address or a file path are blocked. An image embedded as a data URL is shown, which you can make with Base64 Encoder.
-  - question: Can it run JavaScript?
-    answer: No, and there is no option for it. Pages built by JavaScript, such as most React or Vue applications, will look empty here. Open those in a local development server.
-  - question: Is it safe to preview HTML from someone else?
-    answer: The page cannot run scripts, submit forms or load remote files here. It can still show misleading text, so do not trust what it says or type real passwords into it.
+    answer: 'Its CSS is probably in a separate file, which is not loaded. Put the rules in a style element and preview again.'
+  - question: Why are pictures missing?
+    answer: 'Images with a web address or a file path are blocked. An image written as a data URL is shown, and Image to Base64 can make one.'
+  - question: Why is the page empty?
+    answer: 'Pages that build their content with JavaScript, such as many single-page applications, have nothing to show here. Use a local development server for those.'
+  - question: Is a preview proof that a file is harmless?
+    answer: 'No. The frame stops it from acting here, but the text may still try to mislead you, and the same file can run scripts when opened elsewhere.'
 relatedGuideIds: []
 review:
   status: approved
@@ -58,31 +67,31 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
-
-- Checking an HTML email or template before you send it.
-- Looking at a saved page or an exported report without running its scripts.
-- Trying a small HTML and CSS change next to its result.
-
 ## What the preview shows
 
 | Part of the page | In the preview |
 | --- | --- |
-| HTML elements, `style` attributes and `<style>` blocks | Shown |
-| Inline SVG and images or fonts in `data:` URLs | Shown |
-| Images, stylesheets, fonts and video with a URL | Blocked |
-| `<script>`, `onclick` and other event attributes | Blocked |
-| Form submission, pop-ups, downloads and embedded frames | Blocked |
-| Links, including links within the page | Do nothing |
+| Elements, `style` attributes and `style` blocks | Shown |
+| Inline SVG and `data:` images and fonts | Shown |
+| Images, stylesheets and fonts with a URL | Blocked |
+| Scripts and event attributes such as `onclick` | Blocked |
+| Forms, pop-ups, downloads and embedded frames | Blocked |
+| Links | Do nothing |
 
-## Common errors and troubleshooting
+Email programs support less CSS than browsers, so test an email in real mail clients too. To indent the source first, use the [HTML Formatter](/html-formatter).
 
-- **The preview is blank:** The page may create its content with JavaScript, or its text may be hidden until a script runs.
-- **Email layout differs from the real message:** Email programs support different CSS. This preview uses the rules of your own browser.
-- **The preview is out of date:** It changes only when you click Preview HTML.
+## Preview troubleshooting
 
-## Limits and resource protection
+**The frame did not change.** The preview updates only when you select **Preview HTML**. Until then it is marked **Out of date**.
 
-- Input is capped at `2 MiB`. The page is drawn by your browser, so a very large or complex page can be slow.
-- Your HTML is held in browser memory. It is not saved or added to the page address.
-- Clear removes both the input and the preview.
+**Fonts look different.** A web font loaded by URL is blocked, so your system font is used.
+
+**A link does not open.** That is intended. Copy the address from the source if you trust it.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `2 MiB` |
+
+The frame is drawn by your own browser. Your HTML is not saved, added to the address bar or sent to our servers, and **Clear** removes both the source and the preview.

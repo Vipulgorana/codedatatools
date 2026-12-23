@@ -6,7 +6,7 @@ export default {
   slug: 'json-unescape',
   name: 'JSON Unescape',
   icon: 'text_fields',
-  shortDescription: 'Decode a JSON string literal (quoted or unquoted) back to plain text.',
+  shortDescription: 'Turn an escaped JSON string back into readable text.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['unescape json string', 'json string unescape'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-escape', 'url-decoder', 'html-entity-decoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON Unescape – Decode JSON Strings to Text',
     description:
-      'Decode quoted or unquoted JSON string literals back to plain text locally. Handles \\n, \\", \\\\ and UTF-16 \\uXXXX surrogate pairs with strict validation.',
+      'Read a JSON string from a log or an API field as normal text. Line breaks, quotes and \\u codes are decoded once, and a bad escape is pointed out.',
   },
   references: [
     {

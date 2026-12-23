@@ -6,7 +6,7 @@ export default {
   slug: 'json-to-typescript',
   name: 'JSON to TypeScript',
   icon: 'code',
-  shortDescription: 'Generate TypeScript interfaces or type aliases from sample JSON locally.',
+  shortDescription: 'Draft TypeScript interfaces from a sample of your JSON.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['json to ts', 'json to interface', 'json to typescript types'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-formatter', 'json-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 5 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'JSON to TypeScript – Interfaces & Types',
     description:
-      'Generate TypeScript interfaces and type aliases from JSON locally. Infers nested shapes, unions, optional fields, quoted keys and readonly modifiers.',
+      'Generate TypeScript interfaces or types from a JSON sample. See how optional fields, null, arrays and large IDs are typed, and what to check by hand.',
   },
   references: [
     {

@@ -6,8 +6,7 @@ export default {
   slug: 'html-entity-decoder',
   name: 'HTML Entity Decoder',
   icon: 'html',
-  shortDescription:
-    'Decode WHATWG HTML5 named and numeric entities to plain text locally without DOM execution.',
+  shortDescription: 'Turn HTML entities in exports and feeds back into normal text.',
   primaryCategory: 'html-tools',
   secondaryCategories: [],
   aliases: ['html unescape', 'unescape html entities', 'decode html characters'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['html-entity-encoder', 'html-formatter', 'url-decoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'HTML Entity Decoder – Unescape HTML Online',
     description:
-      'Decode all 2,125 WHATWG HTML5 named entities and numeric references into plain text locally. Handles legacy entities safely without innerHTML.',
+      'Turn &amp;, &lt;, &#8364; and other HTML entities back into characters. Follows the browser rules for legacy forms without a semicolon.',
   },
   references: [
     {

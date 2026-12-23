@@ -6,7 +6,7 @@ export default {
   slug: 'xml-to-json',
   name: 'XML to JSON',
   icon: 'data_object',
-  shortDescription: 'Convert well-formed XML to JSON using configurable mapping rules.',
+  shortDescription: 'Turn XML into JSON, with control over attributes and arrays.',
   primaryCategory: 'xml-tools',
   secondaryCategories: ['json-tools'],
   aliases: ['convert xml to json', 'xml json converter'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-to-xml', 'xml-formatter', 'xml-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'XML to JSON Converter – Convert XML Online',
     description:
-      'Convert well-formed XML to JSON locally with configurable @attribute prefix, #text keys and array rules while flagging simplified XML semantics.',
+      'Convert XML to JSON and choose how attributes, text and repeated elements appear. You are warned when comments or mixed text cannot be carried over.',
   },
   references: [
     {

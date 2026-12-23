@@ -6,8 +6,7 @@ export default {
   slug: 'url-decoder',
   name: 'URL Decoder',
   icon: 'swap_horiz',
-  shortDescription:
-    'Decode percent-encoded URLs and UTF-8 query strings locally with exact error positions.',
+  shortDescription: 'Read encoded links and find broken or doubled escapes.',
   primaryCategory: 'encoding-tools',
   secondaryCategories: [],
   aliases: ['percent decode', 'decode url', 'uri decoder', 'decodeuricomponent'],
@@ -16,7 +15,7 @@ export default {
   relatedToolIds: ['url-encoder', 'base64-decoder', 'json-unescape'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 20 * 1024 * 1024,
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'URL Decoder – Decode URLs & Query Strings',
     description:
-      'Decode RFC 3986 percent-encoded URLs and UTF-8 query strings locally. Diagnoses malformed % sequences by position and hints at double-encoding.',
+      'Read percent-encoded links and query strings as text. Broken escapes and bad UTF-8 are pointed out, and double encoding is flagged.',
   },
   references: [
     {

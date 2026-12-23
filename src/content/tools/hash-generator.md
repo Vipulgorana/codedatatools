@@ -1,24 +1,33 @@
 ---
-definition: Calculate the SHA-256, SHA-384, SHA-512, SHA-1 or MD5 hash of text or a file in your browser. Hash Generator hashes the UTF-8 bytes of text and the exact bytes of an uploaded file, so the result can be compared with a published checksum or a command such as sha256sum.
+headings:
+  definition: What is a hash used for?
+  steps: How to generate a hash
+  examples: Two inputs and their hashes
+  options: Algorithm and format
+showExampleSizes: false
+definition: |-
+  A hash is a short fingerprint of some bytes. The same bytes give the same value, and a change of one character gives a completely different one, which makes it a quick way to check that a download or a copy is intact.
+
+  Hash Generator works on text, using its UTF-8 bytes, or on the exact bytes of a file.
 steps:
-  - Paste text into Input text or file, upload or drop any file, or click Sample.
-  - Pick an Algorithm in the toolbar, or under Options on smaller screens. SHA-256 is the default.
-  - Click Generate Hash or press Ctrl/⌘+Enter.
-  - Copy the hash, or download it as a text file.
+  - Paste text into Input text or file, or upload any file.
+  - Pick the Algorithm that your checksum was published with.
+  - Select Generate Hash, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Compare the result with the published value, or copy it.
 examples:
-  - title: SHA-256 of the test text "abc"
+  - title: The text "abc"
     input: 'abc'
-    note: This is the example message NIST uses for SHA-256, so you can compare the result with the published value.
-  - title: One different letter
+    note: 'NIST uses this as its sample message for SHA-256, so you can check the result against the standard.'
+  - title: One letter changed
     input: 'abd'
-    note: Changing a single letter gives an unrelated hash.
+    note: 'Nothing about this value resembles the one above.'
 options:
   - name: Algorithm
-    description: SHA-256, SHA-384 and SHA-512 are current standards. SHA-1 and MD5 are marked weak and are here for matching older checksums.
+    description: SHA-256 (default), SHA-384, SHA-512, SHA-1 and MD5. The last two are marked weak and are offered for old checksums.
   - name: Output format
-    description: Lowercase hex, uppercase hex or Base64. All three represent the same bytes.
+    description: Lowercase hex, uppercase hex or Base64. They are three ways to write the same bytes.
   - name: Auto-process on input
-    description: Off on first visit. Recalculates after edits to text up to 512 KiB.
+    description: Off on first visit. Recalculates as you type.
 errorReference:
   - code: HASH_WEAK_ALGORITHM
     description: 'Warning. MD5 and SHA-1 are broken: two different files can be made to have the same hash.'
@@ -27,14 +36,14 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The text or file is larger than 10 MiB.'
 faq:
-  - question: Can a hash be turned back into the original text?
-    answer: Not by reversing it, because a hash has a fixed length and discards the input. Short or common inputs can still be found by hashing many guesses and comparing the results, so hashing does not hide a password or phone number.
-  - question: Should I use this to store passwords?
-    answer: No. These algorithms are fast, which helps an attacker try billions of guesses. Use a slow password hash with a salt, such as Argon2id or bcrypt, in your application.
-  - question: Which algorithm should I choose?
-    answer: Use the one your checksum was published with. If you are free to choose, use SHA-256. Use SHA-1 or MD5 only when an older system gives you nothing else.
-  - question: Is an uploaded file changed before it is hashed?
-    answer: No. The raw bytes are hashed, including any byte order mark and the original line endings.
+  - question: Can a hash be reversed?
+    answer: 'Not by calculation. Short or common inputs can still be found by hashing guesses until one matches, so a hashed phone number or password is not hidden.'
+  - question: Can I store passwords with these hashes?
+    answer: 'No. They are designed to be fast, which helps someone who is guessing. Use a password hash such as Argon2id or bcrypt in your application.'
+  - question: Does a matching checksum prove a download is safe?
+    answer: 'It shows that the file is the one the publisher hashed. If an attacker controls the page, they can change both the file and the checksum. A signature is stronger.'
+  - question: Is there an HMAC option?
+    answer: 'No. There is no field for a secret key. Use your programming language for HMAC.'
 relatedGuideIds: []
 review:
   status: approved
@@ -42,30 +51,37 @@ review:
   date: 2026-12-22
 ---
 
-## Common use cases
+## Comparing with a command line
 
-- Checking a small download against the SHA-256 checksum on its release page.
-- Creating a Base64 SHA-384 value for a Subresource Integrity attribute. Add the `sha384-` prefix yourself.
-- Confirming that two copies of a configuration file are identical without reading them side by side.
+These commands print the same SHA-256 value as a file upload here:
 
-## Hash lengths
+<pre tabindex="0"><code>sha256sum file.zip
+shasum -a 256 file.zip
+certutil -hashfile file.zip SHA256</code></pre>
 
-| Algorithm | Hex length | Status |
-| --- | --- | --- |
-| MD5 | 32 | Broken for security |
-| SHA-1 | 40 | Broken for security |
-| SHA-256 | 64 | Current |
-| SHA-384 | 96 | Current |
-| SHA-512 | 128 | Current |
+For a Subresource Integrity attribute, choose SHA-384 and Base64, then write `sha384-` in front.
 
-## Common errors and troubleshooting
+| Algorithm | Length in hex |
+| --- | --- |
+| MD5 | 32 |
+| SHA-1 | 40 |
+| SHA-256 | 64 |
+| SHA-384 | 96 |
+| SHA-512 | 128 |
 
-- **The hash differs from `echo text | sha256sum`:** `echo` adds a line break at the end. Use `printf 'text' | sha256sum`, or add an empty line to the input here.
-- **The hash of pasted text differs from the file:** Pasted text always uses LF line endings, while a file from Windows may use CRLF. Upload the file to hash its real bytes.
-- **The checksum looks the same but does not match:** Compare the algorithm and format first. Hex can be in either letter case, and Base64 looks completely different.
+## Hash mismatch troubleshooting
 
-## Limits and resource protection
+**Your result differs from `echo text | sha256sum`.** `echo` adds a line break. Use `printf 'text'` instead, or add an empty line here.
 
-- Text and files up to `10 MiB` are hashed in browser memory, and in a Web Worker above `128 KiB` with **Cancel** and a `30 s` timeout.
-- An empty file can be hashed, but an empty text box cannot.
-- This is not a tool for secret keys. It has no HMAC mode, and its running time is not constant.
+**Pasted text and the file disagree.** The editor turns Windows CRLF into LF. Upload the file.
+
+**Nothing matches at all.** Check the algorithm and the format before suspecting the file.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+| Limit | Value |
+| --- | --- |
+| Input size | `10 MiB` |
+| Automatic processing | Up to `512 KiB` |
+
+An empty file can be hashed, but an empty text box cannot. The hash is computed in your browser, and neither the text nor the file is sent to our servers.
