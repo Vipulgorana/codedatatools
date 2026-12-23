@@ -52,7 +52,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'css-tools': ['Color Converter', 'CSS Formatter', 'CSS Minifier'],
   'generator-tools': ['UUID Generator', 'Password Generator', 'Random String Generator'],
-  'text-tools': ['Case Converter', 'Word Counter', 'Text Diff'],
+  'text-tools': ['Remove Duplicate Lines', 'Case Converter', 'Word Counter', 'Text Diff'],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
     'Regex Tester',
@@ -67,8 +67,8 @@ const EXPECTED: Record<string, string[]> = {
 const DRAFTS = ['html-minifier'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 56 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(56);
+  it('contains exactly the 57 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(57);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -124,6 +124,7 @@ describe('real catalogue', () => {
       'password-generator',
       'random-string-generator',
       'regex-tester',
+      'remove-duplicate-lines',
       'sql-formatter',
       'sql-minifier',
       'svg-to-png',
@@ -147,10 +148,10 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(55 + 10);
+    expect(slugs).toHaveLength(56 + 10);
     for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(55);
+    expect(getTotalCount(registry)).toBe(56);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
       'json-tools': 17,
@@ -160,11 +161,11 @@ describe('real catalogue', () => {
       'html-tools': 7,
       'css-tools': 3,
       'generator-tools': 3,
-      'text-tools': 4,
+      'text-tools': 5,
       'yaml-tools': 4,
       'developer-tools': 5,
     });
-    expect(toSearchRecords(registry)).toHaveLength(55);
+    expect(toSearchRecords(registry)).toHaveLength(56);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

@@ -12,7 +12,7 @@ export default {
   aliases: ['camelcase converter', 'snake case converter', 'uppercase converter'],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['word-counter', 'text-diff'],
+  relatedToolIds: ['word-counter', 'text-diff', 'remove-duplicate-lines'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

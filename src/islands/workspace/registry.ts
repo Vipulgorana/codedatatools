@@ -61,6 +61,8 @@ export const workspaceLoaders: Record<
     import('./RandomStringGenerator').then((m) => m.RandomStringGenerator),
   'case-converter': () => import('./CaseConverter').then((m) => m.CaseConverter),
   'word-counter': () => import('./WordCounter').then((m) => m.WordCounter),
+  'remove-duplicate-lines': () =>
+    import('./RemoveDuplicateLines').then((m) => m.RemoveDuplicateLines),
   'text-diff': () => import('./TextDiff').then((m) => m.TextDiff),
   'yaml-formatter': () => import('./YamlFormatter').then((m) => m.YamlFormatter),
   'yaml-to-json': () => import('./YamlToJson').then((m) => m.YamlToJson),

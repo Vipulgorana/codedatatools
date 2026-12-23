@@ -124,12 +124,12 @@ export const categories = [
     name: 'Text Tools',
     icon: 'text_fields',
     intro:
-      'Utilities for changing text case, counting words and characters, and comparing two texts.',
-    shortDescription: 'Convert case, count words and compare text.',
+      'Utilities for changing text case, counting words and characters, comparing two texts, and removing duplicate lines from a list.',
+    shortDescription: 'Convert case, count words, compare text and clean up lists.',
     seo: {
       title: 'Text Tools: Word Count, Case and Diff',
       description:
-        'Count words, characters and bytes, change names to camelCase or snake_case, compare two versions of a text, and preview Markdown.',
+        'Count words and characters, change names to camelCase or snake_case, compare two texts, remove duplicate lines, and preview Markdown.',
     },
   },
   {

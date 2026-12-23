@@ -12,7 +12,7 @@ export default {
   aliases: ['character counter', 'count words', 'grapheme counter'],
   template: 'stats',
   io: { input: ['text'], output: ['report'] },
-  relatedToolIds: ['case-converter', 'text-diff'],
+  relatedToolIds: ['case-converter', 'text-diff', 'remove-duplicate-lines'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

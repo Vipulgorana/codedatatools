@@ -27,6 +27,7 @@ const ICONS = [
   'difference',
   'download',
   'error',
+  'filter_list',
   'fingerprint',
   'fit_screen',
   'fullscreen',
