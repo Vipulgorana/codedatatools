@@ -515,3 +515,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Tests:** `spacing.test.ts` covers all four dialects and formats every result a second time.
 - **Random input:** 400,000 generated token sequences, old and new engine side by side (not in the repo). None that worked before failed, and formatting twice changed nothing.
 - **Not covered:** the output was not run against real databases.
+
+## 42. SVG Viewer (2026-12-23)
+
+- **Engine:** `src/engines/svg-shared/index.test.ts`: lengths against the CSS unit table, sizes, the drawn copy, namespaces, entities, error positions, each warning with a counterexample, references that multiply, and seven inputs made to be slow.
+- **Browser:** `tests/e2e-html-css/svg-viewer.spec.ts` checks the drawn size, zoom, backgrounds, download, 320 px and axe. A hostile file with scripts, linked files and HTML must run nothing and open no connection.
+- **Not covered:** phones, screen readers, and drawings with costly filters.

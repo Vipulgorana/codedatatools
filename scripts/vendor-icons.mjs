@@ -28,11 +28,13 @@ const ICONS = [
   'download',
   'error',
   'fingerprint',
+  'fit_screen',
   'fullscreen',
   'fullscreen_exit',
   'grid_view',
   'history',
   'html',
+  'image',
   'info',
   'key',
   'keyboard_arrow_down',
@@ -58,6 +60,8 @@ const ICONS = [
   'view_list',
   'warning',
   'wrap_text',
+  'zoom_in',
+  'zoom_out',
 ];
 
 const pkgDir = process.argv[2];

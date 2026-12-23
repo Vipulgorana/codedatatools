@@ -64,8 +64,8 @@ export const categories = [
     name: 'HTML Tools',
     icon: 'html',
     intro:
-      'Utilities for formatting HTML markup, previewing pages, turning Markdown into HTML and converting characters to and from HTML entities.',
-    shortDescription: 'Format and preview HTML, view Markdown, and convert HTML entities.',
+      'Utilities for formatting HTML markup, previewing pages and SVG drawings, turning Markdown into HTML and converting characters to and from HTML entities.',
+    shortDescription: 'Format and preview HTML, view Markdown and SVG, convert HTML entities.',
   },
   {
     id: 'css-tools',

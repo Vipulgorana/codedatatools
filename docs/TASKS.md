@@ -9,7 +9,7 @@ Legacy phase names used in other docs: **Phase 0** = Prompts 00–02, **Phase 1*
 Effort unit: developer-days (d) of ~6 productive hours, one experienced developer with AI assistance. See §Estimates.
 
 ## Current state (2026-12-23)
-- **Done:** Prompts 00–19. The registry has 51 tools, 50 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
+- **Done:** Prompts 00–19. The registry has 52 tools, 51 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
 - **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
 - **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; every new tool needs the founder's approval.
@@ -117,7 +117,7 @@ Legal pages final content (RISKS.md Q5) must be complete before the production d
 
 **First preview deployed 2026-12-22, production not deployed.** Prepared: manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** domain and DNS (he will set this up later), Windows contrast check, whether to get a legal review, production approval.
 
-**Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`50` since 2026-12-23, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
+**Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`51` since 2026-12-23, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
 
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
@@ -147,6 +147,8 @@ Ongoing.
 **Third batch (founder approved building, 2026-12-23):** Markdown Viewer is built (ADR-055, TESTING.md §37) and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
 
 **JSON Schema Validator (founder approved building the shortlist, 2026-12-23):** built (ADR-056, TESTING.md §40) and published in the registry on 2026-12-23, after the founder wrote "publish everything you build". It goes live with the production deploy.
+
+**SVG Viewer (founder, 2026-12-23: all recommended tools, overnight):** first of the ranked list in `docs/SEO_RESEARCH.md`. Built (ADR-057, TESTING.md §42) and published in the registry. It goes live with the production deploy.
 
 **Guides (same message):** `read-cron-expressions` and `base64-is-not-encryption` are published in the registry. The message approved publishing; no page-by-page review is recorded.
 

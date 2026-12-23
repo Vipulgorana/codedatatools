@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (51 tools, 10 categories)
+## 3. Provisional catalogue (52 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -76,10 +76,11 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Binary Translator | transform | S | in-house (ADR-051) | UTF-8, not one character per byte; error positions |
 | Hex to Text | transform | S | in-house (ADR-051) | Accepts `0x`, `\x`, colons, commas and spaces |
 
-### HTML (`/html-tools`) — 6, of which 1 is a new draft
+### HTML (`/html-tools`) — 7, of which 1 is a draft
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
 | HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Static preview in a locked frame; no scripts and no remote files |
 | Markdown Viewer | transform (Preview and HTML views) | L | in-house (ADR-055) | CommonMark and GFM rules; preview without parsing HTML; no remote images |
+| SVG Viewer | transform (Drawing and SVG views) | M | in-house (ADR-057) | Drawn only in an `<img>`; warns about scripts, linked files and a missing `viewBox` or namespace |
 | HTML Minifier | transform | L | candidates are Node-oriented/large — evaluate; may defer | Whitespace semantics (`pre`, inline elements) — correctness risk |
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
@@ -293,6 +294,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 ### HTML
 **HTML Formatter** — In: HTML. Out: formatted HTML (text). Opt: indent, wrap width. Elements with an optional end tag end where the HTML Standard says, without a warning. How: Prettier standalone HTML (candidate; heavy, lazy-loaded) — evaluate size/worker compatibility first. Edge: `pre`/`textarea` content, inline elements whitespace, embedded script/style. Sec: never rendered. Tests: idempotence; fixture outputs. Docs: formatting may change whitespace-sensitive inline layout — stated.
+**SVG Viewer** (`transform` with `outputView`) — In: SVG code or file. Out: drawing with zoom and three backgrounds, size, `viewBox`, elements, warnings; the code with missing namespaces added. How: shared XML parser and `svg-shared` (ADR-057). Edge: no size, percentages, inline code without `xmlns`, DOCTYPE with text entities, sprites. Err: first XML error with position; not an SVG. Lim: 5 MiB, 200,000 drawn elements. Sec: ADR-051. Tests: hostile file, sizes, references that multiply. Docs: what each problem does to the reader's page.
 **HTML Minifier** (deferral recommended) — see deferral table; spec to be written only if a library passes evaluation.
 **HTML Entity Encoder** — In: text. Out: entities. Opt: only `& < > " '` (minimal, default) / all non-ASCII numeric / named where available. Tests: round-trip with Decoder. Docs: which characters must be escaped in which context.
 **HTML Entity Decoder** — How: in-house HTML5 named-entity table + numeric references (no `innerHTML`/`DOMParser`). Edge: legacy entities without semicolon, invalid code points (replace per HTML spec), unknown names left as-is. Tests: WHATWG entity list fixtures. Docs: decoding rules.
