@@ -286,11 +286,11 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           </button>
         )}
 
-        <label className="inline-flex min-h-8 max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
+        <label className="inline-flex min-h-control max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
           <span className="text-on-surface-secondary">Granularity</span>
           <select
             aria-label="Diff granularity"
-            className="min-w-0 rounded-sm bg-surface py-xs text-label-md text-on-surface"
+            className="min-w-0 self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface"
             value={granularity}
             onChange={(e) => {
               const g = e.target.value as DiffGranularity;
@@ -304,7 +304,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           </select>
         </label>
 
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -317,7 +317,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           <span>Ignore whitespace</span>
         </label>
 
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -330,7 +330,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           <span>Ignore case</span>
         </label>
 
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -426,7 +426,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
               {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
             </div>
 
-            <label className="inline-flex min-h-8 items-center gap-xs text-label-md">
+            <label className="inline-flex min-h-control items-center gap-xs text-label-md">
               <input
                 type="checkbox"
                 className="size-4"

@@ -24,7 +24,7 @@ const { registry, guides, draftIds } = Astro.props;
 const data = homeData(registry);
 const MOBILE_FEATURED = 6;
 const clearClass =
-  'cdt-js-only min-h-8 rounded-sm px-sm text-label-sm text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface';
+  'cdt-js-only min-h-control rounded-sm px-sm text-label-sm text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface';
 ---
 
 <section class="flex flex-col gap-md border-b border-border pb-xl" aria-labelledby="home-title">
@@ -54,7 +54,7 @@ const clearClass =
       {data.quickLinks.map((t) => (
         <a
           href={`/${t.slug}`}
-          class="inline-flex min-h-8 items-center gap-xs rounded-sm border border-border bg-surface-secondary px-sm text-label-sm text-on-surface hover:border-border-strong"
+          class="inline-flex min-h-control items-center gap-xs rounded-sm border border-border bg-surface-secondary px-sm text-label-sm text-on-surface hover:border-border-strong"
         >
           <span>{t.name}</span>
           {import.meta.env.DEV && draftIds?.has(t.id) && (

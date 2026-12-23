@@ -19,7 +19,7 @@ const { id, label, boxed = false, class: className, ...rest } = Astro.props;
 <label
   for={id}
   class:list={[
-    'inline-flex min-h-8 cursor-pointer items-center gap-sm text-label-md text-on-surface select-none',
+    'inline-flex min-h-control cursor-pointer items-center gap-sm text-label-md text-on-surface select-none',
     boxed && 'rounded-base border border-border-input bg-surface px-md',
     'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60',
     className,

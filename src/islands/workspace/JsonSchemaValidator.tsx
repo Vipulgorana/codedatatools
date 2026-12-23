@@ -279,10 +279,10 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
             Cancel
           </button>
         )}
-        <label className="inline-flex min-h-8 max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
+        <label className="inline-flex min-h-control max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
           <span className="text-on-surface-secondary">Version</span>
           <select
-            className="min-w-0 rounded-sm bg-surface py-xs text-label-md text-on-surface"
+            className="min-w-0 self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface"
             value={draft}
             onChange={(e) => {
               const next = e.target.value as 'auto' | Draft;
@@ -298,7 +298,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
             ))}
           </select>
         </label>
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -310,7 +310,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
           />
           <span>Check formats</span>
         </label>
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"

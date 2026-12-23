@@ -424,7 +424,7 @@ export function TreeWorkspace<T extends PackedTree>({
             Cancel
           </button>
         )}
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -589,7 +589,7 @@ export function TreeWorkspace<T extends PackedTree>({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={config.filterPlaceholder}
-              className="h-8 min-w-[160px] flex-1 rounded-base border border-border-input bg-surface px-sm text-body-sm text-on-surface"
+              className="h-control min-w-[160px] flex-1 rounded-base border border-border-input bg-surface px-sm text-body-sm text-on-surface"
             />
             {stale && <StaleBadge />}
             <ToolbarButton icon="arrow_forward" onClick={expandLevel} disabled={!tree}>

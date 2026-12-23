@@ -1,5 +1,6 @@
 /** Small presentational pieces of the workspace (no processing logic). */
 import {
+  useEffect,
   useRef,
   type FocusEvent,
   type KeyboardEvent,
@@ -107,7 +108,13 @@ export function focusMainAction(): void {
   );
 }
 
-/** Toolbar popover. Escape closes it and returns focus, so it cannot cover the focused control. */
+const VIEWPORT_MARGIN = 8;
+
+/**
+ * Toolbar popover. Escape closes it and returns focus, so it cannot cover the focused control.
+ * Pressing anywhere outside closes it too: on a phone there is no Escape key. When its toolbar
+ * wraps, the panel can start near either edge of the page, so it is moved back into view.
+ */
 export function Disclosure(props: {
   label: ReactNode;
   variant: 'secondary' | 'ghost';
@@ -116,14 +123,32 @@ export function Disclosure(props: {
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const close = () => {
     if (ref.current) ref.current.open = false;
   };
+  useEffect(() => {
+    const onPointerDown = (e: globalThis.PointerEvent) => {
+      if (ref.current?.open && !e.composedPath().includes(ref.current)) ref.current.open = false;
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
+  function keepInView() {
+    const panel = panelRef.current;
+    if (!panel || !ref.current?.open) return;
+    panel.style.translate = ''; // CSSOM: allowed by CSP
+    const { left, right } = panel.getBoundingClientRect();
+    const overRight = Math.max(0, right - (document.documentElement.clientWidth - VIEWPORT_MARGIN));
+    const shift = Math.max(VIEWPORT_MARGIN - left, -overRight);
+    if (shift !== 0) panel.style.translate = `${Math.round(shift)}px 0`;
+  }
   return (
     // The handlers only add closing behaviour to a native, keyboard-operable <details>.
     // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions
     <details
       ref={ref}
+      onToggle={keepInView}
       className={`relative ${props.className ?? ''}`}
       onKeyDown={(e: KeyboardEvent<HTMLDetailsElement>) => {
         if (e.key !== 'Escape' || !ref.current?.open) return;
@@ -136,6 +161,7 @@ export function Disclosure(props: {
     >
       <summary className={`${buttonClass(props.variant, 'sm')} list-none`}>{props.label}</summary>
       <div
+        ref={panelRef}
         className={`absolute z-10 mt-xs rounded-md border border-border bg-surface shadow-overlay ${props.panelClassName}`}
       >
         {props.children}
@@ -270,7 +296,7 @@ export function PanelTabs(props: {
       tabIndex={props.active === id ? 0 : -1}
       onClick={() => props.onChange(id)}
       onKeyDown={onKeyDown}
-      className={`min-h-9 flex-1 rounded-sm px-md py-sm text-label-md ${
+      className={`min-h-control-md flex-1 rounded-sm px-md py-sm text-label-md ${
         props.active === id
           ? 'border border-border bg-surface text-on-surface'
           : 'text-on-surface-secondary'
@@ -305,7 +331,7 @@ export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: strin
       {dataHandlingHref && (
         <a
           href={dataHandlingHref}
-          className="text-primary underline underline-offset-2 hover:text-primary-hover"
+          className="text-primary underline underline-offset-2 hover:text-primary-hover pointer-coarse:-my-1.5 pointer-coarse:py-1.5"
         >
           Data handling
         </a>

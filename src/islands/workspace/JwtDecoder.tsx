@@ -393,7 +393,7 @@ function JwtWorkspaceInner({
             Cancel
           </button>
         )}
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -414,7 +414,7 @@ function JwtWorkspaceInner({
         <Disclosure
           variant="secondary"
           className="ml-auto"
-          panelClassName="right-0 flex min-w-[260px] flex-col gap-sm p-md"
+          panelClassName="right-0 flex w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-[260px] flex-col gap-sm p-md"
           label={
             <>
               <Icon name="tune" size={16} />

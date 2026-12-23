@@ -268,7 +268,7 @@ export function ToolWorkspace<O>({
     : config.options;
   const renderOption = (o: OptionSpec, inline = false) =>
     o.type === 'checkbox' ? (
-      <label key={o.id} className="flex min-h-8 items-center gap-sm text-body-sm">
+      <label key={o.id} className="flex min-h-control items-center gap-sm text-body-sm">
         <input
           type="checkbox"
           className="size-4"
@@ -282,7 +282,7 @@ export function ToolWorkspace<O>({
         key={o.id}
         className={
           inline
-            ? 'inline-flex min-h-8 items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface'
+            ? 'inline-flex min-h-control items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface'
             : 'flex flex-col gap-xs text-label-md'
         }
       >
@@ -290,8 +290,8 @@ export function ToolWorkspace<O>({
         <select
           className={
             inline
-              ? 'rounded-sm bg-surface py-xs text-label-md text-on-surface'
-              : 'rounded-base border border-border-input bg-surface px-md py-sm text-body-sm'
+              ? 'self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface'
+              : 'w-full rounded-base border border-border-input bg-surface px-md py-sm text-body-sm'
           }
           value={String(optionValues[o.id])}
           onChange={(e) => setOption(o.id, e.target.value)}
@@ -555,7 +555,9 @@ export function ToolWorkspace<O>({
             Cancel
           </button>
         )}
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+        {/* Narrow screens: Auto-process and Options share a row below the main actions. */}
+        {onReset && <span className="-mt-sm basis-full lg:hidden" />}
+        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
           <input
             type="checkbox"
             className="size-4"
@@ -578,7 +580,7 @@ export function ToolWorkspace<O>({
           <Disclosure
             variant="secondary"
             className="ml-auto"
-            panelClassName="right-0 flex min-w-[260px] flex-col gap-sm p-md"
+            panelClassName="right-0 flex w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-[260px] flex-col gap-sm p-md"
             label={
               <>
                 <Icon name="tune" size={16} />
