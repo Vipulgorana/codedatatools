@@ -53,6 +53,7 @@ export const workspaceLoaders: Record<
   'svg-to-png': () => import('./SvgToPng').then((m) => m.SvgToPng),
   'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
   'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
+  'color-converter': () => import('./ColorConverter').then((m) => m.ColorConverter),
   'uuid-generator': () => import('./UuidGenerator').then((m) => m.UuidGenerator),
   'password-generator': () => import('./PasswordGenerator').then((m) => m.PasswordGenerator),
   'random-string-generator': () =>

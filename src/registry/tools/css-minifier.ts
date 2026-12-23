@@ -13,7 +13,7 @@ export default {
   aliases: ['compress css', 'css compressor', 'minify css'],
   template: 'transform',
   io: { input: ['css'], output: ['css'] },
-  relatedToolIds: ['css-formatter', 'html-minifier'],
+  relatedToolIds: ['css-formatter', 'color-converter', 'html-minifier'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

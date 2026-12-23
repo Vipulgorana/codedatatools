@@ -12,7 +12,7 @@ export default {
   aliases: ['css beautifier', 'pretty print css', 'indent css'],
   template: 'transform',
   io: { input: ['css'], output: ['css'] },
-  relatedToolIds: ['css-minifier', 'html-formatter'],
+  relatedToolIds: ['css-minifier', 'color-converter', 'html-formatter'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

@@ -539,3 +539,10 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Engine:** `src/engines/svg-to-png/index.test.ts`: sizes that keep the proportions, size limits, and the refusal of files that draw too much.
 - **Browser:** `tests/e2e-html-css/svg-to-png.spec.ts` reads the downloaded file: PNG size, transparent and filled pixels, sharp edges after enlarging, and a picture embedded in the SVG. `<foreignObject>` must give an image or the message. A hostile file must open no connection.
 - **Not covered:** a physical phone, and copying the PNG in Firefox and WebKit.
+
+## 46. Color Converter (2026-12-23)
+
+- **Engine:** `src/engines/color/index.test.ts`: known values for each format, refusals, reading back 4,096 written colors, colors outside sRGB, contrast against WCAG examples, and transparency.
+- **Second opinion:** 20,000 random colors drawn by Chromium (not in the repo). Every color inside sRGB agreed within 1 of 255. Colors outside sRGB were not compared, because browsers handle them differently.
+- **Names:** the 148 values were read from Chromium.
+- **Browser:** `tests/e2e-html-css/color-converter.spec.ts`: typing, picking, both notations, contrast, download, 320 px and axe.

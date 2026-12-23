@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (54 tools, 10 categories)
+## 3. Provisional catalogue (55 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -86,9 +86,10 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
 
-### CSS (`/css-tools`) — 2
+### CSS (`/css-tools`) — 3
 | CSS Formatter | transform | M | Prettier standalone CSS (candidate) | |
 | CSS Minifier | transform | M | `csso` or Lightning CSS WASM (candidates) | Must not change cascade semantics; document what is removed |
+| Color Converter | form-convert | S | in-house (ADR-059) | HEX, RGB, HSL, OKLCH with alpha; WCAG 2 contrast ratio; colors outside sRGB lose chroma, with a note |
 
 ### Generators (`/generator-tools`) — 3
 | UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
@@ -306,6 +307,8 @@ Each card is the minimum spec required before the tool's implementation prompt s
 ### CSS
 **CSS Formatter** — How: Prettier standalone CSS (candidate). Opt: indent. Edge: comments, `@media`/`@supports`, custom properties. Tests: idempotence, fixtures. Docs: no semantic changes.
 **CSS Minifier** — How: `csso` or Lightning CSS WASM (candidates, evaluate size/browser support). Opt: restructure on/off (off = safe whitespace/comment removal only, default). Edge: `/*! preserved */` comments, custom properties, `calc()` spaces. White space is removed only where it is known to have no meaning. Tests: fixtures; minified output parses. Docs: what each level removes.
+
+**Color Converter** (`form-convert`) — In: HEX (3, 4, 6, 8 digits), `rgb()`, `hsl()`, `hwb()`, `oklab()`, `oklch()`, 148 names, or the browser's color picker. Out: HEX, RGB, HSL, OKLCH, name, contrast ratio and WCAG level. Opt: comma or space notation, background. Edge: alpha in color and background, outside sRGB, `none`, angle units. Err: what is wrong with which value. Tests: CSS Color 4 values, reading back what was written, a browser as second opinion. Docs: which format to use when.
 
 ### Generators (`generate`)
 **UUID Generator** — Out: list of UUIDs. Opt: version v4 (default) / v7; count (1–1000, limit benchmarked); uppercase; hyphens. How: `crypto.randomUUID` (v4); in-house v7 per RFC 9562 with monotonic counter within batch. Tests: format/version/variant bits; v7 ordering within batch. Docs: v4 vs v7 trade-offs.
