@@ -247,6 +247,9 @@ test('Unix Timestamp Converter handles microseconds, day boundaries and several 
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     ),
   ).toBe(true);
+  // A 16-digit input stays on one line there instead of breaking into pieces.
+  const cell = await row('line-3').getByRole('rowheader').boundingBox();
+  expect(cell?.height).toBeLessThan(40);
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();

@@ -450,7 +450,7 @@ function ResultTable({
                   <th
                     key={index}
                     scope="row"
-                    className="max-w-[20rem] px-md py-xs font-mono font-normal break-all"
+                    className="max-w-[20rem] min-w-[12rem] px-md py-xs font-mono font-normal break-all"
                   >
                     {cell}
                   </th>
