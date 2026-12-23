@@ -164,8 +164,21 @@ test.describe('directory controls', () => {
 
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('minif');
     await expect(page.locator('[data-dir-count]')).toHaveText(/Showing (\d+) of 51 tools/);
-    const minifiers = await visibleCards.locator('h3').allInnerTexts();
-    expect(minifiers.every((n) => /Minifier/.test(n))).toBe(true);
+    // Descriptions count too: "Indent minified CSS" is a match.
+    const all = page.locator('li[data-dir-tool]');
+    const texts = await all.evaluateAll((els) =>
+      els.map((el) => ({
+        name: el.getAttribute('data-name') ?? '',
+        shown: !(el as HTMLElement).hidden,
+        matches: /\bminif/i.test(
+          ['data-name', 'data-aliases', 'data-description']
+            .map((a) => el.getAttribute(a))
+            .join('|'),
+        ),
+      })),
+    );
+    expect(texts.filter((t) => t.shown)).toEqual(texts.filter((t) => t.matches));
+    expect(texts.filter((t) => t.shown && t.name.endsWith(' Minifier'))).toHaveLength(5);
 
     await page.getByRole('combobox', { name: 'Category' }).selectOption('json-tools');
     await expect(visibleCards.locator('h3')).toHaveText(['JSON Minifier']);
