@@ -107,8 +107,13 @@ test('json-schema-validator: hostile schemas stay local, stop in time and keep t
   await expect(t.ws).toHaveAttribute('data-status', 'success');
   await expect(t.report).toHaveAttribute('data-valid', 'true');
 
-  // This pattern would run practically forever.
-  await t.load({ pattern: '^(([a-z])+.)+[A-Z]([a-z])+$' }, JSON.stringify('a'.repeat(60)));
+  // In Chromium and Firefox this pattern runs practically forever on one text. WebKit gives up on
+  // it by itself after a while, so it takes many texts to reach the time limit there. `not` keeps
+  // every item valid, because the check ends early after 200 errors.
+  await t.load(
+    { items: { not: { pattern: '^(([a-z])+.)+[A-Z]([a-z])+$' } } },
+    Array.from({ length: 5000 }, () => 'a'.repeat(60)),
+  );
   await t.run();
   await expect(t.ws).toHaveAttribute('data-status', 'processing');
   await t.ws.getByRole('button', { name: 'Cancel' }).click();

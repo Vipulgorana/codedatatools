@@ -510,4 +510,5 @@ Audited the reference implementation before preview publication of `json-minifie
 | 10 MiB | 1,376 ms | 472 ms |
 
 - Documents with errors are faster because listing stops at 200.
+- **WebKit:** the hosted run on 2026-12-23 showed that WebKit ends a runaway pattern by itself before our 15 s limit and reports no match. In that test no match is the right answer. A text that would match only after very long backtracking could be reported wrongly there; this was not tested.
 - **Not covered:** phones were not benchmarked; no screen reader or physical device was used.
