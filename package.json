@@ -23,6 +23,7 @@
     "check:live": "node scripts/check-live.mjs",
     "check:build": "node scripts/check-build.mjs",
     "brand:build": "node scripts/build-brand-assets.mjs",
+    "notices:build": "node scripts/build-notices.mjs",
     "check:registry": "vitest run tests/registry/catalogue.test.ts",
     "check:seo": "node scripts/check-seo.mjs",
     "lhci": "node scripts/lighthouse.mjs",

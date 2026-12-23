@@ -449,3 +449,11 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Removed:** the operator's name and country, and the governing-law clause that depended on the country (`docs/legal/README.md`). About no longer has the four cards; Contact keeps its cards, because they are links.
 - **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
 - **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.
+
+## 35. Open-source license page (2026-12-23)
+
+- **Scope:** `/licenses` and the build check behind it (`ADR-053`).
+- **Build:** every `pnpm build` compares `src/notices/notices.json` with the packages in the browser bundles and workers, and fails on a difference.
+- **Unit:** `tests/unit/notices.test.ts` checks how a bundled module is traced to its package, that generated code from an unknown tool stops the build, and that the font, icon and entity-table texts equal their license files.
+- **Browser:** `tests/e2e/licenses.spec.ts` checks the footer link, `noindex`, keyboard use, and 320 px and axe with every text open in both themes.
+- **Not covered:** copied code or data that nobody adds to the integration's list, and whether the page satisfies each license, which is a legal question.

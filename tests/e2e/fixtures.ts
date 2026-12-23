@@ -55,6 +55,7 @@ export const PAGES = [
   '/guides/fix-invalid-json',
   '/privacy',
   '/terms',
+  '/licenses',
   '/about',
   '/contact',
   '/no-such-page',

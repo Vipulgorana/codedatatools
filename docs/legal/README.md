@@ -28,7 +28,7 @@ The earlier terms said that "the laws of India" apply. The founder never confirm
 6. India's DPDP Rules give up to 90 days to answer a request. The policy gives no number. Should it?
 7. The policy relies on legitimate interests only "where the GDPR or the UK GDPR applies". India's DPDP Act has no general ground of that kind ([section 7](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf) lists specific uses). Which ground covers support emails and security records under Indian law, and must the policy name it?
 8. If the UK GDPR applies, the Data (Use and Access) Act 2025 adds a duty to handle complaints and to acknowledge them within 30 days ([ICO](https://ico.org.uk/about-the-ico/what-we-do/legislation-we-cover/data-use-and-access-act-2025/the-data-use-and-access-act-2025-duaa-summary-of-the-changes/data-protection/)). Is a published process needed?
-9. The served site does not include the licence texts of its bundled software and icons (MIT, Apache-2.0). Is a notices page needed?
+9. Since 2026-12-23 `/licenses` lists the software, fonts, icons and data the site ships, with their licence texts (ADR-053). Is that enough for each licence? The HTML entity table comes from the WHATWG HTML Standard and is listed under the BSD 3-Clause terms that the standard gives for use in source code.
 
 ## Facts the founder needs to confirm
 
