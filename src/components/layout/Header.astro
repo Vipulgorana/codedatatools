@@ -24,7 +24,8 @@ const placeholder = 'Search tools...';
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 ---
 
-<header class="sticky top-0 z-40 border-b border-border bg-surface">
+{/* A phone held sideways has about 390px of height, so the bar scrolls away there. */}
+<header class="sticky top-0 z-40 [@media(max-height:480px)]:static border-b border-border bg-surface">
   <div class="mx-auto flex min-h-14 max-w-tool items-center justify-between gap-lg px-lg max-[359px]:gap-sm md:min-h-15 lg:px-xl">
     <div class="flex min-w-0 items-center gap-xl">
       <a
@@ -59,7 +60,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       <Icon name="search" size={18} />
       <span class="flex-1 truncate">{placeholder}</span>
       <kbd
-        class="hidden rounded-sm border border-border bg-surface px-xs font-mono text-mono-sm lg:inline"
+        class="hidden rounded-sm border border-border bg-surface px-xs font-mono text-mono-sm lg:pointer-fine:inline"
         data-shortcut-hint
       >
         ⌘K

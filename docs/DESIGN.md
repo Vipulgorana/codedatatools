@@ -144,7 +144,7 @@ Retrieved Stitch component sheets [R]: Badge (numeric, status, success, error, w
 
 ### 5.1 Header
 Desktop [R screens 1,4,6,7]: logo · primary nav (All Tools, Categories, Guides) · search field with `⌘K` hint (opens palette) · Favorites · Recently Used · theme toggle. Sticky, 1px bottom border.
-Mobile [R screens 2,8]: logo · search icon button · theme toggle · menu button → drawer (All Tools, Categories, Guides, Favorites). As built: All Tools, Guides, Favorites, Recently Used; from 768 to 1023 px the last two are icon buttons in the header.
+Mobile [R screens 2,8]: logo · search icon button · theme toggle · menu button → drawer (All Tools, Categories, Guides, Favorites). As built: All Tools, Guides, Favorites, Recently Used; from 768 to 1023 px the last two are icon buttons in the header. On screens up to 480 px high (a phone held sideways) the header is not sticky, and the shortcut hint needs a mouse (`pointer: fine`).
 **One shared component** [P]. Resolve inconsistencies (§8): placeholder text = `Search tools...`; nav `aria-label="Primary"`.
 `⌘K` hint shows `Ctrl K` on non-Apple platforms [P].
 
@@ -156,7 +156,7 @@ Desktop [R home/minifier/category]: brand column + description · Featured Tools
 Primary: `bg-primary text-on-primary rounded px-lg py-sm label-lg`, hover `primary-hover`, focus-visible 2px ring `primary` + 2px offset, disabled state per sheet. Secondary: surface + border. Icon buttons: 32×32 (`w-2xl h-2xl`) [I] — **below the 44×44 recommended target; WCAG 2.2 AA (2.5.8) requires ≥24×24, satisfied.** [P] keep 32 px visual, ensure ≥24 px hit area and spacing.
 **Touch devices** (founder asked for a mobile pass, 2026-12-23) [P]: with `pointer: coarse`, controls grow from 32 to 40 px and main buttons, tabs and fields from 36 to 44 px. Use `min-h-control` / `min-h-control-md` (`--cdt-control*` in `global.css`), not fixed heights. Fields have 16 px text there, and the code editor on iOS only, because iOS zooms the page when a focused field has smaller text.
 Toolbar menus (`Disclosure`) move back into the viewport when a wrapped toolbar puts them near an edge, and close on a press outside.
-**Toolbars:** a long panel name is shortened with an ellipsis before a button moves to a second row. From 1024 to 1279 px History, Wrap and Expand show only their icon, with the name as tooltip and accessible name (`compact` on `ToolbarButton`). Below 640 px, Copy in generated lists and the side name in the diff tools' buttons are icon-only or shortened the same way.
+**Toolbars:** a long panel name is shortened with an ellipsis before a button moves to a second row. From 1024 to 1279 px Clear, History, Wrap and Expand show only their icon, with the name as tooltip and accessible name (`compact` on `ToolbarButton`). Below 640 px, Copy in generated lists and the side name in the diff tools' buttons are icon-only or shortened the same way.
 Labels are verb–noun ("Minify JSON", "Copy Output", "Download .json") [R].
 
 ### 5.4 Tool cards & category tiles [R]

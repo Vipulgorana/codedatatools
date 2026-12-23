@@ -542,6 +542,7 @@ function JwtWorkspaceInner({
               Sample
             </ToolbarButton>
             <ToolbarButton
+              compact
               icon="delete"
               onClick={() => {
                 editorRef.current?.setText('');
@@ -751,7 +752,7 @@ function JwtWorkspaceInner({
                       {decoded.claims.map((c) => (
                         <div
                           key={c.claim}
-                          className="flex flex-wrap items-baseline justify-between gap-xs"
+                          className="flex flex-col gap-x-md xl:flex-row xl:items-baseline xl:justify-between"
                         >
                           <dt className="font-medium text-on-surface">{c.label}</dt>
                           <dd className="font-mono text-mono-sm text-on-surface-secondary">
