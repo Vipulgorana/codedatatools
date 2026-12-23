@@ -82,7 +82,9 @@ faq:
     answer: 'Not outside strings. You can compare a minified file with a formatted one. Spaces inside a string are data and do count.'
   - question: Can I export the result?
     answer: 'There is no download. Select the text in the list to copy it, or run diff on two formatted files if you need a patch file.'
-relatedGuideIds: []
+relatedGuideIds:
+  - large-numbers-in-json
+  - fix-invalid-json
 review:
   status: approved
   reviewer: Founder

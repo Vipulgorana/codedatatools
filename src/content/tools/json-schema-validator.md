@@ -101,7 +101,9 @@ faq:
     answer: 'Usually, if it uses the same version. Differences mostly come from format, from regular expression features that vary by language, and from very large or precise numbers. Numbers are compared here without rounding, while many libraries round them first.'
   - question: Can it validate an OpenAPI file?
     answer: 'Not a whole OpenAPI file. You can paste a single schema from it. OpenAPI 3.1 uses JSON Schema 2020-12, while 3.0 has its own variant with keywords such as nullable, which are ignored here.'
-relatedGuideIds: []
+relatedGuideIds:
+  - fix-invalid-json
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder

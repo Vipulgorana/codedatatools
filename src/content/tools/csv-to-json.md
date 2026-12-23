@@ -78,7 +78,8 @@ faq:
     answer: 'No. A column called billing.city stays a single key with a dot in it.'
   - question: Can I open an .xlsx file?
     answer: 'No. Save the sheet as CSV UTF-8 in your spreadsheet program first.'
-relatedGuideIds: []
+relatedGuideIds:
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder

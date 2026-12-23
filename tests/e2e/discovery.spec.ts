@@ -8,7 +8,7 @@ async function expectRobotsTag(page: Page) {
   else await expect(robots).toHaveAttribute('content', /noindex/);
 }
 
-/** Production build (real registry: 50 published tools + 4 guides; one tool is a draft). */
+/** Production build (real registry: 50 published tools + 5 guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
   test('homepage: approved hero, 11 featured cards, 10 categories, robots tag, no Draft badges', async ({
     page,

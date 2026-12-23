@@ -67,6 +67,7 @@ faq:
     answer: 'The object contains the same key twice, and the second one is marked as a duplicate. JSONPath cannot tell them apart, so a program that uses the path may get either value.'
 relatedGuideIds:
   - fix-invalid-json
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder
