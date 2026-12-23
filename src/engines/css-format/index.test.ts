@@ -136,6 +136,28 @@ describe('CSS Formatter', () => {
     }
   });
 
+  it('keeps a comment inside a selector or declaration in place', () => {
+    for (const [input, expected] of [
+      ['.a/* x */.b{color:red}', '.a/* x */.b {\n  color: red\n}'],
+      ['.a /* x */.b{color:red}', '.a /* x */.b {\n  color: red\n}'],
+      ['.a/* x */ .b{color:red}', '.a/* x */ .b {\n  color: red\n}'],
+      ['.a/* p:q */:hover{color:red}', '.a/* p:q */:hover {\n  color: red\n}'],
+      ['.a,/* x */.b/* y */{color:red}', '.a, /* x */.b/* y */ {\n  color: red\n}'],
+      ['a{color:/* x */red/* y */;top:0}', 'a {\n  color: /* x */red/* y */;\n  top: 0\n}'],
+      ['a{margin:0 /* x */ auto}', 'a {\n  margin: 0 /* x */ auto\n}'],
+      ['a{color/* x */:red}', 'a {\n  color/* x */: red\n}'],
+      // Between rules and declarations a comment keeps its own line.
+      [
+        '/* 1 */a{/* 2 */top:0;/* 3 */}/* 4 */',
+        '/* 1 */\na {\n  /* 2 */\n  top: 0;\n  /* 3 */\n}\n/* 4 */',
+      ],
+    ] as const) {
+      const res = format(input);
+      expect(res.output).toBe(expected);
+      expect(format(res.output ?? '').output, 'formatting twice').toBe(res.output);
+    }
+  });
+
   it('writes one space after a comma and keeps an empty custom property', () => {
     expect(format('a { font: x,  y , z; color : red; --none: ; }').output).toBe(
       'a {\n  font: x, y, z;\n  color: red;\n  --none: ;\n}',

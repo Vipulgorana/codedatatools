@@ -75,10 +75,11 @@ Progress of the site-wide editorial pass requested by the founder on 2026-12-23.
 
 ## Defects found and fixed
 
-Fixed in the engines after the editorial pass (2026-12-23), with tests. The pages were changed to match. Each fix was tried again on the preview on 2026-12-23 (deploy run 51355816221, commit 9241662), and all eleven pages gave the corrected result. CSS Formatter stays at CONDITIONAL PASS because of the limitation below.
+Fixed in the engines after the editorial pass (2026-12-23), with tests. The pages were changed to match. Each fix was tried again on the preview on 2026-12-23 (deploy run 51355816221, commit 9241662), and all eleven pages gave the corrected result. CSS Formatter stays at CONDITIONAL PASS until the comment fix below is checked on the preview.
 
 - **css-minifier:** removed spaces with a meaning (`& .item`, `@container name (…)`, `@scope … to (…)`, `+` and `-` outside `calc()`), and stopped with a false "Unexpected }" for an empty rule at the start of a block. It now removes a space only where that is known to be safe.
 - **css-formatter:** wrote `.btn.active` as `.btn .active`, and `.a:hover :focus` as `.a:hover:focus`, which select other elements. Found while fixing the minifier. The page never mentioned it.
+- **css-formatter (second fix):** put a comment inside a selector on its own line, so `.a/* x */.b` became a descendant selector. A comment inside a selector or declaration now stays in place. 30,000 generated stylesheets, read by Chromium before and after formatting, gave the same rules; the old version changed 4,538 of them.
 - **xml-minifier:** removed the space in `<b>A</b> <i>B</i>`. White space without a line break between two elements now stays. The formatter puts such elements on separate lines, which keeps them apart; its page says so.
 - **xml-to-json:** wrote the same key twice when an attribute or the text shared a name with a child element.
 - **html-formatter:** ignored optional end tags, so valid lists and paragraphs were indented as nested and warned about.
@@ -90,7 +91,6 @@ Fixed in the engines after the editorial pass (2026-12-23), with tests. The page
 ## Known limitations
 
 - **json-diff:** invalid input shows the message without line and column. The page says so.
-- **css-formatter:** a comment inside a selector is put on its own line, so `.a/* x */.b` becomes a descendant selector. The page does not say so.
 - **sql-formatter, sql-minifier:** the spacing rules changed after the live check in the table (TESTING.md §41).
 
 ## Notes
