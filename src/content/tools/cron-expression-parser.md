@@ -50,7 +50,7 @@ faq:
     answer: 'A time that does not exist in spring is skipped in this list, and a repeated autumn time is listed twice. Real cron programs differ, so avoid the changing hour.'
   - question: Does */7 mean every seven minutes?
     answer: 'Only within each hour. It runs at minutes 0, 7, 14 and so on to 56, then again at 0, four minutes later.'
-relatedGuideIds: []
+relatedGuideIds: [read-cron-expressions]
 review:
   status: approved
   reviewer: Founder
