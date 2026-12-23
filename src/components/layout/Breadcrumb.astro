@@ -14,7 +14,7 @@ const { items } = Astro.props;
 
 {items.length >= 2 && (
   <nav aria-label="Breadcrumb">
-    <ol class="flex flex-wrap items-center gap-xs text-label-sm text-on-surface-muted">
+    <ol class="flex flex-wrap pointer-coarse:-my-1.5 items-center gap-xs text-label-sm text-on-surface-muted">
       {items.map((c, i) =>
         i === items.length - 1 ? (
           <li aria-current="page" class="text-on-surface">

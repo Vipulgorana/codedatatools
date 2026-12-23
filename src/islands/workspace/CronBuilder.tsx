@@ -59,7 +59,7 @@ function Field(props: {
       </label>
       <select
         id={props.id}
-        className="min-h-9 w-full rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+        className="min-h-control-md w-full rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >
@@ -226,7 +226,7 @@ export function CronBuilder(props: { expression: string; onChange: (expression: 
             return (
               <label
                 key={d.value}
-                className="flex min-h-6 items-center gap-xs text-body-sm text-on-surface"
+                className="flex min-h-6 items-center gap-xs pointer-coarse:min-h-control text-body-sm text-on-surface"
               >
                 <input
                   type="checkbox"

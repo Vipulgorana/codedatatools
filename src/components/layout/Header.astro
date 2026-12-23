@@ -24,9 +24,13 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
 ---
 
 <header class="sticky top-0 z-40 border-b border-border bg-surface">
-  <div class="mx-auto flex min-h-14 max-w-tool items-center justify-between gap-lg px-lg md:min-h-15 lg:px-xl">
+  <div class="mx-auto flex min-h-14 max-w-tool items-center justify-between gap-lg px-lg max-[359px]:gap-sm md:min-h-15 lg:px-xl">
     <div class="flex min-w-0 items-center gap-xl">
-      <a href="/" class="rounded-sm" aria-label="CodeDataTools home">
+      <a
+        href="/"
+        class="flex min-h-control items-center rounded-sm"
+        aria-label="CodeDataTools home"
+      >
         <BrandLogo />
       </a>
       <nav aria-label="Primary" class="hidden md:block">
@@ -60,11 +64,11 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
         ⌘K
       </kbd>
     </a>
-    <div class="flex shrink-0 items-center gap-xs">
+    <div class="flex shrink-0 items-center gap-xs max-[359px]:gap-0">
       <button
         type="button"
         data-search-open="favorites"
-        class="cdt-js-only hidden min-h-9 items-center gap-xs rounded-base px-sm text-label-md text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface lg:inline-flex"
+        class="cdt-js-only hidden min-h-control-md items-center gap-xs rounded-base px-sm text-label-md text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface lg:inline-flex"
       >
         <Icon name="star" size={18} />
         Favorites
@@ -72,7 +76,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       <button
         type="button"
         data-search-open="recent"
-        class="cdt-js-only hidden min-h-9 items-center gap-xs rounded-base px-sm text-label-md text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface lg:inline-flex"
+        class="cdt-js-only hidden min-h-control-md items-center gap-xs rounded-base px-sm text-label-md text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface lg:inline-flex"
       >
         <Icon name="history" size={18} />
         Recently Used

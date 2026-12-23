@@ -365,7 +365,7 @@ export function RegexWorkspace({
             <label htmlFor="cdt-regex-pattern" className="text-label-md text-on-surface-secondary">
               Regular expression (JavaScript ECMAScript)
             </label>
-            <div className="flex min-h-9 min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:outline-2 focus-within:outline-primary">
+            <div className="flex min-h-control-md min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:outline-2 focus-within:outline-primary">
               <span
                 aria-hidden="true"
                 className="font-mono text-body-md text-on-surface-muted select-none"
@@ -416,7 +416,7 @@ export function RegexWorkspace({
                   aria-pressed={active}
                   disabled={disabled}
                   onClick={() => toggleFlag(f.flag)}
-                  className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-base border px-sm font-mono text-body-sm transition-colors ${
+                  className={`inline-flex min-h-control-md min-w-9 items-center justify-center rounded-base border px-sm font-mono text-body-sm transition-colors ${
                     active
                       ? 'border-primary bg-primary-container font-semibold text-on-primary-container'
                       : 'border-border-input bg-surface text-on-surface-secondary hover:text-on-surface'
@@ -465,7 +465,7 @@ export function RegexWorkspace({
 
         <div className="flex flex-wrap items-center justify-between gap-sm border-t border-border pt-sm">
           <div className="flex flex-wrap items-center gap-md">
-            <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
+            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
               <input
                 type="checkbox"
                 checked={enableReplace}
@@ -479,7 +479,7 @@ export function RegexWorkspace({
               <span>Replace preview</span>
             </label>
 
-            <label className="inline-flex min-h-8 cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
+            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
               <input
                 type="checkbox"
                 checked={auto}
@@ -526,7 +526,7 @@ export function RegexWorkspace({
                 scheduleAuto({ replacement: v });
               }}
               placeholder="e.g. $2/$3/$<year>"
-              className="min-h-9 rounded-base border border-border-input bg-surface px-sm py-xs font-mono text-body-sm text-on-surface"
+              className="min-h-control-md rounded-base border border-border-input bg-surface px-sm py-xs font-mono text-body-sm text-on-surface"
             />
           </div>
         )}

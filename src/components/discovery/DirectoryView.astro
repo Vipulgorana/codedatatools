@@ -90,7 +90,7 @@ const categoryOptions = [
         <IconButton icon="view_list" label="List view" aria-pressed="false" data-dir-view="list" />
       </div>
     </div>
-    <div class="flex min-h-8 items-center justify-between gap-md">
+    <div class="flex min-h-control items-center justify-between gap-md">
       <p class="cdt-js-only font-mono text-mono-sm text-on-surface-muted" data-dir-count>
         Showing {data.total} of {data.total} tools
       </p>
@@ -109,7 +109,7 @@ const categoryOptions = [
           <li>
             <a
               href={`#${g.category.id}`}
-              class="inline-flex min-h-8 items-center gap-xs rounded-sm border border-border bg-surface px-sm text-label-md text-on-surface hover:border-border-strong"
+              class="inline-flex min-h-control items-center gap-xs rounded-sm border border-border bg-surface px-sm text-label-md text-on-surface hover:border-border-strong"
             >
               {g.category.name}
               <span class="font-mono text-mono-sm text-on-surface-muted">{g.tools.length}</span>

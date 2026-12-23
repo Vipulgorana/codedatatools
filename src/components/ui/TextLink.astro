@@ -15,10 +15,11 @@ const { href, variant = 'inline', class: className, ...rest } = Astro.props;
 const variants = {
   inline: 'text-primary underline underline-offset-2 hover:text-primary-hover',
   nav: 'text-on-surface-secondary hover:text-on-surface hover:underline underline-offset-4 aria-[current=page]:text-primary aria-[current=page]:font-semibold',
-  subtle: 'text-on-surface-secondary underline-offset-2 hover:text-on-surface hover:underline',
+  subtle:
+    'pointer-coarse:inline-block pointer-coarse:py-1.5 text-on-surface-secondary underline-offset-2 hover:text-on-surface hover:underline',
   /** Stand-alone call-to-action links ("All 40 tools →"): context makes them identifiable. */
   action:
-    'inline-flex items-center gap-xs text-primary hover:text-primary-hover hover:underline underline-offset-2',
+    'inline-flex items-center gap-xs pointer-coarse:-my-1.5 pointer-coarse:py-1.5 text-primary hover:text-primary-hover hover:underline underline-offset-2',
 } as const;
 ---
 

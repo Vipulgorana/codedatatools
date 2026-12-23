@@ -113,6 +113,30 @@
     0 4px 20px light-dark(transparent, rgb(0 0 0 / 0.45));
 }
 
+/* Control sizes. A finger needs more room than a mouse pointer, so touch devices get taller controls
+   (DESIGN.md §5.3). iOS zooms the page when a focused field has text under 16px, and stays zoomed. */
+:root {
+  --cdt-control: 32px;
+  --cdt-control-md: 36px;
+  --cdt-editor-text: 13px;
+  --cdt-editor-line: 20px;
+}
+@media (pointer: coarse) {
+  :root {
+    --cdt-control: 40px;
+    --cdt-control-md: 44px;
+  }
+  :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='file'])) {
+    font-size: 16px;
+  }
+}
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --cdt-editor-text: 16px; /* iOS only: other touch browsers do not zoom, and fit more code at 13px */
+    --cdt-editor-line: 24px;
+  }
+}
+
 /* Fallback for browsers without light-dark() (RISKS T21): light theme only, so text and
    surfaces never resolve to "no colour". Kept in sync by tests/unit/design-tokens.test.ts. */
 @supports not (color: light-dark(#000, #fff)) {
@@ -181,6 +205,8 @@
   --color-on-warning-container: var(--cdt-on-warning-container);
   --color-brand-mint: #10b981; /* [R] sparse brand accent (not the logo centre) */
   --shadow-overlay: var(--cdt-shadow-overlay);
+  --spacing-control: var(--cdt-control);
+  --spacing-control-md: var(--cdt-control-md);
 }
 
 @theme {
