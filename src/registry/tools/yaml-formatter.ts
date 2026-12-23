@@ -7,16 +7,16 @@ export default {
   name: 'YAML Formatter',
   icon: 'tune',
   shortDescription:
-    'Format and validate YAML 1.2 documents locally while preserving comments, anchors, aliases, and multi-document streams.',
+    'Format YAML with consistent indentation and find syntax errors. Most comments, anchors and aliases are kept, and everything runs in your browser.',
   primaryCategory: 'yaml-tools',
   secondaryCategories: [],
-  aliases: ['yaml beautifier', 'pretty print yaml', 'yaml validator'],
+  aliases: ['yaml beautifier', 'pretty print yaml', 'yaml validator', 'yml formatter'],
   template: 'transform',
   io: { input: ['yaml'], output: ['yaml'] },
   relatedToolIds: ['yaml-to-json', 'json-to-yaml'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-22',
+  lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
     hardBytes: 2 * 1024 * 1024,
@@ -28,7 +28,7 @@ export default {
   seo: {
     title: 'YAML Formatter Online – Beautify YAML 1.2',
     description:
-      'Format and validate YAML 1.2 documents locally in your browser. Preserves comments, multi-doc streams, anchors, and aliases with alias-bomb protection.',
+      'Format YAML online with 2 or 4 spaces, find syntax errors by line and keep most comments. Your YAML is processed locally in your browser.',
   },
   references: [
     {

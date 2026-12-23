@@ -431,3 +431,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** A preview inside Base64 Decoder: it would mix two tasks, and that tool must handle any file type. One page for both image directions: rejected for the reason in `ADR-016`. Binary Translator and Hex to Text each have both directions on one page, because people search for the pair together.
 
 **Consequences.** What the browser cannot decode is reported as not displayable. Image parsing itself is left to the browser's own decoder, as on any page with images. The founder approved publishing all four on 2026-12-23.
+
+## ADR-052 Tool content: own section headings and optional example sizes — Proposed (2026-12-23)
+
+**Context.** The founder asked for headings that match what people search for on `/yaml-formatter`, examples without byte counts, and 7–10 questions. The template had fixed headings ("How to use <name>"), always showed sizes, and `AEO.md §2` allowed six questions.
+
+**Decision.** Two optional fields in `src/content.config.ts`: `headings` and `showExampleSizes`. A blank line in `definition` starts a new paragraph. The higher FAQ limit applies to YAML Formatter only, by name, in `documentation-audit.test.ts`.
+
+**Consequences.** Pages that set none of these render as before. Other tools can adopt the fields one at a time.

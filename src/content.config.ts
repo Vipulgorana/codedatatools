@@ -32,8 +32,18 @@ const tools = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/tools' }),
   schema: z
     .object({
-      /** Direct, tool-specific definition (first paragraph of "What does X do?"). */
+      /** Direct, tool-specific definition ("What does X do?"). A blank line starts a new paragraph. */
       definition: z.string().min(40),
+      /** Section headings phrased for this tool; the default is "How to use <name>" and so on. */
+      headings: z
+        .object({
+          definition: z.string().min(1).optional(),
+          steps: z.string().min(1).optional(),
+          examples: z.string().min(1).optional(),
+          options: z.string().min(1).optional(),
+        })
+        .strict()
+        .default({}),
       /** Concise numbered steps matching real UI controls (rendered before examples). */
       steps: z.array(z.string().min(1)).default([]),
       /** Example INPUTS only; outputs and byte counts are computed by the real engine (AGENTS R6). */
@@ -44,6 +54,8 @@ const tools = defineCollection({
             .strict(),
         )
         .min(1),
+      /** Byte counts next to examples; turn off where size is not what the tool is about. */
+      showExampleSizes: z.boolean().default(true),
       /** User-facing explanation of options the tool actually has. */
       options: z
         .array(z.object({ name: z.string(), description: z.string() }).strict())

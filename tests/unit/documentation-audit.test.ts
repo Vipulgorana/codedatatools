@@ -21,6 +21,9 @@ const OTHER_TOOL_CODES: Record<string, readonly string[]> = {
   ],
 };
 
+/** AEO.md §2 asks for 3–6 questions; the founder asked for 7–10 on these pages. */
+const MAX_FAQ: Record<string, number> = { 'yaml-formatter': 10 };
+
 /** Diagnostic codes written in an engine's own source and the shared modules it imports. */
 function engineCodes(moduleName: string): Set<string> {
   const seen = new Set<string>();
@@ -66,7 +69,7 @@ describe('Prompt 19 — documentation audit', () => {
     if (!tool || !entry) throw new Error(`missing docs for ${id}`);
     expect(entry.data.steps.length, 'steps').toBeGreaterThanOrEqual(3);
     expect(entry.data.faq.length, 'faq').toBeGreaterThanOrEqual(3);
-    expect(entry.data.faq.length, 'faq').toBeLessThanOrEqual(6);
+    expect(entry.data.faq.length, 'faq').toBeLessThanOrEqual(MAX_FAQ[id] ?? 6);
     expect(tool.references.length, 'references').toBeGreaterThanOrEqual(1);
     expect(entry.body, 'limits section').toMatch(/^#{2,3} Limits/m);
     expect(entry.body, 'troubleshooting section').toMatch(/^## .*troubleshooting/im);
