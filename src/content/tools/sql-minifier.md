@@ -85,7 +85,7 @@ To make a minified query readable again, use the [SQL Formatter](/sql-formatter)
 
 **Unterminated string or comment.** Check the dialect first, because `\'` and nested block comments are not read the same way by every database.
 
-**`--x` turned into `- - x` under MySQL.** MySQL needs a space after `--` for a comment, so without it the text means minus minus. Add the space if you meant a comment.
+**`--x` turned into `- -x` under MySQL.** MySQL needs a space after `--` for a comment, so without it the text means minus minus. Add the space if you meant a comment.
 
 **A comment you need disappeared.** Turn off **Remove comments** and minify again.
 

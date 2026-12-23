@@ -77,7 +77,7 @@ review:
 
 ## Reading the layout
 
-The formatter follows clause keywords, not the full grammar. You may see `BETWEEN 1 AND 2` broken at `AND`, or a space missing before an operator that follows a closing parenthesis, as in `count(*)> 2`. The query means the same, and you can adjust such lines by hand.
+The formatter follows clause keywords, not the full grammar. Every `AND` and `OR` outside `BETWEEN` starts a line, also inside parentheses or a `CASE` expression, where you might keep a short condition together. The query means the same, and you can join such lines by hand.
 
 ## Formatting SQL Server scripts
 

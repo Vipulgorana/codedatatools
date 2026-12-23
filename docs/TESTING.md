@@ -508,3 +508,10 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - Documents with errors are faster because listing stops at 200.
 - **WebKit:** the hosted run on 2026-12-23 showed that WebKit ends a runaway pattern by itself before our 15 s limit and reports no match. In that test no match is the right answer. A text that would match only after very long backtracking could be reported wrongly there; this was not tested.
 - **Not covered:** phones were not benchmarked; no screen reader or physical device was used.
+
+## 41. SQL spacing (2026-12-23)
+
+- **Rules:** `src/engines/sql-shared/spacing.ts`, used by SQL Formatter and SQL Minifier. Operators between two values have a space on both sides, a sign stays with its number (`-30`), and `LEFT(`, `CAST(` and similar functions are written without a space. MySQL rejects `CAST (`, which the formatter produced before. The `AND` of `BETWEEN` and the `FROM` of `EXTRACT(year FROM d)` stay on their line.
+- **Tests:** `spacing.test.ts` covers all four dialects and formats every result a second time.
+- **Random input:** 400,000 generated token sequences, old and new engine side by side (not in the repo). None that worked before failed, and formatting twice changed nothing.
+- **Not covered:** the output was not run against real databases.

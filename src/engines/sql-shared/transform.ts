@@ -10,7 +10,8 @@ import {
   type SqlDialect,
   type SqlToken,
 } from './tokenizer';
-import { isTsqlKeyword, planTsqlLayout, tsqlSpaceBeforeParen } from './tsql';
+import { continuesSqlLine, needsSqlSpace, planSqlInlineWords, planSqlSpacing } from './spacing';
+import { isTsqlKeyword, planTsqlLayout } from './tsql';
 
 export type SqlKeywordCase = 'upper' | 'lower' | 'preserve';
 export type SqlIndentChoice = '2' | '4' | 'tab';
@@ -57,75 +58,6 @@ const LINE_START_CLAUSES = new Set([
   'AND',
   'OR',
 ]);
-
-function isWordLike(t: SqlToken): boolean {
-  return t.kind === 'word' || t.kind === 'number' || t.kind === 'placeholder';
-}
-
-function needsSpaceBetween(prev: SqlToken, next: SqlToken, dialect: SqlDialect): boolean {
-  if (prev.kind === 'comment-line') return false;
-  if (prev.kind === 'punct' && (prev.raw === '(' || prev.raw === '.')) return false;
-  if (
-    next.kind === 'punct' &&
-    (next.raw === ')' || next.raw === ',' || next.raw === ';' || next.raw === '.')
-  ) {
-    return false;
-  }
-  if (prev.kind === 'ident-quoted' && next.kind === 'punct' && next.raw === '(') return false;
-  if (prev.kind === 'word' && next.kind === 'punct' && next.raw === '(') {
-    return dialect === 'tsql'
-      ? tsqlSpaceBeforeParen(prev.raw)
-      : SQL_CLAUSE_KEYWORDS.has(prev.raw.toUpperCase());
-  }
-  if (prev.kind === 'operator' && prev.raw === '::' && next.kind === 'word') return false;
-  if (
-    (prev.kind === 'word' ||
-      prev.kind === 'placeholder' ||
-      prev.kind === 'ident-quoted' ||
-      (prev.kind === 'punct' && prev.raw === ')')) &&
-    next.kind === 'operator' &&
-    next.raw === '::'
-  ) {
-    return false;
-  }
-  if (
-    (prev.kind === 'operator' &&
-      (prev.raw === '->' || prev.raw === '->>' || prev.raw === '#>' || prev.raw === '#>>')) ||
-    (next.kind === 'operator' &&
-      (next.raw === '->' || next.raw === '->>' || next.raw === '#>' || next.raw === '#>>'))
-  ) {
-    return false;
-  }
-
-  if (isWordLike(prev) && isWordLike(next)) return true;
-  if (
-    (isWordLike(prev) && next.kind === 'ident-quoted') ||
-    (prev.kind === 'ident-quoted' && isWordLike(next)) ||
-    (prev.kind === 'ident-quoted' && next.kind === 'ident-quoted')
-  ) {
-    return true;
-  }
-  // Guard operator/comment-starter pasting (e.g., `-` + `-` -> `--`, `/` + `*` -> `/*`, `!` + `=` -> `!=`)
-  if (prev.kind === 'operator' || next.kind === 'operator') {
-    if (
-      (prev.raw === '-' && next.raw === '-') ||
-      (prev.raw === '/' && next.raw === '*') ||
-      (prev.raw === '!' && next.raw === '=') ||
-      (prev.raw === '<' && (next.raw === '=' || next.raw === '>')) ||
-      (prev.raw === '>' && next.raw === '=') ||
-      (prev.raw === ':' && (next.raw === ':' || next.raw === '='))
-    ) {
-      return true;
-    }
-    if (prev.kind === 'comment-block' || next.kind === 'comment-block') return true;
-    return isWordLike(prev) || isWordLike(next) || next.kind === 'string';
-  }
-  if (prev.kind === 'comment-block' || next.kind === 'comment-block') return true;
-  if (prev.kind === 'string' && isWordLike(next)) return true;
-  if (isWordLike(prev) && next.kind === 'string') return true;
-  if (prev.kind === 'punct' && prev.raw === ',') return true;
-  return true;
-}
 
 function tokenText(
   tokens: readonly SqlToken[],
@@ -226,6 +158,8 @@ export function transformSql(
       ? parsed.tokens.filter((t) => shouldKeepTokenWhenMinifying(t, removeComments))
       : parsed.tokens;
 
+  const roles = planSqlSpacing(keptTokens, dialect);
+
   if (options.mode === 'minify') {
     for (let i = 0; i < keptTokens.length; i++) {
       const tok = keptTokens[i];
@@ -235,7 +169,7 @@ export function transformSql(
         if (prev.kind === 'comment-line' || prev.kind === 'batch' || tok.kind === 'batch') {
           const err = push('\n');
           if (err) return { ok: false, diagnostics: [err] };
-        } else if (needsSpaceBetween(prev, tok, dialect)) {
+        } else if (needsSqlSpace(keptTokens, i, roles, dialect, true)) {
           const err = push(' ');
           if (err) return { ok: false, diagnostics: [err] };
         }
@@ -246,6 +180,7 @@ export function transformSql(
   } else {
     let parenDepth = 0;
     let atLineStart = true;
+    const inline = planSqlInlineWords(keptTokens);
     const tsql = dialect === 'tsql' ? planTsqlLayout(keptTokens) : null;
 
     /** Starts the line on which token `at` will stand. */
@@ -261,40 +196,19 @@ export function transformSql(
       const prev = i > 0 ? keptTokens[i - 1] : undefined;
       const next = i + 1 < keptTokens.length ? keptTokens[i + 1] : undefined;
       const upper = tok.kind === 'word' ? tok.raw.toUpperCase() : '';
-      const prevUpper = prev?.kind === 'word' ? prev.raw.toUpperCase() : '';
 
       if (tok.kind === 'punct' && tok.raw === ')') {
         parenDepth = Math.max(0, parenDepth - 1);
       }
 
-      const isCompoundSecond =
-        (upper === 'BY' &&
-          (prevUpper === 'GROUP' || prevUpper === 'ORDER' || prevUpper === 'PARTITION')) ||
-        (upper === 'JOIN' &&
-          (prevUpper === 'LEFT' ||
-            prevUpper === 'RIGHT' ||
-            prevUpper === 'INNER' ||
-            prevUpper === 'FULL' ||
-            prevUpper === 'CROSS' ||
-            prevUpper === 'NATURAL')) ||
-        (upper === 'OUTER' &&
-          (prevUpper === 'LEFT' || prevUpper === 'RIGHT' || prevUpper === 'FULL')) ||
-        (upper === 'INTO' && prevUpper === 'INSERT') ||
-        (upper === 'FROM' && prevUpper === 'DELETE') ||
-        (upper === 'TABLE' &&
-          (prevUpper === 'CREATE' || prevUpper === 'ALTER' || prevUpper === 'DROP')) ||
-        (upper === 'ALL' && prevUpper === 'UNION');
-
-      const notAfterDot = !(prev?.kind === 'punct' && prev.raw === '.');
-      const startsLine = tsql
-        ? tsql.newline[i] === 1 || tok.kind === 'batch'
-        : tok.kind === 'word' &&
-          notAfterDot &&
-          LINE_START_CLAUSES.has(upper) &&
-          !isCompoundSecond &&
-          !(upper === 'AND' && prevUpper === 'BETWEEN');
+      const startsLine =
+        inline[i] === 0 &&
+        (tsql
+          ? tsql.newline[i] === 1 || tok.kind === 'batch'
+          : LINE_START_CLAUSES.has(upper) &&
+            !(prev?.kind === 'punct' && prev.raw === '.') &&
+            !continuesSqlLine(keptTokens, i, dialect));
       if (prev && !atLineStart && startsLine) {
-        // Keep `BETWEEN ... AND ...` inline when paired cleanly? Simple clause newline check:
         const nlErr = emitNewline(i);
         if (nlErr) return { ok: false, diagnostics: [nlErr] };
       }
@@ -304,7 +218,7 @@ export function transformSql(
         if (nlErr) return { ok: false, diagnostics: [nlErr] };
       }
 
-      if (prev && !atLineStart && needsSpaceBetween(prev, tok, dialect)) {
+      if (prev && !atLineStart && needsSqlSpace(keptTokens, i, roles, dialect, false)) {
         const spErr = push(' ');
         if (spErr) return { ok: false, diagnostics: [spErr] };
       }
