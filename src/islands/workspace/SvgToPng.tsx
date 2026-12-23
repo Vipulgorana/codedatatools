@@ -170,7 +170,7 @@ function PngResult(props: {
             </button>
           ))}
         </div>
-        <label className="inline-flex items-center gap-xs text-label-md">
+        <label className="inline-flex max-w-full flex-wrap items-center gap-xs text-label-md">
           <span>Background</span>
           <select
             className={field}

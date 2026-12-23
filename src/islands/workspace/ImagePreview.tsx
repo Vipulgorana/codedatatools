@@ -137,7 +137,7 @@ export function SvgCanvas({
         <span className="text-center font-mono text-mono-sm tabular-nums" role="status">
           {zoom === null ? '' : `${Math.round(zoom * 100)}%`}
         </span>
-        <label className="inline-flex min-h-control items-center gap-xs text-label-md">
+        <label className="inline-flex min-h-control max-w-full flex-wrap items-center gap-xs text-label-md">
           <span>Background</span>
           <select
             className="min-h-control rounded-base border border-border-input bg-surface px-sm text-body-sm"

@@ -120,3 +120,19 @@ test('svg-viewer: a hostile file runs nothing and opens no connection', async ({
   expect(connections).toBe(0);
   expect(new URL(page.url()).pathname).toBe('/svg-viewer');
 });
+
+test('svg-viewer: controls stay inside the panel on a phone with text at 200%', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can change the default text size here.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+  await page.goto('/svg-viewer');
+  await button(page, 'Sample').click();
+  await openResult(page);
+  await expect(drawing(page)).toBeVisible();
+  const view = page.locator('[data-output-view]');
+  expect(await view.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+});
