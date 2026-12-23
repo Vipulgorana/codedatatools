@@ -449,3 +449,11 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Removed:** the operator's name and country, and the governing-law clause that depended on the country (`docs/legal/README.md`). About no longer has the four cards; Contact keeps its cards, because they are links.
 - **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
 - **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.
+
+## 35. Unix Timestamp Converter: microseconds, several lines, day boundaries (2026-12-23)
+
+- **Microseconds:** values are held as whole microseconds in a `BigInt`, so decimals and 16-digit numbers keep every digit. In Auto, numbers from `1e14` are now microseconds. Before, they were read as milliseconds after the year 5138.
+- **Corrected:** seconds and milliseconds before 1970 are rounded down, as POSIX and the ISO line do. `-1.5` seconds gave `-1` and now gives `-2`. Decimals beyond a millisecond were rounded or dropped.
+- **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
+- **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
+- **Not covered:** physical devices and screen readers.

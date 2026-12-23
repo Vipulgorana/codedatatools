@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'Unix Timestamp Converter – Epoch to Date',
     description:
-      'Convert a Unix timestamp in seconds or milliseconds to a readable date, or turn a date into a timestamp, in UTC or a chosen time zone.',
+      'Convert Unix timestamps in seconds, milliseconds or microseconds to dates, or dates to timestamps, one or many at a time, in UTC or a chosen time zone.',
   },
   references: [
     {
