@@ -256,7 +256,7 @@ describe('Prompt 20 — headers and supply chain', () => {
     expect(csp(headers)).not.toMatch(/unsafe-|https?:|\*/);
   });
 
-  it('relaxes the CSP on one route only, for inline styles only (ADR-050)', () => {
+  it('changes the CSP on one route only: inline styles in, own-host images out (ADR-050)', () => {
     const policies = [...headers.matchAll(/^\s*Content-Security-Policy: (.+)$/gm)];
     const [site = [], viewer = []] = policies.map((m) => m[1]?.trim().split('; ') ?? []);
     expect(policies).toHaveLength(2);
@@ -265,9 +265,14 @@ describe('Prompt 20 — headers and supply chain', () => {
     );
     expect(viewer.filter((d) => !site.includes(d))).toEqual([
       "style-src 'self' 'unsafe-inline'",
+      // No 'self': Firefox can start image loads before the preview's own policy applies.
+      'img-src data: blob: https://codedatatools.com/brand/logo-symbol-light.svg https://codedatatools.com/brand/logo-symbol-dark.svg https://codedatatools.com/brand/apple-touch-icon.png',
       "frame-src 'none'",
     ]);
-    expect(site.filter((d) => !viewer.includes(d))).toEqual(["style-src 'self'"]);
+    expect(site.filter((d) => !viewer.includes(d))).toEqual([
+      "style-src 'self'",
+      "img-src 'self' data: blob:",
+    ]);
   });
 
   it('gives user HTML to a frame in one file, with an empty sandbox (ADR-050)', () => {
