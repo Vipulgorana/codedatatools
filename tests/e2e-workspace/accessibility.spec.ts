@@ -17,6 +17,7 @@ const FORM_ONLY = new Set([
   'random-string-generator',
   'unix-timestamp-converter',
   'cron-expression-parser',
+  'number-base-converter',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -60,7 +61,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(46);
+  expect(TOOLS).toHaveLength(47);
 });
 
 for (const id of TOOLS) {

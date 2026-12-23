@@ -449,3 +449,11 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Removed:** the operator's name and country, and the governing-law clause that depended on the country (`docs/legal/README.md`). About no longer has the four cards; Contact keeps its cards, because they are links.
 - **Regression tests:** the checks in §29 and §33 still apply. `tests/unit/legal-pages.test.ts` now also fails if a page names a person or country as the operator.
 - **Not covered:** legal review, screen readers, physical devices, and whether the two mailboxes receive mail.
+
+## 36. Number Base Converter (2026-12-23)
+
+- **Scope:** a new draft tool on the `form-convert` template. The template itself is unchanged.
+- **Engine:** `src/engines/number-base/index.test.ts`. A 201-bit number and the endless fraction 1/10 are compared with values computed in Python. Five numbers go through all 35 bases and back.
+- **Browser:** `tests/e2e-yaml-advanced/number-base.spec.ts` checks a 64-bit value, every option, the download, an error, 320 px and axe.
+- **Speed** (Node 22.24, Linux container, median of 7, 4,096 characters): a decimal whole number takes 1.3 ms. The slowest input found, a base-36 fraction, takes 76 ms. The limit keeps typing responsive, because conversion runs on the page itself.
+- **Not covered:** phones were not benchmarked, and no screen reader was used.

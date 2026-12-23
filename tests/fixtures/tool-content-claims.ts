@@ -581,6 +581,38 @@ export const claims: readonly Claim[] = [
     input: '2023',
     contains: ['Unix seconds: 2023'],
   },
+  // number-base-converter
+  {
+    tool: 'number-base-converter',
+    input: '0x1F4',
+    quoted: false,
+    contains: ['Decimal: 500'],
+  },
+  {
+    tool: 'number-base-converter',
+    input: '0xFFFFFFFFFFFFFFFF',
+    contains: ['18446744073709551615'],
+  },
+  { tool: 'number-base-converter', input: 'DEAD BEEF', contains: ['Decimal: 3735928559'] },
+  { tool: 'number-base-converter', input: '1_000_000', contains: ['Decimal: 1000000'] },
+  { tool: 'number-base-converter', input: '1,234,567', contains: ['Decimal: 1234567'] },
+  { tool: 'number-base-converter', input: '1010', contains: ['Decimal: 1010'] },
+  { tool: 'number-base-converter', input: '0b1010', contains: ['Decimal: 10\n'] },
+  { tool: 'number-base-converter', input: '0755', contains: ['Decimal: 755'] },
+  { tool: 'number-base-converter', input: '0o755', contains: ['Decimal: 493'] },
+  { tool: 'number-base-converter', input: '1e5', contains: ['Decimal: 485'] },
+  {
+    tool: 'number-base-converter',
+    input: 'FF',
+    options: { bits: '8' },
+    contains: ['Decimal: 255', '8-bit signed: -1'],
+  },
+  {
+    tool: 'number-base-converter',
+    input: '-1',
+    options: { bits: '8' },
+    contains: ['11111111', '8-bit unsigned: 255'],
+  },
   // yaml-to-json
   { tool: 'yaml-to-json', input: '012', quoted: false, contains: ['12'] },
   {

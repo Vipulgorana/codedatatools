@@ -59,6 +59,7 @@ export const workspaceLoaders: Record<
   'yaml-to-json': () => import('./YamlToJson').then((m) => m.YamlToJson),
   'unix-timestamp-converter': () =>
     import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
+  'number-base-converter': () => import('./NumberBaseConverter').then((m) => m.NumberBaseConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
   'hash-generator': () => import('./HashGenerator').then((m) => m.HashGenerator),
   'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),

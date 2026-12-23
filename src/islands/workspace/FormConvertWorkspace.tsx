@@ -1,6 +1,6 @@
 /**
  * Reusable form-input -> structured result table workspace (`template: 'form-convert'`).
- * Used by Unix Timestamp Converter and Cron Expression Parser.
+ * Used by Unix Timestamp Converter, Cron Expression Parser and Number Base Converter.
  * Evaluates live as inputs change with zero storage/network persistence of user input.
  */
 import { useState, type ReactNode } from 'react';

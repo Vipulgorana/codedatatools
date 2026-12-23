@@ -54,15 +54,16 @@ const EXPECTED: Record<string, string[]> = {
     'Unix Timestamp Converter',
     'Cron Expression Parser',
     'Hash Generator',
+    'Number Base Converter',
   ],
 };
 
-/** html-minifier is deferred (ADR-042). */
-const DRAFTS = ['html-minifier'];
+/** html-minifier is deferred (ADR-042). The other waits for the founder's content approval. */
+const DRAFTS = ['html-minifier', 'number-base-converter'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 47 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(47);
+  it('contains exactly the 48 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(48);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
