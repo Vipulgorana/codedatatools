@@ -22,7 +22,7 @@ Order matches the approved design (DESIGN.md §5.10). Headings may be phrased na
 | Common use cases | Concrete developer scenarios; no marketing. |
 | Technical behaviour & limitations | What is preserved/changed, standards followed, token preservation vs. identical source text (whitespace removal, BOM stripping, line-ending normalisation), distinct input-size vs. output-size limits (benchmarked values), what is not supported. |
 | Troubleshooting | Prominent common errors (each distinct issue separated cleanly) in Markdown body + expandable `errorReference` `<details>` (all codes present in initial HTML, matched to engine error codes by test). Never suggest fixes that silently alter data (e.g. stripping hex prefixes or dropping bare decimals). |
-| FAQ | 3–6 concise questions covering data preservation, tool comparison, invalid input handling and size limits. Visible `<details>`; no FAQPage markup (SEO.md §4). |
+| FAQ | 3–6 (YAML Formatter: up to 10, founder 2026-12-23) concise questions covering data preservation, tool comparison, invalid input handling and size limits. Visible `<details>`; no FAQPage markup (SEO.md §4). |
 | Related tools & guides | From registry/`relatedGuideIds`; rendered automatically only when destinations are published. |
 | References | Primary sources only (RFCs, ECMA, W3C/WHATWG, MDN for platform APIs) at the bottom. URLs checked for reachability in a scheduled (non-blocking) job: `.github/workflows/references.yml`, or `pnpm check:references` locally. |
 | Privacy note (optional) | Only for `privacy: 'local'` tools, wording per SECURITY.md §6. |
@@ -44,7 +44,7 @@ Order matches the approved design (DESIGN.md §5.10). Headings may be phrased na
 
 ## 5. Content model (ADR-022) — implemented in `src/content.config.ts` (Prompt 06)
 
-Required: `definition`, ≥1 example **input**, `review`. Optional, rendered only when present: `steps`, `options`, `errorReference` (expandable full error/warning code reference in initial HTML), `faq`, `relatedGuideIds`, Markdown body (use cases, behaviour, limitations, prominent troubleshooting — headings chosen per tool). Titles, descriptions and references are NOT in content (they come from the registry). Publication requires `review.status: approved` with a named reviewer and date, and no placeholder markers (TODO/TBD/lorem ipsum/placeholder/stub) — checked at build time. The example below shows the original proposal; the schema file is authoritative.
+Required: `definition`, ≥1 example **input**, `review`. Optional, rendered only when present: `steps`, `options`, `errorReference` (expandable full error/warning code reference in initial HTML), `faq`, `relatedGuideIds`, `headings` (replaces the default heading of the definition, steps, examples or options section), `showExampleSizes` (default `true`; `false` hides the byte counts next to examples), Markdown body (use cases, behaviour, limitations, prominent troubleshooting — headings chosen per tool). Titles, descriptions and references are NOT in content (they come from the registry). Publication requires `review.status: approved` with a named reviewer and date, and no placeholder markers (TODO/TBD/lorem ipsum/placeholder/stub) — checked at build time. The example below shows the original proposal; the schema file is authoritative.
 
 ```yaml
 # src/content/tools/json-minifier.md (frontmatter — illustrative)

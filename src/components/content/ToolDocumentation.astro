@@ -32,6 +32,7 @@ interface Props {
 const { tool, entry, related, exampleOutput, guidesOverride, draftIds } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const showSizes = tool.io.input.length > 0 && d.showExampleSizes;
 const examples = d.examples.map((ex) => {
   const output = exampleOutput?.(ex.input);
   const inputBytes = utf8ByteLength(ex.input);
@@ -61,14 +62,16 @@ const relatedGuides = d.relatedGuideIds
 >
   <section class="flex flex-col gap-sm">
     <h2 id="doc-definition" class="text-headline-md">
-      What does {tool.name} do?
+      {d.headings.definition ?? `What does ${tool.name} do?`}
     </h2>
-    <p class="text-body-md leading-relaxed text-on-surface-secondary">{d.definition}</p>
+    {d.definition.split(/\n{2,}/).map((paragraph) => (
+      <p class="text-body-md leading-relaxed text-on-surface-secondary">{paragraph}</p>
+    ))}
   </section>
 
   {d.steps.length > 0 && (
     <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">How to use {tool.name}</h2>
+      <h2 class="text-headline-md">{d.headings.steps ?? `How to use ${tool.name}`}</h2>
       <ol class="flex list-decimal flex-col wrap-anywhere gap-xs pl-xl text-body-md leading-relaxed text-on-surface-secondary">
         {d.steps.map((step) => (
           <li>{step}</li>
@@ -78,12 +81,14 @@ const relatedGuides = d.relatedGuideIds
   )}
 
   <section class="flex flex-col gap-md">
-    <h2 class="text-headline-md">{d.examples.length > 1 ? 'Examples' : 'Example'}</h2>
+    <h2 class="text-headline-md">
+      {d.headings.examples ?? (d.examples.length > 1 ? 'Examples' : 'Example')}
+    </h2>
     {examples.map((ex) => (
       <figure class="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
         <figcaption class="flex flex-wrap items-baseline justify-between gap-sm">
           <span class="text-title-md text-on-surface">{ex.title}</span>
-          {tool.io.input.length > 0 &&
+          {showSizes &&
             ex.outputBytes !== undefined &&
             ex.savedBytes !== undefined &&
             ex.savedPercent !== undefined && (
@@ -98,7 +103,7 @@ const relatedGuides = d.relatedGuideIds
           <div class="flex min-w-0 flex-col gap-xs">
             <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
               <span>{tool.io.input.length === 0 ? 'Settings' : 'Input'}</span>
-              {tool.io.input.length > 0 && (
+              {showSizes && (
                 <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
               )}
             </div>
@@ -111,7 +116,9 @@ const relatedGuides = d.relatedGuideIds
             <div class="flex min-w-0 flex-col gap-xs">
               <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
                 <span>Output</span>
-                <span class="font-mono tabular-nums">{formatBytes(ex.outputBytes)}</span>
+                {d.showExampleSizes && (
+                  <span class="font-mono tabular-nums">{formatBytes(ex.outputBytes)}</span>
+                )}
               </div>
               <pre
                 tabindex="0"
@@ -127,7 +134,7 @@ const relatedGuides = d.relatedGuideIds
 
   {d.options.length > 0 && (
     <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">Options</h2>
+      <h2 class="text-headline-md">{d.headings.options ?? 'Options'}</h2>
       <dl class="flex flex-col gap-sm">
         {d.options.map((o) => (
           <div>
