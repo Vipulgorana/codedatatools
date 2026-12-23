@@ -4,6 +4,8 @@
 
 The founder asked for a rewrite of `/privacy` and `/terms` on 2026-12-22 because they read as generic, and later the same day for a second, more professional and technically checked revision (branch `enhancement/privacy-terms-review`). The founder approved merging the second revision on 2026-12-22 ("merge it", PR 25), after a list of the changes and open points. That is not a legal review and not approval of a production deploy.
 
+`/about` and `/contact` were revised in the same style on 2026-12-22 (branch `claude/project-thread-jhxlqd`). The founder reads this text before it is merged.
+
 ## Facts supplied by the founder (2026-12-22)
 
 - Operator: Vipul G, an individual. CodeDataTools is the site's name, not a registered company.
@@ -54,7 +56,7 @@ The founder needs to be able to keep these:
 
 - Set `dateModified` to the launch date if production goes live later, and whenever the text changes.
 - Update the privacy policy before adding analytics (Prompt 24), ads (Prompt 25), a new `localStorage` key or any third party.
-- `tests/unit/legal-pages.test.ts` fails if a tool result, limit, stored value or header quoted in the text is no longer true, or if the two pages name a different operator, date or address.
+- `tests/unit/legal-pages.test.ts` fails if a tool result, limit, stored value or header quoted in the text is no longer true, or if the pages name a different operator or address.
 - `tests/e2e/legal.spec.ts` checks old section links, the Share button, blocked storage, reflow from 320 px and accessibility in both themes.
 - `tests/unit/security-audit.test.ts` fails if the code uses a `localStorage` key that the privacy policy does not name.
 - `pnpm check:build` fails if a placeholder such as `[[EFFECTIVE_DATE]]` reaches a built page.

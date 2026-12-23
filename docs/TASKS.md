@@ -214,3 +214,7 @@ Parallelisable (if a second person or founder time is available): content writin
 ## Recovery Checkpoints — Privacy and Terms review (branch `enhancement/privacy-terms-review`)
 - **L1–L5 (Done, 2026-12-22):** facts checked against the code and the preview host, both pages revised, tables and contents list improved, tests extended (`docs/TESTING.md §29`).
 - **L6 (Done, 2026-12-22):** the founder approved merging PR 25. Before launch: set up and test email forwarding, check the Cloudflare dashboard, decide on a legal review (`docs/legal/README.md`).
+
+## About and Contact review (branch `claude/project-thread-jhxlqd`)
+- **Text and tests (Done, 2026-12-22):** claims checked against the code, both pages revised (`docs/TESTING.md §33`).
+- **Open:** the founder reads the text before the merge.
