@@ -34,6 +34,7 @@ export const categories = [
           'json-to-xml',
           'json-to-yaml',
           'json-to-typescript',
+          'json-schema-generator',
           'xml-to-json',
           'yaml-to-json',
         ],

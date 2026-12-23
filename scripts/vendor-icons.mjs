@@ -47,6 +47,7 @@ const ICONS = [
   'redo',
   'regular_expression',
   'schedule',
+  'schema',
   'search',
   'share',
   'shuffle',

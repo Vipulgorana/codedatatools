@@ -11,6 +11,7 @@ import { projectEnv } from '../../src/registry/project-env';
 
 const EXPECTED: Record<string, string[]> = {
   'json-tools': [
+    'JSON Schema Generator',
     'JSON Formatter',
     'JSON Minifier',
     'JSON Validator',
@@ -66,8 +67,8 @@ const EXPECTED: Record<string, string[]> = {
 const DRAFTS = ['html-minifier'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 55 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(55);
+  it('contains exactly the 56 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(56);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -108,6 +109,7 @@ describe('real catalogue', () => {
       'json-formatter',
       'json-minifier',
       'json-repair',
+      'json-schema-generator',
       'json-schema-validator',
       'json-to-csv',
       'json-to-typescript',
@@ -145,13 +147,13 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(54 + 10);
+    expect(slugs).toHaveLength(55 + 10);
     for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(54);
+    expect(getTotalCount(registry)).toBe(55);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
-      'json-tools': 16,
+      'json-tools': 17,
       'xml-tools': 6,
       'sql-tools': 2,
       'encoding-tools': 9,
@@ -162,7 +164,7 @@ describe('real catalogue', () => {
       'yaml-tools': 4,
       'developer-tools': 5,
     });
-    expect(toSearchRecords(registry)).toHaveLength(54);
+    expect(toSearchRecords(registry)).toHaveLength(55);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

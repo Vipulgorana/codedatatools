@@ -118,6 +118,8 @@ review:
 
 For rows from a spreadsheet, convert the file with [CSV to JSON](/csv-to-json) first. The result is a list, so the schema needs `"type": "array"` with the rules for one row under `items`.
 
+If you have JSON but no schema yet, start with a draft from the [JSON Schema Generator](/json-schema-generator).
+
 If you only need to know whether the text is JSON at all, the [JSON Validator](/json-validator) is enough.
 
 ## Troubleshooting a schema

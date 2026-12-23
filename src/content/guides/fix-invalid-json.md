@@ -13,6 +13,7 @@ relatedToolIds:
   - json-repair
   - json-formatter
   - json-schema-validator
+  - json-schema-generator
   - json-diff
   - json-escape
   - json-minifier
