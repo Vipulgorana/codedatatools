@@ -55,7 +55,8 @@ faq:
     answer: 'It is how most computers store negative whole numbers. In 8 bits, -1 is stored as 256 - 1, which is 11111111. The same bits read as an unsigned number are 255.'
   - question: Is base 32 or 36 here the same as Base32 encoding?
     answer: 'No. This page writes one number with the digits 0 to 9 and then letters. Base32 encoding turns bytes into text and uses a different alphabet.'
-relatedGuideIds: []
+relatedGuideIds:
+  - large-numbers-in-json
 review:
   status: approved
   reviewer: Founder

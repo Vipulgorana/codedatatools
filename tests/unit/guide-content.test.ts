@@ -2,6 +2,13 @@
 import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
+import { engine as diff } from '../../src/engines/json-diff';
+import { engine as escape } from '../../src/engines/json-escape';
+import { engine as format } from '../../src/engines/json-format';
+import { engine as minify } from '../../src/engines/json-minify';
+import { engine as toCsv } from '../../src/engines/json-to-csv';
+import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
+import { engine as validate } from '../../src/engines/json-validate';
 
 async function guide(id: string) {
   const body = (await getEntry('guides', id))?.body;
@@ -65,5 +72,112 @@ describe('base64-is-not-encryption', () => {
     expect(body).toContain(encoded);
     expect(body).toContain(text);
     expect(Buffer.from(encoded, 'base64').toString('utf8')).toBe(text);
+  });
+});
+
+const ctx = { progress: () => undefined };
+const parseError = (text: string) => {
+  try {
+    JSON.parse(text);
+  } catch (e) {
+    return (e as Error).message;
+  }
+  throw new Error(`parsed: ${text}`);
+};
+const jsonBlocks = (body: string) =>
+  [...body.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => m[1] ?? '');
+
+describe('fix-invalid-json', () => {
+  // The first column of the guide's table is the wording of V8, which Node.js runs too.
+  it.each([
+    ["Unexpected token '<'", '<!DOCTYPE html>'],
+    ['Unexpected end of JSON input', ''],
+    ["Expected property name or '}'", "{'port': 1}"],
+    ["Expected property name or '}'", '{port: 1}'],
+    ["Expected property name or '}'", '{ // staging\n "port": 1}'],
+    ['Expected double-quoted property name', '{"port": 1,}'],
+    ["Expected ',' or '}' after property value", '{"a": 1 "b": 2}'],
+    ['Bad control character in string literal', '{"a": "one\ntwo"}'],
+    ['Bad escaped character', '{"dir": "C:\\data"}'],
+    ['Unexpected non-whitespace character after JSON', '{"id":1}\n{"id":2}'],
+    ['"[object Object]" is not valid JSON', '[object Object]'],
+    ['"undefined" is not valid JSON', 'undefined'],
+  ])('%s is what V8 reports', async (message, text) => {
+    expect(await guide('fix-invalid-json')).toContain(`\`${message}\``);
+    expect(parseError(text)).toContain(message);
+    expect(validate(text, undefined, ctx).ok).toBe(false);
+  });
+
+  it('shows broken and corrected examples as described', async () => {
+    const body = await guide('fix-invalid-json');
+    const blocks = jsonBlocks(body);
+    expect(blocks.map((b) => validate(b, undefined, ctx).ok)).toEqual([
+      false,
+      true,
+      false,
+      false,
+      true,
+    ]);
+    expect(body).toContain('Chrome points to line 4, column 3');
+    expect(parseError(blocks[0] ?? '')).toContain('(line 4 column 3)');
+    expect(validate(blocks[2] ?? '', undefined, ctx).diagnostics[0]?.code).toBe(
+      'JSON_TRAILING_COMMA',
+    );
+    expect(escape('The "big" release', undefined, ctx).output).toContain('The \\"big\\" release');
+  });
+
+  it('rejects a byte order mark and curly quotes', () => {
+    expect(() => JSON.parse('\uFEFF{}')).toThrow();
+    expect(() => JSON.parse('{“a”: 1}')).toThrow();
+  });
+});
+
+describe('large-numbers-in-json', () => {
+  const ID = '7203685477580712345';
+
+  it('gives the values JSON.parse returns', async () => {
+    const body = await guide('large-numbers-in-json');
+    const rows = [...body.matchAll(/^\| `([\d.e]+)` \| `([\d.]+|null)` \|$/gm)];
+    expect(rows).toHaveLength(8);
+    for (const [, source = '', result] of rows)
+      expect(JSON.stringify(JSON.parse(source)), source).toBe(result);
+    expect(body).toContain(ID);
+  });
+
+  it('has a reviver that keeps long integers and leaves other values alone', async () => {
+    const body = await guide('large-numbers-in-json');
+    // The same three checks as the snippet, which must stay in the guide word for word.
+    for (const line of [
+      "typeof value === 'number' &&",
+      '!Number.isSafeInteger(value) &&',
+      '/^-?\\d+$/.test(context.source);',
+      'return isLongInteger ? BigInt(context.source) : value;',
+    ])
+      expect(body).toContain(line);
+    const reviver = (_key: string, value: unknown, context?: { source: string }) =>
+      typeof value === 'number' &&
+      !Number.isSafeInteger(value) &&
+      /^-?\d+$/.test(context?.source ?? '')
+        ? BigInt(context?.source ?? '')
+        : value;
+    const text = `{"id": ${ID}, "neg": -${ID}, "n": 5, "d": 1.5, "s": "${ID}", "big": 1e30}`;
+    expect(JSON.parse(text, reviver)).toEqual({
+      id: BigInt(ID),
+      neg: -BigInt(ID),
+      n: 5,
+      d: 1.5,
+      s: ID,
+      big: 1e30,
+    });
+    expect(() => JSON.stringify({ id: 1n })).toThrow('Do not know how to serialize a BigInt');
+  });
+
+  it('describes our tools correctly', () => {
+    const json = `[{"id":${ID}}]`;
+    for (const tool of [format, minify, toCsv])
+      expect(tool(json, undefined, ctx).output).toContain(ID);
+    expect(toTypeScript(json, undefined, ctx).diagnostics.map((d) => d.severity)).toContain('info');
+    const pair = JSON.stringify({ left: json, right: JSON.stringify(JSON.parse(json)) });
+    expect(diff(pair, undefined, ctx).output).toContain(ID);
   });
 });

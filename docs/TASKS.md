@@ -150,6 +150,8 @@ Ongoing.
 
 **Guides (same message):** `read-cron-expressions` and `base64-is-not-encryption` are published in the registry. The message approved publishing; no page-by-page review is recorded.
 
+**JSON guides (founder, 2026-12-23: "Okay continue"):** `fix-invalid-json` is rewritten around real error messages, and `large-numbers-in-json` is new and published in the registry. Eight JSON, CSV and number pages link to the new guide, and the JSON guides link to each other. No page-by-page review is recorded. `tests/unit/guide-content.test.ts` checks the JavaScript messages, values and tool claims. The Python, Go, PHP and jq results were run by hand on Python 3.13, 64-bit PHP and jq 1.7.
+
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
 

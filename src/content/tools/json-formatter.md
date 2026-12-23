@@ -80,6 +80,7 @@ faq:
     answer: 'No. Every item of a filled array gets its own line, which makes long lists of coordinates or numbers tall. Only empty arrays and objects stay on one line.'
 relatedGuideIds:
   - fix-invalid-json
+  - large-numbers-in-json
   - json-minification
 review:
   status: approved

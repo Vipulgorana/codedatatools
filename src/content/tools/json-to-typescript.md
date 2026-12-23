@@ -75,8 +75,8 @@ faq:
   - question: Should I paste a full response or a small one?
     answer: 'A small one that still shows the variations: two or three list items, including one with a missing field and one with null.'
 relatedGuideIds:
+  - large-numbers-in-json
   - fix-invalid-json
-  - json-minification
 review:
   status: approved
   reviewer: Founder
