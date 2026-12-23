@@ -537,6 +537,11 @@ function isUnquotedTemplate(source: string, entries: readonly YamlMapEntry[]): b
   );
 }
 
+export interface YamlParseOptions {
+  /** Accepts tags such as `!Ref`, which are valid YAML but have no meaning here. Values stay text. */
+  customTags?: boolean;
+}
+
 class YamlParser {
   private lines: RawLine[];
   private idx = 0;
@@ -549,6 +554,7 @@ class YamlParser {
   constructor(
     private readonly input: string,
     private readonly ctx?: EngineContext,
+    private readonly options: YamlParseOptions = {},
   ) {
     this.lines = splitPhysicalLines(input);
   }
@@ -618,7 +624,7 @@ class YamlParser {
         const m = /^(!\S*)(?:\s+(.*))?$/.exec(work);
         if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_TAG', 'Invalid YAML tag syntax.');
         const tag = m[1];
-        if (!ALLOWED_CORE_TAGS.has(tag)) {
+        if (!this.options.customTags && !ALLOWED_CORE_TAGS.has(tag)) {
           return this.err(
             pos,
             'YAML_UNSUPPORTED_TAG',
@@ -704,7 +710,7 @@ class YamlParser {
         const m = /^(!\S*)/.exec(s);
         if (!m || !m[1])
           return this.err(pos, 'YAML_INVALID_TAG', 'Invalid tag in flow expression.');
-        if (!ALLOWED_CORE_TAGS.has(m[1])) {
+        if (!this.options.customTags && !ALLOWED_CORE_TAGS.has(m[1])) {
           return this.err(pos, 'YAML_UNSUPPORTED_TAG', `Disallowed tag "${m[1]}" in Core Schema.`);
         }
         explicitTag = m[1];
@@ -1730,6 +1736,7 @@ class YamlParser {
 export function parseYamlDocuments(
   input: string,
   ctx?: EngineContext,
+  options: YamlParseOptions = {},
 ): YamlParseSuccess | YamlParseError {
   const bytes = utf8ByteLength(input);
   if (bytes > YAML_HARD_BYTES) {
@@ -1747,5 +1754,5 @@ export function parseYamlDocuments(
       ],
     };
   }
-  return new YamlParser(input, ctx).parseStream();
+  return new YamlParser(input, ctx, options).parseStream();
 }

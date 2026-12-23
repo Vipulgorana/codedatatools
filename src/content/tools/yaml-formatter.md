@@ -201,7 +201,7 @@ Put quotes around a value that starts with `{{`, as in Ansible templates: `path:
 
 `*default-logging` works only if `&default-logging` appears earlier in the same document.
 
-Tags such as `!Ref` in CloudFormation or `!vault` in Ansible are valid YAML, but this tool accepts only the standard tags and stops with an error. Use an editor or formatter that supports those tags.
+Tags such as `!Ref` in CloudFormation or `!vault` in Ansible are valid YAML, but this tool accepts only the standard tags and stops with an error. The [YAML Validator](/yaml-validator) accepts them if you only want to check the file.
 
 ## What changes besides indentation
 

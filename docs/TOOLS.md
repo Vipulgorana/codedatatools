@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (52 tools, 10 categories)
+## 3. Provisional catalogue (53 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -99,8 +99,9 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Word Counter | stats | S | `Intl.Segmenter` | Define "word" per Segmenter; counts for chars (graphemes), bytes, lines |
 | Text Diff | compare | M | `diff` (jsdiff, candidate) | Myers diff cost on large inputs → worker + limits |
 
-### YAML (`/yaml-tools`) — 2
+### YAML (`/yaml-tools`) — 3
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
+| YAML Validator | transform (report) | S | in-house, shared parser with `customTags` | Verdict with position; warns about repeated keys and YAML 1.1 readings; accepts custom tags |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
 ### Developer utilities (`/developer-tools`) — 5
@@ -315,6 +316,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 ### YAML (shared: `yaml` candidate, core schema, alias-count cap, no custom tags)
 **YAML Formatter** — Opt: indent; preserve comments (default on; a comment in an inline collection stays with its entry). Edge: multi-document streams, anchors/aliases, YAML 1.1 booleans. Err: parse errors with line/col. Tests: idempotence; bomb payload bounded. Docs: YAML version handled.
+**YAML Validator** (`transform`, report) — In: YAML. Out: verdict, documents, depth, tags. Warnings: repeated keys, `yes`/`no`/`on`/`off`, octal, base 60, dropped zeros, whole file read as one text. Edge: GitHub workflow key `on`, custom tags. Lim: as YAML Formatter; 50 warnings listed. Tests: second parser. Docs: values that need quotes; no schema check.
 **YAML to JSON** — Out: JSON (array for multi-document, opt). Edge: non-string keys (stringified + warning), timestamps (kept as strings in core schema), big ints, anchors. Tests: YAML test-suite subset (licence check) / fixtures. Docs: type mapping table.
 
 **HTML Viewer** (`transform` with its own preview panel, because only one tool needs it) — In: HTML text or file. Out: rendered static page. Opt: tablet (768 px) or phone (390 px) width, and a large view in a dialog that keeps our title bar and a margin. How: `srcdoc` frame, rules in ADR-050. Edge: fragments, pages with their own CSP, large pages. Lim: 2 MiB. Sec: SECURITY.md §3 exception. Tests: hostile page in every browser. Docs: what is shown and what is blocked.

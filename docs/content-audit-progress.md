@@ -2,7 +2,7 @@
 
 Progress of the site-wide editorial pass requested by the founder on 2026-12-23. Rules: content-editorial-guidelines.md. Branch: `content/site-wide-editorial-improvements`, merged as PR 38 on 2026-12-23 with the founder's OK. Not deployed to production.
 
-**Inventory:** 46 tools covered, each with a page at `/<tool id>`. `html-minifier` is a draft without an engine or page: NOT APPLICABLE. Markdown Viewer, XML Viewer, Number Base Converter, JSON Schema Validator and SVG Viewer came after this pass and are not in the table.
+**Inventory:** 46 tools covered, each with a page at `/<tool id>`. `html-minifier` is a draft without an engine or page: NOT APPLICABLE. Markdown Viewer, XML Viewer, Number Base Converter, JSON Schema Validator, SVG Viewer and YAML Validator came after this pass and are not in the table.
 
 **Next action:** none for the pages. Still open: the founder's sign-off of the new text (`review.date`). A production deploy needs the founder.
 

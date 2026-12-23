@@ -809,4 +809,29 @@ export const claims: readonly Claim[] = [
     output: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path/></svg>',
     code: 'SVG_NAMESPACE_ADDED',
   },
+  // yaml-validator
+  ...(
+    [
+      ['no', 'YAML_11_BOOLEAN', 'false'],
+      ['0644', 'YAML_11_NUMBER', '420'],
+      ['22:22', 'YAML_11_NUMBER', '1342'],
+      ['1_000', 'YAML_11_NUMBER', '1000'],
+      ['3.10', 'YAML_DROPPED_ZERO', '3.1'],
+    ] as const
+  ).map(([input, code, message]) => ({ tool: 'yaml-validator', input, code, message })),
+  { tool: 'yaml-validator', input: 'port:8080', code: 'YAML_ONLY_TEXT' },
+  {
+    tool: 'yaml-validator',
+    input: 'a: 1\nport:8080\nb: 2',
+    quoted: false,
+    code: 'YAML_SYNTAX_ERROR',
+    message: 'Expected "key: value" mapping entry',
+  },
+  {
+    tool: 'yaml-validator',
+    input: 'schedule: "*/5 * * * *"',
+    contains: ['The YAML syntax is valid.'],
+  },
+  { tool: 'yaml-validator', input: 'a: b\n  - item', quoted: false, code: 'YAML_BAD_INDENT' },
+  { tool: 'yaml-validator', input: 'a: {b: 1\n}', quoted: false, contains: ['valid'] },
 ];
