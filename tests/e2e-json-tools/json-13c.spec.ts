@@ -22,7 +22,7 @@ test('json-viewer: accessible tree navigation, search, path copy, CSP, screensho
   await expect(ws).toHaveAttribute('data-status', 'success');
   await page.getByRole('button', { name: 'Expand level' }).click();
   await page.getByRole('button', { name: 'Expand level' }).click();
-  await expect(ws.locator('[data-json-tree]')).toContainText('90071992547409931234');
+  await expect(ws.locator('[data-tree]')).toContainText('90071992547409931234');
 
   // Filter + Copy path
   await page.getByLabel('Filter JSON tree').fill('price');

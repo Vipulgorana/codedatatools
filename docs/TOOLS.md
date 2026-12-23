@@ -22,14 +22,14 @@ Introduce a template only when at least two real tools need it.
 | `form-convert` | 2 | Unix Timestamp, Cron Parser, Number Base Converter | Small labelled inputs → structured result table; live as you type |
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
-| `tree` | 3 (specialized) | JSON Viewer | Custom renderer reusing scanner; WAI-ARIA tree; virtualised |
+| `tree` | 3 (specialized) | JSON Viewer, XML Viewer (draft) | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
 | `image` | Deferred | — | Not in launch catalogue |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (48 tools, 10 categories)
+## 3. Provisional catalogue (49 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -50,7 +50,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
 | JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
 
-### XML (`/xml-tools`) — 4
+### XML (`/xml-tools`) — 5, of which 1 is a draft
 Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).
 | Tool | Template | Cx |
 |---|---|---|
@@ -58,6 +58,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | XML Minifier | transform | M (preserve `xml:space="preserve"`, CDATA, mixed content) |
 | XML Validator | transform(report) | M |
 | XML to JSON | transform | M (document mapping conventions; same as JSON to XML inverse where possible) |
+| XML Viewer (draft) | tree | M (ADR-054; every copied XPath must select exactly its node) |
 
 ### SQL (`/sql-tools`) — 2
 | SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
@@ -269,6 +270,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **XML Minifier** — Out: whitespace between elements removed where not significant (a space on one line between two elements stays, white space with a line break is indentation); comments optionally removed. Edge: mixed content and `xml:space` preserved. Tests: infoset equality fixtures. Docs: what is considered insignificant.
 **XML Validator** — Out: well-formed or first error. Docs: explicitly "well-formedness check, not DTD/XSD validation". Tests: W3C XML conformance subset (licence check) or curated fixtures.
 **XML to JSON** — Opt: attribute prefix, text key, always-array option. No object gets the same key twice: on a clash the attribute becomes `@name` or the text `#text`, with a warning. Edge: mixed content, namespaces, repeated elements → arrays. Tests: fixtures; documented mapping inverse of JSON to XML where possible.
+**XML Viewer** (`tree`) — In: XML text or file. Out: collapsible tree of elements, attributes, namespace declarations, text, CDATA, comments, instructions and the XML declaration; copy XPath, value or source. How: shared XML parser, source ranges kept. Edge: default namespace → `*[local-name()='x']`, because a plain name matches nothing in XPath 1.0; text next to CDATA is one text node, as in the XPath data model; layout white space has no row. Err: first error with position; DOCTYPE refused. Sec: text nodes only. Lim: 10 MiB, 500,000 rows with attributes. Tests: every path evaluated by the browser's own XPath engine. Docs: prefixes, positions, what is left out.
 
 ### SQL
 **SQL Formatter** — In: SQL. Out: formatted SQL. Opt: dialect (standard, PostgreSQL, MySQL, SQL Server), keyword case, indent. How: in-house tokenizer (ADR-040). Edge: unknown syntax → formatter must not drop tokens (test: token sequence preserved ignoring whitespace). Err: library parse errors surfaced with location. Tests: token-preservation property; dialect fixtures. Docs: formatting only — not validation or execution.

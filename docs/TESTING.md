@@ -473,3 +473,17 @@ Audited the reference implementation before preview publication of `json-minifie
 - **Day boundaries:** expected values come from scanning each date with Python's `zoneinfo`: days of 23 and 25 hours, a skipped and a repeated midnight, a change at 00:01, a skipped calendar day and an offset with seconds.
 - **Browser:** `tests/e2e-yaml-advanced/yaml-advanced.spec.ts` covers the three features, a partly unreadable list, the download, 320 px and axe.
 - **Not covered:** physical devices and screen readers.
+
+## 38. XML Viewer and the shared tree workspace (2026-12-23)
+
+- **Scope:** the XML Viewer draft and the move of the JSON Viewer body to `TreeWorkspace.tsx` (ADR-054).
+- **Engine:** `src/engines/xml-viewer/index.test.ts` covers row kinds, white space, attribute normalization, XPath positions and namespaces, source ranges, the filter, 2,500 levels and the row limit.
+- **Browser:** `tests/e2e-xml-sql/xml-viewer.spec.ts` evaluates every generated path with the browser's own XPath engine and expects exactly the right node. It also covers copying, keyboard, errors, the worker, 320 px and axe. The JSON Viewer tests are unchanged except for one renamed test attribute.
+- **Benchmarks** (`tests/perf/xml-viewer.perf.ts`, Node 22.24 in a Linux container, median of 5):
+
+| Input | Build tree | Filter by value | Filter by path |
+|---|---:|---:|---:|
+| 128 KiB, 7,621 rows | 23.8 ms | 0.6 ms | 1.4 ms |
+| 10 MiB, 416,101 rows | 864 ms | 32 ms | 88 ms |
+
+- **Not covered:** screen readers, physical devices, and Firefox and WebKit, which run on `main`.

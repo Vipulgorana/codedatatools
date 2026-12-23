@@ -128,7 +128,7 @@ describe('search index payload', () => {
 
   it('fixture index has only metadata fields (no drafts, engines or docs)', () => {
     const idx = buildSearchIndex(fixtureRegistry());
-    expect(idx.tools).toHaveLength(48);
+    expect(idx.tools).toHaveLength(49);
     expect(Object.keys(idx.tools[0] ?? {}).sort()).toEqual(
       [
         'aliases',

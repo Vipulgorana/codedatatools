@@ -31,6 +31,7 @@ export const workspaceLoaders: Record<
   'xml-minifier': () => import('./XmlMinifier').then((m) => m.XmlMinifier),
   'xml-validator': () => import('./XmlValidator').then((m) => m.XmlValidator),
   'xml-to-json': () => import('./XmlToJson').then((m) => m.XmlToJson),
+  'xml-viewer': () => import('./XmlViewer').then((m) => m.XmlViewer),
   'sql-formatter': () => import('./SqlFormatter').then((m) => m.SqlFormatter),
   'sql-minifier': () => import('./SqlMinifier').then((m) => m.SqlMinifier),
   'base64-encoder': () => import('./Base64Encoder').then((m) => m.Base64Encoder),

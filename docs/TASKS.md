@@ -142,6 +142,8 @@ Ongoing.
 
 **Number Base Converter (founder, 2026-12-23: "continue with all the tools"):** built as a draft (TESTING.md, "Number Base Converter"). **Open, with the founder:** content review and approval to publish. On publishing: set the status, add the tool to the developer category text and link to it from Hex to Text and Binary Translator.
 
+**XML Viewer (founder approved building, 2026-12-23):** built as a draft (ADR-054, TESTING.md §38). **Open, with the founder:** content review and approval to publish. On publishing: set the status and the review data, name viewing in the XML category text, and link to it from XML Formatter, XML Validator and JSON Viewer.
+
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):
 
