@@ -32,7 +32,7 @@ export function UuidReader() {
           {isWrong
             ? 'This is not a UUID. It needs 32 hexadecimal digits, with or without the four hyphens.'
             : reading
-              ? `Version ${reading.version}`.replace(/^Version (Nil|Max|Not)/, '$1')
+              ? 'Valid UUID.'
               : 'Shows the version and, for versions 1, 6 and 7, the time it was created.'}
         </p>
       </div>

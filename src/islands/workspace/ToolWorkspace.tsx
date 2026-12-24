@@ -848,7 +848,7 @@ export function ToolWorkspace<O>({
                     label={
                       <>
                         <Icon name="history" size={16} />
-                        <span className="lg:max-xl:sr-only lg:@max-[40rem]:sr-only">History</span>
+                        <span className="lg:max-xl:sr-only lg:@max-[37rem]:sr-only">History</span>
                       </>
                     }
                   >

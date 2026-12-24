@@ -613,3 +613,12 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 
 - **Targets:** `tests/unit/open-in.test.ts`: fitting formats, order, and no crossing to pages with their own policy, compared with `public/_headers`.
 - **Browser:** `tests/e2e-workspace/open-in.spec.ts`: three tools in a row without a page load, Back and Forward with the inputs, no text in requests, storage or history, focus, axe, favorites, and a lost connection.
+
+## 58. Improvements to thirteen tools (2026-12-24)
+
+- **Quartz cron:** `src/engines/cron-quartz/index.test.ts`: every symbol, clock changes, and the same run times as standard cron after conversion in three time zones.
+- **HMAC:** compared with OpenSSL for keys around the block size, and with RFC 4231.
+- **UUID reader:** the examples of RFC 9562, appendix A.
+- **Passphrases:** size of the list, first and last word reachable, entropy.
+- **CSV:** nested names, clashes, uneven rows, and back from JSON to CSV.
+- **Browser:** `tests/e2e-generators-text/tool-extras.spec.ts`, `regex-tester.spec.ts` and `tests/e2e-yaml-advanced/cron-builder.spec.ts`, with axe.

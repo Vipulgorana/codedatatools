@@ -346,18 +346,21 @@ export function StatsWorkspace({
                 Wrap
               </ToolbarButton>
             </div>
-            <div className="h-[min(48dvh,380px)]">
-              <CodeEditor
-                ref={editorRef}
-                label={config.inputLabel}
-                language="plain"
-                wrap={wrap}
-                dark={dark}
-                placeholder={config.inputPlaceholder}
-                highlightMaxChars={limits.highlightMaxChars}
-                onChange={() => scheduleIfAuto()}
-                onSubmit={() => runAnalysis()}
-              />
+            {/* On wide screens as tall as the figures beside it. */}
+            <div className="relative h-[min(48dvh,380px)] lg:h-auto lg:min-h-[380px] lg:flex-1">
+              <div className="absolute inset-0">
+                <CodeEditor
+                  ref={editorRef}
+                  label={config.inputLabel}
+                  language="plain"
+                  wrap={wrap}
+                  dark={dark}
+                  placeholder={config.inputPlaceholder}
+                  highlightMaxChars={limits.highlightMaxChars}
+                  onChange={() => scheduleIfAuto()}
+                  onSubmit={() => runAnalysis()}
+                />
+              </div>
             </div>
           </div>
 

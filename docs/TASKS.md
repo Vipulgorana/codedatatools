@@ -275,3 +275,4 @@ Parallelisable (if a second person or founder time is available): content writin
 - **JSON Diff extras (Done, 2026-12-24):** lists by field or in any order, ignored fields, swap, report and JSON Patch. ADR-069, `docs/TESTING.md §55`.
 - **Editors (Done, 2026-12-24):** find and replace, folding, remembered settings, JSON Lines. ADR-070, ADR-071, `docs/TESTING.md §56`.
 - **Open in another tool in place (Done, 2026-12-24):** ADR-073, `docs/TESTING.md §57`.
+- **Thirteen tools (Done, 2026-12-24):** Regex Tester, JSON Formatter, JSON to TypeScript, JSON to XML, Cron Expression Parser, Unix Timestamp Converter, CSV to JSON, Hash Generator, URL Decoder, UUID Generator, Word Counter, Password Generator, Case Converter. Details per tool in `docs/TOOLS.md`. ADR-074, `docs/TESTING.md §58`.

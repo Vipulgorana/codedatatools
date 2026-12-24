@@ -51,7 +51,7 @@ const GROUPS: readonly { title: string; entries: readonly Entry[] }[] = [
 /** Short list of the syntax. A press puts the characters into the pattern. */
 export function RegexReference({ onInsert }: { onInsert: (text: string) => void }) {
   return (
-    <details className="group rounded-md border border-border bg-surface-secondary">
+    <details data-reference className="group rounded-md border border-border bg-surface-secondary">
       <summary className="flex min-h-control cursor-pointer list-none items-center gap-xs px-md py-xs text-label-md text-on-surface">
         <span className="inline-flex group-open:rotate-90">
           <Icon name="arrow_forward" size={18} />
