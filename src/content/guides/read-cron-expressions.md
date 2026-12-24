@@ -77,7 +77,7 @@ Clock changes cause trouble too. A job at 02:30 falls into the missing hour in s
 
 ## Lines with six fields
 
-Quartz, Spring and AWS EventBridge use the same idea with an extra field. Quartz and Spring put seconds first, and AWS puts a year last. Quartz and AWS also count Sunday as 1, not 0. A line copied from one of them into a crontab will fail or run at the wrong time. Characters such as `?`, `L`, `W` and `#` are another sign that the line was not written for standard cron.
+Quartz, Spring and AWS EventBridge use the same idea with an extra field. Quartz and Spring put seconds first, and AWS puts a year last. Quartz and AWS also count Sunday as 1, not 0. A line copied from one of them into a crontab will fail or run at the wrong time. Characters such as `?`, `L`, `W` and `#` are another sign that the line was not written for standard cron. To read a Quartz line, choose Quartz under Syntax in the [Cron Expression Parser](/cron-expression-parser).
 
 ## Read one step by step
 

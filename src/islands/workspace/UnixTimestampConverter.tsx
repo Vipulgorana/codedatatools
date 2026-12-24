@@ -17,18 +17,6 @@ import {
   type FormConvertOutput,
 } from './FormConvertWorkspace';
 
-const COMMON_TIMEZONES = [
-  { value: 'local', label: 'Browser local timezone' },
-  { value: 'UTC', label: 'UTC' },
-  { value: 'America/New_York', label: 'America/New_York' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles' },
-  { value: 'Europe/London', label: 'Europe/London' },
-  { value: 'Europe/Berlin', label: 'Europe/Berlin' },
-  { value: 'Asia/Kolkata', label: 'Asia/Kolkata' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo' },
-  { value: 'Australia/Sydney', label: 'Australia/Sydney' },
-] as const;
-
 /** "Start of day in Asia/Tokyo. " when the moments were moved, otherwise nothing. */
 function dayPrefix(day: TimestampDayMode, timeZone: string): string {
   return day === 'exact' ? '' : `${day === 'start' ? 'Start' : 'End'} of day in ${timeZone}. `;
@@ -99,11 +87,10 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
         ],
       },
       {
-        type: 'select',
+        type: 'zone',
         id: 'timeZone',
         label: 'Target timezone',
         default: 'UTC',
-        choices: COMMON_TIMEZONES,
       },
       {
         type: 'select',

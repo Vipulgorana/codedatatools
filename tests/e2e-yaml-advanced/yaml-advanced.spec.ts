@@ -14,6 +14,11 @@ async function gotoAndAssertCsp(page: Page, path: string, h1: string) {
   return res;
 }
 
+async function pickZone(page: Page, label: string, typed: string) {
+  await page.getByRole('combobox', { name: label }).fill(typed);
+  await page.keyboard.press('Enter');
+}
+
 async function checkAccessibilityAndResponsive(
   page: Page,
   projectName: string,
@@ -131,7 +136,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   await gotoAndAssertCsp(page, '/unix-timestamp-converter', 'Unix Timestamp Converter');
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await page.getByLabel('Unix timestamp or ISO 8601 date').fill('1772955000000');
-  await page.getByLabel('Target timezone').selectOption('America/New_York');
+  await pickZone(page, 'Target timezone', 'new york');
   await expect(page.locator('[data-panel="output"]')).toContainText('2026-03-08T07:30:00.000Z');
   await expect(page.locator('[data-panel="output"]')).toContainText('milliseconds');
   expect(
@@ -220,7 +225,7 @@ test('Unix Timestamp Converter handles microseconds, day boundaries and several 
   await expect(row('epochMicroseconds')).toContainText('1700000000123456');
 
   await input.fill('2026-03-08');
-  await page.getByLabel('Target timezone').selectOption('America/New_York');
+  await pickZone(page, 'Target timezone', 'new york');
   await page.getByLabel('Time of day').selectOption('start');
   await expect(row('epochSeconds')).toContainText('1772946000');
   await page.getByLabel('Time of day').selectOption('end');

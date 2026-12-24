@@ -31,7 +31,7 @@ options:
   - name: Input interpretation
     description: Auto, Seconds, Milliseconds, Microseconds or Date. Auto treats numbers of at least 100,000,000,000 as milliseconds and numbers of at least 100,000,000,000,000 as microseconds. It decides for each line separately.
   - name: Target timezone
-    description: UTC, your local zone or a listed city.
+    description: UTC, your local zone or any other zone that your browser knows. Type a city or region to find it.
   - name: Time of day
     description: As entered, Start of day or End of day. The day is the one in the target timezone.
 errorReference:

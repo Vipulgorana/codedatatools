@@ -1,5 +1,4 @@
-import type { Engine, EngineContext, EngineResult } from '../../workspace/contracts';
-import { parseDocConfigInput } from '../random-shared';
+import type { EngineContext, EngineResult } from '../../workspace/contracts';
 
 export interface CronOptions {
   timeZone?: string;
@@ -8,7 +7,7 @@ export interface CronOptions {
 }
 
 export interface CronFieldBreakdown {
-  id: 'minute' | 'hour' | 'dayOfMonth' | 'month' | 'dayOfWeek';
+  id: 'second' | 'minute' | 'hour' | 'dayOfMonth' | 'month' | 'dayOfWeek' | 'year';
   label: string;
   raw: string;
   values: number[];
@@ -115,7 +114,7 @@ function parseCronField(
     return {
       ok: false,
       code: 'CRON_UNSUPPORTED_DIALECT',
-      message: `Unsupported Quartz token in ${label} field ("${raw}"). Only 5-field POSIX cron syntax is supported (no ?, L, W, or #).`,
+      message: `Unsupported Quartz token in ${label} field ("${raw}"). Standard cron has no ?, L, W or #. Choose Quartz under Syntax for these.`,
     };
   }
 
@@ -281,6 +280,7 @@ interface ZonedParts {
   day: number;
   hour: number;
   minute: number;
+  second: number;
   weekday: number;
 }
 
@@ -301,6 +301,7 @@ function readZonedParts(fmt: Intl.DateTimeFormat, ms: number): ZonedParts {
   let day = 1;
   let hour = 0;
   let minute = 0;
+  let second = 0;
   let weekday = 0;
   for (const p of parts) {
     if (p.type === 'year') year = Number.parseInt(p.value, 10);
@@ -308,9 +309,59 @@ function readZonedParts(fmt: Intl.DateTimeFormat, ms: number): ZonedParts {
     else if (p.type === 'day') day = Number.parseInt(p.value, 10);
     else if (p.type === 'hour') hour = Number.parseInt(p.value, 10) % 24;
     else if (p.type === 'minute') minute = Number.parseInt(p.value, 10);
+    else if (p.type === 'second') second = Number.parseInt(p.value, 10);
     else if (p.type === 'weekday') weekday = WEEKDAY_SHORT[p.value] ?? 0;
   }
-  return { year, month, day, hour, minute, weekday };
+  return { year, month, day, hour, minute, second, weekday };
+}
+
+export interface CronZone {
+  name: string;
+  read: (ms: number) => ZonedParts;
+  display: (ms: number) => string;
+}
+
+/** `unknown` holds the name when the browser does not know the zone. */
+export function openCronZone(
+  wanted: string | undefined,
+  withSeconds: boolean,
+): CronZone | { unknown: string } {
+  const timeZone =
+    wanted && wanted !== 'local'
+      ? wanted
+      : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'short',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hourCycle: 'h23',
+    });
+    const display = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(withSeconds && { second: '2-digit' }),
+      hourCycle: 'h23',
+      timeZoneName: 'shortOffset',
+    });
+    return {
+      name: timeZone,
+      read: (ms) => readZonedParts(parts, ms),
+      display: (ms) => display.format(ms),
+    };
+  } catch {
+    return { unknown: timeZone };
+  }
 }
 
 export function parseCronExpression(
@@ -375,7 +426,7 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'CRON_UNSUPPORTED_DIALECT',
-          message: `Found ${parts.length} fields (Quartz/AWS style with seconds or year). This tool supports standard 5-field POSIX expressions only (minute hour day-of-month month day-of-week).`,
+          message: `Found ${parts.length} fields (Quartz/AWS style with seconds or year). Choose Quartz under Syntax for these. Standard cron has 5 fields (minute hour day-of-month month day-of-week).`,
           line: 1,
           column: 1,
           offset: 0,
@@ -508,43 +559,15 @@ export function parseCronExpression(
   }
 
   const count = Math.min(25, Math.max(1, Math.trunc(options.count ?? 5)));
-  const timeZone =
-    options.timeZone && options.timeZone !== 'local'
-      ? options.timeZone
-      : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-
-  let fmtParts: Intl.DateTimeFormat;
-  let fmtDisplay: Intl.DateTimeFormat;
-  try {
-    fmtParts = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      weekday: 'short',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hourCycle: 'h23',
-    });
-    fmtDisplay = new Intl.DateTimeFormat('en-CA', {
-      timeZone,
-      weekday: 'short',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      timeZoneName: 'shortOffset',
-    });
-  } catch {
+  const zone = openCronZone(options.timeZone, false);
+  if ('unknown' in zone) {
     return {
       ok: false,
       diagnostics: [
         {
           severity: 'error',
           code: 'CRON_INVALID_TIMEZONE',
-          message: `Unknown IANA timezone "${timeZone}".`,
+          message: `Unknown IANA timezone "${zone.unknown}".`,
           line: 1,
           column: 1,
           offset: 0,
@@ -552,6 +575,7 @@ export function parseCronExpression(
       ],
     };
   }
+  const timeZone = zone.name;
 
   const minSet = new Set(fMin.values);
   const hourSet = new Set(fHour.values);
@@ -598,7 +622,7 @@ export function parseCronExpression(
   const nextRuns: string[] = [];
 
   while (nextRuns.length < count && cursorMs <= maxCursorMs) {
-    const z = readZonedParts(fmtParts, cursorMs);
+    const z = zone.read(cursorMs);
 
     if (!monSet.has(z.month)) {
       const stepMins = z.minute > 0 ? 60 - z.minute : z.day < 28 ? 6 * 60 : 60;
@@ -623,7 +647,7 @@ export function parseCronExpression(
     }
 
     if (minSet.has(z.minute)) {
-      nextRuns.push(fmtDisplay.format(new Date(cursorMs)));
+      nextRuns.push(zone.display(cursorMs));
     }
     cursorMs += 60_000;
   }
@@ -657,19 +681,3 @@ export function parseCronExpression(
     diagnostics: [],
   };
 }
-
-export const engine: Engine<CronOptions | undefined> = (input, options, ctx) => {
-  if (!options && (input.startsWith('{') || input.includes('expression='))) {
-    const cfg = parseDocConfigInput(input);
-    const expr = cfg['expression'] ?? input;
-    return parseCronExpression(
-      expr,
-      {
-        ...(cfg['timeZone'] ? { timeZone: cfg['timeZone'] } : {}),
-        ...(cfg['count'] ? { count: Number(cfg['count']) } : {}),
-      },
-      ctx,
-    );
-  }
-  return parseCronExpression(input, options ?? {}, ctx);
-};

@@ -1,18 +1,17 @@
 import { parseCronExpression, type CronParseData } from '../../engines/cron-parse';
+import {
+  parseQuartzExpression,
+  quartzToStandard,
+  standardToQuartz,
+} from '../../engines/cron-quartz';
 import { CronBuilder } from './CronBuilder';
-import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorkspace';
+import {
+  FormConvertWorkspace,
+  type FormConvertConfig,
+  type FormValues,
+} from './FormConvertWorkspace';
 
-const COMMON_TIMEZONES = [
-  { value: 'UTC', label: 'UTC' },
-  { value: 'local', label: 'Browser local timezone' },
-  { value: 'America/New_York', label: 'America/New_York' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles' },
-  { value: 'Europe/London', label: 'Europe/London' },
-  { value: 'Europe/Berlin', label: 'Europe/Berlin' },
-  { value: 'Asia/Kolkata', label: 'Asia/Kolkata' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo' },
-  { value: 'Australia/Sydney', label: 'Australia/Sydney' },
-] as const;
+const isQuartz = (values: FormValues) => values['dialect'] === 'quartz';
 
 export function CronParser({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
@@ -25,17 +24,35 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
       {
         type: 'text',
         id: 'expression',
-        label: '5-field POSIX cron expression or @shortcut',
+        label: (values) =>
+          isQuartz(values)
+            ? 'Quartz expression with 6 or 7 fields'
+            : '5-field POSIX cron expression or @shortcut',
         default: '*/15 9-17 * * 1-5',
         placeholder: 'minute hour day-of-month month day-of-week',
         monospace: true,
       },
       {
         type: 'select',
+        id: 'dialect',
+        label: 'Syntax',
+        default: 'standard',
+        choices: [
+          { value: 'standard', label: 'Standard cron (5 fields)' },
+          { value: 'quartz', label: 'Quartz (6 or 7 fields)' },
+        ],
+        // Keeps the schedule where the other syntax can express it.
+        onChoose: (values) => {
+          const typed = String(values['expression'] ?? '');
+          const same = isQuartz(values) ? standardToQuartz(typed) : quartzToStandard(typed);
+          return same === null ? {} : { expression: same };
+        },
+      },
+      {
+        type: 'zone',
         id: 'timeZone',
         label: 'Timezone',
         default: 'UTC',
-        choices: COMMON_TIMEZONES,
       },
       {
         type: 'number',
@@ -46,21 +63,24 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
         max: 25,
       },
     ],
-    extra: (vals, set) => (
-      <CronBuilder
-        expression={String(vals['expression'] ?? '')}
-        onChange={(expression) => set({ expression })}
-      />
-    ),
+    extra: (vals, set) =>
+      isQuartz(vals) ? null : (
+        <CronBuilder
+          expression={String(vals['expression'] ?? '')}
+          onChange={(expression) => set({ expression })}
+        />
+      ),
     convert: (vals) => {
       const expr = String(vals['expression'] ?? '');
       const timeZone = String(vals['timeZone'] ?? 'UTC');
       const count = Number(vals['count'] ?? 5);
-      const res = parseCronExpression(expr, { timeZone, count });
+      const quartz = isQuartz(vals);
+      const res = (quartz ? parseQuartzExpression : parseCronExpression)(expr, { timeZone, count });
       if (!res.ok) {
         return { ok: false, message: res.diagnostics[0]?.message ?? 'Invalid cron expression.' };
       }
       const d = res.data as CronParseData;
+      const other = quartz ? quartzToStandard(expr) : standardToQuartz(expr);
       return {
         ok: true,
         ...(d.note ? { info: d.note } : {}),
@@ -68,14 +88,27 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
           { id: 'description', label: 'Human summary', value: d.description },
           {
             id: 'normalized',
-            label: '5-field POSIX form',
+            label: quartz ? 'Quartz form' : '5-field POSIX form',
             value: d.normalized,
             monospace: true,
           },
+          ...(other === null
+            ? []
+            : [
+                {
+                  id: 'other',
+                  label: quartz ? 'Same in standard cron' : 'Same in Quartz',
+                  value: other,
+                  monospace: true,
+                },
+              ]),
           ...d.fields.map((f) => ({
             id: f.id,
             label: f.label,
-            value: `${f.raw} -> [${f.values.slice(0, 12).join(', ')}${f.values.length > 12 ? ', …' : ''}] (${f.values.length} values)`,
+            value:
+              f.values.length === 0
+                ? f.raw
+                : `${f.raw} -> [${f.values.slice(0, 12).join(', ')}${f.values.length > 12 ? ', …' : ''}] (${f.values.length} values)`,
             monospace: true,
           })),
         ],
