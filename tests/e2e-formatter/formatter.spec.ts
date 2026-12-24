@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
 import { chooseSetting, clearAll, switchSetting } from '../support/settings';
+import { switchTheme } from '../support/theme';
 
 test('draft candidate, strict CSP, indentation options, errors, limits, reset and prefs', async ({
   page,
@@ -156,13 +157,13 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     .analyze();
   expect(lightViolations.violations.map((v) => v.id)).toEqual([]);
 
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await switchTheme(page, 'dark');
   await shot('dark');
   const darkViolations = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(darkViolations.violations.map((v) => v.id)).toEqual([]);
-  await page.emulateMedia({ colorScheme: 'light' });
+  await switchTheme(page, 'light');
 
   // Stale output protection
   await showTab('Input JSON');

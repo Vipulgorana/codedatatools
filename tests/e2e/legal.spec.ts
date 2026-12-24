@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
+import { startInTheme } from '../support/theme';
 
 /** Section links that worked before the sections were renamed (2026-12-22), in page order. */
 const OLD_ANCHORS = {
@@ -57,7 +58,7 @@ for (const [path, anchors] of Object.entries(OLD_ANCHORS)) {
 
     for (const colorScheme of ['light', 'dark'] as const)
       test(`reflows from 320 to 1440 px and passes axe (${colorScheme})`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme });
+        await startInTheme(page, colorScheme);
         for (const width of [320, 375, 390, 768, 1024, 1280, 1440]) {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(path);

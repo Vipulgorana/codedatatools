@@ -1,5 +1,6 @@
 import { test } from '../e2e/fixtures';
 import { open, setInput, workspace } from './helpers';
+import { startInTheme } from '../support/theme';
 
 /** Screenshots for comparison with design/mockups (set CDT_SHOTS=1). Output: test-results/workspace-shots/. */
 test.skip(!process.env['CDT_SHOTS'], 'screenshot run only (set CDT_SHOTS=1)');
@@ -11,7 +12,7 @@ const SAMPLE =
 for (const scheme of ['light', 'dark'] as const) {
   test(`shots ${scheme}`, async ({ page }, info) => {
     const m = info.project.name;
-    await page.emulateMedia({ colorScheme: scheme });
+    await startInTheme(page, scheme);
     await open(page, '?debounce=50');
     await page.screenshot({ path: `${dir}/${m}-${scheme}-1-empty.png`, fullPage: true });
     await setInput(page, SAMPLE);

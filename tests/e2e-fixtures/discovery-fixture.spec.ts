@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { startInTheme } from '../support/theme';
 
 const PAGES = {
   home: '/dev/preview/home',
@@ -89,7 +90,7 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
 
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe WCAG 2.2 A/AA + screenshots (${scheme})`, async ({ page }, info) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await startInTheme(page, scheme);
       for (const [name, path] of Object.entries(PAGES)) {
         await page.goto(path);
         const r = await new AxeBuilder({ page })

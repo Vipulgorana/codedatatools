@@ -4,7 +4,7 @@
  * CodeDataTools design tokens — single source (docs/DESIGN.md §3).
  * Provenance per value: [R] retrieved from Stitch · [C] contrast correction (founder-approved, Prompt 04)
  * · [P] proposed. Each colour is defined ONCE with light-dark(); the active scheme comes from
- * `color-scheme` (system by default; `.light` / `.dark` on <html> override — wired in Prompt 07).
+ * `color-scheme` (light by default, `.dark` on <html> when the visitor switches; ADR-064).
  */
 
 /* ---------- Fonts (self-hosted, OFL-1.1; see public/fonts/LICENSE-*) ---------- */
@@ -50,9 +50,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 }
-/* On <html> (Prompt 07 theme setting) or on any subtree (dev showcase). light-dark() resolves
+/* On <html> (theme toggle) or on any subtree (dev showcase). light-dark() resolves
    per element, so tokens follow the nearest color-scheme. */
 .light {
   color-scheme: light;
@@ -936,17 +936,14 @@ body:has(.cdt-sheet[open]) {
 }
 
 /* ---------- Theme toggle & mobile menu (progressive enhancement; html.js set by theme-init.js) ---------- */
-.cdt-theme-icon-light,
 .cdt-theme-icon-dark,
 .cdt-menu-open-icon {
   display: none;
 }
-html[data-theme-pref='light'] .cdt-theme-icon-system,
-html[data-theme-pref='dark'] .cdt-theme-icon-system,
+html[data-theme-pref='dark'] .cdt-theme-icon-light,
 [aria-expanded='true'] > .cdt-menu-closed-icon {
   display: none;
 }
-html[data-theme-pref='light'] .cdt-theme-icon-light,
 html[data-theme-pref='dark'] .cdt-theme-icon-dark,
 [aria-expanded='true'] > .cdt-menu-open-icon {
   display: inline-block;

@@ -123,14 +123,12 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
 
     if (SHOTS && info.project.name === 'chromium') {
       await page.screenshot({ path: `${shotDir}/desktop-light-success.png` });
-      await page.emulateMedia({ colorScheme: 'dark' });
       await page
         .locator('[data-theme-toggle]')
         .first()
         .click()
         .catch(() => undefined);
       await page.screenshot({ path: `${shotDir}/desktop-dark-success.png` });
-      await page.emulateMedia({ colorScheme: 'light' });
       await page
         .locator('[data-theme-toggle]')
         .first()

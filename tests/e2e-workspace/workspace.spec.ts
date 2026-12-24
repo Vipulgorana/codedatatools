@@ -13,6 +13,7 @@ import {
   workspace,
 } from './helpers';
 import { switchSetting } from '../support/settings';
+import { startInTheme, switchTheme } from '../support/theme';
 
 test.describe('states and processing', () => {
   test('empty → success with real byte stats, in a worker, under the production CSP', async ({
@@ -292,14 +293,14 @@ test.describe('worker threshold and inline path', () => {
 test.describe('themes', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`editor colours follow the ${scheme} theme live`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await startInTheme(page, scheme);
       await open(page);
       const bg = () =>
         input(page).evaluate(
           (el) => getComputedStyle(el.closest('.cm-editor') ?? el).backgroundColor,
         );
       const first = await bg();
-      await page.emulateMedia({ colorScheme: scheme === 'light' ? 'dark' : 'light' });
+      await switchTheme(page, scheme === 'light' ? 'dark' : 'light');
       await expect.poll(bg).not.toBe(first);
     });
   }
@@ -395,7 +396,7 @@ test.describe('layout, a11y and privacy', () => {
       page,
     }) => {
       const { default: AxeBuilder } = await import('@axe-core/playwright');
-      await page.emulateMedia({ colorScheme: scheme });
+      await startInTheme(page, scheme);
       await open(page, '?debounce=50');
       const scan = async () =>
         (

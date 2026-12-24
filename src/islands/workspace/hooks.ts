@@ -17,27 +17,19 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-function effectiveDark(): boolean {
-  const classes = document.documentElement.classList;
-  if (classes.contains('dark')) return true;
-  if (classes.contains('light')) return false;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+function isDark(): boolean {
+  return document.documentElement.classList.contains('dark');
 }
 
-/** Effective colour scheme: the saved theme class on <html>, else the OS preference (live). */
+/** Whether the dark theme is on, followed live from the class on <html> (ADR-064). */
 export function useDarkMode(): boolean {
-  const [dark, setDark] = useState(effectiveDark);
+  const [dark, setDark] = useState(isDark);
   useEffect(() => {
-    const update = () => setDark(effectiveDark());
+    const update = () => setDark(isDark());
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener('change', update);
     update();
-    return () => {
-      observer.disconnect();
-      mq.removeEventListener('change', update);
-    };
+    return () => observer.disconnect();
   }, []);
   return dark;
 }

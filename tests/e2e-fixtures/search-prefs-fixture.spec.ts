@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { startInTheme } from '../support/theme';
 
 const HOME = '/dev/preview/home';
 const TOOLS = '/dev/preview/tools';
@@ -227,7 +228,7 @@ test.describe('mobile homepage', () => {
 test.describe('accessibility & screenshots', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe with palette open and on /tools controls (${scheme})`, async ({ page }, info) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await startInTheme(page, scheme);
       await page.goto(TOOLS);
       await page.locator('[data-favorite-toggle="json-minifier"]').click();
       const tools = await new AxeBuilder({ page })
