@@ -19,7 +19,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['image-resizer', 'image-converter', 'svg-to-png', 'image-to-base64'],
+  relatedToolIds: ['image-resizer', 'image-converter', 'images-to-pdf', 'svg-to-png'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

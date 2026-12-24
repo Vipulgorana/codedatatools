@@ -51,7 +51,13 @@ const EXPECTED: Record<string, string[]> = {
     'HTML Entity Decoder',
   ],
   'css-tools': ['Color Converter', 'CSS Formatter', 'CSS Minifier'],
-  'image-tools': ['Image Converter', 'Image Compressor', 'Image Resizer', 'Image Color Picker'],
+  'image-tools': [
+    'Image Converter',
+    'Image Compressor',
+    'Image Resizer',
+    'Image Color Picker',
+    'Images to PDF',
+  ],
   'generator-tools': [
     'UUID Generator',
     'Password Generator',
@@ -74,8 +80,8 @@ const EXPECTED: Record<string, string[]> = {
 const DRAFTS = ['html-minifier'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 63 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(63);
+  it('contains exactly the 64 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(64);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -115,6 +121,7 @@ describe('real catalogue', () => {
       'image-converter',
       'image-resizer',
       'image-to-base64',
+      'images-to-pdf',
       'json-diff',
       'json-escape',
       'json-formatter',
@@ -161,10 +168,10 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(62 + 11);
+    expect(slugs).toHaveLength(63 + 11);
     for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(62);
+    expect(getTotalCount(registry)).toBe(63);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
       'json-tools': 17,
@@ -173,13 +180,13 @@ describe('real catalogue', () => {
       'encoding-tools': 9,
       'html-tools': 7,
       'css-tools': 4,
-      'image-tools': 8,
+      'image-tools': 9,
       'generator-tools': 4,
       'text-tools': 6,
       'yaml-tools': 4,
       'developer-tools': 6,
     });
-    expect(toSearchRecords(registry)).toHaveLength(62);
+    expect(toSearchRecords(registry)).toHaveLength(63);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

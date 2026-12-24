@@ -111,7 +111,7 @@ export const categories = [
     name: 'Image Tools',
     icon: 'image',
     intro:
-      'Utilities for converting, compressing and resizing JPEG, PNG and WebP images, and for reading colors from them. The images are processed on your device.',
+      'Utilities for converting, compressing and resizing JPEG, PNG and WebP images, for putting them into a PDF, and for reading colors from them. The images are processed on your device.',
     shortDescription: 'Convert, compress and resize images, and pick colors from them.',
     seo: {
       title: 'Image Tools: Convert, Compress, Resize',

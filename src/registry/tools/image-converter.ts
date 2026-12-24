@@ -23,7 +23,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['image-compressor', 'image-resizer', 'svg-to-png', 'image-to-base64'],
+  relatedToolIds: ['image-compressor', 'image-resizer', 'images-to-pdf', 'svg-to-png'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

@@ -7,6 +7,7 @@ heading: Which image tool do you need?
 | Open a WebP or AVIF file in a program that refuses it | [Image Converter](/image-converter) |
 | Get a photo under a limit such as 200 KB | [Image Compressor](/image-compressor) |
 | Get an exact width and height | [Image Resizer](/image-resizer) |
+| Send several photos or scans as one file | [Images to PDF](/images-to-pdf) |
 | Know the hex code of a color in a screenshot | [Image Color Picker](/image-color-picker) |
 | Turn a drawing into pixels | [SVG to PNG](/svg-to-png) |
 | Put a small icon straight into HTML or CSS | [Image to Base64](/image-to-base64) |

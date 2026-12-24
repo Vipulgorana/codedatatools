@@ -16,7 +16,7 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
     const featured = page.locator('section[aria-labelledby="featured-title"] [data-tool-card]');
     await expect(featured).toHaveCount(11); // tools flagged featured in the registry (≤ 12)
-    await expect(page.getByRole('link', { name: /All 63 tools/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /All 64 tools/ })).toHaveAttribute(
       'href',
       '/tools',
     );
@@ -29,12 +29,12 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
 
   test('/tools: every tool once, grouped by primary category, alphabetical', async ({ page }) => {
     await page.goto(PAGES.tools);
-    await expect(page.getByText('Browse all 63 tools across 11 categories.')).toBeVisible();
+    await expect(page.getByText('Browse all 64 tools across 11 categories.')).toBeVisible();
     const ids = await page
       .locator('[data-tool-card]')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-tool-card')));
-    expect(ids).toHaveLength(63);
-    expect(new Set(ids).size).toBe(63);
+    expect(ids).toHaveLength(64);
+    expect(new Set(ids).size).toBe(64);
     const jsonNames = await page.locator('#json-tools [data-tool-card] h3').allInnerTexts();
     expect(jsonNames).toEqual(
       [...jsonNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),

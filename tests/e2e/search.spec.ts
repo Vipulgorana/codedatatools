@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-/** Production build: palette searches the real published index (62 tools; the draft is excluded). */
+/** Production build: palette searches the real published index (63 tools; the draft is excluded). */
 test.describe('command palette — production catalogue', () => {
   test('index is fetched only on open; lists published tool; Esc restores focus', async ({
     page,
@@ -60,7 +60,7 @@ test.describe('command palette — production catalogue', () => {
     expect(res.headers()['x-robots-tag']).toContain('noindex');
     const data = await res.json();
     expect(data.v).toBe(1);
-    expect(data.tools).toHaveLength(62);
+    expect(data.tools).toHaveLength(63);
     expect(data.tools.every((t: { draft?: boolean }) => t.draft === undefined)).toBe(true);
     expect(data.categories.map((c: { id: string }) => c.id)).toEqual([
       'json-tools',

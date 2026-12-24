@@ -15,7 +15,13 @@ const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
 const CANARY = 'CANARY7f3a';
 const MARKUP = `<img src=x onerror="window.__cdtXss=1"><script>window.__cdtXss=1</script>${CANARY}`;
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" onload="window.__cdtXss=1"><script>window.__cdtXss=1</script><image href="/${CANARY}.png"/><text>${CANARY}</text></svg>`;
-const IMAGE_TOOLS = ['image-converter', 'image-compressor', 'image-resizer', 'image-color-picker'];
+const IMAGE_TOOLS = [
+  'image-converter',
+  'image-compressor',
+  'image-resizer',
+  'image-color-picker',
+  'images-to-pdf',
+];
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 const PAYLOADS: Record<string, string> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
@@ -47,7 +53,7 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(62);
+  expect(TOOLS).toHaveLength(63);
 });
 
 // HTML Viewer renders its input on purpose; tests/e2e-html-css/html-viewer.spec.ts covers it (ADR-050).

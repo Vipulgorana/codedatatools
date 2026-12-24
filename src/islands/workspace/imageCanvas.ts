@@ -1,5 +1,7 @@
 /** Drawing and writing images with the browser's own canvas (ADR-062). Nothing leaves the page. */
-import type { PaletteRequest, PaletteResponse } from '../../engines/png-palette/worker';
+import type { PdfImage } from '../../engines/pdf-images';
+import type { RowsRequest } from '../../engines/pdf-images/worker';
+import type { PaletteRequest } from '../../engines/png-palette/worker';
 import {
   describeImage,
   detectImage,
@@ -148,34 +150,62 @@ export async function encodeCanvas(
   return blob;
 }
 
-/** A PNG with at most `colors` colors, made in a worker. */
-export function encodePalette(
+/** One task in a worker of its own, which ends with the task. Workers answer `bytes` or `error`. */
+function inWorker<Request extends { data: Uint8ClampedArray }>(
+  worker: Worker,
+  request: Request,
+  signal: AbortSignal,
+): Promise<Uint8Array<ArrayBuffer>> {
+  return new Promise((resolve, reject) => {
+    const fail = () => {
+      worker.terminate();
+      reject(new ImageProblem('The image could not be made. Reload the page and try again.'));
+    };
+    if (signal.aborted) return fail();
+    signal.addEventListener('abort', fail, { once: true });
+    worker.onerror = fail;
+    worker.onmessage = (event: MessageEvent<{ bytes?: Uint8Array<ArrayBuffer> }>) => {
+      if (!event.data.bytes) return fail();
+      signal.removeEventListener('abort', fail);
+      worker.terminate();
+      resolve(event.data.bytes);
+    };
+    worker.postMessage(request, [request.data.buffer]);
+  });
+}
+
+function readPixels(canvas: HTMLCanvasElement): Uint8ClampedArray {
+  const context = canvas.getContext('2d');
+  if (!context) throw new ImageProblem(TOO_LARGE_TO_DRAW);
+  return context.getImageData(0, 0, canvas.width, canvas.height).data;
+}
+
+/** A PNG with at most `colors` colors. */
+export async function encodePalette(
   canvas: HTMLCanvasElement,
   colors: number,
   signal: AbortSignal,
 ): Promise<Blob> {
   const { width, height } = canvas;
-  const context = canvas.getContext('2d');
-  if (!context) return Promise.reject(new ImageProblem(TOO_LARGE_TO_DRAW));
-  const { data } = context.getImageData(0, 0, width, height);
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('../../engines/png-palette/worker.ts', import.meta.url), {
-      type: 'module',
-    });
-    const fail = () => {
-      worker.terminate();
-      reject(new ImageProblem('The PNG could not be made. Reload the page and try again.'));
-    };
-    signal.addEventListener('abort', fail, { once: true });
-    worker.onerror = fail;
-    worker.onmessage = ({ data: answer }: MessageEvent<PaletteResponse>) => {
-      if ('error' in answer) return fail();
-      signal.removeEventListener('abort', fail);
-      worker.terminate();
-      resolve(new Blob([answer.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
-    };
-    worker.postMessage({ data, width, height, colors } satisfies PaletteRequest, [data.buffer]);
+  const request: PaletteRequest = { data: readPixels(canvas), width, height, colors };
+  const worker = new Worker(new URL('../../engines/png-palette/worker.ts', import.meta.url), {
+    type: 'module',
   });
+  return new Blob([await inWorker(worker, request, signal)], { type: 'image/png' });
+}
+
+/** The pixels without loss, for a PDF. */
+export async function encodePdfRows(
+  canvas: HTMLCanvasElement,
+  signal: AbortSignal,
+): Promise<PdfImage> {
+  const { width, height } = canvas;
+  const request: RowsRequest = { data: readPixels(canvas), width };
+  const worker = new Worker(new URL('../../engines/pdf-images/worker.ts', import.meta.url), {
+    type: 'module',
+  });
+  const bytes = await inWorker(worker, request, signal);
+  return { width, height, components: 3, coding: 'zlib', bytes };
 }
 
 /** A picture with smooth areas, sharp edges and a transparent corner, so that every setting shows. */

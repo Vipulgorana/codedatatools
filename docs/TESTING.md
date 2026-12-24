@@ -568,3 +568,10 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Engines:** `image-output`, `image-convert`, `image-resize`, `image-compress`, `image-colors`, `png-palette` and `zip-store`. The palette PNG is read back by a small reader written from the specification; ZIP checksums are compared with Node's zlib.
 - **Browser:** `tests/e2e-encoding/image-editing.spec.ts` reads the saved files: format, size, pixels, background, ZIP content, removed photo details, rotation, a size limit, a file that cannot shrink, wrong files, paste, keyboard picking, 320 px and axe.
 - **Not covered:** a physical phone, its canvas limit, and very large sets.
+
+## 51. Images to PDF (2026-12-24)
+
+- **Engine:** the `pdf-images` tests check every offset in the cross-reference table, every stream length, the page layouts, the PNG filters by undoing them, and the JPEG reader with rotated, CMYK, wide-color, cut-off and extended files.
+- **Browser:** `tests/e2e-encoding/images-to-pdf.spec.ts` saves a PDF and checks page order, sizes, unchanged JPEG data, removed photo details, exact PNG pixels, a rotated photo, the smaller file, refusals, 320 px and axe.
+- **By hand:** a saved file was drawn with Poppler and compared with the preview.
+- **Not covered:** printing, Adobe Acrobat, and sets that fill the memory of a phone.

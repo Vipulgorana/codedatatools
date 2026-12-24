@@ -601,3 +601,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** WebAssembly encoders (MozJPEG, OxiPNG, libavif) give smaller files, but each adds a dependency, hundreds of kilobytes and a CSP change. HEIC input needs a large LGPL library. Both can be decided later.
 
 **Consequences.** Files differ a little between browsers. Metadata, color profiles and animation are lost, and the pages say so. The limits of 30 files and 50 MB are chosen, not measured.
+
+## ADR-063 Images to PDF: in-house PDF writer — Proposed (founder approved the tool, 2026-12-24; Prompt 26)
+
+**Context.** The founder approved one PDF tool. It only has to write pages with one image each.
+
+**Decision.**
+1. `src/engines/pdf-images` writes the file: catalog, pages, one image and one drawing instruction per page, cross-reference table. No text, fonts, links, scripts or document details, so no title, author or date.
+2. A JPEG goes in unchanged (`DCTDecode`) after its metadata segments, and everything after its end, are removed. It is drawn again at quality 0.95 when it has a rotation note, a color profile other than sRGB, CMYK, or a coding that PDF readers do not know.
+3. PNG, GIF, BMP and ICO keep every pixel: PNG row filters and zlib, in a worker. WebP and AVIF become JPEG, because PDF has no such formats. Transparent parts become white.
+4. "Smaller file" limits the longest side to 2,000 pixels and uses JPEG at 0.75.
+5. The image checks, the canvas and the limits per file of `ADR-062` apply. A PDF has at most 100 images.
+6. The tool lives in Image Tools. A PDF category would need more members and a separate founder decision.
+
+**Alternatives.** `pdf-lib` and jsPDF can do much more than this page needs, and each is a new dependency.
+
+**Consequences.** The tool cannot open, merge or edit PDF files. The limit of 100 images is chosen, not measured.

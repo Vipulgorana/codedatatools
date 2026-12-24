@@ -23,13 +23,13 @@ Introduce a template only when at least two real tools need it.
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
 | `tree` | 3 (specialized) | JSON Viewer, XML Viewer | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
-| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker | Image files in, image files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062) |
+| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF | Image files in, image files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062) |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (63 tools, 11 categories)
+## 3. Provisional catalogue (64 tools, 11 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -92,11 +92,12 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | CSS Minifier | transform | M | `csso` or Lightning CSS WASM (candidates) | Must not change cascade semantics; document what is removed |
 | Color Converter | form-convert | S | in-house (ADR-059) | HEX, RGB, HSL, OKLCH with alpha; WCAG 2 contrast ratio; colors outside sRGB lose chroma, with a note |
 
-### Images (`/image-tools`) — 4
+### Images (`/image-tools`) — 5
 | Image Converter | image | M | browser canvas (ADR-062) | JPEG, PNG, WebP out; transparency, animation and metadata losses stated |
 | Image Compressor | image | M | browser canvas; in-house palette PNG in a worker | Quality search for a size limit; never returns a larger file |
 | Image Resizer | image | M | browser canvas | Halves large images step by step; fit, crop or stretch |
 | Image Color Picker | image | S | in-house, shared with Color Converter | Area average; works from the keyboard; main colors |
+| Images to PDF | image | M | in-house PDF writer (ADR-063) | JPEG data unchanged where possible; page size, margin, order |
 
 ### Generators (`/generator-tools`) — 4
 | UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
@@ -327,6 +328,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Password Generator** — Out: passwords. Opt: length (8–128), character classes, exclude ambiguous, require each selected class, count. How: `crypto.getRandomValues` + rejection sampling. Sec: never `Math.random`; not stored; no network. Tests: distribution sanity (statistical, seeded where possible), class requirements, no modulo bias (unit on sampler). Docs: entropy estimate formula shown (computed).
 **Image Converter, Compressor, Resizer** (`image`) — In: up to 30 PNG, JPEG, WebP, GIF, AVIF, BMP or ICO files of 50 MB and 50 million pixels. Out: PNG, JPEG or WebP, singly or as ZIP. Edge: browsers without WebP output (Safari), canvas limits of phones, rotation notes, animation, names that repeat, files that would grow. Tests: engines for sizes, names, ZIP, palette PNG and the size search; browser tests read the saved files. Docs: what is lost.
 **Image Color Picker** (`image`) — In: one image. Out: HEX, RGB, HSL, OKLCH of a pixel or an average; six main colors; a list of picked colors. Keyboard: arrows, Shift, Enter.
+**Images to PDF** (`image`) — In: up to 100 images, as above. Out: one PDF, one image per page. Opt: page size, orientation, margin, full quality or smaller file. Edge: JPEG with rotation note, CMYK, other color profile or data after its end; transparency. Tests: offsets and lengths of the PDF, PNG filters, JPEG parser; browser test saves and checks a PDF. Docs: no OCR, no opening of PDF files.
 **Lorem Ipsum Generator** (`generate`) — Out: sentences built at random from the passage's words. Opt: unit (100 paragraphs, 500 sentences, 10,000 words), familiar start, `<p>` tags. Tests: exact counts, no word twice in a row. Docs: when real text is better.
 **Random String Generator** — Opt: charset presets/custom, length, count. Shares sampler. Tests/Docs as above, noting not for cryptographic keys unless length/charset adequate (entropy shown).
 

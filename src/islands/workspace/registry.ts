@@ -75,6 +75,7 @@ export const workspaceLoaders: Record<
   'image-compressor': () => import('./ImageCompressor').then((m) => m.ImageCompressor),
   'image-resizer': () => import('./ImageResizer').then((m) => m.ImageResizer),
   'image-color-picker': () => import('./ImageColorPicker').then((m) => m.ImageColorPicker),
+  'images-to-pdf': () => import('./ImagesToPdf').then((m) => m.ImagesToPdf),
   'number-base-converter': () => import('./NumberBaseConverter').then((m) => m.NumberBaseConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
   'hash-generator': () => import('./HashGenerator').then((m) => m.HashGenerator),

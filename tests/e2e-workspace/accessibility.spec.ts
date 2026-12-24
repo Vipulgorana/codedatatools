@@ -25,6 +25,7 @@ const FORM_ONLY = new Set([
   'image-compressor',
   'image-resizer',
   'image-color-picker',
+  'images-to-pdf',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -69,7 +70,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(62);
+  expect(TOOLS).toHaveLength(63);
 });
 
 for (const id of TOOLS) {

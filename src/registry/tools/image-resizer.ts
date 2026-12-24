@@ -19,7 +19,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['image-compressor', 'image-converter', 'image-color-picker', 'svg-to-png'],
+  relatedToolIds: ['image-compressor', 'image-converter', 'images-to-pdf', 'image-color-picker'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',
