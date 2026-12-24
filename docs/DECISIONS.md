@@ -685,7 +685,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The engine lays out both documents in the same walk that finds the differences, so list, counts and rows cannot disagree. Each row has a line on the left, on the right or on both. A missing line leaves a striped gap.
 3. While key order is ignored, the right side is shown in the order of the left. A field that is only on the right follows the shared field it follows there.
 4. Four kinds, each with a sign as well as a color: only in left, only in right, type changed, value changed. Each can be turned off.
-5. `DiffRows.tsx` keeps only the blocks near the visible part in the page. It measures blocks, because wrapped lines have no fixed height. It knows nothing about JSON, so Text Diff can use it.
+5. `DiffRows.tsx` keeps only the blocks near the visible part in the page. It measures blocks, because wrapped lines have no fixed height. It knows nothing about JSON, so Text Diff uses it too.
 6. Every value is compared. The limit of 25,000 applies to listed differences only. Before, equal values counted too, and a difference behind them was missed with the text "No structural differences".
 
 **Alternatives.** Two read-only CodeMirror editors with line decorations: wrapped lines of different height would no longer face each other. `@codemirror/merge` compares text and not JSON structure.

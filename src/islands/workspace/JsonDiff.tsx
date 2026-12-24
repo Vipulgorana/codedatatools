@@ -17,7 +17,7 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
-import { DiffFilters, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
+import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, visibleRows, type DiffRowsHandle } from './DiffRows';
 import { useDarkMode, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
@@ -610,27 +610,12 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             {view === 'inline' ? (
               <>
                 {isDesktop && (
-                  <div className="grid grid-cols-2 border-b border-border">
-                    {(['left', 'right'] as const).map((side) => (
-                      <div
-                        key={side}
-                        className="flex min-h-control items-center justify-between gap-sm px-md text-label-md text-on-surface not-first:border-l not-first:border-border"
-                      >
-                        <span>
-                          {side === 'left' ? 'Left JSON (Original)' : 'Right JSON (Modified)'}
-                        </span>
-                        {!showEditors && (
-                          <button
-                            type="button"
-                            className={buttonClass('ghost', 'sm')}
-                            onClick={() => edit(side)}
-                          >
-                            Edit <span className="sr-only">{side} JSON</span>
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <DiffHeads
+                    left="Left JSON (Original)"
+                    right="Right JSON (Modified)"
+                    onEdit={showEditors ? undefined : edit}
+                    noun="JSON"
+                  />
                 )}
                 <DiffRows
                   ref={rowsRef}

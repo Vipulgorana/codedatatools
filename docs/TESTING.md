@@ -590,3 +590,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Browser:** `tests/e2e-json-tools/json-diff.spec.ts`: facing lines, filters, steps in a document of 60,000 lines, list entry to line, editing, error position, one column on a phone, 320 px and axe in both themes.
 - **Measured once** in a cloud session, Node 24: two documents of 2 MB each, 252,000 rows, took 0.5 to 0.7 s in the engine.
 - **Not covered:** physical phones and screen readers.
+
+## 54. Text Diff with marked words (2026-12-24)
+
+- **Engine:** `src/engines/text-diff/index.test.ts`: in 2,000 pairs of random texts every line appears once, in order and with its number. Versions of a line share a row even when a new line comes before them. The last line is no longer called changed because another line follows it.
+- **Marking:** the same file covers `markWords`: changed words, ignored case, unrelated lines, very long lines.
+- **Browser:** `tests/e2e-generators-text/text-diff.spec.ts`: marked words, filters, steps, editing, word mode, blank lines, 320 px and axe in both themes.
