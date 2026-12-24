@@ -114,12 +114,12 @@ function analysePage(file, source) {
         '',
     ),
     faqCount: all(
-      /<summary\b/g,
+      /<h3\b[^>]*\sdata-faq-question/g,
       html.split(/Frequently asked questions\s*<\/h2>/)[1]?.split('</section>')[0] ?? '',
     ).length,
     articleLinks: all(
       /<a\b[^>]*href="([^"]*)"/g,
-      html.match(/<article\b[^>]*data-doc="tool"[^>]*>[\s\S]*?<\/article>/)?.[0] ?? '',
+      html.split('data-doc="tool"')[1]?.split('</main>')[0] ?? '',
     ).map((m) => decode(m[1])),
   };
 }

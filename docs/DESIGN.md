@@ -41,7 +41,7 @@ Technical minimalism: 1px structural borders, neutral surfaces, monospace worksp
 ## 3. Tokens
 
 ### 3.0 Implementation (Prompt 04)
-Single source: `src/styles/global.css`. Colour tokens are `--cdt-*` custom properties defined once with `light-dark(light, dark)` and exposed to Tailwind as `--color-*` (utilities `bg-surface`, `text-on-surface-secondary`, `border-border-input`, …). Theme follows `color-scheme`: light by default, `.dark` on `<html>` when the visitor switches (ADR-064). **Do not use `dark:` variants in components.** Additional implementation tokens: `border-input`, `success-fg`/`error-fg`/`warning-fg` (status text/icons), `shadow-overlay`, `radius-base` (= Stitch DEFAULT 6px), containers `max-w-tool` 1440 / `max-w-content` 1200 / `max-w-article` 896. Primitives: `src/components/ui/` (Button, IconButton, TextLink, TextInput, Select, Checkbox, Badge, Card, Separator, Container, SectionHeading, StatusMessage, Icon, BrandLogo); class recipes in `variants.ts`.
+Single source: `src/styles/global.css`. Colour tokens are `--cdt-*` custom properties defined once with `light-dark(light, dark)` and exposed to Tailwind as `--color-*` (utilities `bg-surface`, `text-on-surface-secondary`, `border-border-input`, …). Theme follows `color-scheme`: light by default, `.dark` on `<html>` when the visitor switches (ADR-064). **Do not use `dark:` variants in components.** Additional implementation tokens: `border-input`, `success-fg`/`error-fg`/`warning-fg` (status text/icons), `shadow-overlay`, `radius-base` (= Stitch DEFAULT 6px), containers `max-w-tool` 1440 / `max-w-article` 896. Primitives: `src/components/ui/` (Button, IconButton, TextLink, TextInput, Select, Checkbox, Badge, Card, Separator, Container, SectionHeading, StatusMessage, Icon, BrandLogo); class recipes in `variants.ts`.
 
 ### 3.1 Colour [R]
 Production uses semantic CSS variables (see §3.0). Stitch class → production class: drop the `light-`/`dark-` prefix (`bg-light-surface dark:bg-dark-surface` → `bg-surface`). Values below are as retrieved; corrected values are listed in §6.1 "Prompt 04 corrections" and are what `global.css` uses.
@@ -130,14 +130,14 @@ If a picture changes after launch, give the file a new name, because social netw
 
 | Item | Value | Tag |
 |---|---|---|
-| Max width — tool workspace pages, header, footer | 1440 px | [R] |
-| Max width — directory/category/home content | 1200 px | [R] |
+| Max width — every page, header, footer | 1440 px, one left edge (ADR-077) | [R]/[P] |
+| Max width — running text | 896 px, left-aligned | [I] |
 | Header height desktop / mobile | 60 px / 56 px | [R] / [I] |
 | Page gutter | 16 px (<1024) / 24 px (≥1024) (`px-lg lg:px-xl`) | [I] |
 | Breakpoints | Tailwind defaults `sm 640 · md 768 · lg 1024 · xl 1280` | [I] — spec names 390/768/1280/1440 widths only |
 | Desktop editors | 50/50 split with keyboard-operable resize separator (25–75 %) at ≥1024 | [R]/[I] |
 | Mobile editors | Input/Output tabs, never side-by-side | [R] |
-| Tool directory grid | 1 / 2 / 4 columns (`sm`/`lg`) | [I] |
+| Tool lists | rows with a line between them, in as many 336 px columns as fit (ADR-077) | [P] |
 | Horizontal page scroll | Forbidden; editors scroll internally | [R] |
 
 **Tablet (768–1023 px): no mockup exists** [missing]. Default [P]: desktop header collapses to mobile header below `md`; editors use tabs below `lg`; directory 2 columns.
@@ -145,6 +145,22 @@ If a picture changes after launch, give the file a new name, because social netw
 ## 5. Components
 
 Retrieved Stitch component sheets [R]: Badge (numeric, status, success, error, warning, dot), Button (primary, disabled, secondary/tertiary, icon, with-icon), Card (outlined, action, interactive), Input Field (text, search), Logo (horizontal light/dark, footer light/dark, icon), Tabs (horizontal, with icon).
+
+### 5.0 Page rules for new tools and guides [ADR-077, founder 2026-12-24]
+The founder asked for one consistent design on all pages and for nothing that looks generated. These rules apply to every new page; mock-up details in §8a–8c that say otherwise are history.
+
+1. **One left edge.** Content starts where the header logo starts. Use `Container` without a width; limit running text with `max-w-article`. Never centre a narrow column.
+2. **Lists are rows.** Use `ToolList` and `GuideList`. No card grids, tiles, count badges or decorative icons.
+3. **Borders mark things you can use** (the workspace, a field, a code sample). Don't put text into a bordered box, and never a box into a box.
+4. **Every element needs a visitor who would miss it.** Don't add panels, chips, toggles, sort orders or repeated links because there is room.
+5. **Text beside, not after.** Related tools and guides go through `ToolDocumentation` or the guide layout, which put them into the aside. Don't build another "related" block.
+6. **Sentence case** for headings, buttons and labels ("Format and optimize", "Copy output"). Product names and page H1s keep their capitals.
+7. **Say it once.** Totals, the privacy line and limits stand in one place per page.
+8. **Labels are words of the visitor.** Not the name of a browser API, algorithm class or error code, unless the visitor chooses between them (SHA-256, UUID v7).
+9. **Dates** are written "December 23, 2026" (`longDate`).
+10. Colours, spacing and type come from the tokens in §3. A new visual pattern needs an ADR.
+
+A new tool or guide that uses `ToolLayout` or the guide route follows 1, 2, 5 and 9 without further work.
 
 ### 5.1 Header
 Desktop [R screens 1,4,6,7]: logo · primary nav (All Tools, Categories, Guides) · search field with `⌘K` hint (opens palette) · Favorites · Recently Used · theme toggle. Sticky, 1px bottom border.
@@ -163,11 +179,11 @@ Toolbar menus (`Disclosure`) move back into the viewport when a wrapped toolbar 
 **Toolbars:** a long panel name is shortened with an ellipsis before a button moves to a second row. From 1024 to 1279 px Clear, History, Wrap and Expand show only their icon, with the name as tooltip and accessible name (`compact` on `ToolbarButton`). Below 640 px, Copy in generated lists and the side name in the diff tools' buttons are icon-only or shortened the same way.
 Labels are verb–noun ("Minify JSON", "Copy Output", "Download .json") [R].
 
-### 5.4 Tool cards & category tiles [R]
-Card: `p-md rounded-md border`, hover `border-strong` + `surface-secondary`, title-md name + body-sm description, optional star button (separate control, not nested in the link). Category tile: icon + name + mono count (count from registry).
+### 5.4 Tool and guide lists [ADR-077; replaces the cards of the mock-ups]
+Rows, not cards: `ToolList.astro` (name, one line, star) and `GuideList.astro` (title and one line side by side from 768 px). The whole row opens the link (`.cdt-row-link`), the star is a sibling. No icons, counts or badges in the rows. See §5.0.
 
 ### 5.5 Command palette [R screen 5]
-Dialog max-width 672 px (`max-w-2xl`), top offset 64 px, `rounded-lg`, border-strong, floating shadow (§3.5). Sections: Tools, Categories, Recent searches (when empty query). Row: icon, name, description, matched alias highlighted (`<mark>`), category label; selected row `primary-container`. Footer: `↑↓ Navigate · ↵ Open tool · Esc Close`.
+Dialog max-width 672 px (`max-w-2xl`), top offset 64 px, `rounded-lg`, border-strong, floating shadow (§3.5). Sections: Tools, Categories; with an empty query Recently used and Favorites, with "Clear history" and "Clear favorites" below the list (ADR-077; the Privacy Policy names these buttons). Row: icon, name, description, matched alias highlighted (`<mark>`), category label; selected row `primary-container`. Footer: `↑↓ Navigate · ↵ Open tool · Esc Close`.
 Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, `aria-controls`, `aria-activedescendant`), focus trapped in dialog, returns focus to trigger on close, `aria-live` result count. Stitch HTML's `role="option"` on `<a>` without combobox wiring is not used as-is.
 "Recent searches" stores **query strings typed into the palette** — these are user input; [P] do **not** persist them in v1 (privacy: queries could contain pasted data). Show recently used *tools* instead. Needs design confirmation (RISKS.md D7).
 
@@ -218,14 +234,14 @@ States [P]: `disabled` (renders nothing) · `consent-pending` / `loading` (reser
 Mobile reservation must match the served size: 320×100 needs ≥100 px, but `min-h-24` is 96 px [I] → fix to ≥100 px [P].
 
 ### 5.10 Documentation article [R]
-Sections in order (`ToolDocumentation.astro`): What does X do? · Related guides (founder, 2026-12-23: moved up from the end; the most relevant guide first) · How to use X (`steps`) · Verified examples (responsive 2-col input/output cards on `md+`, `whitespace-pre-wrap [overflow-wrap:anywhere]` + `tabindex="0"` scrollable `<pre>` with computed UTF-8 byte counts) · Options (when present) · Common use cases · Validation and file handling / technical limitations · Common errors and troubleshooting + expandable full error/warning code reference (`<details>`, all codes in initial HTML) · Frequently asked questions (`<details>`, first open) · Related tools (published destinations only, as cards without stars; guides end with the same cards, and on phones with two columns of names) · Technical references. Max reading width 896 px (`max-w-article`) [I]; `.cdt-prose` uses `line-height: 1.65`, surfaced inline `<code>` pills and spaced lists. Content standard: AEO.md.
+Sections in order (`ToolDocumentation.astro`): definition · steps · examples (input and output side by side from 768 px, output and sizes computed at build time) · options (when present) · the page's own Markdown sections · "All messages and what they mean" (`<details data-messages>`, all codes in the initial HTML with readable names from `messageName`) · frequently asked questions (headings with their answers in view, no accordions) · References. Related tools and Guides stand beside the text from 1024 px and below it on narrower screens. Text is at most 896 px wide (`max-w-article`); `.cdt-prose` uses `line-height: 1.65`, surfaced inline `<code>` and spaced lists. Content standard: AEO.md.
 
 ### 5.10a Privacy Policy and Terms [P]
 `LegalPage.astro`: H1, introduction, facts row (effective date, domain), then numbered sections (max 760 px, `body-lg`) beside a contents list that is sticky from `lg` and has two columns between `sm` and `lg`. CSS alone marks the current section (`scroll-target-group`, `:target-current`); browsers without it show plain links. Tables sit in `.cdt-table-scroll`, a focusable named region that scrolls inside the page (table min-width 680 px). A section heading whose own ID differs from the one used before 2026-12-22 contains an empty `<span id>` with the old ID, so old links keep working.
 
 ### 5.11 Directory & category [R screens 4, 6]
-Directory: H1 "All Developer Tools" + count, category tablist filter, grid/list toggle, reset filters, cards with star. The category jump list is hidden while a filter or another sort order is active, so results come first. The total is stated once, in the intro line; "Showing X of N tools" appears only while a filter is active, and the filter box, category select and jump list carry no counts (founder feedback, 2026-12-24). Pagination shown in mockup; production omits it until ADR-018 threshold.
-Category: breadcrumb, H1 + count badge, description, in-category filter, task-grouped `h3` sections with 4-col grid, related categories (with counts) and technical guides, each with its description (founder, 2026-12-23). A category can have advice on choosing a tool between the cards and the related categories: an `h2` and prose of at most 768px, from `src/content/categories/<id>.md`.
+Directory: H1, one sentence with the total (the only place where it stands), a text filter and "Favorites only". While a filter is active, "X of N" stands beside it. Category names link to the category pages. No sorting, view toggle, category select or jump list (ADR-077).
+Category: breadcrumb, H1, an introduction in plain words, tool rows (under `h2` task headings in sentence case when the category has groups), optional advice on choosing a tool from `src/content/categories/<id>.md` (at most 896px), guides, and one "See also" line with related categories. No counts.
 
 ## 6. Accessibility specifications
 

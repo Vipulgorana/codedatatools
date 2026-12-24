@@ -47,7 +47,7 @@ Principles: static first (ADR-001); hydrate only what is interactive; engines ar
 │  ├─ workspace/                 # framework-free controller, runner, exposeEngine() helper
 │  ├─ islands/                   # UI bindings in the ADR-004 framework (React baseline)
 │  │  └─ workspace/             # ToolWorkspace.tsx, CodeEditor.tsx, mount.ts and UI helpers
-│  ├─ components/                # static .astro: Header, Footer, Breadcrumb, ToolCard, CategoryTile,
+│  ├─ components/                # static .astro: Header, Footer, Breadcrumb, ToolList, GuideList,
 │  │                             #   Badge, Button, DocArticle, RelatedTools, AdSlot, Icon, Logo
 │  ├─ layouts/                   # BaseLayout and ToolLayout (Prompt 10)
 │  ├─ layout/navigation.ts       # registry-driven header/footer model (Prompt 07)
@@ -80,16 +80,16 @@ Do not create folders before a task needs them (no empty abstractions).
 
 | Page | Rendering | Browser interactions |
 |---|---|---|
-| `/` | Static | ThemeToggle, CommandPalette (on interaction), FavoriteButton(s), RecentlyUsed (client-only list, empty-state static) |
-| `/tools` | Static full list | Filter/view toggle (progressive enhancement; list works without JS) |
-| `/<category>` | Static | Category filter input (optional enhancement) |
+| `/` | Static | ThemeToggle, CommandPalette (on interaction; also lists recently used tools and favorites) |
+| `/tools` | Static full list | Text filter, favorites only, FavoriteButtons (progressive enhancement; list works without JS) |
+| `/<category>` | Static | FavoriteButtons |
 | `/<tool>` | Static header, docs, related tools, JSON-LD | ToolWorkspace mounted from an external module (ADR-036), FavoriteButton |
 | `/guides/<slug>` | Static | none beyond header |
 | `404` | Static | CommandPalette |
 
 `ToolLayout` renders the tool heading, description, favorite, workspace slot, hidden ad marker and documentation slot as static HTML. The Prompt 10 fixture reserves 420 px in a placeholder. An external bundled script calls `mountWorkspace` (`createRoot`) to render the controls and editors. Prompt 11 binds the draft JSON Minifier to the same tool route in the dev server and isolated fixture build. The discovery pages use small TypeScript scripts (ADR-035).
 
-"Recently used" and favorites are client-only state: static HTML renders the section with a neutral empty state; the island fills it. No content that matters for SEO depends on it.
+"Recently used" and favorites are client-only state, shown in the command palette. No content that matters for SEO depends on it.
 
 ## 4. Registry
 
@@ -165,7 +165,7 @@ Extension rule: specialised tools (JSON Diff, JSON Viewer, Regex Tester, generat
 | `cdt:theme` | `"dark"`, or no key for light | ADR-064 |
 | `cdt:favorites` | `{"v":1,"ids":ToolId[]}` (max 100) | Unknown/unpublished IDs dropped on read (implemented Prompt 09, `src/lib/prefs.ts`) |
 | `cdt:recent` | `{"v":1,"items":[{ id, t }]}` (max 10, most recent first) | `t` = epoch ms of a real tool-page visit; "Clear history" removes key |
-| `cdt:directory` | `{"v":1,"view":"grid"\|"list"}` | /tools view preference |
+| `cdt:directory` | `{"v":1,"view":"grid"\|"list"}` | No longer read or written (ADR-077); may remain from earlier visits |
 | `cdt:consent` | `{"v":1,"analytics":boolean,"t":ms}` | Answer to the analytics question; a yes is ignored after 180 days (`src/lib/consent.ts`, ADR-066) |
 | `cdt:ws:<toolId>` | `"true" \| "false"` | The **Auto-process on input** choice, written only when the user changes it. Wrap stays in memory. |
 | `cdt:opts:<toolId>` | JSON of the menu, switch and number settings that differ from the default | Never a setting with free text. Checked on read; **Reset options** removes it (`src/workspace/remembered-options.ts`, ADR-071) |

@@ -1,16 +1,14 @@
 ---
 /**
- * Category page body (Stitch screen 6): H1 + count badge, intro, task-grouped tool cards,
- * optional advice on choosing a tool (src/content/categories/<id>.md),
- * related categories (with published counts) and related published guides.
- * The in-category filter field arrives with search (Prompt 09).
+ * Category page: H1, one sentence, tools grouped by task, optional advice on choosing a tool
+ * (src/content/categories/<id>.md), guides, and categories that share tools (ADR-077).
  */
 import { getEntry, render } from 'astro:content';
 import type { Registry } from '../../registry/types';
 import { categoryPageData } from '../../layout/discovery';
-import ToolGrid from './ToolGrid.astro';
+import ToolList from './ToolList.astro';
 import GuideList, { type GuideSummary } from './GuideList.astro';
-import Badge from '../ui/Badge.astro';
+import TextLink from '../ui/TextLink.astro';
 
 interface Props {
   registry: Registry;
@@ -26,27 +24,24 @@ const memberIds = new Set(data.groups.flatMap((g) => g.tools.map((t) => t.id)));
 const relatedGuides = guides.filter((g) => g.relatedToolIds.some((id) => memberIds.has(id)));
 ---
 
-<div class="flex flex-col gap-xs border-b border-border pb-lg">
-  <div class="flex flex-wrap items-center gap-sm">
-    <h1 class="text-headline-lg-mobile md:text-headline-lg">{data.category.name}</h1>
-    <Badge tone="numeric">{`${data.count} ${data.count === 1 ? 'tool' : 'tools'}`}</Badge>
-  </div>
+<div class="flex flex-col gap-xs">
+  <h1 class="text-headline-lg-mobile md:text-headline-lg">{data.category.name}</h1>
   <p class="max-w-[672px] text-body-md text-on-surface-secondary">{data.category.intro}</p>
 </div>
 
 {data.groups.map((g) => (
-  <section class="flex flex-col gap-md">
+  <section class="flex flex-col gap-xs">
     {g.heading ? (
-      <h2 class="border-b border-border pb-xs text-title-lg text-on-surface">{g.heading}</h2>
+      <h2 class="text-headline-md">{g.heading}</h2>
     ) : (
       <h2 class="sr-only">{data.category.name}</h2>
     )}
-    <ToolGrid tools={g.tools} columns={4} showIcon={false} draftIds={draftIds} />
+    <ToolList tools={g.tools} draftIds={draftIds} />
   </section>
 ))}
 
 {advice && Advice && (
-  <section class="flex max-w-[768px] flex-col gap-md" aria-labelledby="category-advice">
+  <section class="flex max-w-article flex-col gap-md" aria-labelledby="category-advice">
     <h2 id="category-advice" class="text-headline-md">
       {advice.data.heading}
     </h2>
@@ -57,33 +52,22 @@ const relatedGuides = guides.filter((g) => g.relatedToolIds.some((id) => memberI
 )}
 
 {relatedGuides.length > 0 && (
-  <section
-    class="flex flex-col gap-md border-t border-border pt-xl"
-    aria-labelledby="category-guides"
-  >
+  <section class="flex flex-col gap-xs" aria-labelledby="category-guides">
     <h2 id="category-guides" class="text-headline-md">
-      Technical Guides
+      Guides
     </h2>
     <GuideList guides={relatedGuides} />
   </section>
 )}
 
 {data.related.length > 0 && (
-  <section class="flex flex-col gap-sm" aria-labelledby="related-categories">
-    <h2 id="related-categories" class="text-headline-md">
-      Related Categories
-    </h2>
-    <ul class="flex flex-wrap gap-sm">
-      {data.related.map((r) => (
-        <li>
-          <a
-            href={`/${r.category.id}`}
-            class="inline-flex min-h-control items-center rounded-base border border-border bg-surface-secondary px-md text-label-md text-on-surface hover:border-border-strong"
-          >
-            {r.category.name} ({r.count})
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <p class="text-body-md text-on-surface-secondary" data-related-categories>
+    See also:{' '}
+    {data.related.map((r, i) => (
+      <>
+        {i > 0 && ', '}
+        <TextLink href={`/${r.category.id}`}>{r.category.name}</TextLink>
+      </>
+    ))}
+  </p>
 )}

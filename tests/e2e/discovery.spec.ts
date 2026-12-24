@@ -42,7 +42,7 @@ test.describe('discovery pages — published catalogue', () => {
     await page.goto('/tools');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('All Developer Tools');
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
-    await expect(page.locator('[data-tool-card]')).toHaveCount(PUBLISHED_COUNT);
+    await expect(page.locator('[data-tool-link]')).toHaveCount(PUBLISHED_COUNT);
     await expect(page.locator('main')).not.toContainText('HTML Minifier');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expectRobotsTag(page);

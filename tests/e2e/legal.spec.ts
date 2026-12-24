@@ -143,6 +143,7 @@ test('Clear favorites and Clear history remove the keys the policy names', async
   await page.goto('/json-diff');
   await page.evaluate(() => localStorage.setItem('cdt:favorites', '{"v":1,"ids":["json-diff"]}'));
   await page.goto('/');
+  await page.locator('[data-search-open]:visible').first().click();
   await page.getByRole('button', { name: 'Clear history' }).click();
   await page.getByRole('button', { name: 'Clear favorites' }).click();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
