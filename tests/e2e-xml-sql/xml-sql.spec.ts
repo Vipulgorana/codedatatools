@@ -135,7 +135,7 @@ test('all six XML and SQL tools work under strict CSP with Limits and privacy an
       });
       await page.getByRole('button', { name: tool.action, exact: true }).click();
       await expect(ws).toHaveAttribute('data-status', 'success');
-      await expect(ws).toContainText('simplified');
+      await expect(ws).toContainText('JSON has no place for');
       if (SHOTS && info.project.name === 'chromium') {
         await page.screenshot({ path: `${shotDir}/desktop-light-warning.png` });
       }

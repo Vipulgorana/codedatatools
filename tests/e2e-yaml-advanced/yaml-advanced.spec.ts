@@ -237,7 +237,7 @@ test('Unix Timestamp Converter handles microseconds, day boundaries and several 
   await expect(workspace).toHaveAttribute('data-status', 'success');
   await expect(workspace).toContainText('Converted 2 of 3 lines.');
   await expect(page.getByRole('row')).toHaveCount(5);
-  await expect(row('line-2')).toContainText('Unrecognized date or timestamp');
+  await expect(row('line-2')).toContainText('is not a date or timestamp');
   await expect(row('line-3')).toContainText('2023-11-14T22:13:20.123456Z');
   await expect(page.getByRole('button', { name: 'Copy Unix seconds column' })).toBeVisible();
 

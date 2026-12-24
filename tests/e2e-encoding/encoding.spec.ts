@@ -261,7 +261,7 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
   });
   await page.getByRole('button', { name: 'Decode URL', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText('a+b%20c');
-  await expect(page.locator('[data-workspace]')).toContainText('double-encoded');
+  await expect(page.locator('[data-workspace]')).toContainText('encoded twice');
 
   // 4) JWT Decoder flags alg:none and 5-part JWE cleanly without erroring
   await gotoTool(page, '/jwt-decoder');

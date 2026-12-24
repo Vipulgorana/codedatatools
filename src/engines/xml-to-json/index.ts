@@ -200,7 +200,7 @@ export function engine(
   const renamedKeys = new Set<string>();
   const doc = parsed.document;
   if (doc.prolog.length > 0 || doc.epilog.length > 0) {
-    lossReasons.add('prolog/epilog comments or processing instructions');
+    lossReasons.add('comments or instructions before or after the root element');
   }
 
   // Iterative post-order tree conversion so nesting up to 2,500 never overflows the JS stack.
@@ -263,7 +263,7 @@ export function engine(
         seenFinishedTags.add(lastTag);
       }
       if (seenFinishedTags.has(childEl.name)) {
-        lossReasons.add('interleaved sibling element order');
+        lossReasons.add('the order of elements with different names');
       }
       lastTag = childEl.name;
       const childVal = converted.get(childEl) ?? null;
@@ -288,7 +288,7 @@ export function engine(
       entries.push([key, attr.value]);
     }
     if (hasSignificantText) {
-      if (childElements.length > 0) lossReasons.add('mixed-content text ordering');
+      if (childElements.length > 0) lossReasons.add('the place of text between elements');
       let key = freeKey(textKey, '#text');
       if (usedKeys.has(key)) {
         renamedKeys.add(`"${key}" to "#text"`);
