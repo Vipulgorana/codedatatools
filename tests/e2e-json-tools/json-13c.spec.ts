@@ -77,7 +77,11 @@ test('json-diff: two independent editors, structural comparison, step navigation
   await expect(ws.locator('[data-diff-results]')).toContainText('~ Changed');
   await expect(ws.locator('[data-diff-results]')).toContainText('$.precision');
 
+  const settings = page.locator('[data-settings-open]');
+  const phone = await settings.isVisible();
+  if (phone) await settings.click();
   await page.getByLabel('Numbers', { exact: true }).selectOption('numeric-value');
+  if (phone) await page.getByRole('button', { name: 'Done' }).click();
   await expect(ws.locator('[data-diff-results]')).not.toContainText('$.precision');
 
   if (info.project.name === 'chromium' || info.project.name === 'chromium-mobile') {

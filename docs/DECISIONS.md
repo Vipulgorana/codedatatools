@@ -691,3 +691,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Two read-only CodeMirror editors with line decorations: wrapped lines of different height would no longer face each other. `@codemirror/merge` compares text and not JSON structure.
 
 **Consequences.** The browser's own page search finds only text in the drawn blocks. Values above 2,000 characters are shortened in the result.
+
+## ADR-069 JSON Diff: matching lists, ignored fields and JSON Patch — Accepted (founder, 2026-12-24)
+
+**Context.** Lists from an API often come back in another order, and fields such as `updatedAt` always differ. The founder approved options for both, and an export as JSON Patch.
+
+**Decision.**
+1. Lists are compared by position unless the user chooses a field or any order. Any order looks for equal items first. Objects and lists that are left over are paired in order, because they are usually changed items. Single values that are left over are reported as removed and added.
+2. An ignored field is a name (everywhere) or a path with `[*]` for list positions. It stays visible in gray and is counted, so nothing disappears without a trace.
+3. The JSON Patch (RFC 6902) always leads to the right document, including the order of lists, because a patch that depends on the settings of a comparison would be wrong elsewhere. Only ignored fields are left out. Objects that repeat a name are refused.
+4. Built in-house, without a dependency: `src/engines/json-diff/match.ts` and `patch.ts`.
+
+**Consequences.** The patch is correct, but not always the shortest one: a moved item becomes a replacement or a removal and an addition.
