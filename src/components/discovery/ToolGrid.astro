@@ -1,8 +1,6 @@
 ---
 /**
  * Responsive tool card grid: 1 → 2 (sm) → `columns` (lg).
- * `mobileLimit`: cards beyond it are hidden below md (still in the HTML — same content for every
- * device and crawler); the caller provides a "View all" link (Prompt 09 decision).
  * `directory`: adds the data attributes the /tools filter reads.
  */
 import type { Registry, ToolDefinition } from '../../registry/types';
@@ -15,7 +13,6 @@ interface Props {
   showIcon?: boolean;
   favoritable?: boolean;
   headingLevel?: 2 | 3;
-  mobileLimit?: number | undefined;
   /** Phones: two columns of names without descriptions, for long lists at the end of a page. */
   dense?: boolean;
   directory?: Registry | undefined;
@@ -28,7 +25,6 @@ const {
   showIcon = true,
   favoritable = true,
   headingLevel = 3,
-  mobileLimit,
   dense = false,
   directory,
   draftIds,
@@ -55,11 +51,8 @@ const dirAttrs = (t: ToolDefinition) =>
     columns === 3 && 'lg:grid-cols-3',
   ]}
 >
-  {tools.map((t, i) => (
-    <li
-      class:list={[mobileLimit !== undefined && i >= mobileLimit && 'max-md:hidden']}
-      {...dirAttrs(t)}
-    >
+  {tools.map((t) => (
+    <li {...dirAttrs(t)}>
       <ToolCard
         tool={t}
         label={labelFor?.(t)}

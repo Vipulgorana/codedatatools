@@ -20,18 +20,18 @@ export interface SocialImage {
 
 /** Sharing image for pages without one of their own, drawn by scripts/build-og-image.mjs (DESIGN.md §3.8). */
 export const SOCIAL_IMAGE: SocialImage = {
-  url: `${SITE_URL}/brand/social-card.png`,
+  url: `${SITE_URL}/brand/sharing/site.png`,
   type: 'image/png',
   width: 1200,
   height: 630,
-  alt: 'CodeDataTools: free online tools for code, text and data, next to a line of JSON and the same JSON formatted.',
+  alt: 'CodeDataTools: free online tools for code, text and data, above the JSON Formatter with an order formatted in it.',
 };
 
 /** Sharing image of a category page and its tools, drawn by the same script. */
 export function categorySocialImage(category: CategoryDefinition): SocialImage {
   return {
     ...SOCIAL_IMAGE,
-    url: `${SITE_URL}/brand/social/${category.id}.png`,
+    url: `${SITE_URL}/brand/sharing/${category.id}.png`,
     alt: `${SITE_NAME} ${category.name}: ${category.shortDescription}`,
   };
 }
@@ -40,7 +40,7 @@ export function categorySocialImage(category: CategoryDefinition): SocialImage {
 export function guideSocialImage(slug: string, title: string): SocialImage {
   return {
     ...SOCIAL_IMAGE,
-    url: `${SITE_URL}/brand/social/guides/${slug}.png`,
+    url: `${SITE_URL}/brand/sharing/guides/${slug}.png`,
     alt: `${SITE_NAME} guide: ${title}`,
   };
 }

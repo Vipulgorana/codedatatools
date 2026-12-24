@@ -221,17 +221,6 @@ test.describe('directory controls', () => {
   });
 });
 
-test.describe('mobile homepage', () => {
-  test('six featured cards with an accessible "View all" link', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(HOME);
-    await expect(
-      page.locator('section[aria-labelledby="featured-title"] [data-tool-card]:visible'),
-    ).toHaveCount(6);
-    await expect(page.getByRole('link', { name: /View all 64 tools/ })).toBeVisible();
-  });
-});
-
 test.describe('accessibility & screenshots', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe with palette open and on /tools controls (${scheme})`, async ({ page }, info) => {

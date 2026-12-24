@@ -1,8 +1,9 @@
 // Renders the social sharing images (docs/DESIGN.md §3.8) with the pinned Playwright's Chromium.
-//   node scripts/build-og-image.mjs [--theme light|dark] [--out <file>]     the site-wide card
+//   node scripts/build-og-image.mjs --site <site URL>                       the site-wide card
 //   node scripts/build-og-image.mjs --categories <site URL> [--only <id>]   one card per category
 //   node scripts/build-og-image.mjs --guides <site URL> [--only <slug>]     one card per guide
-// The category and guide cards show real tool results, so they need the built site: `pnpm build && pnpm preview`.
+// All cards show real tool results, so they need the built site: `pnpm build && pnpm preview`.
+// Add `--theme dark` for the dark tokens.
 // Set CHROMIUM_PATH to use a browser that is already installed.
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -16,8 +17,7 @@ const option = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);
   return at === -1 ? fallback : process.argv[at + 1];
 };
-const theme = option('theme', 'dark');
-const out = option('out', 'public/brand/social-card.png');
+const theme = option('theme', 'light');
 
 // Light and dark values of the --cdt-* tokens in src/styles/global.css.
 const css = readFileSync('src/styles/global.css', 'utf8');
@@ -31,56 +31,48 @@ const token = (name) => {
 
 const font = (file) =>
   `url(data:font/woff2;base64,${readFileSync(`public/fonts/${file}`).toString('base64')})`;
-const logoFill = theme === 'dark' ? '#FFFFFF' : '#111827';
+const logoFill = token('logo-tile');
 const logo = (height) =>
   `<svg viewBox="${brand.LOGO_VIEWBOX}" height="${height}"><path fill="${logoFill}" d="${brand.LOGO_TILE_PATHS.join('')}"/><path fill="#05FCC0" d="${brand.LOGO_CENTER_PATH}"/></svg>` +
   `<svg viewBox="${brand.WORDMARK_VIEWBOX}" height="${(height * 16) / 32}"><path fill="${logoFill}" fill-rule="evenodd" d="${brand.WORDMARK_PATH}"/></svg>`;
 
-// Both panels show the same data, so the picture is a real result and not a drawing of one.
-const data = { id: 42, name: 'Ada', tags: ['code', 'data'], active: true };
-const highlight = (json) =>
-  json.replace(/("[^"]*")(:?)|\b(true|false|null|\d+)\b/g, (_, string, colon, literal) =>
-    string
-      ? `<i class="${colon ? 'key' : 'string'}">${string}</i>${colon}`
-      : `<i class="${/\d/.test(literal) ? 'number' : 'atom'}">${literal}</i>`,
-  );
-const formatted = JSON.stringify(data, null, 2).split('\n');
-
 const fonts = `@font-face { font-family: Inter; src: ${font('inter-latin-wght.woff2')}; font-weight: 100 900 }
 @font-face { font-family: Mono; src: ${font('jetbrains-mono-latin-wght.woff2')}; font-weight: 100 800 }`;
 
-const siteCard = `<!doctype html><meta charset="utf-8"><style>
+// Every card has the same frame: page background, logo, domain, and a screenshot that runs off the edge.
+const frame = (shot, width, rules, content) => `<!doctype html><meta charset="utf-8"><style>
 ${fonts}
 * { box-sizing: border-box; margin: 0 }
 body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
-  background: ${token('surface')}; color: ${token('on-surface')}; font-family: Inter }
-.brand { position: absolute; left: 64px; top: 64px; display: flex; align-items: center; gap: 18px }
-h1 { position: absolute; left: 64px; top: 226px; width: 520px;
-  font-size: 68px; line-height: 76px; font-weight: 600; letter-spacing: -0.03em }
-.url { position: absolute; left: 64px; bottom: 60px; font-size: 28px; line-height: 36px;
-  color: ${token('on-surface-secondary')} }
-.editor { position: absolute; left: 640px; top: 64px; width: 640px; height: 630px;
-  border: 2px solid ${token('border-strong')}; border-radius: 16px; overflow: hidden;
-  background: ${token('editor')}; font: 400 30px/46px Mono;
-  white-space: pre; color: ${token('hl-punct')} }
-.input { padding: 22px 32px; background: ${token('surface-secondary')};
-  border-bottom: 2px solid ${token('border-strong')} }
-.output { padding: 24px 0 }
-.output div { display: flex }
-.output b { width: 72px; padding-right: 24px; text-align: right; font-weight: 400;
-  color: ${token('on-surface-muted')} }
-i { font-style: normal }
-.key { color: ${token('hl-property')} }
-.string { color: ${token('hl-string')} }
-.number { color: ${token('hl-number')} }
-.atom { color: ${token('hl-atom')} }
+  background: ${token('surface-muted')}; color: ${token('on-surface')}; font-family: Inter }
+.brand { position: absolute; left: 56px; top: 44px; display: flex; align-items: center; gap: 14px }
+.url { position: absolute; font-size: 25px; color: ${token('on-surface-secondary')} }
+.tool { position: absolute; overflow: hidden; height: 640px; border: 2px solid ${token('border-strong')};
+  border-radius: 14px; background: ${token('editor')} }
+.tool img { display: block; width: ${width}px }
+${rules}
 </style>
-<div class="brand">${logo(76)}</div>
-<h1>Free online tools for code, text and data</h1>
+<div class="brand">${logo(56)}</div>
+${content}
 <div class="url">codedatatools.com</div>
-<div class="editor"><div class="input">${highlight(JSON.stringify(data))}</div><div class="output">${formatted
-  .map((line, i) => `<div><b>${i + 1}</b><span>${highlight(line)}</span></div>`)
-  .join('')}</div></div>`;
+<div class="tool"><img src="data:image/png;base64,${shot.png.toString('base64')}"></div>`;
+
+const siteCard = (shot) =>
+  frame(
+    shot,
+    1480,
+    `h1 { position: absolute; left: 56px; top: 126px; font-size: 46px; line-height: 56px; font-weight: 600; letter-spacing: -0.02em }
+.url { right: 56px; top: 56px }
+.tool { left: 56px; top: 212px; width: 1480px }`,
+    '<h1>Free online tools for code, text and data</h1>',
+  );
+const SITE_CAPTURE = {
+  tool: 'json-formatter',
+  input:
+    '{"order":1042,"customer":{"name":"Ada","city":"London"},"items":["keyboard","mouse"],"paid":true}',
+  run: 'Format JSON',
+  workspace: true,
+};
 
 // One real result per category. `sample` fills the tool with its own example and `run` starts it;
 // `input` replaces the example. `narrow` uses the phone layout (or a given width), for results that are too wide to read
@@ -293,41 +285,21 @@ const guides = readdirSync('src/content/guides')
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-// Light catching the edges of three curved sheets behind the tool.
-const backdrop = [0, 1, 2]
-  .map((i) => {
-    const x = 800 + i * 150;
-    const edge = `M${x} -10 Q${x - 70} ${330 + i * 40} ${x - 400} 640`;
-    return `<path d="${edge} H1210 V-10 Z" fill="#05fcc0" fill-opacity=".035"/><path d="${edge}" fill="none" stroke="url(#edge)" stroke-width="2"/>`;
-  })
-  .join('');
-
-const toolCard = (text, shot) => `<!doctype html><meta charset="utf-8"><style>
-${fonts}
-* { box-sizing: border-box; margin: 0 }
-body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
-  background: radial-gradient(620px 460px at 1010px 150px, #05fcc02e, transparent), ${token('surface')};
-  color: ${token('on-surface')}; font-family: Inter }
-.backdrop { position: absolute; inset: 0 }
-.brand { position: absolute; left: 64px; top: 60px; display: flex; align-items: center; gap: 16px }
-.text { position: absolute; left: 64px; top: 120px; height: 410px; width: 510px;
+const toolCard = (text, shot) =>
+  frame(
+    shot,
+    shot.width,
+    `.text { position: absolute; left: 56px; top: 116px; height: 420px; width: 510px;
   display: flex; flex-direction: column; justify-content: center }
-h1 { font-size: 84px; line-height: 88px; font-weight: 650; letter-spacing: -0.04em; margin-left: -3px }
-h1.guide { font-size: 58px; line-height: 64px; letter-spacing: -0.035em; text-wrap: balance }
-.label { margin: 0 0 16px; font-size: 26px; line-height: 32px; font-weight: 600; color: #05fcc0 }
+h1 { font-size: 76px; line-height: 82px; font-weight: 600; letter-spacing: -0.035em; margin-left: -3px }
+h1.guide { font-size: 54px; line-height: 62px; letter-spacing: -0.03em; text-wrap: balance }
+.label { margin: 0 0 14px; font-size: 26px; line-height: 32px }
 p { margin-top: 20px; font-size: 29px; line-height: 40px; text-wrap: balance;
   color: ${token('on-surface-secondary')} }
-.url { position: absolute; left: 64px; bottom: 56px; font-size: 26px; font-weight: 500 }
-.tool { position: absolute; left: 610px; top: 92px; width: 640px; height: 600px; overflow: hidden;
-  border: 2px solid ${token('border-strong')}; border-radius: 18px; background: ${token('editor')};
-  box-shadow: 0 30px 80px #000c, 0 0 0 8px #ffffff0d }
-.tool img { display: block; width: ${shot.width}px }
-</style>
-<svg class="backdrop" viewBox="0 0 ${WIDTH} ${HEIGHT}"><linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#05fcc0"/><stop offset="1" stop-color="#05fcc0" stop-opacity=".12"/></linearGradient>${backdrop}</svg>
-<div class="brand">${logo(60)}</div>
-<div class="text">${text}</div>
-<div class="url">codedatatools.com</div>
-<div class="tool"><img src="data:image/png;base64,${shot.png.toString('base64')}"></div>`;
+.url { left: 56px; bottom: 48px }
+.tool { left: 610px; top: 92px; width: 640px }`,
+    `<div class="text">${text}</div>`,
+  );
 
 const categoryText = (category) =>
   `<h1>${escapeHtml(category.name)}</h1><p>${escapeHtml(category.shortDescription)}</p>`;
@@ -335,33 +307,39 @@ const guideText = (guide) =>
   `<p class="label">Guide</p><h1 class="guide">${escapeHtml(guide.title.replaceAll('-', '\u2011'))}</h1>`;
 
 async function capture(browser, site, spec) {
-  const { tool, input, field, run, result, list, narrow, parent } = spec;
+  const { tool, input, field, run, result, list, narrow, parent, workspace } = spec;
   const page = await browser.newPage({
-    viewport: { width: narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
+    viewport: { width: workspace ? 1180 : narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
     deviceScaleFactor: 3,
   });
   // The site is light unless the visitor has switched to dark (ADR-064).
-  await page.addInitScript(() => localStorage.setItem('cdt:theme', 'dark'));
+  await page.addInitScript((name) => localStorage.setItem('cdt:theme', name), theme);
   await page.goto(`${site}/${tool}`, { waitUntil: 'networkidle' });
   if (field) {
     await page.locator('#fc-expression, #fc-value, #fc-color').fill(field);
   } else if (input) {
     await page.locator('.cm-content').first().click();
     await page.keyboard.insertText(input);
+    await page.keyboard.press('ControlOrMeta+Home');
   } else if (run || spec.sample) {
     await page.getByRole('button', { name: /^sample/i }).click();
   }
   if (run) await page.getByRole('button', { name: run }).click();
-  let panel = list
-    ? page.locator('[data-workspace] dl').first()
-    : page.getByLabel(result, { exact: true }).first();
+  let panel =
+    list || workspace
+      ? page.locator(workspace ? '[data-workspace]' : '[data-workspace] dl').first()
+      : page.getByLabel(result, { exact: true }).first();
   if (parent || list) panel = panel.locator('..');
   await panel.waitFor();
   // Let the result, the button's pressed state and the editor's cursor settle.
   await page.waitForTimeout(1000);
   await page.mouse.move(0, 0);
   const { width } = await panel.boundingBox();
-  const png = await panel.screenshot({ animations: 'disabled' });
+  const png = await panel.screenshot({
+    animations: 'disabled',
+    // The handle between the panels would be cut in half at the edge.
+    style: workspace ? '' : '[role=separator] { visibility: hidden }',
+  });
   await page.close();
   return { png, width: Math.round(narrow ? 590 : width * 2) };
 }
@@ -385,12 +363,18 @@ async function drawAll(site, items, captures, text, folder) {
     await draw(browser, toolCard(text(item), shot), `${folder}/${item.id}.png`);
   }
 }
-const social = 'public/brand/social';
+const sharing = 'public/brand/sharing';
 if (option('categories')) {
-  await drawAll(option('categories'), categories, CAPTURES, categoryText, social);
+  await drawAll(option('categories'), categories, CAPTURES, categoryText, sharing);
 } else if (option('guides')) {
-  await drawAll(option('guides'), guides, GUIDE_CAPTURES, guideText, `${social}/guides`);
+  await drawAll(option('guides'), guides, GUIDE_CAPTURES, guideText, `${sharing}/guides`);
+} else if (option('site')) {
+  await draw(
+    browser,
+    siteCard(await capture(browser, option('site'), SITE_CAPTURE)),
+    `${sharing}/site.png`,
+  );
 } else {
-  await draw(browser, siteCard, out);
+  throw new Error('Pass --site, --categories or --guides with the address of the built site');
 }
 await browser.close();
