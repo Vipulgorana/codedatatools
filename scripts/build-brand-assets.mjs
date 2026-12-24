@@ -15,9 +15,9 @@ const path = (parts, ...values) =>
   parts.reduce((text, part, i) => text + round(values[i - 1]) + part).replaceAll(' -', '-');
 
 /**
- * The symbol on whole pixels: 3×3 tiles, of which two pairs are joined at a corner. `sizes` are the
+ * The symbol on whole pixels: 3×3 tiles, of which two pairs can be joined at a corner. `sizes` are the
  * widths of the three columns (and rows), `radius` rounds the tiles, and `join` is half the
- * thickness of the joins along one axis. From 0.5 a join fills the pixel it crosses.
+ * thickness of the joins along one axis; without it all nine tiles are separate.
  */
 function symbol({ sizes, gap, radius: r, join }) {
   const starts = [0, sizes[0] + gap, sizes[0] + sizes[1] + 2 * gap];
@@ -52,15 +52,21 @@ function symbol({ sizes, gap, radius: r, join }) {
     );
   };
   return {
-    tiles: [single(0, 0), single(2, 0), single(0, 2), single(2, 2), pair(1, 0), pair(0, 1)],
+    tiles: [
+      ...[single(0, 0), single(2, 0), single(0, 2), single(2, 2)],
+      ...(join
+        ? [pair(1, 0), pair(0, 1)]
+        : [single(1, 0), single(2, 1), single(0, 1), single(1, 2)]),
+    ],
     center: single(1, 1),
   };
 }
 
 // 32px, for the page.
 const header = symbol({ sizes: [10, 10, 10], gap: 1, radius: 2.6, join: 0.8 });
-// 16px, for a browser tab: a larger centre, because equal tiles leave it only 4 pixels wide.
-const icon = symbol({ sizes: [4, 6, 4], gap: 1, radius: 1.3, join: 0.7 });
+// 16px, for a browser tab: separate tiles, wide gaps and almost square corners, because joins and
+// round corners turn into grey pixels at this size.
+const icon = symbol({ sizes: [4, 4, 4], gap: 2, radius: 0.5 });
 
 const svg = (mark, tileFill, viewBox) => {
   const body = [...mark.tiles.map((d) => [tileFill, d]), [MINT, mark.center]]

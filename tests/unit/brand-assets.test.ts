@@ -75,12 +75,16 @@ describe('brand assets', () => {
     ['public/brand/logo-symbol-light.svg', '#111827'],
     ['public/brand/logo-symbol-dark.svg', '#FFFFFF'],
   ] as const) {
-    it(`${file}: sharp in a 16px browser tab, 6px mint centre, 1px gaps, transparent`, () => {
+    it(`${file}: nine 4px tiles with 2px gaps on a 16px grid, mint centre, transparent`, () => {
       const svg = readFileSync(file, 'utf8');
       const paths = pathsOf(svg);
       expect(svg).toContain('viewBox="0 0 16 16"');
-      expect(paths.map((p) => box(p.d))).toEqual(gridBoxes(4, 6));
-      expect(paths.map((p) => p.fill)).toEqual([...Array<string>(6).fill(tile), '#05FCC0']);
+      const grid = [0, 6, 12].flatMap((y) => [0, 6, 12].map((x) => [x, y, x + 4, y + 4]));
+      const byPosition = (a: number[], b: number[]) =>
+        (a[1] ?? 0) - (b[1] ?? 0) || (a[0] ?? 0) - (b[0] ?? 0);
+      expect(paths.map((p) => box(p.d)).sort(byPosition)).toEqual(grid);
+      expect(box(paths.at(-1)?.d ?? '')).toEqual([6, 6, 10, 10]);
+      expect(paths.map((p) => p.fill)).toEqual([...Array<string>(8).fill(tile), '#05FCC0']);
       expect(svg).not.toMatch(/<rect|<metadata|<script|<image/i);
     });
   }

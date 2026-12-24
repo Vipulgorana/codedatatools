@@ -623,7 +623,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Context.** The founder said the header icon was not clear. In the original symbol the gaps are about 7 of 324 units, which is half a pixel at 24 px, so they blur. The founder wants the original design kept, only clearer, and rejected a version with 3 px gaps.
 
 **Decision.**
-1. The symbol keeps the design of `logo-original.svg`: nine rounded tiles, two joined pairs, mint centre, same colours. The shapes are redrawn on whole pixels: tile 10 and gap 1 in the page (32 px instead of 24), and in the favicons (16 px) outer tiles 4 wide, centre 6 and gap 1, so the green stays visible.
+1. The symbol keeps the design of `logo-original.svg`: nine rounded tiles, two joined pairs, mint centre, same colours. The shapes are redrawn on whole pixels: tile 10 and gap 1 in the page (32 px instead of 24), and in the favicons (16 px) nine separate tiles, tile 4 and gap 2, because joins and round corners become grey pixels there.
 2. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
 3. `logo-original.svg` stays unchanged.
 

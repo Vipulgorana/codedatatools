@@ -109,7 +109,7 @@ Flat: borders + tonal shift, no shadows on cards/editors/toolbars. Floating surf
 The founder supplied the logo and asked on 2026-12-24 for a clearer version, because its gaps were half a pixel wide in the header and blur (ADR-064).
 
 - Symbol: a 3×3 grid of rounded tiles with a mint centre. Two pairs are joined at a corner: left-middle with bottom-centre, and top-centre with right-middle.
-- In the page: 32 px, tile 10, gap 1. In the favicons: 16 px, outer tiles 4 wide, centre 6, gap 1. Do not scale the symbol in a page to another size, because its edges then fall between pixels.
+- In the page: 32 px, tile 10, gap 1. In the favicons: nine separate tiles on a 16 px grid, tile 4, gap 2, corner radius 0.5, no joins. Do not scale the symbol in a page to another size, because its edges then fall between pixels.
 - Colours: outer tiles and lettering `#111827` in light mode and `#FFFFFF` in dark mode, centre `#05FCC0` in both. Transparent background.
 - Lockup (header and footer): symbol, 8 px gap, the lettering of the original file at 162×16 px (124 px wide below 360 px). The name is also there as hidden text. The header draws the lettering and the footer reuses it.
 - Favicons: symbol only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
