@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { digest, type HashAlgorithm } from './digest';
 import { engine, HASH_HARD_BYTES } from './index';
@@ -77,6 +77,44 @@ describe('hash-generate', () => {
       hash('x', { algorithm }).diagnostics.some((d) => d.code === 'HASH_WEAK_ALGORITHM'),
     );
     expect(warned).toEqual(['md5', 'sha1']);
+  });
+
+  it.each(ALGORITHMS)(
+    'HMAC with %s matches OpenSSL for keys around the block size',
+    (algorithm) => {
+      for (const length of [1, 63, 64, 65, 127, 128, 129, 300]) {
+        const key = 'k'.repeat(length);
+        expect(hash('café', { algorithm, key }).output, `${length}`).toBe(
+          createHmac(algorithm, key).update('café').digest('hex'),
+        );
+      }
+    },
+  );
+
+  it('reads the key as text, hex or Base64, and says when it is wrong', () => {
+    // RFC 4231, test case 1.
+    const expected = 'b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7';
+    const hex = '0b'.repeat(20);
+    expect(hash('Hi There', { key: hex, keyFormat: 'hex' }).output).toBe(expected);
+    const base64 = Buffer.from(hex, 'hex').toString('base64');
+    expect(hash('Hi There', { key: base64, keyFormat: 'base64' }).output).toBe(expected);
+    for (const [key, keyFormat] of [
+      ['abc', 'hex'],
+      ['zz', 'hex'],
+      ['a', 'base64'],
+      ['\ud800', 'text'],
+    ] as const)
+      expect(hash('x', { key, keyFormat }).diagnostics[0]?.code, key).toBe('HASH_INVALID_KEY');
+  });
+
+  it('gives all hashes together, also as HMAC', () => {
+    const all = hash('abc', { algorithm: 'all' });
+    expect(all.output?.split('\n')).toHaveLength(5);
+    for (const algorithm of ALGORITHMS)
+      expect(all.output).toContain(createHash(algorithm).update('abc').digest('hex'));
+    expect(all.diagnostics).toEqual([]);
+    expect(hash('abc', { algorithm: 'all', key: 'k' }).output).toMatch(/^HMAC-SHA-256: /);
+    expect(hash('abc', { algorithm: 'sha1', key: 'k' }).diagnostics).toEqual([]);
   });
 
   it('rejects unpaired surrogates and oversized input', () => {

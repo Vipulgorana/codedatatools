@@ -26,6 +26,8 @@ examples:
 options:
   - name: Case style
     description: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case or CONSTANT_CASE.
+  - name: Small words lowercase
+    description: 'Changes Title Case only. Keeps a, an, and, as, at, but, by, for, in, nor, of, on, or, per, the, to, via and vs in small letters, except as the first or last word of a title.'
 errorReference:
   - code: CASE_EMPTY_INPUT
     description: 'Enter or paste text to convert.'
@@ -33,7 +35,7 @@ errorReference:
     description: 'Input exceeds the 10 MiB Case Converter limit.'
 faq:
   - question: Does Title Case follow a style guide?
-    answer: 'No. It capitalizes each word, including short ones, so you get The Lord Of The Rings. Lower the small words yourself if your style guide asks for it.'
+    answer: 'Not by itself. It capitalizes each word, so you get The Lord Of The Rings. Turn on Small words lowercase for The Lord of the Rings. Style guides differ on longer words such as from and with, which keep their capital here.'
   - question: What happens to names like iOS or SHA256?
     answer: 'The split rules treat the changes as word boundaries, so snake_case gives i_os and sha_256. Fix brand names and algorithm names afterwards.'
   - question: Are Turkish letters handled?

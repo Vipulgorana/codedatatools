@@ -57,3 +57,45 @@ test('builds a cron schedule, follows typed expressions and stays accessible', a
     .analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 });
+
+test('reads Quartz and finds a time zone by typing', async ({ page }) => {
+  await page.goto('/cron-expression-parser');
+  await expect(page.locator('[data-cron-builder]')).toBeVisible();
+  const workspace = page.locator('[data-workspace]');
+  const runs = page.locator('[data-panel="output"] ol li');
+
+  // The schedule stays the same when the syntax changes, in both directions
+  await page.getByLabel('Syntax').selectOption('quartz');
+  const quartz = page.getByLabel('Quartz expression with 6 or 7 fields');
+  await expect(quartz).toHaveValue('0 */15 9-17 ? * MON-FRI');
+  await expect(page.locator('[data-cron-builder]')).toHaveCount(0);
+  await expect(runs.first()).toContainText(':00');
+  await page.getByLabel('Syntax').selectOption('standard');
+  await expect(page.getByLabel('5-field POSIX cron expression')).toHaveValue('*/15 9-17 * * 1-5');
+
+  await page.getByLabel('Syntax').selectOption('quartz');
+  await quartz.fill('0 15 10 ? * 6L');
+  await expect(workspace).toContainText('on the last Friday of the month');
+  await quartz.fill('0 15 10 * * *');
+  await expect(page.getByRole('alert')).toContainText('needs ?');
+  await quartz.fill('0 15 10 L * ?');
+
+  const zone = page.getByRole('combobox', { name: 'Timezone' });
+  const list = page.getByRole('listbox', { name: 'Timezone' });
+  await zone.click();
+  await expect(list.getByRole('option', { selected: true })).toHaveText('UTC');
+  await zone.fill('no such place');
+  await expect(list).toContainText('No time zone with this name');
+  await zone.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(zone).toHaveValue('UTC');
+  await zone.fill('calcutta');
+  const axe = await new AxeBuilder({ page })
+    .include('[data-workspace]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  await list.getByRole('option', { name: 'Asia/Kolkata' }).click();
+  await expect(zone).toHaveValue('Asia/Kolkata');
+  await expect(runs.first()).toContainText('+5:30');
+});

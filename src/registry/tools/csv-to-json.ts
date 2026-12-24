@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-to-csv', 'json-formatter', 'json-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,

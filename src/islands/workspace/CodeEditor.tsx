@@ -31,6 +31,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'reac
 import type { TextEdit } from '../../workspace/contracts';
 import { getLanguageExtension, type EditorLanguage } from './editor-languages';
 import { folding } from './editor-folding';
+import { setMarks, textMarks, type TextMark } from './editor-marks';
 import { cdtHighlight, cdtTheme } from './editor-theme';
 
 export interface EditorHandle {
@@ -53,6 +54,8 @@ export interface CodeEditorProps {
   label: string;
   language: EditorLanguage;
   errorOffset?: number | undefined;
+  /** Parts of the text to mark, in order and without overlap. */
+  marks?: readonly TextMark[];
   readOnly?: boolean;
   wrap: boolean;
   dark: boolean;
@@ -117,6 +120,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
       syntaxHighlighting(cdtHighlight, { fallback: false }),
       lineNumbers(),
       init.language === 'plain' ? [] : folding,
+      textMarks,
       searchCompartment.current.of([]),
       keymap.of([
         {
@@ -235,6 +239,10 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
           );
     view.dispatch({ effects: diagnostic.current.reconfigure(mark) });
   }, [props.errorOffset]);
+  const { marks } = props;
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: setMarks.of(marks ?? []) });
+  }, [marks]);
   // Controlled value (read-only output editor).
   useEffect(() => {
     const view = viewRef.current;

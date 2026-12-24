@@ -49,7 +49,7 @@ export function ToolbarButton(props: {
       <span
         className={
           compact
-            ? 'lg:max-xl:sr-only lg:@max-[35rem]:sr-only'
+            ? 'lg:max-xl:sr-only lg:@max-[37rem]:sr-only'
             : props.iconOnPhone
               ? 'max-sm:sr-only'
               : undefined

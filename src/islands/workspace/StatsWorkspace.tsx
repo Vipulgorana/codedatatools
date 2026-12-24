@@ -2,7 +2,7 @@
  * Reusable single-input → metrics panel workspace (`template: 'stats'`).
  * Reuses CodeEditor, worker runner, file handling, manual-first auto toggle, and WorkspaceFooter.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import type { Engine, EngineResult } from '../../workspace/contracts';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
@@ -38,6 +38,8 @@ export interface StatsWorkspaceConfig {
     cards: StatsMetricCard[];
     summaryText: string;
     jsonText: string;
+    /** Shown below the figures. */
+    details?: ReactNode;
   };
 }
 
@@ -68,6 +70,7 @@ export function StatsWorkspace({
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
   >('empty');
   const [cards, setCards] = useState<StatsMetricCard[]>([]);
+  const [details, setDetails] = useState<ReactNode>(null);
   const [summaryText, setSummaryText] = useState('');
   const [jsonText, setJsonText] = useState('');
   const [inputBytes, setInputBytes] = useState(0);
@@ -147,6 +150,7 @@ export function StatsWorkspace({
         }
         const formatted = config.formatResult(res);
         setCards(formatted.cards);
+        setDetails(formatted.details);
         setSummaryText(formatted.summaryText);
         setJsonText(formatted.jsonText);
         setDurationMs(out.durationMs);
@@ -342,18 +346,21 @@ export function StatsWorkspace({
                 Wrap
               </ToolbarButton>
             </div>
-            <div className="h-[min(48dvh,380px)]">
-              <CodeEditor
-                ref={editorRef}
-                label={config.inputLabel}
-                language="plain"
-                wrap={wrap}
-                dark={dark}
-                placeholder={config.inputPlaceholder}
-                highlightMaxChars={limits.highlightMaxChars}
-                onChange={() => scheduleIfAuto()}
-                onSubmit={() => runAnalysis()}
-              />
+            {/* On wide screens as tall as the figures beside it. */}
+            <div className="relative h-[min(48dvh,380px)] lg:h-auto lg:min-h-[380px] lg:flex-1">
+              <div className="absolute inset-0">
+                <CodeEditor
+                  ref={editorRef}
+                  label={config.inputLabel}
+                  language="plain"
+                  wrap={wrap}
+                  dark={dark}
+                  placeholder={config.inputPlaceholder}
+                  highlightMaxChars={limits.highlightMaxChars}
+                  onChange={() => scheduleIfAuto()}
+                  onSubmit={() => runAnalysis()}
+                />
+              </div>
             </div>
           </div>
 
@@ -405,6 +412,10 @@ export function StatsWorkspace({
                     </div>
                   ))}
                 </dl>
+              )}
+
+              {cards.length > 0 && details && (
+                <div className={stale ? 'grayscale' : ''}>{details}</div>
               )}
 
               <p className="mt-auto text-body-sm text-on-surface-secondary">

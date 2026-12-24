@@ -748,3 +748,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** A client-side router for the whole site: much more code for the same result. Session storage and a normal page load: stores user text and shows a loading page.
 
 **Consequences.** Code that sets up something inside `<main>` must be called again in `show()`.
+
+## ADR-074 Improvements to thirteen tools — Accepted (founder, 2026-12-24)
+
+**Context.** The founder approved a list of improvements to existing tools. Most follow existing patterns. These choices are not obvious from the code.
+
+**Decision.**
+1. **Quartz is chosen, never guessed.** Quartz and standard cron give the same digits other meanings (Sunday is 1 in Quartz and 0 in cron), so the Cron Expression Parser asks for the syntax. Switching rewrites the expression only when the other syntax can say the same.
+2. **Time zones** come from `Intl.supportedValuesOf('timeZone')`, in our own combobox (WAI-ARIA list autocomplete) and without a library. Zones that browsers list under a replaced name appear under the current one and are found by both.
+3. **Passphrases** use the EFF large word list (7,776 words, CC BY 3.0 US). The list is a data file in the repository, not a package. The licence asks for credit, which stands on the tool page. Size: 62 KB, 24 KB compressed, loaded by the Password Generator page only.
+4. **HMAC** reuses our own hash functions (ADR-049). The key is a text setting, which is never remembered (ADR-071).
+5. **Second views** of a result, such as the parts of an address or all hashes, use `outputView` with `optional`. Copy and Download always use the text.
+
+**Alternatives.** `cron-parser` and `cronstrue`: two dependencies, and neither explains a rejected field as the page does. A shorter word list: 10 instead of 12.9 bits per word.
+
+**Consequences.** Renamed zones have to be added to `src/islands/workspace/timeZones.ts` by hand.

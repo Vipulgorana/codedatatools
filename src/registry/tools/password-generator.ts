@@ -6,16 +6,17 @@ export default {
   slug: 'password-generator',
   name: 'Password Generator',
   icon: 'password',
-  shortDescription: 'Make random passwords with the length and characters you need.',
+  shortDescription:
+    'Make random passwords, or passphrases of easy words, with the length you need.',
   primaryCategory: 'generator-tools',
   secondaryCategories: [],
-  aliases: ['random password', 'strong password generator'],
+  aliases: ['random password', 'strong password generator', 'passphrase generator'],
   template: 'generate',
   io: { input: [], output: ['text'] },
   relatedToolIds: ['random-string-generator', 'uuid-generator', 'hash-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
     hardBytes: 1024 * 1024,
@@ -27,9 +28,13 @@ export default {
   seo: {
     title: 'Password Generator Online – Random Passwords',
     description:
-      'Make random passwords of 8 to 128 characters with the character types you choose. They are generated in your browser and are not saved.',
+      'Make random passwords of 8 to 128 characters or passphrases of 3 to 12 words. They are generated in your browser and are not saved.',
   },
   references: [
+    {
+      title: 'EFF — Word lists for random passphrases (CC BY 3.0 US)',
+      url: 'https://www.eff.org/dice',
+    },
     {
       title: 'MDN — Crypto.getRandomValues()',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues',

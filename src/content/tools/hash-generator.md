@@ -3,7 +3,7 @@ headings:
   definition: What is a hash used for?
   steps: How to generate a hash
   examples: Two inputs and their hashes
-  options: Algorithm and format
+  options: Algorithm, format and HMAC key
 showExampleSizes: false
 definition: |-
   A hash is a short fingerprint of some bytes. The same bytes give the same value, and a change of one character gives a completely different one, which makes it a quick way to check that a download or a copy is intact.
@@ -23,14 +23,20 @@ examples:
     note: 'Nothing about this value resembles the one above.'
 options:
   - name: Algorithm
-    description: SHA-256 (default), SHA-384, SHA-512, SHA-1 and MD5. The last two are marked weak and are offered for old checksums.
+    description: SHA-256 (default), SHA-384, SHA-512, SHA-1 and MD5. The last two are marked weak and are offered for old checksums. All of them lists the five results together.
   - name: Output format
     description: Lowercase hex, uppercase hex or Base64. They are three ways to write the same bytes.
+  - name: Secret key (HMAC)
+    description: With a key, the result is an HMAC, which proves that the sender knew the key. Leave it empty for a plain hash.
+  - name: Key is
+    description: Text, hex or Base64. This is how the characters of the key are turned into bytes.
   - name: Auto-process on input
     description: Off on first visit. Recalculates as you type.
 errorReference:
   - code: HASH_WEAK_ALGORITHM
     description: 'Warning. MD5 and SHA-1 are broken: two different files can be made to have the same hash.'
+  - code: HASH_INVALID_KEY
+    description: 'The secret key does not fit the chosen format, such as an odd number of hex digits.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains an unpaired UTF-16 surrogate, which has no UTF-8 form.'
   - code: INPUT_TOO_LARGE
@@ -43,7 +49,7 @@ faq:
   - question: Does a matching checksum prove a download is safe?
     answer: 'It shows that the file is the one the publisher hashed. If an attacker controls the page, they can change both the file and the checksum. A signature is stronger.'
   - question: Is there an HMAC option?
-    answer: 'No. There is no field for a secret key. Use your programming language for HMAC.'
+    answer: 'Yes. Type the key under Secret key (HMAC). To check a webhook, paste the raw request body, choose the algorithm that the sender names and compare the result with the signature header.'
 relatedGuideIds: [verify-file-checksum]
 review:
   status: approved
@@ -75,6 +81,8 @@ For a Subresource Integrity attribute, choose SHA-384 and Base64, then write `sh
 
 **Pasted text and the file disagree.** The editor turns Windows CRLF into LF. Upload the file.
 
+**An HMAC does not match.** Check whether the key is meant as text, hex or Base64. A single space or line break in the message also changes the result.
+
 **Nothing matches at all.** Check the algorithm and the format before suspecting the file.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
@@ -84,4 +92,4 @@ For a Subresource Integrity attribute, choose SHA-384 and Base64, then write `sh
 | Input size | `10 MiB` |
 | Automatic processing | Up to `512 KiB` |
 
-An empty file can be hashed, but an empty text box cannot. The hash is computed in your browser, and neither the text nor the file is sent to our servers.
+An empty file can be hashed, but an empty text box cannot. The hash is computed in your browser, and neither the text, the file nor the key is sent to our servers. Your browser remembers the algorithm and the formats, but not the key.

@@ -20,6 +20,7 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
+import { RegexReference } from './RegexReference';
 import { focusMainAction, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface RegexFlagDef {
@@ -62,6 +63,7 @@ export function RegexWorkspace({
   const dark = useDarkMode();
   const editorRef = useRef<EditorHandle>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const patternRef = useRef<HTMLInputElement>(null);
 
   const [pattern, setPattern] = useState(config.defaultPattern);
   const [flags, setFlags] = useState(config.defaultFlags);
@@ -340,6 +342,24 @@ export function RegexWorkspace({
 
   // Matches stay visible after an edit, so they must say when they are out of date.
   const stale = data !== null && status !== 'success';
+  const marks = useMemo(
+    () => (stale ? [] : (data?.matches ?? []).map(({ start, end }) => ({ from: start, to: end }))),
+    [data, stale],
+  );
+
+  function insertIntoPattern(text: string) {
+    const field = patternRef.current;
+    if (!field) return;
+    const from = field.selectionStart ?? pattern.length;
+    const next = pattern.slice(0, from) + text + pattern.slice(field.selectionEnd ?? from);
+    setPattern(next);
+    scheduleAuto({ pattern: next });
+    field.focus();
+    window.requestAnimationFrame(() =>
+      field.setSelectionRange(from + text.length, from + text.length),
+    );
+  }
+
   const exportReason = stale ? 'matches are out of date' : 'run a test first';
 
   const tone =
@@ -378,6 +398,7 @@ export function RegexWorkspace({
                 </span>
                 <input
                   id="cdt-regex-pattern"
+                  ref={patternRef}
                   type="text"
                   value={pattern}
                   spellCheck={false}
@@ -543,6 +564,8 @@ export function RegexWorkspace({
           )}
         </div>
 
+        <RegexReference onInsert={insertIntoPattern} />
+
         {errorMsg && (
           <Message
             tone="error"
@@ -613,6 +636,7 @@ export function RegexWorkspace({
                 ref={editorRef}
                 label="Test text"
                 language="plain"
+                marks={marks}
                 wrap={wrap}
                 dark={dark}
                 placeholder={config.inputPlaceholder}
@@ -735,7 +759,15 @@ export function RegexWorkspace({
                           )}
                         </td>
                         <td className="px-xs py-1.5 font-mono whitespace-nowrap text-on-surface-muted tabular-nums">
-                          [{entry.start}..{entry.end}]
+                          <button
+                            type="button"
+                            className="underline decoration-dotted underline-offset-4 hover:text-on-surface"
+                            disabled={stale}
+                            onClick={() => editorRef.current?.jumpTo(entry.start)}
+                          >
+                            [{entry.start}..{entry.end}]
+                            <span className="sr-only">, show match {entry.index} in the text</span>
+                          </button>
                         </td>
                         <td className="px-xs py-1.5 font-mono text-on-surface">
                           {entry.groups.length === 0 && entry.namedGroups.length === 0 ? (

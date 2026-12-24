@@ -214,3 +214,34 @@ it('documents every formatter error and warning code in json-formatter.md', () =
     expect(errorRefSection, `missing ${code} in json-formatter.md errorReference`).toContain(code);
   }
 });
+
+describe('Sort keys', () => {
+  const sort = (input: string) => engine(input, { sortKeys: true });
+
+  it('sorts nested objects, and leaves lists, numbers and escapes alone', () => {
+    const result = sort('{"b":[{"z":1.00,"a":"\\u0041"}],"B":0,"a":[3,1]}');
+    expect(result.output?.replace(/\s+/g, '')).toBe(
+      '{"B":0,"a":[3,1],"b":[{"a":"\\u0041","z":1.00}]}',
+    );
+  });
+  it('keeps repeated keys in their order, and warns at their place in the input', () => {
+    const result = sort('{"b":1,\n"a":1,"a":2}');
+    expect(result.output?.replace(/\s+/g, '')).toBe('{"a":1,"a":2,"b":1}');
+    expect(result.diagnostics).toMatchObject([{ code: 'JSON_DUPLICATE_KEY', line: 2 }]);
+  });
+  it('sorts each record of JSON Lines', () => {
+    const result = sort('{"b":1,"a":2}\n{"d":1,"c":2}');
+    expect(result.output?.replace(/\s+/g, '')).toBe('{"a":2,"b":1}{"c":2,"d":1}');
+    expect(result.diagnostics.map((d) => d.code)).toEqual(['JSON_LINES']);
+  });
+  it('reports an error at its place in the input', () => {
+    expect(sort('{"b":1,\n}').diagnostics[0]).toMatchObject({
+      code: 'JSON_TRAILING_COMMA',
+      line: 1,
+    });
+  });
+  it('gives the same text for the same data in any key order', () => {
+    const a = sort('{"x":{"k":1,"j":[{"q":1,"p":2}]},"w":null}').output;
+    expect(sort('{"w":null,"x":{"j":[{"p":2,"q":1}],"k":1}}').output).toBe(a);
+  });
+});

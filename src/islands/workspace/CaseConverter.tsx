@@ -50,6 +50,13 @@ export function CaseConverter({
           { value: 'lower', label: 'lowercase' },
         ],
       },
+      {
+        type: 'checkbox',
+        id: 'smallWords',
+        label: 'Small words lowercase',
+        hint: 'For Title Case: The Lord of the Rings instead of The Lord Of The Rings.',
+        default: false,
+      },
     ],
     autoPreferenceKey: 'cdt:ws:' + slug,
   };

@@ -13,6 +13,7 @@ steps:
   - Paste the URL or query string into Encoded URL or query string.
   - Turn on Treat "+" as space for data sent by an HTML form.
   - Select Decode URL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Select Parts above the result to see the host, the path and each query parameter in a list.
   - If an escape is broken, jump to the position shown.
 examples:
   - title: A search link
@@ -24,6 +25,8 @@ examples:
 options:
   - name: Treat "+" as space
     description: Off by default, because a plus in a path is a real plus. Form submissions use it for a space.
+  - name: Parts
+    description: Offered when the input is one address or query string. The address is split before it is decoded, so an encoded & stays inside its value.
   - name: Auto-process on input
     description: Off on first visit. Decodes shortly after you stop typing.
 errorReference:
@@ -39,7 +42,7 @@ errorReference:
     description: 'Input exceeds the application-enforced 20 MiB limit.'
 faq:
   - question: Why does my decoded text still contain &?
-    answer: 'An encoded %26 was part of a value. After decoding it looks like a separator, so split a query string at its real & signs before you decode the parts.'
+    answer: 'An encoded %26 was part of a value. After decoding it looks like a separator. Select Parts to see each parameter with its own value.'
   - question: What does "invalid UTF-8" mean?
     answer: 'The escapes do not form UTF-8 text. An older system may have used another encoding, in which é is the single code %E9.'
   - question: Is it safe to decode a suspicious link?
@@ -55,7 +58,7 @@ review:
 
 ## Inspecting a redirect link
 
-Decode once and look for a parameter such as `next`, `url` or `redirect_uri`. If its value still starts with `https%3A`, copy just that value and decode it again. The host after the second decode is where the browser ends up.
+Decode once and look for a parameter such as `next`, `url` or `redirect_uri`. **Parts** lists every parameter with a Copy button. If a value still starts with `https%3A`, copy just that value and decode it again. The host after the second decode is where the browser ends up.
 
 Values that are Base64 can then go to the [Base64 Decoder](/base64-decoder). For the reverse step, use the [URL Encoder](/url-encoder).
 

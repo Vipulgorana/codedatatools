@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['random-string-generator', 'password-generator', 'hash-generator'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
     hardBytes: 1024 * 1024,

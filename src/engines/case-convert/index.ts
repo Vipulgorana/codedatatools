@@ -6,6 +6,8 @@ export type CaseMode =
 
 export interface CaseConvertOptions {
   mode?: CaseMode;
+  /** Title Case only: keeps words such as `of` and `the` lowercase inside a title. */
+  smallWords?: boolean;
 }
 
 export const CASE_HARD_BYTES = 10 * 1024 * 1024;
@@ -109,16 +111,37 @@ function capitalizeFirst(word: string): string {
   return first.toUpperCase() + rest.toLowerCase();
 }
 
-function toTitleCase(input: string): string {
-  let out = '';
-  for (const seg of wordSegmenter.segment(input)) {
-    if (!seg.isWordLike) {
-      out += seg.segment;
-    } else {
-      out += capitalizeFirst(seg.segment);
+/** Articles, short conjunctions and short prepositions, which most English style guides agree on. */
+const SMALL_WORDS = new Set(
+  'a an and as at but by for in nor of on or per the to via vs'.split(' '),
+);
+/** A new title or subtitle starts after these. */
+const RESTARTS_RE = /[.:!?\r\n\u2014]/;
+
+function toTitleCase(input: string, smallWords: boolean): string {
+  const out: string[] = [];
+  let isFirst = true;
+  let lastWord: { index: number; word: string } | undefined;
+  // The last word of a title has a capital, even a small one.
+  const endTitle = () => {
+    if (lastWord) out[lastWord.index] = capitalizeFirst(lastWord.word);
+    lastWord = undefined;
+    isFirst = true;
+  };
+  for (const { segment, isWordLike } of wordSegmenter.segment(input)) {
+    if (!isWordLike) {
+      if (smallWords && RESTARTS_RE.test(segment)) endTitle();
+      out.push(segment);
+      continue;
     }
+    const lower = segment.toLowerCase();
+    const isSmall = smallWords && !isFirst && SMALL_WORDS.has(lower);
+    lastWord = { index: out.length, word: segment };
+    out.push(isSmall ? lower : capitalizeFirst(segment));
+    isFirst = false;
   }
-  return out;
+  if (smallWords) endTitle();
+  return out.join('');
 }
 
 function toSentenceCase(input: string): string {
@@ -211,7 +234,7 @@ export function convertCase(
       output = input.toLowerCase();
       break;
     case 'title':
-      output = toTitleCase(input);
+      output = toTitleCase(input, options.smallWords === true);
       break;
     case 'sentence':
       output = toSentenceCase(input);

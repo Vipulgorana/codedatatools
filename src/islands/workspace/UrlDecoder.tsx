@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import urlDecoder from '../../registry/tools/url-decoder';
 import { engine } from '../../engines/url-decode';
+import type { UrlParts } from '../../engines/url-decode/parts';
+import { PartsTable } from './PartsTable';
 import { ToolWorkspace, type WorkspaceConfig } from './ToolWorkspace';
 
 export function UrlDecoder({ name, sample, slug }: { name: string; sample: string; slug: string }) {
@@ -25,6 +27,31 @@ export function UrlDecoder({ name, sample, slug }: { name: string; sample: strin
     inputPlaceholder: 'Paste percent-encoded text or URLs to decode locally, or drop a .txt file',
     outputPlaceholder: 'Decoded UTF-8 text will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
+    outputView: {
+      label: 'Parts',
+      textLabel: 'Decoded text',
+      regionLabel: 'Parts of the address',
+      optional: true,
+      textFirst: true,
+      render: (data) => {
+        const { address, params } = data as UrlParts;
+        return (
+          <PartsTable
+            groups={[
+              ...(address.length > 0 ? [{ title: 'Address', rows: address }] : []),
+              ...(params.length > 0
+                ? [
+                    {
+                      title: `Query parameters (${params.length})`,
+                      rows: params.map((p) => ({ label: p.name, value: p.value })),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        );
+      },
+    },
     options: [
       {
         type: 'checkbox',

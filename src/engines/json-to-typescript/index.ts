@@ -12,7 +12,14 @@ export interface JsonToTypeScriptOptions {
   rootName?: string;
   declarationKind?: TsDeclarationKind;
   useReadonly?: boolean;
+  /** Writes repeated words, such as a status, as a union of the words found. */
+  literalUnions?: boolean;
 }
+
+/** A string becomes a union when it has few values that repeat: at least this many samples… */
+export const TS_UNION_MIN_SAMPLES = 4;
+/** …of at most this many different words. */
+export const TS_UNION_MAX_WORDS = 10;
 
 export const TS_MAX_DEPTH = 500;
 export const TS_MAX_NODES = 200_000;
@@ -125,7 +132,9 @@ const RESERVED_IDENTIFIERS = new Set([
 const VALID_PROP_IDENT_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
 type InferredType =
-  | { kind: 'primitive'; name: 'string' | 'number' | 'boolean' | 'null' | 'unknown' }
+  | { kind: 'primitive'; name: 'number' | 'boolean' | 'null' | 'unknown' }
+  /** `words` counts each value, or is absent when unions are off or there are too many words. */
+  | { kind: 'primitive'; name: 'string'; words?: Map<string, number> | undefined }
   | { kind: 'array'; elem: InferredType }
   | { kind: 'named'; name: string }
   | { kind: 'union'; members: InferredType[] };
@@ -170,6 +179,34 @@ function isUnsafeJsonInteger(raw: string): boolean {
   }
 }
 
+/** Adds the words that `b` counted to `a`. Both have the same structure. */
+function addWords(a: InferredType, b: InferredType): void {
+  if (a === b) return;
+  if (a.kind === 'array' && b.kind === 'array') return addWords(a.elem, b.elem);
+  if (a.kind === 'union' && b.kind === 'union')
+    return a.members.forEach((m, i) => {
+      const other = b.members[i];
+      if (other) addWords(m, other);
+    });
+  if (a.kind !== 'primitive' || a.name !== 'string') return;
+  if (b.kind !== 'primitive' || b.name !== 'string') return;
+  if (!a.words || !b.words) {
+    a.words = undefined;
+    return;
+  }
+  for (const [word, count] of b.words) a.words.set(word, (a.words.get(word) ?? 0) + count);
+  if (a.words.size > TS_UNION_MAX_WORDS) a.words = undefined;
+}
+
+/** The words of a string with few, repeated values; otherwise nothing. */
+function unionWords(t: InferredType): string[] {
+  if (t.kind !== 'primitive' || t.name !== 'string' || !t.words) return [];
+  let samples = 0;
+  for (const count of t.words.values()) samples += count;
+  const enough = samples >= TS_UNION_MIN_SAMPLES && samples >= 2 * t.words.size;
+  return enough && t.words.size > 1 ? [...t.words.keys()] : [];
+}
+
 function mergeTypes(
   a: InferredType,
   b: InferredType,
@@ -180,18 +217,23 @@ function mergeTypes(
     if (t.kind === 'array') return `arr:${keyOf(t.elem)}`;
     return `union:${t.members.map(keyOf).join('|')}`;
   };
-  if (keyOf(a) === keyOf(b)) return a;
+  if (keyOf(a) === keyOf(b)) {
+    addWords(a, b);
+    return a;
+  }
 
   const list: InferredType[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, InferredType>();
   const add = (t: InferredType) => {
     if (t.kind === 'union') {
       for (const m of t.members) add(m);
       return;
     }
     const k = keyOf(t);
-    if (!seen.has(k)) {
-      seen.add(k);
+    const same = seen.get(k);
+    if (same) addWords(same, t);
+    else {
+      seen.set(k, t);
       list.push(t);
     }
   };
@@ -241,11 +283,13 @@ function mergeTypes(
 function renderTypeExpr(t: InferredType, useReadonly: boolean): string {
   switch (t.kind) {
     case 'primitive':
-    case 'named':
-      return t.name;
+    case 'named': {
+      const words = unionWords(t);
+      return words.length > 0 ? words.map((w) => JSON.stringify(w)).join(' | ') : t.name;
+    }
     case 'array': {
       const inner = renderTypeExpr(t.elem, useReadonly);
-      const needsParens = t.elem.kind === 'union';
+      const needsParens = t.elem.kind === 'union' || unionWords(t.elem).length > 0;
       const arr = needsParens ? `(${inner})[]` : `${inner}[]`;
       return useReadonly ? `readonly ${arr}` : arr;
     }
@@ -263,6 +307,7 @@ export const engine: Engine<JsonToTypeScriptOptions | undefined> = (input, optio
   const opts = options ?? {};
   const declKind: TsDeclarationKind = opts.declarationKind === 'type' ? 'type' : 'interface';
   const useReadonly = opts.useReadonly === true;
+  const literalUnions = opts.literalUnions === true;
   const rootHint = toPascalCase(opts.rootName?.trim() || 'Root');
 
   const parsed = parseDocuments(input, { maxDepth: TS_MAX_DEPTH, maxNodes: TS_MAX_NODES }, ctx);
@@ -295,7 +340,11 @@ export const engine: Engine<JsonToTypeScriptOptions | undefined> = (input, optio
   const infer = (node: JsonAstNode, nameHint: string): InferredType => {
     switch (node.kind) {
       case 'string':
-        return { kind: 'primitive', name: 'string' };
+        return {
+          kind: 'primitive',
+          name: 'string',
+          ...(literalUnions && { words: new Map([[node.value, 1]]) }),
+        };
       case 'boolean':
         return { kind: 'primitive', name: 'boolean' };
       case 'null':

@@ -56,6 +56,8 @@ export interface GenerateWorkspaceConfig {
    */
   rememberAs?: string;
   options: readonly GenerateOptionField[];
+  /** Hides options that do nothing with the current choices. */
+  isShown?: (optionId: string, values: GenerateOptionValues) => boolean;
   generate: (values: GenerateOptionValues) => GenerateRunOutput | GenerateRunError;
 }
 
@@ -153,8 +155,9 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
     rememberOptions(config.rememberAs, config.options, next);
     executeGenerate(next);
   };
-  const optionProps = { options: config.options, values, onChange: updateField };
-  const hasPanel = isDesktop && config.options.length >= PANEL_MIN_OPTIONS;
+  const shown = config.options.filter((o) => config.isShown?.(o.id, values) ?? true);
+  const optionProps = { options: shown, values, onChange: updateField };
+  const hasPanel = isDesktop && shown.length >= PANEL_MIN_OPTIONS;
   const totalText = items.join(config.separator ?? '\n');
   const totalBytes = items.length > 0 ? utf8ByteLength(totalText) : 0;
 

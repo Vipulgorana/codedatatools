@@ -15,12 +15,41 @@ export interface WordCountMetrics {
   readingTimeSeconds: number;
   readingTimeLabel: string;
   wpmAssumption: number;
+  /** The most used words, in small letters. */
+  topWords: WordFrequency[];
+  /** The same without common English words such as `the`. */
+  topWordsWithoutCommon: WordFrequency[];
+}
+
+export interface WordFrequency {
+  word: string;
+  count: number;
+}
+
+export const TOP_WORDS = 10;
+
+const COMMON_WORDS = new Set(
+  (
+    "a about after all also am an and any are as at be because been before being but by can can't could " +
+    "did didn't do does doesn't don't for from had has have he her here him his how i i'm if in into is isn't " +
+    "it it's its just me more most my no nor not of on one only or other our out over she should so some such " +
+    'than that the their them then there these they this those to too under up us very was we were what when ' +
+    'where which while who why will with would you your'
+  ).split(' '),
+);
+
+function mostUsed(counts: ReadonlyMap<string, number>, skipCommon: boolean): WordFrequency[] {
+  return Array.from(counts, ([word, count]) => ({ word, count }))
+    .filter(({ word }) => !skipCommon || !COMMON_WORDS.has(word))
+    .sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1))
+    .slice(0, TOP_WORDS);
 }
 
 const wordSegmenter = new Intl.Segmenter('und', { granularity: 'word' });
 const graphemeSegmenter = new Intl.Segmenter('und', { granularity: 'grapheme' });
 const sentenceSegmenter = new Intl.Segmenter('und', { granularity: 'sentence' });
 
+const HAS_LETTER_RE = /\p{L}/u;
 const WHITESPACE_ONLY_RE = /^\s+$/u;
 
 export function formatReadingTime(seconds: number): string {
@@ -34,8 +63,13 @@ export function formatReadingTime(seconds: number): string {
 export function computeWordStats(input: string, ctx?: EngineContext): WordCountMetrics {
   ctx?.progress(0, 1);
   let words = 0;
+  const counts = new Map<string, number>();
   for (const seg of wordSegmenter.segment(input)) {
-    if (seg.isWordLike) words++;
+    if (!seg.isWordLike) continue;
+    words++;
+    if (!HAS_LETTER_RE.test(seg.segment)) continue; // a number is no word here
+    const word = seg.segment.toLowerCase().replaceAll('\u2019', "'");
+    counts.set(word, (counts.get(word) ?? 0) + 1);
   }
 
   let graphemes = 0;
@@ -74,6 +108,8 @@ export function computeWordStats(input: string, ctx?: EngineContext): WordCountM
     readingTimeSeconds,
     readingTimeLabel,
     wpmAssumption: READING_WPM,
+    topWords: mostUsed(counts, false),
+    topWordsWithoutCommon: mostUsed(counts, true),
   };
 }
 

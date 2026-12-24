@@ -93,3 +93,30 @@ describe('json-to-xml', () => {
     }
   });
 });
+
+describe('chosen element names', () => {
+  const convert = (rootName: string, itemName: string) =>
+    engine(
+      '{"a":[1,[2]]}',
+      { rootName, itemName, indent: 'compact', includeDeclaration: false },
+      ctx,
+    );
+
+  it('uses them for the document and for every list', () => {
+    expect(convert('order', 'line').output).toBe(
+      '<order><a><line>1</line><line><line>2</line></line></a></order>',
+    );
+    expect(convert(' ', '').output).toMatch(/^<root><a><item>1/);
+  });
+  it('changes a name that XML does not allow, and says so', () => {
+    const result = convert('my order', '1st');
+    expect(result.output).toMatch(/^<my_order><a><_1st>1/);
+    expect(result.diagnostics).toMatchObject([
+      {
+        code: 'XML_NAME_CHANGED',
+        message:
+          'A name you chose is not a valid XML name: "my order" is written as <my_order>, and "1st" is written as <_1st>.',
+      },
+    ]);
+  });
+});

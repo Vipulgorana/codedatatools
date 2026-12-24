@@ -2,12 +2,12 @@
 headings:
   steps: How to format JSON
   examples: From one line to readable JSON
-  options: Indentation
+  options: Indentation and key order
 showExampleSizes: false
 definition: |-
   A JSON formatter adds line breaks and indentation, so you can see which values belong together. People also call it a JSON beautifier or pretty printer.
 
-  Only the spacing changes. The tool does not sort keys, round long numbers or turn 1.00 into 1, which happens when you print JSON through JSON.parse and JSON.stringify in a browser console.
+  Only the spacing changes, unless you choose to sort the keys. The tool does not round long numbers or turn 1.00 into 1, which happens when you print JSON through JSON.parse and JSON.stringify in a browser console.
 steps:
   - Paste the JSON into Input JSON, or upload a .json file.
   - Choose 2 spaces, 4 spaces or Tab. On a phone this is under Settings.
@@ -30,6 +30,8 @@ options:
     description: Easier to follow in short files, and the default of many Python tools.
   - name: Tab
     description: One character for each level, so readers can set the width in their editor. It also gives the smallest file of the three.
+  - name: Sort keys
+    description: Off by default. Puts the keys of every object in alphabetical order, capital letters first. Lists keep their order, because it can carry meaning.
 errorReference:
   - code: JSON_TRAILING_COMMA
     description: 'Comma immediately before } or ]. Remove the trailing comma manually or use the undoable Remove trailing comma action in the error banner.'
@@ -67,6 +69,8 @@ errorReference:
     description: 'Input exceeds the application-enforced 10 MiB input limit. Split large documents externally before loading.'
   - code: INPUT_TOO_DEEP
     description: 'Nesting depth exceeds the application-enforced 2,500-level formatter limit.'
+  - code: INPUT_TOO_COMPLEX
+    description: 'With Sort keys on, a document can have at most 2,000,000 values.'
   - code: OUTPUT_TOO_LARGE
     description: 'Formatted output would exceed the application-enforced 20 MiB output limit due to added indentation. Switch to Tab indentation or split the file externally.'
 faq:
@@ -75,7 +79,7 @@ faq:
   - question: Why does JavaScript show a different number than this tool?
     answer: 'JavaScript stores numbers as 64-bit floating point, which is exact only up to 9007199254740991. Longer IDs are rounded when they are parsed. This tool never turns the digits into a number, so it shows what the server sent.'
   - question: Can it sort the keys alphabetically?
-    answer: 'No. Keys stay in their original order. To compare two documents whose keys are in a different order, use JSON Diff, which ignores key order by default.'
+    answer: 'Yes. Turn on Sort keys. It sorts every object, also nested ones, and leaves lists as they are. To compare two documents whose keys are in a different order you do not need to sort: JSON Diff ignores key order by default.'
   - question: Can it format JSON that has an error?
     answer: 'No. It stops at the first error and shows the line and column. It can remove a trailing comma for you after you confirm. For comments, single quotes or Python values, try JSON Repair.'
   - question: Does it keep short arrays on one line?

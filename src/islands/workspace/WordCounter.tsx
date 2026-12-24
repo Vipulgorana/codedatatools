@@ -6,6 +6,7 @@ import {
   type WordCountMetrics,
 } from '../../engines/word-count';
 import type { Engine } from '../../workspace/contracts';
+import { TopWords } from './TopWords';
 import { StatsWorkspace, type StatsWorkspaceConfig } from './StatsWorkspace';
 
 export function WordCounter({
@@ -56,6 +57,7 @@ export function WordCounter({
         ],
         summaryText: formatWordCountSummary(m),
         jsonText: JSON.stringify(m, null, 2) + '\n',
+        details: m.words > 0 && <TopWords metrics={m} />,
       };
     },
   };

@@ -40,6 +40,8 @@ options:
     description: On by default. Turn it off to keep every cell as a string.
   - name: Empty as null
     description: Off by default, which writes an empty string.
+  - name: Nest dotted names
+    description: Off by default. When on, the columns user.name and user.city become one object called user with the keys name and city.
 errorReference:
   - code: CSV_UNTERMINATED_QUOTE
     description: 'A field starts with a quote that is never closed.'
@@ -55,6 +57,8 @@ errorReference:
     description: 'Warning. Two columns share a header, so the later one is numbered.'
   - code: CSV_EMPTY_HEADER
     description: 'Warning. A column has no header and is named by its position.'
+  - code: CSV_NESTED_CONFLICT
+    description: 'Warning. A dotted name could not be nested, because a part of it is empty or another column already holds a value there. It stays one key.'
   - code: CSV_QUOTE_IN_UNQUOTED_FIELD
     description: 'Warning. A quote appears inside a field that is not quoted. It was kept as text.'
   - code: CSV_NO_DATA_ROWS
@@ -75,7 +79,7 @@ faq:
   - question: What if rows have different numbers of cells?
     answer: 'Nothing is thrown away. A short row gets empty values, a long one gets extra keys named by position, and a warning gives the first uneven line.'
   - question: Do dotted headers become nested objects?
-    answer: 'No. A column called billing.city stays a single key with a dot in it.'
+    answer: 'Only if you turn on Nest dotted names. Otherwise a column called billing.city stays a single key with a dot in it. Numbers in a name, as in tags.0, become keys and not list positions.'
   - question: Can I open an .xlsx file?
     answer: 'No. Save the sheet as CSV UTF-8 in your spreadsheet program first.'
 relatedGuideIds:

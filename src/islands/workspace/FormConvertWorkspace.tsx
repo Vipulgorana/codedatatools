@@ -10,12 +10,13 @@ import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 import { Select } from './OptionsBar';
+import { TimeZoneField } from './TimeZoneField';
 
 export type FormFieldSpec =
   | {
       type: 'text';
       id: string;
-      label: string;
+      label: string | ((values: FormValues) => string);
       default: string;
       placeholder?: string;
       monospace?: boolean;
@@ -29,7 +30,10 @@ export type FormFieldSpec =
       label: string;
       default: string;
       choices: readonly { value: string; label: string }[];
+      /** Other fields that change with this choice. */
+      onChoose?: (values: FormValues) => FormValues;
     }
+  | { type: 'zone'; id: string; label: string; default: string }
   | {
       type: 'number';
       id: string;
@@ -166,7 +170,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     htmlFor={`fc-${field.id}`}
                     className="text-label-md text-on-surface-secondary"
                   >
-                    {field.label}
+                    {typeof field.label === 'string' ? field.label : field.label(values)}
                   </label>
                   <div className={`flex flex-wrap gap-xs ${field.multiline ? 'items-start' : ''}`}>
                     {field.multiline ? (
@@ -206,6 +210,17 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                 </div>
               );
             }
+            if (field.type === 'zone') {
+              return (
+                <TimeZoneField
+                  key={field.id}
+                  id={`fc-${field.id}`}
+                  label={field.label}
+                  value={String(val)}
+                  onChange={(value) => evaluate({ ...values, [field.id]: value })}
+                />
+              );
+            }
             if (field.type === 'select') {
               return (
                 <label
@@ -218,7 +233,10 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     id={`fc-${field.id}`}
                     className="min-h-control-md w-full"
                     value={String(val)}
-                    onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                    onChange={(e) => {
+                      const next = { ...values, [field.id]: e.target.value };
+                      evaluate({ ...next, ...field.onChoose?.(next) });
+                    }}
                   >
                     {field.choices.map((c) => (
                       <option key={c.value} value={c.value}>

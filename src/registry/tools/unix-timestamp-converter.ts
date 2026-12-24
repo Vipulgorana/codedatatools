@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['cron-expression-parser', 'uuid-generator'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,

@@ -6,14 +6,14 @@ headings:
   options: Flags and replacement preview
 showExampleSizes: false
 definition: |-
-  Regex Tester runs your pattern with the same engine that JavaScript uses in your browser. You see each match, its position and what every capture group caught, and you can preview a replacement.
+  Regex Tester runs your pattern with the same engine that JavaScript uses in your browser. Each match is marked in your text and listed with its position and what every capture group caught, and you can preview a replacement.
 
   Other languages have their own dialects, so test those patterns in their own tools.
 steps:
   - Type the pattern without slashes, and set the flags.
   - Paste or upload the text to search.
   - Turn on Replace preview if you want to try a replacement.
-  - Select Test Regex, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Select Test Regex, or press Ctrl+Enter (⌘+Enter on a Mac). Select a range in the list to jump to that match.
 examples:
   - title: Named & numbered capture groups with replacement preview
     input: '{"pattern":"(?<year>\\d{4})-(\\d{2})-(\\d{2})","flags":"g","text":"2026-12-18 and 2027-01-05","replacement":"$2/$3/$<year>"}'
@@ -64,6 +64,10 @@ review:
 ## Testing a validation pattern
 
 Put several values on separate lines, add the flags `g` and `m`, and anchor with `^` and `$`. A line that does not appear in the matches is one your rule rejects.
+
+## If you do not know the syntax by heart
+
+Open Syntax reference above the text. It lists the parts that patterns need most often, and a press puts one into your pattern at the cursor.
 
 ## Regex troubleshooting
 

@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['text-diff', 'cron-expression-parser', 'case-converter'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   seo: {
     title: 'Regex Tester – JS Regular Expression Tester',

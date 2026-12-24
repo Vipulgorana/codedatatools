@@ -86,6 +86,7 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     const fields = ws.locator('input[type=text]:visible');
     const fieldCount = await fields.count();
     for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(MARKUP);
+    await page.keyboard.press('Escape'); // closes a list of suggestions over the button
 
     const run = ws.locator('[data-action="process"]:visible').first();
     if ((await run.count()) && (await run.isEnabled())) await run.click();

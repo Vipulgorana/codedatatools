@@ -15,7 +15,9 @@ const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
 async function menusOutsideViewport(page: Page): Promise<string[]> {
   const outside: string[] = [];
   const width = page.viewportSize()?.width ?? 0;
-  for (const summary of await page.locator('[data-workspace] details > summary').all()) {
+  for (const summary of await page
+    .locator('[data-workspace] details:not([data-reference]) > summary') // that one opens in the page
+    .all()) {
     if (!(await summary.isVisible())) continue;
     await summary.click();
     const panel = summary.locator('xpath=following-sibling::div');

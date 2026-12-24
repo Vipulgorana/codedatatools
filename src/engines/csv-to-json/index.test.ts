@@ -163,3 +163,48 @@ describe('csv-to-json: limits and round trip', () => {
     }
   });
 });
+
+describe('csv-to-json: nested names', () => {
+  const nested = (input: string, options?: CsvToJsonOptions) =>
+    parse(input, { nested: true, ...options });
+
+  it('groups dotted columns, also when others stand between them', () => {
+    const csv = 'id,user.name,active,user.address.city\n1,Ada,true,London\n2,Bo,false,\n';
+    expect(nested(csv)).toEqual([
+      { id: 1, user: { name: 'Ada', address: { city: 'London' } }, active: true },
+      { id: 2, user: { name: 'Bo', address: { city: '' } }, active: false },
+    ]);
+    expect(nested(csv, { indent: 'compact' })).toEqual(nested(csv));
+    expect(parse(csv)).toHaveProperty([0, 'user.name'], 'Ada');
+  });
+
+  it('indents like JSON.stringify', () => {
+    const csv = 'a.b.c,a.d,e\n1,2,3\n';
+    const out = run(csv, { nested: true, indent: '4' }).output ?? '';
+    expect(out).toBe(JSON.stringify(JSON.parse(out), null, 4));
+  });
+
+  it('keeps names that cannot be nested as one key and warns', () => {
+    expect(nested('a,a.b\n1,2\n')).toEqual([{ a: 1, 'a.b': 2 }]);
+    expect(nested('a.b,a\n1,2\n')).toEqual([{ 'a.b': 1, a: 2 }]);
+    expect(nested('x..y,.z\n1,2\n')).toEqual([{ 'x..y': 1, '.z': 2 }]);
+    expect(codes('a,a.b\n1,2\n', { nested: true })).toEqual(['CSV_NESTED_CONFLICT']);
+  });
+
+  it('handles uneven rows, repeated and dangerous names', () => {
+    expect(nested('a.b\n1,2,3\n4\n5,6\n')).toEqual([
+      { a: { b: 1 }, column_2: 2, column_3: 3 },
+      { a: { b: 4 } },
+      { a: { b: 5 }, column_2: 6 },
+    ]);
+    expect(nested('a.b,a.b\n1,2\n')).toEqual([{ a: { b: 1, 'b (2)': 2 } }]);
+    const out = run('__proto__.x\n1\n', { nested: true, indent: 'compact' }).output;
+    expect(out).toBe('[{"__proto__":{"x":1}}]');
+  });
+
+  it('restores nested rows written by JSON to CSV', () => {
+    const rows = [{ id: 1, user: { name: 'Ada', address: { city: 'London' } } }];
+    const csv = jsonToCsv(JSON.stringify(rows), {}, ctx).output ?? '';
+    expect(nested(csv)).toEqual(rows);
+  });
+});

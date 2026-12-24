@@ -74,4 +74,24 @@ describe('Case Converter', () => {
     expect(big.ok).toBe(false);
     if (!big.ok) expect(big.diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');
   });
+
+  it.each([
+    ['the lord of the rings', 'The Lord of the Rings'],
+    ['A TALE OF TWO CITIES', 'A Tale of Two Cities'],
+    ['what is it for', 'What Is It For'],
+    ['star wars: a new hope', 'Star Wars: A New Hope'],
+    ['war and peace\nthe old man and the sea', 'War and Peace\nThe Old Man and the Sea'],
+    ['who is there? the end', 'Who Is There? The End'],
+    ['of', 'Of'],
+  ])('keeps small words lowercase in %j', (input, expected) => {
+    expect(convertCase(input, { mode: 'title', smallWords: true }).output).toBe(expected);
+  });
+
+  it('capitalizes every word without that option, and ignores it in other styles', () => {
+    const title = 'the lord of the rings';
+    expect(convertCase(title, { mode: 'title' }).output).toBe('The Lord Of The Rings');
+    expect(convertCase(title, { mode: 'pascal', smallWords: true }).output).toBe(
+      'TheLordOfTheRings',
+    );
+  });
 });

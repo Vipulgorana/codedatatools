@@ -35,7 +35,8 @@ export const cdtTheme = EditorView.theme({
   // Contrast themes drop the background above; an outline keeps the error line visible.
   '@media (forced-colors: active)': {
     '.cm-line.cm-error-line': { outline: '2px solid Highlight', outlineOffset: '-2px' },
-    '.cm-searchMatch': { textDecoration: 'underline' },
+    '.cm-searchMatch, .cm-mark-a, .cm-mark-b': { textDecoration: 'underline' },
+    '.cm-mark-b': { textDecorationStyle: 'double' },
   },
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.cm-activeLineGutter': {
@@ -118,6 +119,15 @@ export const cdtTheme = EditorView.theme({
     backgroundColor: 'var(--cdt-warning-container)',
     outline: '2px solid var(--cdt-primary)',
   },
+  '.cm-mark-a': {
+    backgroundColor: 'var(--cdt-success-container)',
+    boxShadow: 'inset 0 -2px var(--cdt-success-fg)',
+  },
+  '.cm-mark-b': {
+    backgroundColor: 'var(--cdt-primary-container)',
+    boxShadow: 'inset 0 -2px var(--cdt-primary)',
+  },
+  '.cm-mark-empty': { borderLeft: '2px solid var(--cdt-success-fg)' },
   '.cm-placeholder': { color: 'var(--cdt-on-surface-muted)' },
 });
 
