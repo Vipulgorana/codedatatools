@@ -618,14 +618,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** The tool cannot open, merge or edit PDF files. The limit of 100 images is chosen, not measured.
 
-## ADR-064 Logo symbol redrawn with wider gaps — Accepted (founder, 2026-12-24)
+## ADR-064 Logo redrawn on whole pixels, with the original lettering — Proposed (waiting for the founder, 2026-12-24)
 
-**Context.** The founder said the header icon was not clear. In the original symbol the gaps between the tiles are about 7 of 324 units, which is half a pixel at 24 px, so they blur. The founder saw four options and chose the same grid with wider gaps.
+**Context.** The founder said the header icon was not clear. In the original symbol the gaps are about 7 of 324 units, which is half a pixel at 24 px, so they blur. The founder wants the original design kept, only clearer, and rejected a version with 3 px gaps.
 
 **Decision.**
-1. The symbol is nine separate tiles, 6 units wide with gaps of 3, on a 24-unit grid. Every edge is on a whole pixel at 16, 24, 32 and 48 px. The two joined pairs of the original are gone.
-2. The centre is `#10B981` in light mode and `#05FCC0` in dark mode.
-3. The footer icon grows from 20 to 24 px, because tile edges blur at 20.
-4. `design/brand-assets/logo-original.svg` stays unchanged as a record. It is no longer the source of the symbol.
+1. The symbol keeps the design of `logo-original.svg`: nine rounded tiles, two joined pairs, mint centre, same colours. The shapes are redrawn on whole pixels: tile 10 and gap 1 in the page (32 px instead of 24), tile 4 and gap 1 in the favicons (16 px box).
+2. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
+3. `logo-original.svg` stays unchanged.
 
-**Consequences.** All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.
+**Alternatives.** A bigger copy of the original stays blurred at 28 and 32 px. A separate file for the lettering would be one more request before the header is complete.
+
+**Consequences.** Each page grows by about 2 KB compressed. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.

@@ -1,17 +1,25 @@
 ---
 /**
- * CodeDataTools logo (docs/DESIGN.md §3.7). Geometry from src/brand/logo-paths.ts, written by
- * scripts/build-brand-assets.mjs. Colours follow the active theme. The symbol is always 24px:
- * its tile edges fall between pixels at 20px and blur.
+ * CodeDataTools logo (docs/DESIGN.md §3.7), drawn from src/brand/logo-paths.ts. Tiles and lettering
+ * follow the active theme; the mint centre never changes. The symbol is always 32px, because its
+ * edges are placed on whole pixels at that size.
  *
- * - variant "lockup": symbol + live-text wordmark (header 24px/18px, footer 24px/16px).
+ * - variant "lockup": symbol + lettering. The page draws the lettering once, in the header; the
+ *   footer passes `reuse` to show the same shape again.
  * - variant "symbol": icon only; needs an accessible name unless decorative.
  */
-import { LOGO_VIEWBOX, LOGO_TILE_PATHS, LOGO_CENTER_PATH } from '../../brand/logo-paths';
+import {
+  LOGO_VIEWBOX,
+  LOGO_TILE_PATHS,
+  LOGO_CENTER_PATH,
+  WORDMARK_PATH,
+  WORDMARK_VIEWBOX,
+} from '../../brand/logo-paths';
 
 interface Props {
   variant?: 'lockup' | 'symbol';
-  size?: 'header' | 'footer';
+  /** Lockup only: take the lettering from the header's logo instead of drawing it again. */
+  reuse?: boolean;
   /** Symbol-only: accessible name. Omit with decorative=true when adjacent text names it. */
   label?: string;
   decorative?: boolean;
@@ -20,12 +28,11 @@ interface Props {
 
 const {
   variant = 'lockup',
-  size = 'header',
+  reuse = false,
   label = 'CodeDataTools',
   decorative = false,
   class: className,
 } = Astro.props;
-const wordmarkClass = size === 'header' ? 'text-[18px] leading-6' : 'text-[16px] leading-6';
 const symbolHidden = variant === 'lockup' || decorative;
 ---
 
@@ -33,8 +40,8 @@ const symbolHidden = variant === 'lockup' || decorative;
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox={LOGO_VIEWBOX}
-    width="24"
-    height="24"
+    width="32"
+    height="32"
     focusable="false"
     class="shrink-0"
     {...(symbolHidden ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': label })}
@@ -45,6 +52,22 @@ const symbolHidden = variant === 'lockup' || decorative;
     <path class="cdt-logo-center" d={LOGO_CENTER_PATH}></path>
   </svg>
   {variant === 'lockup' && (
-    <span class:list={['font-semibold tracking-tight', wordmarkClass]}>CodeDataTools</span>
+    <Fragment>
+      <svg
+        viewBox={WORDMARK_VIEWBOX}
+        width="162"
+        height="16"
+        focusable="false"
+        aria-hidden="true"
+        class="shrink-0 max-[359px]:w-[124px]"
+      >
+        {reuse ? (
+          <use class="cdt-logo-tile" href="#cdt-wordmark" />
+        ) : (
+          <path id="cdt-wordmark" class="cdt-logo-tile" fill-rule="evenodd" d={WORDMARK_PATH} />
+        )}
+      </svg>
+      <span class="sr-only">CodeDataTools</span>
+    </Fragment>
   )}
 </span>

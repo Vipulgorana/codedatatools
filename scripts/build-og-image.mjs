@@ -6,6 +6,7 @@
 // Set CHROMIUM_PATH to use a browser that is already installed.
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import * as brand from '../src/brand/logo-paths.ts';
 import { categories } from '../src/registry/categories.ts';
 
 const WIDTH = 1200;
@@ -30,7 +31,10 @@ const token = (name) => {
 
 const font = (file) =>
   `url(data:font/woff2;base64,${readFileSync(`public/fonts/${file}`).toString('base64')})`;
-const logo = readFileSync(`public/brand/logo-symbol-${theme}.svg`, 'utf8');
+const logoFill = theme === 'dark' ? '#FFFFFF' : '#111827';
+const logo = (height) =>
+  `<svg viewBox="${brand.LOGO_VIEWBOX}" height="${height}"><path fill="${logoFill}" d="${brand.LOGO_TILE_PATHS.join('')}"/><path fill="#05FCC0" d="${brand.LOGO_CENTER_PATH}"/></svg>` +
+  `<svg viewBox="${brand.WORDMARK_VIEWBOX}" height="${(height * 16) / 28}"><path fill="${logoFill}" fill-rule="evenodd" d="${brand.WORDMARK_PATH}"/></svg>`;
 
 // Both panels show the same data, so the picture is a real result and not a drawing of one.
 const data = { id: 42, name: 'Ada', tags: ['code', 'data'], active: true };
@@ -50,9 +54,7 @@ ${fonts}
 * { box-sizing: border-box; margin: 0 }
 body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
   background: ${token('surface')}; color: ${token('on-surface')}; font-family: Inter }
-.brand { position: absolute; left: 64px; top: 64px; display: flex; align-items: center; gap: 20px;
-  font-size: 44px; font-weight: 600; letter-spacing: -0.02em }
-.brand svg { width: 64px; height: 64px }
+.brand { position: absolute; left: 64px; top: 64px; display: flex; align-items: center; gap: 18px }
 h1 { position: absolute; left: 64px; top: 226px; width: 520px;
   font-size: 68px; line-height: 76px; font-weight: 600; letter-spacing: -0.03em }
 .url { position: absolute; left: 64px; bottom: 60px; font-size: 28px; line-height: 36px;
@@ -73,7 +75,7 @@ i { font-style: normal }
 .number { color: ${token('hl-number')} }
 .atom { color: ${token('hl-atom')} }
 </style>
-<div class="brand">${logo}CodeDataTools</div>
+<div class="brand">${logo(70)}</div>
 <h1>Free online tools for code, text and data</h1>
 <div class="url">codedatatools.com</div>
 <div class="editor"><div class="input">${highlight(JSON.stringify(data))}</div><div class="output">${formatted
@@ -307,9 +309,7 @@ body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relat
   background: radial-gradient(620px 460px at 1010px 150px, #05fcc02e, transparent), ${token('surface')};
   color: ${token('on-surface')}; font-family: Inter }
 .backdrop { position: absolute; inset: 0 }
-.brand { position: absolute; left: 64px; top: 60px; display: flex; align-items: center; gap: 16px;
-  font-size: 34px; font-weight: 600; letter-spacing: -0.02em }
-.brand svg { width: 48px; height: 48px }
+.brand { position: absolute; left: 64px; top: 60px; display: flex; align-items: center; gap: 16px }
 .text { position: absolute; left: 64px; top: 120px; height: 410px; width: 510px;
   display: flex; flex-direction: column; justify-content: center }
 h1 { font-size: 84px; line-height: 88px; font-weight: 650; letter-spacing: -0.04em; margin-left: -3px }
@@ -324,7 +324,7 @@ p { margin-top: 20px; font-size: 29px; line-height: 40px; text-wrap: balance;
 .tool img { display: block; width: ${shot.width}px }
 </style>
 <svg class="backdrop" viewBox="0 0 ${WIDTH} ${HEIGHT}"><linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#05fcc0"/><stop offset="1" stop-color="#05fcc0" stop-opacity=".12"/></linearGradient>${backdrop}</svg>
-<div class="brand">${logo}CodeDataTools</div>
+<div class="brand">${logo(56)}</div>
 <div class="text">${text}</div>
 <div class="url">codedatatools.com</div>
 <div class="tool"><img src="data:image/png;base64,${shot.png.toString('base64')}"></div>`;

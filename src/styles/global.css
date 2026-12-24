@@ -96,8 +96,8 @@
   --cdt-warning-container: light-dark(#fffbeb, #451a03); /* [R] */
   --cdt-on-warning-container: light-dark(#78350f, #fde68a); /* [R] */
 
-  --cdt-logo-tile: light-dark(#111827, #ffffff); /* ADR-064 */
-  --cdt-logo-center: light-dark(#10b981, #05fcc0); /* ADR-064 */
+  --cdt-logo-tile: light-dark(#111827, #ffffff); /* [R] logo spec */
+  --cdt-logo-center: #05fcc0; /* [R] logo spec — never themed */
   /* Editor syntax colours [C] — each ≥ 4.5:1 on editor + surface-secondary in both themes. */
   --cdt-hl-property: light-dark(#1d4ed8, #93c5fd);
   --cdt-hl-string: light-dark(#0f766e, #5eead4);
@@ -168,7 +168,6 @@
     --cdt-warning-container: #fffbeb;
     --cdt-on-warning-container: #78350f;
     --cdt-logo-tile: #111827;
-    --cdt-logo-center: #10b981;
     --cdt-hl-property: #1d4ed8;
     --cdt-hl-string: #0f766e;
     --cdt-hl-number: #b45309;

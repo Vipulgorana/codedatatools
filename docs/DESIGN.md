@@ -15,8 +15,8 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 | Design system asset | "CodeDataTools — Design System", canvas node `node_16886172528096308947` |
 | Retrieved | 2026-12-15, read-only via Stitch MCP (`get_project`, `list_screens`, `list_design_systems`, `download_file`) |
 | Screenshots | Stitch MCP returns none. **Founder-exported PNGs of all 12 screens are in `design/mockups/`** (Prompt 04) and are the visual reference for fidelity checks. |
-| First logo (symbol replaced 2026-12-24, ADR-064) | **`design/brand-assets/logo-original.svg`** (founder-supplied, sha256 `73824f22…bff2`, never modified). 1536×768 lockup: path 0 = opaque white background, paths 1–7 = symbol (6 × `#111827` + 1 × `#05FCC0`), paths 8–28 = wordmark letters with counters drawn as **white-filled paths** (not cut-outs). Contains a C2PA metadata block. Symbol paths 1–7 are byte-identical to the logo embedded in Stitch HTML. |
-| Production brand assets | `public/brand/logo-symbol-light.svg`, `logo-symbol-dark.svg` (favicons), `apple-touch-icon.png` (180×180, white background), `src/brand/logo-paths.ts` (inline logo) — all drawn by `scripts/build-brand-assets.mjs`; verified by `tests/unit/brand-assets.test.ts`. **No standalone wordmark/lockup SVG produced:** its white counters would show as white blobs on dark or tinted backgrounds, and fixing that requires combining paths (a geometry change needing approval — RISKS D15). Header/footer use the symbol + live-text wordmark, exactly as the Stitch HTML does. |
+| Logo source (redrawn on whole pixels in production, ADR-064) | **`design/brand-assets/logo-original.svg`** (founder-supplied, sha256 `73824f22…bff2`, never modified). 1536×768 lockup: path 0 = opaque white background, paths 1–7 = symbol (6 × `#111827` + 1 × `#05FCC0`), paths 8–28 = wordmark letters with counters drawn as **white-filled paths** (not cut-outs). Contains a C2PA metadata block. Symbol paths 1–7 are byte-identical to the logo embedded in Stitch HTML. |
+| Production brand assets | `public/brand/logo-symbol-light.svg`, `logo-symbol-dark.svg` (favicons), `apple-touch-icon.png` (180×180, white background), `src/brand/logo-paths.ts` (inline logo) — all drawn by `scripts/build-brand-assets.mjs`; verified by `tests/unit/brand-assets.test.ts`. Header and footer use the symbol and the lettering of the original, whose counters are holes (even-odd rule). |
 
 ### 1.1 Screen register
 
@@ -65,7 +65,7 @@ Production uses semantic CSS variables (see §3.0). Stitch class → production 
 | `success-container` / `on-` | `#F0FDF4` / `#14532D` | `#052E16` / `#BBF7D0` | Valid badge |
 | `error-container` / `on-` | `#FEF2F2` / `#7F1D1D` | `#450A0A` / `#FECACA` | Error banner |
 | `warning-container` / `on-` | `#FFFBEB` / `#78350F` | `#451A03` / `#FDE68A` | Warning badge |
-| `brand-mint` | `#10B981` | same | Sparse brand accents (also the logo centre in light mode, §3.7) |
+| `brand-mint` | `#10B981` | same | Sparse brand accents (not the logo — see §3.7) |
 
 ### 3.2 Typography [R]
 Families: **Inter** (UI, headings, prose), **JetBrains Mono** (code, kbd, byte stats with `tabular-nums`).
@@ -106,19 +106,21 @@ Flat: borders + tonal shift, no shadows on cards/editors/toolbars. Floating surf
 `state-change` 100 ms ease-out; `surface-enter` 150 ms `cubic-bezier(0.2,0,0,1)`; `surface-exit` 120 ms `cubic-bezier(0.3,0,1,1)`. All motion disabled under `prefers-reduced-motion: reduce`.
 
 ### 3.7 Brand logo
-The founder chose this symbol on 2026-12-24, because the gaps of the first one were half a pixel wide in the header and blurred (ADR-064).
+The founder supplied the logo and asked on 2026-12-24 for a clearer version, because its gaps were half a pixel wide in the header and blur (ADR-064).
 
-- Geometry: a 3×3 grid of nine separate rounded tiles on a `0 0 24 24` viewBox. Tile 6, gap 3, corner radius 1.5. Show it at a multiple of 8 px, so that every edge falls on a whole pixel.
-- Light: outer tiles `#111827`, centre `#10B981`. Dark: outer tiles `#FFFFFF`, centre `#05FCC0`. Transparent background. The light centre is darker because `#05FCC0` is hard to see on white.
-- Lockup: icon left of the "CodeDataTools" wordmark, 8 px gap. Header (desktop & mobile): 24 px icon + 18 px/600 wordmark. Footer: 24 px icon + 16 px/600 wordmark (the icon was 20 px, where tile edges blur).
-- Favicons: icon only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
+- Symbol: a 3×3 grid of rounded tiles with a mint centre. Two pairs are joined at a corner: left-middle with bottom-centre, and top-centre with right-middle.
+- In the page: 32 px, tile 10, gap 1. In the favicons: 16 px box, tile 4, gap 1. Do not scale the symbol in a page to another size, because its edges then fall between pixels.
+- Colours: outer tiles and lettering `#111827` in light mode and `#FFFFFF` in dark mode, centre `#05FCC0` in both. Transparent background.
+- Lockup (header and footer): symbol, 8 px gap, the lettering of the original file at 162×16 px (124 px wide below 360 px). The name is also there as hidden text. The header draws the lettering and the footer reuses it.
+- Favicons: symbol only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
+- The centre `#05FCC0` is not the token `brand-mint #10B981` [R both]; RISKS.md D6.
 
 ### 3.8 Social sharing images [P]
 All are 1200×630 PNGs in the dark theme, drawn by `scripts/build-og-image.mjs`.
 
-**Site-wide:** `public/brand/social-card.png`, used by every page that has no category (home, All Tools, the guides index, information pages). Symbol + live-text wordmark, the homepage line "Free online tools for code, text and data", the domain, and an editor panel showing one line of JSON above the same JSON formatted. Colours come from the tokens in `global.css`, and both JSON texts are generated from one object. Draw it again with `node scripts/build-og-image.mjs`.
+**Site-wide:** `public/brand/social-card.png`, used by every page that has no category (home, All Tools, the guides index, information pages). Logo, the homepage line "Free online tools for code, text and data", the domain, and an editor panel showing one line of JSON above the same JSON formatted. Colours come from the tokens in `global.css`, and both JSON texts are generated from one object. Draw it again with `node scripts/build-og-image.mjs`.
 
-**Per category** (founder chose the "real tool" style, 2026-12-23): `public/brand/social/<category-id>.png`, used by the category page and its tools. Symbol + wordmark, the category's name and short description from the registry, the domain, and a screenshot of a real result from one tool of that category over a mint-edged backdrop drawn in code. Draw them again with `pnpm build && pnpm preview`, then `node scripts/build-og-image.mjs --categories http://localhost:4321` (add `--only <category-id>` for one). Do this when a category's name or short description changes, and add an entry to `CAPTURES` in the script for a new category.
+**Per category** (founder chose the "real tool" style, 2026-12-23): `public/brand/social/<category-id>.png`, used by the category page and its tools. Logo, the category's name and short description from the registry, the domain, and a screenshot of a real result from one tool of that category over a mint-edged backdrop drawn in code. Draw them again with `pnpm build && pnpm preview`, then `node scripts/build-og-image.mjs --categories http://localhost:4321` (add `--only <category-id>` for one). Do this when a category's name or short description changes, and add an entry to `CAPTURES` in the script for a new category.
 
 **Per guide** (founder asked for them on 2026-12-23): `public/brand/social/guides/<slug>.png`, in the category style, with a "Guide" label, the guide's title from its front matter and a real result that shows its subject. Draw them again with `node scripts/build-og-image.mjs --guides http://localhost:4321` (add `--only <slug>` for one). Do this when a title changes, and add an entry to `GUIDE_CAPTURES` for a new guide; `check:seo` fails if a guide has no picture.
 

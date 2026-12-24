@@ -1,65 +1,108 @@
-// Writes the logo symbol: a 3×3 grid of tiles with a green centre. See docs/DESIGN.md §3.7.
-// The founder's first logo (design/brand-assets/logo-original.svg) is kept, but no longer the source:
-// its gaps are half a pixel wide in the header, so they blur (ADR-064).
+// Writes the logo files. See docs/DESIGN.md §3.7 and ADR-064.
+// The symbol follows design/brand-assets/logo-original.svg, but every edge is on a whole pixel,
+// because the original gaps were half a pixel wide in the header and blurred. The lettering is copied from the original.
 //   node scripts/build-brand-assets.mjs            → writes SVGs + src/brand/logo-paths.ts
 //   node scripts/build-brand-assets.mjs --png <sharp-module-path>  → also apple-touch-icon.png
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-// Tile 6, gap 3 on a 24 grid: every edge is on a whole pixel at 16, 24, 32 and 48px.
-const SIZE = 24;
-const TILE = 6;
-const STEP = 9;
-const RADIUS = 1.5;
-const COLORS = {
-  light: { tile: '#111827', center: '#10B981' },
-  dark: { tile: '#FFFFFF', center: '#05FCC0' },
-};
-const VIEWBOX = `0 0 ${SIZE} ${SIZE}`;
+const ORIGINAL = 'design/brand-assets/logo-original.svg';
+const MINT = '#05FCC0';
+const TILES = { light: '#111827', dark: '#FFFFFF' };
 
-const tile = (column, row) => {
-  const side = TILE - 2 * RADIUS;
-  const arc = (x, y) => `a${RADIUS} ${RADIUS} 0 0 1 ${x} ${y}`;
-  return (
-    `M${column * STEP + RADIUS} ${row * STEP}h${side}${arc(RADIUS, RADIUS)}v${side}${arc(-RADIUS, RADIUS)}` +
-    `h${-side}${arc(-RADIUS, -RADIUS)}v${-side}${arc(RADIUS, -RADIUS)}z`
-  );
-};
-const grid = [0, 1, 2].flatMap((row) => [0, 1, 2].map((column) => tile(column, row)));
-const center = grid[4];
-const tiles = grid.filter((d) => d !== center);
+const round = (n) => Number(n.toFixed(2));
+const path = (parts, ...values) =>
+  parts.reduce((text, part, i) => text + round(values[i - 1]) + part).replaceAll(' -', '-');
 
-const symbolSvg = (colors) => {
-  const body = [...tiles.map((d) => [colors.tile, d]), [colors.center, center]]
+/**
+ * The symbol on whole pixels: 3×3 tiles, of which two pairs are joined at a corner.
+ * `join` is half the thickness of the joins, measured along one axis.
+ */
+function symbol({ tile, gap, join }) {
+  const r = tile * 0.3;
+  const step = tile + gap;
+  const size = 3 * tile + 2 * gap;
+  const side = tile - 2 * r;
+  const square = (x, y) =>
+    path`M${x + r} ${y}h${side}a${r} ${r} 0 0 1 ${r} ${r}v${side}a${r} ${r} 0 0 1 ${-r} ${r}h${-side}a${r} ${r} 0 0 1 ${-r} ${-r}v${-side}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  // The join is drawn with two curves from tile edge to tile edge, `bend` sets how far they reach.
+  const start = r + 0.3;
+  const bend = (start - 8 * join) / 3;
+  const pair = ([lx, ly], [bx, by]) => {
+    // Left-hand tile at (lx, ly), the tile below and right of it at (bx, by).
+    const right = lx + tile;
+    const bottom = ly + tile;
+    return (
+      path`M${lx + r} ${ly}H${right - r}A${r} ${r} 0 0 1 ${right} ${ly + r}V${bottom - start}` +
+      path`C${right} ${bottom + bend} ${bx - bend} ${by} ${bx + start} ${by}` +
+      path`H${bx + tile - r}A${r} ${r} 0 0 1 ${bx + tile} ${by + r}V${by + tile - r}A${r} ${r} 0 0 1 ${bx + tile - r} ${by + tile}` +
+      path`H${bx + r}A${r} ${r} 0 0 1 ${bx} ${by + tile - r}V${by + start}` +
+      path`C${bx} ${by - bend} ${right + bend} ${bottom} ${right - start} ${bottom}` +
+      path`H${lx + r}A${r} ${r} 0 0 1 ${lx} ${bottom - r}V${ly + r}A${r} ${r} 0 0 1 ${lx + r} ${ly}z`
+    );
+  };
+  const at = (column, row) => [column * step, row * step];
+  return {
+    size,
+    tiles: [
+      square(...at(0, 0)),
+      square(...at(2, 0)),
+      square(...at(0, 2)),
+      square(...at(2, 2)),
+      pair(at(1, 0), at(2, 1)),
+      pair(at(0, 1), at(1, 2)),
+    ],
+    center: square(...at(1, 1)),
+  };
+}
+
+const header = symbol({ tile: 10, gap: 1, join: 0.45 }); // 32px
+const icon = symbol({ tile: 4, gap: 1, join: 0.35 }); // 14px, centred in a 16px browser tab icon
+
+const svg = (mark, tileFill, viewBox) => {
+  const body = [...mark.tiles.map((d) => [tileFill, d]), [MINT, mark.center]]
     .map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`)
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}">${body}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>\n`;
 };
+
+// Path 0 is the white background, 1–7 the symbol, the rest letters. The inner shapes of letters are
+// white paths there; joined into one path with the even-odd rule they become holes.
+const letters = [...readFileSync(ORIGINAL, 'utf8').matchAll(/<path fill="[^"]+" d="([^"]+)"\/>/g)]
+  .slice(8)
+  .map((m) => m[1].replace(/-?\d*\.\d+/g, (n) => String(Number(Number(n).toFixed(1)))))
+  .join('');
 
 mkdirSync('public/brand', { recursive: true });
 mkdirSync('src/brand', { recursive: true });
-const light = symbolSvg(COLORS.light);
-writeFileSync('public/brand/logo-symbol-light.svg', light);
-writeFileSync('public/brand/logo-symbol-dark.svg', symbolSvg(COLORS.dark));
+writeFileSync('public/brand/logo-symbol-light.svg', svg(icon, TILES.light, '-1 -1 16 16'));
+writeFileSync('public/brand/logo-symbol-dark.svg', svg(icon, TILES.dark, '-1 -1 16 16'));
 writeFileSync(
   'src/brand/logo-paths.ts',
   `// GENERATED by scripts/build-brand-assets.mjs — do not edit.
-export const LOGO_VIEWBOX = '${VIEWBOX}';
-/** Eight outer tiles (dark in the light theme, white in the dark theme). */
+export const LOGO_VIEWBOX = '0 0 32 32';
+/** Outer tiles: four single ones and two joined pairs. */
 export const LOGO_TILE_PATHS = [
-${tiles.map((d) => `  '${d}',`).join('\n')}
+${header.tiles.map((d) => `  '${d}',`).join('\n')}
 ] as const;
-/** Green centre tile. */
+/** Mint centre tile. */
 export const LOGO_CENTER_PATH =
-  '${center}';
+  '${header.center}';
+/** Lettering from ${ORIGINAL}; fill it with the even-odd rule. */
+export const WORDMARK_VIEWBOX = '371 340 1152 114';
+export const WORDMARK_PATH =
+  '${letters}';
 `,
 );
 
 const pngFlag = process.argv.indexOf('--png');
 if (pngFlag !== -1) {
   const sharp = (await import(pathToFileURL(process.argv[pngFlag + 1]).href)).default;
-  // 180×180 opaque PNG (iOS ignores transparency): symbol at 67% on white, centred.
-  const inner = await sharp(Buffer.from(light), { density: 600 }).resize(120, 120).png().toBuffer();
+  // 180×180 opaque PNG (iOS ignores transparency): symbol at 71% on white, centred.
+  const inner = await sharp(Buffer.from(svg(header, TILES.light, '0 0 32 32')), { density: 600 })
+    .resize(128, 128)
+    .png()
+    .toBuffer();
   await sharp({ create: { width: 180, height: 180, channels: 4, background: '#FFFFFF' } })
     .composite([{ input: inner, gravity: 'center' }])
     .png()

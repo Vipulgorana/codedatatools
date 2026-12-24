@@ -79,7 +79,7 @@ describe('design token contrast (WCAG 2.2 AA)', () => {
     const defined = [...css.matchAll(/--cdt-([a-z-]+):\s*light-dark/g)].flatMap((m) =>
       m[1] ? [m[1]] : [],
     );
-    const internal = new Set(['logo-tile', 'logo-center', 'shadow-overlay']);
+    const internal = new Set(['logo-tile', 'shadow-overlay']);
     // hl-* are consumed by the editor theme via var(), not as Tailwind colour utilities.
     for (const n of defined) if (n.startsWith('hl-')) internal.add(n);
     expect(defined.length).toBeGreaterThan(20);
