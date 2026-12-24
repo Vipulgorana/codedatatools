@@ -1,16 +1,14 @@
 ---
 /**
  * Homepage body (Stitch screens 1–3). Hero (+ search entry) → Recently used → Favorites →
- * featured tools → categories → guides. Recently used / Favorites ship hidden and are filled
+ * every tool as a text link under its category → four chosen guides (ADR-076). Recently used / Favorites ship hidden and are filled
  * client-side from this browser's own stored tool IDs (src/client/home-personal.ts).
  * With an empty catalogue an honest empty state replaces listings.
  */
 import type { Registry } from '../../registry/types';
 import { homeData } from '../../layout/discovery';
-import ToolGrid from './ToolGrid.astro';
-import CategoryGrid from './CategoryGrid.astro';
 import EmptyState from './EmptyState.astro';
-import GuideList, { type GuideSummary } from './GuideList.astro';
+import type { GuideSummary } from './GuideList.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import TextLink from '../ui/TextLink.astro';
 import Icon from '../ui/Icon.astro';
@@ -22,7 +20,25 @@ interface Props {
 }
 const { registry, guides, draftIds } = Astro.props;
 const data = homeData(registry);
-const MOBILE_FEATURED = 6;
+/** Chosen by hand, each with what the reader finds there. A slug without a published guide stops the build. */
+const HOME_GUIDES = [
+  [
+    'fix-invalid-json',
+    'What the messages in Chrome, Node.js and Python mean, and the mistake behind each.',
+  ],
+  ['json-minification', 'A lock file got 28% smaller, but only 5% once the server used gzip.'],
+  ['image-formats', 'The same photo and the same screenshot, measured in several formats.'],
+  ['uuid-v4-vs-v7', 'One million rows in PostgreSQL: v7 loaded in about half the time.'],
+] as const;
+const chosenGuides = guides.length
+  ? HOME_GUIDES.map(([slug, line]) => {
+      const guide = guides.find((g) => g.slug === slug);
+      if (!guide) throw new Error(`Homepage guide "${slug}" is not published`);
+      return { slug, title: guide.title, line };
+    })
+  : [];
+const linkClass =
+  'inline-block rounded-sm py-0.5 underline-offset-2 hover:text-on-surface hover:underline pointer-coarse:py-1.5';
 const clearClass =
   'cdt-js-only min-h-control rounded-sm px-sm text-label-sm text-on-surface-muted hover:bg-surface-secondary hover:text-on-surface';
 ---
@@ -115,51 +131,63 @@ const clearClass =
     </p>
   </EmptyState>
 ) : (
-  <>
-    {data.featured.length > 0 && (
-      <section class="flex flex-col gap-md" aria-labelledby="featured-title">
-        <SectionHeading id="featured-title">
-          Featured Tools
-          <TextLink slot="action" href="/tools" variant="action" class="text-label-md">
-            {data.total === 1 ? 'View the tool' : `All ${data.total} tools`}{' '}
-            <Icon name="arrow_forward" size={16} />
-          </TextLink>
-        </SectionHeading>
-        <ToolGrid tools={data.featured} mobileLimit={MOBILE_FEATURED} draftIds={draftIds} />
-        {data.featured.length > MOBILE_FEATURED && (
-          <TextLink href="/tools" variant="action" class="text-label-lg md:hidden">
-            {`View all ${data.total} tools`} <Icon name="arrow_forward" size={16} />
-          </TextLink>
-        )}
-      </section>
-    )}
-    {data.categories.length > 0 && (
-      <section class="flex flex-col gap-md" aria-labelledby="categories-title" id="categories">
-        <SectionHeading id="categories-title">
-          Browse by Category
-          <span slot="action" class="font-mono text-mono-sm text-on-surface-muted">
-            {`${data.categories.length} ${data.categories.length === 1 ? 'category' : 'categories'}`}
-          </span>
-        </SectionHeading>
-        <CategoryGrid summaries={data.categories} />
-      </section>
-    )}
-  </>
+  <section class="flex flex-col gap-md" aria-labelledby="all-tools-title" id="categories">
+    <SectionHeading id="all-tools-title">
+      All tools
+      <TextLink slot="action" href="/tools" variant="action" class="text-label-md">
+        List with descriptions
+      </TextLink>
+    </SectionHeading>
+    <div class="columns-2 gap-x-md md:columns-3 md:gap-x-xl lg:columns-4">
+      {data.groups.map(({ category, tools }) => (
+        <section class="break-inside-avoid pb-lg" data-home-category={category.id}>
+          <h3 class="text-title-md">
+            <a href={`/${category.id}`} class:list={[linkClass, 'text-on-surface']}>
+              {category.name}
+            </a>
+          </h3>
+          <ul class="text-body-sm text-on-surface-secondary">
+            {tools.map((t) => (
+              <li>
+                <a href={`/${t.slug}`} class={linkClass}>
+                  {t.name}
+                </a>
+                {import.meta.env.DEV && draftIds?.has(t.id) && (
+                  <span class="font-mono text-mono-sm text-on-surface-muted">Draft</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
 )}
 
-{guides.length > 0 && (
+{chosenGuides.length > 0 && (
   <section
-    class="flex flex-col gap-md border-t border-border pt-xl"
+    class="flex flex-col gap-sm border-t border-border pt-xl"
     aria-labelledby="guides-title"
     id="guides"
   >
     <SectionHeading id="guides-title">
-      Technical Guides
+      Guides
       <TextLink slot="action" href="/guides" variant="action" class="text-label-md">
         All guides
       </TextLink>
     </SectionHeading>
-    <GuideList guides={guides} />
+    <ul class="divide-y divide-border">
+      {chosenGuides.map(({ slug, title, line }) => (
+        <li class="flex flex-col gap-x-xl py-sm md:flex-row">
+          <h3 class="text-title-md md:w-2/5 md:shrink-0">
+            <a href={`/guides/${slug}`} class={linkClass}>
+              {title}
+            </a>
+          </h3>
+          <p class="py-0.5 text-body-sm text-on-surface-secondary">{line}</p>
+        </li>
+      ))}
+    </ul>
   </section>
 )}
 

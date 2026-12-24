@@ -1,21 +1,26 @@
 /**
  * Data for the discovery pages (homepage, /tools, category pages). Pure functions over a Registry
  * so production pages and dev-only fixture previews share the exact same logic.
- * Everything is PUBLISHED-only. "Featured" is an editorial flag — never presented as popularity
- * (no usage data exists; nothing is described as "popular").
+ * Everything is PUBLISHED-only.
  */
 import type { CategoryDefinition, Registry, ToolDefinition } from '../registry/types';
 import {
   getCategoryGroups,
-  getFeaturedTools,
   getPublishedCategories,
   getPublishedTools,
   getToolsInCategory,
   getTotalCount,
 } from '../registry/queries';
 
-export const HOME_FEATURED_LIMIT = 12;
-export const HOME_QUICK_LINKS = 6;
+/** Tools under the search field of the homepage: an editorial choice across categories, not a ranking. */
+export const HOME_QUICK_LINKS: readonly string[] = [
+  'json-formatter',
+  'json-diff',
+  'jwt-decoder',
+  'image-compressor',
+  'regex-tester',
+  'unix-timestamp-converter',
+];
 
 export interface CategorySummary {
   category: CategoryDefinition;
@@ -31,18 +36,19 @@ export function categorySummaries(reg: Registry): CategorySummary[] {
 
 export interface HomeData {
   total: number;
-  featured: ToolDefinition[];
   quickLinks: ToolDefinition[];
   categories: CategorySummary[];
+  /** Every published tool once, under its primary category. */
+  groups: DirectoryGroup[];
 }
 
 export function homeData(reg: Registry): HomeData {
-  const featured = getFeaturedTools(reg).slice(0, HOME_FEATURED_LIMIT);
+  const published = getPublishedTools(reg);
   return {
     total: getTotalCount(reg),
-    featured,
-    quickLinks: featured.slice(0, HOME_QUICK_LINKS),
+    quickLinks: HOME_QUICK_LINKS.flatMap((id) => published.find((t) => t.id === id) ?? []),
     categories: categorySummaries(reg),
+    groups: directoryData(reg).groups,
   };
 }
 

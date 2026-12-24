@@ -116,13 +116,13 @@ The founder supplied the logo and asked on 2026-12-24 for a clearer version, bec
 - The centre `#05FCC0` is not the token `brand-mint #10B981` [R both]; RISKS.md D6.
 
 ### 3.8 Social sharing images [P]
-All are 1200×630 PNGs in the dark theme, drawn by `scripts/build-og-image.mjs`.
+All are 1200×630 PNGs in the light theme, drawn by `scripts/build-og-image.mjs` from the tokens in `global.css` (ADR-076). Each shows the logo, the domain and a screenshot of a real tool result on a plain background, without glow, gradients or drawn shapes. Draw them with `pnpm build && pnpm preview` and then:
 
-**Site-wide:** `public/brand/social-card.png`, used by every page that has no category (home, All Tools, the guides index, information pages). Logo, the homepage line "Free online tools for code, text and data", the domain, and an editor panel showing one line of JSON above the same JSON formatted. Colours come from the tokens in `global.css`, and both JSON texts are generated from one object. Draw it again with `node scripts/build-og-image.mjs`.
+- **Site-wide:** `--site http://localhost:4321` writes `public/brand/sharing/site.png`, for every page without a category (home, All Tools, the guides index, information pages). It says "Free online tools for code, text and data" and shows the JSON Formatter.
+- **Per category:** `--categories http://localhost:4321` writes `public/brand/sharing/<category-id>.png`, for the category page and its tools, with the name and short description from the registry. Redraw it when one of them changes, and add an entry to `CAPTURES` for a new category.
+- **Per guide:** `--guides http://localhost:4321` writes `public/brand/sharing/guides/<slug>.png` with the guide's title. Redraw it when a title changes, and add an entry to `GUIDE_CAPTURES` for a new guide; `check:seo` fails if a guide has no picture.
 
-**Per category** (founder chose the "real tool" style, 2026-12-23): `public/brand/social/<category-id>.png`, used by the category page and its tools. Logo, the category's name and short description from the registry, the domain, and a screenshot of a real result from one tool of that category over a mint-edged backdrop drawn in code. Draw them again with `pnpm build && pnpm preview`, then `node scripts/build-og-image.mjs --categories http://localhost:4321` (add `--only <category-id>` for one). Do this when a category's name or short description changes, and add an entry to `CAPTURES` in the script for a new category.
-
-**Per guide** (founder asked for them on 2026-12-23): `public/brand/social/guides/<slug>.png`, in the category style, with a "Guide" label, the guide's title from its front matter and a real result that shows its subject. Draw them again with `node scripts/build-og-image.mjs --guides http://localhost:4321` (add `--only <slug>` for one). Do this when a title changes, and add an entry to `GUIDE_CAPTURES` for a new guide; `check:seo` fails if a guide has no picture.
+Add `--only <id or slug>` to the last two for one picture.
 
 If a picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
 
@@ -318,7 +318,7 @@ Stitch markup is a layout/spacing reference; copy class lists only when they map
 ## 8a. Prompt 08 implementation vs mockups (screens 1–4, 6)
 Matched: hero H1/subtitle, quick-access chips, 3-column featured cards with icon/name/description, "All N tools →" link, 4-column category tiles (icon, mono count, name, description; 2 columns on mobile), category page H1 + mono count badge + intro + task-group headings + 4-column cards without icons + Related Categories chips with counts + Technical Guides list.
 Intentional omissions until functional (Prompt 09): hero search field, Recently used, favorite stars, /tools filter/category/sort selects, favorites-only, grid/list toggle, category filter input. Omitted by policy: pagination (ADR-018), illustrative 217/20 counts, mockup-only tools/categories.
-Differences: /tools groups by category (mockup shows a flat "Sort: Featured" list) — registry-driven grouping requested by Prompt 08; mobile homepage shows all featured cards (mockup collapses after 6, RISKS T32); tagline added to footer; group headings are `h2` (mockup `h3` under a hidden `h2`) to keep heading order valid. Pixel-level parity not claimed: comparison was visual (Playwright screenshots vs exported PNGs).
+Differences: /tools groups by category (mockup shows a flat "Sort: Featured" list) — registry-driven grouping requested by Prompt 08; the homepage lists every tool as a text link under its category and shows four guides instead of cards (ADR-076); group headings are `h2` (mockup `h3` under a hidden `h2`) to keep heading order valid. Pixel-level parity not claimed: comparison was visual (Playwright screenshots vs exported PNGs).
 
 ## 8b. Prompt 09 implementation vs mockups (screens 1–5)
 Matched: palette layout (search icon, input, Esc chip, Tools/Categories groups, selected row in primary-container, alias shown underlined, category label right, keyboard-hint footer with logo); header search field with shortcut chip, Favorites, Recently Used; homepage hero search and Recently used row; /tools toolbar (filter, category select, sort select, favorites-only, grid/list), star toggles on cards.

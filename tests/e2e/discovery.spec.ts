@@ -10,18 +10,24 @@ async function expectRobotsTag(page: Page) {
 
 /** Production build (real registry: 63 published tools + 19 guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
-  test('homepage: approved hero, 11 featured cards, 11 categories, robots tag, no Draft badges', async ({
+  test('homepage: approved hero, every tool linked under 11 categories, four guides, robots tag', async ({
     page,
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
     await expect(page.getByText('Format JSON, decode a token, compare two files')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
-    await expect(page.locator('[data-tool-card]')).toHaveCount(11);
-    await expect(page.locator('main')).toContainText('All 63 tools');
+    const groups = page.locator('[data-home-category]');
+    await expect(groups).toHaveCount(11);
+    await expect(groups.locator('h3 a')).toHaveCount(11);
+    await expect(groups.first().locator('h3 a')).toHaveAttribute('href', '/json-tools');
+    const tools = await groups
+      .locator('li a')
+      .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(tools).toHaveLength(63);
+    expect(new Set(tools).size).toBe(63);
+    await expect(page.locator('#guides li a')).toHaveCount(4);
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
-    await expect(page.locator('[data-category-tile]')).toHaveCount(11);
-    await expect(page.locator('[data-category-tile]').first()).toContainText('JSON Tools');
     await expect(page.getByText(/217|popular/i)).toHaveCount(0);
     await expectRobotsTag(page);
     await expect(page.locator('footer')).toContainText(

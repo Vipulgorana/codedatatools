@@ -5,7 +5,6 @@ import {
   categoryPageData,
   directoryData,
   homeData,
-  HOME_FEATURED_LIMIT,
   HOME_QUICK_LINKS,
 } from '../../src/layout/discovery';
 import { fixtureRegistry } from '../../src/dev/fixture-registry';
@@ -21,30 +20,27 @@ const sample = reg([
 ]);
 
 describe('homepage data', () => {
-  it('uses published, editorially featured tools only — never drafts', () => {
+  it('uses published tools only, each once under its primary category', () => {
     const d = homeData(sample);
     expect(d.total).toBe(3);
-    expect(d.featured.map((t) => t.id)).toEqual(['alpha-tool', 'zeta-tool']);
+    expect(d.groups.map((g) => [g.category.id, g.tools.map((t) => t.id)])).toEqual([
+      ['cat-a', ['alpha-tool', 'zeta-tool']],
+      ['cat-b', ['beta-tool']],
+    ]);
     expect(d.categories.map((c) => [c.category.id, c.count])).toEqual([
       ['cat-a', 2],
       ['cat-b', 2], // beta (primary) + alpha (secondary)
     ]);
   });
 
-  it('caps featured and quick-access lists', () => {
-    const many = reg(
-      Array.from({ length: 20 }, (_, i) =>
-        tool(`t-${String(i).padStart(2, '0')}`, { featured: true }),
-      ),
-    );
-    const d = homeData(many);
-    expect(d.featured).toHaveLength(HOME_FEATURED_LIMIT);
-    expect(d.quickLinks).toHaveLength(HOME_QUICK_LINKS);
+  it('quick links are published tools, in the chosen order', () => {
+    expect(homeData(registry).quickLinks.map((t) => t.id)).toEqual(HOME_QUICK_LINKS);
+    expect(homeData(reg([draft('json-diff'), tool('json-formatter')])).quickLinks).toHaveLength(1);
   });
 
   it('empty catalogue → zero totals, no sections', () => {
     const d = homeData(reg([draft('a-tool')]));
-    expect(d).toMatchObject({ total: 0, featured: [], quickLinks: [], categories: [] });
+    expect(d).toMatchObject({ total: 0, quickLinks: [], categories: [], groups: [] });
   });
 });
 

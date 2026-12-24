@@ -42,7 +42,7 @@ Non-users for v1: teams needing accounts, saved history, APIs, or collaboration.
 ### 4.1 Platform features
 | ID | Feature | Source |
 |---|---|---|
-| F1 | Homepage: search-first hero, recently used, featured tools, categories, guides | Stitch screens 1–3 |
+| F1 | Homepage: search-first hero, recently used, favorites, every tool by category, four guides (ADR-076) | Stitch screens 1–3 |
 | F2 | All Tools directory with category filter tabs, grid/list toggle, client-side filter | Screen 4, ADR-018 |
 | F3 | Category pages grouped by task | Screen 6 |
 | F4 | Global command palette (⌘K / Ctrl+K, header search) with alias matching | Screen 5, ADR-006 |

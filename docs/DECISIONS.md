@@ -778,3 +778,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 7. The texts are changed in batches. The first covers ten smaller pages and the four that still had the default headings. The most visited pages follow after a look at Search Console.
 
 **Consequences.** `shown` is written by hand; a test compares its numbers with the real input. Rewritten pages say that the founder has not read the text yet.
+
+## ADR-076 Homepage as a list of all tools, light sharing images — Accepted (founder, 2026-12-24)
+
+**Context.** The homepage had 41 cards of equal weight: featured tools, categories and every guide. The founder chose between mock-ups.
+
+**Decision.**
+1. The homepage lists every published tool once as a text link under its primary category, as `/tools` does. The category name links to the category page. Descriptions stay on `/tools`.
+2. The six tools under the search field are chosen by hand (`HOME_QUICK_LINKS`). They are no ranking.
+3. Four guides are chosen by hand in `HomeView.astro`, each with a line about what it found. All others are on `/guides`.
+4. The H1, title, description, search field, Recently used and Favorites are unchanged.
+5. Sharing images use the light theme and plain backgrounds. They have new addresses under `/brand/sharing/`, because the old ones are cached.
+
+**Consequences.** Every tool is one click from the homepage. Fifteen guides are now two clicks away instead of one. The `featured` flag is used by the footer only.

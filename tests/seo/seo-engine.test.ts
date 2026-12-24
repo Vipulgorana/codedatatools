@@ -107,7 +107,7 @@ describe('metadata builders', () => {
       { name: 'JSON Formatter', path: '/json-formatter' },
     ]);
     expect(seo.canonical).toBe('https://codedatatools.com/json-formatter');
-    expect(seo.image.url).toBe('https://codedatatools.com/brand/social/json-tools.png');
+    expect(seo.image.url).toBe('https://codedatatools.com/brand/sharing/json-tools.png');
     const json = serializeJsonLd(seo.jsonLd) ?? '';
     expect(json).toContain('"BreadcrumbList"');
     expect(json).toContain('"https://codedatatools.com/json-tools"');
