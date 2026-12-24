@@ -1,6 +1,7 @@
 /** The ways to get image files into an image tool: a button, a drop and a paste (ADR-062). */
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { buttonClass } from '../../components/ui/variants';
+import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
 import { IMAGE_ACCEPT } from './imageCanvas';
 
@@ -10,9 +11,12 @@ export function ChooseButton({
   multiple,
   onFiles,
   buttonRef,
+  accept = IMAGE_ACCEPT,
 }: {
   label: string;
   multiple: boolean;
+  /** File types for the dialog of the browser. */
+  accept?: string;
   onFiles: (files: File[]) => void;
   buttonRef?: RefObject<HTMLButtonElement | null>;
 }) {
@@ -32,7 +36,7 @@ export function ChooseButton({
       <input
         ref={field}
         type="file"
-        accept={IMAGE_ACCEPT}
+        accept={accept}
         multiple={multiple}
         className="sr-only"
         tabIndex={-1}
@@ -96,16 +100,21 @@ export function DropArea({
   );
 }
 
-export function DropHint({ several }: { several: boolean }) {
+/** The empty state of a tool that takes files. */
+export function FileHint(props: { icon: IconName; title: string; text: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-sm p-xl text-center">
-      <Icon name="image" size={40} className="text-on-surface-muted" />
-      <p className="text-title-md text-on-surface">
-        {several ? 'Drop images here' : 'Drop an image here'}
-      </p>
-      <p className="text-body-sm text-on-surface-secondary">
-        You can also paste one from the clipboard. PNG, JPEG, WebP, GIF, AVIF, BMP and ICO work.
-      </p>
+      <Icon name={props.icon} size={40} className="text-on-surface-muted" />
+      <p className="text-title-md text-on-surface">{props.title}</p>
+      <p className="text-body-sm text-on-surface-secondary">{props.text}</p>
     </div>
   );
 }
+
+export const DropHint = ({ several }: { several: boolean }) => (
+  <FileHint
+    icon="image"
+    title={several ? 'Drop images here' : 'Drop an image here'}
+    text="You can also paste one from the clipboard. PNG, JPEG, WebP, GIF, AVIF, BMP and ICO work."
+  />
+);

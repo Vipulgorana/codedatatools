@@ -23,6 +23,15 @@ const IMAGE_TOOLS = [
   'image-color-picker',
   'images-to-pdf',
 ];
+const PDF_TOOLS = [
+  'merge-pdf',
+  'split-pdf',
+  'organize-pdf',
+  'compress-pdf',
+  'pdf-to-jpg',
+  'protect-pdf',
+  'unlock-pdf',
+];
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 const PAYLOADS: Record<string, string> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
@@ -38,6 +47,8 @@ const PAYLOADS: Record<string, string> = {
   'base64-to-image': `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`,
   // Refused by the image tools, which read pixels only: the message must not run or load anything.
   ...Object.fromEntries(IMAGE_TOOLS.map((id) => [id, SVG])),
+  // Refused as well: it only claims to be a PDF.
+  ...Object.fromEntries(PDF_TOOLS.map((id) => [id, `%PDF-1.7 ${MARKUP}`])),
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
@@ -93,7 +104,7 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     if ((await run.count()) && (await run.isEnabled())) await run.click();
     // Regex Tester alone may use its full 2.5 s limit.
     await expect(ws).toHaveAttribute('data-status', /success|invalid|failed/, { timeout: 10_000 });
-    if (uploadCount && id !== 'regex-tester' && !IMAGE_TOOLS.includes(id))
+    if (uploadCount && id !== 'regex-tester' && ![...IMAGE_TOOLS, ...PDF_TOOLS].includes(id))
       await expect(ws, 'the payload is accepted, so its output is rendered').toHaveAttribute(
         'data-status',
         'success',

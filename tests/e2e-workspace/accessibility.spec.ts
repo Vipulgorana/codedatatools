@@ -27,6 +27,13 @@ const FORM_ONLY = new Set([
   'image-resizer',
   'image-color-picker',
   'images-to-pdf',
+  'merge-pdf',
+  'split-pdf',
+  'organize-pdf',
+  'compress-pdf',
+  'pdf-to-jpg',
+  'protect-pdf',
+  'unlock-pdf',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.

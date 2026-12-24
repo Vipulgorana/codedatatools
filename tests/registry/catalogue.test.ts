@@ -58,6 +58,15 @@ const EXPECTED: Record<string, string[]> = {
     'Image Color Picker',
     'Images to PDF',
   ],
+  'pdf-tools': [
+    'Merge PDF',
+    'Split PDF',
+    'Organize PDF',
+    'Compress PDF',
+    'PDF to JPG',
+    'Protect PDF',
+    'Unlock PDF',
+  ],
   'generator-tools': [
     'UUID Generator',
     'Password Generator',

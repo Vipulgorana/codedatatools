@@ -622,3 +622,13 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Passphrases:** size of the list, first and last word reachable, entropy.
 - **CSV:** nested names, clashes, uneven rows, and back from JSON to CSV.
 - **Browser:** `tests/e2e-generators-text/tool-extras.spec.ts`, `regex-tester.spec.ts` and `tests/e2e-yaml-advanced/cron-builder.spec.ts`, with axe.
+
+## 59. PDF tools (2026-12-24)
+
+- **Two readers:** `tests/support/pdf.ts` builds files with pdf-lib and reads the results with PDF.js, so the library that writes a file never checks it.
+- **Pages:** `src/engines/pdf-document/index.test.ts` checks text, links, bookmarks, form fields, rotation, attachments and equal field names after merging, and unpacks every stream to show that a removed page left nothing behind.
+- **Passwords:** both ciphers open in PDF.js with the password only, and the permissions arrive.
+- **Images:** size, colors and the images that have to stay untouched, with a stand-in for the canvas.
+- **Browser:** `tests/e2e-encoding/pdf-tools.spec.ts` uses all seven tools under the production headers and reads the saved files; axe in both themes.
+- **By hand:** 162 PDF files from public packages were tried. 143 were rebuilt, reordered and merged, then drawn with PDFium before and after: no difference on the pages compared. Five damaged files were refused.
+- **Not covered:** Adobe Acrobat, real phones, files signed with a certificate, and files near the size limit.

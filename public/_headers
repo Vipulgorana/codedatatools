@@ -10,6 +10,11 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# PDF.js data files. The version is part of the address (ADR-078).
+/pdfjs/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
+
 # Not content-hashed: one week, then revalidate. Rename files when their content changes.
 /fonts/*
   Cache-Control: public, max-age=604800

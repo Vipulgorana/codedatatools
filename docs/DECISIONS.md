@@ -791,3 +791,20 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. Sharing images use the light theme and plain backgrounds. They have new addresses under `/brand/sharing/`, because the old ones are cached.
 
 **Consequences.** Every tool is one click from the homepage. Fifteen guides are now two clicks away instead of one. The `featured` flag is used by the footer only.
+
+## ADR-078 PDF tools: pdf-lib to write, PDF.js to draw — Accepted (delegated by the founder, 2026-12-24)
+
+**Context.** The founder asked for PDF tools. Existing PDF files have to be opened, drawn, changed and encrypted in the browser, under a policy that allows neither WebAssembly nor inline styles.
+
+**Decision.**
+1. `@cantoo/pdf-lib` 2.11.1 (MIT) reads and writes PDF objects and encrypts. It is the maintained fork of `pdf-lib`, which had its last release in 2021 and cannot decrypt. About 252 KB gzip, only in the worker of `src/engines/pdf-tasks`.
+2. `pdfjs-dist` 6.5.438 (Apache-2.0, Mozilla) draws pages. The legacy build is used for older Safari versions. 156 KB plus a worker of 396 KB gzip, loaded when the first file is opened. Scripts in PDFs, XFA and WebAssembly are off.
+3. `integrations/pdfjs-files.mjs` publishes the character maps, substitute fonts and JavaScript decoders of PDF.js under `/pdfjs/<version>/`. They are fetched only for files that need them.
+4. `src/engines/pdf-document` copies pages itself. `copyPages` of pdf-lib loses bookmarks, form fields and links between pages. Our copy takes only what the chosen pages use, so a removed page cannot be recovered.
+5. Protecting works around two faults: pdf-lib leaves texts in stream dictionaries unencrypted, and PDF/A forbids encryption, so that claim is removed.
+6. The PDF tools use the `image` template. `PdfBatchWorkspace.tsx` is shared by the tools that treat files one by one.
+7. The category is `/pdf-tools`. Images to PDF stays in `/image-tools` and is a second member.
+
+**Rejected.** MuPDF (AGPL), PDFium and qpdf (WebAssembly), the original `pdf-lib` (unmaintained, no decryption), and an own reader (too many damaged files in practice).
+
+**Consequences.** Two packages to update; PDF.js gets security fixes often, so its updates should not wait. Both are pinned. The file `/pdfjs/` changes its address with each version.

@@ -28,6 +28,7 @@ describe('dev-only discovery promotion (13F.1)', () => {
           'html-tools',
           'css-tools',
           'image-tools',
+          'pdf-tools',
           'generator-tools',
           'text-tools',
           'yaml-tools',
