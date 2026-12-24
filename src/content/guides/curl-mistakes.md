@@ -1,5 +1,5 @@
 ---
-title: 'curl: common mistakes with JSON, quotes and redirects'
+title: 'Common curl mistakes: JSON, quotes, redirects'
 description: Why the server says 415 or gets an empty body although your curl command looks right. Each case with what the server really received.
 topic: time
 datePublished: 2026-12-24

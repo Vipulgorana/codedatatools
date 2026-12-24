@@ -1,5 +1,5 @@
 ---
-title: 'Why is my PDF so large, and what makes it smaller?'
+title: 'Why is my PDF so large, and how to shrink it'
 description: The same page took 9 KB as text and 3.2 MB as a scan. See what fills a PDF, with our measurements, and the settings that shrink it before you compress.
 topic: pdf
 datePublished: 2026-12-24
