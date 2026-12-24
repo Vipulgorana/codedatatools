@@ -222,6 +222,14 @@ const GUIDE_CAPTURES = {
     result: 'Result',
     narrow: true,
   },
+  'html-whitespace': {
+    tool: 'html-formatter',
+    input:
+      '<ul><li><a href="/">Home</a><a href="/docs">Docs</a></li><li><b>Tea</b>, coffee</li></ul><pre>  as\n    written</pre>',
+    run: 'Format HTML',
+    result: 'Formatted HTML',
+    narrow: true,
+  },
   'image-formats': {
     tool: 'image-converter',
     sample: true,

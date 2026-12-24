@@ -56,7 +56,7 @@ faq:
     answer: 'Runs of spaces and line breaks in ordinary text are reduced to one space, which looks the same in a browser unless CSS keeps white space.'
   - question: Are tag names lower-cased?
     answer: 'No. Names, attributes and quoting stay as you wrote them.'
-relatedGuideIds: []
+relatedGuideIds: [html-whitespace]
 review:
   status: approved
   reviewer: Founder

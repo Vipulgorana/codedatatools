@@ -9,6 +9,7 @@ import { convertColor, type ColorData } from '../../src/engines/color';
 import { convertCase } from '../../src/engines/case-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
+import { engine as formatHtml } from '../../src/engines/html-format';
 import { engine as formatSql } from '../../src/engines/sql-format';
 import { engine as minifySql } from '../../src/engines/sql-minify';
 import { engine as formatYaml } from '../../src/engines/yaml-format';
@@ -365,6 +366,19 @@ describe('md5-sha1-sha256', () => {
     expect(body).toContain('`faad49866e9498fc1719f5289e7a0269`');
     const sha = async (text: string) => (await hash(text, undefined, ctx)).output;
     expect(await sha(first)).not.toBe(await sha(second));
+  });
+});
+
+describe('html-whitespace', () => {
+  // Gaps and layouts were measured by hand in Chromium 159.
+  it('is right about what the HTML Formatter moves', async () => {
+    const boxes = [
+      ...(await guide('html-whitespace')).matchAll(/```html\n(<div class="half">[\s\S]+?)\n```/g),
+    ].map((m) => m[1] ?? '');
+    expect(boxes).toHaveLength(2);
+    expect(formatHtml(boxes[0] ?? '', undefined, ctx).output?.trim()).toBe(boxes[1]);
+    const inline = '<li><a href="/a">One</a><a href="/b">Two</a></li>';
+    expect(formatHtml(inline, undefined, ctx).output).toContain('One</a><a href="/b">Two');
   });
 });
 
