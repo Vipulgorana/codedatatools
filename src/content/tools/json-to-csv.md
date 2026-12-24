@@ -98,6 +98,7 @@ relatedGuideIds:
   - large-numbers-in-json
   - garbled-characters
   - csv-excel-leading-zeros
+  - json-lines
 review:
   status: approved
   reviewer: Founder

@@ -21,6 +21,8 @@ import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
 import { engine as fromCsv } from '../../src/engines/csv-to-json';
 import { engine as viewSvg } from '../../src/engines/svg-viewer';
+import { engine as renderMarkdown } from '../../src/engines/markdown-render';
+import { engine as diffText } from '../../src/engines/text-diff';
 import { engine as toCsv } from '../../src/engines/json-to-csv';
 import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
 import { engine as toYaml } from '../../src/engines/json-to-yaml';
@@ -798,5 +800,85 @@ describe('csv-excel-leading-zeros', () => {
     expect(toCsv('[{"id":7203685477580712345}]', undefined, ctx).output).toContain(
       '7203685477580712345',
     );
+  });
+});
+
+describe('markdown-line-breaks', () => {
+  const html = (text: string) => renderMarkdown(text, undefined, ctx).output ?? '';
+
+  it('is right about breaks', async () => {
+    const body = await guide('markdown-line-breaks');
+    for (const text of ['one  \ntwo', 'one\\\ntwo', 'one<br>two'])
+      expect(html(text), text).toMatch(/one<br \/>\n?two/);
+    expect(html('one\ntwo')).toBe('<p>one\ntwo</p>\n');
+    const blocks = [...body.matchAll(/```md\n([\s\S]*?)\n```/g)].map((m) => html(m[1] ?? ''));
+    expect(blocks).toHaveLength(4);
+    expect(blocks[0]).toContain('Pack 4<br />');
+    expect(blocks[1]).toMatch(/<td>9:00 to 12:00<br \/>14:00 to 18:00<\/td>/);
+    expect(blocks[2]?.match(/<li>/g)).toHaveLength(2);
+    expect(blocks[3]?.match(/<li>/g)).toHaveLength(2);
+  });
+
+  it('is right about list paragraphs and headings', () => {
+    expect(html('1. one\n\ntwo\n2. three')).toContain('<p>two\n2. three</p>');
+    expect(html('1. one\n\n    two\n2. three').match(/<li>/g)).toHaveLength(2);
+    expect(html('#Title')).toBe('<p>#Title</p>\n');
+  });
+});
+
+describe('json-lines', () => {
+  const LINES = '{"id":1,"event":"view"}\n{"id":2,"event":"buy"}\n';
+
+  it('quotes the message of V8 for the second line', async () => {
+    expect(await guide('json-lines')).toContain(LINES.trim());
+    const message = parseError('{"id":1}\n{"id":2}\n');
+    expect(message).toContain('Unexpected non-whitespace character after JSON at position 9');
+  });
+
+  it('names tools that read it', () => {
+    expect(view(LINES, undefined, ctx).output).toContain('$[1].event');
+    expect(toCsv(LINES, undefined, ctx).output).toBe('id,event\n1,view\n2,buy');
+    expect(validate(LINES, undefined, ctx).ok).toBe(true);
+    const spaced = '{ "id": 1 }\n{ "id": 2 }\n';
+    expect(minify(spaced, undefined, ctx).output).toBe('{"id":1}\n{"id":2}');
+  });
+});
+
+describe('regex-different-languages', () => {
+  const compiles = (source: string) => {
+    try {
+      new RegExp(source);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Python 3.13, Go 1.27, PHP 8.3 and Java 21 were run by hand; this checks the JavaScript column.
+  it('lists the patterns that JavaScript refuses', async () => {
+    const body = await guide('regex-different-languages');
+    const rows = [...body.matchAll(/^\| `(.+?)` \| ((?:Python|JavaScript|Go).*) \|$/gm)].filter(
+      ([, , languages]) => !languages?.includes('`'),
+    );
+    expect(rows).toHaveLength(7);
+    for (const [, source = '', languages = ''] of rows)
+      expect(compiles(source), source).toBe(!languages.includes('JavaScript'));
+  });
+
+  it('is right about what JavaScript finds', () => {
+    expect(/\d/.test('٣')).toBe(false);
+    expect(/\w/.test('é')).toBe(false);
+    expect(new RegExp('\\p{L}').test('é')).toBe(false);
+    expect(/\p{L}/u.test('é')).toBe(true);
+    expect(/^[a-z]+$/.test('ada\n')).toBe(false);
+  });
+});
+
+describe('line-endings-crlf-lf', () => {
+  it('describes our tools correctly', () => {
+    expect(hex('a\r\n', { direction: 'to-hex', separator: 'space' }, ctx).output).toBe('61 0d 0a');
+    const same = diffText(JSON.stringify({ left: 'a\r\nb\r\n', right: 'a\nb\n' }), undefined, ctx);
+    expect(same.ok).toBe(true);
+    expect(same.output).not.toMatch(/^[-+]/m);
   });
 });

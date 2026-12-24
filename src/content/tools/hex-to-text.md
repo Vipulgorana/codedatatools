@@ -55,7 +55,7 @@ faq:
     answer: It may use a one-byte encoding such as Windows-1252, where é is the single byte E9. In UTF-8 that byte must be followed by others. Replacing invalid bytes shows the rest of the text.
   - question: Should I use hex or Base64 to send binary data as text?
     answer: Base64 is shorter, with 4 characters for every 3 bytes. Hex needs 6 without separators, but people can read and compare it byte by byte.
-relatedGuideIds: [garbled-characters, invisible-characters]
+relatedGuideIds: [garbled-characters, invisible-characters, line-endings-crlf-lf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

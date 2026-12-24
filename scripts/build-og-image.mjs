@@ -229,6 +229,15 @@ const GUIDE_CAPTURES = {
     result: 'Result',
     narrow: true,
   },
+  'json-lines': {
+    tool: 'json-viewer',
+    input:
+      '{"id":1,"event":"view","user":"ada"}\n{"id":2,"event":"buy","user":"grace"}\n{"id":3,"event":"view","user":"linus"}\n',
+    run: 'View JSON Tree',
+    result: 'JSON structure tree',
+    narrow: true,
+    parent: true,
+  },
   'json-minification': {
     tool: 'json-minifier',
     input:
@@ -255,6 +264,20 @@ const GUIDE_CAPTURES = {
     run: 'Format JSON',
     result: 'Formatted output',
   },
+  'line-endings-crlf-lf': {
+    tool: 'hex-to-text',
+    input: '23 21 2F 62 69 6E 2F 62 61 73 68 0D 0A 65 63 68 6F 20 68 69 0D 0A',
+    run: 'Convert',
+    result: 'Result',
+    narrow: true,
+  },
+  'markdown-line-breaks': {
+    tool: 'markdown-viewer',
+    input:
+      'Pack 4\\\nShelf 12\n\n| Day | Opening hours |\n| --- | --- |\n| Saturday | 9:00 to 12:00<br>14:00 to 18:00 |\n',
+    result: 'Markdown Viewer workspace',
+    narrow: true,
+  },
   'open-json-file': {
     tool: 'json-viewer',
     input:
@@ -276,6 +299,13 @@ const GUIDE_CAPTURES = {
     run: 'Explain Cron',
     list: true,
     narrow: 520,
+  },
+  'regex-different-languages': {
+    tool: 'regex-tester',
+    run: 'Test Regex',
+    result: 'Matches and capture groups',
+    narrow: true,
+    parent: true,
   },
   'sql-quotes': {
     tool: 'sql-formatter',
