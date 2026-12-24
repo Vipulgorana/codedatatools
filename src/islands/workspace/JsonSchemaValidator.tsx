@@ -25,6 +25,7 @@ import {
   Announcer,
   focusMainAction,
   Message,
+  ResetButton,
   StaleBadge,
   ToolbarButton,
   WorkspaceFooter,
@@ -330,9 +331,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
           >
             Sample
           </button>
-          <button
-            type="button"
-            className={buttonClass('secondary', 'sm')}
+          <ResetButton
             onClick={() => {
               window.clearTimeout(timerRef.current);
               runner.cancel();
@@ -347,9 +346,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
               setSession((s) => s + 1);
               focusMainAction();
             }}
-          >
-            Reset
-          </button>
+          />
         </div>
 
         <Announcer message={announcement} />

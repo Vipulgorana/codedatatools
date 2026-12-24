@@ -22,7 +22,14 @@ import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
 import { RegexReference } from './RegexReference';
-import { focusMainAction, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  focusMainAction,
+  Message,
+  ResetButton,
+  StatusRegion,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 export interface RegexFlagDef {
   flag: 'g' | 'i' | 'm' | 's' | 'u' | 'v' | 'y';
@@ -477,13 +484,7 @@ export function RegexWorkspace({
                 </button>
               )}
 
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                onClick={handleReset}
-              >
-                Reset
-              </button>
+              <ResetButton onClick={handleReset} />
             </div>
           </div>
 

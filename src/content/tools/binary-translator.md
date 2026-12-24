@@ -9,7 +9,7 @@ definition: |-
 
   Paste text or binary and the page works out which way to translate. It uses UTF-8, the encoding of nearly all web pages, so accents, other scripts and emoji work too.
 steps:
-  - Type or paste text or binary into Input text or binary, or click Sample.
+  - Type or paste text or binary into Text or binary, or click Sample.
   - Keep Direction on Detect, or choose Binary to text or Text to binary.
   - Read the translation, which follows your typing. For very long input, select Translate.
   - Copy or download the translation.

@@ -9,7 +9,7 @@ export function YamlToJson({ name, sample, slug }: { name: string; sample: strin
     toolName: name,
     limits: yamlToJsonTool.limits,
     inputLabel: 'Input YAML',
-    outputLabel: 'Output JSON',
+    outputLabel: 'JSON',
     language: 'yaml',
     outputLanguage: 'json',
     sampleInput: sample,

@@ -10,7 +10,7 @@ definition: |-
 
   Hash Generator works on text, using its UTF-8 bytes, or on the exact bytes of a file.
 steps:
-  - Paste text into Input text or file, or upload any file.
+  - Paste text into Text or file, or upload any file.
   - Pick the Algorithm that your checksum was published with.
   - The hash is there as soon as the text is. For a file above 512 KiB, select Generate hash.
   - Compare the result with the published value, or copy it.

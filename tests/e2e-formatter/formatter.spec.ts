@@ -111,10 +111,9 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   if (isNarrow) {
-    await expect(page.getByRole('tab', { name: 'Formatted output' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(
+      page.getByRole('tab', { name: /^Formatted (JSON|XML|CSS|HTML|SQL|YAML)$/ }),
+    ).toHaveAttribute('aria-selected', 'true');
   }
   const outputEditor = page.locator('[data-panel=output] .cm-content');
   await expect(outputEditor).toContainText('"service": "billing"');

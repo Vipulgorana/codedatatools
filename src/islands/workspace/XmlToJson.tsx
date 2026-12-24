@@ -9,7 +9,7 @@ export function XmlToJson({ name, sample, slug }: { name: string; sample: string
     toolName: name,
     limits: xmlToJson.limits,
     inputLabel: 'Input XML',
-    outputLabel: 'JSON output',
+    outputLabel: 'JSON',
     language: 'xml',
     outputLanguage: 'json',
     sampleInput: sample,

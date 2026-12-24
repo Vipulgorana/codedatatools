@@ -17,7 +17,7 @@ export function JsonToTypeScript({
     toolName: name,
     limits: tsTool.limits,
     inputLabel: 'Input JSON',
-    outputLabel: 'TypeScript types',
+    outputLabel: 'TypeScript',
     language: 'json',
     outputLanguage: 'plain',
     sampleInput: sample,

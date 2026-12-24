@@ -9,7 +9,7 @@ export function JsonEscape({ name, sample, slug }: { name: string; sample: strin
     toolName: name,
     limits: escapeTool.limits,
     inputLabel: 'Text',
-    outputLabel: 'Escaped JSON string',
+    outputLabel: 'Escaped text',
     language: 'plain',
     sampleInput: sample,
     processLabel: 'Escape JSON',

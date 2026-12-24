@@ -16,7 +16,7 @@ export function JsonMinifier({
     toolName: name,
     limits: minifier.limits,
     inputLabel: 'Input JSON',
-    outputLabel: 'Minified output',
+    outputLabel: 'Minified JSON',
     language: 'json',
     sampleInput: sample,
     showSavings: true,

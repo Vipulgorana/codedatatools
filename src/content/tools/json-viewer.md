@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Upload a .json file or paste JSON into Input JSON.
   - The tree appears with its first level open. A file above 512 KiB is read when you select View JSON tree.
-  - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
+  - Select a row with a triangle to open or close it, or choose Open one level to go one step deeper everywhere.
   - Type in the filter box to show only matching keys, values and paths.
   - Select a row, then Copy path or Copy value.
 examples:

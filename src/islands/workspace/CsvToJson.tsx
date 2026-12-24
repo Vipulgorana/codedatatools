@@ -9,7 +9,7 @@ export function CsvToJson({ name, sample, slug }: { name: string; sample: string
     toolName: name,
     limits: csvToJsonTool.limits,
     inputLabel: 'Input CSV',
-    outputLabel: 'JSON output',
+    outputLabel: 'JSON',
     language: 'plain',
     outputLanguage: 'json',
     sampleInput: sample,

@@ -17,7 +17,7 @@ export function Base64Decoder({
     toolName: name,
     limits: base64Decoder.limits,
     inputLabel: 'Input Base64',
-    outputLabel: 'Decoded output',
+    outputLabel: 'Decoded text',
     language: 'plain',
     outputLanguage: 'plain',
     sampleInput: sample,

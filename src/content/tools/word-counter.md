@@ -14,12 +14,12 @@ steps:
   - Watch the numbers while you edit.
   - Read the figure that matches your limit, then copy the summary or download it as JSON.
 examples:
-  - title: Emoji, accents and Japanese
+  - title: A note for the neighbors
     input: |
-      Launch notes 🚀: 👨‍👩‍👧‍👦 café é.
+      Dear neighbors,
 
-      日本語の文章テスト。
-    note: 'The family emoji counts as one character but takes 25 bytes. The Japanese sentence is split into words although it has no spaces.'
+      the café on our street closes in March 😢. The owner is looking for someone who wants to keep the café open. Do you know anyone? Please tell the owner, or leave a note at the café.
+    note: 'Café is the word used most. Each é takes two bytes and the emoji takes four, so there are more bytes than characters.'
   - title: One English sentence
     input: 'Fast, browser-local word counting without external network requests.'
     note: 'Hyphenated browser-local counts as two words here. Some editors count it as one.'

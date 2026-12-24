@@ -36,6 +36,7 @@ import {
   Announcer,
   focusMainAction,
   Message,
+  ResetButton,
   StaleBadge,
   StatusRegion,
   ToolbarButton,
@@ -598,9 +599,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           >
             Sample
           </button>
-          <button
-            type="button"
-            className={buttonClass('secondary', 'sm')}
+          <ResetButton
             onClick={() => {
               runner.cancel();
               clearResult();
@@ -611,9 +610,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               setSession((s) => s + 1);
               focusMainAction();
             }}
-          >
-            Reset
-          </button>
+          />
         </div>
 
         {isPhone ? (

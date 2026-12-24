@@ -17,7 +17,7 @@ export function XmlMinifier({
     toolName: name,
     limits: xmlMinifier.limits,
     inputLabel: 'Input XML',
-    outputLabel: 'Minified output',
+    outputLabel: 'Minified XML',
     language: 'xml',
     sampleInput: sample,
     showSavings: true,

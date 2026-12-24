@@ -9,7 +9,7 @@ definition: |-
 
   This encoder takes text, which it converts to UTF-8 first, or a file, which it reads byte for byte. Anyone can decode the result without a key, so Base64 does not protect a password or token.
 steps:
-  - Type or paste into Input text or file. To encode a file of any type, use Upload or drop it on the editor.
+  - Type or paste into Text or file. To encode a file of any type, use Upload or drop it on the editor.
   - Choose Standard or URL-safe next to Alphabet. Set the padding and line wrapping if you need them.
   - Encode Base64 is only needed for text above 512 KiB. Everything smaller is encoded while you type.
   - Copy the Base64 text, or download it as a .txt file.

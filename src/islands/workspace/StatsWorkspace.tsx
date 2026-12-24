@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { readAuto } from '../../workspace/auto-preference';
-import { badgeTones, buttonClass } from '../../components/ui/variants';
+import { buttonClass } from '../../components/ui/variants';
 import type { Engine, EngineResult } from '../../workspace/contracts';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { formatBytes } from '../../workspace/format';
@@ -14,7 +14,15 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useHandover } from './hooks';
 import { Icon } from './Icon';
-import { focusMainAction, Message, StaleBadge, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  focusMainAction,
+  Message,
+  ResetButton,
+  StateBadge,
+  StaleBadge,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 export interface StatsMetricCard {
   id: string;
@@ -281,9 +289,7 @@ export function StatsWorkspace({
             <span>Update as you type</span>
           </label>
 
-          <button
-            type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+          <ResetButton
             onClick={() => {
               runner.cancel();
               setCards([]);
@@ -296,9 +302,7 @@ export function StatsWorkspace({
               setSession((s) => s + 1);
               focusMainAction();
             }}
-          >
-            Reset
-          </button>
+          />
         </div>
 
         {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
@@ -421,14 +425,8 @@ export function StatsWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
-          <span
-            role="status"
-            aria-live="polite"
-            className={`rounded-sm border px-xs py-0.5 text-label-sm ${
-              status === 'success' ? badgeTones.success : badgeTones.neutral
-            }`}
-          >
-            {statusText}
+          <span role="status" aria-live="polite">
+            <StateBadge status={status} text={statusText} />
           </span>
           {inputBytes > 0 && (
             <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>

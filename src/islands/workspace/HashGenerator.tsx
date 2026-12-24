@@ -17,7 +17,7 @@ export function HashGenerator({
   const config: WorkspaceConfig = {
     toolName: name,
     limits: hashGenerator.limits,
-    inputLabel: 'Input text or file',
+    inputLabel: 'Text or file',
     outputLabel: 'Hash',
     language: 'plain',
     outputLanguage: 'plain',

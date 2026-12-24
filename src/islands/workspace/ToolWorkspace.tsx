@@ -39,6 +39,7 @@ import {
   ToolbarButton,
   WorkspaceFooter,
   type PanelId,
+  NoteList,
 } from './parts';
 import {
   OptionsBar,
@@ -637,7 +638,7 @@ export function ToolWorkspace<O>({
           {warnings.length > 0 && state.status === 'success' && (
             <Message
               tone="warning"
-              title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
+              title={warnings.length === 1 ? undefined : `${warnings.length} warnings`}
               actions={
                 config.acceptOutputLabel &&
                 exportable &&
@@ -663,35 +664,17 @@ export function ToolWorkspace<O>({
                 ) : undefined
               }
             >
-              <ul className="list-disc pl-lg">
-                {warnings.map((w, i) => (
-                  <li key={`${w.code}-${i}`}>
-                    {w.message}{' '}
-                    <button type="button" className="underline" onClick={() => jump(w)}>
-                      Line {w.line}, col {w.column}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <NoteList notes={warnings} onJump={jump} hidden="Warning: " />
             </Message>
           )}
           {infos.length > 0 && state.status === 'success' && (
             <Message
               tone="info"
-              title={config.notesTitle ?? (infos.length === 1 ? 'Note' : `${infos.length} notes`)}
+              title={
+                config.notesTitle ?? (infos.length === 1 ? undefined : `${infos.length} notes`)
+              }
             >
-              <ul className="list-disc pl-lg">
-                {infos.map((info, i) => (
-                  <li key={`${info.code}-${i}`}>
-                    {info.message} {/* A note at the very start is about the whole input. */}
-                    {info.offset > 0 && (
-                      <button type="button" className="underline" onClick={() => jump(info)}>
-                        Line {info.line}, col {info.column}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <NoteList notes={infos} onJump={jump} asList={config.notesTitle !== undefined} />
             </Message>
           )}
         </StatusRegion>
@@ -1066,7 +1049,7 @@ export function ToolWorkspace<O>({
                   pressed={expanded}
                   onClick={() => setExpanded((x) => !x)}
                 >
-                  {expanded ? 'Collapse' : 'Expand'}
+                  {expanded ? 'Shrink' : 'Enlarge'}
                 </ToolbarButton>
               </div>
               <div

@@ -104,7 +104,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   await page.getByRole('button', { name: 'Minify JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   if (isNarrow) {
-    await expect(page.getByRole('tab', { name: 'Minified output' })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: /^Minified (JSON|XML|CSS|SQL)$/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );

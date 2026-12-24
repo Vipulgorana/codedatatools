@@ -8,7 +8,7 @@ import { buttonClass } from '../../components/ui/variants';
 import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
-import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { Announcer, Message, ResetButton, ToolbarButton, WorkspaceFooter } from './parts';
 import { Select } from './OptionsBar';
 import { TimeZoneField } from './TimeZoneField';
 
@@ -311,13 +311,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
             Download JSON
           </ToolbarButton>
 
-          <button
-            type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
-            onClick={() => evaluate(buildDefaults(config.fields))}
-          >
-            Reset
-          </button>
+          <ResetButton onClick={() => evaluate(buildDefaults(config.fields))} />
         </div>
       </form>
 

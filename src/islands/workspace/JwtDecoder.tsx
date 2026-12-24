@@ -108,7 +108,13 @@ function JwtWorkspaceInner({
   const exportable = status === 'success' && output !== null && !stale;
   const processing = status === 'processing';
   const firstError = diagnostics.find((d) => d.severity === 'error');
-  const warnings = diagnostics.filter((d) => d.severity === 'warning');
+  // The signature note is always shown above, and the expiry stands beside the claims.
+  const notes = diagnostics.filter(
+    (d) =>
+      d.severity === 'warning' &&
+      d.code !== 'JWT_SIGNATURE_NOT_VERIFIED' &&
+      d.code !== 'JWT_EXPIRED',
+  );
   const exportReason = stale ? 'output is out of date' : 'nothing to export yet';
 
   const notify = (tone: 'success' | 'error' | 'info', text: string) => setNotice({ tone, text });
@@ -434,21 +440,18 @@ function JwtWorkspaceInner({
         )}
 
         <StatusRegion>
-          {status === 'success' &&
-            warnings.some((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED') && (
-              <Message
-                tone="warning"
-                title={decoded?.kind === 'jwe' ? 'Encrypted token' : 'About this token'}
-              >
-                <ul className="list-disc pl-lg">
-                  {warnings
-                    .filter((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED')
-                    .map((w, i) => (
-                      <li key={`${w.code}-${i}`}>{w.message}</li>
-                    ))}
-                </ul>
-              </Message>
-            )}
+          {status === 'success' && notes.length > 0 && (
+            <Message
+              tone="warning"
+              title={decoded?.kind === 'jwe' ? 'Encrypted token' : 'About this token'}
+            >
+              <ul className="list-disc pl-lg">
+                {notes.map((w, i) => (
+                  <li key={`${w.code}-${i}`}>{w.message}</li>
+                ))}
+              </ul>
+            </Message>
+          )}
         </StatusRegion>
 
         <div
@@ -641,7 +644,7 @@ function JwtWorkspaceInner({
                 pressed={expanded}
                 onClick={() => setExpanded((x) => !x)}
               >
-                {expanded ? 'Collapse' : 'Expand'}
+                {expanded ? 'Shrink' : 'Enlarge'}
               </ToolbarButton>
             </div>
             <div

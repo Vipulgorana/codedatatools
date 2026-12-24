@@ -254,9 +254,9 @@ test.describe('input handling', () => {
     await wrap.click();
     await expect(wrap).toHaveAttribute('aria-pressed', 'true');
     await showOutput(page);
-    const expand = btn(page, 'Expand');
+    const expand = btn(page, 'Enlarge');
     await expand.click();
-    await expect(btn(page, 'Collapse')).toHaveAttribute('aria-pressed', 'true');
+    await expect(btn(page, 'Shrink')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('oversized input above the soft limit pauses auto-processing until Process is pressed', async ({

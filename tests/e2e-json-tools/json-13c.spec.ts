@@ -21,8 +21,8 @@ test('json-viewer: accessible tree navigation, search, path copy, CSP, screensho
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
   await page.getByRole('button', { name: 'View JSON tree', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await page.getByRole('button', { name: 'Expand level' }).click();
-  await page.getByRole('button', { name: 'Expand level' }).click();
+  await page.getByRole('button', { name: 'Open one level' }).click();
+  await page.getByRole('button', { name: 'Open one level' }).click();
   await expect(ws.locator('[data-tree]')).toContainText('90071992547409931234');
 
   // Filter + Copy path

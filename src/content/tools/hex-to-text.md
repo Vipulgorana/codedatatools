@@ -9,7 +9,7 @@ definition: |-
 
   The other direction works too. If a digit or byte is wrong, the message tells you exactly where.
 steps:
-  - Paste hex into Input hex or text, upload a text file, or click Sample.
+  - Paste hex into Hex or text, upload a text file, or click Sample.
   - Keep Direction on Hex to text, or choose Text to hex for the reverse.
   - Read the text next to the bytes. Input above 512 KiB waits for the Convert button.
   - Copy or download the result.

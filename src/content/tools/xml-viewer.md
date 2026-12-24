@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Upload an .xml file or paste the document into Input XML.
   - The tree appears with the root element open. A file above 512 KiB is read when you select View XML tree.
-  - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
+  - Select a row with a triangle to open or close it, or choose Open one level to go one step deeper everywhere.
   - Type in the filter box to keep only the rows whose name, value or path matches.
   - Select a row, then Copy XPath, Copy value or Copy XML.
 examples:

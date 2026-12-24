@@ -19,12 +19,14 @@ import { Icon } from './Icon';
 import {
   Announcer,
   focusMainAction,
+  type PanelId,
   PanelTabs,
+  ResetButton,
+  StateBadge,
   SplitSeparator,
   StaleBadge,
   ToolbarButton,
   WorkspaceFooter,
-  type PanelId,
 } from './parts';
 
 const VISIBLE_STEP = 500;
@@ -394,6 +396,18 @@ export function TreeWorkspace<T extends PackedTree>({
     }
   }
 
+  async function paste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) editorRef.current?.setText(text);
+      else setNotice('The clipboard is empty.');
+    } catch {
+      setNotice(
+        'The browser blocked clipboard access. Click in the editor and press Ctrl/⌘+V instead.',
+      );
+    }
+  }
+
   async function copyText(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -457,9 +471,7 @@ export function TreeWorkspace<T extends PackedTree>({
             />
             <span>Update as you type</span>
           </label>
-          <button
-            type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+          <ResetButton
             onClick={() => {
               runner.cancel();
               setTree(null);
@@ -470,10 +482,7 @@ export function TreeWorkspace<T extends PackedTree>({
               setSession((s) => s + 1);
               focusMainAction();
             }}
-          >
-            <Icon name="undo" size={16} />
-            Reset
-          </button>
+          />
         </div>
 
         <div
@@ -555,6 +564,9 @@ export function TreeWorkspace<T extends PackedTree>({
                   setTab('input');
                 }}
               />
+              <ToolbarButton icon="content_paste" onClick={() => void paste()}>
+                Paste
+              </ToolbarButton>
               <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
                 Upload
               </ToolbarButton>
@@ -610,21 +622,21 @@ export function TreeWorkspace<T extends PackedTree>({
               />
               {stale && <StaleBadge />}
               <ToolbarButton icon="arrow_forward" onClick={expandLevel} disabled={!tree}>
-                Expand level
+                Open one level
               </ToolbarButton>
               <ToolbarButton
                 icon="keyboard_arrow_down"
                 onClick={() => tree && setExpandedIds(new Set([tree.rootId]))}
                 disabled={!tree}
               >
-                Collapse
+                Close all
               </ToolbarButton>
               <ToolbarButton
                 icon={expandedPane ? 'fullscreen_exit' : 'fullscreen'}
                 pressed={expandedPane}
                 onClick={() => setExpandedPane((x) => !x)}
               >
-                {expandedPane ? 'Shrink' : 'Expand'}
+                {expandedPane ? 'Shrink' : 'Enlarge'}
               </ToolbarButton>
             </div>
 
@@ -751,11 +763,16 @@ export function TreeWorkspace<T extends PackedTree>({
 
         <div className="flex flex-wrap items-center gap-lg rounded-md border border-border bg-surface-secondary px-md py-sm font-mono text-mono-sm text-on-surface-secondary">
           <span role="status">
-            {status === 'success'
-              ? noMatches
-                ? 'Nothing matches the filter'
-                : 'Tree ready'
-              : TREE_STATUS[status]}
+            <StateBadge
+              status={status}
+              text={
+                status === 'success'
+                  ? noMatches
+                    ? 'Nothing matches the filter'
+                    : `Valid ${config.format}`
+                  : TREE_STATUS[status]
+              }
+            />
           </span>
           {stats && (
             <span>

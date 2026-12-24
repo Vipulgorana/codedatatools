@@ -16,8 +16,8 @@ export function Base64Encoder({
   const config: WorkspaceConfig = {
     toolName: name,
     limits: base64Encoder.limits,
-    inputLabel: 'Input text or file',
-    outputLabel: 'Encoded Base64',
+    inputLabel: 'Text or file',
+    outputLabel: 'Base64',
     language: 'plain',
     outputLanguage: 'plain',
     allowWhitespaceOnly: true,

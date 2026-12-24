@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import type { Diagnostic } from '../../workspace/contracts';
 import type { IconName } from '../../icons/material-symbols';
 import {
   badgeTones,
@@ -58,9 +59,20 @@ export function ToolbarButton(props: {
   );
 }
 
+/** Starts over with an empty workspace, at the end of its action bar. */
+export function ResetButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className={`${buttonClass('ghost', 'sm')} ml-auto`} onClick={onClick}>
+      <Icon name="restart_alt" size={16} />
+      Reset
+    </button>
+  );
+}
+
 export function Message(props: {
   tone: StatusTone;
-  title: string;
+  /** Left out when the one sentence inside says it all. */
+  title?: string | undefined;
   role?: 'alert' | 'status';
   children?: ReactNode;
   actions?: ReactNode;
@@ -73,11 +85,48 @@ export function Message(props: {
     >
       <Icon name={icon} size={20} className="mt-0.5 shrink-0" />
       <div className="flex min-w-[min(100%,18rem)] flex-1 flex-col gap-xs">
-        <p className="text-title-md">{props.title}</p>
+        {props.title && <p className="text-title-md">{props.title}</p>}
         {props.children && <div className="text-body-sm">{props.children}</div>}
       </div>
       {props.actions && <div className="flex flex-wrap items-center gap-sm">{props.actions}</div>}
     </div>
+  );
+}
+
+/** The notes inside a message: one as a plain sentence, several as a list. */
+export function NoteList(props: {
+  notes: Diagnostic[];
+  onJump: (note: Diagnostic) => void;
+  /** A list even for one note, under a title that announces a list. */
+  asList?: boolean;
+  /** For screen readers, before a single note whose tone only the color shows. */
+  hidden?: string;
+}) {
+  const { notes, onJump, asList, hidden } = props;
+  const body = (note: Diagnostic) => (
+    <>
+      {note.message} {/* A note at the very start is about the whole input. */}
+      {note.offset > 0 && (
+        <button type="button" className="underline" onClick={() => onJump(note)}>
+          Line {note.line}, col {note.column}
+        </button>
+      )}
+    </>
+  );
+  const [first] = notes;
+  if (first && notes.length === 1 && !asList)
+    return (
+      <p className="mt-0.5">
+        {hidden && <span className="sr-only">{hidden}</span>}
+        {body(first)}
+      </p>
+    );
+  return (
+    <ul className="list-disc pl-lg">
+      {notes.map((note, i) => (
+        <li key={`${note.code}-${i}`}>{body(note)}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -99,6 +148,33 @@ export function Announcer({ message }: { message: string }) {
     <p role="status" className="sr-only" data-announcer>
       {message}
     </p>
+  );
+}
+
+/** The state of a workspace in its status bar. */
+export function StateBadge({ status, text }: { status: string; text: string }) {
+  const tone =
+    status === 'success'
+      ? 'success'
+      : status === 'invalid' || status === 'failed'
+        ? 'error'
+        : status === 'cancelled'
+          ? 'warning'
+          : 'neutral';
+  const icon = {
+    success: 'check_circle',
+    error: 'error',
+    warning: 'warning',
+    neutral: 'info',
+  } as const;
+  return (
+    <span
+      className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs font-sans text-label-sm ${badgeTones[tone]}`}
+      data-badge
+    >
+      <Icon name={icon[tone]} size={14} />
+      {text}
+    </span>
   );
 }
 
