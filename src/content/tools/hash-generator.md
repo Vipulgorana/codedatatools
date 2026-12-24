@@ -50,7 +50,7 @@ faq:
     answer: 'It shows that the file is the one the publisher hashed. If an attacker controls the page, they can change both the file and the checksum. A signature is stronger.'
   - question: Is there an HMAC option?
     answer: 'Yes. Type the key under Secret key (HMAC). To check a webhook, paste the raw request body, choose the algorithm that the sender names and compare the result with the signature header.'
-relatedGuideIds: [verify-file-checksum]
+relatedGuideIds: [verify-file-checksum, md5-sha1-sha256]
 review:
   status: approved
   reviewer: Founder

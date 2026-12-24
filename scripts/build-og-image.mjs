@@ -285,6 +285,20 @@ const GUIDE_CAPTURES = {
     result: 'Markdown Viewer workspace',
     narrow: true,
   },
+  'md5-sha1-sha256': {
+    tool: 'hash-generator',
+    input: 'TEXTCOLLBYfGiJUETHQ4hAcKSMd5zYpgqf1YRDhkmxHkhPWptrkoyz28wnI9V0aHeAuaKnak',
+    run: 'Generate Hash',
+    result: 'Hash',
+    narrow: true,
+  },
+  'naming-styles': {
+    tool: 'case-converter',
+    input: 'order_total\nuser_id\nparse_html_file\nAPI_BASE_URL\nmax-retry-count',
+    run: 'Convert Case',
+    result: 'Converted text',
+    narrow: true,
+  },
   'open-json-file': {
     tool: 'json-viewer',
     input:
@@ -337,6 +351,14 @@ const GUIDE_CAPTURES = {
   'url-encoding': {
     tool: 'url-encoder',
     input: 'fish & chips, 50% off + café',
+    run: 'Encode URL',
+    result: 'Percent-encoded output',
+    narrow: true,
+  },
+  'url-length-limit': {
+    tool: 'url-encoder',
+    input:
+      '{"filter": {"country": ["IN", "DE"], "price": {"min": 10, "max": 50}}, "sort": "-date"}',
     run: 'Encode URL',
     result: 'Percent-encoded output',
     narrow: true,

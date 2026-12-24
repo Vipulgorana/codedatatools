@@ -6,6 +6,7 @@ import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
 import { convertColor, type ColorData } from '../../src/engines/color';
+import { convertCase } from '../../src/engines/case-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
 import { engine as formatSql } from '../../src/engines/sql-format';
@@ -311,6 +312,59 @@ describe('url-encoding', () => {
     expect(encodeUrl('é', undefined, ctx).output).toBe('%C3%A9');
     expect(decodeUrl('%E9', undefined, ctx).diagnostics[0]?.code).toBe('URL_INVALID_UTF8');
     expect(decodeUrl('a%2520b', undefined, ctx).output).toBe('a%20b');
+  });
+});
+
+describe('url-length-limit', () => {
+  // The limits of the servers and of Chromium were measured by hand.
+  it('gives the right lengths for encoded text', async () => {
+    const body = await guide('url-length-limit');
+    const rows = [...body.matchAll(/^\| `(.+?)`\s+\| (\d+)\s+\| (\d+)\s+\|$/gm)];
+    expect(rows).toHaveLength(3);
+    for (const [, text = '', characters, encoded] of rows) {
+      expect([...text]).toHaveLength(Number(characters));
+      expect(encodeUrl(text, undefined, ctx).output).toHaveLength(Number(encoded));
+    }
+    const json = /```json\n(.+)\n```/.exec(body)?.[1] ?? '';
+    expect(json).toHaveLength(87);
+    expect(encodeURIComponent(json)).toHaveLength(179);
+    expect(/`(country=[^`]+)`/.exec(body)?.[1]).toHaveLength(38);
+  });
+});
+
+describe('naming-styles', () => {
+  // PostgreSQL, MySQL, Go, Chromium and Bash were tried by hand.
+  it('shows what the Case Converter returns in both directions', async () => {
+    const body = await guide('naming-styles');
+    const table = body.slice(body.indexOf('| Back to camelCase'));
+    const rows = [...table.matchAll(/^\| `(\w+)`\s+\| `(\w+)`\s+\| `(\w+)`\s+\|$/gm)];
+    expect(rows).toHaveLength(3);
+    for (const [, name = '', snake = '', back = ''] of rows) {
+      expect(convertCase(name, { mode: 'snake' }, ctx).output).toBe(snake);
+      expect(convertCase(snake, { mode: 'camel' }, ctx).output).toBe(back);
+    }
+  });
+
+  it('says rightly that JSON to TypeScript keeps the keys', () => {
+    const { output } = toTypeScript('{"user_id": 1, "orderTotal": 2}', undefined, ctx);
+    expect(output).toContain('user_id');
+    expect(output).toContain('orderTotal');
+  });
+});
+
+describe('md5-sha1-sha256', () => {
+  // The speeds were measured by hand in Python 3.13 on an Intel Xeon.
+  it('shows two texts with one MD5 and different SHA-256 values', async () => {
+    const body = await guide('md5-sha1-sha256');
+    const [first = '', second = ''] = /```text\n(.+)\n(.+)\n```/.exec(body)?.slice(1) ?? [];
+    const differing = [...first].flatMap((c, i) => (c === second[i] ? [] : [i + 1]));
+    expect(differing).toEqual([22]);
+    const md5 = async (text: string) => (await hash(text, { algorithm: 'md5' }, ctx)).output;
+    expect(await md5(first)).toBe('faad49866e9498fc1719f5289e7a0269');
+    expect(await md5(second)).toBe('faad49866e9498fc1719f5289e7a0269');
+    expect(body).toContain('`faad49866e9498fc1719f5289e7a0269`');
+    const sha = async (text: string) => (await hash(text, undefined, ctx)).output;
+    expect(await sha(first)).not.toBe(await sha(second));
   });
 });
 
