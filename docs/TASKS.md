@@ -9,7 +9,7 @@ Legacy phase names used in other docs: **Phase 0** = Prompts 00–02, **Phase 1*
 Effort unit: developer-days (d) of ~6 productive hours, one experienced developer with AI assistance. See §Estimates.
 
 ## Current state (2026-12-24)
-- **Done:** Prompts 00–19. The registry has 64 tools, 63 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
+- **Done:** Prompts 00–19. The registry has 64 tools, 63 published; `html-minifier` is deferred (ADR-042). Nineteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
 - **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
 - **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; the ranked build list is at the end of `docs/SEO_RESEARCH.md`.
@@ -167,6 +167,8 @@ Ongoing.
 **JSON guides (founder, 2026-12-23: "Okay continue"):** `fix-invalid-json` is rewritten around real error messages, and `large-numbers-in-json` is new and published in the registry. Eight JSON, CSV and number pages link to the new guide, and the JSON guides link to each other. No page-by-page review is recorded. `tests/unit/guide-content.test.ts` checks the JavaScript messages, values and tool claims. The Python, Go, PHP and jq results were run by hand on Python 3.13, 64-bit PHP and jq 1.7.
 
 **Guide links and sharing images (founder request, 2026-12-23):** new guide `jwt-base64url`; `twitter:image` on every page; a sharing image per guide; related guides moved up on tool pages; tool and guide links go both ways. The leads of URL Encoder, URL Decoder, Case Converter, Hash Generator, JSON Repair, JSON to TypeScript, HTML Entity Encoder, Regex Tester, SQL Formatter and SQL Minifier now say what the tool does. The Python results in the new guide were run by hand; `tests/unit/guide-content.test.ts` checks the rest.
+
+**Listing and guide gaps (founder, 2026-12-24):** a test now compares `/tools`, search and the homepage category tiles with the registry; nothing was missing. YAML Validator links to `json-vs-yaml`. `/guides` is grouped by topic (`src/content/guide-topics.ts`). Five new guides: `sql-quotes`, `css-minify-gzip`, `password-length`, `image-formats` and `css-color-formats`, published under the standing permission of 2026-12-23 and not read by the founder yet. Lorem Ipsum Generator has no guide on purpose: its page already covers the subject. The database errors were run by hand on PostgreSQL (PGlite), MySQL 8.0 and SQLite; the SQL Server statements come from its documentation. The CSS sizes were measured once with Node's zlib.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

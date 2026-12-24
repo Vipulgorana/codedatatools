@@ -1,6 +1,7 @@
 ---
 title: How JSON minification preserves data
 description: Learn which whitespace RFC 8259 JSON minification removes and why lossless token scanning preserves precision, escapes and member order.
+topic: data
 datePublished: 2026-12-15
 dateModified: 2026-12-23
 status: published

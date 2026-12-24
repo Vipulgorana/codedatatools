@@ -1,6 +1,7 @@
 ---
 title: How to read a cron expression
 description: Learn what the five cron fields mean, how lists, ranges and steps work, and why a job can run on days or at hours you did not expect.
+topic: time
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

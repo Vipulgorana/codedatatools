@@ -50,7 +50,7 @@ faq:
     answer: 'In HSL, yellow and blue with the same lightness look very different in brightness. OKLCH follows what people see, so you can change the hue of a palette and keep its contrast about the same.'
   - question: Is the OKLCH value exact?
     answer: 'It is rounded to two decimals for lightness and hue and four for chroma. Converted back to HEX, a channel can differ by 1 out of 255 in rare cases.'
-relatedGuideIds: []
+relatedGuideIds: [css-color-formats]
 review:
   status: approved
   reviewer: Founder

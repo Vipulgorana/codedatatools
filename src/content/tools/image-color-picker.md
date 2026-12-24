@@ -35,7 +35,7 @@ faq:
     answer: 'Only if the picture shows it exactly. A logo in PNG format usually does. A photo of a printed logo does not, so look for a style guide in that case.'
   - question: How are the main colors chosen?
     answer: 'Similar pixels are grouped, and the groups are listed by the area they cover. A small but striking detail can be missing for that reason.'
-relatedGuideIds: []
+relatedGuideIds: [css-color-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

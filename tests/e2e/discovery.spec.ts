@@ -8,7 +8,7 @@ async function expectRobotsTag(page: Page) {
   else await expect(robots).toHaveAttribute('content', /noindex/);
 }
 
-/** Production build (real registry: 63 published tools + 13 guides; one tool is a draft). */
+/** Production build (real registry: 63 published tools + 19 guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
   test('homepage: approved hero, 11 featured cards, 11 categories, robots tag, no Draft badges', async ({
     page,
@@ -114,6 +114,22 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(
       page.locator('[data-doc="tool"] a[href="/guides/fix-invalid-json"]'),
     ).toBeVisible();
+  });
+
+  test('/guides lists every guide once, under topic headings', async ({ page }) => {
+    await page.goto('/guides');
+    await expect(page.locator('main h2')).toHaveText([
+      'JSON, YAML and XML',
+      'HTML, CSS and SQL',
+      'Encoding and security',
+      'Times, schedules and IDs',
+      'Images and colors',
+    ]);
+    const links = await page
+      .locator('main section a[href^="/guides/"]')
+      .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+    expect(links).toHaveLength(19);
+    expect(new Set(links).size).toBe(19);
   });
 
   test('discovery and guide pages load no React runtime, dev toolbar, or third-party resources', async ({

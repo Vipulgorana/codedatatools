@@ -1,6 +1,7 @@
 ---
 title: 'How to fix invalid JSON errors'
 description: See what JSON parse errors in Chrome, Node.js and Python mean, find the mistake behind each message and fix it, with broken and corrected examples.
+topic: data
 datePublished: 2026-12-15
 dateModified: 2026-12-23
 status: published

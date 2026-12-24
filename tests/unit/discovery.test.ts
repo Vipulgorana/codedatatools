@@ -9,6 +9,7 @@ import {
   HOME_QUICK_LINKS,
 } from '../../src/layout/discovery';
 import { fixtureRegistry } from '../../src/dev/fixture-registry';
+import { buildSearchIndex } from '../../src/search/index-data';
 import { registry } from '../../src/registry';
 import { draft, reg, tool } from '../registry/fixtures';
 
@@ -81,6 +82,25 @@ describe('real catalogue vs dev fixture', () => {
       registry.categories.map((c) => c.id),
     );
     expect(directoryData(registry).total).toBe(63);
+  });
+
+  it('lists every published tool on /tools, in search and in its category tiles', () => {
+    const published = registry.tools.filter((t) => t.status === 'published');
+    const ids = published.map((t) => t.id).sort();
+    const listed = directoryData(registry).groups.flatMap((g) => g.tools.map((t) => t.id));
+    expect(listed.sort()).toEqual(ids);
+    expect(
+      buildSearchIndex(registry)
+        .tools.map((t) => t.id)
+        .sort(),
+    ).toEqual(ids);
+    expect(homeData(registry).categories.map((c) => [c.category.id, c.count])).toEqual(
+      registry.categories.map((c) => [
+        c.id,
+        published.filter((t) => [t.primaryCategory, ...t.secondaryCategories].includes(c.id))
+          .length,
+      ]),
+    );
   });
 
   it('fixture registry shows the full intended catalogue (64 tools, 11 categories) without altering draft statuses', () => {

@@ -1,6 +1,7 @@
 ---
 title: Why large numbers change in JSON
 description: Long IDs can lose their last digits when JavaScript reads JSON. See where the limit is, which languages round, and how to keep every digit.
+topic: data
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

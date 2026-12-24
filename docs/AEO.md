@@ -40,6 +40,7 @@ Order matches the approved design (DESIGN.md §5.10). Headings may be phrased na
 ## 4. Guides
 - Purpose: explain concepts behind tools (e.g. JSON minification, fixing invalid JSON, JSON vs XML).
 - Each guide: `TechArticle`, real `dateModified`, links to relevant tools and primary references.
+- Each guide names a `topic` from `src/content/guide-topics.ts`. `/guides` groups the guides under these headings; add a topic only when several guides need it.
 - A guide is published only when it adds explanation beyond the tool page (no duplication).
 - Launch requirement: the guides linked from published tools (`json-minification`, `fix-invalid-json`) exist. `json-vs-xml` shown in mockups is optional; do not link it until published.
 

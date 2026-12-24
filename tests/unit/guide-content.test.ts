@@ -3,6 +3,12 @@ import { runInNewContext } from 'node:vm';
 import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
+import { convertColor, type ColorData } from '../../src/engines/color';
+import { engine as minifyCss } from '../../src/engines/css-minify';
+import { generatePasswords } from '../../src/engines/password-generate';
+import { engine as formatSql } from '../../src/engines/sql-format';
+import { engine as minifySql } from '../../src/engines/sql-minify';
+import { engine as validateYaml } from '../../src/engines/yaml-validate';
 import { engine as diff } from '../../src/engines/json-diff';
 import { engine as hash } from '../../src/engines/hash-generate';
 import { engine as decodeHtml } from '../../src/engines/html-entity-decode';
@@ -229,6 +235,17 @@ describe('json-vs-yaml', () => {
     expect(read(line)).toEqual(value);
   });
 
+  it('sends the reader to a validator that warns about such values', () => {
+    for (const line of ['version: 1.10', 'zip: 012', 'country: NO', 'enabled: yes']) {
+      const result = validateYaml(line, undefined, ctx);
+      expect(result.ok, line).toBe(true);
+      expect(
+        result.diagnostics.map((d) => d.severity),
+        line,
+      ).toContain('warning');
+    }
+  });
+
   it('keeps strings as strings when converting to YAML', () => {
     const json = '{"a":"1.10","b":"yes","c":"012"}';
     expect(read(toYaml(json, undefined, ctx).output ?? '')).toEqual(JSON.parse(json));
@@ -430,5 +447,123 @@ describe('jwt-base64url', () => {
     expect(decodeBase64(role, undefined, { progress: () => undefined }).output).toBe(
       '{"role":"admin"}',
     );
+  });
+});
+
+describe('sql-quotes', () => {
+  const codes = (sql: string, dialect: 'mysql' | 'postgresql' | 'tsql' | 'standard') =>
+    [formatSql, minifySql].map((tool) => tool(sql, { dialect }, ctx).diagnostics[0]?.code);
+
+  // The database errors were produced by PostgreSQL (PGlite), MySQL 8.0 and SQLite 3.55.
+  it('is right about a backslash before a quote', async () => {
+    expect(await guide('sql-quotes')).toContain("`'O\\'Brien'`");
+    const sql = "SELECT id FROM customers WHERE name = 'O\\'Brien'";
+    expect(codes(sql, 'mysql')).toEqual([undefined, undefined]);
+    for (const dialect of ['postgresql', 'tsql', 'standard'] as const)
+      expect(codes(sql, dialect)).toEqual(['SQL_UNTERMINATED_STRING', 'SQL_UNTERMINATED_STRING']);
+  });
+
+  it('describes what the formatter reports', () => {
+    for (const dialect of ['mysql', 'postgresql', 'tsql', 'standard'] as const) {
+      expect(codes("SELECT 'O''Brien'", dialect)).toEqual([undefined, undefined]);
+      expect(codes('SELECT name FROM customers WHERE city = "London"', dialect)[0]).toBeUndefined();
+    }
+    const [problem] = formatSql("SELECT 'a';\nSELECT 'O'Brien'", undefined, ctx).diagnostics;
+    expect(problem).toMatchObject({ code: 'SQL_UNTERMINATED_STRING', line: 2 });
+  });
+});
+
+describe('css-minify-gzip', () => {
+  it('calculates the savings from the measured sizes', async () => {
+    const body = await guide('css-minify-gzip');
+    const rows = [...body.matchAll(/^\| [\w ,]+ \| ([\d,]+) \| ([\d,]+) \| (\d+)% \|$/gm)];
+    expect(rows).toHaveLength(6);
+    for (const [row, before = '', after = '', saved] of rows) {
+      const [a, b] = [before, after].map((n) => Number(n.replaceAll(',', ''))) as [number, number];
+      expect(Math.round((1 - b / a) * 100), row).toBe(Number(saved));
+    }
+    expect(280_620 - 33_359).toBeCloseTo(247_000, -3);
+    expect(33_359 - 30_772).toBeCloseTo(2_600, -2);
+  });
+
+  it('is right that the minifier removes comments', () => {
+    const css = '/* Card grid */\n.card {\n  color: red;\n}\n';
+    expect(minifyCss(css, undefined, ctx).output).not.toContain('Card grid');
+  });
+});
+
+describe('password-length', () => {
+  const POOL = 88;
+  const bits = (length: number, pool: number) => length * Math.log2(pool);
+
+  it('gives the bits and times for the set our generator uses', async () => {
+    const body = await guide('password-length');
+    const made = generatePasswords({ length: 128, count: 100 });
+    expect(made.ok && new Set(made.items.join('')).size).toBe(POOL);
+    const rows = [...body.matchAll(/^\| (\d+) characters \| (\d+) \|/gm)];
+    expect(rows).toHaveLength(4);
+    for (const [, length, shown] of rows)
+      expect(Math.round(bits(Number(length), POOL))).toBe(Number(shown));
+    const hours = (length: number) => POOL ** length / 1e12 / 3600;
+    expect(hours(8)).toBeCloseTo(1, 0);
+    expect(hours(10) / 8766).toBeCloseTo(1, 0);
+    expect(Math.round(hours(12) / 8766 / 1000)).toBe(7);
+  });
+
+  it('is right about letters, words and tokens', async () => {
+    expect(await guide('password-length')).toContain('Twenty random small letters have 94 bits');
+    expect(Math.round(bits(20, 26))).toBe(94);
+    expect(6 ** 5).toBe(7776);
+    expect(Math.floor(bits(6, 7776))).toBe(77);
+    expect(bits(32, 16)).toBe(128);
+    expect(bits(22, 64)).toBeGreaterThanOrEqual(128);
+    expect(bits(21, 64)).toBeLessThan(128);
+    expect('Summer2026!').toHaveLength(11);
+  });
+});
+
+describe('css-color-formats', () => {
+  const rows = (color: string) =>
+    Object.fromEntries(
+      (convertColor(color).data as ColorData).rows.map((r) => [r.id, r.value]),
+    ) as Record<string, string>;
+
+  it('shows one color in four formats', async () => {
+    const body = await guide('css-color-formats');
+    const values = Object.values(rows('#2563eb'));
+    for (const value of values.slice(0, 4)) expect(body).toContain(`\`${value}\``);
+    for (const half of [
+      '#2563eb80',
+      'rgb(37 99 235 / 0.5)',
+      'hsl(221.2 83.2% 53.3% / 0.5)',
+      'oklch(54.61% 0.2152 262.88 / 0.5)',
+      'rgba(37, 99, 235, 0.5)',
+    ]) {
+      expect(body).toContain(`\`${half}\``);
+      expect(Object.values(rows(half))[0]).toBe('#2563eb80');
+    }
+  });
+
+  it.each([
+    ['#ffff00', ['50%)', '96.8% ', '1.07:1']],
+    ['#0000ff', ['50%)', '45.2% ', '8.59:1']],
+    ['#767676', ['4.54:1']],
+    ['#777777', ['4.47:1']],
+    ['oklch(70% 0.3 150)', ['#00be58']],
+  ])('%s has the values in the guide', async (color, expected) => {
+    const body = await guide('css-color-formats');
+    expect(body).toContain(`\`${color}\``);
+    const text = Object.values(rows(color)).join('\n');
+    for (const value of expected) {
+      expect(text).toContain(value);
+      expect(body).toContain(value.replace(/[) ]$/, ''));
+    }
+  });
+
+  it('uses shades that sRGB can show', async () => {
+    const shades = (await guide('css-color-formats')).match(/(?<=: )oklch\([^)]+\)(?=;)/g) ?? [];
+    expect(shades).toHaveLength(3);
+    for (const shade of shades)
+      expect((convertColor(shade).data as ColorData).notes, shade).toEqual([]);
   });
 });

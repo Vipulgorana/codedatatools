@@ -8,6 +8,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { GUIDE_TOPICS, type GuideTopic } from './content/guide-topics';
 import { icons, type IconName } from './icons/material-symbols';
 
 /** YAML parses unquoted 2026-12-15 as a Date; accept both and normalise to "YYYY-MM-DD". */
@@ -79,6 +80,8 @@ const guides = defineCollection({
     .object({
       title: z.string().min(10).max(70),
       description: z.string().min(50).max(170),
+      /** Heading under which the guides index lists this guide. */
+      topic: z.enum(Object.keys(GUIDE_TOPICS) as [GuideTopic, ...GuideTopic[]]),
       datePublished: isoDate,
       dateModified: isoDate,
       status: z.enum(['draft', 'published']),
