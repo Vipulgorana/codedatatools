@@ -72,7 +72,7 @@ Run the workflow with target `preview`. Then test the rollback once (§7).
 4. Run the workflow again without the tick, so that the live check runs.
 5. Add HSTS (§4) in its own pull request and deploy again.
 
-Steps 2 and 3 were done on 2026-12-24. The domain is registered at Hostinger and its DNS is on Cloudflare (Free plan). The `www` record is a proxied `A` record to the placeholder `192.0.2.1`, which only the redirect rule uses. Cloudflare's Bot Preference Sync must stay off, because it changes `robots.txt` and the live check then fails.
+Steps 2 and 3 were done on 2026-12-24. The domain is registered at Hostinger and its DNS is on Cloudflare (Free plan). The `www` record is a proxied `A` record to the placeholder `192.0.2.1`, which only the redirect rule uses. Cloudflare's Bot Preference Sync must stay off, because it changes `robots.txt` and the live check then fails. Cloudflare Web Analytics must stay disabled for the zone. Cloudflare turned it on by itself and added its script to every page in a browser; the CSP blocks it, but it logs an error, and ADR-011 allows no analytics. `check:live` does not see that script, because Cloudflare adds it only for browsers, so open a page and look at the console after a zone change.
 
 ## 6. Asset versioning & caching
 Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copied with hashed names or versioned paths. HTML never cached long. No service worker.
