@@ -21,6 +21,7 @@ export type DataFormat =
   | 'sql'
   | 'html'
   | 'svg'
+  | 'xlsx'
   | 'markdown'
   | 'css'
   | 'text'

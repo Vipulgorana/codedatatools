@@ -20,6 +20,16 @@ export interface Claim {
   line?: number;
 }
 
+const SHIPMENTS = JSON.stringify({
+  warehouse: 'Rotterdam',
+  'street name': 'Kade',
+  shipments: [
+    { id: 'S-311', weight: 12.5, status: 'sent' },
+    { id: 'S-312', weight: 48, status: 'waiting', note: 'Fragile' },
+    { id: 'S-313', weight: 30.2, status: 'waiting' },
+  ],
+});
+
 export const claims: readonly Claim[] = [
   // json-minifier
   {
@@ -921,4 +931,56 @@ export const claims: readonly Claim[] = [
   },
   { tool: 'yaml-validator', input: 'a: b\n  - item', quoted: false, code: 'YAML_BAD_INDENT' },
   { tool: 'yaml-validator', input: 'a: {b: 1\n}', quoted: false, contains: ['valid'] },
+  // csv-to-excel
+  {
+    tool: 'csv-to-excel',
+    input: 'a,b,c,d\n1250,-3.5,0.75,2025-11-03',
+    quoted: false,
+    contains: ['a: number', 'b: number', 'c: number', 'd: date'],
+  },
+  {
+    tool: 'csv-to-excel',
+    input: 'a,b,c,d\n02139,+49301234567,1E5,03/11/2025',
+    quoted: false,
+    contains: ['a: text', 'b: text', 'c: text', 'd: text'],
+  },
+  // excel-to-csv
+  { tool: 'excel-to-csv', input: ' \t ', quoted: false, output: '" "," "\n' },
+  // curl-converter
+  {
+    tool: 'curl-converter',
+    input: 'curl -k https://localhost',
+    quoted: false,
+    code: 'CURL_OPTION_IGNORED',
+  },
+  {
+    tool: 'curl-converter',
+    input: 'curl -v https://example.com -d "a=$NAME"',
+    quoted: false,
+    contains: ['a=$NAME'],
+  },
+  // jsonpath-tester
+  ...(
+    [
+      ['$.warehouse', ['Rotterdam']],
+      ["$['street name']", ['Kade']],
+      ['$.shipments[0:2]', ['S-311', 'S-312']],
+      ['$.shipments[*].id', ['S-313']],
+      ["$.shipments[?@.status == 'sent']", ['S-311']],
+      ['$.shipments[?@.weight > 20 && @.weight < 40]', ['S-313']],
+      ['$.shipments[?@.note]', ['S-312']],
+      ["$.shipments[?search(@.id, '31[12]')]", ['S-311', 'S-312']],
+      ['$.shipments[-1]', ['S-313']],
+    ] as const
+  ).map(([path, contains]) => ({
+    tool: 'jsonpath-tester',
+    input: `${path}\n${SHIPMENTS}`,
+    quoted: false,
+    contains,
+  })),
+  // chmod-calculator
+  { tool: 'chmod-calculator', input: 'rwSr--r--', contains: ['Number: 4644'] },
+  { tool: 'chmod-calculator', input: 'rwxrwxrwt', contains: ['Number: 1777'] },
+  { tool: 'chmod-calculator', input: 'rw-rw-r--', contains: ['Number: 664'] },
+  { tool: 'chmod-calculator', input: 'u=rwx,go=rx', contains: ['Number: 755'] },
 ];

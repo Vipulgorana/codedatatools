@@ -89,6 +89,11 @@ const CAPTURES = {
     run: 'Format JSON',
     result: 'Formatted output',
   },
+  'csv-tools': {
+    tool: 'csv-to-excel',
+    run: 'Convert to Excel',
+    result: 'Excel file',
+  },
   'xml-tools': { tool: 'xml-formatter', run: 'Format XML', result: 'Formatted output' },
   'sql-tools': {
     tool: 'sql-formatter',

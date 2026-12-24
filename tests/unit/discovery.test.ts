@@ -104,7 +104,13 @@ describe('real catalogue vs dev fixture', () => {
     const f = fixtureRegistry();
     expect(directoryData(f).total).toBe(TOOL_COUNT);
     expect(directoryData(f).categoryCount).toBe(CATEGORY_COUNT);
-    expect(categoryPageData(f, 'json-tools').count).toBe(17); // 15 primary + XML→JSON + YAML→JSON
+    expect(categoryPageData(f, 'json-tools').count).toBe(
+      registry.tools.filter(
+        (t) =>
+          t.primaryCategory === 'json-tools' ||
+          (t.secondaryCategories as readonly string[]).includes('json-tools'),
+      ).length,
+    );
     expect(registry.tools.filter((t) => t.status === 'draft')).toHaveLength(1);
   });
 

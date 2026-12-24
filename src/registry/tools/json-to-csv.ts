@@ -8,7 +8,7 @@ export default {
   icon: 'table_chart',
   shortDescription: 'Turn a JSON array of objects into CSV rows, with nested fields as columns.',
   primaryCategory: 'json-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['csv-tools'],
   aliases: ['convert json to csv', 'json csv converter'],
   template: 'transform',
   io: { input: ['json'], output: ['csv'] },

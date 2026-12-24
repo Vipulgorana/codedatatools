@@ -103,6 +103,8 @@ describe('Prompt 14 — XML & SQL category audit', () => {
     }
     expect(routes.some((r) => r.params.slug === 'xml-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'sql-tools')).toBe(true);
-    expect(toSearchRecords(published22)).toHaveLength(22);
+    expect(toSearchRecords(published22).map((r) => r.id)).toEqual(
+      published22.tools.filter((t) => t.status === 'published').map((t) => t.id),
+    );
   });
 });

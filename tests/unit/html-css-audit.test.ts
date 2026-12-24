@@ -120,6 +120,8 @@ describe('Prompt 16 — HTML & CSS category audit', () => {
     expect(routes.some((r) => r.params.slug === 'html-minifier')).toBe(false);
     expect(routes.some((r) => r.params.slug === 'html-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'css-tools')).toBe(true);
-    expect(toSearchRecords(published41)).toHaveLength(41);
+    expect(toSearchRecords(published41).map((r) => r.id)).toEqual(
+      published41.tools.filter((t) => t.status === 'published').map((t) => t.id),
+    );
   });
 });

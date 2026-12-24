@@ -44,7 +44,7 @@ export const CSV_TO_JSON_WARNING_CODES = [
 ] as const;
 
 const DELIMITERS = [',', ';', '\t', '|'] as const;
-const DELIMITER_NAMES: Record<string, string> = {
+export const DELIMITER_NAMES: Record<string, string> = {
   ',': 'comma',
   ';': 'semicolon',
   '\t': 'tab',
@@ -56,7 +56,7 @@ const MAX_NUMBER_DIGITS = 15;
 const PLAIN_NUMBER_RE = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
 
 /** Picks the candidate that occurs most often outside quotes in the first non-blank line. */
-function detectDelimiter(input: string, start: number): string {
+export function detectDelimiter(input: string, start: number): string {
   const counts = new Map<string, number>();
   let inQuotes = false;
   let seenText = false;
@@ -74,12 +74,12 @@ function detectDelimiter(input: string, start: number): string {
   return best;
 }
 
-interface CsvRecord {
+export interface CsvRecord {
   cells: string[];
   offset: number;
 }
 
-class CsvSyntaxError extends Error {
+export class CsvSyntaxError extends Error {
   constructor(
     readonly code: (typeof CSV_TO_JSON_ERROR_CODES)[number],
     message: string,
@@ -90,7 +90,7 @@ class CsvSyntaxError extends Error {
 }
 
 /** Yields RFC 4180 records with LF, CRLF or CR line endings. Blank lines are skipped. */
-function* readRecords(
+export function* readRecords(
   input: string,
   start: number,
   sep: string,
