@@ -8,19 +8,20 @@ showExampleSizes: false
 definition: |-
   A text diff compares lines. If one JSON file is minified, or a program wrote the keys in another order, nearly every line looks different although the data is the same.
 
-  JSON Diff parses both documents and compares values. For each difference it shows the path, such as $.limits.rps, with the old and the new value. By default, the order of keys does not count and the order of array items does.
+  JSON Diff parses both documents and compares values. It shows both documents formatted, with matching fields side by side and every difference marked. A list view gives the path of each one, such as $.limits.rps. By default, the order of keys does not count and the order of array items does.
 steps:
   - Paste or upload the old document on the left and the new one on the right.
   - Choose how numbers are compared, and whether to ignore key order.
   - Select Compare JSON, or press Ctrl+Enter (⌘+Enter on a Mac) in either editor.
-  - Read the list, or step through it with Previous diff and Next diff. Show unchanged also lists the fields that match.
+  - Read the marked lines, or step through them with the arrow buttons. Turn off a kind of difference to ignore it, or turn off Show unchanged to hide the lines that match.
+  - Switch to List for the paths. Select an entry to open its line. Edit brings the two editors back.
 examples:
   - title: A deployment setting before and after a release
     input: '{"left":"{\"image\":\"api:4.1\",\"replicas\":2,\"env\":{\"LOG\":\"info\",\"REGION\":\"eu\"}}","right":"{\"env\":{\"REGION\":\"eu\",\"LOG\":\"debug\",\"TRACE\":\"1\"},\"image\":\"api:4.2\",\"replicas\":2}"}'
     note: 'The keys are in a different order on the right, but only the three real differences are listed. replicas and REGION match and count as unchanged.'
   - title: A new item at the start of a list
     input: '{"left":"{\"queue\":[\"build\",\"test\"]}","right":"{\"queue\":[\"lint\",\"build\",\"test\"]}"}'
-    note: 'Arrays are compared position by position. One new item at the front moves the others, so they show up as changed as well.'
+    note: 'Arrays are compared position by position. One new item at the front moves the others, so they are marked as changed as well.'
 options:
   - name: 'Numbers: Exact text (default)'
     description: '1.0 and 1 count as different. Use it to see whether a serializer changed the way numbers are written.'
@@ -29,14 +30,14 @@ options:
   - name: Ignore key order (on by default)
     description: 'Turn it off to have moved keys reported as removed and added. JSON itself gives key order no meaning, but a signature or a snapshot test may depend on it.'
   - name: Auto-compare (off by default)
-    description: Compares again shortly after you stop typing. Above 512 KiB for both documents together it waits for the Compare JSON button.
+    description: Compares again shortly after you stop typing, and keeps the editors above the result. Above 512 KiB for both documents together it waits for the Compare JSON button.
 errorReference:
   - code: DIFF_LEFT_INVALID
-    description: 'The left document is not valid JSON. Check it in the JSON Validator to see the line and column.'
+    description: 'The left document is not valid JSON. The message gives the line and column.'
   - code: DIFF_RIGHT_INVALID
-    description: 'The right document is not valid JSON. Check it in the JSON Validator to see the line and column.'
+    description: 'The right document is not valid JSON. The message gives the line and column.'
   - code: DIFF_OUTPUT_TRUNCATED
-    description: 'Warning (comparison still shown). Output stopped at 25,000 entries to prevent browser slowdown on massive diffs.'
+    description: 'Warning (comparison still shown). There are more than 25,000 differences. All are counted and marked in the documents, but the list and the arrow buttons cover only the first 25,000.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (comparison still produced). Duplicate object keys are paired by occurrence order (for example, key vs key (2)) with an explicit warning.'
   - code: INPUT_TOO_COMPLEX
@@ -80,8 +81,10 @@ faq:
     answer: 'No. One is a string and the other a number, so the field is listed as changed. The number setting does not affect this.'
   - question: Does whitespace or indentation count?
     answer: 'Not outside strings. You can compare a minified file with a formatted one. Spaces inside a string are data and do count.'
+  - question: Why does the right side look different from what I pasted?
+    answer: 'Both documents are formatted for the comparison. While Ignore key order is on, the right one is also shown in the key order of the left one, so that matching fields sit next to each other. The text in the editor stays as you pasted it.'
   - question: Can I export the result?
-    answer: 'There is no download. Select the text in the list to copy it, or run diff on two formatted files if you need a patch file.'
+    answer: 'There is no download. Select text to copy it, or run diff on two formatted files if you need a patch file.'
 relatedGuideIds:
   - large-numbers-in-json
   - fix-invalid-json
@@ -99,6 +102,17 @@ review:
 
 For plain text, code or JSON with errors, use [Text Diff](/text-diff). It compares lines and accepts anything.
 
+## Reading the result
+
+| Sign | Filter | Meaning |
+| --- | --- | --- |
+| `−` | only in left | The field is missing on the right. A striped gap marks its place there. |
+| `+` | only in right | The field is missing on the left. |
+| `T` | type changed | For example a number that became a string. |
+| `~` | value changed | Same type, other value. The part that changed is marked more strongly. |
+
+On a phone both documents share one column, with the old line above the new one.
+
 ## Reading the paths
 
 `$` is the whole document. `$.env.LOG` is a field, and `$.queue[0]` is the first item of an array. Keys with spaces or hyphens are written as `$["x-id"]`.
@@ -109,7 +123,7 @@ If a key occurs twice in one object, the second one is compared separately and a
 
 **Nearly every array item is marked as changed.** An item was added or removed near the start, and all later positions moved. Compare the lengths first, then look at the first changed item.
 
-**"Left JSON: Expected a complete JSON value."** One side is not valid JSON, and the message says which. It does not show the position, so paste that side into the [JSON Validator](/json-validator) to find it.
+**"Expected a complete JSON value."** One side ends too early, often because the copy was cut off. The title of the message names the side, line and column, and a button takes you there. For common mistakes such as trailing commas, try [JSON Repair](/json-repair).
 
 **Numbers look equal but are listed.** One side has `10.0` and the other `10`. Switch Numbers to **Numeric value**.
 
@@ -123,7 +137,7 @@ If a key occurs twice in one object, the second one is compared separately and a
 | Automatic processing | Up to `512 KiB` for both together |
 | Values per document | `200,000` |
 | Nesting | `1,000` levels |
-| Results | The first `25,000` compared values, with a warning |
+| List of differences | The first `25,000`, with a warning. The counts are complete |
 
 Larger comparisons run in a background thread for at most `30 s`.
 

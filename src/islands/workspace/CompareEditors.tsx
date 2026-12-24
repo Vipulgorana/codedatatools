@@ -29,6 +29,11 @@ export interface CompareEditorsProps {
   onUpload: (target: 'left' | 'right', file: File | undefined) => void;
   onChange: () => void;
   onSubmit: () => void;
+  /** Out of view, but still holding text and undo history. */
+  hidden?: boolean;
+  /** Marks the line of an error. */
+  leftErrorOffset?: number | undefined;
+  rightErrorOffset?: number | undefined;
 }
 
 export function CompareEditors(props: CompareEditorsProps) {
@@ -57,7 +62,7 @@ export function CompareEditors(props: CompareEditorsProps) {
   } = props;
 
   return (
-    <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
+    <div className={props.hidden ? 'hidden' : 'grid grid-cols-1 gap-md lg:grid-cols-2'}>
       <div
         className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
         data-panel="left"
@@ -91,6 +96,7 @@ export function CompareEditors(props: CompareEditorsProps) {
             highlightMaxChars={highlightMaxChars}
             onChange={onChange}
             onSubmit={onSubmit}
+            errorOffset={props.leftErrorOffset}
           />
         </div>
       </div>
@@ -131,6 +137,7 @@ export function CompareEditors(props: CompareEditorsProps) {
             highlightMaxChars={highlightMaxChars}
             onChange={onChange}
             onSubmit={onSubmit}
+            errorOffset={props.rightErrorOffset}
           />
         </div>
       </div>

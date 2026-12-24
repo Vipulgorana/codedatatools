@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import diffTool from '../../registry/tools/json-diff';
 import {
   engine,
+  ROW_KINDS,
   type DiffEntry,
   type DiffNumericMode,
+  type DiffRow,
   type DiffSummary,
 } from '../../engines/json-diff';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
@@ -15,8 +17,11 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
-import { useDarkMode } from './hooks';
+import { DiffFilters, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
+import { DiffRows, visibleRows, type DiffRowsHandle } from './DiffRows';
+import { useDarkMode, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
+import { jsonRowView, numberLines } from './JsonDiffRows';
 import { BarSelect } from './OptionsBar';
 import {
   Announcer,
@@ -48,17 +53,30 @@ const SAMPLE_RIGHT = JSON.stringify(
   2,
 );
 
-const BADGE_LABEL: Record<DiffEntry['kind'], { text: string; cls: string }> = {
+const BADGE_LABEL: Record<DiffTone | 'same', { text: string; cls: string }> = {
   added: { text: '+ Added', cls: badgeTones.success },
-  removed: { text: '- Removed', cls: badgeTones.error },
-  changed: { text: '~ Changed', cls: badgeTones.warning },
-  unchanged: { text: '= Same', cls: badgeTones.neutral },
+  removed: { text: '− Removed', cls: badgeTones.error },
+  type: { text: 'T Type', cls: badgeTones.info },
+  value: { text: '~ Changed', cls: badgeTones.warning },
+  same: { text: '= Same', cls: badgeTones.neutral },
 };
 
+function toneOf(entry: DiffEntry): DiffTone | 'same' {
+  if (entry.kind === 'unchanged') return 'same';
+  if (entry.kind === 'changed') return entry.note ? 'type' : 'value';
+  return entry.kind;
+}
+
+type View = 'inline' | 'list';
+const NO_ROWS: DiffRow[] = [];
+
+/** Entries of the list drawn at once. */
+const LIST_STEP = 200;
+
 /**
- * Structural JSON Diff island (`template: 'compare'`).
- * Two independently editable CodeMirror editors + bounded worker structural diff with diff
- * navigation, non-color indicators, duplicate-key pairing, and semantic options.
+ * Structural JSON Diff island (`template: 'compare'`, ADR-068). After a comparison the formatted
+ * documents with their differences take the place of the two editors, which stay mounted and keep
+ * their text and undo history. With auto-compare on, both stay visible.
  */
 export function JsonDiff({ name }: { name: string; sample: string; slug: string }) {
   const limits: WorkspaceLimits = { ...PROVISIONAL_LIMITS, ...diffTool.limits };
@@ -71,7 +89,12 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
 
   const [ignoreKeyOrder, setIgnoreKeyOrder] = useState(true);
   const [numericMode, setNumericMode] = useState<DiffNumericMode>('exact-text');
-  const [showUnchanged, setShowUnchanged] = useState(false);
+  const [view, setView] = useState<View>('inline');
+  const [editing, setEditing] = useState(true);
+  const [hidden, setHidden] = useState<ReadonlySet<DiffTone>>(new Set());
+  /** Equal lines are context in the documents, but noise in the list. */
+  const [showUnchanged, setShowUnchanged] = useState({ inline: true, list: false });
+  const [listCap, setListCap] = useState(LIST_STEP);
   const [wrap, setWrap] = useState(true);
   const [auto, setAuto] = useState<boolean>(() => {
     try {
@@ -85,6 +108,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
   >('empty');
   const [entries, setEntries] = useState<DiffEntry[]>([]);
+  const [rows, setRows] = useState<DiffRow[]>(NO_ROWS);
   const [summary, setSummary] = useState<DiffSummary | null>(null);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -94,6 +118,9 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const [autoPaused, setAutoPaused] = useState(false);
   const runIdRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
+  const rowsRef = useRef<DiffRowsHandle>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const runner = useMemo(
     () =>
@@ -113,6 +140,13 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
 
   useEffect(() => () => runner.dispose(), [runner]);
 
+  function clearResult() {
+    setEntries([]);
+    setRows(NO_ROWS);
+    setSummary(null);
+    setEditing(true);
+  }
+
   function runCompare(nextOpts?: { ignoreKeyOrder?: boolean; numericMode?: DiffNumericMode }) {
     window.clearTimeout(timerRef.current);
     setAutoPaused(false);
@@ -120,14 +154,15 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     const rightText = rightRef.current?.getText() ?? '';
     if (!leftText.trim() && !rightText.trim()) {
       setStatus('empty');
-      setEntries([]);
-      setSummary(null);
+      clearResult();
       setDiagnostics([]);
       setErrorMsg(null);
       return;
     }
     if (!leftText.trim() || !rightText.trim()) {
       setStatus('invalid');
+      clearResult();
+      setDiagnostics([]);
       setErrorMsg('Provide JSON in both Left and Right editors before comparing.');
       return;
     }
@@ -167,17 +202,28 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         setDiagnostics(res.diagnostics);
         if (!res.ok || !res.output) {
           setStatus('invalid');
-          setSummary(null);
-          setEntries([]);
+          clearResult();
           setErrorMsg(res.diagnostics[0]?.message ?? 'Invalid JSON input.');
           return;
         }
-        const data = JSON.parse(res.output) as { entries: DiffEntry[]; summary: DiffSummary };
+        const data = JSON.parse(res.output) as {
+          entries: DiffEntry[];
+          rows: DiffRow[];
+          summary: DiffSummary;
+        };
         setEntries(data.entries);
+        setRows(data.rows);
         setSummary(data.summary);
         setDurationMs(outcome.durationMs);
-        setActiveDiffIdx(data.entries.findIndex((e) => e.kind !== 'unchanged'));
+        setListCap(LIST_STEP);
+        setActiveDiffIdx(
+          data.entries.findIndex((e) => {
+            const tone = toneOf(e);
+            return tone !== 'same' && !hidden.has(tone);
+          }),
+        );
         setStatus('success');
+        setEditing(false);
       });
   }
 
@@ -204,30 +250,114 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     else rightRef.current?.setText(decoded.text);
   }
 
-  const visibleEntries = useMemo(
-    () => (showUnchanged ? entries : entries.filter((e) => e.kind !== 'unchanged')),
-    [entries, showUnchanged],
+  /** Positions in `entries` of the differences that the filters let through. */
+  const marked = useMemo(
+    () =>
+      entries.flatMap((e, i) => {
+        const tone = toneOf(e);
+        return tone !== 'same' && !hidden.has(tone) ? [i] : [];
+      }),
+    [entries, hidden],
   );
-  const changedIndices = useMemo(
-    () => visibleEntries.map((e, i) => (e.kind !== 'unchanged' ? i : -1)).filter((i) => i >= 0),
-    [visibleEntries],
+  const listed = useMemo(
+    () =>
+      showUnchanged.list
+        ? entries.flatMap((e, i) => {
+            const tone = toneOf(e);
+            return tone === 'same' || !hidden.has(tone) ? [i] : [];
+          })
+        : marked,
+    [entries, marked, hidden, showUnchanged.list],
   );
+
+  const lineNumbers = useMemo(() => numberLines(rows), [rows]);
+  const rowOfEntry = useMemo(() => {
+    const first = new Map<number, number>();
+    rows.forEach((row, i) => {
+      if (row[6] >= 0 && !first.has(row[6])) first.set(row[6], i);
+    });
+    return first;
+  }, [rows]);
+  const rowView = useCallback(
+    (i: number) =>
+      jsonRowView(
+        rows[i] ?? [0, 0, '', null, null, 0, -1],
+        { left: lineNumbers.left[i] ?? 0, right: lineNumbers.right[i] ?? 0 },
+        hidden,
+      ),
+    [rows, lineNumbers, hidden],
+  );
+  const rowItems = useMemo(() => {
+    if (showUnchanged.inline) return rows.map((_, i) => i);
+    return visibleRows(rows.length, (i) => {
+      const tone = ROW_KINDS[rows[i]?.[0] ?? 0] ?? 'same';
+      return tone === 'same' || hidden.has(tone);
+    });
+  }, [rows, hidden, showUnchanged.inline]);
 
   // The results below stay visible after an edit, so they must say when they are out of date.
   const stale = summary !== null && status !== 'success';
   const announcement = stale
     ? 'Comparison is out of date'
     : summary
-      ? `Added: ${summary.added}. Removed: ${summary.removed}. Changed: ${summary.changed}. Unchanged: ${summary.unchanged}. ${diagnostics.find((d) => d.severity !== 'error')?.message ?? ''}`
+      ? `${summary.removed} only in left. ${summary.added} only in right. ${summary.typeChanged} changed type. ${summary.changed - summary.typeChanged} changed value. ${summary.unchanged} unchanged. ${diagnostics.find((d) => d.severity !== 'error')?.message ?? ''}`
       : '';
 
-  function stepDiff(delta: -1 | 1) {
-    if (changedIndices.length === 0) return;
-    const pos = changedIndices.indexOf(activeDiffIdx);
-    const nextPos = pos < 0 ? 0 : (pos + delta + changedIndices.length) % changedIndices.length;
-    const nextIdx = changedIndices[nextPos];
-    if (nextIdx !== undefined) setActiveDiffIdx(nextIdx);
+  function showEntry(index: number) {
+    setActiveDiffIdx(index);
+    if (view === 'inline') {
+      const row = rowOfEntry.get(index);
+      if (row !== undefined) rowsRef.current?.scrollToRow(row);
+      return;
+    }
+    const at = listed.indexOf(index);
+    if (at >= listCap) setListCap(at + LIST_STEP);
+    window.requestAnimationFrame(() =>
+      listRef.current
+        ?.querySelector(`[data-entry="${index}"]`)
+        ?.scrollIntoView({ block: 'nearest' }),
+    );
   }
+
+  function stepDiff(delta: -1 | 1) {
+    const at = marked.indexOf(activeDiffIdx);
+    const next = marked[at < 0 ? 0 : (at + delta + marked.length) % marked.length];
+    if (next !== undefined) showEntry(next);
+  }
+
+  /** Opens the line of a list entry in the documents. */
+  function openInDocuments(index: number) {
+    setActiveDiffIdx(index);
+    if (stale) return;
+    setView('inline');
+    const row = rowOfEntry.get(index);
+    if (row === undefined) return;
+    // The rows are drawn first.
+    window.requestAnimationFrame(() => rowsRef.current?.scrollToRow(row));
+  }
+
+  function toggleTone(tone: DiffTone) {
+    const next = new Set(hidden);
+    if (!next.delete(tone)) next.add(tone);
+    setHidden(next);
+    const active = entries[activeDiffIdx];
+    if (active && !next.has(toneOf(active) as DiffTone)) return;
+    setActiveDiffIdx(
+      entries.findIndex((e) => e.kind !== 'unchanged' && !next.has(toneOf(e) as DiffTone)),
+    );
+  }
+
+  function edit(side: 'left' | 'right') {
+    setEditing(true);
+    // The editor can take focus once it is visible again.
+    window.requestAnimationFrame(() => (side === 'left' ? leftRef : rightRef).current?.focus());
+  }
+
+  const showEditors = editing || auto || !summary;
+  const firstError = errorMsg ? diagnostics.find((d) => d.severity === 'error') : undefined;
+  const errorSide = firstError?.message.startsWith('Right') ? 'right' : 'left';
+  const warnings = diagnostics.filter((d) => d.severity !== 'error');
+  const differences = summary ? summary.added + summary.removed + summary.changed : 0;
 
   return (
     <section
@@ -322,8 +452,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             className={buttonClass('secondary', 'sm')}
             onClick={() => {
               runner.cancel();
-              setEntries([]);
-              setSummary(null);
+              clearResult();
               setDiagnostics([]);
               setErrorMsg(null);
               setStatus('empty');
@@ -346,16 +475,42 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           )}
         </StatusRegion>
 
-        {(errorMsg || diagnostics.some((d) => d.severity !== 'error')) && (
-          <div
-            role={errorMsg ? 'alert' : undefined}
-            className={`rounded-md border px-md py-sm text-body-sm ${errorMsg ? badgeTones.error : badgeTones.warning}`}
+        {errorMsg && (
+          <Message
+            tone="error"
+            role="alert"
+            title={
+              firstError
+                ? `Error in the ${errorSide} JSON at line ${firstError.line}, column ${firstError.column}`
+                : errorMsg
+            }
+            actions={
+              firstError && (
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  onClick={() =>
+                    (errorSide === 'left' ? leftRef : rightRef).current?.jumpTo(firstError.offset)
+                  }
+                >
+                  Jump to line {firstError.line}
+                </button>
+              )
+            }
           >
-            {errorMsg ?? diagnostics.find((d) => d.severity !== 'error')?.message}
-          </div>
+            {firstError && firstError.message.replace(/^(Left|Right) JSON: /, '')}
+          </Message>
         )}
-
+        {!errorMsg && warnings.length > 0 && (
+          <Message tone="warning" title={warnings[0]?.message ?? ''}>
+            {warnings
+              .slice(1)
+              .map((w) => w.message)
+              .join(' ')}
+          </Message>
+        )}
         <CompareEditors
+          hidden={!showEditors}
           leftRef={leftRef}
           rightRef={rightRef}
           leftFileRef={leftFileRef}
@@ -375,71 +530,146 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           onUpload={(target, file) => void handleFileUpload(target, file)}
           onChange={() => scheduleIfAuto()}
           onSubmit={() => runCompare()}
+          leftErrorOffset={firstError && errorSide === 'left' ? firstError.offset : undefined}
+          rightErrorOffset={firstError && errorSide === 'right' ? firstError.offset : undefined}
         />
 
         {summary && (
           <div
-            className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
+            className="flex flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
             data-diff-results
           >
-            <div className="flex flex-wrap items-center gap-md">
+            <div className="flex flex-wrap items-center gap-sm border-b border-border p-sm">
               {stale && <StaleBadge />}
-              <div className="font-mono text-mono-sm text-on-surface">
-                Added: {summary.added} · Removed: {summary.removed} · Changed: {summary.changed} ·
-                Unchanged: {summary.unchanged}
-                {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
+              <strong className="text-title-md text-on-surface">
+                {differences.toLocaleString('en-US')}{' '}
+                {differences === 1 ? 'difference' : 'differences'}
+              </strong>
+              <DiffFilters
+                filters={[
+                  { tone: 'removed', count: summary.removed, label: 'only in left' },
+                  { tone: 'added', count: summary.added, label: 'only in right' },
+                  { tone: 'type', count: summary.typeChanged, label: 'type changed' },
+                  {
+                    tone: 'value',
+                    count: summary.changed - summary.typeChanged,
+                    label: 'value changed',
+                  },
+                ]}
+                hidden={hidden}
+                onToggle={toggleTone}
+              />
+              <div className="ml-auto flex flex-wrap items-center gap-sm">
+                <ViewSwitch
+                  value={view}
+                  views={[
+                    { value: 'inline', label: isDesktop ? 'Side by side' : 'Inline' },
+                    { value: 'list', label: 'List' },
+                  ]}
+                  onChange={setView}
+                />
+                <DiffSteps
+                  position={marked.indexOf(activeDiffIdx) + 1}
+                  total={marked.length}
+                  onStep={stepDiff}
+                />
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-md gap-y-xs border-b border-border px-sm py-xs">
               <label className="inline-flex min-h-control items-center gap-xs text-label-md">
                 <input
                   type="checkbox"
                   className="cdt-switch"
-                  checked={showUnchanged}
-                  onChange={(e) => setShowUnchanged(e.target.checked)}
+                  checked={showUnchanged[view]}
+                  onChange={(e) => {
+                    const { checked } = e.target;
+                    setShowUnchanged((before) => ({ ...before, [view]: checked }));
+                  }}
                 />
                 <span>Show unchanged</span>
               </label>
-              <div className="ml-auto flex items-center gap-xs">
+              <span className="text-body-sm text-on-surface-secondary">
+                {summary.unchanged.toLocaleString('en-US')} unchanged
+                {durationMs !== null ? ` · ${formatDuration(durationMs)}` : ''}
+                {view === 'inline' &&
+                  ignoreKeyOrder &&
+                  ' · the right side is shown in the key order of the left'}
+              </span>
+              {!showEditors && (
                 <button
                   type="button"
-                  className={buttonClass('secondary', 'sm')}
-                  disabled={changedIndices.length === 0}
-                  onClick={() => stepDiff(-1)}
+                  className={`${buttonClass('secondary', 'sm')} ml-auto lg:hidden`}
+                  onClick={() => edit('left')}
                 >
-                  Previous diff
+                  Edit JSON
                 </button>
-                <button
-                  type="button"
-                  className={buttonClass('secondary', 'sm')}
-                  disabled={changedIndices.length === 0}
-                  onClick={() => stepDiff(1)}
-                >
-                  Next diff
-                </button>
-              </div>
+              )}
             </div>
 
-            {visibleEntries.length === 0 ? (
-              <p className="text-body-md text-on-surface-secondary">
-                No structural differences detected under the current comparison options.
+            {view === 'inline' ? (
+              <>
+                {isDesktop && (
+                  <div className="grid grid-cols-2 border-b border-border">
+                    {(['left', 'right'] as const).map((side) => (
+                      <div
+                        key={side}
+                        className="flex min-h-control items-center justify-between gap-sm px-md text-label-md text-on-surface not-first:border-l not-first:border-border"
+                      >
+                        <span>
+                          {side === 'left' ? 'Left JSON (Original)' : 'Right JSON (Modified)'}
+                        </span>
+                        {!showEditors && (
+                          <button
+                            type="button"
+                            className={buttonClass('ghost', 'sm')}
+                            onClick={() => edit(side)}
+                          >
+                            Edit <span className="sr-only">{side} JSON</span>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <DiffRows
+                  ref={rowsRef}
+                  label={isDesktop ? 'Side-by-side comparison' : 'Inline comparison'}
+                  items={rowItems}
+                  rowView={rowView}
+                  split={isDesktop}
+                  activeRow={rowOfEntry.get(activeDiffIdx) ?? -1}
+                  stale={stale}
+                />
+              </>
+            ) : listed.length === 0 ? (
+              <p className="p-md text-body-md text-on-surface-secondary">
+                {differences === 0
+                  ? 'No structural differences under the current comparison options.'
+                  : 'The filters above hide every difference.'}
               </p>
             ) : (
               <ul
-                className={`flex max-h-[380px] flex-col gap-xs overflow-y-auto ${stale ? 'grayscale' : ''}`}
+                ref={listRef}
+                className={`flex max-h-[max(24rem,70dvh)] flex-col gap-xs overflow-y-auto p-sm ${stale ? 'grayscale' : ''}`}
                 aria-label="Diff entries"
               >
-                {visibleEntries.map((entry, idx) => {
-                  const badge = BADGE_LABEL[entry.kind];
+                {listed.slice(0, listCap).map((idx) => {
+                  const entry = entries[idx];
+                  if (!entry) return null;
+                  const badge = BADGE_LABEL[toneOf(entry)];
                   const isActive = idx === activeDiffIdx;
                   return (
                     <li
-                      key={`${entry.path}-${idx}`}
+                      key={idx}
+                      data-entry={idx}
                       data-diff-kind={entry.kind}
                       data-active-diff={isActive ? 'true' : 'false'}
                     >
                       <button
                         type="button"
                         aria-current={isActive ? 'true' : undefined}
-                        onClick={() => setActiveDiffIdx(idx)}
+                        onClick={() => openInDocuments(idx)}
                         className={`grid w-full cursor-pointer grid-cols-1 gap-sm rounded-base border p-sm text-left font-mono text-mono-sm lg:grid-cols-[5rem_minmax(140px,1fr)_minmax(0,1fr)_minmax(0,1fr)] ${isActive ? 'border-primary bg-primary-container text-on-primary-container' : 'border-border bg-surface hover:bg-surface-secondary'}`}
                       >
                         <span
@@ -468,6 +698,17 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
                     </li>
                   );
                 })}
+                {listed.length > listCap && (
+                  <li>
+                    <button
+                      type="button"
+                      className={buttonClass('secondary', 'sm')}
+                      onClick={() => setListCap((c) => c + LIST_STEP)}
+                    >
+                      Show {LIST_STEP} more of {listed.length.toLocaleString('en-US')}
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
           </div>

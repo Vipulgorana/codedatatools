@@ -251,7 +251,7 @@ export const claims: readonly Claim[] = [
     input: JSON.stringify({ left: '{"a":', right: '{}' }),
     quoted: false,
     code: 'DIFF_LEFT_INVALID',
-    message: 'Left JSON: Expected a complete JSON value.',
+    message: 'Expected a complete JSON value.',
   },
   // json-escape
   {

@@ -582,3 +582,11 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Rules:** `tests/unit/consent.test.ts`: when an answer counts and expires, and what is left of an address or referrer. `security-audit.test.ts` compares `_headers` with `NO_ANALYTICS_TOOL_IDS`.
 - **Browser:** `tests/e2e/analytics.spec.ts` opens the production address, answered from the tested build with its real headers. Asked in Germany and without a clear country, not asked in India. Where asked, no request to Google before a yes; nowhere after a no; no tool input in the commands given to Google, nothing on the sensitive tools and the 404 page, withdrawal, Global Privacy Control, 320 px and axe.
 - **Not covered:** Google's real script. The tests use a stand-in. Check Realtime after the first release (DEPLOYMENT.md §9).
+
+## 53. JSON Diff inside the documents (2026-12-24)
+
+- **Engine:** `src/engines/json-diff/index.test.ts`: 2,000 pairs of random documents are laid out, and each side of the rows must parse back to its document. With key order ignored, "no difference" must agree with Node's deep comparison. A difference behind 30,000 equal values must be found.
+- **Marking:** `tests/unit/mark-change.test.ts`: the marked part, emoji, very long values.
+- **Browser:** `tests/e2e-json-tools/json-diff.spec.ts`: facing lines, filters, steps in a document of 60,000 lines, list entry to line, editing, error position, one column on a phone, 320 px and axe in both themes.
+- **Measured once** in a cloud session, Node 24: two documents of 2 MB each, 252,000 rows, took 0.5 to 0.7 s in the engine.
+- **Not covered:** physical phones and screen readers.

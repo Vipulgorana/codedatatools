@@ -190,6 +190,12 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Reset options** restores the defaults and keeps the input. Clearing the input together with its undo history is "Clear all and history" in the History menu.
 - **Labels** have three words or fewer where possible. The rest goes in `hint`, one sentence.
 
+### 5.6b Compared documents [founder-approved 2026-12-24, ADR-068]
+- After **Compare** the result takes the place of the editors. **Edit** brings them back.
+- Every kind of difference has a sign, a row color and a filter: `−` only in left (error), `+` only in right (success), `T` type changed (primary), `~` value changed (warning). The changed part of a line has a stronger mark, underlined in forced colors.
+- A line missing on one side leaves a striped gap (`bg-diff-gap`). From 1024 px two columns face each other. Below that there is one column, with the old line above the new one, marked `→`.
+- The current difference has a 2 px primary outline. An out-of-date result turns gray and shows the badge.
+
 ### 5.7 Tool workspace (mobile) [R screen 8]
 Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Download) → Input/Output tabs → Settings row (§5.6a) → editor with compact toolbar → stats → local note → ad (320×100 label) → related tools → full documentation (same as desktop, not shortened) → footer.
 Gaps vs. spec [I]: no line numbers, no error banner, no stale state, no processing state, menu button has no drawer, actions not pinned outside the virtual keyboard region (spec §8 requires pinning). [P] Use a sticky bottom action bar for Minify/Copy when an editor is focused; requires design confirmation.

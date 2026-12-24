@@ -7,7 +7,7 @@ export default {
   name: 'JSON Diff',
   icon: 'difference',
   shortDescription:
-    'Compare two JSON documents and list the fields that were added, removed or changed.',
+    'Compare two JSON documents side by side and see each field that was added, removed or changed.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: ['compare json', 'json compare', 'structural json diff'],
@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['text-diff', 'json-formatter', 'json-viewer'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
     hardBytes: 10 * 1024 * 1024,
@@ -28,7 +28,7 @@ export default {
   seo: {
     title: 'JSON Diff – Compare Two JSON Files Online',
     description:
-      'Compare two JSON documents by structure and see which fields were added, removed or changed, with the path to each. Key order can be ignored.',
+      'Compare two JSON documents side by side. Added, removed and changed fields are marked in place, with the path to each. Key order can be ignored.',
   },
   references: [
     {
