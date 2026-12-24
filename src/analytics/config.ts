@@ -1,9 +1,9 @@
 /**
  * Google Analytics settings (ADR-066). The measurement ID is public: it appears in every request.
- * While it is the placeholder, no page can load analytics or show the banner, and the production
+ * With the placeholder G-XXXXXXXXXX, no page can load analytics or show the banner, and the production
  * deploy stops (deploy.yml).
  */
-export const GA_MEASUREMENT_ID: string = 'G-XXXXXXXXXX';
+export const GA_MEASUREMENT_ID: string = 'G-R97GMV93F2';
 
 /**
  * Tool pages that never load a script of another company. `public/_headers` blocks it there as well.
