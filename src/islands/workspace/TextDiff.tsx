@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import textDiffTool from '../../registry/tools/text-diff';
 import {
   engine,
@@ -350,9 +351,9 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   }
 
   function edit(side: 'left' | 'right') {
-    setEditing(true);
-    // The editor can take focus once it is visible again.
-    window.requestAnimationFrame(() => (side === 'left' ? leftRef : rightRef).current?.focus());
+    // Shows the editor at once, so that it has the focus before the next key press.
+    flushSync(() => setEditing(true));
+    (side === 'left' ? leftRef : rightRef).current?.focus();
   }
 
   const showEditors = editing || auto || !diffData;
