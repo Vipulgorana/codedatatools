@@ -50,7 +50,8 @@ test('robots.txt and sitemap.xml are served with crawlable types', async ({ requ
   expect(robots.headers()['content-type']).toMatch(/^text\/plain/);
   expect(await robots.text()).not.toMatch(/^Disallow:/m);
   const sitemap = await request.get('/sitemap.xml');
-  expect(sitemap.headers()['content-type']).toMatch(/^(application|text)\/xml/);
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()['content-type']).toBe('application/xml; charset=utf-8');
 });
 
 test.describe('without JavaScript', () => {

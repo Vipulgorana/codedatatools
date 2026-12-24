@@ -148,30 +148,22 @@ export function infoPage(entry: CollectionEntry<'pages'>): PageSeo {
   return { ...seo, breadcrumb, jsonLd: [breadcrumbList(breadcrumb)] };
 }
 
-export interface SitemapEntry {
-  loc: string;
-  lastmod?: string;
-}
-
-/** Indexable pages only; lastmod only where a real, meaningful date exists (no build dates). */
-export async function sitemapEntries(): Promise<SitemapEntry[]> {
-  const entries: SitemapEntry[] = [];
-  const add = (seo: PageSeo, lastmod?: string) => {
-    if (seo.indexable && seo.canonical)
-      entries.push({ loc: seo.canonical, ...(lastmod ? { lastmod } : {}) });
-  };
-  add(homePage());
-  add(directoryPage());
-  for (const c of getPublishedCategories(registry)) add(categoryPage(c.id));
-  for (const t of getPublishedTools(registry)) add(toolPage(t), t.lastMeaningfulModified);
+/**
+ * Canonical URLs of the indexable pages, grouped (ADR-069): core pages, categories in registry order,
+ * tools and guides alphabetically by URL, then the site and legal pages.
+ */
+export async function sitemapUrls(): Promise<string[]> {
+  const urls = (pages: PageSeo[]) =>
+    pages.flatMap((p) => (p.indexable && p.canonical ? [p.canonical] : []));
   const guides = await publishedGuides();
-  if (guides.length) add(await guidesIndexPage());
-  for (const g of guides) add(guidePage(g), g.data.dateModified);
-  for (const id of INFO_PAGE_IDS) {
-    const entry = await infoEntry(id);
-    add(infoPage(entry), entry.data.dateModified);
-  }
-  return entries;
+  const info = await Promise.all(INFO_PAGE_IDS.map(infoEntry));
+  return [
+    ...urls([homePage(), directoryPage(), ...(guides.length ? [await guidesIndexPage()] : [])]),
+    ...urls(getPublishedCategories(registry).map((c) => categoryPage(c.id))),
+    ...urls(getPublishedTools(registry).map(toolPage)).sort(),
+    ...urls(guides.map(guidePage)).sort(),
+    ...urls(info.map(infoPage)),
+  ];
 }
 
 /** Every live page path (used for redirect validation and link checks). */

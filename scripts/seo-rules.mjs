@@ -51,6 +51,24 @@ export function pagePath(file) {
   return `/${file.replace(/\.html$/, '').replace(/\/index$/, '')}`;
 }
 
+const CORE_PATHS = ['/', '/tools', '/guides'];
+const INFO_PATHS = ['/about', '/contact', '/privacy', '/terms'];
+
+/** Sitemap order (ADR-069). Categories keep the order they have, which is the registry's. */
+function sitemapOrder(locs, toolSlugs) {
+  const paths = locs.map((loc) => loc.replace(SITE, ''));
+  const isTool = (p) => toolSlugs.includes(p.slice(1));
+  const isGuide = (p) => p.startsWith('/guides/');
+  const known = (p) => CORE_PATHS.includes(p) || INFO_PATHS.includes(p) || isTool(p) || isGuide(p);
+  return [
+    ...CORE_PATHS.filter((p) => paths.includes(p)),
+    ...paths.filter((p) => !known(p)),
+    ...paths.filter(isTool).sort(),
+    ...paths.filter(isGuide).sort(),
+    ...INFO_PATHS.filter((p) => paths.includes(p)),
+  ].map((p) => SITE + p);
+}
+
 /** Resolve an internal href against the set of dist files. */
 function resolves(href, files) {
   const path = href.split('#')[0].split('?')[0];
@@ -282,10 +300,14 @@ export function checkSeo(files, ctx) {
   if (!sitemap) err('sitemap.xml', 'missing');
   else {
     const locs = all(/<loc>([^<]+)<\/loc>/g, sitemap).map((m) => decode(m[1]));
-    for (const m of all(/<lastmod>([^<]+)<\/lastmod>/g, sitemap))
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) err('sitemap.xml', `invalid lastmod ${m[1]}`);
-    if (/<(priority|changefreq)>/.test(sitemap))
-      warnings.push('sitemap.xml: priority/changefreq are ignored by Google');
+    for (const m of all(/<url>([\s\S]*?)<\/url>/g, sitemap))
+      if (!/^\s*<loc>[^<]+<\/loc>\s*$/.test(m[1]))
+        err('sitemap.xml', `entry holds more than its <loc>: ${m[1].trim()}`);
+    if (new Set(locs).size !== locs.length) err('sitemap.xml', 'lists a URL twice');
+    const sorted = sitemapOrder(locs, ctx.publishedToolSlugs);
+    const wrong = locs.findIndex((loc, i) => loc !== sorted[i]);
+    if (wrong >= 0)
+      err('sitemap.xml', `wrong order: ${locs[wrong]} where ${sorted[wrong]} belongs`);
     if (ctx.env === 'preview' && locs.length)
       err('sitemap.xml', 'preview build must not list URLs');
     const byUrl = new Map(

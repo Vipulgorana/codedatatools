@@ -67,7 +67,7 @@ All documentation sections, FAQs (as `<details>` whose content is in the DOM eve
 - Links only to published pages (registry validation).
 
 ## 6. Sitemap & robots
-- `/sitemap.xml` generated from registry + content (ADR-020): published & indexable only, absolute canonical URLs, `lastmod` = `lastMeaningfulModified` (not build time). Single file until 50,000 URLs.
+- `/sitemap.xml` generated from registry + content (ADR-020): published & indexable only, absolute canonical URLs without a trailing slash (except the root). Each entry has only a `<loc>` (ADR-069). Order: `/`, `/tools`, `/guides`; categories in registry order; tools by URL; guides by URL; `/about`, `/contact`, `/privacy`, `/terms`. Served as `application/xml; charset=utf-8` (`public/_headers`). `check:seo` checks entries and order, `check:live` the content type. Single file until 50,000 URLs.
 - `/robots.txt` (production):
   ```text
   User-agent: *
@@ -123,6 +123,6 @@ English only at launch, no country variants. Future languages use `/es/...` pref
 | Page manifest → sitemap, live paths | `src/seo/site-pages.ts`; endpoints `sitemap.xml.ts`, `robots.txt.ts`, `redirects.json.ts` |
 | `_redirects`, preview `X-Robots-Tag` | `integrations/cloudflare-files.mjs` (`astro:build:done`; removes the JSON manifest) |
 | Built-output validation | `scripts/seo-rules.mjs` (pure rules, unit-tested with broken fixtures) + `scripts/check-seo.mjs` (`pnpm check:seo`) |
-Open Graph image: per category, per guide, and one for other pages, with `twitter:card=summary_large_image` (DESIGN.md §3.8). Verified behaviour (fixture experiment, reverted): production sitemap lists exactly the indexable pages with real lastmod only for tools/guides; `/json-compressor` → 301; `/json-minifier/` → 307 canonical; unknown and draft URLs → HTTP 404 with the noindex 404 page.
+Open Graph image: per category, per guide, and one for other pages, with `twitter:card=summary_large_image` (DESIGN.md §3.8). Verified behaviour (fixture experiment, reverted): production sitemap lists exactly the indexable pages; `/json-compressor` → 301; `/json-minifier/` → 307 canonical; unknown and draft URLs → HTTP 404 with the noindex 404 page.
 
 **Prompt 08 update:** home, directory and category templates are final (`TEMPLATE_READY` true). Home and `/tools` additionally require ≥1 published tool (a finished design over an empty catalogue stays `noindex` and out of the sitemap); category pages exist only with published members. Category titles and descriptions = registry `seo` (since 2026-12-23; the title starts with the category name, the description has 110 to 160 characters), else name and `shortDescription`. Verified by a reverted single-tool production build: `/`, `/tools`, `/json-tools` indexable and in the sitemap, tool page still `noindex`.
