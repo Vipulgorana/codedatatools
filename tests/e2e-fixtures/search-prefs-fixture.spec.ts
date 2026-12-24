@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { startInTheme } from '../support/theme';
+import { TOOL_COUNT } from '../support/catalogue';
 
 const HOME = '/dev/preview/home';
 const TOOLS = '/dev/preview/tools';
@@ -151,13 +152,13 @@ test.describe('directory controls', () => {
   test('text filter and favorites only', async ({ page }) => {
     await page.goto(TOOLS);
     const rows = page.locator('li[data-dir-tool]:visible');
-    await expect(rows).toHaveCount(64);
+    await expect(rows).toHaveCount(TOOL_COUNT);
     const count = page.locator('[data-dir-count]');
     await expect(count).toBeEmpty();
 
     const filter = page.getByRole('searchbox', { name: 'Filter tools' });
     await filter.fill('minif');
-    await expect(count).toHaveText(/^\d+ of 64$/);
+    await expect(count).toHaveText(new RegExp(`^\\d+ of ${TOOL_COUNT}$`));
     // Descriptions count too: "Indent minified CSS" is a match.
     const texts = await page.locator('li[data-dir-tool]').evaluateAll((els) =>
       els.map((el) => ({
@@ -174,7 +175,7 @@ test.describe('directory controls', () => {
     expect(texts.filter((t) => t.shown && t.name.endsWith(' Minifier'))).toHaveLength(5);
 
     await filter.fill('');
-    await expect(rows).toHaveCount(64);
+    await expect(rows).toHaveCount(TOOL_COUNT);
     await page.locator('[data-favorite-toggle="css-minifier"]').click();
     await page.getByRole('checkbox', { name: 'Favorites only' }).check();
     await expect(rows.locator('h3')).toHaveText(['CSS Minifier']);

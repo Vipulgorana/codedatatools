@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
 import { settingControl, switchSetting } from '../support/settings';
+import { PUBLISHED_COUNT } from '../support/catalogue';
 
 // Read as text: Playwright does not provide the import.meta.glob the registry module uses.
 const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
@@ -53,7 +54,7 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(63);
+  expect(TOOLS).toHaveLength(PUBLISHED_COUNT);
 });
 
 // HTML Viewer renders its input on purpose; tests/e2e-html-css/html-viewer.spec.ts covers it (ADR-050).

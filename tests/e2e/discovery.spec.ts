@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { CATEGORY_COUNT, PUBLISHED_COUNT } from '../support/catalogue';
 
 /** Preview builds carry a noindex tag. Production builds must not (PUBLIC_SITE_ENV, SEO.md §2). */
 async function expectRobotsTag(page: Page) {
@@ -8,9 +9,9 @@ async function expectRobotsTag(page: Page) {
   else await expect(robots).toHaveAttribute('content', /noindex/);
 }
 
-/** Production build (real registry: 63 published tools + 19 guides; one tool is a draft). */
+/** Production build (real registry: published tools and guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
-  test('homepage: approved hero, every tool linked under 11 categories, four guides, robots tag', async ({
+  test('homepage: approved hero, every tool linked under its category, four guides, robots tag', async ({
     page,
   }) => {
     await page.goto('/');
@@ -18,14 +19,14 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.getByText('Format JSON, decode a token, compare two files')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     const groups = page.locator('[data-home-category]');
-    await expect(groups).toHaveCount(11);
-    await expect(groups.locator('h3 a')).toHaveCount(11);
+    await expect(groups).toHaveCount(CATEGORY_COUNT);
+    await expect(groups.locator('h3 a')).toHaveCount(CATEGORY_COUNT);
     await expect(groups.first().locator('h3 a')).toHaveAttribute('href', '/json-tools');
     const tools = await groups
       .locator('li a')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    expect(tools).toHaveLength(63);
-    expect(new Set(tools).size).toBe(63);
+    expect(tools).toHaveLength(PUBLISHED_COUNT);
+    expect(new Set(tools).size).toBe(PUBLISHED_COUNT);
     await expect(page.locator('#guides li a')).toHaveCount(4);
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expect(page.getByText(/217|popular/i)).toHaveCount(0);
@@ -35,13 +36,13 @@ test.describe('discovery pages — published catalogue', () => {
     );
   });
 
-  test('/tools: shows 63 published tools without Draft badges or unfinished drafts', async ({
+  test('/tools: shows all published tools without Draft badges or unfinished drafts', async ({
     page,
   }) => {
     await page.goto('/tools');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('All Developer Tools');
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
-    await expect(page.locator('[data-tool-link]')).toHaveCount(63);
+    await expect(page.locator('[data-tool-link]')).toHaveCount(PUBLISHED_COUNT);
     await expect(page.locator('main')).not.toContainText('HTML Minifier');
     await expect(page.locator('main')).not.toContainText(/\bDraft\b/);
     await expectRobotsTag(page);
