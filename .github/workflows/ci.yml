@@ -172,6 +172,11 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # One job per browser: all three in one job took longer than the limit.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [firefox, webkit, mobile]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -191,18 +196,18 @@ jobs:
         run: node scripts/build-fixtures.mjs
 
       - name: Install Firefox & WebKit for cross-browser matrix
-        run: pnpm exec playwright install --with-deps firefox webkit
+        run: pnpm exec playwright install --with-deps ${{ matrix.project == 'firefox' && 'firefox' || 'webkit' }}
 
       - name: JSON Minifier & JSON Formatter cross-browser E2E (Firefox, WebKit, iPhone 13)
         run: >-
-          pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=firefox --project=webkit --project=mobile
+          pnpm exec playwright test review.spec.ts --config playwright.minifier.config.ts --project=${{ matrix.project }} &&
+          pnpm exec playwright test formatter.spec.ts --config playwright.formatter.config.ts --project=${{ matrix.project }}
 
       - name: All 12 JSON, 6 XML/SQL, 5 Encoding, 5 HTML/CSS, 6 Generators/Text, & 5 YAML/Advanced cross-browser E2E (Firefox, WebKit, iPhone 13)
         run: >-
-          pnpm exec playwright test --config playwright.json-tools.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test --config playwright.xml-sql.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test --config playwright.encoding.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test --config playwright.html-css.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test --config playwright.generators-text.config.ts --project=firefox --project=webkit --project=mobile &&
-          pnpm exec playwright test --config playwright.yaml-advanced.config.ts --project=firefox --project=webkit --project=mobile
+          pnpm exec playwright test --config playwright.json-tools.config.ts --project=${{ matrix.project }} &&
+          pnpm exec playwright test --config playwright.xml-sql.config.ts --project=${{ matrix.project }} &&
+          pnpm exec playwright test --config playwright.encoding.config.ts --project=${{ matrix.project }} &&
+          pnpm exec playwright test --config playwright.html-css.config.ts --project=${{ matrix.project }} &&
+          pnpm exec playwright test --config playwright.generators-text.config.ts --project=${{ matrix.project }} &&
+          pnpm exec playwright test --config playwright.yaml-advanced.config.ts --project=${{ matrix.project }}

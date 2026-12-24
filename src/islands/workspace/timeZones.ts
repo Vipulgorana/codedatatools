@@ -43,19 +43,17 @@ export function localZone(): string {
   return current && isKnown(current) ? current : name;
 }
 
-let cached: ZoneChoice[] | undefined;
-export function zoneChoices(): ZoneChoice[] {
-  if (cached) return cached;
-  const listed = Intl.supportedValuesOf('timeZone');
-  const zones = new Map<string, string>();
-  for (const name of listed) {
-    const current = RENAMED[name];
-    if (current && isKnown(current)) zones.set(current, `${words(current)} ${words(name)}`);
-    else zones.set(name, words(name));
+/** `listed` differs: Chrome gives Asia/Calcutta, Firefox and Safari give Asia/Kolkata. */
+export function buildZones(listed: readonly string[]): ZoneChoice[] {
+  const zones = new Map(listed.map((name) => [name, words(name)]));
+  for (const [old, current] of Object.entries(RENAMED)) {
+    if (!isKnown(current) || !(zones.has(old) || zones.has(current))) continue;
+    zones.delete(old);
+    zones.set(current, `${words(current)} ${words(old)}`); // both names find it
   }
   zones.delete('UTC');
   const local = localZone();
-  cached = [
+  return [
     {
       value: 'local',
       label: `Browser time zone (${local})`,
@@ -66,6 +64,11 @@ export function zoneChoices(): ZoneChoice[] {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([value, search]) => ({ value, label: value, search })),
   ];
+}
+
+let cached: ZoneChoice[] | undefined;
+export function zoneChoices(): ZoneChoice[] {
+  cached ??= buildZones(Intl.supportedValuesOf('timeZone'));
   return cached;
 }
 
