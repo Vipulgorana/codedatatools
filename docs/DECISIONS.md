@@ -792,7 +792,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Every tool is one click from the homepage. Fifteen guides are now two clicks away instead of one. The `featured` flag is used by the footer only.
 
-## ADR-078 PDF tools: pdf-lib to write, PDF.js to draw — Accepted (delegated by the founder, 2026-12-24)
+## ADR-079 PDF tools: pdf-lib to write, PDF.js to draw — Accepted (delegated by the founder, 2026-12-24)
 
 **Context.** The founder asked for PDF tools. Existing PDF files have to be opened, drawn, changed and encrypted in the browser, under a policy that allows neither WebAssembly nor inline styles.
 

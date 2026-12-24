@@ -1,4 +1,4 @@
-/** PDF files in the browser: PDF.js draws pages, a worker of our own changes files (ADR-078). */
+/** PDF files in the browser: PDF.js draws pages, a worker of our own changes files (ADR-079). */
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { PDF_PROBLEMS, type PdfProblemCode } from '../../engines/pdf-shared/problems';

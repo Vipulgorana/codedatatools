@@ -1,4 +1,4 @@
-/** The pages of one or more PDFs as pictures: turn, move, copy and delete them (ADR-078). */
+/** The pages of one or more PDFs as pictures: turn, move, copy and delete them (ADR-079). */
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
 import { formatFileSize } from '../../engines/image-output';

@@ -1,4 +1,4 @@
-/** How large the pictures of PDF pages are. The browser draws them (ADR-078). */
+/** How large the pictures of PDF pages are. The browser draws them (ADR-079). */
 import type { Engine } from '../../workspace/contracts';
 import { MAX_OUTPUT_PIXELS, MAX_OUTPUT_SIDE } from '../image-output';
 import { answer, parsePages, pdfProblem, plural, readSettings } from '../pdf-shared';

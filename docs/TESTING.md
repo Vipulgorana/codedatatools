@@ -623,7 +623,7 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **CSV:** nested names, clashes, uneven rows, and back from JSON to CSV.
 - **Browser:** `tests/e2e-generators-text/tool-extras.spec.ts`, `regex-tester.spec.ts` and `tests/e2e-yaml-advanced/cron-builder.spec.ts`, with axe.
 
-## 59. PDF tools (2026-12-24)
+## 60. PDF tools (2026-12-24)
 
 - **Two readers:** `tests/support/pdf.ts` builds files with pdf-lib and reads the results with PDF.js, so the library that writes a file never checks it.
 - **Pages:** `src/engines/pdf-document/index.test.ts` checks text, links, bookmarks, form fields, rotation, attachments and equal field names after merging, and unpacks every stream to show that a removed page left nothing behind.

@@ -1,5 +1,5 @@
 /**
- * Opens PDF files and puts pages together into a new one (ADR-078). The new file gets only what its
+ * Opens PDF files and puts pages together into a new one (ADR-079). The new file gets only what its
  * pages use, so a page that was left out cannot be recovered from it. pdf-lib reads and writes the
  * objects; its own `copyPages` loses bookmarks, form fields and links between pages.
  */

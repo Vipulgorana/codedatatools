@@ -23,7 +23,7 @@ Introduce a template only when at least two real tools need it.
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
 | `tree` | 3 (specialized) | JSON Viewer, XML Viewer | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
-| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF; Compress PDF, PDF to JPG, Protect PDF, Unlock PDF (`PdfBatchWorkspace.tsx`), Merge PDF, Split PDF, Organize PDF | Files in, files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062, ADR-078) |
+| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF; Compress PDF, PDF to JPG, Protect PDF, Unlock PDF (`PdfBatchWorkspace.tsx`), Merge PDF, Split PDF, Organize PDF | Files in, files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062, ADR-079) |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
 
@@ -100,7 +100,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Images to PDF | image | M | in-house PDF writer (ADR-063) | JPEG data unchanged where possible; page size, margin, order |
 
 ### PDF (`/pdf-tools`)
-| Merge PDF | image | L | `@cantoo/pdf-lib`, PDF.js (ADR-078) | Order, page ranges, one bookmark per file; keeps links, forms, layers, attachments |
+| Merge PDF | image | L | `@cantoo/pdf-lib`, PDF.js (ADR-079) | Order, page ranges, one bookmark per file; keeps links, forms, layers, attachments |
 | Split PDF | image | M | same | Picked pages, ranges, every few pages, single pages |
 | Organize PDF | image | L | same | Page grid: move, turn, duplicate, delete, undo; several files |
 | Compress PDF | image | L | same, browser canvas for images | Levels or a size limit; pages as pictures only as a last resort |
@@ -334,13 +334,13 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 **Color Converter** (`form-convert`) — In: HEX (3, 4, 6, 8 digits), `rgb()`, `hsl()`, `hwb()`, `oklab()`, `oklch()`, 148 names, or the browser's color picker. Out: HEX, RGB, HSL, OKLCH, name, contrast ratio and WCAG level. Opt: comma or space notation, background. Edge: alpha in color and background, outside sRGB, `none`, angle units. Err: what is wrong with which value. Tests: CSS Color 4 values, reading back what was written, a browser as second opinion. Docs: which format to use when.
 
-### PDF (shared: ADR-078; files up to 100 MB, opened in memory only)
+### PDF (shared: ADR-079; files up to 100 MB, opened in memory only)
 - **Every new file** holds only what its pages use. Text, images, comments, form fields, tags and bookmarks of removed pages are not in it.
 - **Locked files** ask for their password in the row of the file. What the tools save has no password, except in Protect PDF.
 - **Signatures** are no longer valid after any change; the message says so when the source had one.
 - **Err:** not a PDF, damaged, password needed, password wrong. A page range names the page that is missing.
 - **Lim:** 50 files (Merge), 20 files (batch tools), 1,000 pages in the grid (Organize), 500 new files (Split).
-- **Tests:** a second reader (PDF.js) checks everything that pdf-lib writes. `docs/TESTING.md §59`.
+- **Tests:** a second reader (PDF.js) checks everything that pdf-lib writes. `docs/TESTING.md §60`.
 
 ### Generators (`generate`)
 **UUID Generator** — Out: list of UUIDs. Opt: version v4 (default) / v7; count (1–1000, limit benchmarked); uppercase; hyphens. How: `crypto.randomUUID` (v4); in-house v7 per RFC 9562 with monotonic counter within batch. Tests: format/version/variant bits; v7 ordering within batch. Docs: v4 vs v7 trade-offs. **Added 2026-12-24:** reads a UUID: version, variant and the time in v1, v6 and v7.

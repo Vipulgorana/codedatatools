@@ -1,5 +1,5 @@
 /**
- * Shared workspace for tools that turn PDF files into other files (`template: 'pdf'`, ADR-078).
+ * Shared workspace for tools that turn PDF files into other files (`template: 'pdf'`, ADR-079).
  * Files are handled one after the other, and again when a setting changes. They stay in memory only.
  */
 import type { PDFDocumentProxy } from 'pdfjs-dist';

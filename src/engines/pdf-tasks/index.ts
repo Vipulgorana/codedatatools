@@ -1,4 +1,4 @@
-/** What the PDF worker does. One request opens its files, makes new ones and ends (ADR-078). */
+/** What the PDF worker does. One request opens its files, makes new ones and ends (ADR-079). */
 import { PDFDocument, rgb, StandardFonts } from '@cantoo/pdf-lib';
 import type { EncodeImage } from '../pdf-compress/apply';
 import { shrinkImages, tidy } from '../pdf-compress/apply';

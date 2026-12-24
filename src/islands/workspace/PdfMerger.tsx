@@ -1,4 +1,4 @@
-/** Puts whole PDFs, or some of their pages, one after the other into a new file (ADR-078). */
+/** Puts whole PDFs, or some of their pages, one after the other into a new file (ADR-079). */
 import { useEffect, useRef, useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import { formatFileSize } from '../../engines/image-output';

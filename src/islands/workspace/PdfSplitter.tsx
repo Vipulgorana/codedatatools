@@ -1,4 +1,4 @@
-/** Takes pages out of a PDF, or cuts it into several files (ADR-078). */
+/** Takes pages out of a PDF, or cuts it into several files (ADR-079). */
 import { useEffect, useRef, useState } from 'react';
 import { formatFileSize } from '../../engines/image-output';
 import {

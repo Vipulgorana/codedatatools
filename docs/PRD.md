@@ -54,7 +54,7 @@ Non-users for v1: teams needing accounts, saved history, APIs, or collaboration.
 | F10 | Custom 404 with search and category links | SEO.md |
 | F11 | Ad slot component (disabled at launch) | ADR-012 |
 
-Out of scope v1: accounts, server processing, URL-fetch input, shareable result links, workflow builder, editing the text of a PDF and text recognition (ADR-078), photo editing beyond the image tools of ADR-062, i18n (structure-ready only), PWA/offline.
+Out of scope v1: accounts, server processing, URL-fetch input, shareable result links, workflow builder, editing the text of a PDF and text recognition (ADR-079), photo editing beyond the image tools of ADR-062, i18n (structure-ready only), PWA/offline.
 
 "Request a tool" and "Report a bug": covered by `/contact` with `mailto:` links (no backend, RISKS.md Q6).
 

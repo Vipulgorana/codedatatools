@@ -1,4 +1,4 @@
-/** Pieces that the PDF tools share: opening files, a password field and a page viewer (ADR-078). */
+/** Pieces that the PDF tools share: opening files, a password field and a page viewer (ADR-079). */
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useId, useRef, useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';

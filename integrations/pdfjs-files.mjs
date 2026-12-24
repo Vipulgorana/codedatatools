@@ -1,4 +1,4 @@
-// Serves the data files that PDF.js asks for by name (ADR-078): character maps for Asian fonts,
+// Serves the data files that PDF.js asks for by name (ADR-079): character maps for Asian fonts,
 // stand-ins for the 14 standard fonts, and image decoders. The WebAssembly versions of the decoders
 // are left out, because the security policy of the site does not allow WebAssembly.
 import { cpSync, existsSync, readFileSync } from 'node:fs';
