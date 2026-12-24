@@ -6,68 +6,80 @@ import { LOGO_CENTER_PATH, LOGO_TILE_PATHS, LOGO_VIEWBOX } from '../../src/brand
 import { categories } from '../../src/registry/categories';
 import { SITE_URL, SOCIAL_IMAGE, categorySocialImage, guideSocialImage } from '../../src/seo/site';
 
-/**
- * Independent verification of generated brand assets against the untouched original
- * (does not reuse scripts/build-brand-assets.mjs logic).
- */
+// The founder's first logo stays in the repository unchanged, although ADR-064 replaced its symbol.
 const ORIGINAL = 'design/brand-assets/logo-original.svg';
-// Recorded 2026-12-15 (Prompt 04). Update only with founder approval, then regenerate variants.
 const ORIGINAL_SHA256 = '73824f2209a99b2ad2c9fdd8ee4e73a1fbe7dea1dd168d2d419bb7610a42bff2';
-const TILE = '#111827';
-const MINT = '#05FCC0';
-const WHITE = '#FFFFFF';
-const VIEWBOX = '-4.5 222.3 324 324';
 
-type Path = { fill: string; d: string };
-const pathsOf = (svg: string): Path[] =>
+const pathsOf = (svg: string) =>
   [...svg.matchAll(/<path fill="([^"]+)" d="([^"]+)"\/>/g)].map((m) => ({
     fill: m[1] ?? '',
     d: m[2] ?? '',
   }));
 
-const original = readFileSync(ORIGINAL, 'utf8');
-// Original layout: [0] white background, [1..7] symbol (6 tiles + mint centre), [8..] wordmark.
-const symbol = pathsOf(original).slice(1, 8);
+/** Bounding box of a tile path, walked from its relative h, v and a commands. */
+function box(d: string) {
+  const [, startX, startY, rest = ''] = d.match(/^M([\d.]+) ([\d.]+)(.*)z$/) ?? [];
+  let x = Number(startX);
+  let y = Number(startY);
+  const xs = [x];
+  const ys = [y];
+  for (const [, command, args = ''] of rest.matchAll(/([hva])([^hva]+)/g)) {
+    const n = args.split(' ').map(Number);
+    if (command === 'h') x += n[0] ?? NaN;
+    else if (command === 'v') y += n[0] ?? NaN;
+    else {
+      x += n[5] ?? NaN;
+      y += n[6] ?? NaN;
+    }
+    xs.push(x);
+    ys.push(y);
+  }
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const;
+}
 
 describe('brand assets', () => {
   it('original logo file is unchanged', () => {
+    const original = readFileSync(ORIGINAL, 'utf8');
     expect(createHash('sha256').update(original).digest('hex')).toBe(ORIGINAL_SHA256);
   });
 
-  it('original symbol is six #111827 modules plus one mint centre', () => {
-    expect(symbol.map((p) => p.fill)).toEqual([TILE, TILE, TILE, TILE, TILE, TILE, MINT]);
+  it('symbol is nine equal tiles, with the green one in the middle', () => {
+    expect(LOGO_VIEWBOX).toBe('0 0 24 24');
+    const boxes = LOGO_TILE_PATHS.map(box);
+    expect(box(LOGO_CENTER_PATH)).toEqual([9, 9, 15, 15]);
+    expect(boxes).toEqual([
+      [0, 0, 6, 6],
+      [9, 0, 15, 6],
+      [18, 0, 24, 6],
+      [0, 9, 6, 15],
+      [18, 9, 24, 15],
+      [0, 18, 6, 24],
+      [9, 18, 15, 24],
+      [18, 18, 24, 24],
+    ]);
   });
 
-  it('symbol geometry fits inside the production viewBox', () => {
-    const nums = symbol.flatMap((p) => (p.d.match(/-?\d*\.?\d+/g) ?? []).map(Number));
-    const xs = nums.filter((_, i) => i % 2 === 0);
-    const ys = nums.filter((_, i) => i % 2 === 1);
-    const [vx = 0, vy = 0, vw = 0, vh = 0] = VIEWBOX.split(' ').map(Number);
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(vx);
-    expect(Math.max(...xs)).toBeLessThanOrEqual(vx + vw);
-    expect(Math.min(...ys)).toBeGreaterThanOrEqual(vy);
-    expect(Math.max(...ys)).toBeLessThanOrEqual(vy + vh);
+  it('tile edges fall on whole pixels in a browser tab (16px) and in the header (24px)', () => {
+    for (const px of [16, 24, 32, 48]) {
+      for (const edge of [...LOGO_TILE_PATHS, LOGO_CENTER_PATH].flatMap(box)) {
+        expect(Number.isInteger((edge * px) / 24)).toBe(true);
+      }
+    }
   });
 
-  for (const [file, tile] of [
-    ['public/brand/logo-symbol-light.svg', TILE],
-    ['public/brand/logo-symbol-dark.svg', WHITE],
+  for (const [file, tile, center] of [
+    ['public/brand/logo-symbol-light.svg', '#111827', '#10B981'],
+    ['public/brand/logo-symbol-dark.svg', '#FFFFFF', '#05FCC0'],
   ] as const) {
-    it(`${file}: identical geometry, only tile fill changed, mint preserved`, () => {
+    it(`${file}: same geometry as the inline logo, own colours, transparent`, () => {
       const svg = readFileSync(file, 'utf8');
       const paths = pathsOf(svg);
-      expect(paths.map((p) => p.d)).toEqual(symbol.map((p) => p.d));
-      expect(paths.map((p) => p.fill)).toEqual([tile, tile, tile, tile, tile, tile, MINT]);
-      expect(svg).toContain(`viewBox="${VIEWBOX}"`);
-      // Transparent and clean: no background, metadata, scripts or raster content.
-      expect(svg).not.toMatch(/fill="white"|<rect|<metadata|c2pa|<script|<image/i);
+      expect(paths.map((p) => p.d)).toEqual([...LOGO_TILE_PATHS, LOGO_CENTER_PATH]);
+      expect(paths.map((p) => p.fill)).toEqual([...Array<string>(8).fill(tile), center]);
+      expect(svg).toContain(`viewBox="${LOGO_VIEWBOX}"`);
+      expect(svg).not.toMatch(/<rect|<metadata|<script|<image/i);
     });
   }
-
-  it('inline BrandLogo paths match the original verbatim', () => {
-    expect(LOGO_VIEWBOX).toBe(VIEWBOX);
-    expect([...LOGO_TILE_PATHS, LOGO_CENTER_PATH]).toEqual(symbol.map((p) => p.d));
-  });
 
   it('apple-touch-icon is a 180×180 PNG', () => {
     const png = readFileSync('public/brand/apple-touch-icon.png');

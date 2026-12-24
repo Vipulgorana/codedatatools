@@ -309,7 +309,7 @@ body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relat
 .backdrop { position: absolute; inset: 0 }
 .brand { position: absolute; left: 64px; top: 60px; display: flex; align-items: center; gap: 16px;
   font-size: 34px; font-weight: 600; letter-spacing: -0.02em }
-.brand svg { width: 50px; height: 50px }
+.brand svg { width: 48px; height: 48px }
 .text { position: absolute; left: 64px; top: 120px; height: 410px; width: 510px;
   display: flex; flex-direction: column; justify-content: center }
 h1 { font-size: 84px; line-height: 88px; font-weight: 650; letter-spacing: -0.04em; margin-left: -3px }

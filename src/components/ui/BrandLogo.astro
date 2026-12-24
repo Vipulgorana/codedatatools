@@ -1,10 +1,10 @@
 ---
 /**
- * CodeDataTools logo (docs/DESIGN.md §3.7). Geometry from src/brand/logo-paths.ts, generated
- * verbatim from design/brand-assets/logo-original.svg. Tile colour follows the active theme
- * (dark tiles in light mode, white in dark mode); the mint centre never changes.
+ * CodeDataTools logo (docs/DESIGN.md §3.7). Geometry from src/brand/logo-paths.ts, written by
+ * scripts/build-brand-assets.mjs. Colours follow the active theme. The symbol is always 24px:
+ * its tile edges fall between pixels at 20px and blur.
  *
- * - variant "lockup": symbol + live-text wordmark (header 24px/18px, footer 20px/16px).
+ * - variant "lockup": symbol + live-text wordmark (header 24px/18px, footer 24px/16px).
  * - variant "symbol": icon only; needs an accessible name unless decorative.
  */
 import { LOGO_VIEWBOX, LOGO_TILE_PATHS, LOGO_CENTER_PATH } from '../../brand/logo-paths';
@@ -25,7 +25,6 @@ const {
   decorative = false,
   class: className,
 } = Astro.props;
-const px = size === 'header' ? 24 : 20;
 const wordmarkClass = size === 'header' ? 'text-[18px] leading-6' : 'text-[16px] leading-6';
 const symbolHidden = variant === 'lockup' || decorative;
 ---
@@ -34,8 +33,8 @@ const symbolHidden = variant === 'lockup' || decorative;
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox={LOGO_VIEWBOX}
-    width={px}
-    height={px}
+    width="24"
+    height="24"
     focusable="false"
     class="shrink-0"
     {...(symbolHidden ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': label })}

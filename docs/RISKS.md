@@ -94,7 +94,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | D3 | Homepage H1 "Free Online Developer Tools" conflicts with spec's "no Free messaging" | Keep approved H1 |
 | D4 | Minifier options toggles | Resolved by founder in Prompt 11: manual first use, optional auto-process, lossless output only |
 | D5 | Shadow values (spec vs HTML) | Spec values |
-| D6 | Logo mint `#05FCC0` vs token `#10B981` | Keep both as specified |
+| D6 | Logo mint `#05FCC0` vs token `#10B981` | **Resolved (ADR-064):** the logo centre is `#10B981` in light mode and `#05FCC0` in dark mode |
 | D7 | Palette "Recent searches" persists typed queries (privacy) | Show recent tools instead |
 | D8 | "Share" button semantics | Share page URL only |
 | D9 | Stitch homepage JSON-LD includes `SearchAction` without a search URL | Omit SearchAction |

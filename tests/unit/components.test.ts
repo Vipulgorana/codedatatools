@@ -110,7 +110,7 @@ describe('accessibility contracts of shared primitives', () => {
     const lockup = await render(BrandLogo);
     expect(lockup).toContain('aria-hidden="true"');
     expect(lockup).toContain('CodeDataTools</span>');
-    expect(lockup.match(/class="cdt-logo-tile"/g)).toHaveLength(6);
+    expect(lockup.match(/class="cdt-logo-tile"/g)).toHaveLength(8);
     expect(lockup.match(/class="cdt-logo-center"/g)).toHaveLength(1);
     const symbol = await render(BrandLogo, { variant: 'symbol' });
     expect(symbol).toContain('role="img"');
