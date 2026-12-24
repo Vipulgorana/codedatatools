@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import cloudflareFiles from './integrations/cloudflare-files.mjs';
 import fixtureRoutes from './integrations/fixture-routes.mjs';
+import pdfjsFiles from './integrations/pdfjs-files.mjs';
 
 // Policies: ADR-001 (static), ADR-015 (no trailing slash, file output), ADR-027 (no inlined CSS).
 export default defineConfig({
@@ -30,6 +31,7 @@ export default defineConfig({
     },
     cloudflareFiles(),
     fixtureRoutes(),
+    pdfjsFiles(),
   ],
   vite: {
     plugins: [tailwindcss()],
