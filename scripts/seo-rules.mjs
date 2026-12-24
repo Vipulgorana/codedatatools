@@ -20,7 +20,7 @@ const REQUIRED_LD = {
   WebSite: ['name', 'url'],
   Organization: ['name', 'url'],
   CollectionPage: ['name', 'url'],
-  TechArticle: ['headline', 'url', 'datePublished', 'dateModified', 'author'],
+  TechArticle: ['headline', 'url', 'image', 'datePublished', 'dateModified', 'author'],
 };
 
 const all = (re, s) => [...s.matchAll(re)];

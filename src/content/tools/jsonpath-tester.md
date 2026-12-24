@@ -96,7 +96,7 @@ faq:
     answer: 'No. jq is a small programming language that can also change and rebuild data. JSONPath only selects, and expressions for one do not work in the other.'
   - question: Why does my expression work here but not in Kubernetes?
     answer: 'kubectl has its own dialect with braces, as in {.items[*].metadata.name}, and doesn''t know every filter. Many older libraries also differ in details, because the standard only came out in 2024.'
-relatedGuideIds: []
+relatedGuideIds: [jsonpath-differences]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

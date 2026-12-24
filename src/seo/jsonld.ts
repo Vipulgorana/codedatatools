@@ -63,6 +63,8 @@ export function techArticle(a: {
   headline: string;
   description: string;
   path: string;
+  /** Full address of the sharing image. */
+  image: string;
   datePublished: string;
   dateModified: string;
 }): JsonLd {
@@ -71,6 +73,7 @@ export function techArticle(a: {
     headline: a.headline,
     description: a.description,
     url: absoluteUrl(a.path),
+    image: a.image,
     datePublished: a.datePublished,
     dateModified: a.dateModified,
     author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },

@@ -39,7 +39,7 @@ faq:
     answer: '600 for the private key and 700 for the .ssh folder. SSH refuses a private key that other users can read.'
   - question: What is the umask row?
     answer: 'The umask takes rights away from new files and folders. The value shown gives new folders the mode you entered. New files get the same without execute.'
-relatedGuideIds: []
+relatedGuideIds: [chmod-644-755]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

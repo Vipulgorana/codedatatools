@@ -166,6 +166,18 @@ const GUIDE_CAPTURES = {
     run: 'Decode Base64',
     result: 'Decoded output',
   },
+  'character-count': {
+    tool: 'word-counter',
+    input: 'Naïve café 👍👨‍👩‍👧',
+    run: 'Count Words',
+    selector: '[data-panel=output]',
+    narrow: 520,
+  },
+  'chmod-644-755': {
+    tool: 'chmod-calculator',
+    selector: '[data-workspace] fieldset >> nth=0 >> xpath=../..',
+    narrow: 520,
+  },
   'cidr-subnet-sizes': {
     tool: 'subnet-calculator',
     field: '10.0.2.0/22',
@@ -225,6 +237,14 @@ const GUIDE_CAPTURES = {
     result: 'Result',
     narrow: true,
   },
+  'html-whitespace': {
+    tool: 'html-formatter',
+    input:
+      '<ul><li><a href="/">Home</a><a href="/docs">Docs</a></li><li><b>Tea</b>, coffee</li></ul><pre>  as\n    written</pre>',
+    run: 'Format HTML',
+    result: 'Formatted HTML',
+    narrow: true,
+  },
   'image-formats': {
     tool: 'image-converter',
     sample: true,
@@ -268,6 +288,13 @@ const GUIDE_CAPTURES = {
     run: 'Convert to YAML',
     result: 'YAML output',
   },
+  'jsonpath-differences': {
+    tool: 'jsonpath-tester',
+    sample: true,
+    run: 'Run',
+    selector: '[data-panel=output]',
+    narrow: true,
+  },
   'jwt-base64url': {
     tool: 'jwt-decoder',
     input: jwt({ alg: 'HS256', typ: 'JWT' }, { name: 'Zoë', role: 'editor' }),
@@ -295,6 +322,20 @@ const GUIDE_CAPTURES = {
     result: 'Markdown Viewer workspace',
     narrow: true,
   },
+  'md5-sha1-sha256': {
+    tool: 'hash-generator',
+    input: 'TEXTCOLLBYfGiJUETHQ4hAcKSMd5zYpgqf1YRDhkmxHkhPWptrkoyz28wnI9V0aHeAuaKnak',
+    run: 'Generate Hash',
+    result: 'Hash',
+    narrow: true,
+  },
+  'naming-styles': {
+    tool: 'case-converter',
+    input: 'order_total\nuser_id\nparse_html_file\nAPI_BASE_URL\nmax-retry-count',
+    run: 'Convert Case',
+    result: 'Converted text',
+    narrow: true,
+  },
   'open-json-file': {
     tool: 'json-viewer',
     input:
@@ -309,6 +350,11 @@ const GUIDE_CAPTURES = {
     result: 'Generated passwords',
     narrow: true,
     parent: true,
+  },
+  'qr-code-logo-size': {
+    tool: 'qr-code-generator',
+    selector: '[data-qr-code]',
+    narrow: true,
   },
   'read-cron-expressions': {
     tool: 'cron-expression-parser',
@@ -347,6 +393,14 @@ const GUIDE_CAPTURES = {
   'url-encoding': {
     tool: 'url-encoder',
     input: 'fish & chips, 50% off + café',
+    run: 'Encode URL',
+    result: 'Percent-encoded output',
+    narrow: true,
+  },
+  'url-length-limit': {
+    tool: 'url-encoder',
+    input:
+      '{"filter": {"country": ["IN", "DE"], "price": {"min": 10, "max": 50}}, "sort": "-date"}',
     run: 'Encode URL',
     result: 'Percent-encoded output',
     narrow: true,
@@ -407,7 +461,7 @@ const guideText = (guide) =>
   `<p class="label">Guide</p><h1 class="guide">${escapeHtml(guide.title.replaceAll('-', '\u2011'))}</h1>`;
 
 async function capture(browser, site, spec) {
-  const { tool, input, field, run, result, list, narrow, parent, workspace } = spec;
+  const { tool, input, field, run, result, list, narrow, parent, workspace, selector } = spec;
   const page = await browser.newPage({
     viewport: { width: workspace ? 1180 : narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
     deviceScaleFactor: 3,
@@ -425,8 +479,9 @@ async function capture(browser, site, spec) {
     await page.getByRole('button', { name: /^sample/i }).click();
   }
   if (run) await page.getByRole('button', { name: run }).click();
-  let panel =
-    list || workspace
+  let panel = selector
+    ? page.locator(selector)
+    : list || workspace
       ? page.locator(workspace ? '[data-workspace]' : '[data-workspace] dl').first()
       : page.getByLabel(result, { exact: true }).first();
   if (parent || list) panel = panel.locator('..');

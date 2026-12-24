@@ -83,6 +83,7 @@ faq:
 relatedGuideIds:
   - large-numbers-in-json
   - fix-invalid-json
+  - naming-styles
 review:
   status: approved
   reviewer: Founder

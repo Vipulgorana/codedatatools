@@ -42,7 +42,7 @@ faq:
     answer: No. An i always becomes I, whatever the language. That keeps names in code predictable, but it isn't correct Turkish.
   - question: Is the line order kept?
     answer: 'Yes. A list of twenty names gives twenty lines in the same order.'
-relatedGuideIds: []
+relatedGuideIds: [naming-styles]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

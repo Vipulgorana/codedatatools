@@ -44,7 +44,7 @@ Both are used, in different places:
 
 ## Letters outside ASCII
 
-They are written as their UTF-8 bytes, so one character can take several groups. `é` is `%C3%A9`. If you meet `%E9` instead, it comes from an older encoding, Latin-1, and a UTF-8 decoder reports an error.
+They are written as their UTF-8 bytes, so one character can take several groups. `é` is `%C3%A9`. This also makes an address longer, which matters because [servers limit the length](/guides/url-length-limit). If you meet `%E9` instead, it comes from an older encoding, Latin-1, and a UTF-8 decoder reports an error.
 
 ## Encoded twice
 

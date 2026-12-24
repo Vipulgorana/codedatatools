@@ -2,9 +2,9 @@
 export const GUIDE_TOPICS = {
   data: 'JSON, YAML and XML',
   text: 'Text and characters',
-  code: 'HTML, CSS and SQL',
+  code: 'Web pages, code and SQL',
   security: 'Encoding and security',
-  time: 'Times, IDs and networks',
+  time: 'Times, IDs and servers',
   images: 'Images and colors',
 } as const;
 
