@@ -639,7 +639,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Pages:** `src/engines/pdf-document/index.test.ts` checks text, links, bookmarks, form fields, rotation, attachments and equal field names after merging, and unpacks every stream to show that a removed page left nothing behind.
 - **Passwords:** both ciphers open in PDF.js with the password only, and the permissions arrive.
 - **Added content:** page numbers and watermarks are checked for place and direction on pages turned by 0, 90, 180 and 270 degrees. A booklet is checked for every length up to 29 pages. Flattened forms have their answers as text and no fields.
+- **Redaction:** the whole new file is unpacked and searched for the texts of the replaced page, its form fields, bookmarks and title. The boxes themselves are checked in the browser.
 - **Images:** size, colors and the images that have to stay untouched, with a stand-in for the canvas.
-- **Browser:** `tests/e2e-encoding/pdf-tools.spec.ts` uses all fifteen tools under the production headers and reads the saved files; axe in both themes.
+- **Browser:** `tests/e2e-encoding/pdf-tools.spec.ts` uses all eighteen tools under the production headers and reads the saved files; axe in both themes.
 - **By hand:** 162 PDF files from public packages were tried. 143 were rebuilt, reordered and merged, then drawn with PDFium before and after: no difference on the pages compared. Five damaged files were refused. The same files were numbered, marked, flattened and put on sheets. Flattened files looked like the originals except for the arrows of dropdown lists, and one form in which a white field box covers a text that PDFium shows.
 - **Not covered:** Adobe Acrobat, real phones, files signed with a certificate, and files near the size limit.

@@ -6,6 +6,8 @@ import { LADDER, LEVELS, type Level } from '../pdf-compress';
 import { assemble, isSigned, openPdf, rebuild, savePdf, type PagePick } from '../pdf-document';
 import type { ProtectOptions } from '../pdf-protect';
 import { protect } from '../pdf-protect/apply';
+import type { Box } from '../../workspace/boxes';
+import { cropPages } from '../pdf-crop/apply';
 import type { DrawText } from '../pdf-document/draw';
 import { extractImages, type Extraction } from '../pdf-extract-images/apply';
 import type { FlattenOptions } from '../pdf-flatten';
@@ -14,6 +16,9 @@ import type { MetadataOptions, PdfDetails } from '../pdf-metadata';
 import { readDetails, writeDetails } from '../pdf-metadata/apply';
 import type { NumberOptions } from '../pdf-page-numbers';
 import { addNumbers } from '../pdf-page-numbers/apply';
+import type { PlacedItem } from '../pdf-place';
+import { placeItems } from '../pdf-place/apply';
+import { type PagePicture, replacePages } from '../pdf-redact/apply';
 import type { SheetOptions } from '../pdf-sheet';
 import { makeSheets } from '../pdf-sheet/apply';
 import type { WatermarkOptions } from '../pdf-watermark';
@@ -37,6 +42,9 @@ export type PdfTask =
   | { task: 'details'; file: PdfFile }
   | { task: 'metadata'; file: PdfFile; options: MetadataOptions }
   | { task: 'images'; file: PdfFile; keepSmall: boolean }
+  | { task: 'crop'; file: PdfFile; box: Box; pages: number[] }
+  | { task: 'place'; file: PdfFile; items: PlacedItem[] }
+  | { task: 'redact'; file: PdfFile; pictures: PagePicture[] }
   | {
       task: 'sample';
       photo: Uint8Array<ArrayBuffer>;
@@ -176,6 +184,26 @@ export async function runPdfTask(
           })),
         },
       };
+    }
+    case 'crop': {
+      const document = await open(request.file);
+      const made = await rebuild(document);
+      const changed = cropPages(made, request.box, request.pages);
+      return { files: [await savePdf(made)], info: { ...about(document), changed } };
+    }
+    case 'place': {
+      const document = await open(request.file);
+      const made = await rebuild(document);
+      const changed = await placeItems(made, request.items, drawText);
+      return { files: [await savePdf(made)], info: { ...about(document), changed } };
+    }
+    case 'redact': {
+      const document = await open(request.file);
+      const info = about(document);
+      // The first time decrypts, the second leaves out what the pictures replaced.
+      const copy = await rebuild(document);
+      const changed = await replacePages(copy, request.pictures);
+      return { files: [await savePdf(await rebuild(copy))], info: { ...info, changed } };
     }
     case 'sample': {
       const made = await makeSample(request.photo, request.form);

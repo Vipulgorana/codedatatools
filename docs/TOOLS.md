@@ -23,7 +23,7 @@ Introduce a template only when at least two real tools need it.
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
 | `tree` | 3 (specialized) | JSON Viewer, XML Viewer | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
-| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF; Compress PDF, PDF to JPG, Protect, Unlock, Watermark, Rotate and Flatten PDF, Add Page Numbers to PDF, PDF Pages per Sheet, Extract Images from PDF, PDF to Text (`PdfBatchWorkspace.tsx`), Edit PDF Metadata, Merge PDF, Split PDF, Organize PDF | Files in, files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062, ADR-079) |
+| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF; Compress PDF, PDF to JPG, Protect, Unlock, Watermark, Rotate and Flatten PDF, Add Page Numbers to PDF, PDF Pages per Sheet, Extract Images from PDF, PDF to Text (`PdfBatchWorkspace.tsx`), Edit PDF Metadata, Merge PDF, Split PDF, Organize PDF; Crop, Sign and Redact PDF (`PdfEditorShell.tsx` with `BoxStage.tsx`) | Files in, files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062, ADR-079) |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
 
@@ -123,6 +123,9 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Edit PDF Metadata | image | M | same | Shows, changes and removes details; XMP always goes |
 | Extract Images from PDF | image | L | same, PDF.js for rare image kinds | JPEG unchanged, others PNG; tiny images left out |
 | PDF to Text | image | M | PDF.js | Running text or columns; no OCR |
+| Crop PDF | image | M | same as Rotate PDF | Frame, margins in mm, white edges found by itself; hides, does not delete |
+| Sign PDF | image | L | same | Drawn or photographed signature, text, date; no certificate |
+| Redact PDF | image | L | same, PDF.js to draw | Pages with a box become pictures; search covers a text everywhere |
 
 Images to PDF is a second member of this category.
 

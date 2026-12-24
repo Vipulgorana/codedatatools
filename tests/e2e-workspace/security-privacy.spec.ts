@@ -40,6 +40,9 @@ const PDF_TOOLS = [
   'edit-pdf-metadata',
   'extract-images-from-pdf',
   'pdf-to-text',
+  'crop-pdf',
+  'sign-pdf',
+  'redact-pdf',
 ];
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 /** Excel allows 31 characters in the name of a sheet. */
