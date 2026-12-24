@@ -17,6 +17,7 @@ import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
+import { BarSelect } from './OptionsBar';
 import {
   Announcer,
   focusMainAction,
@@ -237,241 +238,241 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      <div
-        role="group"
-        aria-label="Comparison controls"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          onClick={() => status !== 'processing' && runCompare()}
-          aria-disabled={status === 'processing' ? 'true' : undefined}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Comparison controls"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name="difference" size={18} />
-          {status === 'processing' ? 'Comparing…' : 'Compare JSON'}
-        </button>
-        {status === 'processing' && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
-            onClick={() => {
-              runner.cancel();
-              focusMainAction();
-            }}
+            className={buttonClass('primary', 'md')}
+            onClick={() => status !== 'processing' && runCompare()}
+            aria-disabled={status === 'processing' ? 'true' : undefined}
+            data-action="process"
           >
-            Cancel
+            <Icon name="difference" size={18} />
+            {status === 'processing' ? 'Comparing…' : 'Compare JSON'}
           </button>
-        )}
-        <label className="inline-flex min-h-control max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
-          <span className="text-on-surface-secondary">Numbers</span>
-          <select
-            aria-label="Numbers: numeric comparison mode"
-            className="min-w-0 self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface"
+          {status === 'processing' && (
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                runner.cancel();
+                focusMainAction();
+              }}
+            >
+              Cancel
+            </button>
+          )}
+          <BarSelect
+            label="Numbers"
             value={numericMode}
-            onChange={(e) => {
-              const mode = e.target.value as DiffNumericMode;
+            onChange={(picked) => {
+              const mode = picked as DiffNumericMode;
               setNumericMode(mode);
               if (status === 'success') runCompare({ numericMode: mode });
             }}
           >
             <option value="exact-text">Exact text (1.0 ≠ 1)</option>
             <option value="numeric-value">Numeric value (1.0 == 1)</option>
-          </select>
-        </label>
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={ignoreKeyOrder}
-            onChange={(e) => {
-              setIgnoreKeyOrder(e.target.checked);
-              if (status === 'success') runCompare({ ignoreKeyOrder: e.target.checked });
+          </BarSelect>
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={ignoreKeyOrder}
+              onChange={(e) => {
+                setIgnoreKeyOrder(e.target.checked);
+                if (status === 'success') runCompare({ ignoreKeyOrder: e.target.checked });
+              }}
+            />
+            <span>Ignore key order</span>
+          </label>
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={auto}
+              onChange={(e) => {
+                setAuto(e.target.checked);
+                if (!e.target.checked) setAutoPaused(false);
+                try {
+                  localStorage.setItem(AUTO_KEY, String(e.target.checked));
+                } catch {
+                  /* ignore storage restrictions */
+                }
+              }}
+            />
+            <span>Auto-compare</span>
+          </label>
+          <button
+            type="button"
+            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            onClick={() => {
+              leftRef.current?.setText(SAMPLE_LEFT);
+              rightRef.current?.setText(SAMPLE_RIGHT);
             }}
-          />
-          <span>Ignore key order</span>
-        </label>
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={auto}
-            onChange={(e) => {
-              setAuto(e.target.checked);
-              if (!e.target.checked) setAutoPaused(false);
-              try {
-                localStorage.setItem(AUTO_KEY, String(e.target.checked));
-              } catch {
-                /* ignore storage restrictions */
-              }
+          >
+            Sample pair
+          </button>
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => {
+              runner.cancel();
+              setEntries([]);
+              setSummary(null);
+              setDiagnostics([]);
+              setErrorMsg(null);
+              setStatus('empty');
+              setAutoPaused(false);
+              setSession((s) => s + 1);
+              focusMainAction();
             }}
-          />
-          <span>Auto-compare</span>
-        </label>
-        <button
-          type="button"
-          className={`${buttonClass('secondary', 'sm')} ml-auto`}
-          onClick={() => {
-            leftRef.current?.setText(SAMPLE_LEFT);
-            rightRef.current?.setText(SAMPLE_RIGHT);
-          }}
-        >
-          Sample pair
-        </button>
-        <button
-          type="button"
-          className={buttonClass('secondary', 'sm')}
-          onClick={() => {
-            runner.cancel();
-            setEntries([]);
-            setSummary(null);
-            setDiagnostics([]);
-            setErrorMsg(null);
-            setStatus('empty');
-            setAutoPaused(false);
-            setSession((s) => s + 1);
-            focusMainAction();
-          }}
-        >
-          Reset
-        </button>
-      </div>
-
-      <Announcer message={announcement} />
-      <StatusRegion>
-        {autoPaused && (
-          <Message tone="warning" title="Auto-compare is paused for these large inputs">
-            Press “Compare JSON” to compare them (Auto-compare pauses above{' '}
-            {formatBytes(limits.softBytes)} for both together).
-          </Message>
-        )}
-      </StatusRegion>
-
-      {(errorMsg || diagnostics.some((d) => d.severity !== 'error')) && (
-        <div
-          role={errorMsg ? 'alert' : undefined}
-          className={`rounded-md border px-md py-sm text-body-sm ${errorMsg ? badgeTones.error : badgeTones.warning}`}
-        >
-          {errorMsg ?? diagnostics.find((d) => d.severity !== 'error')?.message}
+          >
+            Reset
+          </button>
         </div>
-      )}
 
-      <CompareEditors
-        leftRef={leftRef}
-        rightRef={rightRef}
-        leftFileRef={leftFileRef}
-        rightFileRef={rightFileRef}
-        leftLabel="Left JSON (Original)"
-        rightLabel="Right JSON (Modified)"
-        leftUploadAriaLabel="Upload Left JSON file"
-        rightUploadAriaLabel="Upload Right JSON file"
-        leftPlaceholder="Paste original JSON…"
-        rightPlaceholder="Paste modified JSON…"
-        accept=".json,application/json,text/plain"
-        language="json"
-        wrap={wrap}
-        dark={dark}
-        highlightMaxChars={limits.highlightMaxChars}
-        onToggleWrap={() => setWrap((w) => !w)}
-        onUpload={(target, file) => void handleFileUpload(target, file)}
-        onChange={() => scheduleIfAuto()}
-        onSubmit={() => runCompare()}
-      />
-
-      {summary && (
-        <div
-          className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
-          data-diff-results
-        >
-          <div className="flex flex-wrap items-center gap-md">
-            {stale && <StaleBadge />}
-            <div className="font-mono text-mono-sm text-on-surface">
-              Added: {summary.added} · Removed: {summary.removed} · Changed: {summary.changed} ·
-              Unchanged: {summary.unchanged}
-              {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
-            </div>
-            <label className="inline-flex min-h-control items-center gap-xs text-label-md">
-              <input
-                type="checkbox"
-                className="size-4"
-                checked={showUnchanged}
-                onChange={(e) => setShowUnchanged(e.target.checked)}
-              />
-              <span>Show unchanged</span>
-            </label>
-            <div className="ml-auto flex items-center gap-xs">
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                disabled={changedIndices.length === 0}
-                onClick={() => stepDiff(-1)}
-              >
-                Previous diff
-              </button>
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                disabled={changedIndices.length === 0}
-                onClick={() => stepDiff(1)}
-              >
-                Next diff
-              </button>
-            </div>
-          </div>
-
-          {visibleEntries.length === 0 ? (
-            <p className="text-body-md text-on-surface-secondary">
-              No structural differences detected under the current comparison options.
-            </p>
-          ) : (
-            <ul
-              className={`flex max-h-[380px] flex-col gap-xs overflow-y-auto ${stale ? 'grayscale' : ''}`}
-              aria-label="Diff entries"
-            >
-              {visibleEntries.map((entry, idx) => {
-                const badge = BADGE_LABEL[entry.kind];
-                const isActive = idx === activeDiffIdx;
-                return (
-                  <li
-                    key={`${entry.path}-${idx}`}
-                    data-diff-kind={entry.kind}
-                    data-active-diff={isActive ? 'true' : 'false'}
-                  >
-                    <button
-                      type="button"
-                      aria-current={isActive ? 'true' : undefined}
-                      onClick={() => setActiveDiffIdx(idx)}
-                      className={`grid w-full cursor-pointer grid-cols-1 gap-sm rounded-base border p-sm text-left font-mono text-mono-sm lg:grid-cols-[5rem_minmax(140px,1fr)_minmax(0,1fr)_minmax(0,1fr)] ${isActive ? 'border-primary bg-primary-container text-on-primary-container' : 'border-border bg-surface hover:bg-surface-secondary'}`}
-                    >
-                      <span
-                        className={`inline-flex w-fit items-center rounded-sm border px-xs py-0.5 text-label-sm ${badge.cls}`}
-                      >
-                        {badge.text}
-                      </span>
-                      <span
-                        className={`break-all font-semibold ${isActive ? 'text-on-primary-container' : 'text-on-surface'}`}
-                      >
-                        {entry.path}
-                      </span>
-                      <span
-                        className={`break-all ${isActive ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
-                      >
-                        {entry.leftValue !== undefined ? `Left: ${entry.leftValue}` : 'Left: —'}
-                      </span>
-                      <span
-                        className={`break-all ${isActive ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
-                      >
-                        {entry.rightValue !== undefined ? `Right: ${entry.rightValue}` : 'Right: —'}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+        <Announcer message={announcement} />
+        <StatusRegion>
+          {autoPaused && (
+            <Message tone="warning" title="Auto-compare is paused for these large inputs">
+              Press “Compare JSON” to compare them (Auto-compare pauses above{' '}
+              {formatBytes(limits.softBytes)} for both together).
+            </Message>
           )}
-        </div>
-      )}
+        </StatusRegion>
+
+        {(errorMsg || diagnostics.some((d) => d.severity !== 'error')) && (
+          <div
+            role={errorMsg ? 'alert' : undefined}
+            className={`rounded-md border px-md py-sm text-body-sm ${errorMsg ? badgeTones.error : badgeTones.warning}`}
+          >
+            {errorMsg ?? diagnostics.find((d) => d.severity !== 'error')?.message}
+          </div>
+        )}
+
+        <CompareEditors
+          leftRef={leftRef}
+          rightRef={rightRef}
+          leftFileRef={leftFileRef}
+          rightFileRef={rightFileRef}
+          leftLabel="Left JSON (Original)"
+          rightLabel="Right JSON (Modified)"
+          leftUploadAriaLabel="Upload Left JSON file"
+          rightUploadAriaLabel="Upload Right JSON file"
+          leftPlaceholder="Paste original JSON…"
+          rightPlaceholder="Paste modified JSON…"
+          accept=".json,application/json,text/plain"
+          language="json"
+          wrap={wrap}
+          dark={dark}
+          highlightMaxChars={limits.highlightMaxChars}
+          onToggleWrap={() => setWrap((w) => !w)}
+          onUpload={(target, file) => void handleFileUpload(target, file)}
+          onChange={() => scheduleIfAuto()}
+          onSubmit={() => runCompare()}
+        />
+
+        {summary && (
+          <div
+            className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
+            data-diff-results
+          >
+            <div className="flex flex-wrap items-center gap-md">
+              {stale && <StaleBadge />}
+              <div className="font-mono text-mono-sm text-on-surface">
+                Added: {summary.added} · Removed: {summary.removed} · Changed: {summary.changed} ·
+                Unchanged: {summary.unchanged}
+                {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
+              </div>
+              <label className="inline-flex min-h-control items-center gap-xs text-label-md">
+                <input
+                  type="checkbox"
+                  className="cdt-switch"
+                  checked={showUnchanged}
+                  onChange={(e) => setShowUnchanged(e.target.checked)}
+                />
+                <span>Show unchanged</span>
+              </label>
+              <div className="ml-auto flex items-center gap-xs">
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  disabled={changedIndices.length === 0}
+                  onClick={() => stepDiff(-1)}
+                >
+                  Previous diff
+                </button>
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  disabled={changedIndices.length === 0}
+                  onClick={() => stepDiff(1)}
+                >
+                  Next diff
+                </button>
+              </div>
+            </div>
+
+            {visibleEntries.length === 0 ? (
+              <p className="text-body-md text-on-surface-secondary">
+                No structural differences detected under the current comparison options.
+              </p>
+            ) : (
+              <ul
+                className={`flex max-h-[380px] flex-col gap-xs overflow-y-auto ${stale ? 'grayscale' : ''}`}
+                aria-label="Diff entries"
+              >
+                {visibleEntries.map((entry, idx) => {
+                  const badge = BADGE_LABEL[entry.kind];
+                  const isActive = idx === activeDiffIdx;
+                  return (
+                    <li
+                      key={`${entry.path}-${idx}`}
+                      data-diff-kind={entry.kind}
+                      data-active-diff={isActive ? 'true' : 'false'}
+                    >
+                      <button
+                        type="button"
+                        aria-current={isActive ? 'true' : undefined}
+                        onClick={() => setActiveDiffIdx(idx)}
+                        className={`grid w-full cursor-pointer grid-cols-1 gap-sm rounded-base border p-sm text-left font-mono text-mono-sm lg:grid-cols-[5rem_minmax(140px,1fr)_minmax(0,1fr)_minmax(0,1fr)] ${isActive ? 'border-primary bg-primary-container text-on-primary-container' : 'border-border bg-surface hover:bg-surface-secondary'}`}
+                      >
+                        <span
+                          className={`inline-flex w-fit items-center rounded-sm border px-xs py-0.5 text-label-sm ${badge.cls}`}
+                        >
+                          {badge.text}
+                        </span>
+                        <span
+                          className={`break-all font-semibold ${isActive ? 'text-on-primary-container' : 'text-on-surface'}`}
+                        >
+                          {entry.path}
+                        </span>
+                        <span
+                          className={`break-all ${isActive ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
+                        >
+                          {entry.leftValue !== undefined ? `Left: ${entry.leftValue}` : 'Left: —'}
+                        </span>
+                        <span
+                          className={`break-all ${isActive ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
+                        >
+                          {entry.rightValue !== undefined
+                            ? `Right: ${entry.rightValue}`
+                            : 'Right: —'}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

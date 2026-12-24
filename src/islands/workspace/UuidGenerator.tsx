@@ -17,8 +17,8 @@ export function UuidGenerator({ name }: { name: string; sample: string; slug: st
         label: 'UUID version',
         default: 'v4',
         choices: [
-          { value: 'v4', label: 'v4 (Random — default)' },
-          { value: 'v7', label: 'v7 (Unix timestamp sortable, RFC 9562)' },
+          { value: 'v4', label: 'v4 (random)' },
+          { value: 'v7', label: 'v7 (sorts by time)' },
         ],
       },
       {

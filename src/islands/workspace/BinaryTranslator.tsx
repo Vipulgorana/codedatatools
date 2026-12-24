@@ -39,7 +39,6 @@ export function BinaryTranslator({
         id: 'direction',
         label: 'Direction',
         default: 'auto',
-        inlineOnDesktop: true,
         choices: [
           { value: 'auto', label: 'Detect' },
           { value: 'to-text', label: 'Binary to text' },
@@ -59,7 +58,8 @@ export function BinaryTranslator({
       {
         type: 'select',
         id: 'invalid',
-        label: 'Bytes that are not UTF-8',
+        label: 'Invalid bytes',
+        hint: 'What to do with bytes that are not UTF-8 text.',
         default: 'error',
         choices: [
           { value: 'error', label: 'Stop with an error' },

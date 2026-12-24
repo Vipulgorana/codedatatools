@@ -225,7 +225,7 @@ export function decodeBase64Strict(
             i,
             'error',
             'BASE64_WHITESPACE_NOT_ALLOWED',
-            'Whitespace is not allowed in strict Base64 mode. Enable "Ignore whitespace" in Options for wrapped lines.',
+            'Whitespace is not allowed in strict Base64 mode. Turn on "Ignore whitespace" for wrapped lines.',
           ),
         ],
       };

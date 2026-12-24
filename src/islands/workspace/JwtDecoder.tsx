@@ -341,522 +341,508 @@ function JwtWorkspaceInner({
         production secrets on shared machines.
       </Message>
 
-      <div
-        role="group"
-        aria-label="Processing"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          aria-keyshortcuts="Control+Enter Meta+Enter"
-          aria-disabled={isEmpty || processing ? 'true' : undefined}
-          onClick={() => {
-            if (!isEmpty && !processing) runDecode(true);
-          }}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Processing"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name="key" size={18} />
-          {processing ? 'Decoding…' : 'Decode JWT'}
-        </button>
-        {!isDesktop && (
-          <>
-            <ToolbarButton
-              icon="content_copy"
-              onClick={() => output !== null && void copyText(output, 'decoded report')}
-              disabled={!exportable}
-              reason={exportReason}
-            >
-              Copy
-            </ToolbarButton>
-            <ToolbarButton
-              icon="download"
-              onClick={download}
-              disabled={!exportable}
-              reason={exportReason}
-            >
-              Download
-            </ToolbarButton>
-          </>
-        )}
-        {processing && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
+            className={buttonClass('primary', 'md')}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            aria-disabled={isEmpty || processing ? 'true' : undefined}
             onClick={() => {
-              cancelRun();
-              focusMainAction();
+              if (!isEmpty && !processing) runDecode(true);
             }}
-            data-action="cancel"
+            data-action="process"
           >
-            <Icon name="close" size={18} />
-            Cancel
+            <Icon name="key" size={18} />
+            {processing ? 'Decoding…' : 'Decode JWT'}
           </button>
-        )}
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={auto}
-            onChange={(e) => {
-              const checked = e.target.checked;
-              setAuto(checked);
-              try {
-                localStorage.setItem(AUTO_KEY, String(checked));
-              } catch {
-                /* Current session still reflects the checkbox selection. */
-              }
-              if (checked && status === 'dirty') runDecode(false);
-            }}
-          />
-          <span>Auto-process on input</span>
-        </label>
-        <Disclosure
-          variant="secondary"
-          className="ml-auto"
-          panelClassName="right-0 flex w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-[260px] flex-col gap-sm p-md"
-          label={
+          {!isDesktop && (
             <>
-              <Icon name="tune" size={16} />
-              Options
-              <Icon name="keyboard_arrow_down" size={16} />
+              <ToolbarButton
+                icon="content_copy"
+                onClick={() => output !== null && void copyText(output, 'decoded report')}
+                disabled={!exportable}
+                reason={exportReason}
+              >
+                Copy
+              </ToolbarButton>
+              <ToolbarButton
+                icon="download"
+                onClick={download}
+                disabled={!exportable}
+                reason={exportReason}
+              >
+                Download
+              </ToolbarButton>
             </>
-          }
-        >
-          <p className="text-body-sm text-on-surface-secondary">
-            Clears token input, decoded output, and undo history for this session.
-          </p>
-          <button
-            type="button"
-            className={buttonClass('secondary', 'sm')}
-            onClick={() => {
-              onReset();
-              focusMainAction();
-            }}
-          >
-            Reset and discard undo history
-          </button>
-        </Disclosure>
-      </div>
-
-      {status === 'invalid' && firstError && (
-        <Message
-          tone="error"
-          role="alert"
-          title={`Error at line ${firstError.line}, column ${firstError.column}`}
-          actions={
+          )}
+          {processing && (
             <button
               type="button"
-              className={buttonClass('secondary', 'sm')}
-              onClick={() => jump(firstError)}
-            >
-              Jump to line {firstError.line}, col {firstError.column}
-            </button>
-          }
-        >
-          {firstError.message}
-        </Message>
-      )}
-
-      {status === 'failed' && failureMsg && (
-        <Message tone="error" role="alert" title="Processing failed">
-          {failureMsg}
-        </Message>
-      )}
-
-      <StatusRegion>
-        {status === 'success' && warnings.some((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED') && (
-          <Message
-            tone="warning"
-            title={
-              decoded?.kind === 'jwe'
-                ? 'Encrypted token (JWE) — cannot decode'
-                : 'Security & claim notices'
-            }
-          >
-            <ul className="list-disc pl-lg">
-              {warnings
-                .filter((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED')
-                .map((w, i) => (
-                  <li key={`${w.code}-${i}`}>{w.message}</li>
-                ))}
-            </ul>
-          </Message>
-        )}
-      </StatusRegion>
-
-      <div
-        role="status"
-        data-notice={notice?.tone}
-        className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
-      >
-        {notice?.text}
-      </div>
-
-      <PanelTabs
-        active={tab}
-        onChange={setTab}
-        inputLabel="Encoded JWT"
-        outputLabel="Decoded Token"
-      />
-
-      <div
-        ref={gridRef}
-        className="grid grid-cols-1 gap-md lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)] lg:gap-0"
-        data-panels
-      >
-        <div
-          {...panelRole}
-          {...(isDesktop
-            ? { 'aria-label': 'Encoded JWT' }
-            : { id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' })}
-          className={`${panelBase} ${hideInactive('input')} ${dragOver ? 'outline-2 outline-primary' : ''}`}
-          onDragOver={(e) => {
-            if (e.dataTransfer.types.includes('Files')) {
-              e.preventDefault();
-              setDragOver(true);
-            }
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDropCapture={(e) => {
-            const file = e.dataTransfer.files[0];
-            if (!file) return;
-            e.preventDefault();
-            e.stopPropagation();
-            setDragOver(false);
-            void readFile(file);
-          }}
-          data-panel="input"
-        >
-          <div className={toolbar}>
-            <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
-              Encoded JWT
-            </span>
-            <ToolbarButton icon="content_paste" onClick={() => void paste()}>
-              Paste
-            </ToolbarButton>
-            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-              Upload
-            </ToolbarButton>
-            <ToolbarButton icon="description" onClick={() => loadText(sample)}>
-              Sample
-            </ToolbarButton>
-            <ToolbarButton
-              compact
-              icon="delete"
+              className={buttonClass('secondary', 'md')}
               onClick={() => {
-                editorRef.current?.setText('');
-                editorRef.current?.focus();
+                cancelRun();
+                focusMainAction();
               }}
-              disabled={isEmpty}
-              reason="the input is already empty"
+              data-action="cancel"
             >
-              Clear
-            </ToolbarButton>
-            <Disclosure
-              variant="ghost"
-              panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
-              label={
-                <>
-                  <Icon name="history" size={16} />
-                  <span className="lg:max-xl:sr-only">History</span>
-                </>
-              }
-            >
-              <ToolbarButton
-                icon="undo"
-                onClick={() => editorRef.current?.undo()}
-                disabled={!history.canUndo}
-                reason="nothing to undo"
-              >
-                Undo
-              </ToolbarButton>
-              <ToolbarButton
-                icon="redo"
-                onClick={() => editorRef.current?.redo()}
-                disabled={!history.canRedo}
-                reason="nothing to redo"
-              >
-                Redo
-              </ToolbarButton>
-            </Disclosure>
-            <ToolbarButton
-              compact
-              icon="wrap_text"
-              pressed={wrapInput}
-              onClick={() => setWrapInput((w) => !w)}
-            >
-              Wrap
-            </ToolbarButton>
+              <Icon name="close" size={18} />
+              Cancel
+            </button>
+          )}
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
             <input
-              ref={fileRef}
-              type="file"
-              accept=".txt,.jwt,text/plain"
-              className="sr-only"
-              tabIndex={-1}
-              aria-label="Upload a file into Encoded JWT"
+              type="checkbox"
+              className="cdt-switch"
+              checked={auto}
               onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (file) void readFile(file);
+                const checked = e.target.checked;
+                setAuto(checked);
+                try {
+                  localStorage.setItem(AUTO_KEY, String(checked));
+                } catch {
+                  /* Current session still reflects the checkbox selection. */
+                }
+                if (checked && status === 'dirty') runDecode(false);
               }}
             />
-          </div>
-          <div className={`relative overflow-hidden rounded-b-md ${editorHeight}`}>
-            <CodeEditor
-              ref={editorRef}
-              errorOffset={firstError?.offset}
-              label="Encoded JWT"
-              language="plain"
-              wrap={wrapInput}
-              dark={dark}
-              placeholder="Paste a 3-part JWS (header.payload.signature) or 5-part JWE token"
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={onEdit}
-              onCursor={setCursor}
-              onHistory={setHistory}
-              onSubmit={() => runDecode(true)}
-            />
-          </div>
+            <span>Auto-process on input</span>
+          </label>
         </div>
 
-        <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+        {status === 'invalid' && firstError && (
+          <Message
+            tone="error"
+            role="alert"
+            title={`Error at line ${firstError.line}, column ${firstError.column}`}
+            actions={
+              <button
+                type="button"
+                className={buttonClass('secondary', 'sm')}
+                onClick={() => jump(firstError)}
+              >
+                Jump to line {firstError.line}, col {firstError.column}
+              </button>
+            }
+          >
+            {firstError.message}
+          </Message>
+        )}
+
+        {status === 'failed' && failureMsg && (
+          <Message tone="error" role="alert" title="Processing failed">
+            {failureMsg}
+          </Message>
+        )}
+
+        <StatusRegion>
+          {status === 'success' &&
+            warnings.some((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED') && (
+              <Message
+                tone="warning"
+                title={
+                  decoded?.kind === 'jwe'
+                    ? 'Encrypted token (JWE) — cannot decode'
+                    : 'Security & claim notices'
+                }
+              >
+                <ul className="list-disc pl-lg">
+                  {warnings
+                    .filter((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED')
+                    .map((w, i) => (
+                      <li key={`${w.code}-${i}`}>{w.message}</li>
+                    ))}
+                </ul>
+              </Message>
+            )}
+        </StatusRegion>
 
         <div
-          {...panelRole}
-          {...(isDesktop
-            ? { 'aria-label': 'Decoded Token' }
-            : { id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' })}
-          className={`${panelBase} ${hideInactive('output')}`}
-          data-panel="output"
+          role="status"
+          data-notice={notice?.tone}
+          className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
         >
-          <div className={toolbar}>
-            <div className="flex flex-1 items-center gap-sm">
-              <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
-                Decoded Token
-              </span>
-              <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
-                Read-only
-              </span>
-              {stale && <StaleBadge />}
-            </div>
-            {isDesktop && (
-              <>
-                <ToolbarButton
-                  icon="content_copy"
-                  onClick={() => output !== null && void copyText(output, 'decoded report')}
-                  disabled={!exportable}
-                  reason={exportReason}
-                >
-                  Copy
-                </ToolbarButton>
-                <ToolbarButton
-                  icon="download"
-                  onClick={download}
-                  disabled={!exportable}
-                  reason={exportReason}
-                >
-                  Download
-                </ToolbarButton>
-              </>
-            )}
-            <ToolbarButton
-              compact
-              icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
-              pressed={expanded}
-              onClick={() => setExpanded((x) => !x)}
-            >
-              {expanded ? 'Collapse' : 'Expand'}
-            </ToolbarButton>
-          </div>
+          {notice?.text}
+        </div>
+
+        <PanelTabs
+          active={tab}
+          onChange={setTab}
+          inputLabel="Encoded JWT"
+          outputLabel="Decoded Token"
+        />
+
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 gap-md lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)] lg:gap-0"
+          data-panels
+        >
           <div
-            className={`relative overflow-y-auto rounded-b-md p-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
-            data-output-wrap
-            data-jwt-output
+            {...panelRole}
+            {...(isDesktop
+              ? { 'aria-label': 'Encoded JWT' }
+              : { id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' })}
+            className={`${panelBase} ${hideInactive('input')} ${dragOver ? 'outline-2 outline-primary' : ''}`}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes('Files')) {
+                e.preventDefault();
+                setDragOver(true);
+              }
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDropCapture={(e) => {
+              const file = e.dataTransfer.files[0];
+              if (!file) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setDragOver(false);
+              void readFile(file);
+            }}
+            data-panel="input"
           >
-            {!decoded ? (
-              <p className="font-mono text-mono-sm text-on-surface-muted">
-                {status === 'invalid'
-                  ? 'Fix the compact JWT error to view decoded header, payload, timestamps, and signature details.'
-                  : 'Decoded JWT Header, Payload JSON, timestamps (exp/iat/nbf), and raw signature will appear here.'}
-              </p>
-            ) : decoded.kind === 'jwe' ? (
-              <div className="flex flex-col gap-md" data-jwt-jwe>
-                <div className="rounded-md border border-border bg-surface-secondary p-md">
-                  <p className="text-title-sm text-on-surface">
-                    Encrypted token (JWE, 5 parts) — cannot decode payload
-                  </p>
-                  <p className="mt-xs text-body-sm text-on-surface-secondary">
-                    This compact token contains five dot-separated JWE segments (protected header,
-                    encrypted key, initialization vector, ciphertext, and authentication tag). Key
-                    material is required to decrypt the payload.
-                  </p>
-                  {(decoded.alg || decoded.enc) && (
-                    <p className="mt-xs font-mono text-mono-sm text-on-surface-muted">
-                      {decoded.alg ? `alg: ${decoded.alg}` : ''}
-                      {decoded.alg && decoded.enc ? ' · ' : ''}
-                      {decoded.enc ? `enc: ${decoded.enc}` : ''}
+            <div className={toolbar}>
+              <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
+                Encoded JWT
+              </span>
+              <ToolbarButton icon="content_paste" onClick={() => void paste()}>
+                Paste
+              </ToolbarButton>
+              <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+                Upload
+              </ToolbarButton>
+              <ToolbarButton icon="description" onClick={() => loadText(sample)}>
+                Sample
+              </ToolbarButton>
+              <ToolbarButton
+                compact
+                icon="delete"
+                onClick={() => {
+                  editorRef.current?.setText('');
+                  editorRef.current?.focus();
+                }}
+                disabled={isEmpty}
+                reason="the input is already empty"
+              >
+                Clear
+              </ToolbarButton>
+              <Disclosure
+                variant="ghost"
+                panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
+                label={
+                  <>
+                    <Icon name="history" size={16} />
+                    <span className="lg:max-xl:sr-only lg:@max-[35rem]:sr-only">History</span>
+                  </>
+                }
+              >
+                <ToolbarButton
+                  icon="undo"
+                  onClick={() => editorRef.current?.undo()}
+                  disabled={!history.canUndo}
+                  reason="nothing to undo"
+                >
+                  Undo
+                </ToolbarButton>
+                <ToolbarButton
+                  icon="redo"
+                  onClick={() => editorRef.current?.redo()}
+                  disabled={!history.canRedo}
+                  reason="nothing to redo"
+                >
+                  Redo
+                </ToolbarButton>
+                <ToolbarButton
+                  icon="delete"
+                  onClick={() => {
+                    onReset();
+                    focusMainAction();
+                  }}
+                >
+                  Clear all and history
+                </ToolbarButton>
+              </Disclosure>
+              <ToolbarButton
+                compact
+                icon="wrap_text"
+                pressed={wrapInput}
+                onClick={() => setWrapInput((w) => !w)}
+              >
+                Wrap
+              </ToolbarButton>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".txt,.jwt,text/plain"
+                className="sr-only"
+                tabIndex={-1}
+                aria-label="Upload a file into Encoded JWT"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void readFile(file);
+                }}
+              />
+            </div>
+            <div className={`relative overflow-hidden rounded-b-md ${editorHeight}`}>
+              <CodeEditor
+                ref={editorRef}
+                errorOffset={firstError?.offset}
+                label="Encoded JWT"
+                language="plain"
+                wrap={wrapInput}
+                dark={dark}
+                placeholder="Paste a 3-part JWS (header.payload.signature) or 5-part JWE token"
+                highlightMaxChars={limits.highlightMaxChars}
+                onChange={onEdit}
+                onCursor={setCursor}
+                onHistory={setHistory}
+                onSubmit={() => runDecode(true)}
+              />
+            </div>
+          </div>
+
+          <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+
+          <div
+            {...panelRole}
+            {...(isDesktop
+              ? { 'aria-label': 'Decoded Token' }
+              : { id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' })}
+            className={`${panelBase} ${hideInactive('output')}`}
+            data-panel="output"
+          >
+            <div className={toolbar}>
+              <div className="flex flex-1 items-center gap-sm">
+                <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
+                  Decoded Token
+                </span>
+                <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+                  Read-only
+                </span>
+                {stale && <StaleBadge />}
+              </div>
+              {isDesktop && (
+                <>
+                  <ToolbarButton
+                    icon="content_copy"
+                    onClick={() => output !== null && void copyText(output, 'decoded report')}
+                    disabled={!exportable}
+                    reason={exportReason}
+                  >
+                    Copy
+                  </ToolbarButton>
+                  <ToolbarButton
+                    icon="download"
+                    onClick={download}
+                    disabled={!exportable}
+                    reason={exportReason}
+                  >
+                    Download
+                  </ToolbarButton>
+                </>
+              )}
+              <ToolbarButton
+                compact
+                icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
+                pressed={expanded}
+                onClick={() => setExpanded((x) => !x)}
+              >
+                {expanded ? 'Collapse' : 'Expand'}
+              </ToolbarButton>
+            </div>
+            <div
+              className={`relative overflow-y-auto rounded-b-md p-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
+              data-output-wrap
+              data-jwt-output
+            >
+              {!decoded ? (
+                <p className="font-mono text-mono-sm text-on-surface-muted">
+                  {status === 'invalid'
+                    ? 'Fix the compact JWT error to view decoded header, payload, timestamps, and signature details.'
+                    : 'Decoded JWT Header, Payload JSON, timestamps (exp/iat/nbf), and raw signature will appear here.'}
+                </p>
+              ) : decoded.kind === 'jwe' ? (
+                <div className="flex flex-col gap-md" data-jwt-jwe>
+                  <div className="rounded-md border border-border bg-surface-secondary p-md">
+                    <p className="text-title-sm text-on-surface">
+                      Encrypted token (JWE, 5 parts) — cannot decode payload
                     </p>
+                    <p className="mt-xs text-body-sm text-on-surface-secondary">
+                      This compact token contains five dot-separated JWE segments (protected header,
+                      encrypted key, initialization vector, ciphertext, and authentication tag). Key
+                      material is required to decrypt the payload.
+                    </p>
+                    {(decoded.alg || decoded.enc) && (
+                      <p className="mt-xs font-mono text-mono-sm text-on-surface-muted">
+                        {decoded.alg ? `alg: ${decoded.alg}` : ''}
+                        {decoded.alg && decoded.enc ? ' · ' : ''}
+                        {decoded.enc ? `enc: ${decoded.enc}` : ''}
+                      </p>
+                    )}
+                  </div>
+                  {decoded.headerJson && (
+                    <section aria-label="Protected Header" className="flex flex-col gap-xs">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-label-md text-on-surface">Protected JOSE Header</h3>
+                        <ToolbarButton
+                          icon="content_copy"
+                          onClick={() =>
+                            decoded.headerJson &&
+                            void copyText(decoded.headerJson, 'protected JOSE header')
+                          }
+                        >
+                          Copy header
+                        </ToolbarButton>
+                      </div>
+                      <pre className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor">
+                        {decoded.headerJson}
+                      </pre>
+                    </section>
                   )}
                 </div>
-                {decoded.headerJson && (
-                  <section aria-label="Protected Header" className="flex flex-col gap-xs">
+              ) : (
+                <div className="flex flex-col gap-md" data-jwt-jws>
+                  <section
+                    aria-label="Token metadata and timestamps"
+                    className="flex flex-col gap-xs"
+                  >
+                    <div className="flex flex-wrap items-center gap-xs">
+                      {decoded.alg && (
+                        <span
+                          className={`rounded-sm border px-xs py-0.5 font-mono text-mono-sm ${decoded.isAlgNone ? badgeTones.warning : badgeTones.neutral}`}
+                        >
+                          alg: {decoded.alg}
+                        </span>
+                      )}
+                      {decoded.typ && (
+                        <span
+                          className={`rounded-sm border px-xs py-0.5 font-mono text-mono-sm ${badgeTones.neutral}`}
+                        >
+                          typ: {decoded.typ}
+                        </span>
+                      )}
+                      <span
+                        className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones[decoded.expirySummary.tone]}`}
+                        data-jwt-expiry
+                      >
+                        {decoded.expirySummary.label}
+                      </span>
+                    </div>
+                    {decoded.claims.length > 0 && (
+                      <dl className="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-sm text-body-sm">
+                        {decoded.claims.map((c) => (
+                          <div
+                            key={c.claim}
+                            className="flex flex-col gap-x-md xl:flex-row xl:items-baseline xl:justify-between"
+                          >
+                            <dt className="font-medium text-on-surface">{c.label}</dt>
+                            <dd className="font-mono text-mono-sm text-on-surface-secondary">
+                              {c.isoUtc ?? c.rawValue} ·{' '}
+                              <span className="font-sans text-label-sm text-on-surface">
+                                {c.statusText}
+                              </span>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </section>
+
+                  <section aria-label="Decoded Header JSON" className="flex flex-col gap-xs">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-label-md text-on-surface">Protected JOSE Header</h3>
+                      <h3 className="text-label-md text-on-surface">Header (JSON)</h3>
                       <ToolbarButton
                         icon="content_copy"
-                        onClick={() =>
-                          decoded.headerJson &&
-                          void copyText(decoded.headerJson, 'protected JOSE header')
-                        }
+                        onClick={() => void copyText(decoded.headerJson, 'header JSON')}
+                        disabled={!exportable}
+                        reason={exportReason}
                       >
                         Copy header
                       </ToolbarButton>
                     </div>
-                    <pre className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor">
+                    <pre
+                      data-jwt-header
+                      className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+                    >
                       {decoded.headerJson}
                     </pre>
                   </section>
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-md" data-jwt-jws>
-                <section
-                  aria-label="Token metadata and timestamps"
-                  className="flex flex-col gap-xs"
-                >
-                  <div className="flex flex-wrap items-center gap-xs">
-                    {decoded.alg && (
-                      <span
-                        className={`rounded-sm border px-xs py-0.5 font-mono text-mono-sm ${decoded.isAlgNone ? badgeTones.warning : badgeTones.neutral}`}
+
+                  <section aria-label="Decoded Payload JSON" className="flex flex-col gap-xs">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-label-md text-on-surface">Payload (Claims JSON)</h3>
+                      <ToolbarButton
+                        icon="content_copy"
+                        onClick={() => void copyText(decoded.payloadJson, 'payload JSON')}
+                        disabled={!exportable}
+                        reason={exportReason}
                       >
-                        alg: {decoded.alg}
-                      </span>
-                    )}
-                    {decoded.typ && (
-                      <span
-                        className={`rounded-sm border px-xs py-0.5 font-mono text-mono-sm ${badgeTones.neutral}`}
-                      >
-                        typ: {decoded.typ}
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones[decoded.expirySummary.tone]}`}
-                      data-jwt-expiry
+                        Copy payload
+                      </ToolbarButton>
+                    </div>
+                    <pre
+                      data-jwt-payload
+                      className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
                     >
-                      {decoded.expirySummary.label}
-                    </span>
-                  </div>
-                  {decoded.claims.length > 0 && (
-                    <dl className="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-sm text-body-sm">
-                      {decoded.claims.map((c) => (
-                        <div
-                          key={c.claim}
-                          className="flex flex-col gap-x-md xl:flex-row xl:items-baseline xl:justify-between"
-                        >
-                          <dt className="font-medium text-on-surface">{c.label}</dt>
-                          <dd className="font-mono text-mono-sm text-on-surface-secondary">
-                            {c.isoUtc ?? c.rawValue} ·{' '}
-                            <span className="font-sans text-label-sm text-on-surface">
-                              {c.statusText}
-                            </span>
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                </section>
+                      {decoded.payloadJson}
+                    </pre>
+                  </section>
 
-                <section aria-label="Decoded Header JSON" className="flex flex-col gap-xs">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-label-md text-on-surface">Header (JSON)</h3>
-                    <ToolbarButton
-                      icon="content_copy"
-                      onClick={() => void copyText(decoded.headerJson, 'header JSON')}
-                      disabled={!exportable}
-                      reason={exportReason}
+                  <section aria-label="Raw Signature" className="flex flex-col gap-xs">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-label-md text-on-surface">
+                        Signature (Base64URL — {decoded.signatureBytes} bytes, not verified)
+                      </h3>
+                    </div>
+                    <pre
+                      data-jwt-signature
+                      className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm break-all whitespace-pre-wrap text-on-editor"
                     >
-                      Copy header
-                    </ToolbarButton>
-                  </div>
-                  <pre
-                    data-jwt-header
-                    className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-                  >
-                    {decoded.headerJson}
-                  </pre>
-                </section>
+                      {decoded.signatureRaw || '(empty — unsecured alg: "none")'}
+                    </pre>
+                  </section>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
 
-                <section aria-label="Decoded Payload JSON" className="flex flex-col gap-xs">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-label-md text-on-surface">Payload (Claims JSON)</h3>
-                    <ToolbarButton
-                      icon="content_copy"
-                      onClick={() => void copyText(decoded.payloadJson, 'payload JSON')}
-                      disabled={!exportable}
-                      reason={exportReason}
-                    >
-                      Copy payload
-                    </ToolbarButton>
-                  </div>
-                  <pre
-                    data-jwt-payload
-                    className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-                  >
-                    {decoded.payloadJson}
-                  </pre>
-                </section>
-
-                <section aria-label="Raw Signature" className="flex flex-col gap-xs">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-label-md text-on-surface">
-                      Signature (Base64URL — {decoded.signatureBytes} bytes, not verified)
-                    </h3>
-                  </div>
-                  <pre
-                    data-jwt-signature
-                    className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm break-all whitespace-pre-wrap text-on-editor"
-                  >
-                    {decoded.signatureRaw || '(empty — unsecured alg: "none")'}
-                  </pre>
-                </section>
+        <div
+          className="flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border bg-surface-secondary px-md py-sm"
+          data-status-bar
+        >
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <span
+              className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm ${badgeTones[badge.tone]}`}
+              data-badge
+            >
+              <Icon name={badge.icon} size={14} />
+              {badge.text}
+            </span>
+          </div>
+          <dl
+            className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${stale ? 'grayscale' : ''}`}
+            data-stats
+          >
+            <div className="flex gap-xs">
+              <dt>Input:</dt>
+              <dd>{isEmpty ? '0 B' : stats ? formatBytes(stats.inputBytes) : '—'}</dd>
+            </div>
+            {stats && (
+              <div className="flex gap-xs">
+                <dt>Time:</dt>
+                <dd>{formatDuration(stats.durationMs)}</dd>
               </div>
             )}
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border bg-surface-secondary px-md py-sm"
-        data-status-bar
-      >
-        <div role="status" aria-live="polite" aria-atomic="true">
-          <span
-            className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm ${badgeTones[badge.tone]}`}
-            data-badge
-          >
-            <Icon name={badge.icon} size={14} />
-            {badge.text}
+          </dl>
+          <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
+            Ln {cursor.line}, Col {cursor.column}
           </span>
         </div>
-        <dl
-          className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${stale ? 'grayscale' : ''}`}
-          data-stats
-        >
-          <div className="flex gap-xs">
-            <dt>Input:</dt>
-            <dd>{isEmpty ? '0 B' : stats ? formatBytes(stats.inputBytes) : '—'}</dd>
-          </div>
-          {stats && (
-            <div className="flex gap-xs">
-              <dt>Time:</dt>
-              <dd>{formatDuration(stats.durationMs)}</dd>
-            </div>
-          )}
-        </dl>
-        <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
-          Ln {cursor.line}, Col {cursor.column}
-        </span>
       </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

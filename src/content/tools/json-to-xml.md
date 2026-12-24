@@ -11,7 +11,7 @@ definition: |-
   Another system may expect different names or attributes. Check its schema or a sample message before you send the result.
 steps:
   - Paste JSON into Input JSON, or upload a .json file.
-  - Under Options, pick the root element, the XML declaration and whether @ keys become attributes.
+  - Pick the root element, the XML declaration and whether @ keys become attributes.
   - Select Convert to XML, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read any notice about renamed keys, then copy or download the XML.
 examples:
@@ -26,9 +26,9 @@ options:
     description: 2 spaces (default), 4 spaces or Compact, which writes the document on one line.
   - name: Root element
     description: root (default), data or document.
-  - name: Include XML declaration
+  - name: XML declaration
     description: On by default. Turn it off when you paste the result into a larger XML document.
-  - name: Map @key fields to attributes
+  - name: '@ keys as attributes'
     description: 'A key such as @id with a simple value becomes id="..." on its parent, and #text becomes the text of that element.'
 errorReference:
   - code: XML_UNSUPPORTED_CHARACTER
@@ -93,7 +93,7 @@ review:
 
 ## Writing attributes
 
-Some systems expect values as attributes. Name those keys with a leading `@` and turn on **Map @key fields to attributes**. This input
+Some systems expect values as attributes. Name those keys with a leading `@` and turn on **@ keys as attributes**. This input
 
 <pre tabindex="0"><code>{"line":{"@sku":"X1","#text":"Widget &amp; tax &lt;v2&gt;"}}</code></pre>
 

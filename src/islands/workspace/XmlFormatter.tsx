@@ -37,7 +37,6 @@ export function XmlFormatter({
         id: 'indent',
         label: 'Indentation',
         default: '2',
-        inlineOnDesktop: true,
         choices: [
           { value: '2', label: '2 spaces' },
           { value: '4', label: '4 spaces' },

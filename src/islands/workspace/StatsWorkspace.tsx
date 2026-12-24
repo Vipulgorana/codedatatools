@@ -223,200 +223,205 @@ export function StatsWorkspace({
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      <div
-        role="group"
-        aria-label="Workspace actions"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          aria-disabled={status === 'processing' ? 'true' : undefined}
-          onClick={() => status !== 'processing' && runAnalysis()}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Workspace actions"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name="text_fields" size={18} />
-          {status === 'processing' ? 'Counting…' : config.processLabel}
-        </button>
-
-        {status === 'processing' && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
+            className={buttonClass('primary', 'md')}
+            aria-disabled={status === 'processing' ? 'true' : undefined}
+            onClick={() => status !== 'processing' && runAnalysis()}
+            data-action="process"
+          >
+            <Icon name="text_fields" size={18} />
+            {status === 'processing' ? 'Counting…' : config.processLabel}
+          </button>
+
+          {status === 'processing' && (
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                runner.cancel();
+                focusMainAction();
+              }}
+            >
+              Cancel
+            </button>
+          )}
+
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={auto}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setAuto(checked);
+                try {
+                  localStorage.setItem(config.autoPreferenceKey, String(checked));
+                } catch {
+                  /* ignore */
+                }
+              }}
+            />
+            <span>Auto-count on input</span>
+          </label>
+
+          <button
+            type="button"
+            className={`${buttonClass('secondary', 'sm')} ml-auto`}
             onClick={() => {
               runner.cancel();
+              setCards([]);
+              setSummaryText('');
+              setJsonText('');
+              setInputBytes(0);
+              setDurationMs(null);
+              setErrorMsg(null);
+              setCopyNote(null);
+              setStatus('empty');
+              setSession((s) => s + 1);
               focusMainAction();
             }}
           >
-            Cancel
+            Reset
           </button>
-        )}
-
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={auto}
-            onChange={(e) => {
-              const checked = e.target.checked;
-              setAuto(checked);
-              try {
-                localStorage.setItem(config.autoPreferenceKey, String(checked));
-              } catch {
-                /* ignore */
-              }
-            }}
-          />
-          <span>Auto-count on input</span>
-        </label>
-
-        <button
-          type="button"
-          className={`${buttonClass('secondary', 'sm')} ml-auto`}
-          onClick={() => {
-            runner.cancel();
-            setCards([]);
-            setSummaryText('');
-            setJsonText('');
-            setInputBytes(0);
-            setDurationMs(null);
-            setErrorMsg(null);
-            setCopyNote(null);
-            setStatus('empty');
-            setSession((s) => s + 1);
-            focusMainAction();
-          }}
-        >
-          Reset
-        </button>
-      </div>
-
-      {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
-
-      <div className="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
-          data-panel="input"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <span className="mr-auto text-label-md text-on-surface">{config.inputLabel}</span>
-            <input
-              ref={fileRef}
-              type="file"
-              aria-label={`Upload ${config.inputLabel} file`}
-              accept={config.accept}
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => void handleFileUpload(e.target.files?.[0])}
-            />
-            <ToolbarButton icon="content_paste" onClick={() => void handlePaste()}>
-              Paste
-            </ToolbarButton>
-            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-              Upload
-            </ToolbarButton>
-            <ToolbarButton
-              icon="description"
-              onClick={() => editorRef.current?.setText(config.sampleInput)}
-            >
-              Sample
-            </ToolbarButton>
-            <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
-              Clear
-            </ToolbarButton>
-            <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
-              Wrap
-            </ToolbarButton>
-          </div>
-          <div className="h-[min(48dvh,380px)]">
-            <CodeEditor
-              ref={editorRef}
-              label={config.inputLabel}
-              language="plain"
-              wrap={wrap}
-              dark={dark}
-              placeholder={config.inputPlaceholder}
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={() => scheduleIfAuto()}
-              onSubmit={() => runAnalysis()}
-            />
-          </div>
         </div>
 
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-surface-secondary"
-          data-panel="output"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
-            <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md text-on-surface">
-              {config.outputLabel}
-              {stale && <StaleBadge />}
-            </span>
-            <ToolbarButton
-              icon="content_copy"
-              disabled={cards.length === 0 || stale}
-              reason={exportReason}
-              onClick={() => void handleCopy()}
-            >
-              Copy summary
-            </ToolbarButton>
-            <ToolbarButton
-              icon="download"
-              disabled={!jsonText || stale}
-              reason={exportReason}
-              onClick={handleDownload}
-            >
-              Download JSON
-            </ToolbarButton>
+        {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
+
+        <div className="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div
+            className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+            data-panel="input"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
+              <span className="mr-auto text-label-md text-on-surface">{config.inputLabel}</span>
+              <input
+                ref={fileRef}
+                type="file"
+                aria-label={`Upload ${config.inputLabel} file`}
+                accept={config.accept}
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => void handleFileUpload(e.target.files?.[0])}
+              />
+              <ToolbarButton icon="content_paste" onClick={() => void handlePaste()}>
+                Paste
+              </ToolbarButton>
+              <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+                Upload
+              </ToolbarButton>
+              <ToolbarButton
+                icon="description"
+                onClick={() => editorRef.current?.setText(config.sampleInput)}
+              >
+                Sample
+              </ToolbarButton>
+              <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
+                Clear
+              </ToolbarButton>
+              <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
+                Wrap
+              </ToolbarButton>
+            </div>
+            <div className="h-[min(48dvh,380px)]">
+              <CodeEditor
+                ref={editorRef}
+                label={config.inputLabel}
+                language="plain"
+                wrap={wrap}
+                dark={dark}
+                placeholder={config.inputPlaceholder}
+                highlightMaxChars={limits.highlightMaxChars}
+                onChange={() => scheduleIfAuto()}
+                onSubmit={() => runAnalysis()}
+              />
+            </div>
           </div>
 
-          <div className="flex flex-1 flex-col gap-md p-md">
-            {cards.length === 0 ? (
-              <p className="text-body-sm text-on-surface-muted">
-                Enter text or load Sample, then click {config.processLabel}.
+          <div
+            className="flex min-w-0 flex-col rounded-md border border-border bg-surface-secondary"
+            data-panel="output"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
+              <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md text-on-surface">
+                {config.outputLabel}
+                {stale && <StaleBadge />}
+              </span>
+              <ToolbarButton
+                icon="content_copy"
+                disabled={cards.length === 0 || stale}
+                reason={exportReason}
+                onClick={() => void handleCopy()}
+              >
+                Copy summary
+              </ToolbarButton>
+              <ToolbarButton
+                icon="download"
+                disabled={!jsonText || stale}
+                reason={exportReason}
+                onClick={handleDownload}
+              >
+                Download JSON
+              </ToolbarButton>
+            </div>
+
+            <div className="flex flex-1 flex-col gap-md p-md">
+              {cards.length === 0 ? (
+                <p className="text-body-sm text-on-surface-muted">
+                  Enter text or load Sample, then click {config.processLabel}.
+                </p>
+              ) : (
+                <dl className={`grid grid-cols-2 gap-sm ${stale ? 'grayscale' : ''}`}>
+                  {cards.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex flex-col gap-xs rounded-base border border-border bg-surface p-sm"
+                      data-stat-id={c.id}
+                    >
+                      <dt className="text-label-sm text-on-surface-secondary">{c.label}</dt>
+                      <dd className="font-mono text-title-md text-on-surface tabular-nums">
+                        {c.value}
+                      </dd>
+                      {c.hint && <dd className="text-body-sm text-on-surface-muted">{c.hint}</dd>}
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              <p className="mt-auto text-body-sm text-on-surface-secondary">
+                {config.assumptionNote}
               </p>
-            ) : (
-              <dl className={`grid grid-cols-2 gap-sm ${stale ? 'grayscale' : ''}`}>
-                {cards.map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex flex-col gap-xs rounded-base border border-border bg-surface p-sm"
-                    data-stat-id={c.id}
-                  >
-                    <dt className="text-label-sm text-on-surface-secondary">{c.label}</dt>
-                    <dd className="font-mono text-title-md text-on-surface tabular-nums">
-                      {c.value}
-                    </dd>
-                    {c.hint && <dd className="text-body-sm text-on-surface-muted">{c.hint}</dd>}
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            <p className="mt-auto text-body-sm text-on-surface-secondary">
-              {config.assumptionNote}
-            </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
-        <span
-          role="status"
-          aria-live="polite"
-          className={`rounded-sm border px-xs py-0.5 text-label-sm ${
-            status === 'success' ? badgeTones.success : badgeTones.neutral
-          }`}
-        >
-          {statusText}
-        </span>
-        <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
-        {durationMs !== null && (
-          <span className="font-mono tabular-nums">Time: {formatDuration(durationMs)}</span>
-        )}
-        <span role="status" className={copyNote ? 'ml-auto text-label-md text-primary' : 'sr-only'}>
-          {copyNote}
-        </span>
+        <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
+          <span
+            role="status"
+            aria-live="polite"
+            className={`rounded-sm border px-xs py-0.5 text-label-sm ${
+              status === 'success' ? badgeTones.success : badgeTones.neutral
+            }`}
+          >
+            {statusText}
+          </span>
+          <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
+          {durationMs !== null && (
+            <span className="font-mono tabular-nums">Time: {formatDuration(durationMs)}</span>
+          )}
+          <span
+            role="status"
+            className={copyNote ? 'ml-auto text-label-md text-primary' : 'sr-only'}
+          >
+            {copyNote}
+          </span>
+        </div>
       </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

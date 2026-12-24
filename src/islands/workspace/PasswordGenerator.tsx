@@ -39,13 +39,15 @@ export function PasswordGenerator({ name }: { name: string; sample: string; slug
       {
         type: 'checkbox',
         id: 'excludeAmbiguous',
-        label: 'Exclude ambiguous (0 O o 1 l I |)',
+        label: 'Exclude ambiguous',
+        hint: 'Leaves out 0 O o 1 l I and |, which look alike.',
         default: false,
       },
       {
         type: 'checkbox',
         id: 'requireEachClass',
-        label: 'Require at least one from each selected class',
+        label: 'Use every type',
+        hint: 'Each password has at least one character of every type that is on.',
         default: true,
       },
     ],

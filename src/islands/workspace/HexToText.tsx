@@ -31,7 +31,6 @@ export function HexToText({ name, sample, slug }: { name: string; sample: string
         id: 'direction',
         label: 'Direction',
         default: 'to-text',
-        inlineOnDesktop: true,
         choices: [
           { value: 'to-text', label: 'Hex to text' },
           { value: 'to-hex', label: 'Text to hex' },
@@ -51,7 +50,8 @@ export function HexToText({ name, sample, slug }: { name: string; sample: string
       {
         type: 'select',
         id: 'invalid',
-        label: 'Bytes that are not UTF-8',
+        label: 'Invalid bytes',
+        hint: 'What to do with bytes that are not UTF-8 text.',
         default: 'error',
         choices: [
           { value: 'error', label: 'Stop with an error' },

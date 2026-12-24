@@ -11,7 +11,7 @@ definition: |-
   It cannot see rules. A sample does not say that an age is never negative or that a status has only three values. Read the result, correct it, and then use it.
 steps:
   - Paste a typical document into Sample JSON, or upload a .json file. A sample with all optional parts gives the best result.
-  - If you have several documents, put them in one list and turn on Top-level list holds samples.
+  - If you have several documents, put them in one list and turn on List holds samples.
   - Select Generate Schema.
   - Read the warnings. They mark places where the sample was not enough, such as an empty list.
   - Add your own rules, then test the schema with documents that should pass and fail.
@@ -42,7 +42,7 @@ options:
     description: On by default. Adds date-time, date, email, uuid, ipv4 or uri when every text in that place has the format.
   - name: Refuse unknown names
     description: Off by default. Adds additionalProperties false to every object, so that names missing from the sample are errors.
-  - name: Top-level list holds samples
+  - name: List holds samples
     description: Off by default. Each item of the outer list is one sample, and the schema describes one item instead of the list.
 errorReference:
   - code: SCHEMA_GEN_ONLY_NULL
@@ -52,7 +52,7 @@ errorReference:
   - code: SCHEMA_GEN_MIXED_TYPES
     description: 'Warning. The same place holds values of different types. This can be intended, or a mistake in the data.'
   - code: SCHEMA_GEN_NO_SAMPLES
-    description: 'Top-level list holds samples is on, but the document is not a list or the list is empty.'
+    description: 'List holds samples is on, but the document is not a list or the list is empty.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. An object repeats a name. The schema describes the last value.'
   - code: JSON_UNEXPECTED_CHARACTER

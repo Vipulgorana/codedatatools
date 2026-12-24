@@ -76,7 +76,7 @@ test('json-diff: two independent editors, structural comparison, step navigation
   await expect(ws.locator('[data-diff-results]')).toContainText('~ Changed');
   await expect(ws.locator('[data-diff-results]')).toContainText('$.precision');
 
-  await page.getByLabel('Numeric comparison mode').selectOption('numeric-value');
+  await page.getByLabel('Numbers', { exact: true }).selectOption('numeric-value');
   await expect(ws.locator('[data-diff-results]')).not.toContainText('$.precision');
 
   if (info.project.name === 'chromium' || info.project.name === 'chromium-mobile') {

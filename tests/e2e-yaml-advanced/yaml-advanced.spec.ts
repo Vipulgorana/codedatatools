@@ -82,7 +82,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   if (SHOTS && info.project.name === 'chromium') mkdirSync(yfDir, { recursive: true });
   await gotoAndAssertCsp(page, '/yaml-formatter', 'YAML Formatter');
   await expect(page.locator('[data-panel="input"] .cm-content')).toBeAttached();
-  await expect(page.getByRole('checkbox', { name: /Auto-process/i })).not.toBeChecked();
+  await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
   await page.locator('[data-panel="input"] input[type=file]').setInputFiles({
     name: 'sample.yaml',
     mimeType: 'text/yaml',

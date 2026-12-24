@@ -257,3 +257,7 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## Site-wide content pass (branch `content/site-wide-editorial-improvements`)
 - **Merged (2026-12-23):** all 46 tool pages audited, PR 38 merged with the founder's OK. Status per page, engine defects and open sign-off: `docs/content-audit-progress.md`.
+
+## Tool options in view (branch `claude/project-thread-vikziv`)
+- **Design (approved 2026-12-24):** the founder chose the panel for three or more options, the row for one or two, and the sheet on phones (ADR-061, `docs/DESIGN.md §5.6a`).
+- **Implementation and tests (Done, 2026-12-24):** all tool workspaces; new tests in `tests/e2e-json-tools/settings.spec.ts`. Still to check by hand: the sheet on a real iPhone.

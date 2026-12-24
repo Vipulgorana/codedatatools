@@ -1,4 +1,5 @@
 import { test, expect } from '../e2e/fixtures';
+import { clearAll } from '../support/settings';
 test('measure end-to-end processing at configured limits', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'Chromium CDP measurement');
   test.setTimeout(240000);
@@ -54,8 +55,7 @@ test('measure end-to-end processing at configured limits', async ({ page }, info
       });
       await expect(ws).toHaveAttribute('data-status', valid ? 'success' : 'invalid');
       const used = await heap();
-      await page.getByText('Options', { exact: true }).first().click();
-      await page.getByRole('button', { name: 'Reset and discard undo history' }).click();
+      await clearAll(page);
       await expect(ws).toHaveAttribute('data-status', 'empty');
       console.log(
         'MINIFIER_BENCH',

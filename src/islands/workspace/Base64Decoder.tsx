@@ -38,13 +38,15 @@ export function Base64Decoder({
       {
         type: 'checkbox',
         id: 'autoDetectUrlSafe',
-        label: 'Auto-detect URL-safe (- _) and unpadded Base64URL',
+        label: 'Detect URL-safe',
+        hint: 'Also accepts - and _ and text without = at the end.',
         default: true,
       },
       {
         type: 'checkbox',
         id: 'ignoreWhitespace',
-        label: 'Ignore whitespace (spaces and line breaks)',
+        label: 'Ignore whitespace',
+        hint: 'Skips spaces and line breaks.',
         default: false,
       },
     ],

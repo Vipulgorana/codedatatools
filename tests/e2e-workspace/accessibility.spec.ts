@@ -123,6 +123,11 @@ for (const id of TOOLS) {
   });
 }
 
+async function showInput(page: Page) {
+  const tab = page.getByRole('tab').first();
+  if (await tab.isVisible()) await tab.click();
+}
+
 test.describe('focus stays put when the focused control disappears', () => {
   test('cancelling a run', async ({ page }) => {
     await page.goto('/dev/workspace');
@@ -134,10 +139,11 @@ test.describe('focus stays put when the focused control disappears', () => {
   });
 
   for (const id of ['json-minifier', 'jwt-decoder'])
-    test(`resetting ${id} from its Options popover`, async ({ page }) => {
+    test(`resetting ${id} from its History menu`, async ({ page }) => {
       await runSample(page, id);
-      await workspace(page).locator('summary', { hasText: 'Options' }).press('Enter');
-      await page.getByRole('button', { name: /^Reset/ }).press('Enter');
+      await showInput(page);
+      await workspace(page).locator('summary', { hasText: 'History' }).press('Enter');
+      await page.getByRole('button', { name: 'Clear all and history' }).press('Enter');
       await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
       await expect(mainAction(page)).toBeFocused();
     });
@@ -161,15 +167,16 @@ test.describe('focus stays put when the focused control disappears', () => {
 
 test('a toolbar popover closes on Escape and when focus leaves it', async ({ page }) => {
   await runSample(page, 'json-minifier');
-  const popover = workspace(page).locator('details', { hasText: 'Options' });
+  await showInput(page);
+  const popover = workspace(page).locator('details', { hasText: 'History' });
   const summary = popover.locator('summary');
   await summary.press('Enter');
-  await popover.getByRole('button').focus();
+  await popover.getByRole('button').last().focus();
   await page.keyboard.press('Escape');
   await expect(popover).not.toHaveAttribute('open');
   await expect(summary).toBeFocused();
   await summary.press('Enter');
-  await popover.getByRole('button').focus();
+  await popover.getByRole('button').last().focus();
   await page.keyboard.press('Tab');
   await expect(popover).not.toHaveAttribute('open');
 });
@@ -214,7 +221,7 @@ test('results that are out of date cannot be exported', async ({ page }) => {
 
 test('text diff does not show insertions by colour alone', async ({ page }) => {
   await runSample(page, 'text-diff');
-  await page.getByLabel('Diff granularity').selectOption('word');
+  await page.getByLabel('Granularity', { exact: true }).selectOption('word');
   await expect(page.locator('ins').first()).toHaveCSS('text-decoration-line', 'underline');
   await expect(page.locator('del').first()).toHaveCSS('text-decoration-line', 'line-through');
 });

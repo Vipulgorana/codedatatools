@@ -30,7 +30,6 @@ export function JsonToCsv({ name, sample, slug }: { name: string; sample: string
         id: 'delimiter',
         label: 'Delimiter',
         default: ',',
-        inlineOnDesktop: true,
         choices: [
           { value: ',', label: 'Comma (,)' },
           { value: ';', label: 'Semicolon (;)' },
@@ -47,11 +46,18 @@ export function JsonToCsv({ name, sample, slug }: { name: string; sample: string
           { value: 'json', label: 'Keep compact JSON string' },
         ],
       },
-      { type: 'checkbox', id: 'includeHeader', label: 'Include header row', default: true },
+      {
+        type: 'checkbox',
+        id: 'includeHeader',
+        label: 'Header row',
+        hint: 'Writes the field names as the first row.',
+        default: true,
+      },
       {
         type: 'checkbox',
         id: 'protectFormulas',
-        label: "Prefix formula cells (=, +, -, @) with '",
+        label: 'Protect formulas',
+        hint: 'Adds an apostrophe before cells that start with =, +, - or @, so that a spreadsheet does not run them.',
         default: false,
       },
     ],

@@ -19,7 +19,7 @@ options:
     description: Writes a space or nothing between bytes in Text to hex.
   - name: Uppercase hex digits
     description: Writes A to F instead of a to f in Text to hex.
-  - name: Bytes that are not UTF-8
+  - name: Invalid bytes
     description: Reports the first invalid byte as an error, or continues and marks invalid bytes with �.
   - name: Auto-process on input
     description: Off on first visit. When it is on, edits up to 512 KiB are converted as you type.

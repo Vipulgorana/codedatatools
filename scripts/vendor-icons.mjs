@@ -47,6 +47,7 @@ const ICONS = [
   'password',
   'redo',
   'regular_expression',
+  'restart_alt',
   'schedule',
   'schema',
   'search',

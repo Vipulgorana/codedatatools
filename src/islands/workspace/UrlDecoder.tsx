@@ -29,7 +29,8 @@ export function UrlDecoder({ name, sample, slug }: { name: string; sample: strin
       {
         type: 'checkbox',
         id: 'plusForSpace',
-        label: 'Treat "+" as space (application/x-www-form-urlencoded)',
+        label: 'Treat "+" as space',
+        hint: 'For data sent by an HTML form.',
         default: false,
       },
     ],

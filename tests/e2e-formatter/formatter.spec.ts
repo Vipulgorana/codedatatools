@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
+import { chooseSetting, clearAll, switchSetting } from '../support/settings';
 
 test('draft candidate, strict CSP, indentation options, errors, limits, reset and prefs', async ({
   page,
@@ -132,33 +133,19 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   const dlPath = await dl.path();
   expect((await readFile(dlPath)).toString('utf8')).toContain('\n  "service": "billing",');
 
-  // Indentation options: desktop toolbar inline vs. narrow-screen Options popover (no duplicate DOM controls)
+  // Indentation: in the options row on desktop, in the Settings sheet on a phone (one control only)
+
   const indentSelect = page.getByLabel('Indentation');
   await expect(indentSelect).toHaveCount(1);
-  if (isNarrow) {
-    await page.getByText('Options', { exact: true }).first().click();
-    await expect(indentSelect).toBeVisible();
-    await expect(indentSelect).toHaveValue('2');
-    await indentSelect.selectOption('4');
-    await page.getByText('Options', { exact: true }).first().click();
-  } else {
-    const toolbar = page.getByRole('group', { name: 'Processing' });
-    await expect(toolbar.getByLabel('Indentation')).toBeVisible();
-    await expect(toolbar.getByLabel('Indentation')).toHaveValue('2');
-    await toolbar.getByLabel('Indentation').selectOption('4');
-  }
+  await expect(indentSelect).toHaveValue('2');
+  if (isNarrow) await expect(page.locator('[data-settings-open]')).toContainText('2 spaces');
+  else await expect(indentSelect).toBeVisible();
+  await chooseSetting(page, 'Indentation', '4');
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   await expect(outputEditor).toContainText('    "service": "billing"');
 
-  if (isNarrow) {
-    await page.getByText('Options', { exact: true }).first().click();
-    await indentSelect.selectOption('tab');
-    await page.getByText('Options', { exact: true }).first().click();
-  } else {
-    await expect(indentSelect).toHaveCount(1);
-    await indentSelect.selectOption('tab');
-  }
+  await chooseSetting(page, 'Indentation', 'tab');
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   await expect(outputEditor).toContainText('\t"service": "billing"');
@@ -234,9 +221,8 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   );
 
   // Explicit auto-process persistence and Reset session cleanup
-  await auto.check();
-  await page.getByText('Options', { exact: true }).first().click();
-  await page.getByRole('button', { name: 'Reset and discard undo history' }).click();
+  await switchSetting(page, 'Auto-process on input');
+  await clearAll(page);
   await expect(ws).toHaveAttribute('data-status', 'empty');
   await page.reload();
   await expect(auto).toBeChecked();

@@ -226,7 +226,7 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
       at(
         'info',
         'CSV_DELIMITER_DETECTED',
-        `Read the input as ${DELIMITER_NAMES[sep] ?? sep}-separated. Choose a delimiter in Options if that is wrong.`,
+        `Read the input as ${DELIMITER_NAMES[sep] ?? sep}-separated. Choose another Delimiter if that is wrong.`,
         start,
       ),
     );

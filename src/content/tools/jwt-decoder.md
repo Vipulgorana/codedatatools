@@ -24,8 +24,8 @@ examples:
 options:
   - name: Auto-process on input
     description: Off on first visit, so a pasted token is decoded when you ask.
-  - name: Reset and discard undo history
-    description: Under Options. Removes the token, the result and the editor history.
+  - name: Clear all and history
+    description: In the History menu. Removes the token, the result and the editor history.
 errorReference:
   - code: JWT_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'

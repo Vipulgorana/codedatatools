@@ -11,7 +11,7 @@ definition: |-
   By default the result has no surrounding quotes, ready to paste between quotes that are already in your file.
 steps:
   - Paste your text into Plain text input, or upload a .txt file.
-  - Turn on Wrap output in double quotes under Options if you need a complete string value.
+  - Turn on Wrap in double quotes if you need a complete string value.
   - Select Escape JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy the result and paste it into your JSON.
 examples:
@@ -27,11 +27,11 @@ examples:
       WHERE role = "admin";
     note: 'The line breaks survive as \n, so the program that reads the JSON gets the query on three lines again.'
 options:
-  - name: Wrap output in double quotes
+  - name: Wrap in double quotes
     description: Adds the opening and closing quote, so the result is a JSON value by itself.
-  - name: Escape non-ASCII as \uXXXX
+  - name: Escape non-ASCII
     description: Writes characters such as é or € as codes, for systems that only accept ASCII. An emoji becomes two codes.
-  - name: Escape forward slash (\/)
+  - name: Escape forward slash
     description: Writes / as \/. JSON does not require it, but it stops the text </script> from ending a script block in an HTML page.
 errorReference:
   - code: INPUT_UNPAIRED_SURROGATE
@@ -61,7 +61,7 @@ With the default settings, paste between the quotes of an existing value:
 
 <pre tabindex="0"><code>"query": "SELECT name\nFROM users"</code></pre>
 
-With **Wrap output in double quotes**, paste directly after the colon. Doing both gives two quotes in a row, which is invalid JSON.
+With **Wrap in double quotes**, paste directly after the colon. Doing both gives two quotes in a row, which is invalid JSON.
 
 To avoid the `\n` marks in a long query, put it on one line with the [SQL Minifier](/sql-minifier) before you escape it.
 
@@ -71,7 +71,7 @@ Escaping does not make text safe to run. A query that is escaped for JSON can st
 
 **The file is invalid after pasting.** Check for a missing or doubled quote at each end of the value. The [JSON Validator](/json-validator) shows the line and column.
 
-**A `</script>` in the value breaks an HTML page.** Turn on **Escape forward slash (\/)**. The string still reads back as `</script>`.
+**A `</script>` in the value breaks an HTML page.** Turn on **Escape forward slash**. The string still reads back as `</script>`.
 
 **Warning `INPUT_UNPAIRED_SURROGATE`.** The text holds half of a character, often because it was cut at a fixed length. Copy it again from the source.
 

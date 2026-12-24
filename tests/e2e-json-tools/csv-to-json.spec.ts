@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting } from '../support/settings';
 
 test('csv-to-json: conversion, options, warnings, errors, download, mobile width and axe', async ({
   page,
@@ -48,9 +49,7 @@ test('csv-to-json: conversion, options, warnings, errors, download, mobile width
     { a: '<img src=x onerror=window.__cdtXss=1>', b: 2, column_3: 3 },
   ]);
 
-  const shape = page.getByLabel('Rows as');
-  if (!(await shape.isVisible())) await page.locator('summary', { hasText: 'Options' }).click();
-  await shape.selectOption('arrays');
+  await chooseSetting(page, 'Rows as', 'arrays');
   await convert.click();
   await expect(output).toContainText('"a"');
   await expect(output).not.toContainText('column_3');

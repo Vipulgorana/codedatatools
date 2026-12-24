@@ -9,7 +9,7 @@ definition: |-
   It is a conservative minifier. Colors are not shortened, 0px stays 0px, and duplicate rules are not merged. Test the result before you publish it, as with any build step.
 steps:
   - Paste your CSS into Input CSS, or upload a .css file.
-  - Leave Safe restructure cleanup off for the first run. It is under Options.
+  - Leave Safe restructure cleanup off for the first run.
   - Select Minify CSS, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Compare the size in the status bar, then copy the result or download it. An uploaded theme.css is saved as theme.min.css.
 examples:

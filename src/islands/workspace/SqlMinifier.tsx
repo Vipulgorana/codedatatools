@@ -39,7 +39,6 @@ export function SqlMinifier({
         id: 'dialect',
         label: 'Dialect',
         default: 'standard',
-        inlineOnDesktop: true,
         choices: [
           { value: 'standard', label: 'Standard SQL' },
           { value: 'postgresql', label: 'PostgreSQL' },
@@ -50,7 +49,8 @@ export function SqlMinifier({
       {
         type: 'checkbox',
         id: 'removeComments',
-        label: 'Remove comments (keeps optimizer hints)',
+        label: 'Remove comments',
+        hint: 'Optimizer hints are kept.',
         default: true,
       },
     ],

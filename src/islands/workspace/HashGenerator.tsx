@@ -40,7 +40,6 @@ export function HashGenerator({
         id: 'algorithm',
         label: 'Algorithm',
         default: 'sha256',
-        inlineOnDesktop: true,
         choices: [
           { value: 'sha256', label: 'SHA-256' },
           { value: 'sha384', label: 'SHA-384' },

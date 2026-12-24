@@ -396,354 +396,362 @@ export function TreeWorkspace<T extends PackedTree>({
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      <div
-        role="group"
-        aria-label="Processing"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          aria-disabled={inputLen === 0 || status === 'processing' ? 'true' : undefined}
-          onClick={() => inputLen > 0 && status !== 'processing' && runParse(true)}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Processing"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name="account_tree" size={18} />
-          {status === 'processing' ? 'Building tree…' : config.processLabel}
-        </button>
-        {status === 'processing' && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
+            className={buttonClass('primary', 'md')}
+            aria-disabled={inputLen === 0 || status === 'processing' ? 'true' : undefined}
+            onClick={() => inputLen > 0 && status !== 'processing' && runParse(true)}
+            data-action="process"
+          >
+            <Icon name="account_tree" size={18} />
+            {status === 'processing' ? 'Building tree…' : config.processLabel}
+          </button>
+          {status === 'processing' && (
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                runner.cancel();
+                focusMainAction();
+              }}
+            >
+              <Icon name="close" size={18} />
+              Cancel
+            </button>
+          )}
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={auto}
+              onChange={(e) => {
+                setAuto(e.target.checked);
+                try {
+                  localStorage.setItem(config.autoPreferenceKey, String(e.target.checked));
+                } catch {
+                  /* ignore storage restrictions */
+                }
+              }}
+            />
+            <span>Auto-process on input</span>
+          </label>
+          <button
+            type="button"
+            className={`${buttonClass('secondary', 'sm')} ml-auto`}
             onClick={() => {
               runner.cancel();
+              setTree(null);
+              setDiagnostics([]);
+              setStats(null);
+              setStatus('empty');
+              setSearch('');
+              setSession((s) => s + 1);
               focusMainAction();
             }}
           >
-            <Icon name="close" size={18} />
-            Cancel
+            <Icon name="undo" size={16} />
+            Reset session
           </button>
-        )}
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={auto}
-            onChange={(e) => {
-              setAuto(e.target.checked);
-              try {
-                localStorage.setItem(config.autoPreferenceKey, String(e.target.checked));
-              } catch {
-                /* ignore storage restrictions */
-              }
-            }}
-          />
-          <span>Auto-process on input</span>
-        </label>
-        <button
-          type="button"
-          className={`${buttonClass('secondary', 'sm')} ml-auto`}
-          onClick={() => {
-            runner.cancel();
-            setTree(null);
-            setDiagnostics([]);
-            setStats(null);
-            setStatus('empty');
-            setSearch('');
-            setSession((s) => s + 1);
-            focusMainAction();
-          }}
-        >
-          <Icon name="undo" size={16} />
-          Reset session
-        </button>
-      </div>
-
-      <div
-        role="status"
-        className={
-          notice
-            ? 'rounded-md border border-border bg-surface-secondary px-md py-sm text-body-sm'
-            : 'sr-only'
-        }
-      >
-        {notice}
-      </div>
-
-      <Announcer message={firstError || failureMsg ? '' : (warnings[0]?.message ?? '')} />
-      {(firstError || failureMsg || warnings.length > 0) && (
-        <div
-          role={firstError || failureMsg ? 'alert' : undefined}
-          className={`flex flex-wrap items-center justify-between gap-sm rounded-md border px-md py-sm text-body-sm ${firstError || failureMsg ? badgeTones.error : badgeTones.warning}`}
-        >
-          <span>
-            {firstError
-              ? `Error at line ${firstError.line}, column ${firstError.column}: ${firstError.message}`
-              : (failureMsg ?? warnings[0]?.message)}
-          </span>
-          {firstError && (
-            <button
-              type="button"
-              className={buttonClass('secondary', 'sm')}
-              onClick={() => {
-                setTab('input');
-                window.requestAnimationFrame(() => editorRef.current?.jumpTo(firstError.offset));
-              }}
-            >
-              Jump to line {firstError.line}, col {firstError.column}
-            </button>
-          )}
-        </div>
-      )}
-
-      <PanelTabs
-        active={tab}
-        onChange={setTab}
-        inputLabel={inputLabel}
-        outputLabel={`${config.format} Tree`}
-      />
-
-      <div
-        ref={gridRef}
-        className="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,var(--cdt-split,46%))_8px_minmax(0,1fr)] lg:gap-0"
-        data-workspace-grid
-      >
-        <div
-          {...(!isDesktop
-            ? { role: 'tabpanel', id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' }
-            : {})}
-          className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'input' ? '' : 'max-lg:hidden'}`}
-          data-panel="input"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <span className="mr-auto text-label-md text-on-surface max-lg:hidden">
-              {inputLabel}
-            </span>
-            <input
-              ref={fileRef}
-              type="file"
-              aria-label={`Upload ${config.format} file`}
-              accept={config.accept}
-              className="sr-only"
-              tabIndex={-1}
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (!f) return;
-                const big = checkFileSize(f.size, limits.hardBytes);
-                if (big) return setFailureMsg(big.message);
-                const decoded = decodeUtf8(new Uint8Array(await f.arrayBuffer()));
-                if (!decoded.ok) return setFailureMsg(decoded.message);
-                editorRef.current?.setText(decoded.text);
-                setTab('input');
-              }}
-            />
-            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-              Upload
-            </ToolbarButton>
-            <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
-              Sample
-            </ToolbarButton>
-            <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
-              Clear
-            </ToolbarButton>
-            <ToolbarButton
-              icon="wrap_text"
-              pressed={wrapInput}
-              onClick={() => setWrapInput((w) => !w)}
-            >
-              Wrap
-            </ToolbarButton>
-          </div>
-          <div className={expandedPane ? 'h-[min(85dvh,1000px)]' : 'h-[min(52dvh,460px)]'}>
-            <CodeEditor
-              ref={editorRef}
-              errorOffset={firstError?.offset}
-              label={inputLabel}
-              language={config.language}
-              wrap={wrapInput}
-              dark={dark}
-              placeholder={config.inputPlaceholder}
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={(info) => handleEdit(info.length)}
-              onCursor={setCursor}
-              onHistory={setHistory}
-              onSubmit={() => runParse(true)}
-            />
-          </div>
         </div>
 
-        <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
-
         <div
-          {...(!isDesktop
-            ? { role: 'tabpanel', id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' }
-            : {})}
-          className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'output' ? '' : 'max-lg:hidden'} ${stale ? 'grayscale' : ''}`}
-          data-panel="output"
+          role="status"
+          className={
+            notice
+              ? 'rounded-md border border-border bg-surface-secondary px-md py-sm text-body-sm'
+              : 'sr-only'
+          }
         >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <input
-              type="search"
-              aria-label={`Filter ${config.format} tree`}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={config.filterPlaceholder}
-              className="h-control min-w-[160px] flex-1 rounded-base border border-border-input bg-surface px-sm text-body-sm text-on-surface"
-            />
-            {stale && <StaleBadge />}
-            <ToolbarButton icon="arrow_forward" onClick={expandLevel} disabled={!tree}>
-              Expand level
-            </ToolbarButton>
-            <ToolbarButton
-              icon="keyboard_arrow_down"
-              onClick={() => tree && setExpandedIds(new Set([tree.rootId]))}
-              disabled={!tree}
-            >
-              Collapse
-            </ToolbarButton>
-            <ToolbarButton
-              icon={expandedPane ? 'fullscreen_exit' : 'fullscreen'}
-              pressed={expandedPane}
-              onClick={() => setExpandedPane((x) => !x)}
-            >
-              {expandedPane ? 'Shrink' : 'Expand'}
-            </ToolbarButton>
-          </div>
+          {notice}
+        </div>
 
+        <Announcer message={firstError || failureMsg ? '' : (warnings[0]?.message ?? '')} />
+        {(firstError || failureMsg || warnings.length > 0) && (
           <div
-            className={`flex flex-col overflow-hidden rounded-b-md ${expandedPane ? 'h-[min(85dvh,1000px)]' : 'h-[min(52dvh,460px)]'}`}
+            role={firstError || failureMsg ? 'alert' : undefined}
+            className={`flex flex-wrap items-center justify-between gap-sm rounded-md border px-md py-sm text-body-sm ${firstError || failureMsg ? badgeTones.error : badgeTones.warning}`}
           >
-            {tree ? (
-              <>
-                <div
-                  ref={treeRef}
-                  role="tree"
-                  aria-label={`${config.format} structure tree`}
-                  className="flex-1 overflow-y-auto p-sm font-mono text-mono-sm text-on-editor"
-                  data-tree
-                >
-                  {flatRows.map((row, idx) => {
-                    const isSel = selectedNode?.id === row.id;
-                    return (
-                      <div
-                        key={row.id}
-                        data-node-id={row.id}
-                        role="treeitem"
-                        aria-level={row.depth + 1}
-                        aria-selected={isSel}
-                        aria-expanded={row.hasChildren ? row.isExpanded : undefined}
-                        tabIndex={row.id === tabStopId ? 0 : -1}
-                        onClick={() => {
-                          setSelectedId(row.id);
-                          if (row.hasChildren) toggleExpand(row.id);
-                        }}
-                        onKeyDown={(e) => handleTreeKey(e, idx, row)}
-                        className={`flex cursor-pointer min-h-6 items-center gap-xs rounded-sm px-xs py-0.5 ${isSel ? 'bg-primary-container text-on-primary-container' : 'hover:bg-surface-secondary'}`}
-                      >
-                        <span
-                          className={`shrink-0 whitespace-pre select-none ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
-                        >
-                          {'  '.repeat(row.depth)}
-                          {row.hasChildren ? (row.isExpanded ? '▾ ' : '▸ ') : '· '}
-                        </span>
-                        <span
-                          className={`font-semibold ${row.label.length <= 24 ? 'whitespace-nowrap' : ''} ${isSel ? 'text-on-primary-container' : 'text-primary'}`}
-                        >
-                          {row.label}
-                        </span>
-                        {row.badge && (
-                          <span
-                            className={`rounded-sm border px-1 text-label-sm ${badgeTones.warning}`}
-                          >
-                            {row.badge}
-                          </span>
-                        )}
-                        <span
-                          className={
-                            isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'
-                          }
-                        >
-                          :
-                        </span>
-                        <span
-                          className={`truncate ${isSel ? 'text-on-primary-container' : 'text-on-editor'}`}
-                        >
-                          {row.value}
-                        </span>
-                        <span
-                          className={`ml-auto shrink-0 text-label-sm ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
-                        >
-                          {row.kind}
-                        </span>
-                      </div>
-                    );
-                  })}
-                  {tree.nodeCount > flatRows.length && flatRows.length >= visibleCap && (
-                    <div className="flex items-center justify-between border-t border-border p-sm text-body-sm">
-                      <span>
-                        Showing {flatRows.length.toLocaleString('en-US')} of{' '}
-                        {tree.nodeCount.toLocaleString('en-US')} nodes
-                      </span>
-                      <button
-                        type="button"
-                        className={buttonClass('secondary', 'sm')}
-                        onClick={() => setVisibleCap((c) => c + VISIBLE_STEP)}
-                      >
-                        Load {VISIBLE_STEP} more
-                      </button>
-                    </div>
-                  )}
-                </div>
-                {selectedNode && (
-                  <div
-                    className="flex flex-wrap items-center gap-sm border-t border-border bg-surface-secondary px-md py-xs text-mono-sm"
-                    data-node-inspector
-                  >
-                    <span className="font-mono text-on-surface-secondary">
-                      {config.pathLabel}:{' '}
-                      <strong className="break-all text-on-surface">
-                        {selectedNode.path ?? config.noPathText}
-                      </strong>
-                    </span>
-                    {selectedNode.copyActions.map((action) => (
-                      <button
-                        key={action.label}
-                        type="button"
-                        className={buttonClass('secondary', 'sm')}
-                        aria-disabled={action.disabled ? 'true' : undefined}
-                        onClick={() => {
-                          const text = action.disabled ? null : action.text();
-                          if (text !== null) void copyText(text, action.what);
-                        }}
-                      >
-                        {action.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className="p-md text-body-md text-on-surface-muted">{config.outputPlaceholder}</p>
+            <span>
+              {firstError
+                ? `Error at line ${firstError.line}, column ${firstError.column}: ${firstError.message}`
+                : (failureMsg ?? warnings[0]?.message)}
+            </span>
+            {firstError && (
+              <button
+                type="button"
+                className={buttonClass('secondary', 'sm')}
+                onClick={() => {
+                  setTab('input');
+                  window.requestAnimationFrame(() => editorRef.current?.jumpTo(firstError.offset));
+                }}
+              >
+                Jump to line {firstError.line}, col {firstError.column}
+              </button>
             )}
           </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-lg rounded-md border border-border bg-surface-secondary px-md py-sm font-mono text-mono-sm text-on-surface-secondary">
-        <span role="status">
-          Status:{' '}
-          {status === 'success' ? (noMatches ? 'No match for this filter' : 'Tree ready') : status}
-        </span>
-        {stats && (
-          <span>
-            Input: {formatBytes(stats.bytes)} · Nodes: {stats.nodes.toLocaleString('en-US')} · Max
-            depth: {stats.depth.toLocaleString('en-US')} · Time: {formatDuration(stats.ms)}
-          </span>
         )}
-        <span className="ml-auto">
-          Ln {cursor.line}, Col {cursor.column} · Undo: {history.canUndo ? 'ready' : 'none'}
-        </span>
+
+        <PanelTabs
+          active={tab}
+          onChange={setTab}
+          inputLabel={inputLabel}
+          outputLabel={`${config.format} Tree`}
+        />
+
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,var(--cdt-split,46%))_8px_minmax(0,1fr)] lg:gap-0"
+          data-workspace-grid
+        >
+          <div
+            {...(!isDesktop
+              ? { role: 'tabpanel', id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' }
+              : {})}
+            className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'input' ? '' : 'max-lg:hidden'}`}
+            data-panel="input"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
+              <span className="mr-auto text-label-md text-on-surface max-lg:hidden">
+                {inputLabel}
+              </span>
+              <input
+                ref={fileRef}
+                type="file"
+                aria-label={`Upload ${config.format} file`}
+                accept={config.accept}
+                className="sr-only"
+                tabIndex={-1}
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!f) return;
+                  const big = checkFileSize(f.size, limits.hardBytes);
+                  if (big) return setFailureMsg(big.message);
+                  const decoded = decodeUtf8(new Uint8Array(await f.arrayBuffer()));
+                  if (!decoded.ok) return setFailureMsg(decoded.message);
+                  editorRef.current?.setText(decoded.text);
+                  setTab('input');
+                }}
+              />
+              <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+                Upload
+              </ToolbarButton>
+              <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
+                Sample
+              </ToolbarButton>
+              <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
+                Clear
+              </ToolbarButton>
+              <ToolbarButton
+                icon="wrap_text"
+                pressed={wrapInput}
+                onClick={() => setWrapInput((w) => !w)}
+              >
+                Wrap
+              </ToolbarButton>
+            </div>
+            <div className={expandedPane ? 'h-[min(85dvh,1000px)]' : 'h-[min(52dvh,460px)]'}>
+              <CodeEditor
+                ref={editorRef}
+                errorOffset={firstError?.offset}
+                label={inputLabel}
+                language={config.language}
+                wrap={wrapInput}
+                dark={dark}
+                placeholder={config.inputPlaceholder}
+                highlightMaxChars={limits.highlightMaxChars}
+                onChange={(info) => handleEdit(info.length)}
+                onCursor={setCursor}
+                onHistory={setHistory}
+                onSubmit={() => runParse(true)}
+              />
+            </div>
+          </div>
+
+          <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+
+          <div
+            {...(!isDesktop
+              ? { role: 'tabpanel', id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' }
+              : {})}
+            className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'output' ? '' : 'max-lg:hidden'} ${stale ? 'grayscale' : ''}`}
+            data-panel="output"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
+              <input
+                type="search"
+                aria-label={`Filter ${config.format} tree`}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={config.filterPlaceholder}
+                className="h-control min-w-[160px] flex-1 rounded-base border border-border-input bg-surface px-sm text-body-sm text-on-surface"
+              />
+              {stale && <StaleBadge />}
+              <ToolbarButton icon="arrow_forward" onClick={expandLevel} disabled={!tree}>
+                Expand level
+              </ToolbarButton>
+              <ToolbarButton
+                icon="keyboard_arrow_down"
+                onClick={() => tree && setExpandedIds(new Set([tree.rootId]))}
+                disabled={!tree}
+              >
+                Collapse
+              </ToolbarButton>
+              <ToolbarButton
+                icon={expandedPane ? 'fullscreen_exit' : 'fullscreen'}
+                pressed={expandedPane}
+                onClick={() => setExpandedPane((x) => !x)}
+              >
+                {expandedPane ? 'Shrink' : 'Expand'}
+              </ToolbarButton>
+            </div>
+
+            <div
+              className={`flex flex-col overflow-hidden rounded-b-md ${expandedPane ? 'h-[min(85dvh,1000px)]' : 'h-[min(52dvh,460px)]'}`}
+            >
+              {tree ? (
+                <>
+                  <div
+                    ref={treeRef}
+                    role="tree"
+                    aria-label={`${config.format} structure tree`}
+                    className="flex-1 overflow-y-auto p-sm font-mono text-mono-sm text-on-editor"
+                    data-tree
+                  >
+                    {flatRows.map((row, idx) => {
+                      const isSel = selectedNode?.id === row.id;
+                      return (
+                        <div
+                          key={row.id}
+                          data-node-id={row.id}
+                          role="treeitem"
+                          aria-level={row.depth + 1}
+                          aria-selected={isSel}
+                          aria-expanded={row.hasChildren ? row.isExpanded : undefined}
+                          tabIndex={row.id === tabStopId ? 0 : -1}
+                          onClick={() => {
+                            setSelectedId(row.id);
+                            if (row.hasChildren) toggleExpand(row.id);
+                          }}
+                          onKeyDown={(e) => handleTreeKey(e, idx, row)}
+                          className={`flex cursor-pointer min-h-6 items-center gap-xs rounded-sm px-xs py-0.5 ${isSel ? 'bg-primary-container text-on-primary-container' : 'hover:bg-surface-secondary'}`}
+                        >
+                          <span
+                            className={`shrink-0 whitespace-pre select-none ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
+                          >
+                            {'  '.repeat(row.depth)}
+                            {row.hasChildren ? (row.isExpanded ? '▾ ' : '▸ ') : '· '}
+                          </span>
+                          <span
+                            className={`font-semibold ${row.label.length <= 24 ? 'whitespace-nowrap' : ''} ${isSel ? 'text-on-primary-container' : 'text-primary'}`}
+                          >
+                            {row.label}
+                          </span>
+                          {row.badge && (
+                            <span
+                              className={`rounded-sm border px-1 text-label-sm ${badgeTones.warning}`}
+                            >
+                              {row.badge}
+                            </span>
+                          )}
+                          <span
+                            className={
+                              isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'
+                            }
+                          >
+                            :
+                          </span>
+                          <span
+                            className={`truncate ${isSel ? 'text-on-primary-container' : 'text-on-editor'}`}
+                          >
+                            {row.value}
+                          </span>
+                          <span
+                            className={`ml-auto shrink-0 text-label-sm ${isSel ? 'text-on-primary-container' : 'text-on-surface-secondary'}`}
+                          >
+                            {row.kind}
+                          </span>
+                        </div>
+                      );
+                    })}
+                    {tree.nodeCount > flatRows.length && flatRows.length >= visibleCap && (
+                      <div className="flex items-center justify-between border-t border-border p-sm text-body-sm">
+                        <span>
+                          Showing {flatRows.length.toLocaleString('en-US')} of{' '}
+                          {tree.nodeCount.toLocaleString('en-US')} nodes
+                        </span>
+                        <button
+                          type="button"
+                          className={buttonClass('secondary', 'sm')}
+                          onClick={() => setVisibleCap((c) => c + VISIBLE_STEP)}
+                        >
+                          Load {VISIBLE_STEP} more
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  {selectedNode && (
+                    <div
+                      className="flex flex-wrap items-center gap-sm border-t border-border bg-surface-secondary px-md py-xs text-mono-sm"
+                      data-node-inspector
+                    >
+                      <span className="font-mono text-on-surface-secondary">
+                        {config.pathLabel}:{' '}
+                        <strong className="break-all text-on-surface">
+                          {selectedNode.path ?? config.noPathText}
+                        </strong>
+                      </span>
+                      {selectedNode.copyActions.map((action) => (
+                        <button
+                          key={action.label}
+                          type="button"
+                          className={buttonClass('secondary', 'sm')}
+                          aria-disabled={action.disabled ? 'true' : undefined}
+                          onClick={() => {
+                            const text = action.disabled ? null : action.text();
+                            if (text !== null) void copyText(text, action.what);
+                          }}
+                        >
+                          {action.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="p-md text-body-md text-on-surface-muted">
+                  {config.outputPlaceholder}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-lg rounded-md border border-border bg-surface-secondary px-md py-sm font-mono text-mono-sm text-on-surface-secondary">
+          <span role="status">
+            Status:{' '}
+            {status === 'success'
+              ? noMatches
+                ? 'No match for this filter'
+                : 'Tree ready'
+              : status}
+          </span>
+          {stats && (
+            <span>
+              Input: {formatBytes(stats.bytes)} · Nodes: {stats.nodes.toLocaleString('en-US')} · Max
+              depth: {stats.depth.toLocaleString('en-US')} · Time: {formatDuration(stats.ms)}
+            </span>
+          )}
+          <span className="ml-auto">
+            Ln {cursor.line}, Col {cursor.column} · Undo: {history.canUndo ? 'ready' : 'none'}
+          </span>
+        </div>
       </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

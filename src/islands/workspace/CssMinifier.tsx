@@ -36,7 +36,8 @@ export function CssMinifier({
       {
         type: 'checkbox',
         id: 'restructure',
-        label: 'Safe restructure cleanup (remove empty rules and trailing semicolons)',
+        label: 'Safe restructure cleanup',
+        hint: 'Removes empty rules and trailing semicolons.',
         default: false,
       },
     ],

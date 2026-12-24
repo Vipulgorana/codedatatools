@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { createHash } from 'node:crypto';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting } from '../support/settings';
 
 test('hash-generator: text, raw file bytes, worker run, options, mobile width and axe', async ({
   page,
@@ -39,9 +40,7 @@ test('hash-generator: text, raw file bytes, worker run, options, mobile width an
     await expect(output).toHaveText(createHash('sha256').update(bytes).digest('hex'));
   }
 
-  const algorithm = page.getByLabel('Algorithm');
-  if (!(await algorithm.isVisible())) await page.locator('summary', { hasText: 'Options' }).click();
-  await algorithm.selectOption('md5');
+  await chooseSetting(page, 'Algorithm', 'md5');
   await generate.click();
   await expect(output).toHaveText(
     createHash('md5').update(Buffer.alloc(300_000, 0xa7)).digest('hex'),

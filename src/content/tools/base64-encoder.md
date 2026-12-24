@@ -10,7 +10,7 @@ definition: |-
   This encoder takes text, which it converts to UTF-8 first, or a file, which it reads byte for byte. Anyone can decode the result without a key, so Base64 does not protect a password or token.
 steps:
   - Type or paste into Input text or file. To encode a file of any type, use Upload or drop it on the editor.
-  - Choose Standard or URL-safe next to Alphabet. Padding and line wrapping are under Options.
+  - Choose Standard or URL-safe next to Alphabet. Set the padding and line wrapping if you need them.
   - Select Encode Base64, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy the Base64 text, or download it as a .txt file.
 examples:

@@ -25,8 +25,8 @@ options:
   - name: Length and count
     description: 8 to 128 characters, and 1 to 1,000 passwords at a time.
   - name: Character types
-    description: Uppercase, lowercase, digits and symbols. Require each class puts at least one of every selected type in each password.
-  - name: Exclude ambiguous characters
+    description: Uppercase, lowercase, digits and symbols. Use every type puts at least one of every selected type in each password.
+  - name: Exclude ambiguous
     description: Removes 0, O, o, 1, l, I and |.
 errorReference:
   - code: EMPTY_CHARSET

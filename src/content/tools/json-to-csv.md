@@ -11,7 +11,7 @@ definition: |-
   A field inside a nested object gets a column such as user.city. Values are copied as text, so an ID with more than 16 digits is not rounded on the way into the file.
 steps:
   - Paste a JSON array of objects into Input JSON, or upload a .json file. A single object works too and gives one row.
-  - Choose a delimiter. The other settings are under Options.
+  - Choose a delimiter and the other settings.
   - Select Convert to CSV, or press Ctrl+Enter (⌘+Enter on a Mac), and read any warnings above the result.
   - Copy the text or download it. An uploaded orders.json is saved as orders.csv.
 examples:
@@ -30,17 +30,17 @@ options:
     description: 'Choose the semicolon if your spreadsheet uses a decimal comma, as Excel does in many European locales. Tab gives TSV, which pastes cleanly into a sheet.'
   - name: Nested objects
     description: 'Flatten with dot paths (default) makes one column per nested field. Keep compact JSON string puts the whole nested object into one cell, which is useful when another program will parse it again.'
-  - name: Include header row (on by default)
+  - name: Header row (on by default)
     description: Turn it off when you append rows to a file that already has a header.
-  - name: 'Prefix formula cells (=, +, -, @) with an apostrophe (off by default)'
-    description: 'Adds an apostrophe in front of cells that a spreadsheet could run as a formula. Negative numbers are changed as well, so use it for files that people will open, not for imports.'
+  - name: Protect formulas (off by default)
+    description: 'Adds an apostrophe in front of cells that start with =, +, - or @, which a spreadsheet could run as a formula. Negative numbers are changed as well, so use it for files that people will open, not for imports.'
   - name: Auto-process on input (off by default)
     description: Converts shortly after you stop typing, for input up to 512 KiB.
 errorReference:
   - code: CSV_UNSUPPORTED_SHAPE
     description: 'Input was an empty array, top-level scalar, or array containing non-object items. Supply an array of objects or a single object.'
   - code: CSV_FORMULA_INJECTION
-    description: 'Warning (CSV still produced). A header or cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Review or enable formula prefixing in Options.'
+    description: 'Warning (CSV still produced). A header or cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Review the cells or turn on Protect formulas.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (CSV still produced). Repeated keys in the same object are kept as distinct numbered columns (such as key (2)) instead of overwriting each other.'
   - code: OUTPUT_TOO_LARGE

@@ -12,6 +12,7 @@ import { CompareEditors } from './CompareEditors';
 import type { EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
+import { BarSelect } from './OptionsBar';
 import {
   Announcer,
   focusMainAction,
@@ -257,43 +258,41 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      <div
-        role="group"
-        aria-label="Comparison controls"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          onClick={() => status !== 'processing' && runCompare()}
-          aria-disabled={status === 'processing' ? 'true' : undefined}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Comparison controls"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name="difference" size={18} />
-          {status === 'processing' ? 'Comparing…' : 'Compare Text'}
-        </button>
-
-        {status === 'processing' && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
-            onClick={() => {
-              runner.cancel();
-              focusMainAction();
-            }}
+            className={buttonClass('primary', 'md')}
+            onClick={() => status !== 'processing' && runCompare()}
+            aria-disabled={status === 'processing' ? 'true' : undefined}
+            data-action="process"
           >
-            Cancel
+            <Icon name="difference" size={18} />
+            {status === 'processing' ? 'Comparing…' : 'Compare Text'}
           </button>
-        )}
 
-        <label className="inline-flex min-h-control max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
-          <span className="text-on-surface-secondary">Granularity</span>
-          <select
-            aria-label="Diff granularity"
-            className="min-w-0 self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface"
+          {status === 'processing' && (
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                runner.cancel();
+                focusMainAction();
+              }}
+            >
+              Cancel
+            </button>
+          )}
+
+          <BarSelect
+            label="Granularity"
             value={granularity}
-            onChange={(e) => {
-              const g = e.target.value as DiffGranularity;
+            onChange={(picked) => {
+              const g = picked as DiffGranularity;
               setGranularity(g);
               if (status === 'success') runCompare({ granularity: g });
             }}
@@ -301,316 +300,318 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             <option value="line">Line</option>
             <option value="word">Word</option>
             <option value="char">Character</option>
-          </select>
-        </label>
+          </BarSelect>
 
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={ignoreWhitespace}
-            onChange={(e) => {
-              setIgnoreWhitespace(e.target.checked);
-              if (status === 'success') runCompare({ ignoreWhitespace: e.target.checked });
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={ignoreWhitespace}
+              onChange={(e) => {
+                setIgnoreWhitespace(e.target.checked);
+                if (status === 'success') runCompare({ ignoreWhitespace: e.target.checked });
+              }}
+            />
+            <span>Ignore whitespace</span>
+          </label>
+
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={ignoreCase}
+              onChange={(e) => {
+                setIgnoreCase(e.target.checked);
+                if (status === 'success') runCompare({ ignoreCase: e.target.checked });
+              }}
+            />
+            <span>Ignore case</span>
+          </label>
+
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={auto}
+              onChange={(e) => {
+                setAuto(e.target.checked);
+                if (!e.target.checked) setAutoPaused(false);
+                try {
+                  localStorage.setItem(AUTO_KEY, String(e.target.checked));
+                } catch {
+                  /* ignore */
+                }
+              }}
+            />
+            <span>Auto-compare</span>
+          </label>
+
+          <button
+            type="button"
+            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            onClick={() => {
+              leftRef.current?.setText(SAMPLE_LEFT);
+              rightRef.current?.setText(SAMPLE_RIGHT);
             }}
-          />
-          <span>Ignore whitespace</span>
-        </label>
+          >
+            Sample pair
+          </button>
 
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={ignoreCase}
-            onChange={(e) => {
-              setIgnoreCase(e.target.checked);
-              if (status === 'success') runCompare({ ignoreCase: e.target.checked });
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => {
+              runner.cancel();
+              setDiffData(null);
+              setUnifiedOutput('');
+              setWarningMsg(null);
+              setErrorMsg(null);
+              setCopyNote(null);
+              setAutoPaused(false);
+              setStatus('empty');
+              setSession((s) => s + 1);
+              focusMainAction();
             }}
-          />
-          <span>Ignore case</span>
-        </label>
+          >
+            Reset
+          </button>
+        </div>
 
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={auto}
-            onChange={(e) => {
-              setAuto(e.target.checked);
-              if (!e.target.checked) setAutoPaused(false);
-              try {
-                localStorage.setItem(AUTO_KEY, String(e.target.checked));
-              } catch {
-                /* ignore */
-              }
-            }}
-          />
-          <span>Auto-compare</span>
-        </label>
+        {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
+        <StatusRegion>
+          {autoPaused && (
+            <Message tone="warning" title="Auto-compare is paused for these large inputs">
+              Press “Compare Text” to compare them (Auto-compare pauses above{' '}
+              {formatBytes(limits.softBytes)} for both together).
+            </Message>
+          )}
+          {!errorMsg && warningMsg && <Message tone="warning" title={warningMsg} />}
+        </StatusRegion>
+        <Announcer message={announcement} />
 
-        <button
-          type="button"
-          className={`${buttonClass('secondary', 'sm')} ml-auto`}
-          onClick={() => {
-            leftRef.current?.setText(SAMPLE_LEFT);
-            rightRef.current?.setText(SAMPLE_RIGHT);
-          }}
-        >
-          Sample pair
-        </button>
+        <CompareEditors
+          leftRef={leftRef}
+          rightRef={rightRef}
+          leftFileRef={leftFileRef}
+          rightFileRef={rightFileRef}
+          leftLabel="Original text"
+          rightLabel="Modified text"
+          leftUploadAriaLabel="Upload Original text file"
+          rightUploadAriaLabel="Upload Modified text file"
+          leftPlaceholder="Paste original text…"
+          rightPlaceholder="Paste modified text…"
+          accept=".txt,.md,.log,.csv,.diff,.patch,text/plain"
+          language="plain"
+          wrap={wrap}
+          dark={dark}
+          highlightMaxChars={limits.highlightMaxChars}
+          onToggleWrap={() => setWrap((w) => !w)}
+          onUpload={(target, file) => void handleFileUpload(target, file)}
+          onChange={() => scheduleIfAuto()}
+          onSubmit={() => runCompare()}
+        />
 
-        <button
-          type="button"
-          className={buttonClass('secondary', 'sm')}
-          onClick={() => {
-            runner.cancel();
-            setDiffData(null);
-            setUnifiedOutput('');
-            setWarningMsg(null);
-            setErrorMsg(null);
-            setCopyNote(null);
-            setAutoPaused(false);
-            setStatus('empty');
-            setSession((s) => s + 1);
-            focusMainAction();
-          }}
-        >
-          Reset
-        </button>
-      </div>
+        {diffData && (
+          <div
+            className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
+            data-diff-results
+          >
+            <div className="flex flex-wrap items-center gap-md">
+              {stale && <StaleBadge />}
+              <div className="font-mono text-mono-sm text-on-surface">
+                Added: {diffData.summary.added} · Removed: {diffData.summary.removed} · Changed:{' '}
+                {diffData.summary.changed} · Unchanged: {diffData.summary.unchanged}
+                {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
+              </div>
 
-      {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
-      <StatusRegion>
-        {autoPaused && (
-          <Message tone="warning" title="Auto-compare is paused for these large inputs">
-            Press “Compare Text” to compare them (Auto-compare pauses above{' '}
-            {formatBytes(limits.softBytes)} for both together).
-          </Message>
-        )}
-        {!errorMsg && warningMsg && <Message tone="warning" title={warningMsg} />}
-      </StatusRegion>
-      <Announcer message={announcement} />
+              <label className="inline-flex min-h-control items-center gap-xs text-label-md">
+                <input
+                  type="checkbox"
+                  className="cdt-switch"
+                  checked={showUnchanged}
+                  onChange={(e) => setShowUnchanged(e.target.checked)}
+                />
+                <span>Show unchanged</span>
+              </label>
 
-      <CompareEditors
-        leftRef={leftRef}
-        rightRef={rightRef}
-        leftFileRef={leftFileRef}
-        rightFileRef={rightFileRef}
-        leftLabel="Original text"
-        rightLabel="Modified text"
-        leftUploadAriaLabel="Upload Original text file"
-        rightUploadAriaLabel="Upload Modified text file"
-        leftPlaceholder="Paste original text…"
-        rightPlaceholder="Paste modified text…"
-        accept=".txt,.md,.log,.csv,.diff,.patch,text/plain"
-        language="plain"
-        wrap={wrap}
-        dark={dark}
-        highlightMaxChars={limits.highlightMaxChars}
-        onToggleWrap={() => setWrap((w) => !w)}
-        onUpload={(target, file) => void handleFileUpload(target, file)}
-        onChange={() => scheduleIfAuto()}
-        onSubmit={() => runCompare()}
-      />
-
-      {diffData && (
-        <div
-          className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
-          data-diff-results
-        >
-          <div className="flex flex-wrap items-center gap-md">
-            {stale && <StaleBadge />}
-            <div className="font-mono text-mono-sm text-on-surface">
-              Added: {diffData.summary.added} · Removed: {diffData.summary.removed} · Changed:{' '}
-              {diffData.summary.changed} · Unchanged: {diffData.summary.unchanged}
-              {durationMs !== null ? ` · Time: ${formatDuration(durationMs)}` : ''}
+              <div className="ml-auto flex flex-wrap items-center gap-xs">
+                <ToolbarButton
+                  icon="content_copy"
+                  disabled={!unifiedOutput || stale}
+                  reason={exportReason}
+                  onClick={() => void handleCopyDiff()}
+                >
+                  Copy diff
+                </ToolbarButton>
+                <ToolbarButton
+                  icon="download"
+                  disabled={!unifiedOutput || stale}
+                  reason={exportReason}
+                  onClick={handleDownloadDiff}
+                >
+                  Download
+                </ToolbarButton>
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  disabled={changedIndices.length === 0}
+                  onClick={() => stepDiff(-1)}
+                >
+                  Previous diff
+                </button>
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  disabled={changedIndices.length === 0}
+                  onClick={() => stepDiff(1)}
+                >
+                  Next diff
+                </button>
+              </div>
             </div>
 
-            <label className="inline-flex min-h-control items-center gap-xs text-label-md">
-              <input
-                type="checkbox"
-                className="size-4"
-                checked={showUnchanged}
-                onChange={(e) => setShowUnchanged(e.target.checked)}
-              />
-              <span>Show unchanged</span>
-            </label>
-
-            <div className="ml-auto flex flex-wrap items-center gap-xs">
-              <ToolbarButton
-                icon="content_copy"
-                disabled={!unifiedOutput || stale}
-                reason={exportReason}
-                onClick={() => void handleCopyDiff()}
-              >
-                Copy diff
-              </ToolbarButton>
-              <ToolbarButton
-                icon="download"
-                disabled={!unifiedOutput || stale}
-                reason={exportReason}
-                onClick={handleDownloadDiff}
-              >
-                Download
-              </ToolbarButton>
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                disabled={changedIndices.length === 0}
-                onClick={() => stepDiff(-1)}
-              >
-                Previous diff
-              </button>
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                disabled={changedIndices.length === 0}
-                onClick={() => stepDiff(1)}
-              >
-                Next diff
-              </button>
-            </div>
-          </div>
-
-          <p role="status" className={copyNote ? 'text-label-md text-primary' : 'sr-only'}>
-            {copyNote}
-          </p>
-
-          {visibleRows.length === 0 ? (
-            <p className="text-body-md text-on-surface-secondary">
-              No differences detected under the active comparison options.
+            <p role="status" className={copyNote ? 'text-label-md text-primary' : 'sr-only'}>
+              {copyNote}
             </p>
-          ) : diffData.granularity === 'line' ? (
-            <>
-              {/* Desktop (>= lg): side-by-side escaped line columns */}
-              <ul
-                className={`hidden max-h-[420px] flex-col gap-xs overflow-y-auto lg:flex ${stale ? 'grayscale' : ''}`}
-                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
-                tabIndex={0} // scrollable, so it needs keyboard access
-                aria-label="Side-by-side text diff"
-                data-diff-view="side-by-side"
-              >
-                {visibleRows.map((row, idx) => {
-                  const badge = ROW_BADGE[row.kind];
-                  const active = idx === activeDiffIdx;
-                  return (
-                    <li
-                      key={`sbs-${idx}`}
-                      data-diff-kind={row.kind}
-                      data-active-diff={active ? 'true' : 'false'}
-                      aria-current={active ? 'true' : undefined}
-                      className={`grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-sm rounded-base border p-xs font-mono text-mono-sm ${
-                        active
-                          ? 'border-primary bg-primary-container/20'
-                          : 'border-border bg-surface'
-                      }`}
-                    >
-                      <span
-                        className={`inline-flex w-fit items-center rounded-sm border px-xs py-0.5 text-label-sm ${badge.cls}`}
-                      >
-                        {badge.text}
-                      </span>
-                      <div className="flex min-w-0 gap-xs [overflow-wrap:anywhere]">
-                        <span className="w-7 shrink-0 text-right text-on-surface-muted tabular-nums">
-                          {row.leftLine ?? ''}
-                        </span>
-                        <span className="whitespace-pre-wrap text-on-surface">
-                          {row.kind === 'removed' || row.kind === 'changed'
-                            ? `- ${row.leftText}`
-                            : row.leftText}
-                        </span>
-                      </div>
-                      <div className="flex min-w-0 gap-xs [overflow-wrap:anywhere]">
-                        <span className="w-7 shrink-0 text-right text-on-surface-muted tabular-nums">
-                          {row.rightLine ?? ''}
-                        </span>
-                        <span className="whitespace-pre-wrap text-on-surface">
-                          {row.kind === 'added' || row.kind === 'changed'
-                            ? `+ ${row.rightText}`
-                            : row.rightText}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
 
-              {/* Mobile / tablet (< lg): stacked unified diff */}
-              <ul
-                className={`flex max-h-[420px] flex-col gap-xs overflow-y-auto lg:hidden ${stale ? 'grayscale' : ''}`}
+            {visibleRows.length === 0 ? (
+              <p className="text-body-md text-on-surface-secondary">
+                No differences detected under the active comparison options.
+              </p>
+            ) : diffData.granularity === 'line' ? (
+              <>
+                {/* Desktop (>= lg): side-by-side escaped line columns */}
+                <ul
+                  className={`hidden max-h-[420px] flex-col gap-xs overflow-y-auto lg:flex ${stale ? 'grayscale' : ''}`}
+                  // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                  tabIndex={0} // scrollable, so it needs keyboard access
+                  aria-label="Side-by-side text diff"
+                  data-diff-view="side-by-side"
+                >
+                  {visibleRows.map((row, idx) => {
+                    const badge = ROW_BADGE[row.kind];
+                    const active = idx === activeDiffIdx;
+                    return (
+                      <li
+                        key={`sbs-${idx}`}
+                        data-diff-kind={row.kind}
+                        data-active-diff={active ? 'true' : 'false'}
+                        aria-current={active ? 'true' : undefined}
+                        className={`grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-sm rounded-base border p-xs font-mono text-mono-sm ${
+                          active
+                            ? 'border-primary bg-primary-container/20'
+                            : 'border-border bg-surface'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex w-fit items-center rounded-sm border px-xs py-0.5 text-label-sm ${badge.cls}`}
+                        >
+                          {badge.text}
+                        </span>
+                        <div className="flex min-w-0 gap-xs [overflow-wrap:anywhere]">
+                          <span className="w-7 shrink-0 text-right text-on-surface-muted tabular-nums">
+                            {row.leftLine ?? ''}
+                          </span>
+                          <span className="whitespace-pre-wrap text-on-surface">
+                            {row.kind === 'removed' || row.kind === 'changed'
+                              ? `- ${row.leftText}`
+                              : row.leftText}
+                          </span>
+                        </div>
+                        <div className="flex min-w-0 gap-xs [overflow-wrap:anywhere]">
+                          <span className="w-7 shrink-0 text-right text-on-surface-muted tabular-nums">
+                            {row.rightLine ?? ''}
+                          </span>
+                          <span className="whitespace-pre-wrap text-on-surface">
+                            {row.kind === 'added' || row.kind === 'changed'
+                              ? `+ ${row.rightText}`
+                              : row.rightText}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* Mobile / tablet (< lg): stacked unified diff */}
+                <ul
+                  className={`flex max-h-[420px] flex-col gap-xs overflow-y-auto lg:hidden ${stale ? 'grayscale' : ''}`}
+                  // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                  tabIndex={0}
+                  aria-label="Unified text diff"
+                  data-diff-view="unified"
+                >
+                  {visibleRows.map((row, idx) => {
+                    const badge = ROW_BADGE[row.kind];
+                    const active = idx === activeDiffIdx;
+                    return (
+                      <li
+                        key={`uni-${idx}`}
+                        data-diff-kind={row.kind}
+                        data-active-diff={active ? 'true' : 'false'}
+                        aria-current={active ? 'true' : undefined}
+                        className={`flex flex-col gap-xs rounded-base border p-xs font-mono text-mono-sm [overflow-wrap:anywhere] ${
+                          active
+                            ? 'border-primary bg-primary-container/20'
+                            : 'border-border bg-surface'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex w-fit items-center rounded-sm border px-xs py-0.5 text-label-sm ${badge.cls}`}
+                        >
+                          {badge.text}
+                        </span>
+                        {row.leftLine !== undefined && (
+                          <div className="whitespace-pre-wrap text-on-surface">
+                            {row.kind === 'equal' ? `  ${row.leftText}` : `- ${row.leftText}`}
+                          </div>
+                        )}
+                        {row.rightLine !== undefined && row.kind !== 'equal' && (
+                          <div className="whitespace-pre-wrap text-on-surface">
+                            + {row.rightText}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            ) : (
+              /* Word / Character inline token diff rendered strictly as escaped text spans */
+              <div
+                role="region"
+                aria-label="Inline text diff"
                 // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
                 tabIndex={0}
-                aria-label="Unified text diff"
-                data-diff-view="unified"
+                className={`max-h-[420px] overflow-y-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor ${stale ? 'grayscale' : ''}`}
+                data-diff-view={diffData.granularity}
               >
-                {visibleRows.map((row, idx) => {
-                  const badge = ROW_BADGE[row.kind];
-                  const active = idx === activeDiffIdx;
-                  return (
-                    <li
-                      key={`uni-${idx}`}
-                      data-diff-kind={row.kind}
-                      data-active-diff={active ? 'true' : 'false'}
-                      aria-current={active ? 'true' : undefined}
-                      className={`flex flex-col gap-xs rounded-base border p-xs font-mono text-mono-sm [overflow-wrap:anywhere] ${
-                        active
-                          ? 'border-primary bg-primary-container/20'
-                          : 'border-border bg-surface'
-                      }`}
-                    >
-                      <span
-                        className={`inline-flex w-fit items-center rounded-sm border px-xs py-0.5 text-label-sm ${badge.cls}`}
+                {diffData.ops.map((op, idx) => {
+                  if (op.kind === 'equal') return <span key={idx}>{op.value}</span>;
+                  if (op.kind === 'delete') {
+                    return (
+                      <del
+                        key={idx}
+                        className="rounded-xs bg-error-container px-0.5 text-on-error-container line-through"
                       >
-                        {badge.text}
-                      </span>
-                      {row.leftLine !== undefined && (
-                        <div className="whitespace-pre-wrap text-on-surface">
-                          {row.kind === 'equal' ? `  ${row.leftText}` : `- ${row.leftText}`}
-                        </div>
-                      )}
-                      {row.rightLine !== undefined && row.kind !== 'equal' && (
-                        <div className="whitespace-pre-wrap text-on-surface">+ {row.rightText}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          ) : (
-            /* Word / Character inline token diff rendered strictly as escaped text spans */
-            <div
-              role="region"
-              aria-label="Inline text diff"
-              // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
-              tabIndex={0}
-              className={`max-h-[420px] overflow-y-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor ${stale ? 'grayscale' : ''}`}
-              data-diff-view={diffData.granularity}
-            >
-              {diffData.ops.map((op, idx) => {
-                if (op.kind === 'equal') return <span key={idx}>{op.value}</span>;
-                if (op.kind === 'delete') {
+                        {op.value}
+                      </del>
+                    );
+                  }
                   return (
-                    <del
+                    <ins
                       key={idx}
-                      className="rounded-xs bg-error-container px-0.5 text-on-error-container line-through"
+                      className="rounded-xs bg-success-container px-0.5 text-on-success-container underline"
                     >
                       {op.value}
-                    </del>
+                    </ins>
                   );
-                }
-                return (
-                  <ins
-                    key={idx}
-                    className="rounded-xs bg-success-container px-0.5 text-on-success-container underline"
-                  >
-                    {op.value}
-                  </ins>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

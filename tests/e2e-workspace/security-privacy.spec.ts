@@ -4,6 +4,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { settingControl, switchSetting } from '../support/settings';
 
 // Read as text: Playwright does not provide the import.meta.glob the registry module uses.
 const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
@@ -63,8 +64,8 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     const before = await elements();
 
     // Turn on the one workspace setting that is stored, then supply input every way the tool takes it.
-    const auto = page.getByRole('checkbox', { name: /auto-process/i });
-    if (await auto.count()) await auto.first().check();
+    if (await settingControl(page, /auto-process/i).count())
+      await switchSetting(page, /auto-process/i);
     const uploads = page.locator('[data-workspace] input[type=file]');
     const uploadCount = await uploads.count();
     for (let i = 0; i < uploadCount; i++)

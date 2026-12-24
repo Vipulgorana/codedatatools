@@ -38,7 +38,6 @@ export function JsonToTypeScript({
         id: 'declarationKind',
         label: 'Output syntax',
         default: 'interface',
-        inlineOnDesktop: true,
         choices: [
           { value: 'interface', label: 'interface' },
           { value: 'type', label: 'type alias' },

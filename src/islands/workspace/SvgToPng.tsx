@@ -13,6 +13,7 @@ import { formatBytes } from '../../workspace/format';
 import { loadSvgImage } from './ImagePreview';
 import { ToolbarButton } from './parts';
 import { ToolWorkspace, type WorkspaceConfig } from './ToolWorkspace';
+import { Select } from './OptionsBar';
 
 const SCALES = [1, 2, 3, 4];
 const BACKGROUNDS = { transparent: 'Transparent', white: 'White', color: 'Other color' } as const;
@@ -172,8 +173,7 @@ function PngResult(props: {
         </div>
         <label className="inline-flex max-w-full flex-wrap items-center gap-xs text-label-md">
           <span>Background</span>
-          <select
-            className={field}
+          <Select
             value={background}
             onChange={(e) => change({ background: e.target.value as Settings['background'] })}
           >
@@ -182,7 +182,7 @@ function PngResult(props: {
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {background === 'color' && (
           <label className="inline-flex items-center gap-xs text-label-md">

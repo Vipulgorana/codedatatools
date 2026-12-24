@@ -39,7 +39,6 @@ export function MarkdownViewer({ name, sample }: { name: string; sample: string 
         id: 'document',
         label: 'HTML output',
         default: 'fragment',
-        inlineOnDesktop: true,
         choices: [
           { value: 'fragment', label: 'Content only' },
           { value: 'page', label: 'Full page' },
@@ -48,7 +47,8 @@ export function MarkdownViewer({ name, sample }: { name: string; sample: string 
       {
         type: 'select',
         id: 'html',
-        label: 'HTML inside the Markdown',
+        label: 'Embedded HTML',
+        hint: 'What happens to HTML tags inside the Markdown.',
         default: 'text',
         choices: [
           { value: 'text', label: 'Show as text (safe)' },
