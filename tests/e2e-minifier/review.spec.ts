@@ -32,7 +32,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
 
   // Documentation section order + initial-HTML expandable full error reference + zero horizontal overflow
-  const docHeadings = await page.locator('[data-doc="tool"] h2').allInnerTexts();
+  const docHeadings = await page.locator('[data-doc="tool"] article h2').allInnerTexts();
   expect(docHeadings).toEqual([
     'What does JSON Minifier do?',
     'How to minify JSON',

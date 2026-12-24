@@ -11,6 +11,7 @@ import { fixtureRegistry } from '../../src/dev/fixture-registry';
 import { buildSearchIndex } from '../../src/search/index-data';
 import { registry } from '../../src/registry';
 import { draft, reg, tool } from '../registry/fixtures';
+import { CATEGORY_COUNT, PUBLISHED_COUNT, TOOL_COUNT } from '../support/catalogue';
 
 const sample = reg([
   tool('zeta-tool', { featured: true }),
@@ -72,12 +73,12 @@ describe('category page data', () => {
 });
 
 describe('real catalogue vs dev fixture', () => {
-  it('production registry exposes only published tools (63 of 64) in discovery listings', () => {
-    expect(homeData(registry).total).toBe(63);
+  it('production registry exposes only published tools in discovery listings', () => {
+    expect(homeData(registry).total).toBe(PUBLISHED_COUNT);
     expect(directoryData(registry).groups.map((g) => g.category.id)).toEqual(
       registry.categories.map((c) => c.id),
     );
-    expect(directoryData(registry).total).toBe(63);
+    expect(directoryData(registry).total).toBe(PUBLISHED_COUNT);
   });
 
   it('lists every published tool on /tools, in search and in its category tiles', () => {
@@ -99,10 +100,10 @@ describe('real catalogue vs dev fixture', () => {
     );
   });
 
-  it('fixture registry shows the full intended catalogue (64 tools, 11 categories) without altering draft statuses', () => {
+  it('fixture registry shows the full intended catalogue without altering draft statuses', () => {
     const f = fixtureRegistry();
-    expect(directoryData(f).total).toBe(64);
-    expect(directoryData(f).categoryCount).toBe(11);
+    expect(directoryData(f).total).toBe(TOOL_COUNT);
+    expect(directoryData(f).categoryCount).toBe(CATEGORY_COUNT);
     expect(categoryPageData(f, 'json-tools').count).toBe(17); // 15 primary + XML→JSON + YAML→JSON
     expect(registry.tools.filter((t) => t.status === 'draft')).toHaveLength(1);
   });

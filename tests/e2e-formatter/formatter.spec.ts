@@ -42,7 +42,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
 
   // Documentation section order, error reference in initial HTML, non-clipping examples, related links
-  const docHeadings = await page.locator('[data-doc="tool"] h2').allInnerTexts();
+  const docHeadings = await page.locator('[data-doc="tool"] article h2').allInnerTexts();
   expect(docHeadings).toEqual([
     'What does JSON Formatter do?',
     'How to format JSON',
