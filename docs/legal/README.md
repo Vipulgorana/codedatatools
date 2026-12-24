@@ -8,6 +8,8 @@ The founder asked for a rewrite of `/privacy` and `/terms` on 2026-12-22 because
 
 On 2026-12-23 the founder asked for all four pages to follow comparable tool sites (Code Beautify, JSON Formatter, JSON Minify, BeautifyTools, JSON Checker) and to read as if a person wrote them. He had just asked whether those sites name a developer or a country, and they do not. The revision (branch `claude/project-thread-8scgg7`) therefore uses the site name only. The founder approved merging it on 2026-12-23 ("Merge as written", PR 32). That is not a legal review and not approval of a production deploy.
 
+On 2026-12-24 the founder approved the Google Analytics text in `/privacy` (ADR-066, PR 89) after reading the changed passages. That is not a legal review and not approval of a production deploy.
+
 ## Facts supplied by the founder (2026-12-22)
 
 The name and country are kept here for the legal review. Since 2026-12-23 the pages do not show them.
@@ -29,6 +31,8 @@ The earlier terms said that "the laws of India" apply. The founder never confirm
 7. The policy relies on legitimate interests only "where the GDPR or the UK GDPR applies". India's DPDP Act has no general ground of that kind ([section 7](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf) lists specific uses). Which ground covers support emails and security records under Indian law, and must the policy name it?
 8. If the UK GDPR applies, the Data (Use and Access) Act 2025 adds a duty to handle complaints and to acknowledge them within 30 days ([ICO](https://ico.org.uk/about-the-ico/what-we-do/legislation-we-cover/data-use-and-access-act-2025/the-data-use-and-access-act-2025-duaa-summary-of-the-changes/data-protection/)). Is a published process needed?
 9. The served site includes the licence texts of its two fonts, but not those of its bundled software, icons and HTML entity table (MIT, Apache-2.0, BSD 3-Clause). The founder decided against a notices page on 2026-12-23 (ADR-053). Is one needed?
+
+10. Is the consent banner (ADR-066) enough: asked only in the EEA, the UK and Switzerland, on by default elsewhere with a choice in the footer, Global Privacy Control taken as a no? Do other markets need a question or a notice first?
 
 ## Facts the founder needs to confirm
 
@@ -59,7 +63,8 @@ The founder needs to be able to keep these:
 ## Keeping the pages true
 
 - Set `dateModified` to the launch date if production goes live later, and whenever the text changes.
-- Update the privacy policy before adding analytics (Prompt 24), ads (Prompt 25), a new `localStorage` key or any third party.
+- The Google Analytics section describes settings in the founder's Google account (ADR-066). Change the text before changing a setting.
+- Update the privacy policy before adding ads (Prompt 25), a new `localStorage` key or any third party.
 - `tests/unit/legal-pages.test.ts` fails if a tool result, limit, stored value or header quoted in the text is no longer true, if the pages give different addresses or dates, or if one of them names a person or country as the operator.
 - `tests/e2e/legal.spec.ts` checks old section links, the Share button, blocked storage, reflow from 320 px and accessibility in both themes.
 - `tests/unit/security-audit.test.ts` fails if the code uses a `localStorage` key that the privacy policy does not name.

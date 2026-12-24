@@ -165,6 +165,7 @@ Extension rule: specialised tools (JSON Diff, JSON Viewer, Regex Tester, generat
 | `cdt:favorites` | `{"v":1,"ids":ToolId[]}` (max 100) | Unknown/unpublished IDs dropped on read (implemented Prompt 09, `src/lib/prefs.ts`) |
 | `cdt:recent` | `{"v":1,"items":[{ id, t }]}` (max 10, most recent first) | `t` = epoch ms of a real tool-page visit; "Clear history" removes key |
 | `cdt:directory` | `{"v":1,"view":"grid"\|"list"}` | /tools view preference |
+| `cdt:consent` | `{"v":1,"analytics":boolean,"t":ms}` | Answer to the analytics question; a yes is ignored after 180 days (`src/lib/consent.ts`, ADR-066) |
 | `cdt:ws:<toolId>` | `"true" \| "false"` | The **Auto-process on input** choice, written only when the user changes it. Options and wrap stay in memory. |
 
 `src/lib/prefs.ts` and `src/lib/theme.ts` validate stored preferences and handle unavailable storage. The workspace keeps input and output in memory.

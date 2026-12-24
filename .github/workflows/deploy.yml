@@ -122,6 +122,15 @@ jobs:
             fi
           done
 
+      # ADR-066: the Privacy Policy describes analytics, so the site must not go live without its ID.
+      - name: Require the analytics ID (production)
+        if: inputs.target == 'production'
+        run: |
+          if grep -q "'G-XXXXXXXXXX'" src/analytics/config.ts; then
+            echo "::error::src/analytics/config.ts still has the placeholder measurement ID."
+            exit 1
+          fi
+
       - name: Deploy
         id: deploy
         env:

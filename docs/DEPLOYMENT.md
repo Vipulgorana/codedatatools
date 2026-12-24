@@ -107,7 +107,7 @@ Limits: only the 100 most recent versions can be restored, and versions older th
 - Dependency alerts: Dependabot/Renovate.
 
 ## 9. Search Console & analytics setup
-Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics per ADR-011 (none at launch).
+Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics: ADR-066. The measurement ID is in `src/analytics/config.ts`; the settings that the Google account needs are listed in the ADR. After the first release with analytics, open the site, allow analytics and check that the visit appears under Reports → Realtime.
 
 ## 10. Launch checklist (production)
 - [x] All CI gates green on `main` (`4eb6f5b`, 2026-12-24).

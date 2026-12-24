@@ -119,18 +119,24 @@ test('html-viewer: only this route gets the relaxed style policy', async ({ requ
   const policy = async (path: string) =>
     ((await request.get(path)).headers()['content-security-policy'] ?? '').split('; ');
   const site = await policy('/html-formatter');
+  // The tools without analytics (ADR-066) share the strict policy that the viewer's is based on.
+  const strict = await policy('/jwt-decoder');
   const viewer = await policy('/html-viewer');
   expect(site).toContain("style-src 'self'");
-  expect(viewer.filter((d) => !site.includes(d))).toEqual([
+  expect(strict).toContain("style-src 'self'");
+  expect(viewer.filter((d) => !strict.includes(d))).toEqual([
     "style-src 'self' 'unsafe-inline'",
     // No 'self': Firefox can start image loads before the preview's own policy applies.
     'img-src data: blob:',
     "frame-src 'none'",
   ]);
-  expect(site.filter((d) => !viewer.includes(d))).toEqual([
+  expect(strict.filter((d) => !viewer.includes(d))).toEqual([
     "style-src 'self'",
     "img-src 'self' data: blob:",
   ]);
+  // Analytics is allowed on ordinary tools only, never here.
+  expect(site.join(' ')).toContain('googletagmanager');
+  expect(viewer.join(' ')).not.toContain('google');
 });
 
 const LEAKS = [

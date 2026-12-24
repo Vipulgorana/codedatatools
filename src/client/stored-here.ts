@@ -3,6 +3,7 @@
  * removes it. Reads and deletes `cdt:` keys only. The panel says so when the browser blocks storage,
  * and stays hidden without JavaScript; the policy text is complete without it.
  */
+import { CLEARED_EVENT } from '../lib/prefs';
 import { el, notifyPrefsChanged } from './dom';
 
 const PREFIX = 'cdt:';
@@ -50,6 +51,7 @@ export function initStoredHere(): void {
   clear.addEventListener('click', () => {
     for (const [k] of stored()) window.localStorage.removeItem(k);
     notifyPrefsChanged();
+    window.dispatchEvent(new CustomEvent(CLEARED_EVENT));
     render(true);
     status.tabIndex = -1;
     status.focus(); // the focused button has just disappeared

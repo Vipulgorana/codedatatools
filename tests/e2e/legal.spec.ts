@@ -9,6 +9,7 @@ const OLD_ANCHORS = {
     'see-for-yourself',
     'what-stays-in-your-browser',
     'what-cloudflare-sees',
+    'google-analytics', // added 2026-12-24 (ADR-066)
     'if-you-email-us',
     'ads-analytics-and-selling-data',
     'your-rights',
