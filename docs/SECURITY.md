@@ -64,7 +64,7 @@ Policy:
 |---|---|
 | Launch (R0–R2) | **None.** No analytics, no ads, no tag manager (ADR-011, ADR-012). Ended for analytics by ADR-066. |
 | Ads (R3) | Allowed on tool pages and guide articles (ADR-012 option b, accepted 2026-12-22), with accurate disclosure and the §6 wording for pages with third-party scripts. The ad script can read editor contents. |
-| Analytics (ADR-066) | GA4 after consent, on every page except the five tools in `NO_ANALYTICS_TOOL_IDS` and the 404 page. Page views only; no custom events. An event added later may carry only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`) and a size **bucket**, never content. |
+| Analytics (ADR-066) | GA4, after consent in the EEA, the UK and Switzerland, on every page except the five tools in `NO_ANALYTICS_TOOL_IDS` and the 404 page. Page views only; no custom events. An event added later may carry only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`) and a size **bucket**, never content. |
 
 Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH visitors, a Google-certified CMP is required for personalised ads, and non-personalised ads still use cookies that need consent where local law requires it. Checked 2026-12-22 (ADS_RESEARCH.md); check again before R3.
 

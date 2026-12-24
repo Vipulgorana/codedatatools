@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
-description: 'What CodeDataTools does with your data: tools run in your browser, Cloudflare hosts the site, and Google Analytics runs only if you allow it.'
-lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for. Google Analytics counts visits only if you allow it.
+description: 'What CodeDataTools does with your data: tools run in your browser, Cloudflare hosts the site, and you can turn Google Analytics off.'
+lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for. We use Google Analytics to count visits. In some countries we ask you first, and you can turn it off anywhere.
 dateModified: 2026-12-24
 review:
   status: approved
@@ -20,7 +20,7 @@ Tools read your clipboard only when you use a paste command and write to it only
 We can't recover your input or output for you, because the site doesn't save either. Other software might, though:
 
 - Browser extensions that have access to this site can read what is on the page.
-- If you allow [Google Analytics](#google-analytics), Google's script runs in the page. We set it up to report page visits, not what you type, but a script in a page is technically able to read it.
+- While [Google Analytics](#google-analytics) is on, Google's script runs in the page. We set it up to report page visits, not what you type, but a script in a page is technically able to read it.
 - Copied text can stay on the clipboard, in clipboard history, or on other devices that share your clipboard.
 - Downloaded files stay on your device until you delete them.
 - Your browser or operating system may keep page data in memory or on disk, for example to restore a tab.
@@ -32,7 +32,7 @@ We can't recover your input or output for you, because the site doesn't save eit
 3. Run a tool with some made-up data.
 4. Look at the address and payload of each new request.
 
-You may see the page load its own files, such as a script, a worker or the search index. If you allowed Google Analytics, you will also see requests to `googletagmanager.com` and `google-analytics.com`. Your sample data should not be in any of those requests.
+You may see the page load its own files, such as a script, a worker or the search index. If Google Analytics is on, you will also see requests to `googletagmanager.com` and `google-analytics.com`. Your sample data should not be in any of those requests.
 
 Every page also comes with a Content Security Policy (CSP), a response header that limits what the page can load. It includes this directive:
 
@@ -56,14 +56,14 @@ A few preferences are kept in your browser's local storage. They are not sent to
 | `cdt:favorites` | Up to 100 tools you marked as favorites | `{"v":1,"ids":["json-diff"]}` | Select **Clear favorites** on the [homepage](/) |
 | `cdt:recent` | The last 10 tools you opened, with the time of each visit | `{"v":1,"items":[{"id":"json-diff","t":1766400000000}]}` | Select **Clear history** on the [homepage](/) |
 | `cdt:directory` | Grid or list view on the [All Tools](/tools) page | `{"v":1,"view":"list"}` | Use the button below |
-| `cdt:consent` | Whether you allowed Google Analytics, and when you answered | `{"v":1,"analytics":false,"t":1766400000000}` | Use the button below |
+| `cdt:consent` | Your answer about Google Analytics, if you gave one, and when | `{"v":1,"analytics":false,"t":1766400000000}` | Use the button below |
 | `cdt:ws:` and the tool ID, such as `json-diff` | Whether that tool processes input automatically | `true` | Use the button below |
 
 </div>
 
-These entries stay until you remove them or your browser clears them. We ask about analytics again after 180 days. If you share a browser profile, anyone else who uses it can see which tools you opened and when.
+These entries stay until you remove them or your browser clears them. If you allowed analytics where we ask first, we ask again after 180 days. If you declined, that stays until you change it. If you share a browser profile, anyone else who uses it can see which tools you opened and when.
 
-The button below removes everything at once. Clearing the site data for codedatatools.com in your browser settings does the same. Either way, your theme, favorites, history, tool settings and analytics choice are reset, and analytics stops.
+The button below removes everything at once. Clearing the site data for codedatatools.com in your browser settings does the same. Either way, your theme, favorites, history, tool settings and analytics choice are reset. If you had turned analytics off and want it to stay off, decline it again afterwards.
 
 <div data-stored-here hidden></div>
 
@@ -86,11 +86,18 @@ If a connection to this site fails, Cloudflare may ask your browser to report it
 
 Cloudflare's network is worldwide, so your request may be handled outside your country. [Its privacy policy](https://www.cloudflare.com/privacypolicy/) covers international transfers and how long data is kept.
 
-## <span id="google-analytics"></span>Google Analytics, if you allow it
+## Google Analytics
 
-We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to see which pages people visit and how they find the site. It is off until you select **Allow** in the banner. Before that, and if you decline, your browser does not contact Google. If your browser sends a [Global Privacy Control](https://globalprivacycontrol.org/) signal, we take that as a no and don't ask.
+We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to see which pages people visit and how they find the site. Whether we ask you first depends on where you are:
 
-If you allow it, Google receives:
+- **In the European Economic Area, the UK and Switzerland**, it is off until you select **Allow** in the banner. Before that, and if you decline, your browser does not contact Google.
+- **Everywhere else**, it is on unless you turn it off.
+
+To find out which applies, the page asks Cloudflare, on our own address, which country your connection comes from. We don't store the answer. If it isn't clear, we ask you first.
+
+**To turn it off or change your mind**, select **Privacy choices** at the bottom of any page, then **Decline**. Analytics stops at once and its cookies are deleted from your browser. If your browser sends a [Global Privacy Control](https://globalprivacycontrol.org/) signal, analytics is off from the start, wherever you are.
+
+While analytics is on, Google receives:
 
 - the address and title of the page you are on, and the page or website you came from;
 - when you visit and roughly how long you stay;
@@ -102,8 +109,6 @@ We don't send your input, your output or the names of your files. We remove ever
 Google Analytics sets two cookies, both for 180 days. `_ga` holds a random number that tells one browser from another, and a second one, whose name starts with `_ga_`, keeps track of the current visit.
 
 Google keeps the data tied to those cookies for 2 months. Totals, such as the number of visits to a page, stay longer. Google may process the data in other countries, including the United States. Its page [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites) explains what it does with the data.
-
-To change your mind, select **Privacy choices** at the bottom of any page. If you decline there, analytics stops at once and its cookies are deleted from your browser.
 
 Analytics never runs on HTML Viewer, JWT Decoder, Markdown Viewer, Password Generator or Random String Generator.
 
@@ -117,7 +122,7 @@ Please send a made-up or redacted example, never production files, passwords, to
 
 ## <span id="ads-analytics-and-selling-data"></span>Ads, analytics and sharing
 
-There are currently no ads on the site. There are also no session recordings or social media widgets. The only script from another company is the one for Google Analytics, and it loads only if you allow it.
+There are currently no ads on the site. There are also no session recordings or social media widgets. The only script from another company is the one for Google Analytics, and [you can turn it off](#google-analytics).
 
 The **Share** button on tool pages passes on the public address of the page and nothing else. Your input and output are not included. If your browser supports sharing, the button opens your device's share menu and the app you pick receives the address. If not, the address is copied to your clipboard.
 
@@ -127,7 +132,7 @@ If we add advertising, or make any other significant change to how data is proce
 
 ## Your rights
 
-There are no user accounts, so the only personal data we can get at is what's described above: support emails, Cloudflare's security records and, if you allowed it, visits recorded by Google Analytics.
+There are no user accounts, so the only personal data we can get at is what's described above: support emails, Cloudflare's security records and, unless analytics was off, visits recorded by Google Analytics.
 
 The rights you have by law depend on where you live. Whatever your country, you can ask us to:
 

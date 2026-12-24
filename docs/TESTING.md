@@ -580,5 +580,5 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 ## 52. Google Analytics with consent (2026-12-24)
 
 - **Rules:** `tests/unit/consent.test.ts`: when an answer counts and expires, and what is left of an address or referrer. `security-audit.test.ts` compares `_headers` with `NO_ANALYTICS_TOOL_IDS`.
-- **Browser:** `tests/e2e/analytics.spec.ts` opens the production address, answered from the tested build with its real headers. No request to Google before a yes or after a no, no tool input in the commands given to Google, nothing on the sensitive tools and the 404 page, withdrawal, Global Privacy Control, 320 px and axe.
+- **Browser:** `tests/e2e/analytics.spec.ts` opens the production address, answered from the tested build with its real headers. Asked in Germany and without a clear country, not asked in India. Where asked, no request to Google before a yes; nowhere after a no; no tool input in the commands given to Google, nothing on the sensitive tools and the 404 page, withdrawal, Global Privacy Control, 320 px and axe.
 - **Not covered:** Google's real script. The tests use a stand-in. Check Realtime after the first release (DEPLOYMENT.md §9).

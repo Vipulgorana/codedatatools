@@ -19,10 +19,12 @@ const GOOGLE_SCRIPT = `
     window.__report('region1.google-analytics.com');
   }`;
 
-const test = base.extend<{ outside: string[] }>({
+const test = base.extend<{ country: string; outside: string[] }>({
+  /** What Cloudflare reports for the visitor; empty when it reports nothing. */
+  country: ['DE', { option: true }],
   /** Every request to another host, in order. */
   outside: [
-    async ({ context, baseURL }, use) => {
+    async ({ context, baseURL, country }, use) => {
       const outside: string[] = [];
       await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());
@@ -34,6 +36,10 @@ const test = base.extend<{ outside: string[] }>({
             ? route.fulfill({ contentType: 'text/javascript', body: GOOGLE_SCRIPT })
             : route.fulfill({ status: 204 });
         }
+        if (url.pathname === '/cdn-cgi/trace')
+          return country
+            ? route.fulfill({ contentType: 'text/plain', body: `ip=203.0.113.1\nloc=${country}\n` })
+            : route.abort();
         const response = await route.fetch({ url: `${baseURL}${url.pathname}${url.search}` });
         if (!url.pathname.endsWith('.js')) return route.fulfill({ response });
         const body = (await response.text()).replaceAll(GA_MEASUREMENT_ID, ID);
@@ -211,6 +217,56 @@ test('Clear stored data on the Privacy Policy also stops analytics', async ({ pa
       `ga-disable-${ID}`,
     ),
   ).toBe(true);
+});
+
+test.describe('where no question is needed', () => {
+  test.use({ country: 'IN' });
+
+  test('analytics starts without a banner, survives a sensitive tool, and can be turned off', async ({
+    page,
+    context,
+    outside,
+  }) => {
+    await page.goto(`${SITE}/tools`);
+    await expect.poll(() => outside.length).toBe(2);
+    await expect(banner(page)).toHaveCount(0);
+
+    await page.goto(`${SITE}/jwt-decoder`);
+    await settled(page);
+    expect(outside).toHaveLength(2);
+    expect(await cookies(context)).toHaveLength(2);
+
+    await page.goto(`${SITE}/guides`);
+    await expect.poll(() => outside.length).toBe(4);
+    await page.getByRole('button', { name: 'Privacy choices' }).click();
+    await expect(banner(page)).toContainText('Analytics is on in this browser.');
+    await banner(page).getByRole('button', { name: 'Decline' }).click();
+    expect(await cookies(context)).toEqual([]);
+
+    await page.goto(`${SITE}/tools`);
+    await settled(page);
+    expect(outside).toHaveLength(4);
+    expect(await cookies(context)).toEqual([]);
+  });
+
+  test('Global Privacy Control keeps it off', async ({ page, outside }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
+    );
+    await page.goto(`${SITE}/tools`);
+    await settled(page);
+    expect(outside).toEqual([]);
+  });
+});
+
+test.describe('without a country', () => {
+  test.use({ country: '' });
+  test('the visitor is asked', async ({ page, outside }) => {
+    await page.goto(`${SITE}/tools`);
+    await expect(banner(page)).toBeVisible();
+    await settled(page);
+    expect(outside).toEqual([]);
+  });
 });
 
 test('Global Privacy Control counts as a no, which the visitor can change', async ({

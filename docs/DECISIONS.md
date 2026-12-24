@@ -649,18 +649,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Context.** The site is live and has no visit statistics apart from Cloudflare's totals. The founder chose to add Google Analytics (GA4) with a consent banner. ADR-011 allowed GA4 only with consent and without user content.
 
 **Decision.**
-1. Every visitor is asked, in every country. The site has no server code, so it cannot tell where a visitor is. Decline and Allow look the same.
-2. Nothing is requested from Google before a yes ("basic" consent mode). Global Privacy Control counts as a no. The answer is kept for 180 days in `cdt:consent`, and the analytics cookies end after the same time.
-3. **Privacy choices** in the footer reopens the question. A no stops the loaded script with Google's `ga-disable` property and deletes the `_ga` cookies.
-4. Analytics never runs on HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator, Random String Generator and the 404 page. The policy in `_headers` blocks Google's script on the five tools too.
-5. The code reports page views only: canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
-6. It runs only on `codedatatools.com`, so previews, tests and local builds are not counted.
-7. The settings live in `src/analytics/config.ts`. A production deploy with the placeholder ID stops.
+1. Visitors in the EEA, the UK and Switzerland are asked first (founder, 2026-12-24: "ask only where it is required"). Decline and Allow look the same. Elsewhere analytics is on until the visitor declines.
+2. The country comes from Cloudflare's `/cdn-cgi/trace` on our own host, so no server code is needed. No clear country, or no answer, means that the visitor is asked. The list is in `src/analytics/config.ts` and needs a review when a consent law starts elsewhere, for example India's in May 2027.
+3. Where a visitor is asked, nothing is requested from Google before a yes ("basic" consent mode). Global Privacy Control counts as a no everywhere. A yes lasts 180 days in `cdt:consent`, and so do the analytics cookies. A no stays.
+4. **Privacy choices** in the footer reopens the question. A no stops the loaded script with Google's `ga-disable` property and deletes the `_ga` cookies.
+5. Analytics never runs on HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator, Random String Generator and the 404 page. The policy in `_headers` blocks Google's script on the five tools too.
+6. The code reports page views only: canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
+7. It runs only on `codedatatools.com`, so previews, tests and local builds are not counted.
+8. The settings live in `src/analytics/config.ts`. A production deploy with the placeholder ID stops.
 
 **Settings in the Google account that the code cannot enforce.** Enhanced measurement off (it reports clicked links, downloads and forms), user-provided data collection off (it can search a page for contact details), Google signals off, no link to Google Ads, data retention 2 months. The Privacy Policy describes these settings, so changing one means changing the policy first.
 
 **Advertising.** This banner is not a consent platform certified by Google, which personalised ads need in the EEA, the UK and Switzerland (ADS_RESEARCH.md §1). When ads are added, Google's own certified message can ask for analytics too ([source](https://support.google.com/adsense/answer/16053245?hl=en)) and should replace this banner, so that nobody is asked twice.
 
-**Alternatives.** Cloudflare Web Analytics sets no cookies and needs no banner, but has less detail and is not what the founder asked for. "Advanced" consent mode contacts Google before the answer. A certified platform now would load another company's script on every page before the answer, for ads that do not exist yet.
+**Alternatives.** Asking everyone is stricter, but only people who tap Allow are counted; this was built first and the founder chose otherwise. Cloudflare Web Analytics sets no cookies and needs no banner, but has less detail and is not what the founder asked for. "Advanced" consent mode contacts Google before the answer. A certified platform now would load another company's script on every page before the answer, for ads that do not exist yet.
 
-**Consequences.** Google's script can technically read the pages it runs on. The Privacy Policy says so. Visits by people who decline are not counted, so the figures are lower than the real traffic. Sources: [consent mode](https://developers.google.com/tag-platform/security/concepts/consent-mode?hl=en), [policy hosts](https://developers.google.com/tag-platform/tag-manager/csp?hl=en), [opt-out](https://developers.google.com/tag-platform/security/guides/privacy?hl=en), checked 2026-12-24.
+**Consequences.** Google's script can technically read the pages it runs on. The Privacy Policy says so. Visits by people who decline are not counted, so the figures stay below the real traffic, most of all in Europe. `/cdn-cgi/trace` is a Cloudflare feature: if it disappears, everyone is asked. Sources: [consent mode](https://developers.google.com/tag-platform/security/concepts/consent-mode?hl=en), [policy hosts](https://developers.google.com/tag-platform/tag-manager/csp?hl=en), [opt-out](https://developers.google.com/tag-platform/security/guides/privacy?hl=en), checked 2026-12-24.

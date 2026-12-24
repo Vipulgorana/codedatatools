@@ -30,7 +30,7 @@ The earlier terms said that "the laws of India" apply. The founder never confirm
 8. If the UK GDPR applies, the Data (Use and Access) Act 2025 adds a duty to handle complaints and to acknowledge them within 30 days ([ICO](https://ico.org.uk/about-the-ico/what-we-do/legislation-we-cover/data-use-and-access-act-2025/the-data-use-and-access-act-2025-duaa-summary-of-the-changes/data-protection/)). Is a published process needed?
 9. The served site includes the licence texts of its two fonts, but not those of its bundled software, icons and HTML entity table (MIT, Apache-2.0, BSD 3-Clause). The founder decided against a notices page on 2026-12-23 (ADR-053). Is one needed?
 
-10. Is the consent banner (ADR-066) enough in each target market: asking everyone, both choices equal, stored for 180 days, Global Privacy Control taken as a no?
+10. Is the consent banner (ADR-066) enough: asked only in the EEA, the UK and Switzerland, on by default elsewhere with a choice in the footer, Global Privacy Control taken as a no? Do other markets need a question or a notice first?
 
 ## Facts the founder needs to confirm
 

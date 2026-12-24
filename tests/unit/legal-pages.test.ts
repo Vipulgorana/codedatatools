@@ -115,7 +115,7 @@ describe('Privacy: quoted values', () => {
   it('states the analytics rules that the code follows (ADR-066)', () => {
     const text = page('privacy');
     expect(text).toContain(`both for ${CONSENT_DAYS} days`);
-    expect(text).toContain(`again after ${CONSENT_DAYS} days`);
+    expect(text).toContain(`we ask again after ${CONSENT_DAYS} days`);
     const names = NO_ANALYTICS_TOOL_IDS.map((id) => registry.tools.find((t) => t.id === id)?.name);
     const list = `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
     expect(text).toContain(`Analytics never runs on ${list}.`);

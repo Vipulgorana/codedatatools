@@ -3,13 +3,13 @@
  *
  *   cdt:consent  {"v":1,"analytics":true|false,"t":1766400000000}
  *
- * Anything missing, malformed, from the future or older than CONSENT_DAYS counts as no answer, and
- * no answer means no analytics.
+ * A no stays until the visitor changes it. A yes that is from the future or older than CONSENT_DAYS,
+ * and anything malformed, counts as no answer.
  */
 import type { StorageLike } from './theme';
 
 export const CONSENT_KEY = 'cdt:consent';
-/** The question comes back after this time, and the analytics cookies end with it. */
+/** A yes ends after this time, and so do the analytics cookies. */
 export const CONSENT_DAYS = 180;
 const DAY_MS = 86_400_000;
 
@@ -19,7 +19,8 @@ export function readConsent(storage: StorageLike | undefined, now: number): bool
     if (typeof data !== 'object' || data === null) return undefined;
     const { v, analytics, t } = data as Record<string, unknown>;
     if (v !== 1 || typeof analytics !== 'boolean' || typeof t !== 'number') return undefined;
-    return t <= now && now - t < CONSENT_DAYS * DAY_MS ? analytics : undefined;
+    if (!analytics) return false;
+    return t <= now && now - t < CONSENT_DAYS * DAY_MS ? true : undefined;
   } catch {
     return undefined;
   }

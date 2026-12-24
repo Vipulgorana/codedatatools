@@ -1,9 +1,10 @@
 /**
- * Consent banner and Google Analytics (ADR-066). Nothing is requested from Google before a visitor
- * agrees ("basic" consent mode). Runs only on the production host, so tests, previews and local
+ * Consent banner and Google Analytics (ADR-066). In the countries of `mustAskFirst`, and when the
+ * country is unknown, nothing is requested from Google before a visitor agrees ("basic" consent
+ * mode). Elsewhere analytics runs until the visitor declines. Runs only on the production host, so tests, previews and local
  * builds never count as visits.
  */
-import { GA_MEASUREMENT_ID, isMeasurementId } from '../analytics/config';
+import { GA_MEASUREMENT_ID, isMeasurementId, mustAskFirst } from '../analytics/config';
 import { buttonClass } from '../components/ui/variants';
 import {
   CONSENT_DAYS,
@@ -13,7 +14,7 @@ import {
   reportedReferrer,
   writeConsent,
 } from '../lib/consent';
-import { PREFS_EVENT } from '../lib/prefs';
+import { CLEARED_EVENT } from '../lib/prefs';
 import { el, storage } from './dom';
 
 type AnalyticsWindow = Window & { dataLayer?: unknown[] } & Record<`ga-disable-${string}`, boolean>;
@@ -76,6 +77,16 @@ function whenLoaded(run: () => void): void {
   else window.addEventListener('load', run, { once: true });
 }
 
+/** Cloudflare answers this address on our own host with the visitor's country, among other things. */
+async function askFirst(): Promise<boolean> {
+  try {
+    const response = await fetch('/cdn-cgi/trace', { signal: AbortSignal.timeout(5000) });
+    return !response.ok || mustAskFirst(await response.text());
+  } catch {
+    return true;
+  }
+}
+
 export function initAnalytics(): void {
   const config = document.querySelector<HTMLElement>('[data-analytics]');
   const choices = document.querySelector<HTMLButtonElement>('[data-privacy-choices]');
@@ -86,7 +97,8 @@ export function initAnalytics(): void {
   const store = storage();
   const gpc = (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
   let pageChoice: boolean | undefined; // used when the browser refuses to store the answer
-  const consent = () => readConsent(store, Date.now()) ?? pageChoice;
+  let onByDefault = false; // set where no question is needed
+  const consent = () => readConsent(store, Date.now()) ?? pageChoice ?? (onByDefault || undefined);
 
   const apply = (): void => {
     if (consent() !== true) stop();
@@ -119,8 +131,9 @@ export function initAnalytics(): void {
       return node;
     };
     const current = consent();
-    const state =
-      current !== undefined
+    const state = !canonical
+      ? 'Analytics never runs on this page. Your choice applies to the rest of the site.'
+      : current !== undefined
         ? `Analytics is ${current ? 'on' : 'off'} in this browser.`
         : gpc
           ? 'Your browser asks sites not to share your data, so analytics is off unless you allow it.'
@@ -149,14 +162,28 @@ export function initAnalytics(): void {
 
   choices.hidden = false;
   choices.addEventListener('click', () => open(true));
-  // "Clear stored data" on the Privacy Policy, or an answer given in another tab.
-  window.addEventListener(PREFS_EVENT, apply);
+  // Clearing the stored data also stops analytics on this page. The next page starts afresh.
+  const reset = (): void => {
+    pageChoice = undefined;
+    onByDefault = false;
+    stop();
+  };
+  window.addEventListener(CLEARED_EVENT, reset);
   window.addEventListener('storage', (e) => {
     if (e.key !== null && e.key !== CONSENT_KEY) return;
-    if (consent() !== undefined) close();
+    if (readConsent(store, Date.now()) === undefined) return reset();
+    close();
     apply();
   });
 
-  apply();
-  if (canonical && store && !gpc && consent() === undefined) open(false);
+  if (consent() !== undefined) apply();
+  else if (gpc) stop();
+  else if (canonical)
+    void askFirst().then((ask) => {
+      if (consent() !== undefined) return; // answered in the meantime
+      onByDefault = !ask;
+      apply();
+      // Without storage the question would come back on every page.
+      if (ask && store && !banner) open(false);
+    });
 }

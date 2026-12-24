@@ -220,7 +220,7 @@ describe('Prompt 20 — privacy', () => {
     expect(loaders).toEqual(['src/client/analytics.ts']);
   });
 
-  it('has one network call: the same-origin search index', () => {
+  it('has two network calls, both to our own host: the search index and the country (ADR-066)', () => {
     const callers = source
       .filter((f) =>
         /\bfetch\(|XMLHttpRequest\(|sendBeacon|new WebSocket|new EventSource|importScripts/.test(
@@ -228,7 +228,9 @@ describe('Prompt 20 — privacy', () => {
         ),
       )
       .map((f) => f.replaceAll('\\', '/'));
-    expect(callers).toEqual(['src/client/index-loader.ts']);
+    expect(callers.sort()).toEqual(['src/client/analytics.ts', 'src/client/index-loader.ts']);
+    const analytics = readFileSync('src/client/analytics.ts', 'utf8');
+    expect(analytics.match(/\bfetch\([^,)]*/g)).toEqual(["fetch('/cdn-cgi/trace'"]);
   });
 
   it('names every stored preference in the privacy policy', () => {

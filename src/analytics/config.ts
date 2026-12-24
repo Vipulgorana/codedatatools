@@ -18,6 +18,24 @@ export const NO_ANALYTICS_TOOL_IDS: readonly string[] = [
   'random-string-generator',
 ];
 
+/**
+ * Where visitors are asked before analytics starts (founder, 2026-12-24): the EEA, the UK and
+ * Switzerland, with the territories that have their own country code and the same kind of rules.
+ * Review this list when a consent law starts elsewhere, for example India's in May 2027.
+ */
+const ASK_FIRST = new Set(
+  (
+    'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
+    'IS LI NO GB CH AX GF GP MF MQ RE YT SJ GG GI IM JE'
+  ).split(' '),
+);
+
+/** `trace` is Cloudflare's /cdn-cgi/trace. Without a clear country the answer is yes. */
+export function mustAskFirst(trace: string): boolean {
+  const country = /^loc=([A-Z]{2})$/m.exec(trace)?.[1];
+  return !country || country === 'XX' || ASK_FIRST.has(country);
+}
+
 export function isMeasurementId(id: string): boolean {
   return /^G-[A-Z0-9]{6,}$/.test(id) && !/^G-X+$/.test(id);
 }

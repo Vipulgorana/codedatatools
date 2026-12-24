@@ -156,3 +156,5 @@ export function writeDirectoryView(storage: StorageLike | undefined, view: Direc
 /** Keys whose changes (other tabs via `storage`, this tab via the custom event) affect the UI. */
 export const PREF_KEYS = [FAVORITES_KEY, RECENT_KEY] as const;
 export const PREFS_EVENT = 'cdt:prefs-changed';
+/** Sent after "Clear stored data" on the Privacy Policy; analytics then stops too (ADR-066). */
+export const CLEARED_EVENT = 'cdt:storage-changed';

@@ -3,6 +3,7 @@ import {
   GA_MEASUREMENT_ID,
   NO_ANALYTICS_TOOL_IDS,
   isMeasurementId,
+  mustAskFirst,
 } from '../../src/analytics/config';
 import {
   CONSENT_DAYS,
@@ -26,15 +27,26 @@ function memory(value?: string) {
 }
 
 describe('analytics consent (ADR-066)', () => {
-  it('remembers a yes and a no until the question is due again', () => {
+  it('lets a yes expire and keeps a no', () => {
+    const end = NOW + CONSENT_DAYS * DAY;
     for (const answer of [true, false]) {
       const store = memory();
       expect(readConsent(store, NOW)).toBeUndefined();
       expect(writeConsent(store, answer, NOW)).toBe(true);
       expect(readConsent(store, NOW)).toBe(answer);
-      expect(readConsent(store, NOW + CONSENT_DAYS * DAY - 1)).toBe(answer);
-      expect(readConsent(store, NOW + CONSENT_DAYS * DAY)).toBeUndefined();
+      expect(readConsent(store, end - 1)).toBe(answer);
+      expect(readConsent(store, end)).toBe(answer ? undefined : false);
     }
+  });
+
+  it('asks first in Europe, the UK and Switzerland, and when the country is unclear', () => {
+    const trace = (loc: string) => `fl=1\nip=203.0.113.1\ncolo=FRA\nloc=${loc}\ntls=TLSv1.3\n`;
+    for (const loc of ['DE', 'FR', 'IE', 'NO', 'IS', 'LI', 'GB', 'CH', 'RE', 'XX', 'T1', ''])
+      expect(mustAskFirst(trace(loc)), loc).toBe(true);
+    for (const loc of ['IN', 'US', 'BR', 'JP', 'TR'])
+      expect(mustAskFirst(trace(loc)), loc).toBe(false);
+    expect(mustAskFirst('<html>loc=US</html>')).toBe(true);
+    expect(mustAskFirst('')).toBe(true);
   });
 
   it.each([
