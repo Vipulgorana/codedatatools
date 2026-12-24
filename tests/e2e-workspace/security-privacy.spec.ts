@@ -31,6 +31,14 @@ const PDF_TOOLS = [
   'pdf-to-jpg',
   'protect-pdf',
   'unlock-pdf',
+  'add-page-numbers-to-pdf',
+  'watermark-pdf',
+  'rotate-pdf',
+  'flatten-pdf',
+  'pdf-pages-per-sheet',
+  'edit-pdf-metadata',
+  'extract-images-from-pdf',
+  'pdf-to-text',
 ];
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 const PAYLOADS: Record<string, string> = {

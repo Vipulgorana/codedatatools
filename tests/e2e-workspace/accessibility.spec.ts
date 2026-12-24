@@ -34,6 +34,14 @@ const FORM_ONLY = new Set([
   'pdf-to-jpg',
   'protect-pdf',
   'unlock-pdf',
+  'add-page-numbers-to-pdf',
+  'watermark-pdf',
+  'rotate-pdf',
+  'flatten-pdf',
+  'pdf-pages-per-sheet',
+  'edit-pdf-metadata',
+  'extract-images-from-pdf',
+  'pdf-to-text',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.

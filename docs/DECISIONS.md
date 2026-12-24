@@ -821,6 +821,10 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. The PDF tools use the `image` template. `PdfBatchWorkspace.tsx` is shared by the tools that treat files one by one.
 7. The category is `/pdf-tools`. Images to PDF stays in `/image-tools` and is a second member.
 
+8. What is added to a page goes through `src/engines/pdf-document/draw.ts`. It writes in the direction in which a page is shown, never changes objects that other pages share, and marks numbers and watermarks as artifacts for screen readers.
+9. The built-in fonts of PDF cover Latin letters only. Other scripts are drawn by the browser and added as a transparent picture, because embedding fonts would add several megabytes.
+10. Edit PDF Metadata always removes XMP, a second copy of the details that readers prefer over the first.
+
 **Rejected.** MuPDF (AGPL), PDFium and qpdf (WebAssembly), the original `pdf-lib` (unmaintained, no decryption), and an own reader (too many damaged files in practice).
 
 **Consequences.** Two packages to update; PDF.js gets security fixes often, so its updates should not wait. Both are pinned. The file `/pdfjs/` changes its address with each version.

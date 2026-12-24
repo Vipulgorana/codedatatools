@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { makePdf, readPdf } from '../../../tests/support/pdf';
 import { runPdfTask, type PdfTask } from './index';
 
-const context = () => ({ progress: vi.fn(), encodeImage: () => Promise.resolve(null) });
+const context = () => ({
+  progress: vi.fn(),
+  encodeImage: () => Promise.resolve(null),
+  drawText: () => Promise.resolve(null),
+});
 const run = (task: PdfTask, tools = context()) => runPdfTask(task, tools);
 const pdf = async (label: string, pages: number) => ({
   bytes: (await makePdf(label, pages)) as Uint8Array<ArrayBuffer>,
@@ -60,5 +64,62 @@ describe('pdf-tasks', () => {
     expect((await readPdf(made.files[0] as Uint8Array)).text).toEqual(
       (await readPdf(file.bytes)).text,
     );
+  });
+
+  it('counts the sheets and not the pages that were put on them', async () => {
+    const options = { kind: 'booklet', paper: 'a4', isDown: false, border: false } as const;
+    const made = await run({ task: 'sheets', file: await pdf('S', 6), options });
+    expect(made.info.pages).toBe(4);
+    const { text } = await readPdf(made.files[0] as Uint8Array);
+    expect(text).toHaveLength(4);
+    expect(text[1]).toMatch(/S page 2/);
+    expect(text[3]).toMatch(/S page 4.*S page 5/);
+  });
+
+  it('numbers, marks and flattens the same file one after the other', async () => {
+    const file = await pdf('Doc', 2);
+    const numbers = await run({
+      task: 'numbers',
+      file,
+      options: {
+        format: 'of',
+        position: 'top-right',
+        pages: '',
+        first: 1,
+        size: 11,
+        color: '#334155',
+      },
+    });
+    const marked = await run({
+      task: 'watermark',
+      file: { bytes: numbers.files[0] as Uint8Array<ArrayBuffer> },
+      options: {
+        text: 'DRAFT',
+        layout: 'diagonal',
+        size: 'medium',
+        opacity: 25,
+        color: '#64748b',
+        pages: '1',
+      },
+    });
+    const flat = await run({
+      task: 'flatten',
+      file: { bytes: marked.files[0] as Uint8Array<ArrayBuffer> },
+      options: { fields: true, comments: true },
+    });
+    expect([numbers, marked, flat].map((r) => r.info.changed)).toEqual([2, 1, 2]);
+    const read = await readPdf(flat.files[0] as Uint8Array);
+    expect(read.text[0]).toMatch(/Doc page 1.*1 \/ 2.*DRAFT.*Doc value 1/);
+    expect(read.text[1]).not.toContain('DRAFT');
+    expect(read.fields).toEqual({});
+  });
+
+  it('shows the details of a file and saves it without them', async () => {
+    const file = await pdf('Info', 1);
+    const { details } = await run({ task: 'details', file });
+    expect(details?.fields.title).toBe('Info title');
+    const options = { values: { title: '', author: '' }, removeRest: true };
+    const made = await run({ task: 'metadata', file, options });
+    expect((await readPdf(made.files[0] as Uint8Array)).title).toBeUndefined();
   });
 });

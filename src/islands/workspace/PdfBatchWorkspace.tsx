@@ -76,6 +76,7 @@ export interface PdfBatchConfig {
   /** Settings that the sample needs to show something. */
   sampleValues?: PdfValues;
   samplePassword?: string;
+  sampleHasForm?: boolean;
 }
 
 type Result = { key: string } & ({ made: MadePdf } | { problem: string });
@@ -269,7 +270,7 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
             onClick={() => {
               if (config.sampleValues) change({ ...values, ...config.sampleValues });
               setReading((n) => n + 1);
-              void samplePdf(config.samplePassword)
+              void samplePdf({ password: config.samplePassword, form: config.sampleHasForm })
                 .then((file) => add([file], config.samplePassword))
                 .finally(() => setReading((n) => n - 1));
             }}

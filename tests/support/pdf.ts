@@ -161,3 +161,39 @@ export async function readPdf(bytes: Uint8Array, password?: string): Promise<Rea
 
 /** The bytes as text, to prove that something is not in a file (streams have to be plain). */
 export const latin1 = (bytes: Uint8Array) => Buffer.from(bytes).toString('latin1');
+
+/** Where each text stands on the page as a reader shows it, in points from its lower left corner. */
+export async function readPlaces(bytes: Uint8Array) {
+  const task = getDocument({
+    data: new Uint8Array(bytes),
+    useSystemFonts: false,
+    verbosity: 0,
+  });
+  try {
+    const pdf = await task.promise;
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const view = page.getViewport({ scale: 1 });
+      const { items } = await page.getTextContent();
+      const texts = items.flatMap((item) => {
+        if (!('str' in item) || !item.str.trim()) return [];
+        const [a, b, , , e, f] = item.transform as [number, number, number, number, number, number];
+        const [x, y] = view.convertToViewportPoint(e, f) as [number, number];
+        const [x2, y2] = view.convertToViewportPoint(e + a, f + b) as [number, number];
+        return [
+          {
+            text: item.str,
+            x: Math.round(x),
+            y: Math.round(view.height - y),
+            angle: Math.round((Math.atan2(y - y2, x2 - x) * 180) / Math.PI),
+          },
+        ];
+      });
+      pages.push({ width: Math.round(view.width), height: Math.round(view.height), texts });
+    }
+    return pages;
+  } finally {
+    await task.destroy();
+  }
+}

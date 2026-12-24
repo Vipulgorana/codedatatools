@@ -23,7 +23,7 @@ Introduce a template only when at least two real tools need it.
 | `regex` | 2 (specialized) | Regex Tester | Pattern + flags + test text + match list; worker with hard timeout |
 | `stats` | 2 | Word Counter | Single input → metrics panel (may be a `transform` variant; decide when built) |
 | `tree` | 3 (specialized) | JSON Viewer, XML Viewer | Shared `TreeWorkspace.tsx` (ADR-054): packed tree from the engine, WAI-ARIA tree, rows drawn 500 at a time |
-| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF; Compress PDF, PDF to JPG, Protect PDF, Unlock PDF (`PdfBatchWorkspace.tsx`), Merge PDF, Split PDF, Organize PDF | Files in, files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062, ADR-079) |
+| `image` | 26 | Image Converter, Compressor, Resizer (`ImageBatchWorkspace.tsx`), Color Picker, Images to PDF; Compress PDF, PDF to JPG, Protect, Unlock, Watermark, Rotate and Flatten PDF, Add Page Numbers to PDF, PDF Pages per Sheet, Extract Images from PDF, PDF to Text (`PdfBatchWorkspace.tsx`), Edit PDF Metadata, Merge PDF, Split PDF, Organize PDF | Files in, files or colors out; settings apply at once, no start button; several files, one ZIP (ADR-062, ADR-079) |
 
 Validators use `transform` with output mode `report` (no output editor; diagnostics list + "valid" badge).
 
@@ -107,6 +107,14 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | PDF to JPG | image | M | PDF.js, browser canvas | JPEG, PNG, WebP; 96, 150, 300 dpi; page ranges |
 | Protect PDF | image | M | `@cantoo/pdf-lib` | AES-256 or AES-128; permissions stated as requests |
 | Unlock PDF | image | S | `@cantoo/pdf-lib` | Needs the password; never guesses |
+| Add Page Numbers to PDF | image | M | same | Eight positions, five styles, page ranges, first number; upright on turned pages |
+| Watermark PDF | image | M | same, browser canvas for other scripts | Text only; diagonal, straight, repeated |
+| Rotate PDF | image | S | same | All, odd, even, wide, tall or listed pages |
+| Flatten PDF | image | M | same | Form fields, comments or both become page content; links stay |
+| PDF Pages per Sheet | image | M | same | 2 to 16 pages on A4, Letter or A3; booklet order |
+| Edit PDF Metadata | image | M | same | Shows, changes and removes details; XMP always goes |
+| Extract Images from PDF | image | L | same, PDF.js for rare image kinds | JPEG unchanged, others PNG; tiny images left out |
+| PDF to Text | image | M | PDF.js | Running text or columns; no OCR |
 
 Images to PDF is a second member of this category.
 

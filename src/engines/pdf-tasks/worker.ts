@@ -1,4 +1,5 @@
 import type { EncodeImage } from '../pdf-compress/apply';
+import type { DrawText } from '../pdf-document/draw';
 import { PdfProblem } from '../pdf-document';
 import { runPdfTask, type PdfTask, type PdfTaskResult } from './index';
 
@@ -45,10 +46,33 @@ const encodeImage: EncodeImage = async (source, { width, height }, quality) => {
   }
 };
 
+const drawText: DrawText = async (text, { size, color, bold }) => {
+  const font = `${bold ? '700' : '400'} ${size}px Helvetica, Arial, sans-serif`;
+  const ruler = new OffscreenCanvas(1, 1).getContext('2d');
+  if (!ruler) return null;
+  ruler.font = font;
+  const box = ruler.measureText(text);
+  const [baseline, below] = [
+    Math.ceil(Math.max(box.actualBoundingBoxAscent, size * 0.75)) + 4,
+    Math.ceil(Math.max(box.actualBoundingBoxDescent, size * 0.2)) + 4,
+  ];
+  const [width, height] = [Math.ceil(box.width) + 4, baseline + below];
+  if (width > 16_000) return null;
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.font = font;
+  context.fillStyle = color;
+  context.fillText(text, 0, baseline);
+  const blob = await canvas.convertToBlob({ type: 'image/png' });
+  return { png: new Uint8Array(await blob.arrayBuffer()), width, height, baseline };
+};
+
 self.onmessage = (event: MessageEvent<PdfTask>) => {
   runPdfTask(event.data, {
     progress: (done, total) => post({ type: 'progress', done, total }),
     encodeImage,
+    drawText,
   }).then(
     (result) =>
       post(

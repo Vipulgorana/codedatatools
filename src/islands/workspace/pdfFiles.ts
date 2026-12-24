@@ -1,5 +1,5 @@
 /** PDF files in the browser: PDF.js draws pages, a worker of our own changes files (ADR-079). */
-import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { PDF_PROBLEMS, type PdfProblemCode } from '../../engines/pdf-shared/problems';
 import type { PdfFile, PdfTask, PdfTaskResult } from '../../engines/pdf-tasks';
@@ -133,14 +133,78 @@ export const pdfBlob = (bytes: Uint8Array<ArrayBuffer>) =>
   new Blob([bytes], { type: 'application/pdf' });
 
 /** Five short pages, the first with a picture. */
-export async function samplePdf(password?: string): Promise<File> {
+export async function samplePdf({
+  password,
+  form,
+}: { password?: string | undefined; form?: boolean | undefined } = {}): Promise<File> {
   const image = await loadRasterImage(await sampleImage());
   const canvas = drawImage(image, { width: 1600, height: 1000, fill: '#ffffff' });
   const photo = await encodeCanvas(canvas, 'jpeg', 0.92);
   freeCanvas(canvas);
   const { files } = await runPdf(
-    { task: 'sample', photo: new Uint8Array(await photo.arrayBuffer()), password },
+    { task: 'sample', photo: new Uint8Array(await photo.arrayBuffer()), password, form: !!form },
     new AbortController().signal,
   );
   return new File(files, 'trip-report.pdf', { type: 'application/pdf' });
+}
+
+export const SIGNATURE_NOTE =
+  'The digital signature in this file is no longer valid in the new one.';
+
+/** The images that a page paints, decoded by PDF.js, in their own size. */
+export async function* paintedImages(page: PDFPageProxy): AsyncGenerator<HTMLCanvasElement> {
+  const { OPS } = await pdfjs();
+  const { fnArray, argsArray } = await page.getOperatorList();
+  const seen = new Set<string>();
+  for (const [i, operation] of fnArray.entries()) {
+    if (operation !== OPS.paintImageXObject) continue;
+    const id = String((argsArray[i] as unknown[])[0]);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const store = id.startsWith('g_') ? page.commonObjs : page.objs;
+    const image = await new Promise<PaintedImage | null>((resolve) => {
+      store.get(id, (value: unknown) => resolve(value as PaintedImage | null));
+    });
+    const canvas = image && toCanvas(image);
+    if (canvas) yield canvas;
+  }
+}
+interface PaintedImage {
+  width: number;
+  height: number;
+  bitmap?: ImageBitmap;
+  data?: Uint8Array | Uint8ClampedArray;
+}
+function toCanvas({ width, height, bitmap, data }: PaintedImage): HTMLCanvasElement | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  if (bitmap) {
+    context.drawImage(bitmap, 0, 0);
+    return canvas;
+  }
+  if (!data) return null;
+  const pixels = context.createImageData(width, height);
+  const size = width * height;
+  if (data.length === size * 4) pixels.data.set(data);
+  else if (data.length === size * 3)
+    for (let p = 0; p < size; p++) {
+      pixels.data.set(data.subarray(p * 3, p * 3 + 3), p * 4);
+      pixels.data[p * 4 + 3] = 255;
+    }
+  else {
+    // One bit for each pixel, 1 is white, and every row starts with a new byte.
+    const row = Math.ceil(width / 8);
+    if (data.length < row * height) return null;
+    for (let p = 0; p < size; p++) {
+      const [x, y] = [p % width, Math.floor(p / width)];
+      const isWhite = ((data[y * row + (x >> 3)] as number) >> (7 - (x & 7))) & 1;
+      pixels.data.fill(isWhite ? 255 : 0, p * 4, p * 4 + 3);
+      pixels.data[p * 4 + 3] = 255;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+  return canvas;
 }
