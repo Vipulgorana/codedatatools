@@ -199,6 +199,13 @@ const GUIDE_CAPTURES = {
     run: 'Convert to JSON',
     result: 'JSON output',
   },
+  'curl-mistakes': {
+    tool: 'curl-converter',
+    input: 'curl https://api.example.com/orders \\\n  --json \'{"sku": "A-204", "quantity": 3}\'',
+    run: /^Convert$/,
+    selector: '[data-panel=output]',
+    narrow: true,
+  },
   'date-off-by-one-day': {
     tool: 'unix-timestamp-converter',
     field: '2026-03-05',

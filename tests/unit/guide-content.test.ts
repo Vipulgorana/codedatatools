@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
 import { convertColor, type ColorData } from '../../src/engines/color';
 import { convertCase } from '../../src/engines/case-convert';
+import { engine as convertCurl } from '../../src/engines/curl-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
 import { engine as formatHtml } from '../../src/engines/html-format';
@@ -369,6 +370,24 @@ describe('md5-sha1-sha256', () => {
     expect(body).toContain('`faad49866e9498fc1719f5289e7a0269`');
     const sha = async (text: string) => (await hash(text, undefined, ctx)).output;
     expect(await sha(first)).not.toBe(await sha(second));
+  });
+});
+
+describe('curl-mistakes', () => {
+  // What a server receives was tried with curl 8.5 in Bash.
+  const code = (command: string) => convertCurl(command, { target: 'python' }, ctx).output ?? '';
+
+  it('says rightly that -d sends a form and --json does not', () => {
+    const address = 'https://api.example.com/orders';
+    expect(code(`curl ${address} -d '{"a": 1}'`)).not.toContain('application/json');
+    const json = code(`curl ${address} --json '{"a": 1}'`);
+    expect(json).toContain('requests.post');
+    expect(json).toMatch(/application\/json|json=/);
+  });
+
+  it('encodes the search as the text shows', async () => {
+    const sent = /`\/search\?(q=[^`]+)`/.exec(await guide('curl-mistakes'))?.[1];
+    expect(new URLSearchParams({ q: 'winter boots & more' }).toString()).toBe(sent);
   });
 });
 
