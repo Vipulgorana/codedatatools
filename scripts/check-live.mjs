@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const PRODUCTION_HOST = 'codedatatools.com';
+const SITEMAP_TYPE = 'application/xml; charset=utf-8';
 
 /** The headers every response must carry: the first `/*` block of public/_headers. */
 export function globalHeaders(text) {
@@ -84,6 +85,9 @@ export async function checkLive(options) {
     const res = await request(origin + path);
     if (!res) continue;
     expectStatus(path, res, 200);
+    const type = res.headers.get('content-type');
+    if (path === '/sitemap.xml' && type !== SITEMAP_TYPE)
+      errors.push(`${path}: content-type is ${JSON.stringify(type)}, expected ${SITEMAP_TYPE}`);
     if (body !== undefined && res.text.trim() !== body.trim())
       errors.push(
         `${path}: differs from the build (check Cloudflare's managed robots.txt setting)`,

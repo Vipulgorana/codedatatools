@@ -145,7 +145,7 @@ Naming note: display names "Generators" and "Developer Utilities" intentionally 
 Use the Stitch spec pattern (`/json-tools`, `/xml-tools`, `/encoding-tools`, `/text-tools`, …), not mockup variants (`/encoding-decoding`, `/developer-utilities`). Launch categories: `json-tools`, `xml-tools`, `sql-tools`, `encoding-tools`, `html-tools`, `css-tools`, `generator-tools`, `text-tools`, `yaml-tools`, `developer-tools`. Founder to confirm `generator-tools` and `developer-tools` wording.
 
 ## ADR-020 Sitemap and robots generated from the registry — Accepted
-Custom endpoints (`sitemap.xml.ts`, `robots.txt.ts`) instead of a sitemap integration, so inclusion and `lastmod` follow `publicationStatus`, `indexable` and `lastMeaningfulModified` exactly.
+Custom endpoints (`sitemap.xml.ts`, `robots.txt.ts`) instead of a sitemap integration, so inclusion follows `publicationStatus` and `indexable` exactly. `lastmod` was part of this decision until ADR-072 removed it.
 
 ## ADR-021 Test tooling — Accepted
 Vitest (unit/integration), fast-check (property tests for engines; dev-only), Playwright (E2E, Chromium/Firefox/WebKit + mobile emulation), `@axe-core/playwright` (a11y), a custom built-HTML SEO/link checker script (no crawler service).
@@ -703,3 +703,13 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 4. Built in-house, without a dependency: `src/engines/json-diff/match.ts` and `patch.ts`.
 
 **Consequences.** The patch is correct, but not always the shortest one: a moved item becomes a replacement or a removal and an addition.
+
+## ADR-072 Sitemap entries hold only the address, in groups — Accepted (founder, 2026-12-24)
+
+**Context.** The sitemap gave a `lastmod` for tools, guides and site pages but not for the home, directory and category pages, and `/guides` stood behind the tools. The founder asked for a clean and consistent file.
+
+**Decision.** Every `<url>` has only a `<loc>`. The order is: core pages, categories in registry order, tools by URL, guides by URL, site and legal pages. `public/_headers` adds the charset to the content type. This replaces the `lastmod` part of ADR-020.
+
+**Alternatives.** Keeping `lastmod`: Google uses it when it is reliably accurate, to decide when to crawl a page again. `priority` and `changefreq` were never sent, and Google ignores them.
+
+**Consequences.** Search engines no longer learn from the sitemap which pages changed. `lastMeaningfulModified` stays in the registry, and guides keep their dates on the page and in the structured data. Order has no effect on ranking. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
