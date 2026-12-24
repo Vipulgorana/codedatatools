@@ -46,9 +46,9 @@ faq:
   - question: Can I search or copy the text in the PDF?
     answer: No, the pages are pictures. You need a program with text recognition (OCR) for that.
   - question: Can I add images to a PDF that I already have?
-    answer: Not here. This page only makes new PDF files and can't open one.
+    answer: Yes, in two steps. Make a PDF from the images here, then put both files together with Merge PDF.
   - question: Are my documents uploaded?
-    answer: No, the PDF is put together in your browser. Keep in mind that the file has no password, so think about where you send a scan of a passport.
+    answer: No, the PDF is put together in your browser. The file has no password. Before you email a scan of a passport, add one with Protect PDF.
 relatedGuideIds: [a4-size-in-pixels]
 review:
   status: approved

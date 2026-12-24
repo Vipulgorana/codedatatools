@@ -278,3 +278,8 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Editors (Done, 2026-12-24):** find and replace, folding, remembered settings, JSON Lines. ADR-070, ADR-071, `docs/TESTING.md §56`.
 - **Open in another tool in place (Done, 2026-12-24):** ADR-073, `docs/TESTING.md §57`.
 - **Thirteen tools (Done, 2026-12-24):** Regex Tester, JSON Formatter, JSON to TypeScript, JSON to XML, Cron Expression Parser, Unix Timestamp Converter, CSV to JSON, Hash Generator, URL Decoder, UUID Generator, Word Counter, Password Generator, Case Converter. Details per tool in `docs/TOOLS.md`. ADR-074, `docs/TESTING.md §58`.
+
+## PDF and image tools (branch `claude/project-thread-aa8lov`)
+- **Approved (2026-12-24):** the founder asked for many more tools and leaves the choice, new packages and preview releases to Claude. Production needs the founder.
+- **First seven PDF tools (Done, 2026-12-24):** Merge, Split, Organize, Compress, PDF to JPG, Protect, Unlock. ADR-079, `docs/TESTING.md §60`.
+- **Eight more PDF tools (Done, 2026-12-24):** Add Page Numbers, Watermark, Rotate, Flatten, Pages per Sheet, Edit Metadata, Extract Images, PDF to Text. Same ADR and section.

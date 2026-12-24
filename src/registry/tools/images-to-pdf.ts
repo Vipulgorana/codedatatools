@@ -8,7 +8,7 @@ export default {
   icon: 'picture_as_pdf',
   shortDescription: 'Put photos, scans and screenshots into one PDF, one image per page.',
   primaryCategory: 'image-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['pdf-tools'],
   aliases: [
     'jpg to pdf',
     'jpeg to pdf',
@@ -22,7 +22,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['image-resizer', 'image-compressor', 'image-converter', 'svg-to-png'],
+  relatedToolIds: ['merge-pdf', 'compress-pdf', 'image-resizer', 'image-compressor'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

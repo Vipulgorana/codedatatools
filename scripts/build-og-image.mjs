@@ -122,6 +122,11 @@ const CAPTURES = {
     result: 'Image Color Picker workspace',
     narrow: true,
   },
+  'pdf-tools': {
+    tool: 'organize-pdf',
+    sample: true,
+    result: 'Organize PDF workspace',
+  },
   'generator-tools': {
     tool: 'uuid-generator',
     result: 'UUIDs',
