@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { expect, test } from '../e2e/fixtures';
+import { savedFile } from '../support/saved-file';
 import { chooseSetting } from '../support/settings';
 
 test.use({ trace: 'off' }); // see image-tools.spec.ts
@@ -46,11 +46,9 @@ function withExif(jpeg: Buffer, orientation: number): Buffer {
   ]);
 }
 
-async function save(page: Page) {
-  const waiting = page.waitForEvent('download');
-  await workspace(page).getByRole('button', { name: 'Download PDF' }).click();
-  const download = await waiting;
-  const bytes = readFileSync(await download.path());
+async function save(page: Page, browserName: string) {
+  const button = workspace(page).getByRole('button', { name: 'Download PDF' });
+  const { name, bytes } = await savedFile(page, () => button.click(), browserName === 'firefox');
   const text = bytes.toString('latin1');
   const images = [
     ...text.matchAll(
@@ -68,10 +66,13 @@ async function save(page: Page) {
     Math.round(Number(m[1])),
     Math.round(Number(m[2])),
   ]);
-  return { name: download.suggestedFilename(), bytes, text, images, pages };
+  return { name, text, images, pages };
 }
 
-test('images-to-pdf: order, page sizes, exact data and removed details', async ({ page }) => {
+test('images-to-pdf: order, page sizes, exact data and removed details', async ({
+  page,
+  browserName,
+}) => {
   await page.goto('/images-to-pdf');
   await expect(workspace(page)).toBeVisible();
   const photo = await draw(page, 60, 40, 'image/jpeg');
@@ -86,7 +87,7 @@ test('images-to-pdf: order, page sizes, exact data and removed details', async (
   await page.getByRole('button', { name: 'Move two.jpg earlier' }).click();
   await expect(cards(page).first()).toContainText('two.jpg');
 
-  let pdf = await save(page);
+  let pdf = await save(page, browserName);
   expect(pdf.name).toBe('images.pdf');
   expect(pdf.text).toMatch(/^%PDF-1\.7\n/);
   // The order after the move. The photo with a rotation note is upright.
@@ -113,7 +114,7 @@ test('images-to-pdf: order, page sizes, exact data and removed details', async (
   await chooseSetting(page, 'Page size', { label: 'Same as image' });
   await page.getByRole('button', { name: 'Remove turned.jpg' }).click();
   await page.getByRole('button', { name: 'Remove one.png' }).click();
-  pdf = await save(page);
+  pdf = await save(page, browserName);
   expect(pdf.name).toBe('two.pdf');
   expect(pdf.pages).toEqual([[45, 30]]);
 
@@ -138,15 +139,15 @@ test('images-to-pdf: order, page sizes, exact data and removed details', async (
   await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
 });
 
-test('images-to-pdf: the smaller file reduces large images', async ({ page }) => {
+test('images-to-pdf: the smaller file reduces large images', async ({ page, browserName }) => {
   await page.goto('/images-to-pdf');
   await expect(workspace(page)).toBeVisible();
   await add(page, file('large.png', await draw(page, 3000, 1500)));
   await expect(cards(page)).toHaveCount(1);
-  const full = await save(page);
+  const full = await save(page, browserName);
   expect(full.images[0]).toMatchObject({ size: [3000, 1500], filter: 'FlateDecode' });
   await chooseSetting(page, 'Image quality', { label: 'Smaller file' });
-  const small = await save(page);
+  const small = await save(page, browserName);
   expect(small.images[0]).toMatchObject({ size: [2000, 1000], filter: 'DCTDecode' });
   expect(small.pages).toEqual(full.pages);
 });

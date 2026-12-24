@@ -573,5 +573,6 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 
 - **Engine:** the `pdf-images` tests check every offset in the cross-reference table, every stream length, the page layouts, the PNG filters by undoing them, and the JPEG reader with rotated, CMYK, wide-color, cut-off and extended files.
 - **Browser:** `tests/e2e-encoding/images-to-pdf.spec.ts` saves a PDF and checks page order, sizes, unchanged JPEG data, removed photo details, exact PNG pixels, a rotated photo, the smaller file, refusals, 320 px and axe.
+- **Firefox:** it saves WebP and PDF files and then opens them in a tab. Playwright reports no download there, so `tests/support/saved-file.ts` reads the file from the page. A separate run with Firefox 162 saved both files.
 - **By hand:** a saved file was drawn with Poppler and compared with the preview.
 - **Not covered:** printing, Adobe Acrobat, and sets that fill the memory of a phone.

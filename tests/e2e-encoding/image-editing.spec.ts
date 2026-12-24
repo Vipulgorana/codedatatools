@@ -1,10 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Download, Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { crc32 } from 'node:zlib';
 import { detectImage } from '../../src/engines/image-shared';
 import { expect, test } from '../e2e/fixtures';
 import { IMAGES } from '../fixtures/images';
+import { savedFile } from '../support/saved-file';
 import { chooseSetting, fillSetting, switchSetting } from '../support/settings';
 
 test.use({ trace: 'off' }); // see image-tools.spec.ts
@@ -62,14 +62,10 @@ const add = (page: Page, ...files: ReturnType<typeof file>[]) =>
 const ready = (page: Page) =>
   expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
 
-async function save(page: Page): Promise<{ name: string; bytes: Buffer }> {
+async function save(page: Page, isOpened = false) {
   await ready(page);
-  const waiting = page.waitForEvent('download');
-  await workspace(page)
-    .getByRole('button', { name: /^Download( all \(ZIP\))?$/ })
-    .click();
-  const download: Download = await waiting;
-  return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
+  const button = workspace(page).getByRole('button', { name: /^Download( all \(ZIP\))?$/ });
+  return savedFile(page, () => button.click(), isOpened);
 }
 
 /** The color at a place of an image file, as the browser decodes it. */
@@ -132,7 +128,7 @@ test('image-converter: formats, background, several files as ZIP, refusals', asy
 
   if (browserName !== 'webkit') {
     await chooseSetting(page, 'Convert to', { label: 'WebP' });
-    saved = await save(page);
+    saved = await save(page, browserName === 'firefox');
     expect(detectImage(saved.bytes)?.format).toBe('webp');
   }
 
