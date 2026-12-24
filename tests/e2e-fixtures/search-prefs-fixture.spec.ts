@@ -83,9 +83,7 @@ test.describe('command palette with the full fixture catalogue', () => {
 });
 
 test.describe('favorites and recently used', () => {
-  test('star toggles persist, appear on the homepage and in the palette; clear works', async ({
-    page,
-  }) => {
+  test('star toggles persist, appear in the palette; clear works', async ({ page }) => {
     await page.goto(TOOLS);
     const star = page.locator('[data-favorite-toggle="jwt-decoder"]');
     await expect(star).toHaveAttribute('aria-pressed', 'false');
@@ -97,10 +95,6 @@ test.describe('favorites and recently used', () => {
     );
 
     await page.goto(HOME);
-    const favSection = page.locator('[data-favorites-section]');
-    await expect(favSection).toBeVisible();
-    await expect(favSection.getByRole('link')).toHaveText(['JWT Decoder']);
-
     const favButton = page.locator('header button[data-search-open="favorites"]');
     if (await favButton.isVisible())
       await favButton.click(); // desktop (≥ lg)
@@ -108,10 +102,9 @@ test.describe('favorites and recently used', () => {
     await expect(dialog(page).getByRole('group', { name: 'Favorites' })).toContainText(
       'JWT Decoder',
     );
-    await page.keyboard.press('Escape');
-
-    await favSection.getByRole('button', { name: 'Clear favorites' }).click();
-    await expect(favSection).toBeHidden();
+    await dialog(page).getByRole('button', { name: 'Clear favorites' }).click();
+    await expect(dialog(page).getByRole('group', { name: 'Favorites' })).toHaveCount(0);
+    await expect(dialog(page).getByRole('button', { name: 'Clear favorites' })).toHaveCount(0);
   });
 
   test('visiting tool pages records real history, deduplicated, most recent first', async ({
@@ -121,13 +114,10 @@ test.describe('favorites and recently used', () => {
     await page.goto('/dev/preview/tool/uuid-generator');
     await page.goto('/dev/preview/tool/json-minifier');
     await page.goto(HOME);
-    const recent = page.locator('[data-recent-section]');
-    await expect(recent.getByRole('link')).toHaveText([/JSON Minifier/, /UUID Generator/]);
-    await expect(recent).toContainText('now');
     await openPalette(page);
     await expect(
       dialog(page).getByRole('group', { name: 'Recently used' }).getByRole('option'),
-    ).toHaveCount(2);
+    ).toHaveText([/JSON Minifier/, /UUID Generator/]);
   });
 
   test('corrupt storage and unpublished IDs are ignored safely', async ({ page }) => {
@@ -139,38 +129,37 @@ test.describe('favorites and recently used', () => {
       localStorage.setItem('cdt:recent', 'not json');
     });
     await page.goto(HOME);
-    await expect(page.locator('[data-favorites-section]').getByRole('link')).toHaveText([
-      'JSON Diff',
-    ]);
-    await expect(page.locator('[data-recent-section]')).toBeHidden();
+    await openPalette(page);
+    await expect(dialog(page).getByRole('option')).toHaveText([/JSON Diff/]);
+    await expect(dialog(page).getByRole('group', { name: 'Recently used' })).toHaveCount(0);
   });
 
   test('changes in another tab sync without reload', async ({ context }) => {
     const a = await context.newPage();
     const b = await context.newPage();
     await a.goto(TOOLS);
-    await b.goto(HOME);
+    await b.goto(TOOLS);
     await a.locator('[data-favorite-toggle="regex-tester"]').click();
-    await expect(b.locator('[data-favorites-section]').getByRole('link')).toHaveText([
-      'Regex Tester',
-    ]);
+    await expect(b.locator('[data-favorite-toggle="regex-tester"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });
 
 test.describe('directory controls', () => {
-  test('filter, category, sort, favorites-only, reset and view toggle', async ({ page }) => {
+  test('text filter and favorites only', async ({ page }) => {
     await page.goto(TOOLS);
-    const visibleCards = page.locator('li[data-dir-tool]:visible');
-    await expect(visibleCards).toHaveCount(64);
+    const rows = page.locator('li[data-dir-tool]:visible');
+    await expect(rows).toHaveCount(64);
     const count = page.locator('[data-dir-count]');
-    await expect(count).toBeHidden();
+    await expect(count).toBeEmpty();
 
-    await page.getByRole('searchbox', { name: 'Filter tools' }).fill('minif');
-    await expect(count).toBeVisible();
-    await expect(count).toHaveText(/Showing (\d+) of 64 tools/);
+    const filter = page.getByRole('searchbox', { name: 'Filter tools' });
+    await filter.fill('minif');
+    await expect(count).toHaveText(/^\d+ of 64$/);
     // Descriptions count too: "Indent minified CSS" is a match.
-    const all = page.locator('li[data-dir-tool]');
-    const texts = await all.evaluateAll((els) =>
+    const texts = await page.locator('li[data-dir-tool]').evaluateAll((els) =>
       els.map((el) => ({
         name: el.getAttribute('data-name') ?? '',
         shown: !(el as HTMLElement).hidden,
@@ -184,39 +173,18 @@ test.describe('directory controls', () => {
     expect(texts.filter((t) => t.shown)).toEqual(texts.filter((t) => t.matches));
     expect(texts.filter((t) => t.shown && t.name.endsWith(' Minifier'))).toHaveLength(5);
 
-    await page.getByRole('combobox', { name: 'Category' }).selectOption('json-tools');
-    await expect(visibleCards.locator('h3')).toHaveText(['JSON Minifier']);
-
-    await page.getByRole('button', { name: 'Reset filters' }).click();
-    await expect(visibleCards).toHaveCount(64);
-    await expect(count).toBeHidden();
-    await expect(page.locator('[data-dir-status]')).toHaveText('Showing all 64 tools');
-
-    await page.getByRole('combobox', { name: 'Sort' }).selectOption('za');
-    await expect(count).toBeEmpty();
-    await expect(page.getByRole('button', { name: 'Reset filters' })).toBeVisible();
-    const names = await visibleCards.locator('h3').allInnerTexts();
-    expect(names).toEqual(
-      [...names].sort((x, y) => y.localeCompare(x, 'en', { sensitivity: 'base' })),
-    );
-    await expect(page.locator('section[data-dir-section]:visible')).toHaveCount(0);
-
-    await page.getByRole('button', { name: 'List view' }).click();
-    await expect(page.locator('[data-directory]')).toHaveAttribute('data-view', 'list');
-    await page.reload();
-    await expect(page.locator('[data-directory]')).toHaveAttribute('data-view', 'list');
-
+    await filter.fill('');
+    await expect(rows).toHaveCount(64);
     await page.locator('[data-favorite-toggle="css-minifier"]').click();
     await page.getByRole('checkbox', { name: 'Favorites only' }).check();
-    await expect(visibleCards.locator('h3')).toHaveText(['CSS Minifier']);
-    await page.getByRole('searchbox', { name: 'Filter tools' }).fill('zzz');
+    await expect(rows.locator('h3')).toHaveText(['CSS Minifier']);
+    await filter.fill('zzz');
     await expect(page.locator('[data-dir-empty]')).toBeVisible();
   });
 
   test('filters never change the URL (no indexable variants)', async ({ page }) => {
     await page.goto(TOOLS);
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('json');
-    await page.getByRole('combobox', { name: 'Sort' }).selectOption('az');
     expect(new URL(page.url()).search).toBe('');
   });
 });

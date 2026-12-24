@@ -1,0 +1,27 @@
+---
+/** One block of links beside a tool's text or a guide; below the text on narrow screens (ADR-077). */
+interface Props {
+  heading: string;
+  links: readonly { href: string; label: string; note?: string | undefined }[];
+}
+const { heading, links } = Astro.props;
+---
+
+{links.length > 0 && (
+  <nav aria-label={heading} class="flex flex-col gap-sm">
+    <h2 class="text-title-md">{heading}</h2>
+    <ul class="flex flex-col gap-sm text-body-sm">
+      {links.map(({ href, label, note }) => (
+        <li>
+          <a
+            href={href}
+            class="rounded-sm text-primary underline-offset-2 hover:text-primary-hover hover:underline pointer-coarse:inline-block pointer-coarse:py-1.5"
+          >
+            {label}
+          </a>
+          {note && <p class="text-on-surface-secondary">{note}</p>}
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

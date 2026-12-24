@@ -20,13 +20,12 @@ import Analytics from '../components/layout/Analytics.astro';
 
 interface Props {
   seo: PageSeo;
-  width?: 'tool' | 'content' | 'article';
   /** Show the visible breadcrumb from seo.breadcrumb (same data as the JSON-LD). */
   breadcrumb?: boolean;
   /** Dev-only fixture previews pass a fixture registry; production always uses the real one. */
   registryOverride?: Registry | undefined;
 }
-const { seo, width = 'content', breadcrumb = true, registryOverride } = Astro.props;
+const { seo, breadcrumb = true, registryOverride } = Astro.props;
 const activeRegistry = registryOverride ?? registry;
 const nav = buildNavigation(activeRegistry, {
   guidesPublished: (await publishedGuides()).length,
@@ -58,14 +57,14 @@ const nav = buildNavigation(activeRegistry, {
       href="/fonts/jetbrains-mono-latin-wght.woff2"
       crossorigin
     />
-    <!-- Synchronous, same-origin (CSP script-src 'self'): applies the saved theme before first paint. -->
+    {/* Synchronous, same-origin (CSP script-src 'self'): applies the saved theme before first paint. */}
     <script is:inline src="/theme-init.js"></script>
   </head>
   <body class="flex min-h-dvh flex-col bg-surface text-on-surface">
     <SkipLink />
     <Header nav={nav.primary} currentPath={seo.path} />
     <main id="main" tabindex="-1" class="flex-1 outline-none">
-      <Container width={width} class="flex flex-col gap-lg py-xl">
+      <Container class="flex flex-col gap-lg py-xl">
         {breadcrumb && <Breadcrumb items={seo.breadcrumb} />}
         <slot />
       </Container>

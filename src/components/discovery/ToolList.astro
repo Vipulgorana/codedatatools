@@ -1,0 +1,49 @@
+---
+/**
+ * Tools as rows: name, one line of description, favorite star (ADR-077). The whole row is the link's
+ * target; the star is a sibling button, never inside the link.
+ * `directory`: adds the data attributes the /tools filter reads.
+ */
+import type { Registry, ToolDefinition } from '../../registry/types';
+import Badge from '../ui/Badge.astro';
+import FavoriteButton from '../search/FavoriteButton.astro';
+
+interface Props {
+  tools: readonly ToolDefinition[];
+  directory?: Registry | undefined;
+  draftIds?: ReadonlySet<string> | undefined;
+}
+const { tools, directory, draftIds } = Astro.props;
+const catName = (id: string) => directory?.categories.find((c) => c.id === id)?.name ?? '';
+const dirAttrs = (t: ToolDefinition) =>
+  directory
+    ? {
+        'data-dir-tool': t.id,
+        'data-name': t.name,
+        'data-description': t.shortDescription,
+        'data-aliases': t.aliases.join('|'),
+        'data-categories': [t.primaryCategory, ...t.secondaryCategories].map(catName).join('|'),
+      }
+    : {};
+---
+
+<ul class="cdt-rows">
+  {tools.map((t) => (
+    <li {...dirAttrs(t)}>
+      <div class="min-w-0 flex-1">
+        <h3 class="text-title-md">
+          <a href={`/${t.slug}`} class="cdt-row-link" data-tool-link={t.id}>
+            {t.name}
+          </a>
+          {import.meta.env.DEV && draftIds?.has(t.id) && (
+            <Badge tone="neutral" icon={null}>
+              Draft
+            </Badge>
+          )}
+        </h3>
+        <p class="text-body-sm text-on-surface-secondary">{t.shortDescription}</p>
+      </div>
+      <FavoriteButton toolId={t.id} toolName={t.name} class="relative border-transparent" />
+    </li>
+  ))}
+</ul>
