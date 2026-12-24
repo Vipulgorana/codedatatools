@@ -39,8 +39,12 @@ const year = new Date().getUTCFullYear();
         </div>
       ))}
     </div>
-    <p class="pt-lg text-label-sm text-on-surface-muted">
-      © {year} CodeDataTools (codedatatools.com)
-    </p>
+    <div class="flex flex-wrap items-center justify-between gap-x-lg gap-y-sm pt-lg text-label-sm text-on-surface-muted">
+      <p>© {year} CodeDataTools (codedatatools.com)</p>
+      <!-- Shown by src/client/analytics.ts where analytics can run (ADR-066). -->
+      <button type="button" data-privacy-choices hidden class="cdt-privacy-choices">
+        Privacy choices
+      </button>
+    </div>
   </div>
 </footer>

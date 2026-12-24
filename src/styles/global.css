@@ -832,6 +832,7 @@ body:has(.cdt-sheet[open]) {
   content: counter(section) '.' / '';
   display: inline-block;
   min-width: 1.6em;
+  padding-right: 0.35em; /* keeps "10." off the heading */
   text-indent: 0;
   font-variant-numeric: tabular-nums;
   color: var(--cdt-on-surface-muted);
@@ -933,6 +934,65 @@ body:has(.cdt-sheet[open]) {
 }
 .cdt-stored-clear:hover {
   background: var(--cdt-surface-muted);
+}
+
+/* ---------- Analytics consent (ADR-066) ---------- */
+.cdt-consent {
+  position: fixed;
+  z-index: 30;
+  right: var(--spacing-lg);
+  bottom: var(--spacing-lg);
+  left: var(--spacing-lg);
+  display: grid;
+  gap: var(--spacing-sm);
+  max-width: 440px;
+  max-height: calc(100dvh - 2 * var(--spacing-lg));
+  overflow-y: auto;
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--cdt-surface);
+  padding: var(--spacing-lg);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  box-shadow: var(--cdt-shadow-overlay);
+}
+.cdt-consent h2 {
+  font-size: var(--text-title-lg);
+  font-weight: 600;
+}
+.cdt-consent p {
+  color: var(--cdt-on-surface-secondary);
+}
+.cdt-consent strong {
+  font-weight: 500;
+  color: var(--cdt-on-surface);
+}
+.cdt-consent a {
+  color: var(--cdt-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cdt-consent-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-xs);
+}
+/* Room to scroll the end of the page, and focused controls, out from under the banner. */
+.cdt-consent-open {
+  scroll-padding-bottom: 260px;
+}
+.cdt-consent-open body {
+  padding-bottom: 260px;
+}
+.cdt-privacy-choices:not([hidden]) {
+  min-height: 24px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cdt-privacy-choices:hover {
+  color: var(--cdt-on-surface);
 }
 
 /* ---------- Theme toggle & mobile menu (progressive enhancement; html.js set by theme-init.js) ---------- */

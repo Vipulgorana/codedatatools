@@ -120,7 +120,9 @@ Legal pages final content (RISKS.md Q5) must be complete before the production d
 **Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`63` since 2026-12-24, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
 
 ## Prompt 24 — Analytics and search indexing
-Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
+Search Console (DNS verification, sitemap), Bing; analytics per ADR-066. 0.5–1 d.
+
+**Google Analytics (founder, 2026-12-24):** consent banner, loading rules and Privacy text are built (ADR-066, TESTING.md §52). **Open, with the founder:** the measurement ID, the settings listed in ADR-066, approval of the wording, and the production release.
 
 ## Prompt 25 — AdSense and consent
 Gated on AdSense approval and consent requirements (RISKS.md Q3). AdSlot live states, CSP changes, consent, with/without-ads evaluation. 3–6 d excluding approval wait.

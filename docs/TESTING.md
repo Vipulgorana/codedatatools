@@ -576,3 +576,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Firefox:** it saves WebP and PDF files and then opens them in a tab. Playwright reports no download there, so `tests/support/saved-file.ts` reads the file from the page. A separate run with Firefox 162 saved both files.
 - **By hand:** a saved file was drawn with Poppler and compared with the preview.
 - **Not covered:** printing, Adobe Acrobat, and sets that fill the memory of a phone.
+
+## 52. Google Analytics with consent (2026-12-24)
+
+- **Rules:** `tests/unit/consent.test.ts`: when an answer counts and expires, and what is left of an address or referrer. `security-audit.test.ts` compares `_headers` with `NO_ANALYTICS_TOOL_IDS`.
+- **Browser:** `tests/e2e/analytics.spec.ts` opens the production address, answered from the tested build with its real headers. No request to Google before a yes or after a no, no tool input in the commands given to Google, nothing on the sensitive tools and the 404 page, withdrawal, Global Privacy Control, 320 px and axe.
+- **Not covered:** Google's real script. The tests use a stand-in. Check Realtime after the first release (DEPLOYMENT.md §9).

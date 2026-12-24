@@ -1,0 +1,26 @@
+---
+/**
+ * Tells src/client/analytics.ts where it is (ADR-066). Pages without a `data-canonical` never load
+ * analytics: the tools in NO_ANALYTICS_TOOL_IDS and the 404 page, whose address can be anything.
+ */
+import { NO_ANALYTICS_TOOL_IDS } from '../../analytics/config';
+import { registry } from '../../registry';
+import { toolPath } from '../../registry/queries';
+import type { PageSeo } from '../../seo/meta';
+import { SITE_URL } from '../../seo/site';
+
+interface Props {
+  seo: PageSeo;
+}
+const { seo } = Astro.props;
+const excluded = registry.tools
+  .filter((t) => NO_ANALYTICS_TOOL_IDS.includes(t.id))
+  .map((t) => toolPath(t));
+const canonical = excluded.includes(seo.path) ? undefined : (seo.canonical ?? undefined);
+---
+
+<div data-analytics data-host={new URL(SITE_URL).hostname} data-canonical={canonical} hidden></div>
+<script>
+  import { initAnalytics } from '../../client/analytics';
+  initAnalytics();
+</script>

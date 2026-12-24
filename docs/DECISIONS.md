@@ -66,7 +66,7 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 **Decision.** The engine runs on the main thread below a threshold and in a Web Worker above it. The Stitch spec's `256 KB` is a **provisional placeholder only**. T2.4 benchmarks on a documented mid-range mobile profile and sets the threshold so main-thread work stays under a 50 ms long-task budget. The value and benchmark method are recorded here.
 **JSON Minifier (T2.4):** 256 KiB inline threshold. Three 4× CPU-throttled Chromium scanner runs on dense object arrays took 22–24 ms at 256 KiB for valid input and 24–30 ms for malformed input. At 1 MiB valid runs took 83–90 ms. The tool registry supplies its 1 MiB auto-process limit, 20 MiB hard limit and 30 s worker timeout. See TESTING.md for end-to-end costs.
 
-## ADR-011 Analytics: none in-page at launch — Accepted
+## ADR-011 Analytics: none in-page at launch — Accepted (superseded after launch by ADR-066)
 **Decision.** Launch with Google Search Console (no page script) and Cloudflare's server-side request metrics only. No GA4 at launch. Optional later: cookieless Cloudflare Web Analytics, after SECURITY.md review. GA4 only with a consent platform and an approved event schema containing no user content.
 **Why.** Any in-page third-party script can read editor contents (SECURITY.md §4). Launch-time analytics value does not justify that exposure or consent complexity.
 
@@ -643,3 +643,24 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Symbols redrawn on whole pixels are sharper at 16 px but no longer look like the original. A separate file for the lettering would be one more request before the header is complete.
 
 **Consequences.** At 16 px on an ordinary screen the gaps are narrower than a pixel, so the tab icon stays a little soft there. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.
+
+## ADR-066 Google Analytics after consent — Proposed (founder asked for it, 2026-12-24; wording and release await his approval; Prompt 24)
+
+**Context.** The site is live and has no visit statistics apart from Cloudflare's totals. The founder chose to add Google Analytics (GA4) with a consent banner. ADR-011 allowed GA4 only with consent and without user content.
+
+**Decision.**
+1. Every visitor is asked, in every country. The site has no server code, so it cannot tell where a visitor is. Decline and Allow look the same.
+2. Nothing is requested from Google before a yes ("basic" consent mode). Global Privacy Control counts as a no. The answer is kept for 180 days in `cdt:consent`, and the analytics cookies end after the same time.
+3. **Privacy choices** in the footer reopens the question. A no stops the loaded script with Google's `ga-disable` property and deletes the `_ga` cookies.
+4. Analytics never runs on HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator, Random String Generator and the 404 page. The policy in `_headers` blocks Google's script on the five tools too.
+5. The code reports page views only: canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
+6. It runs only on `codedatatools.com`, so previews, tests and local builds are not counted.
+7. The settings live in `src/analytics/config.ts`. A production deploy with the placeholder ID stops.
+
+**Settings in the Google account that the code cannot enforce.** Enhanced measurement off (it reports clicked links, downloads and forms), user-provided data collection off (it can search a page for contact details), Google signals off, no link to Google Ads, data retention 2 months. The Privacy Policy describes these settings, so changing one means changing the policy first.
+
+**Advertising.** This banner is not a consent platform certified by Google, which personalised ads need in the EEA, the UK and Switzerland (ADS_RESEARCH.md §1). When ads are added, Google's own certified message can ask for analytics too ([source](https://support.google.com/adsense/answer/16053245?hl=en)) and should replace this banner, so that nobody is asked twice.
+
+**Alternatives.** Cloudflare Web Analytics sets no cookies and needs no banner, but has less detail and is not what the founder asked for. "Advanced" consent mode contacts Google before the answer. A certified platform now would load another company's script on every page before the answer, for ads that do not exist yet.
+
+**Consequences.** Google's script can technically read the pages it runs on. The Privacy Policy says so. Visits by people who decline are not counted, so the figures are lower than the real traffic. Sources: [consent mode](https://developers.google.com/tag-platform/security/concepts/consent-mode?hl=en), [policy hosts](https://developers.google.com/tag-platform/tag-manager/csp?hl=en), [opt-out](https://developers.google.com/tag-platform/security/guides/privacy?hl=en), checked 2026-12-24.

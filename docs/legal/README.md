@@ -30,6 +30,8 @@ The earlier terms said that "the laws of India" apply. The founder never confirm
 8. If the UK GDPR applies, the Data (Use and Access) Act 2025 adds a duty to handle complaints and to acknowledge them within 30 days ([ICO](https://ico.org.uk/about-the-ico/what-we-do/legislation-we-cover/data-use-and-access-act-2025/the-data-use-and-access-act-2025-duaa-summary-of-the-changes/data-protection/)). Is a published process needed?
 9. The served site includes the licence texts of its two fonts, but not those of its bundled software, icons and HTML entity table (MIT, Apache-2.0, BSD 3-Clause). The founder decided against a notices page on 2026-12-23 (ADR-053). Is one needed?
 
+10. Is the consent banner (ADR-066) enough in each target market: asking everyone, both choices equal, stored for 180 days, Global Privacy Control taken as a no?
+
 ## Facts the founder needs to confirm
 
 The repository cannot show these:
@@ -59,7 +61,8 @@ The founder needs to be able to keep these:
 ## Keeping the pages true
 
 - Set `dateModified` to the launch date if production goes live later, and whenever the text changes.
-- Update the privacy policy before adding analytics (Prompt 24), ads (Prompt 25), a new `localStorage` key or any third party.
+- The Google Analytics section describes settings in the founder's Google account (ADR-066). Change the text before changing a setting.
+- Update the privacy policy before adding ads (Prompt 25), a new `localStorage` key or any third party.
 - `tests/unit/legal-pages.test.ts` fails if a tool result, limit, stored value or header quoted in the text is no longer true, if the pages give different addresses or dates, or if one of them names a person or country as the operator.
 - `tests/e2e/legal.spec.ts` checks old section links, the Share button, blocked storage, reflow from 320 px and accessibility in both themes.
 - `tests/unit/security-audit.test.ts` fails if the code uses a `localStorage` key that the privacy policy does not name.

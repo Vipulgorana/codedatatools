@@ -57,14 +57,14 @@ What a same-origin third-party script could access (assessed per item):
 | `localStorage` | Yes | Holds only tool IDs/preferences (§2), so low impact |
 | Worker memory | Not directly | But input/output pass through the page before and after the worker |
 
-**Selected initial privacy architecture:** no third-party scripts anywhere (launch), `connect-src 'self'` CSP, no persistence of content, no error reporting. Limitations: browser extensions installed by the user can still read page content; Cloudflare sees request metadata (never content). These limitations are stated in the privacy policy. Ordinary same-origin iframes give no isolation; only a **cross-origin** sandboxed frame would (ADR-012 option c).
+**Initial privacy architecture (until ADR-066):** no third-party scripts anywhere (launch), `connect-src 'self'` CSP, no persistence of content, no error reporting. Limitations: browser extensions installed by the user can still read page content; Cloudflare sees request metadata (never content). These limitations are stated in the privacy policy. Ordinary same-origin iframes give no isolation; only a **cross-origin** sandboxed frame would (ADR-012 option c).
 
 Policy:
 | Phase | Third-party scripts on tool pages |
 |---|---|
-| Launch (R0–R2) | **None.** No analytics, no ads, no tag manager (ADR-011, ADR-012). |
+| Launch (R0–R2) | **None.** No analytics, no ads, no tag manager (ADR-011, ADR-012). Ended for analytics by ADR-066. |
 | Ads (R3) | Allowed on tool pages and guide articles (ADR-012 option b, accepted 2026-12-22), with accurate disclosure and the §6 wording for pages with third-party scripts. The ad script can read editor contents. |
-| Analytics | Cookieless first-party-hosted or Cloudflare Web Analytics after review; event schema reviewed: only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`), size **bucket**, never content. GA4 only with consent mode + CMP. |
+| Analytics (ADR-066) | GA4 after consent, on every page except the five tools in `NO_ANALYTICS_TOOL_IDS` and the 404 page. Page views only; no custom events. An event added later may carry only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`) and a size **bucket**, never content. |
 
 Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH visitors, a Google-certified CMP is required for personalised ads, and non-personalised ads still use cookies that need consent where local law requires it. Checked 2026-12-22 (ADS_RESEARCH.md); check again before R3.
 
@@ -79,19 +79,22 @@ Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH vis
 |---|---|
 | Tool page, no third-party scripts | "Processed locally in your browser. Your input is not uploaded to our servers." |
 | Tool page with third-party scripts present | "Processed locally in your browser. We do not upload your input. Third-party scripts for advertising run on this page; see our Privacy Policy." |
+| Tool page where Google Analytics can run (ADR-066) | The first wording above stays, because it is still true. The banner and the Privacy Policy name Google and say that its script could technically read the page. |
 | Never | "100% private", "your data never leaves your device", "secure", "encrypted" (unless true and specific) |
 
 The privacy policy must accurately list: hosting logs at Cloudflare (IP, user agent, URL — which contains no user content), local storage keys, and any third parties once added. Legal review recommended before public launch (RISKS.md Q5).
 
-## 7. Content Security Policy (launch, no third parties)
+## 7. Content Security Policy
 Delivered via `_headers` (DEPLOYMENT.md §4):
 ```text
-Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
 ```
-- **One route differs (ADR-050):** `/html-viewer` uses `style-src 'self' 'unsafe-inline'` and adds `frame-src 'none'`, because its preview frame inherits the page policy. Its `img-src` has no `'self'`, so that a pasted page cannot request images from our host; the page embeds its tab icons instead. A unit test keeps every other directive equal and stops other routes from doing the same. No third-party script, including ads, may run on this route.
+- **Google Analytics (ADR-066):** the Google hosts are the ones that Google documents for Analytics without advertising features. They widen the policy: injected markup could load any script from `googletagmanager.com`, or send data to Google. The rules against unsafe HTML (R9) are what prevent injection.
+- **Five routes name no other host (ADR-066):** `/jwt-decoder`, `/markdown-viewer`, `/password-generator` and `/random-string-generator` keep the launch policy (`'self'` only), and `/html-viewer` has its own. A tool added to `NO_ANALYTICS_TOOL_IDS` needs the same block in `_headers`; a unit test compares the two.
+- **HTML Viewer (ADR-050):** `/html-viewer` uses `style-src 'self' 'unsafe-inline'` and adds `frame-src 'none'`, because its preview frame inherits the page policy. Its `img-src` has no `'self'`, so that a pasted page cannot request images from our host; the page embeds its tab icons instead. A unit test keeps every other directive equal to the four strict routes. No third-party script, including ads, may run on this route.
 - `public/theme-init.js` runs before first paint as a same-origin external script (ADR-033). `check:build` checks built HTML for inline executable scripts, styles and style attributes.
 - The workspace mounts React from an external bundle. Each CodeMirror view uses a shadow root with constructable stylesheets (ADR-036). Workspace E2E exercises the editor and worker with the actual `_headers` served by Wrangler.
-- `connect-src 'self'` restricts connections to the current origin. Workspace processing uses in-memory engine calls or worker messages. Browser tests check that sample user content stays out of requests and storage.
+- `connect-src` restricts connections to the current origin and Google Analytics. Workspace processing uses in-memory engine calls or worker messages. Browser tests check that sample user content stays out of requests and storage.
 - Ads will require a looser CSP on tool pages and guide articles. How to do that is still open (ADR-012). Other pages keep this policy.
 
 The local static build also serves `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Strict-Transport-Security` from `public/_headers`. HSTS was added on 2026-12-24, after HTTPS worked on the apex and on `www` (DEPLOYMENT.md §4).

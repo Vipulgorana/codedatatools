@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { routeHeaders } from '../../scripts/check-live.mjs';
 import { expect, PAGES, test } from './fixtures';
+
+const routes = routeHeaders(readFileSync('public/_headers', 'utf8')) as Record<
+  string,
+  Record<string, string>
+>;
 
 /** The `/*` block of public/_headers, i.e. what every response must carry. */
 const expected = Object.fromEntries(
@@ -31,7 +37,7 @@ test('security headers are served on every page type and data file', async ({ re
   ]) {
     const headers = (await request.get(path)).headers();
     for (const [name, value] of Object.entries(expected))
-      expect(headers[name], `${path} ${name}`).toBe(value);
+      expect(headers[name], `${path} ${name}`).toBe(routes[path]?.[name] ?? value);
   }
 });
 

@@ -16,6 +16,7 @@ import Footer from '../components/layout/Footer.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import Container from '../components/ui/Container.astro';
 import SearchPalette from '../components/search/SearchPalette.astro';
+import Analytics from '../components/layout/Analytics.astro';
 
 interface Props {
   seo: PageSeo;
@@ -71,5 +72,6 @@ const nav = buildNavigation(activeRegistry, {
     </main>
     <Footer columns={nav.footer} />
     <SearchPalette />
+    <Analytics seo={seo} />
   </body>
 </html>

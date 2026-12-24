@@ -19,6 +19,8 @@ import {
   toggleFavorite,
   writeDirectoryView,
 } from '../../src/lib/prefs';
+import { CONSENT_DAYS, writeConsent } from '../../src/lib/consent';
+import { NO_ANALYTICS_TOOL_IDS } from '../../src/analytics/config';
 import { writePref } from '../../src/lib/theme';
 import { registry } from '../../src/registry';
 import { getPublishedTools } from '../../src/registry/queries';
@@ -97,7 +99,8 @@ describe('Privacy: quoted values', () => {
     recordVisit(storage, 'json-diff', 1766400000000);
     toggleFavorite(storage, 'json-diff');
     writeDirectoryView(storage, 'list');
-    expect(data.size).toBe(4);
+    writeConsent(storage, false, 1766400000000);
+    expect(data.size).toBe(5);
     const rows = page('privacy').split('\n');
     for (const [key, value] of data) {
       const row = rows.find((line) => line.startsWith(`| \`${key}\` |`));
@@ -107,6 +110,15 @@ describe('Privacy: quoted values', () => {
     expect(page('privacy')).toContain(`last ${RECENT_LIMIT} tools`);
     writePref(storage, 'light');
     expect(data.has('cdt:theme'), 'choosing Light removes the key').toBe(false);
+  });
+
+  it('states the analytics rules that the code follows (ADR-066)', () => {
+    const text = page('privacy');
+    expect(text).toContain(`both for ${CONSENT_DAYS} days`);
+    expect(text).toContain(`again after ${CONSENT_DAYS} days`);
+    const names = NO_ANALYTICS_TOOL_IDS.map((id) => registry.tools.find((t) => t.id === id)?.name);
+    const list = `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
+    expect(text).toContain(`Analytics never runs on ${list}.`);
   });
 
   it('quotes directives that the served header contains', () => {

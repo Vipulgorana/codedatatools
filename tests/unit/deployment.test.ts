@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
+import { NO_ANALYTICS_TOOL_IDS } from '../../src/analytics/config';
 import { checkLive, globalHeaders, routeHeaders, sitemapPaths } from '../../scripts/check-live.mjs';
 
 const ROBOTS = 'User-agent: *\nAllow: /\n';
@@ -51,9 +52,12 @@ describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
     );
   });
 
-  it('expects a route-level policy only on its own route', async () => {
+  it('expects a route-level policy only on its own routes', async () => {
     const routes = routeHeaders(readFileSync('public/_headers', 'utf8'));
-    expect(Object.keys(routes)).toEqual(['/html-viewer']);
+    expect(Object.keys(routes)).toEqual([
+      '/html-viewer',
+      ...NO_ANALYTICS_TOOL_IDS.filter((id) => id !== 'html-viewer').map((id) => `/${id}`),
+    ]);
     const errors = await checkLive({
       origin: await host(),
       env: 'production',

@@ -2,6 +2,7 @@
  * Prompt 20 — security and privacy audit (SECURITY.md, TESTING.md §4.4): checks that apply to every
  * engine, the lint rules, the served headers, stored data and the privacy wording.
  */
+import { NO_ANALYTICS_TOOL_IDS } from '../../src/analytics/config';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ESLint } from 'eslint';
@@ -197,6 +198,7 @@ describe('Prompt 20 — privacy', () => {
       .map((f) => f.replaceAll('\\', '/'))
       .sort();
     expect(writers).toEqual([
+      'src/client/analytics.ts', // deletes the analytics cookies (ADR-066)
       'src/islands/workspace/JsonDiff.tsx',
       'src/islands/workspace/JsonSchemaValidator.tsx',
       'src/islands/workspace/JwtDecoder.tsx',
@@ -205,9 +207,17 @@ describe('Prompt 20 — privacy', () => {
       'src/islands/workspace/TextDiff.tsx',
       'src/islands/workspace/ToolWorkspace.tsx',
       'src/islands/workspace/TreeWorkspace.tsx',
+      'src/lib/consent.ts',
       'src/lib/prefs.ts',
       'src/lib/theme.ts',
     ]);
+  });
+
+  it('adds scripts to the page in one module only, after consent (ADR-066)', () => {
+    const loaders = source.filter((f) =>
+      /googletagmanager|createElement\('script'\)|\bel\('script'/.test(readFileSync(f, 'utf8')),
+    );
+    expect(loaders).toEqual(['src/client/analytics.ts']);
   });
 
   it('has one network call: the same-origin search index', () => {
@@ -254,13 +264,30 @@ describe('Prompt 20 — headers and supply chain', () => {
     const csp = (s: string) => /^\s*Content-Security-Policy: (.+)$/m.exec(s)?.[1]?.trim();
     expect(csp(headers)).toBeTruthy();
     expect(csp(headers)).toBe(csp(readFileSync('docs/SECURITY.md', 'utf8')));
-    expect(csp(headers)).not.toMatch(/unsafe-|https?:|\*/);
+    // Google Analytics is the only other host (ADR-066); nothing may loosen inline code.
+    expect(csp(headers)).not.toMatch(/unsafe-/);
+    expect([...new Set(csp(headers)?.match(/https?:[^\s;]+/g))].sort()).toEqual([
+      'https://*.google-analytics.com',
+      'https://*.google.com',
+      'https://www.googletagmanager.com',
+    ]);
   });
 
-  it('changes the CSP on one route only: inline styles in, own-host images out (ADR-050)', () => {
+  it('keeps other hosts out of five tools; HTML Viewer: inline styles in, own-host images out (ADR-050)', () => {
     const policies = [...headers.matchAll(/^\s*Content-Security-Policy: (.+)$/gm)];
-    const [site = [], viewer = []] = policies.map((m) => m[1]?.trim().split('; ') ?? []);
-    expect(policies).toHaveLength(2);
+    const [, viewer = [], ...strict] = policies.map((m) => m[1]?.trim().split('; ') ?? []);
+    const site = strict[0] ?? [];
+    // ADR-066: the other tools without analytics share one policy that names no other host.
+    expect(strict).toHaveLength(NO_ANALYTICS_TOOL_IDS.length - 1);
+    for (const policy of strict) expect(policy).toEqual(site);
+    expect([...site, ...viewer].join(' ')).not.toMatch(/https?:|\*/);
+    for (const id of NO_ANALYTICS_TOOL_IDS)
+      expect(headers).toMatch(
+        new RegExp(
+          `^/${id}\\n {2}! Content-Security-Policy\\n {2}Content-Security-Policy: .+$`,
+          'm',
+        ),
+      );
     expect(headers).toMatch(
       /^\/html-viewer\n {2}! Content-Security-Policy\n {2}Content-Security-Policy: .+$/m,
     );
