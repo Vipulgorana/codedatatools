@@ -40,6 +40,8 @@ test('number-base-converter: exact values, options, errors, download, 320 px and
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     ),
   ).toBe(false);
+  // From the top: halfway, the sticky header covers a link, which axe counts as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();

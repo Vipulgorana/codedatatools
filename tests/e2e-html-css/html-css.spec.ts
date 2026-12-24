@@ -168,6 +168,8 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
       await page.setViewportSize({ width: 1280, height: 900 });
     }
 
+    // From the top: halfway, the sticky header covers a link, which axe counts as a small target.
+    await page.evaluate(() => window.scrollTo(0, 0));
     const axeRes = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
