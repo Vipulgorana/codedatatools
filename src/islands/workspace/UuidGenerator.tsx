@@ -4,7 +4,6 @@ import { GenerateWorkspace, type GenerateWorkspaceConfig } from './GenerateWorks
 export function UuidGenerator({ name }: { name: string; sample: string; slug: string }) {
   const config: GenerateWorkspaceConfig = {
     toolName: name,
-    rememberAs: 'uuid-generator',
     processLabel: 'Regenerate UUIDs',
     processIcon: 'fingerprint',
     outputLabel: 'Generated UUIDs',

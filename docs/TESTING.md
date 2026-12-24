@@ -603,8 +603,7 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Lists:** 500 shuffled random lists show no difference in any order, and every value of both documents appears once.
 - **Browser:** `tests/e2e-json-tools/json-diff.spec.ts`: match by id, ignored field, swap, copied report, downloaded patch, settings sheet on a phone.
 
-## 56. Editors: find, folding, settings and JSON Lines (2026-12-24)
+## 56. Editors: find, folding and JSON Lines (2026-12-24)
 
-- **Units:** `tests/unit/editor-folding.test.ts`, `tests/unit/remembered-options.test.ts` (free text is never stored, damaged values are dropped), `src/engines/json-shared/lines.test.ts`.
-- **Browser:** `tests/e2e-formatter/editor.spec.ts`: a match beyond the drawn lines, replace as one undo step, folding, settings after a reload and after a reset, JSON Lines, axe with the search open.
-- **Privacy:** `tests/e2e-workspace/security-privacy.spec.ts` allows `cdt:opts:` with option values only.
+- **Units:** `tests/unit/editor-folding.test.ts`, `src/engines/json-shared/lines.test.ts`.
+- **Browser:** `tests/e2e-formatter/editor.spec.ts`: a match beyond the drawn lines, replace as one undo step, folding, JSON Lines, axe with the search open.

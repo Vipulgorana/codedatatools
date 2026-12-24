@@ -22,7 +22,6 @@ const SIZES = [
 export function ImageResizer({ name }: { name: string }) {
   const config: ImageBatchConfig = {
     toolName: name,
-    toolId: 'image-resizer',
     icon: 'photo_size_select_large',
     maxBytes: imageResizer.limits.hardBytes,
     zipName: 'resized-images',

@@ -47,7 +47,6 @@ async function encode(
 export function ImageCompressor({ name }: { name: string }) {
   const config: ImageBatchConfig = {
     toolName: name,
-    toolId: 'image-compressor',
     icon: 'compress',
     maxBytes: imageCompressor.limits.hardBytes,
     zipName: 'compressed-images',

@@ -6,7 +6,7 @@ Authoritative for: threats, mitigations, data-handling rules, CSP, third-party s
 | Asset | Sensitivity | Where it lives |
 |---|---|---|
 | User input/output (may contain secrets: JWTs, API payloads, PII, credentials) | **High** | Browser memory (page + worker) only |
-| Preferences, tool settings without free text (ADR-071), favorite/recent tool IDs | Low | `localStorage` |
+| Preferences, favorite/recent tool IDs | Low | `localStorage` |
 | Site integrity (HTML/JS served) | High | Cloudflare, GitHub, build pipeline |
 | Deployment credentials | High | GitHub Actions secrets only |
 
