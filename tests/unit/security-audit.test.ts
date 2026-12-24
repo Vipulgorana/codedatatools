@@ -221,7 +221,7 @@ describe('Prompt 20 — privacy', () => {
     expect(loaders).toEqual(['src/client/analytics.ts']);
   });
 
-  it('has two network calls, both to our own host: the search index and the country (ADR-066)', () => {
+  it('has three network calls, all to our own host: the search index, the country (ADR-066) and the page of the next tool (ADR-073)', () => {
     const callers = source
       .filter((f) =>
         /\bfetch\(|XMLHttpRequest\(|sendBeacon|new WebSocket|new EventSource|importScripts/.test(
@@ -229,7 +229,15 @@ describe('Prompt 20 — privacy', () => {
         ),
       )
       .map((f) => f.replaceAll('\\', '/'));
-    expect(callers.sort()).toEqual(['src/client/analytics.ts', 'src/client/index-loader.ts']);
+    expect(callers.sort()).toEqual([
+      'src/client/analytics.ts',
+      'src/client/index-loader.ts',
+      'src/client/tool-page.ts',
+    ]);
+    const toolPage = readFileSync('src/client/tool-page.ts', 'utf8');
+    expect(toolPage.match(/\bfetch\([^)]*\)/g)).toEqual([
+      "fetch(path, { credentials: 'same-origin' })",
+    ]);
     const analytics = readFileSync('src/client/analytics.ts', 'utf8');
     expect(analytics.match(/\bfetch\([^,)]*/g)).toEqual(["fetch('/cdn-cgi/trace'"]);
   });

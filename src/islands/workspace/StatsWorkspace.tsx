@@ -11,7 +11,7 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
-import { useDarkMode } from './hooks';
+import { useDarkMode, useHandover } from './hooks';
 import { Icon } from './Icon';
 import { focusMainAction, Message, StaleBadge, ToolbarButton, WorkspaceFooter } from './parts';
 
@@ -89,6 +89,19 @@ export function StatsWorkspace({
   );
 
   useEffect(() => () => runner.dispose(), [runner]);
+
+  useHandover({
+    getTexts: () => [editorRef.current?.getText() ?? ''],
+    receive: ({ texts, from }) => {
+      if (!texts[0]) return;
+      editorRef.current?.setText(texts[0]);
+      if (from) setCopyNote(`Loaded the result of ${from}.`);
+    },
+    run: () => {
+      runAnalysis();
+      focusMainAction();
+    },
+  });
 
   function runAnalysis() {
     window.clearTimeout(timerRef.current);

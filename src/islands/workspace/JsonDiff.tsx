@@ -21,7 +21,7 @@ import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, visibleRows, type DiffRowsHandle } from './DiffRows';
-import { useDarkMode, useMediaQuery } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import { jsonRowView, numberLines } from './JsonDiffRows';
 import {
@@ -172,6 +172,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const [activeDiffIdx, setActiveDiffIdx] = useState<number>(-1);
   /** Auto-compare is on, but the inputs are too large to compare on every pause in typing. */
   const [autoPaused, setAutoPaused] = useState(false);
+  /** The tool whose result is in the left editor. */
+  const [loadedFrom, setLoadedFrom] = useState<string>();
   const runIdRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
   /** What the result on the page was made from. */
@@ -347,6 +349,19 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     rightRef.current?.setText(left);
     if (compared) runCompare();
   }
+
+  useHandover({
+    getTexts: () => [leftRef.current?.getText() ?? '', rightRef.current?.getText() ?? ''],
+    receive: ({ texts, from }) => {
+      if (texts[0]) leftRef.current?.setText(texts[0]);
+      if (texts[1]) rightRef.current?.setText(texts[1]);
+      setLoadedFrom(from);
+    },
+    run: () => {
+      if (leftRef.current?.getText() && rightRef.current?.getText()) runCompare();
+      else rightRef.current?.focus();
+    },
+  });
 
   async function handleFileUpload(target: 'left' | 'right', file: File | undefined) {
     if (!file) return;
@@ -621,6 +636,11 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
 
         <Announcer message={announcement} />
         <StatusRegion>
+          {loadedFrom && editing && (
+            <Message tone="info" title={`The result of ${loadedFrom} is on the left`}>
+              Add the JSON to compare on the right.
+            </Message>
+          )}
           {autoPaused && (
             <Message tone="warning" title="Auto-compare is paused for these large inputs">
               Press “Compare JSON” to compare them (Auto-compare pauses above{' '}

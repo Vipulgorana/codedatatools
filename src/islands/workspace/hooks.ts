@@ -1,5 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Controller, WorkspaceState } from '../../workspace/controller';
+import { provideTexts, take, type Handover } from '../../workspace/handover';
 
 export function useWorkspaceState(controller: Controller): WorkspaceState {
   return useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
@@ -32,4 +33,29 @@ export function useDarkMode(): boolean {
     return () => observer.disconnect();
   }, []);
   return dark;
+}
+
+/** Starts with the text that another tool handed over, if there is one (ADR-073). */
+export function useHandover(workspace: {
+  getTexts: () => readonly string[];
+  /** Called once, when the editors are ready. */
+  receive: (given: Handover) => void;
+  /** Called after the workspace has taken in the text. */
+  run: () => void;
+}): void {
+  const latest = useRef(workspace);
+  useEffect(() => {
+    latest.current = workspace;
+  });
+  useEffect(() => {
+    const stopProviding = provideTexts(() => latest.current.getTexts());
+    const given = take();
+    if (!given) return stopProviding;
+    latest.current.receive(given);
+    const id = window.setTimeout(() => latest.current.run());
+    return () => {
+      window.clearTimeout(id);
+      stopProviding();
+    };
+  }, []);
 }
