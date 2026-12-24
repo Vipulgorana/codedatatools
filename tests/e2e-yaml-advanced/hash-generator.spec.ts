@@ -53,6 +53,8 @@ test('hash-generator: text, raw file bytes, worker run, options, mobile width an
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     ),
   ).toBe(false);
+  // From the top: halfway, the sticky header covers a link, which axe counts as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
