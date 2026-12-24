@@ -49,8 +49,16 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON to YAML | transform | M | `yaml` (candidate) | Big ints/precision through parse; YAML 1.2 output; quoting of `no`/`yes`-like strings |
 | JSON to XML | transform | M | in-house serializer | No standard mapping — document conventions (arrays, invalid XML names, attributes) |
 | JSON to TypeScript | transform | L | in-house inference | Union/optional inference, naming, reserved words; high docs effort |
+| JSONPath Tester | transform | M | in-house (ADR-078) | RFC 9535, whole official test suite; always in a worker because of patterns; numbers keep their digits |
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
 | JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
+
+### CSV and Excel (`/csv-tools`)
+CSV to JSON and JSON to CSV are listed here too.
+| Tool | Template | Cx | Engine | Notes |
+|---|---|---|---|---|
+| CSV to Excel | transform | M | in-house writer (ADR-078) | Values that would lose digits stay text; ISO dates only; formulas are written as text |
+| Excel to CSV | transform | M | in-house reader (ADR-078) | One sheet at a time; stored values, dates as ISO 8601; no .xls, no passwords |
 
 ### XML (`/xml-tools`)
 Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).
@@ -103,6 +111,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
 | Password Generator | generate | S | `crypto.getRandomValues` + rejection sampling | No modulo bias; entropy shown as computed bits; never `Math.random`; nothing stored |
 | Random String Generator | generate | S | shared with Password | Character set options |
+| QR Code Generator | generate | M | in-house (ADR-078) | Link, text, Wi-Fi or contact; PNG and SVG; warns about colors and margins that phones fail on |
 | Lorem Ipsum Generator | generate | S | in-house | Paragraphs, sentences or words; optional `<p>` tags; words of the traditional passage only |
 
 ### Text (`/text-tools`)
@@ -122,6 +131,8 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
 | Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
 | Subnet Calculator | form-convert | S | in-house, `BigInt` addresses | IPv4 and IPv6; /31 per RFC 3021; divides into equal parts only |
+| cURL Converter | transform | M | in-house (ADR-078) | fetch, requests, PHP, Go, C#; options that are left out are named; nothing is sent |
+| Chmod Calculator | form-convert | S | in-house | Octal, letters, `u=rwx,go=rx`; relative modes are refused |
 | Number Base Converter | form-convert | S | in-house, `BigInt` fractions | Bases 2 to 36 without rounding; a fraction that never ends is cut and marked; two's complement at a fixed width |
 
 ### Deferral recommendations (historical; outcome: only HTML Minifier is deferred, ADR-042)
@@ -286,6 +297,11 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 **JSON to TypeScript** (`transform`, Wave 3) — In: JSON sample(s). Out: TS interfaces/types. Opt: root name; `interface` vs `type`; optional detection from arrays; readonly. How: in-house inference (or evaluated library). Edge: empty arrays (`unknown[]`), mixed types (unions), invalid identifiers (quoted keys), recursion not inferable. Tests: output compiles with `tsc` in tests; fixtures. Docs: inference rules and limits (single sample ≠ schema). **Added 2026-12-24:** name of the root type, unions for repeated words.
 
+### CSV and Excel
+**CSV to Excel** (`transform`) — In: CSV or TSV. Out: .xlsx with one sheet. Opt: delimiter, sheet name, header row (bold, frozen, filter), numbers and dates. Edge: leading zeros, more than 15 digits, decimal comma in files with semicolons, dates before March 1900. Lim: 10 MiB, Excel's own limits.
+**Excel to CSV** (`transform`) — In: .xlsx file, or pasted cells. Out: CSV. Opt: sheet, delimiter, skip empty rows, UTF-8 mark. Edge: 1904 dates, durations, formulas without a saved result, hidden sheets. Lim: 10 MiB packed, 200 MB unpacked.
+**JSONPath Tester** (`transform`) — In: JSON and an expression. Out: values, normalized paths or both. Edge: `^` and `$` are ordinary characters in I-Regexp. Lim: 5 MiB, 100,000 matches, 5 s.
+
 ### XML (shared: worker-compatible parser, DTD/external entities disabled, entity-expansion cap; well-formedness only)
 **XML Formatter** — In: XML. Out: indented XML. Opt: indent; preserve whitespace in mixed content (default on). Edge: CDATA, comments, PIs, `xml:space="preserve"`, namespaces, encoding declaration. Err: not well-formed → first error with line/col. Tests: well-formedness corpus; output re-parses to same infoset (whitespace rules aside). Docs: no schema validation; whitespace handling.
 **XML Minifier** — Out: whitespace between elements removed where not significant (a space on one line between two elements stays, white space with a line break is indentation); comments optionally removed. Edge: mixed content and `xml:space` preserved. Tests: infoset equality fixtures. Docs: what is considered insignificant.
@@ -329,6 +345,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Image Converter, Compressor, Resizer** (`image`) — In: up to 30 PNG, JPEG, WebP, GIF, AVIF, BMP or ICO files of 50 MB and 50 million pixels. Out: PNG, JPEG or WebP, singly or as ZIP. Edge: browsers without WebP output (Safari), canvas limits of phones, rotation notes, animation, names that repeat, files that would grow. Tests: engines for sizes, names, ZIP, palette PNG and the size search; browser tests read the saved files. Docs: what is lost.
 **Image Color Picker** (`image`) — In: one image. Out: HEX, RGB, HSL, OKLCH of a pixel or an average; six main colors; a list of picked colors. Keyboard: arrows, Shift, Enter.
 **Images to PDF** (`image`) — In: up to 100 images, as above. Out: one PDF, one image per page. Opt: page size, orientation, margin, full quality or smaller file. Edge: JPEG with rotation note, CMYK, other color profile or data after its end; transparency. Tests: offsets and lengths of the PDF, PNG filters, JPEG parser; browser test saves and checks a PDF. Docs: no OCR, no opening of PDF files.
+**QR Code Generator** (`generate`) — In: text, Wi-Fi details (ZXing format) or a contact (vCard 3.0). Out: QR code as PNG or SVG. Opt: error correction, colors, no background, margin, size. Edge: whole pixels per module; WPA password under 8 characters; up to version 40. Tests: reference symbols from segno, capacities of ISO/IEC 18004.
 **Lorem Ipsum Generator** (`generate`) — Out: sentences built at random from the passage's words. Opt: unit (100 paragraphs, 500 sentences, 10,000 words), familiar start, `<p>` tags. Tests: exact counts, no word twice in a row. Docs: when real text is better.
 **Random String Generator** — Opt: charset presets/custom, length, count. Shares sampler. Tests/Docs as above, noting not for cryptographic keys unless length/charset adequate (entropy shown).
 
@@ -352,5 +369,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Unix Timestamp Converter** (`form-convert`) — In: timestamp or date, or up to 1,000 of them, one per line. Out: ISO 8601 UTC, local time, relative time, seconds/ms/µs; several lines give a table, with unreadable lines marked in place. Opt: unit (auto: ≥1e11 treated as ms, ≥1e14 as µs — rule stated), time zone (Intl), time of day (as entered, start or end of the day in the target zone; a date without a time names a day in that zone). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented. **Added 2026-12-24:** every browser time zone, searchable.
 **Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 in `src/engines/cron-quartz/`, chosen by the user and never guessed; switching rewrites the expression when the other dialect can say the same). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), but both must match when either field starts with `*`, including `*/n` (Vixie cron and cronie), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly. **Builder** (`src/engines/cron-build/`, `CronBuilder.tsx`, passed to the form through `FormConvertConfig.extra`): form choices write the expression, and a typed expression sets the form when the form can show it exactly. Only steps that divide an hour or a day evenly are offered. `COMMON_SCHEDULES` feeds both the menu and the table on the page; a test keeps them equal.
 **Hash Generator** (`transform`) — In: text (UTF-8) or any file (raw bytes). Out: digest as hex or Base64. Opt: algorithm (SHA-256 default, SHA-384, SHA-512, SHA-1, MD5), format. How: in-house, synchronous. Edge: empty input, lone surrogates (rejected), CRLF in files kept. Lim: 10 MiB. Tests: published vectors and `node:crypto` comparison. Docs: hashing is not encryption; not for passwords. **Added 2026-12-24:** all hashes together, HMAC with a text, hex or Base64 key.
+**cURL Converter** (`transform`) — In: one curl command, quoted for bash, cmd or PowerShell. Out: JavaScript, Python, PHP, Go or C#. Edge: `$` in double quotes stays as text; several addresses give the first; big numbers in JSON keep their digits; headers that browsers refuse give a note. Tests: generated JavaScript is run.
+**Chmod Calculator** (`form-convert`) — In: 755, `-rw-r--r--` or `u=rwx,go=rx`, or boxes. Out: number, letters, words, command, umask. Tests: all 4,096 modes, compared with `chmod` and `stat`.
 **Subnet Calculator** (`form-convert`) — In: one address with a prefix or IPv4 mask. Out: network, usable range, broadcast, masks, counts, kind of range (IANA registries). Opt: divide into 2 to 256 equal networks. Edge: /0, /31, /32, IPv4 inside IPv6, leading zeros refused, wildcard mask recognized. Tests: `node:net` as second opinion, RFC 5952 examples. Docs: common sizes, cloud providers reserve more.
 **Number Base Converter** (`form-convert`) — In: whole number or fraction, with optional sign, `0x`/`0b`/`0o` prefix and separators. Out: decimal, binary, octal, hex and one more base. Opt: input base (Auto by default), extra base, fixed width (8 to 128 bits), digit groups. How: in-house, exact `BigInt` fractions. Edge: digits without a prefix are decimal unless they contain A to F (stated above the result), decimal comma (rejected), fractions that never end (cut after 64 digits and marked). Lim: 4,096 characters. Tests: values from Python, round trip through all bases. Docs: detection rule, two's complement.

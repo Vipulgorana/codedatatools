@@ -80,7 +80,8 @@ function resolves(href, files) {
 function analysePage(file, source) {
   // A tool's sample input is markup inside a quoted attribute, not part of the page.
   const html = source.replace(/\sdata-sample="[^"]*"/g, '');
-  const metas = all(/<meta\b[^>]*>/g, html).map((m) => m[0]);
+  // A title may contain ">", which is allowed inside a quoted attribute.
+  const metas = all(/<meta\b(?:[^>"]|"[^"]*")*>/g, html).map((m) => m[0]);
   const meta = (k, v) =>
     metas.filter((m) => attr(m, k) === v).map((m) => decode(attr(m, 'content') ?? ''));
   const robots = meta('name', 'robots').join(',');

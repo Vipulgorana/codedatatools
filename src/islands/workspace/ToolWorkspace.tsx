@@ -683,10 +683,12 @@ export function ToolWorkspace<O>({
               <ul className="list-disc pl-lg">
                 {infos.map((info, i) => (
                   <li key={`${info.code}-${i}`}>
-                    {info.message}{' '}
-                    <button type="button" className="underline" onClick={() => jump(info)}>
-                      Line {info.line}, col {info.column}
-                    </button>
+                    {info.message} {/* A note at the very start is about the whole input. */}
+                    {info.offset > 0 && (
+                      <button type="button" className="underline" onClick={() => jump(info)}>
+                        Line {info.line}, col {info.column}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1078,14 +1080,16 @@ export function ToolWorkspace<O>({
                     data-binary-output
                     className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
                   >
-                    <p className="font-mono text-mono-sm text-on-surface">
-                      {formatBytes(binaryOutputData.length)} of binary data
-                    </p>
                     {config.renderBinaryOutput?.(state.outputData) ?? (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        This is not text, so it cannot be shown here. Select Download to save it as
-                        a file.
-                      </p>
+                      <>
+                        <p className="text-body-md">
+                          Binary data, {formatBytes(binaryOutputData.length)}
+                        </p>
+                        <p className="text-body-sm text-on-surface-secondary">
+                          The result is not text, so it is not shown here. Use Download to save it
+                          as a file.
+                        </p>
+                      </>
                     )}
                   </div>
                 ) : omitLargePreview ? (

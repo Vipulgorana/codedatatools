@@ -41,6 +41,16 @@ const relatedTools: ToolDefinition[] = guide
       .map((id) => registry.tools.find((t) => t.id === id))
       .filter((t): t is ToolDefinition => t !== undefined && isPublished(t))
   : [];
+/** Guides that share the most tools come first, then the others on the same topic. */
+const sharedTools = (g: CollectionEntry<'guides'>) =>
+  g.data.relatedToolIds.filter((id) => guide?.data.relatedToolIds.includes(id)).length;
+const moreGuides = guide
+  ? guides
+      .filter((g) => g.id !== guide.id && (sharedTools(g) > 0 || g.data.topic === guide.data.topic))
+      .sort((a, b) => sharedTools(b) - sharedTools(a))
+      .slice(0, 3)
+      .map((g) => ({ slug: g.id, ...g.data }))
+  : [];
 ---
 
 <BaseLayout seo={seo}>
@@ -55,6 +65,14 @@ const relatedTools: ToolDefinition[] = guide
         <div class="cdt-prose flex flex-col gap-md text-body-md">
           <Content />
         </div>
+        {moreGuides.length > 0 && (
+          <section class="mt-lg flex flex-col gap-md" aria-labelledby="more-guides">
+            <h2 id="more-guides" class="text-headline-md">
+              More guides
+            </h2>
+            <GuideList guides={moreGuides} />
+          </section>
+        )}
       </article>
       <aside class="flex flex-col gap-xl lg:sticky lg:top-20 lg:self-start">
         {sections.length > 2 && (

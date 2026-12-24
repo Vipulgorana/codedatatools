@@ -46,7 +46,7 @@ The answer is `True` or `False`, and capital letters are ignored.
 1. **Compare the length.** 64 characters is SHA-256, 40 is SHA-1, 32 is MD5 and 128 is SHA-512. You may have used another algorithm than the publisher.
 2. **Check the file name and version.** The checksum may belong to the build for another system, or to an older release.
 3. **Download again.** An interrupted download is a common cause. Look at the file size.
-4. **Hash the file as it came.** An archive that was unpacked and packed again has a different checksum, and so has a text file whose line endings were changed.
+4. **Hash the file as it came.** An archive that was unpacked and packed again has a different checksum, and so has a text file whose [line endings were changed](/guides/line-endings-crlf-lf).
 
 If a new download from the official site still does not match, do not open the file. Tell the publisher.
 

@@ -8,7 +8,7 @@ export default {
   icon: 'data_object',
   shortDescription: 'Turn CSV or TSV rows into JSON without damaging IDs or ZIP codes.',
   primaryCategory: 'json-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['csv-tools'],
   aliases: ['convert csv to json', 'csv json converter', 'tsv to json'],
   template: 'transform',
   io: { input: ['csv'], output: ['json'] },

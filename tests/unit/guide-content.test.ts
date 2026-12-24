@@ -1,5 +1,7 @@
 /** Statements in the guides that an engine can check. Each quoted text must still be in the guide. */
+import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
@@ -8,6 +10,7 @@ import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
 import { engine as formatSql } from '../../src/engines/sql-format';
 import { engine as minifySql } from '../../src/engines/sql-minify';
+import { engine as formatYaml } from '../../src/engines/yaml-format';
 import { engine as validateYaml } from '../../src/engines/yaml-validate';
 import { engine as diff } from '../../src/engines/json-diff';
 import { engine as hash } from '../../src/engines/hash-generate';
@@ -18,6 +21,10 @@ import { engine as view } from '../../src/engines/json-viewer';
 import { engine as escape } from '../../src/engines/json-escape';
 import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
+import { engine as fromCsv } from '../../src/engines/csv-to-json';
+import { engine as viewSvg } from '../../src/engines/svg-viewer';
+import { engine as renderMarkdown } from '../../src/engines/markdown-render';
+import { engine as diffText } from '../../src/engines/text-diff';
 import { engine as toCsv } from '../../src/engines/json-to-csv';
 import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
 import { engine as toYaml } from '../../src/engines/json-to-yaml';
@@ -26,6 +33,9 @@ import { engine as encodeUrl } from '../../src/engines/url-encode';
 import { engine as validateXml } from '../../src/engines/xml-validate';
 import { engine as fromYaml } from '../../src/engines/yaml-to-json';
 import { engine as validate } from '../../src/engines/json-validate';
+import { engine as hex } from '../../src/engines/hex-text';
+import { calculateSubnet, type SubnetData } from '../../src/engines/subnet';
+import { layoutPage } from '../../src/engines/pdf-images';
 
 async function guide(id: string) {
   const body = (await getEntry('guides', id))?.body;
@@ -357,6 +367,16 @@ describe('fix-xml-errors', () => {
     expect(messages(xml)[0]).toContain(message);
   });
 
+  it('links each cause in the message table to a section that exists', async () => {
+    const body = await guide('fix-xml-errors');
+    const ids = [...body.matchAll(/^## (.+)$/gm)].map((m) =>
+      (m[1] ?? '').toLowerCase().replaceAll(' ', '-'),
+    );
+    const links = [...body.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of links) expect(ids).toContain(link);
+  });
+
   it('is right about names, numbers, attributes and control characters', () => {
     const ok = (xml: string) => validateXml(xml, undefined, ctx).ok;
     expect(ok('<Item>x</item>')).toBe(false);
@@ -568,5 +588,339 @@ describe('css-color-formats', () => {
     expect(shades).toHaveLength(3);
     for (const shade of shades)
       expect((convertColor(shade).data as ColorData).notes, shade).toEqual([]);
+  });
+});
+
+describe('garbled-characters', () => {
+  /** What a reader sees when UTF-8 bytes are taken for Windows-1252. */
+  const garble = (text: string) => new TextDecoder('windows-1252').decode(Buffer.from(text));
+
+  it('names the right character for each garbled one', async () => {
+    const body = await guide('garbled-characters');
+    const rows = [...body.matchAll(/^\| `(\S+)` \| (\S+)(?: \([a-z ]+\))? \|$/gm)];
+    expect(rows).toHaveLength(10);
+    for (const [, seen, was = ''] of rows) expect(garble(was), was).toBe(seen);
+    expect(garble('\u00a0')).toBe('Â\u00a0');
+    expect(garble('Café – it’s 5 €')).toBe('CafÃ© â€“ itâ€™s 5 â‚¬');
+    expect(body).toContain('`CafÃ© â€“ itâ€™s 5 â‚¬`');
+    expect(new TextDecoder('macintosh').decode(Buffer.from('é'))).toBe('√©');
+    expect(garble(garble('Café'))).toBe('CafÃƒÂ©');
+  });
+
+  it('tells damaged text from text that is only shown wrong', async () => {
+    const body = await guide('garbled-characters');
+    for (const [text, bytes] of [
+      ['é', 'c3 a9'],
+      ['Ã©', 'c3 83 c2 a9'],
+    ] as const) {
+      expect(hex(text, { direction: 'to-hex', separator: 'space' }, ctx).output).toBe(bytes);
+      expect(body).toContain(`\`${bytes}\``);
+    }
+  });
+});
+
+describe('yaml-multiline-strings', () => {
+  const read = (yaml: string) => JSON.parse(fromYaml(yaml, undefined, ctx).output ?? '') as unknown;
+
+  it('gives the text each sign produces', async () => {
+    const body = await guide('yaml-multiline-strings');
+    const rows = [...body.matchAll(/^\| `text: (\S+)` \| `(.+)` \|$/gm)];
+    expect(rows).toHaveLength(4);
+    for (const [, sign = '', result = ''] of rows)
+      expect(read(`text: ${sign.replace('\\', '')}\n  one\n  two\n`), sign).toEqual({
+        text: result.replaceAll('\\n', '\n'),
+      });
+    expect(read('text: one\n  two\n')).toEqual({ text: 'one two' });
+    expect(read('text: |+\n  one\n\nnext: 1\n')).toEqual({ text: 'one\n\n', next: 1 });
+  });
+
+  it('describes its examples correctly', async () => {
+    const body = await guide('yaml-multiline-strings');
+    const blocks = [...body.matchAll(/```yaml\n([\s\S]*?)\n```/g)].map((m) => read(`${m[1]}\n`));
+    expect(blocks).toEqual([
+      { text: 'one\ntwo\n' },
+      { run: 'npm ci npm test\n' },
+      { help: 'Usage:\n  run --all\n  run --one\nDone.\n' },
+      { code: '  return total\n}\n' },
+      { message: 'First line, still the first line.\nSecond line.' },
+    ]);
+  });
+
+  it('is right about indentation, comments, tabs and our tools', () => {
+    expect(fromYaml('text: |\n    code\n  text\n', undefined, ctx).ok).toBe(false);
+    expect(read('run: | # note\n  echo # text\n')).toEqual({ run: 'echo # text\n' });
+    expect(validateYaml('text: |\n\tone\n', undefined, ctx).diagnostics[0]?.line).toBe(2);
+    expect(formatYaml('a: >-\n   one\n   two\n', undefined, ctx).output).toContain('a: >-');
+    expect(toYaml('{"a":"one\\ntwo\\n"}', undefined, ctx).output).toContain('a: |');
+  });
+});
+
+describe('cidr-subnet-sizes', () => {
+  const subnet = (text: string) =>
+    Object.fromEntries(
+      (calculateSubnet(text).data as SubnetData).rows.map((r) => [r.id, r.value]),
+    ) as Record<string, string>;
+
+  it('has the masks and counts of the calculator', async () => {
+    const body = await guide('cidr-subnet-sizes');
+    const rows = [...body.matchAll(/^\| \/(\d+) \| ([\d.]+) \| ([\d,]+) of ([\d,]+) \|$/gm)];
+    expect(rows).toHaveLength(19);
+    for (const [, prefix, mask, usable, total] of rows)
+      expect(subnet(`10.0.0.0/${prefix}`), prefix).toMatchObject({ mask, total, usable });
+  });
+
+  it('finds the networks named in the text', () => {
+    expect(subnet('192.168.1.100/26').cidr).toBe('192.168.1.64/26');
+    expect(subnet('10.0.2.0/22').cidr).toBe('10.0.0.0/22');
+    expect(subnet('172.31.255.255/32').type).toContain('Private');
+    expect(subnet('172.32.0.1/32').type).toBe('Public');
+  });
+});
+
+describe('a4-size-in-pixels', () => {
+  const MM = {
+    A3: [297, 420],
+    A4: [210, 297],
+    A5: [148, 210],
+    'US Letter': [215.9, 279.4],
+    'US Legal': [215.9, 355.6],
+  };
+
+  it('calculates every size in the table', async () => {
+    const body = await guide('a4-size-in-pixels');
+    for (const [name, sides] of Object.entries(MM)) {
+      const cells = [96, 150, 200, 300].map((dpi) =>
+        sides.map((mm) => Math.round((mm / 25.4) * dpi)).join(' × '),
+      );
+      expect(body).toContain(`| ${name} | ${cells.join(' | ')} |`);
+    }
+    expect([35, 45].map((mm) => Math.round((mm / 25.4) * 300))).toEqual([413, 531]);
+  });
+
+  it('gives the dpi that Images to PDF arrives at', async () => {
+    const body = await guide('a4-size-in-pixels');
+    const dpi = (width: number, height: number) =>
+      (width /
+        layoutPage(width, height, { page: 'a4', orientation: 'auto', margin: 'none' }).image
+          .width) *
+      72;
+    // The whole photo has to fit, so it is a little smaller than the page and has more dpi.
+    expect(dpi(4032, 3024)).toBeGreaterThan(345);
+    expect(Math.round(4032 / (297 / 25.4))).toBe(345);
+    expect(body).toContain('about 345 dpi');
+    expect(Math.round(dpi(1920, 1080))).toBe(164);
+    expect(Math.round(dpi(2000, 1414) / 10)).toBe(17);
+    expect(Math.round(4032 / (420 / 25.4))).toBe(244);
+  });
+});
+
+describe('date-off-by-one-day', () => {
+  const inZone = <T>(zone: string, run: () => T): T => {
+    const before = process.env.TZ;
+    process.env.TZ = zone;
+    try {
+      return run();
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  };
+
+  it('gives the results that New York sees', async () => {
+    const body = await guide('date-off-by-one-day');
+    const rows = [...body.matchAll(/^\| `([^`]+)` \| March (\d), (\d\d:\d\d) \|$/gm)];
+    expect(rows).toHaveLength(5);
+    for (const [, text = '', day, time] of rows) {
+      const shown = inZone('America/New_York', () => new Date(text).toString());
+      expect(shown, text).toContain(`Mar 0${day} 2026 ${time}`);
+    }
+  });
+
+  it('gives the text of toISOString in three zones', async () => {
+    const body = await guide('date-off-by-one-day');
+    for (const [name, zone] of [
+      ['New York', 'America/New_York'],
+      ['Berlin', 'Europe/Berlin'],
+      ['Mumbai', 'Asia/Kolkata'],
+    ] as const) {
+      const text = inZone(zone, () => new Date(2026, 2, 5).toISOString());
+      expect(body).toMatch(new RegExp(`${name}: +${text}`));
+    }
+    const fixed = inZone('America/New_York', () =>
+      new Date('2026-03-05').toLocaleDateString('en-US', { timeZone: 'UTC' }),
+    );
+    expect(fixed).toBe('3/5/2026');
+  });
+});
+
+describe('invisible-characters', () => {
+  it('is right about the bytes and trim()', async () => {
+    const body = await guide('invisible-characters');
+    const rows = [...body.matchAll(/^\| [\w -]+ \| `([\da-f ]+)` \| (Yes|No) \|$/gm)];
+    expect(rows).toHaveLength(8);
+    for (const [, bytes = '', removed] of rows) {
+      const char = Buffer.from(bytes.replaceAll(' ', ''), 'hex').toString();
+      expect([...char], bytes).toHaveLength(1);
+      expect(`${char}a${char}`.trim() === 'a', bytes).toBe(removed === 'Yes');
+      expect(validate(`{${char}"a":1}`, undefined, ctx).ok).toBe(false);
+      expect(validate(`{"a":"x${char}"}`, undefined, ctx).ok).toBe(true);
+    }
+  });
+
+  it('has patterns that clean a value and keep emoji whole', async () => {
+    const body = await guide('invisible-characters');
+    const patterns = [...body.matchAll(/\.replace\(\/(\[.+?\])\/g, '( ?)'\)/g)];
+    expect(patterns).toHaveLength(2);
+    const clean = (text: string) =>
+      patterns.reduce((t, [, set = '', by = '']) => t.replace(new RegExp(set, 'g'), by), text);
+    expect(clean('\ufeffada\u200b\u00a0b\u00adc\u2060\u200e')).toBe('ada bc');
+    expect(clean('👩‍💻')).toBe('👩‍💻');
+    expect('👩‍💻'.replace('\u200d', '')).toBe('👩💻');
+    expect(hex('ada\u200b', { direction: 'to-hex', separator: 'space' }, ctx).output).toBe(
+      '61 64 61 e2 80 8b',
+    );
+  });
+});
+
+describe('inline-images-base64', () => {
+  // The photo sizes and loading times were measured by hand in Chromium 159.
+  it('gives the right sizes for the icon and the single photo', async () => {
+    const body = await guide('inline-images-base64');
+    const size = (data: string | Buffer) => gzipSync(data, { level: 9 }).length;
+    const svg = readFileSync('public/brand/tab-icon-light.svg');
+    const photo = readFileSync('public/examples/compress-original.webp');
+    const percent = svg.toString().replace(/[<>#%{}"]/g, encodeURIComponent);
+    const shown = (label: string) =>
+      Number(new RegExp(`${label} \\| ([\\d,]+) bytes`).exec(body)?.[1]?.replace(',', ''));
+    // Other zlib versions may differ by about 1%.
+    const near = (a: number, b: number) => expect(Math.abs(a / b - 1)).toBeLessThan(0.02);
+    near(size(svg), shown('in the HTML'));
+    near(size(percent), shown('Percent-encoded data URI'));
+    near(size(svg.toString('base64')), shown('Base64 data URI'));
+    expect(body).toContain(`${photo.length.toLocaleString('en')} byte WebP photo`);
+    near(size(photo.toString('base64')), 42_704);
+  });
+
+  it('shows a CSS rule whose data URI decodes to a valid SVG', async () => {
+    const uri = /url\("data:image\/svg\+xml,([^"]+)"\)/.exec(await guide('inline-images-base64'));
+    const svg = decodeURIComponent(uri?.[1] ?? '');
+    expect(svg).toContain("fill='#b45309'");
+    expect(validateXml(svg, undefined, ctx).ok).toBe(true);
+  });
+});
+
+describe('svg-not-showing', () => {
+  const NS = 'xmlns="http://www.w3.org/2000/svg"';
+
+  // How a browser shows each file was seen in Chromium 159.
+  it.each([
+    `<svg ${NS}><title>Salt & Pepper</title></svg>`,
+    `<svg ${NS}><title>a&nbsp;b</title></svg>`,
+    `<svg ${NS}><path d="M0 0h24"></svg>`,
+    `<svg ${NS}><use xlink:href="#a"/></svg>`,
+    `\n<?xml version="1.0"?><svg ${NS}/>`,
+    `<!doctype html><svg ${NS}/>`,
+  ])('%s is reported by the XML Validator', (svg) => {
+    expect(validateXml(svg, undefined, ctx).ok).toBe(false);
+  });
+
+  it('sends the reader to the viewer for a missing xmlns', () => {
+    const svg = '<svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>';
+    expect(validateXml(svg, undefined, ctx).ok).toBe(true);
+    expect(viewSvg(svg, undefined, ctx).output).toContain(NS);
+  });
+});
+
+describe('csv-excel-leading-zeros', () => {
+  it('describes our converters correctly', async () => {
+    const body = await guide('csv-excel-leading-zeros');
+    const values = [...body.matchAll(/^\| `([^`]+)` \([a-zA-Z ]+\) \|/gm)].map((m) => m[1] ?? '');
+    expect(values).toHaveLength(6);
+    const json = fromCsv(`a,b,c,d,e,f\n${values.join(',')}\n`, undefined, ctx).output ?? '';
+    for (const value of values) expect(json).toContain(value);
+    expect(json).toContain('"01234"');
+    expect(toCsv('[{"id":7203685477580712345}]', undefined, ctx).output).toContain(
+      '7203685477580712345',
+    );
+  });
+});
+
+describe('markdown-line-breaks', () => {
+  const html = (text: string) => renderMarkdown(text, undefined, ctx).output ?? '';
+
+  it('is right about breaks', async () => {
+    const body = await guide('markdown-line-breaks');
+    for (const text of ['one  \ntwo', 'one\\\ntwo', 'one<br>two'])
+      expect(html(text), text).toMatch(/one<br \/>\n?two/);
+    expect(html('one\ntwo')).toBe('<p>one\ntwo</p>\n');
+    const blocks = [...body.matchAll(/```md\n([\s\S]*?)\n```/g)].map((m) => html(m[1] ?? ''));
+    expect(blocks).toHaveLength(4);
+    expect(blocks[0]).toContain('Pack 4<br />');
+    expect(blocks[1]).toMatch(/<td>9:00 to 12:00<br \/>14:00 to 18:00<\/td>/);
+    expect(blocks[2]?.match(/<li>/g)).toHaveLength(2);
+    expect(blocks[3]?.match(/<li>/g)).toHaveLength(2);
+  });
+
+  it('is right about list paragraphs and headings', () => {
+    expect(html('1. one\n\ntwo\n2. three')).toContain('<p>two\n2. three</p>');
+    expect(html('1. one\n\n    two\n2. three').match(/<li>/g)).toHaveLength(2);
+    expect(html('#Title')).toBe('<p>#Title</p>\n');
+  });
+});
+
+describe('json-lines', () => {
+  const LINES = '{"id":1,"event":"view"}\n{"id":2,"event":"buy"}\n';
+
+  it('quotes the message of V8 for the second line', async () => {
+    expect(await guide('json-lines')).toContain(LINES.trim());
+    const message = parseError('{"id":1}\n{"id":2}\n');
+    expect(message).toContain('Unexpected non-whitespace character after JSON at position 9');
+  });
+
+  it('names tools that read it', () => {
+    expect(view(LINES, undefined, ctx).output).toContain('$[1].event');
+    expect(toCsv(LINES, undefined, ctx).output).toBe('id,event\n1,view\n2,buy');
+    expect(validate(LINES, undefined, ctx).ok).toBe(true);
+    const spaced = '{ "id": 1 }\n{ "id": 2 }\n';
+    expect(minify(spaced, undefined, ctx).output).toBe('{"id":1}\n{"id":2}');
+  });
+});
+
+describe('regex-different-languages', () => {
+  const compiles = (source: string) => {
+    try {
+      new RegExp(source);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Python 3.13, Go 1.27, PHP 8.3 and Java 21 were run by hand; this checks the JavaScript column.
+  it('lists the patterns that JavaScript refuses', async () => {
+    const body = await guide('regex-different-languages');
+    const rows = [...body.matchAll(/^\| `(.+?)` \| ((?:Python|JavaScript|Go).*) \|$/gm)].filter(
+      ([, , languages]) => !languages?.includes('`'),
+    );
+    expect(rows).toHaveLength(7);
+    for (const [, source = '', languages = ''] of rows)
+      expect(compiles(source), source).toBe(!languages.includes('JavaScript'));
+  });
+
+  it('is right about what JavaScript finds', () => {
+    expect(/\d/.test('٣')).toBe(false);
+    expect(/\w/.test('é')).toBe(false);
+    expect(new RegExp('\\p{L}').test('é')).toBe(false);
+    expect(/\p{L}/u.test('é')).toBe(true);
+    expect(/^[a-z]+$/.test('ada\n')).toBe(false);
+  });
+});
+
+describe('line-endings-crlf-lf', () => {
+  it('describes our tools correctly', () => {
+    expect(hex('a\r\n', { direction: 'to-hex', separator: 'space' }, ctx).output).toBe('61 0d 0a');
+    const same = diffText(JSON.stringify({ left: 'a\r\nb\r\n', right: 'a\nb\n' }), undefined, ctx);
+    expect(same.ok).toBe(true);
+    expect(same.output).not.toMatch(/^[-+]/m);
   });
 });

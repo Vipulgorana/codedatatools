@@ -233,7 +233,12 @@ describe('Prompt 20 — privacy', () => {
       'src/client/analytics.ts',
       'src/client/index-loader.ts',
       'src/client/tool-page.ts',
+      // Only writes the word into the code for the user. The next check covers what it runs.
+      'src/engines/curl-convert/generate.ts',
     ]);
+    const generator = readFileSync('src/engines/curl-convert/generate.ts', 'utf8');
+    const calls = generator.match(/.*\bfetch\(.*/g) ?? [];
+    for (const line of calls) expect(line).toMatch(/^\s*\??\s*`const response = await fetch\(\$\{/);
     const toolPage = readFileSync('src/client/tool-page.ts', 'utf8');
     expect(toolPage.match(/\bfetch\([^)]*\)/g)).toEqual([
       "fetch(path, { credentials: 'same-origin' })",

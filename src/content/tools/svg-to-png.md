@@ -98,7 +98,7 @@ faq:
     answer: 'The browser can only use fonts that are installed on your device or embedded in the file. Convert the text to paths in your drawing program and export the SVG again.'
   - question: Can I make a JPG instead?
     answer: 'Not here. JPG has no transparency and blurs the hard edges of logos and icons, so PNG is the better format for most SVG files.'
-relatedGuideIds: [image-formats]
+relatedGuideIds: [image-formats, svg-not-showing]
 review:
   status: approved
   reviewer: Founder

@@ -3,18 +3,48 @@ title: 'How to fix common XML errors'
 description: Find out what an XML error message means and how to fix it, from unescaped ampersands and unclosed tags to text before the XML declaration.
 topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 status: published
 review:
   status: approved
-  reviewer: Founder
-  date: 2026-12-23
+  reviewer: Standing permission, text not read by the founder yet
+  date: 2026-12-24
 relatedToolIds: [xml-validator, xml-formatter, xml-viewer, xml-to-json, xml-minifier]
 ---
 
 An XML parser stops at the first error, and everything after it is unread. So fix the first message, then check again. The position is where the parser noticed the problem. The cause can be earlier, for example at a tag that was never closed.
 
-The messages below are those of the [XML Validator](/xml-validator). Other programs use different words for the same problems.
+## Find your error message
+
+We gave the same broken documents to several parsers. Chrome, Edge and PHP report XML errors in the same words, because they use the same library, libxml2:
+
+| Chrome and PHP | Cause |
+| --- | --- |
+| `xmlParseEntityRef: no name` | [A plain `&`](#an-ampersand-in-the-text) |
+| `EntityRef: expecting ';'` | [A plain `&`](#an-ampersand-in-the-text), usually in a link |
+| `StartTag: invalid element name` | A plain `<` in the text |
+| `Opening and ending tag mismatch` | [Tags in the wrong order](#tags-that-do-not-match), or one not closed |
+| `Premature end of data in tag` | The file was cut off, or a tag was never closed |
+| `Entity 'nbsp' not defined` | [An HTML entity](#an-entity-xml-does-not-know) |
+| `XML declaration allowed only at the start of the document` | [A line or space before it](#something-before-the-declaration) |
+| `Start tag expected, '<' not found` | The text is not XML, or something was printed before it |
+| `Extra content at the end of the document` | [A second root element](#more-than-one-root-element) |
+| `Namespace prefix x on a is not defined` | [A missing `xmlns`](#a-prefix-without-a-namespace) |
+
+Java programs, which include many build tools and servers, say it differently:
+
+| Java | Cause |
+| --- | --- |
+| `The entity name must immediately follow the '&'` | A plain `&` |
+| `must be terminated by the matching end-tag` | Tags in the wrong order, or one not closed |
+| `XML document structures must start and end within the same entity` | The file was cut off, or a tag was never closed |
+| `Content is not allowed in prolog` | Text before the first tag |
+| `The processing instruction target matching "[xX][mM][lL]" is not allowed` | A line or space before the declaration |
+| `The markup in the document following the root element must be well-formed` | A second root element |
+
+Python is short. `not well-formed (invalid token)` covers a plain `&`, a plain `<` and an attribute without quotes, and also a file that is not in the encoding it claims. `junk after document element` is a second root element, and `no element found` means that the text is empty or was cut off. Python counts columns from 0 and Chrome from 1, so the same mistake is at column 8 in one and 9 in the other.
+
+The messages in the sections below are those of the [XML Validator](/xml-validator).
 
 ## An ampersand in the text
 
@@ -76,6 +106,8 @@ XML 1.0 forbids most control characters, even as a number such as `&#1;`. They t
 ## No error, but still rejected
 
 If the file is well-formed and the receiver refuses it, the structure is wrong for that receiver: an element is missing, has another name or is in the wrong order. That is described in a schema (XSD), which a well-formedness check does not look at. Ask for the schema or a working example. The [XML Viewer](/xml-viewer) helps to compare the structure of the two.
+
+An SVG file is XML as well. If the picture stays blank although the file has no error, see [why an SVG does not show](/guides/svg-not-showing).
 
 ## References
 

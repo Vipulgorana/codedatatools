@@ -90,7 +90,7 @@ faq:
     answer: 'Only if the page is written as XHTML. Ordinary HTML allows things XML forbids, such as <br> without a closing slash.'
   - question: Does a BOM make the file invalid?
     answer: 'No. A byte order mark at the start is removed before parsing, and a note says so.'
-relatedGuideIds: [fix-xml-errors]
+relatedGuideIds: [fix-xml-errors, svg-not-showing]
 review:
   status: approved
   reviewer: Founder

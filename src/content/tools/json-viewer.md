@@ -71,6 +71,7 @@ relatedGuideIds:
   - open-json-file
   - fix-invalid-json
   - large-numbers-in-json
+  - json-lines
 review:
   status: approved
   reviewer: Founder

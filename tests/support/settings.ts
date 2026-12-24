@@ -35,7 +35,7 @@ export async function clearAll(page: Page) {
 
 /**
  * Turns "Update as you type" off before the page loads, as a visitor who prefers the button has it.
- * It is on by default (ADR-078).
+ * It is on by default (ADR-080).
  */
 export const startManual = (page: Page) =>
   page.addInitScript(() => {

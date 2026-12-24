@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 
 /**
@@ -43,6 +44,11 @@ export const test = base.extend<{ guard: undefined }>({
 
 export { expect };
 
+/** Every guide, so a new one is tested without being listed here. */
+export const GUIDES = readdirSync('src/content/guides')
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => `/guides/${file.replace('.md', '')}`);
+
 export const PAGES = [
   '/',
   '/tools',
@@ -55,20 +61,7 @@ export const PAGES = [
   '/number-base-converter',
   '/json-schema-validator',
   '/guides',
-  '/guides/json-minification',
-  '/guides/fix-invalid-json',
-  '/guides/open-json-file',
-  '/guides/large-numbers-in-json',
-  '/guides/json-vs-yaml',
-  '/guides/read-cron-expressions',
-  '/guides/base64-is-not-encryption',
-  '/guides/jwt-base64url',
-  '/guides/escape-html',
-  '/guides/fix-xml-errors',
-  '/guides/unix-timestamps',
-  '/guides/url-encoding',
-  '/guides/uuid-v4-vs-v7',
-  '/guides/verify-file-checksum',
+  ...GUIDES,
   '/privacy',
   '/terms',
   '/about',

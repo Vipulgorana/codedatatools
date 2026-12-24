@@ -49,7 +49,7 @@ faq:
     answer: Not here. This page only makes new PDF files and can't open one.
   - question: Are my documents uploaded?
     answer: No, the PDF is put together in your browser. Keep in mind that the file has no password, so think about where you send a scan of a passport.
-relatedGuideIds: []
+relatedGuideIds: [a4-size-in-pixels]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

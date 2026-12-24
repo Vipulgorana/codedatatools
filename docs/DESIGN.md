@@ -191,12 +191,12 @@ Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, 
 
 ### 5.6 Tool workspace (desktop) [R screens 7, 9–12]
 Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Update as you type switch, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
-- Status bar (ADR-078): badge (Ready, or the state in words) · `Input` and `Output` size · cursor `Ln, Col`. A value appears when it says something: no zeros, `Saved` only in the minifiers, the measured time only from one second.
+- Status bar (ADR-080): badge (Ready, or the state in words) · `Input` and `Output` size · cursor `Ln, Col`. A value appears when it says something: no zeros, `Saved` only in the minifiers, the measured time only from one second.
 - Error banner [R screen 11]: `role="alert"`, error-container, "Syntax error at Line 6, Column 18 — Trailing comma", explanation, actions **Jump to Line 6, Col 18** and **Remove trailing comma (with undo)**.
 - Empty state: "Ready", editor placeholder.
 - Share [R button present]: **[P] shares the page URL only (Web Share API / copy link), never input**. Must be confirmed (RISKS.md D8).
 
-The result updates as you type until the visitor turns that off; the diff tools wait for the button (ADR-078, replaces the manual start of D4). Input wrap off, output wrap on, line numbers on. Only an explicit choice is remembered. Preserve Unicode and escapes exactly.
+The result updates as you type until the visitor turns that off; the diff tools wait for the button (ADR-080, replaces the manual start of D4). Input wrap off, output wrap on, line numbers on. Only an explicit choice is remembered. Preserve Unicode and escapes exactly.
 
 ### 5.6a Tool options and the joined card [founder-approved 2026-12-24, ADR-061]
 Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this.

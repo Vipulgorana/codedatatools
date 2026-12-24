@@ -62,7 +62,7 @@ faq:
     answer: 'With the default options, scripts, event attributes and script links from the Markdown do not become active. If you choose to keep the HTML, clean the result with a sanitizer before showing text from other people.'
   - question: Why did my line break disappear?
     answer: 'A single line break inside a paragraph counts as a space. End the line with two spaces or a backslash to force a break, or leave an empty line to start a paragraph.'
-relatedGuideIds: []
+relatedGuideIds: [markdown-line-breaks]
 review:
   status: approved
   reviewer: Founder

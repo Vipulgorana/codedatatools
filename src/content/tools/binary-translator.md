@@ -55,7 +55,7 @@ faq:
     answer: UTF-8 uses one byte for basic Latin letters and up to four for other characters. Most emoji need four bytes, which is 32 digits, and some combine several characters.
   - question: Is binary code a kind of encryption?
     answer: No. Anyone can translate it back. It is only another way to write the same bytes.
-relatedGuideIds: []
+relatedGuideIds: [garbled-characters]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

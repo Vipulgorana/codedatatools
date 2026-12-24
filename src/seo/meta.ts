@@ -216,7 +216,7 @@ export function guidesIndexSeo(o: {
   ready: boolean;
   env?: SiteEnv | undefined;
 }): PageSeo {
-  const title = 'Technical Guides';
+  const title = 'Developer Guides: JSON, YAML, Text and Images';
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Guides', path: '/guides' },
@@ -226,7 +226,7 @@ export function guidesIndexSeo(o: {
     { title, description: o.description, path: '/guides', ready: o.ready, env: o.env },
     {
       breadcrumb: crumbs,
-      jsonLd: [breadcrumbList(crumbs), collectionPage(title, '/guides', o.guidePaths)],
+      jsonLd: [breadcrumbList(crumbs), collectionPage('Guides', '/guides', o.guidePaths)],
     },
   );
 }

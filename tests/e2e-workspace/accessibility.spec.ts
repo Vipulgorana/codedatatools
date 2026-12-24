@@ -28,6 +28,8 @@ const FORM_ONLY = new Set([
   'image-resizer',
   'image-color-picker',
   'images-to-pdf',
+  'qr-code-generator',
+  'chmod-calculator',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -99,8 +101,8 @@ for (const id of TOOLS) {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await runSample(page, id);
     const copy = workspace(page).getByRole('button', { name: /^Copy/ });
-    // An image cannot be copied as text, so that tool offers only Download.
-    if (id === 'base64-to-image') await expect(copy.first()).toBeDisabled();
+    // An image or a workbook cannot be copied as text, so these tools offer only Download.
+    if (['base64-to-image', 'csv-to-excel'].includes(id)) await expect(copy.first()).toBeDisabled();
     else if (await copy.count()) await copy.first().click();
     expect(await unreachableScrollers(page)).toEqual([]);
     expect(await violations(page)).toEqual([]);

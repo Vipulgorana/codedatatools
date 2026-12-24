@@ -50,7 +50,7 @@ faq:
     answer: Multiply the inches by 300, so a 6 × 4 inch print needs 1,800 × 1,200 pixels. Posters that people see from a few steps away get by with half of that.
   - question: Which part does Fill and crop keep?
     answer: The middle, with the same amount cut from both sides. If your subject is near an edge, crop the picture in a photo app first.
-relatedGuideIds: [image-formats]
+relatedGuideIds: [image-formats, a4-size-in-pixels]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

@@ -137,6 +137,7 @@ faq:
     answer: 'Only the file extension. Both hold the same format, so this page is also a YML formatter. RFC 9512 prefers .yaml. Some programs expect an exact file name, so check before you rename a file.'
 relatedGuideIds:
   - json-vs-yaml
+  - yaml-multiline-strings
 review:
   status: approved
   reviewer: Founder

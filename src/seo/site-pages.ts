@@ -29,7 +29,7 @@ import { TEMPLATE_READY, contentProblems } from './readiness';
 export const HOME_COPY = {
   title: 'Free Online Developer Tools',
   description:
-    'Free online tools for code, text and data. Format, validate, convert and encode data directly in your browser.',
+    'Format, check and convert JSON, XML, YAML and SQL, shrink images, decode Base64 and JWTs. Free, no account, and the work is done in your browser.',
 } as const;
 
 export function homePage(): PageSeo {
@@ -39,7 +39,8 @@ export function homePage(): PageSeo {
 
 export function directoryPage(): PageSeo {
   return directorySeo({
-    description: 'Every CodeDataTools utility for working with code, text and data.',
+    description:
+      'All free tools on one page: JSON, XML, YAML, SQL, HTML and CSS, text, encoding, images and generators. Type a word to shorten the list.',
     // ItemList follows the visible order (SEO.md §4), so it uses the same data as the page body.
     toolPaths: directoryData(registry).groups.flatMap((g) => g.tools.map(toolPath)),
     ready: TEMPLATE_READY.directory && getTotalCount(registry) > 0,
@@ -112,7 +113,7 @@ export function guidePage(g: CollectionEntry<'guides'>): PageSeo {
 export async function guidesIndexPage(): Promise<PageSeo> {
   return guidesIndexSeo({
     description:
-      'Technical guides explaining the formats and standards behind CodeDataTools utilities.',
+      'Short guides with tested examples: fix broken JSON and XML, read cron lines, pick an image format, choose a YAML string style, repair garbled text.',
     // Same order as the visible list (SEO.md §4).
     guidePaths: groupGuides(await guideSummaries()).flatMap((t) =>
       t.guides.map((g) => `/guides/${g.slug}`),

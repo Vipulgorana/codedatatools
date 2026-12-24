@@ -92,7 +92,7 @@ Authoritative for: risk register, assumptions and unresolved questions. Decision
 | D1 | Input boundary contrast fix | Darker input border token |
 | D2 | Tablet layouts (no mockups) | DESIGN.md §4 defaults |
 | D3 | Homepage H1 "Free Online Developer Tools" conflicts with spec's "no Free messaging" | Keep approved H1 |
-| D4 | Minifier options toggles | Resolved by founder in Prompt 11: manual first use, optional auto-process, lossless output only. Manual first use was replaced on 2026-12-24 by "Update as you type" (ADR-078) |
+| D4 | Minifier options toggles | Resolved by founder in Prompt 11: manual first use, optional auto-process, lossless output only. Manual first use was replaced on 2026-12-24 by "Update as you type" (ADR-080) |
 | D5 | Shadow values (spec vs HTML) | Spec values |
 | D6 | Logo mint `#05FCC0` vs token `#10B981` | Keep both as specified |
 | D7 | Palette "Recent searches" persists typed queries (privacy) | Show recent tools instead |

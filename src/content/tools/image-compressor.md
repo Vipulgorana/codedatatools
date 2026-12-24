@@ -42,7 +42,7 @@ faq:
     answer: The new version would have been larger, so you get your original back. This happens with images that a website or an app has already compressed.
   - question: Can I compress the same photo again?
     answer: You can, but each round removes more. It's better to go back to the original and choose a stronger setting.
-relatedGuideIds: [image-formats]
+relatedGuideIds: [image-formats, a4-size-in-pixels]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
