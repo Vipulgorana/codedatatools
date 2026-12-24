@@ -41,7 +41,7 @@ function box(d: string) {
     ys.push(y);
   }
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(
-    (n) => Math.round(n * 100) / 100,
+    (n) => Math.round(n * 100) / 100 || 0, // no -0
   );
 }
 
