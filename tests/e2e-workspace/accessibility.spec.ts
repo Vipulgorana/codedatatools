@@ -102,7 +102,8 @@ for (const id of TOOLS) {
 
     if (!FORM_ONLY.has(id)) {
       // The compared documents take the place of the editors.
-      if (id === 'json-diff') await page.getByRole('button', { name: 'Edit left JSON' }).click();
+      if (id === 'json-diff' || id === 'text-diff')
+        await page.getByRole('button', { name: /^Edit left/ }).click();
       await workspace(page).locator('.cm-content').first().click();
       await page.keyboard.type('x');
       await expect(workspace(page)).toHaveAttribute('data-stale', 'true');
@@ -222,6 +223,8 @@ test('results that are out of date cannot be exported', async ({ page }) => {
     await runSample(page, id);
     const copy = workspace(page).getByRole('button', { name });
     await expect(copy).not.toHaveAttribute('aria-disabled');
+    // The compared texts take the place of the editors.
+    if (id === 'text-diff') await page.getByRole('button', { name: 'Edit left text' }).click();
     await workspace(page).locator('.cm-content').first().click();
     await page.keyboard.type('x');
     await expect(copy).toHaveAttribute('aria-disabled', 'true');

@@ -23,6 +23,8 @@ export interface DiffCell {
 
 export interface DiffRowView {
   tone: DiffRowTone;
+  /** Read out before the row, in place of the general name of its tone. */
+  name?: string;
   left: DiffCell | null;
   right: DiffCell | null;
 }
@@ -97,7 +99,7 @@ export function visibleRows(count: number, isEqual: (row: number) => boolean): n
   return items;
 }
 
-const cellText = 'min-w-0 pr-md whitespace-pre-wrap [overflow-wrap:anywhere]';
+const cellText = 'min-h-[1lh] min-w-0 pr-md whitespace-pre-wrap [overflow-wrap:anywhere]';
 const lineNo =
   'bg-surface-secondary pr-sm text-right text-on-surface-muted tabular-nums select-none';
 const gap = 'bg-diff-gap';
@@ -127,7 +129,7 @@ function SplitRow({ view, active }: { view: DiffRowView; active: boolean }) {
       data-diff-row={view.tone}
       data-active-row={active ? 'true' : undefined}
     >
-      {tone && <span className="sr-only">{tone.name}: </span>}
+      {tone && <span className="sr-only">{view.name ?? tone.name}: </span>}
       {side(view.left, 'left')}
       {side(view.right, 'right')}
     </div>
@@ -150,7 +152,7 @@ function UnifiedRow({ view, active }: { view: DiffRowView; active: boolean }) {
       data-diff-row={view.tone}
       data-active-row={active ? 'true' : undefined}
     >
-      {tone && <span className="sr-only">{tone.name}: </span>}
+      {tone && <span className="sr-only">{view.name ?? tone.name}: </span>}
       {tone ? (
         <>
           {view.left && line(tone.left, view.left)}

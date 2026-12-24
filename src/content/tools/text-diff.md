@@ -6,14 +6,15 @@ headings:
   options: Comparison options
 showExampleSizes: false
 definition: |-
-  Text Diff puts an original and a changed version side by side and marks the differences. It helps when you have two copies of a config file, a paragraph or a log and no version control to tell you what moved.
+  Text Diff puts an original and a changed version side by side, line by line, and marks the words that differ. It helps when you have two copies of a config file, a paragraph or a log and no version control to tell you what moved.
 
-  On a narrow screen the two sides are shown as one combined column.
+  On a narrow screen the two sides are shown in one column, with the old line above the new one.
 steps:
   - Paste or upload the first version into Original text and the second into Modified text.
   - Choose Line, Word or Character.
   - Select Compare Text, or press Ctrl+Enter (⌘+Enter on a Mac).
-  - Step through the changes with Next diff, then copy or download them.
+  - Step through the changes with the arrow buttons, or turn off a kind of change to ignore it.
+  - Copy or download the result. Edit brings the two editors back.
 examples:
   - title: Line-level comparison of configuration notes
     input: |
@@ -29,7 +30,7 @@ options:
   - name: Ignore whitespace and Ignore case
     description: Treats lines that differ only in spacing or capitals as equal. The text shown is still your own.
   - name: Auto-compare
-    description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing. Above 256 KiB for both texts together it waits for the Compare Text button.
+    description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare Text button.
 errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Combined left and right inputs exceed the 2 MiB Text Diff limit.'
@@ -40,6 +41,10 @@ errorReference:
   - code: DIFF_OUTPUT_TRUNCATED
     description: 'Warning: output exceeds 30,000 diff hunks and was truncated to keep rendering fast.'
 faq:
+  - question: When is a line shown as changed, and when as removed and added?
+    answer: 'Two lines at the same place count as one changed line when they share enough words, or when as many lines were removed there as were added. Otherwise the old line is shown as removed and the new one as added.'
+  - question: Why is there an empty added line at the end?
+    answer: 'One of the texts ends with a line break and the other does not.'
   - question: Why is a moved paragraph shown as removed and added?
     answer: 'The comparison keeps the order of the text. A block that moved has no partner in its new place.'
   - question: Should I use this for JSON?

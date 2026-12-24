@@ -32,6 +32,10 @@ export default {
   },
   references: [
     {
+      title: 'RFC 6902 — JavaScript Object Notation (JSON) Patch',
+      url: 'https://www.rfc-editor.org/rfc/rfc6902',
+    },
+    {
       title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259',
     },

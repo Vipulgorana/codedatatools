@@ -6,7 +6,7 @@ export default {
   slug: 'text-diff',
   name: 'Text Diff',
   icon: 'difference',
-  shortDescription: 'Compare two texts and see what was added or removed.',
+  shortDescription: 'Compare two texts side by side and see which words and lines changed.',
   primaryCategory: 'text-tools',
   secondaryCategories: [],
   aliases: ['compare text', 'diff checker', 'online text diff'],
@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-diff', 'case-converter', 'word-counter', 'remove-duplicate-lines'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
     hardBytes: 2 * 1024 * 1024,
@@ -27,7 +27,7 @@ export default {
   seo: {
     title: 'Text Diff – Online Diff Checker & Compare',
     description:
-      'Compare two texts by line, word or character and see what was added or removed. Ignore spacing or letter case, and save the result as a diff.',
+      'Compare two texts side by side, with changed words marked in each line. Ignore spacing or letter case, step through the changes and save the result as a diff.',
   },
   references: [
     {

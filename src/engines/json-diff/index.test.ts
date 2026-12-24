@@ -43,6 +43,7 @@ describe('json-diff', () => {
       changed: 1,
       typeChanged: 0,
       unchanged: 4,
+      ignored: 0,
       truncated: false,
     });
     expect(res.entries.filter((e) => e.kind !== 'unchanged')).toEqual([
@@ -145,7 +146,12 @@ describe('json-diff', () => {
     const res = compareJson(JSON.stringify(left), JSON.stringify(right), undefined, ctx);
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.summary).toMatchObject({ changed: 1, unchanged: left.length - 1, truncated: false });
+    expect(res.summary).toMatchObject({
+      changed: 1,
+      unchanged: left.length - 1,
+      ignored: 0,
+      truncated: false,
+    });
     expect(res.entries.at(-1)).toMatchObject({ kind: 'changed', rightValue: '-1' });
   });
 

@@ -1,12 +1,20 @@
 import type { Diagnostic, Engine, EngineContext, EngineResult } from '../../workspace/contracts';
 import { parseJsonAst, serializeCompactJson, type JsonAstNode } from '../json-shared/ast';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
+import { childPath, ignoredFields, pairItems, sameTextOf, type DiffListMode } from './match';
+import { numbersEqual } from './numbers';
+import { jsonPatch } from './patch';
 
 export type DiffNumericMode = 'exact-text' | 'numeric-value';
 
 export interface JsonDiffOptions {
   ignoreKeyOrder?: boolean;
   numericMode?: DiffNumericMode;
+  /** How list items find their partner: `field` uses the value of `listField`, such as an id. */
+  listMode?: DiffListMode;
+  listField?: string;
+  /** Names or paths to leave out, separated by commas. See `ignoredFields`. */
+  ignored?: string;
   /** Also lay out both documents line by line. */
   withRows?: boolean;
 }
@@ -21,6 +29,7 @@ export const JSON_DIFF_ERROR_CODES = [
   'INPUT_TOO_COMPLEX',
   'DIFF_LEFT_INVALID',
   'DIFF_RIGHT_INVALID',
+  'PATCH_REPEATED_NAME',
 ] as const;
 
 export const JSON_DIFF_WARNING_CODES = [...JSON_WARNING_CODES, 'DIFF_OUTPUT_TRUNCATED'] as const;
@@ -44,11 +53,13 @@ export interface DiffSummary {
   /** The part of `changed` where the type differs. */
   typeChanged: number;
   unchanged: number;
+  /** Fields left out by the `ignored` option. */
+  ignored: number;
   /** The counts are complete, but not every entry is listed. */
   truncated: boolean;
 }
 
-export const ROW_KINDS = ['same', 'removed', 'added', 'type', 'value'] as const;
+export const ROW_KINDS = ['same', 'removed', 'added', 'type', 'value', 'ignored'] as const;
 export type DiffRowKind = (typeof ROW_KINDS)[number];
 
 /** The right side reads the same as the left, apart from the comma. */
@@ -82,6 +93,8 @@ export interface DiffComparisonResult {
   rows: DiffRow[];
   summary: DiffSummary;
   diagnostics: Diagnostic[];
+  /** JSON Patch from left to right, or `undefined` if an object repeats a name. */
+  patch: () => string | undefined;
 }
 
 export interface DiffComparisonError {
@@ -90,54 +103,11 @@ export interface DiffComparisonError {
   diagnostics: Diagnostic[];
 }
 
-const IDENT_KEY_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
-
-function childPath(parent: string, keyOrIndex: string | number): string {
-  if (typeof keyOrIndex === 'number') return `${parent}[${keyOrIndex}]`;
-  if (IDENT_KEY_RE.test(keyOrIndex)) return `${parent}.${keyOrIndex}`;
-  return `${parent}[${JSON.stringify(keyOrIndex)}]`;
-}
-
 function previewValue(node: JsonAstNode): string {
   if (node.kind === 'string') return JSON.stringify(node.value);
   if (node.kind === 'number' || node.kind === 'boolean' || node.kind === 'null') return node.raw;
   const full = serializeCompactJson(node);
   return full.length > 200 ? full.slice(0, 197) + '…' : full;
-}
-
-/**
- * Exact canonical string representation of a finite JSON decimal number (no float rounding!) so
- * `1.00`, `1e0`, `1` compare equal in numeric-value mode while `90071992547409931234` and
- * `90071992547409920000` still compare accurately.
- */
-function canonicalNumericKey(raw: string): string {
-  let s = raw;
-  const negative = s.startsWith('-');
-  if (negative) s = s.slice(1);
-  const expIdx = s.search(/[eE]/);
-  let exp = 0n;
-  let mantissa = s;
-  if (expIdx >= 0) {
-    exp = BigInt(s.slice(expIdx + 1));
-    mantissa = s.slice(0, expIdx);
-  }
-  const dotIdx = mantissa.indexOf('.');
-  const digits = dotIdx >= 0 ? mantissa.slice(0, dotIdx) + mantissa.slice(dotIdx + 1) : mantissa;
-  const fracLen = dotIdx >= 0 ? mantissa.length - dotIdx - 1 : 0;
-  const shift = exp - BigInt(fracLen);
-
-  const withoutLeading = digits.replace(/^0+/, '');
-  const trimmed = withoutLeading.replace(/0+$/, '');
-  if (trimmed.length === 0) return '0'; // -0 == 0 numerically
-  const trailingZerosTrimmed = withoutLeading.length - trimmed.length;
-  const scale = shift + BigInt(trailingZerosTrimmed + trimmed.length);
-  return `${negative ? '-' : ''}${trimmed}e${scale.toString()}`;
-}
-
-function numbersEqual(a: string, b: string, mode: DiffNumericMode): boolean {
-  if (a === b) return true;
-  if (mode === 'exact-text') return false;
-  return canonicalNumericKey(a) === canonicalNumericKey(b);
 }
 
 interface FormattedLine {
@@ -195,6 +165,7 @@ function formatLines(
 }
 
 interface Side {
+  key?: string;
   rawKey?: string;
   value: JsonAstNode;
 }
@@ -257,6 +228,9 @@ export function compareJson(
 ): DiffComparisonResult | DiffComparisonError {
   const ignoreKeyOrder = options.ignoreKeyOrder !== false;
   const numericMode: DiffNumericMode = options.numericMode ?? 'exact-text';
+  const ignored = ignoredFields(options.ignored ?? '');
+  const same = { ignoreKeyOrder, numericValue: numericMode === 'numeric-value', ignored };
+  const textOf = sameTextOf(same);
 
   const leftParsed = parseJsonAst(
     leftInput,
@@ -307,6 +281,7 @@ export function compareJson(
     changed: 0,
     typeChanged: 0,
     unchanged: 0,
+    ignored: 0,
     truncated: false,
   };
   let listedDifferences = 0;
@@ -326,6 +301,8 @@ export function compareJson(
 
   interface Frame {
     path: string;
+    /** Member name, if this is a field. */
+    name?: string | undefined;
     depth: number;
     left?: JsonAstNode | undefined;
     right?: JsonAstNode | undefined;
@@ -412,6 +389,12 @@ export function compareJson(
     }
     const { path, left, right } = cur;
 
+    if (ignored && cur.name !== undefined && ignored(path, cur.name)) {
+      summary.ignored++;
+      if (withRows) addUnpaired('ignored', cur, -1);
+      continue;
+    }
+
     if (!left || !right) {
       const kind = left ? 'removed' : 'added';
       const entry = left
@@ -439,7 +422,7 @@ export function compareJson(
     if (left.kind !== 'array' && left.kind !== 'object') {
       // Same kind on both sides, and not a container.
       const other = right as typeof left;
-      const same =
+      const equal =
         left.kind === 'number'
           ? numbersEqual(left.raw, other.raw, numericMode)
           : left.kind === 'string'
@@ -447,11 +430,11 @@ export function compareJson(
             : left.raw === other.raw;
       const entry = addEntry({
         path,
-        kind: same ? 'unchanged' : 'changed',
+        kind: equal ? 'unchanged' : 'changed',
         leftValue: previewValue(left),
         rightValue: previewValue(other),
       });
-      if (withRows) addRow(same ? 'same' : 'value', cur, left.raw, other.raw, same ? -1 : entry);
+      if (withRows) addRow(equal ? 'same' : 'value', cur, left.raw, other.raw, equal ? -1 : entry);
       continue;
     }
 
@@ -460,6 +443,7 @@ export function compareJson(
     const add = (childOf: string | number, l?: Side, r?: Side) =>
       children.push({
         path: childPath(path, childOf),
+        name: l?.key ?? r?.key,
         depth: cur.depth + 1,
         left: l?.value,
         right: r?.value,
@@ -469,10 +453,18 @@ export function compareJson(
       });
 
     if (left.kind === 'array' && right.kind === 'array') {
-      for (let i = 0; i < Math.max(left.items.length, right.items.length); i++) {
-        const l = left.items[i];
-        const r = right.items[i];
-        add(i, l && { value: l }, r && { value: r });
+      const pairs = pairItems(
+        left.items,
+        right.items,
+        path,
+        options.listMode ?? 'position',
+        options.listField || 'id',
+        textOf,
+      );
+      for (const [i, j] of pairs) {
+        const l = i === undefined ? undefined : left.items[i];
+        const r = j === undefined ? undefined : right.items[j];
+        add(i ?? j ?? 0, l && { value: l }, r && { value: r });
       }
     } else if (left.kind === 'object' && right.kind === 'object') {
       if (ignoreKeyOrder) pairMembers(left.members, right.members, add);
@@ -524,7 +516,14 @@ export function compareJson(
     });
   }
 
-  return { ok: true, entries, rows, summary, diagnostics };
+  return {
+    ok: true,
+    entries,
+    rows,
+    summary,
+    diagnostics,
+    patch: () => jsonPatch(leftParsed.root, rightParsed.root, same),
+  };
 }
 
 /**
@@ -532,11 +531,9 @@ export function compareJson(
  * Accepts `{ "left": "<json>", "right": "<json>" }` JSON payload (used both by the two-input
  * workspace worker and by build-time doc examples).
  */
-export const engine: Engine<(JsonDiffOptions & { format?: 'json-diff' | 'report' }) | undefined> = (
-  input,
-  options,
-  ctx,
-): EngineResult => {
+export const engine: Engine<
+  (JsonDiffOptions & { format?: 'json-diff' | 'json-patch' | 'report' }) | undefined
+> = (input, options, ctx): EngineResult => {
   let left: string;
   let right: string;
   try {
@@ -595,19 +592,39 @@ export const engine: Engine<(JsonDiffOptions & { format?: 'json-diff' | 'report'
       diagnostics: compared.diagnostics,
     };
   }
-  const { summary, entries } = compared;
-  const header = `Added: ${summary.added} · Removed: ${summary.removed} · Changed: ${summary.changed} · Unchanged: ${summary.unchanged}`;
-  const diffLines = entries
-    .filter((e) => e.kind !== 'unchanged')
-    .slice(0, 40)
-    .map((e) => {
-      if (e.kind === 'added') return `+ ${e.path}: ${e.rightValue}`;
-      if (e.kind === 'removed') return `- ${e.path}: ${e.leftValue}`;
-      return `~ ${e.path}: ${e.leftValue} → ${e.rightValue}`;
-    });
+  if (options?.format === 'json-patch') {
+    const patch = compared.patch();
+    if (patch !== undefined) return { ok: true, output: patch, diagnostics: [] };
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'PATCH_REPEATED_NAME',
+          message:
+            'JSON Patch cannot describe these documents, because an object uses the same name twice.',
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
+  }
+  const differences = compared.entries.filter((e) => e.kind !== 'unchanged');
   return {
     ok: true,
-    output: [header, ...(diffLines.length ? diffLines : ['No structural differences.'])].join('\n'),
+    output: reportText(differences.slice(0, 40), compared.summary),
     diagnostics: compared.diagnostics,
   };
 };
+
+/** The differences as text, one per line. */
+export function reportText(differences: readonly DiffEntry[], summary: DiffSummary): string {
+  const header = `Added: ${summary.added} · Removed: ${summary.removed} · Changed: ${summary.changed} · Unchanged: ${summary.unchanged}`;
+  const lines = differences.map((e) => {
+    if (e.kind === 'added') return `+ ${e.path}: ${e.rightValue}`;
+    if (e.kind === 'removed') return `- ${e.path}: ${e.leftValue}`;
+    return `~ ${e.path}: ${e.leftValue} → ${e.rightValue}`;
+  });
+  return [header, ...(lines.length ? lines : ['No structural differences.'])].join('\n');
+}
