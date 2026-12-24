@@ -1,8 +1,7 @@
 ---
 /**
  * Static, crawlable tool documentation (AEO.md §2, DESIGN.md §5.10). Everything renders into the
- * initial HTML; FAQ and full error-code reference answers sit inside <details> (present in the DOM
- * when collapsed). Example OUTPUTS and byte counts are computed at build time by the real engine
+ * initial HTML. Only the list of messages is collapsed; it is in the DOM all the same. Example OUTPUTS and byte counts are computed at build time by the real engine
  * (AGENTS R6).
  */
 import { render, type CollectionEntry } from 'astro:content';
@@ -13,7 +12,8 @@ import { publishedGuides } from '../../seo/site-pages';
 import { formatBytes, formatPercent } from '../../workspace/format';
 import { utf8ByteLength } from '../../workspace/utf8';
 import TextLink from '../ui/TextLink.astro';
-import ToolGrid from '../discovery/ToolGrid.astro';
+import SideLinks from './SideLinks.astro';
+import { messageName } from '../../content/message-name';
 
 interface GuideSummary {
   slug: string;
@@ -62,172 +62,153 @@ const relatedGuides = d.relatedGuideIds
   .filter((g): g is GuideSummary => g !== undefined);
 ---
 
-<article
-  aria-labelledby="doc-definition"
-  class="flex max-w-article flex-col gap-2xl border-t border-border pt-xl"
-  data-doc="tool"
->
-  <section class="flex flex-col gap-sm">
-    <h2 id="doc-definition" class="text-headline-md">
-      {d.headings.definition ?? `What does ${tool.name} do?`}
-    </h2>
-    {d.definition.split(/\n{2,}/).map((paragraph) => (
-      <p class="text-body-md leading-relaxed text-on-surface-secondary">{paragraph}</p>
-    ))}
-  </section>
-
-  {relatedGuides.length > 0 && (
-    <nav
-      aria-label="Related guides"
-      class="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md"
-      data-related-guides
-    >
-      <p class="text-title-md">{relatedGuides.length === 1 ? 'Related guide' : 'Related guides'}</p>
-      <ul class="flex flex-col gap-xs">
-        {relatedGuides.map((g) => (
-          <li>
-            <TextLink href={`/guides/${g.slug}`}>{g.title}</TextLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )}
-
-  {d.steps.length > 0 && (
+<div class="cdt-with-aside pt-md" data-doc="tool">
+  <article aria-labelledby="doc-definition" class="flex min-w-0 flex-col gap-2xl">
     <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">{d.headings.steps ?? `How to use ${tool.name}`}</h2>
-      <ol class="flex list-decimal flex-col wrap-anywhere gap-xs pl-xl text-body-md leading-relaxed text-on-surface-secondary">
-        {d.steps.map((step) => (
-          <li>{step}</li>
-        ))}
-      </ol>
+      <h2 id="doc-definition" class="text-headline-md">
+        {d.headings.definition ?? `What does ${tool.name} do?`}
+      </h2>
+      {d.definition.split(/\n{2,}/).map((paragraph) => (
+        <p class="text-body-md leading-relaxed text-on-surface-secondary">{paragraph}</p>
+      ))}
     </section>
-  )}
 
-  <section class="flex flex-col gap-md">
-    <h2 class="text-headline-md">
-      {d.headings.examples ?? (d.examples.length > 1 ? 'Examples' : 'Example')}
-    </h2>
-    {examples.map((ex) => (
-      <figure class="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
-        <figcaption class="flex flex-wrap items-baseline justify-between gap-sm">
-          <span class="text-title-md text-on-surface">{ex.title}</span>
-          {showSizes &&
-            ex.outputBytes !== undefined &&
-            ex.savedBytes !== undefined &&
-            ex.savedPercent !== undefined && (
-              <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">
-                {formatBytes(ex.inputBytes)} → {formatBytes(ex.outputBytes)} (
-                {ex.savedBytes >= 0 ? '−' : '+'}
-                {formatPercent(Math.abs(ex.savedPercent))})
-              </span>
-            )}
-        </figcaption>
-        <div class:list={['grid grid-cols-1 gap-md', ex.output !== undefined && 'md:grid-cols-2']}>
-          <div class="flex min-w-0 flex-col gap-xs">
-            <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
-              <span>{tool.io.input.length === 0 ? 'Settings' : 'Input'}</span>
-              {showSizes && (
-                <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
+    {d.steps.length > 0 && (
+      <section class="flex flex-col gap-sm">
+        <h2 class="text-headline-md">{d.headings.steps ?? `How to use ${tool.name}`}</h2>
+        <ol class="flex list-decimal flex-col wrap-anywhere gap-xs pl-xl text-body-md leading-relaxed text-on-surface-secondary">
+          {d.steps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <section class="flex flex-col gap-xl">
+      <h2 class="-mb-sm text-headline-md">
+        {d.headings.examples ?? (d.examples.length > 1 ? 'Examples' : 'Example')}
+      </h2>
+      {examples.map((ex) => (
+        <figure class="flex flex-col gap-sm">
+          <figcaption class="flex flex-wrap items-baseline justify-between gap-sm">
+            <span class="text-title-md text-on-surface">{ex.title}</span>
+            {showSizes &&
+              ex.outputBytes !== undefined &&
+              ex.savedBytes !== undefined &&
+              ex.savedPercent !== undefined && (
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">
+                  {formatBytes(ex.inputBytes)} → {formatBytes(ex.outputBytes)} (
+                  {ex.savedBytes >= 0 ? '−' : '+'}
+                  {formatPercent(Math.abs(ex.savedPercent))})
+                </span>
               )}
-            </div>
-            <pre
-              tabindex="0"
-              class="min-w-0 overflow-x-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-            >{ex.shown ?? shownInput(ex.input)}</pre>
-          </div>
-          {ex.output !== undefined && ex.outputBytes !== undefined && (
+          </figcaption>
+          <div
+            class:list={['grid grid-cols-1 gap-md', ex.output !== undefined && 'md:grid-cols-2']}
+          >
             <div class="flex min-w-0 flex-col gap-xs">
               <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
-                <span>Output</span>
-                {d.showExampleSizes && (
-                  <span class="font-mono tabular-nums">{formatBytes(ex.outputBytes)}</span>
+                <span>{tool.io.input.length === 0 ? 'Settings' : 'Input'}</span>
+                {showSizes && (
+                  <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
                 )}
               </div>
               <pre
                 tabindex="0"
-                class="min-w-0 overflow-x-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-              >{ex.output}</pre>
+                class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+              >{ex.shown ?? shownInput(ex.input)}</pre>
             </div>
-          )}
-        </div>
-        {ex.note && <p class="text-body-sm text-on-surface-secondary">{ex.note}</p>}
-      </figure>
-    ))}
-  </section>
-
-  {d.options.length > 0 && (
-    <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">{d.headings.options ?? 'Options'}</h2>
-      <dl class="flex flex-col gap-sm">
-        {d.options.map((o) => (
-          <div>
-            <dt class="text-title-md">{o.name}</dt>
-            <dd class="text-body-sm text-on-surface-secondary">{o.description}</dd>
+            {ex.output !== undefined && ex.outputBytes !== undefined && (
+              <div class="flex min-w-0 flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
+                  <span>Output</span>
+                  {d.showExampleSizes && (
+                    <span class="font-mono tabular-nums">{formatBytes(ex.outputBytes)}</span>
+                  )}
+                </div>
+                <pre
+                  tabindex="0"
+                  class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+                >{ex.output}</pre>
+              </div>
+            )}
           </div>
-        ))}
-      </dl>
+          {ex.note && <p class="text-body-sm text-on-surface-secondary">{ex.note}</p>}
+        </figure>
+      ))}
     </section>
-  )}
 
-  <div class="cdt-prose flex flex-col gap-md text-body-md">
-    <Content />
-  </div>
+    {d.options.length > 0 && (
+      <section class="flex flex-col gap-sm">
+        <h2 class="text-headline-md">{d.headings.options ?? 'Options'}</h2>
+        <dl class="flex flex-col gap-sm">
+          {d.options.map((o) => (
+            <div>
+              <dt class="text-title-md">{o.name}</dt>
+              <dd class="text-body-sm text-on-surface-secondary">{o.description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
 
-  {d.errorReference.length > 0 && (
-    <section class="flex flex-col gap-sm" aria-label="Full error and warning code reference">
-      <details class="rounded-md border border-border bg-surface-secondary">
-        <summary class="cursor-pointer px-md py-sm text-title-md text-on-surface">
-          Full error and warning code reference ({d.errorReference.length}{' '}
-          {d.errorReference.length === 1 ? 'code' : 'codes'})
-        </summary>
-        <dl class="divide-y divide-border border-t border-border bg-surface px-md">
+    <div class="cdt-prose flex flex-col gap-md text-body-md">
+      <Content />
+    </div>
+
+    {d.errorReference.length > 0 && (
+      <details data-messages>
+        <summary class="cursor-pointer text-title-md">All messages and what they mean</summary>
+        <dl class="flex flex-col gap-sm pt-md">
           {d.errorReference.map((item) => (
-            <div class="flex flex-col gap-xs py-sm">
-              <dt>
-                <code class="rounded-sm border border-border bg-surface-secondary px-xs font-mono text-mono-sm text-on-surface">
-                  {item.code}
-                </code>
-              </dt>
+            <div data-code={item.code}>
+              <dt class="text-title-md">{messageName(item.code)}</dt>
               <dd class="text-body-sm text-on-surface-secondary">{item.description}</dd>
             </div>
           ))}
         </dl>
       </details>
-    </section>
-  )}
+    )}
 
-  {d.faq.length > 0 && (
-    <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">Frequently asked questions</h2>
-      <div class="divide-y divide-border rounded-md border border-border">
-        {d.faq.map((f, i) => (
-          <details class="p-md" open={i === 0}>
-            <summary class="cursor-pointer text-title-md">{f.question}</summary>
-            <p class="pt-sm text-body-sm leading-relaxed text-on-surface-secondary">{f.answer}</p>
-          </details>
+    {d.faq.length > 0 && (
+      <section class="flex flex-col gap-md" data-faq>
+        <h2 class="text-headline-md">Frequently asked questions</h2>
+        {d.faq.map((f) => (
+          <div class="flex flex-col gap-xs">
+            <h3 class="text-title-md" data-faq-question>
+              {f.question}
+            </h3>
+            <p class="text-body-md leading-relaxed text-on-surface-secondary">{f.answer}</p>
+          </div>
         ))}
-      </div>
-    </section>
-  )}
+      </section>
+    )}
 
-  {liveRelated.length > 0 && (
-    <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">Related tools</h2>
-      <ToolGrid tools={liveRelated} columns={2} favoritable={false} draftIds={draftIds} />
-    </section>
-  )}
-
-  {tool.references.length > 0 && (
-    <section class="flex flex-col gap-sm">
-      <h2 class="text-headline-md">Technical references</h2>
-      <ul class="flex flex-col gap-xs">
-        {tool.references.map((r) => (
-          <li>
-            <TextLink href={r.url}>{r.title}</TextLink>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-</article>
+    {tool.references.length > 0 && (
+      <section class="flex flex-col gap-sm">
+        <h2 class="text-headline-md">References</h2>
+        <ul class="flex flex-col gap-xs">
+          {tool.references.map((r) => (
+            <li>
+              <TextLink href={r.url}>{r.title}</TextLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+  <aside class="flex flex-col gap-xl">
+    <SideLinks
+      heading="Related tools"
+      links={liveRelated.map((t) => ({
+        href: `/${t.slug}`,
+        label: t.name,
+        note: import.meta.env.DEV && draftIds?.has(t.id) ? 'Draft' : undefined,
+      }))}
+    />
+    <SideLinks
+      heading="Guides"
+      links={relatedGuides.map((g) => ({ href: `/guides/${g.slug}`, label: g.title }))}
+    />
+  </aside>
+</div>

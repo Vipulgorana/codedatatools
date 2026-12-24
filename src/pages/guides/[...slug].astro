@@ -11,7 +11,8 @@ import type { ToolDefinition } from '../../registry/types';
 import { guidePage, guidesIndexPage, publishedGuides } from '../../seo/site-pages';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuideList from '../../components/discovery/GuideList.astro';
-import ToolGrid from '../../components/discovery/ToolGrid.astro';
+import SideLinks from '../../components/content/SideLinks.astro';
+import { longDate } from '../../lib/long-date';
 
 export async function getStaticPaths() {
   const guides = await publishedGuides();
@@ -32,7 +33,9 @@ interface Props {
 }
 const { guide, guides } = Astro.props;
 const seo = guide ? guidePage(guide) : await guidesIndexPage();
-const Content = guide ? (await render(guide)).Content : undefined;
+const rendered = guide ? await render(guide) : undefined;
+const Content = rendered?.Content;
+const sections = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 const relatedTools: ToolDefinition[] = guide
   ? guide.data.relatedToolIds
       .map((id) => registry.tools.find((t) => t.id === id))
@@ -40,32 +43,43 @@ const relatedTools: ToolDefinition[] = guide
   : [];
 ---
 
-<BaseLayout seo={seo} width="article">
+<BaseLayout seo={seo}>
   {guide && Content ? (
-    <article class="flex flex-col gap-md">
-      <h1 class="text-headline-lg-mobile md:text-headline-lg">{guide.data.title}</h1>
-      <p class="text-body-sm text-on-surface-muted">
-        Updated <time datetime={guide.data.dateModified}>{guide.data.dateModified}</time>
-      </p>
-      <div class="cdt-prose flex flex-col gap-md text-body-md">
-        <Content />
-      </div>
-      {relatedTools.length > 0 && (
-        <section class="mt-lg flex flex-col gap-md">
-          <h2 class="text-headline-md">Related tools</h2>
-          <ToolGrid tools={relatedTools} columns={2} favoritable={false} dense />
-        </section>
-      )}
-    </article>
+    <div class="cdt-with-aside">
+      <article class="flex min-w-0 flex-col gap-md" data-doc="guide">
+        <h1 class="text-headline-lg-mobile md:text-headline-lg">{guide.data.title}</h1>
+        <p class="text-body-sm text-on-surface-muted">
+          Updated{' '}
+          <time datetime={guide.data.dateModified}>{longDate(guide.data.dateModified)}</time>
+        </p>
+        <div class="cdt-prose flex flex-col gap-md text-body-md">
+          <Content />
+        </div>
+      </article>
+      <aside class="flex flex-col gap-xl lg:sticky lg:top-20 lg:self-start">
+        {sections.length > 2 && (
+          <div class="max-lg:hidden">
+            <SideLinks
+              heading="On this page"
+              links={sections.map((h) => ({ href: `#${h.slug}`, label: h.text }))}
+            />
+          </div>
+        )}
+        <SideLinks
+          heading="Related tools"
+          links={relatedTools.map((t) => ({ href: `/${t.slug}`, label: t.name }))}
+        />
+      </aside>
+    </div>
   ) : (
     <>
-      <h1 class="text-headline-lg-mobile md:text-headline-lg">Technical Guides</h1>
+      <h1 class="text-headline-lg-mobile md:text-headline-lg">Guides</h1>
       {groupGuides(guides.map((g) => ({ slug: g.id, ...g.data }))).map((topic) => (
-        <section class="flex flex-col gap-md" aria-labelledby={`topic-${topic.id}`}>
+        <section class="flex flex-col gap-xs" aria-labelledby={`topic-${topic.id}`}>
           <h2 id={`topic-${topic.id}`} class="text-headline-md">
             {topic.heading}
           </h2>
-          <GuideList guides={topic.guides} columns={2} />
+          <GuideList guides={topic.guides} />
         </section>
       ))}
     </>

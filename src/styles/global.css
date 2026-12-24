@@ -279,7 +279,6 @@
 
   /* Layout widths [R] (prose [I] from Stitch max-w-4xl) */
   --container-tool: 1440px;
-  --container-content: 1200px;
   --container-article: 896px;
 
   /* Motion [R] */
@@ -1104,8 +1103,57 @@ html.js .cdt-mobile-nav:not([data-open]) {
 .cdt-fav[aria-pressed='true'] {
   color: var(--cdt-warning-fg);
 }
-[data-directory][data-view='list'] .cdt-tool-grid {
+/* Tools and guides as rows (ADR-077): a line between them, no boxes. */
+.cdt-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  column-gap: var(--spacing-2xl);
+}
+.cdt-rows > li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding-block: var(--spacing-md);
+  border-bottom: 1px solid var(--cdt-border);
+}
+.cdt-rows > li[hidden] {
+  display: none;
+}
+.cdt-row-link {
+  border-radius: var(--radius-sm);
+  text-underline-offset: 3px;
+}
+.cdt-row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.cdt-rows > li:hover .cdt-row-link {
+  color: var(--cdt-primary);
+  text-decoration: underline;
+}
+.cdt-rows-wide {
   grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 48rem) {
+  .cdt-rows-wide > li > div {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: var(--spacing-xl);
+    align-items: baseline;
+  }
+}
+/* A page's text with its links beside it; the links follow the text on narrow screens. */
+.cdt-with-aside {
+  display: grid;
+  gap: var(--spacing-2xl);
+}
+@media (min-width: 64rem) {
+  .cdt-with-aside {
+    grid-template-columns: minmax(0, var(--container-article)) minmax(15rem, 17rem);
+    column-gap: 4rem;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cdt-search-dialog[open] {

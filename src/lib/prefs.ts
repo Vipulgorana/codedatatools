@@ -1,10 +1,9 @@
 /**
  * Local preferences (ARCHITECTURE.md §6, SECURITY.md §2). Versioned JSON in localStorage holding
- * ONLY tool identifiers, visit timestamps and view settings — never tool input or output.
+ * ONLY tool identifiers and visit timestamps — never tool input or output.
  *
  *   cdt:favorites  {"v":1,"ids":["json-minifier", …]}            ≤ 100, unique, insertion order
  *   cdt:recent     {"v":1,"items":[{"id":"…","t":1765800000000}]} ≤ 10, most recent first, unique
- *   cdt:directory  {"v":1,"view":"grid"|"list"}
  *
  * Every reader tolerates missing/corrupt/foreign data (returns the empty value); writers report
  * failure (quota, disabled storage) instead of throwing. Callers pass the set of currently
@@ -14,7 +13,6 @@ import type { StorageLike } from './theme';
 
 export const FAVORITES_KEY = 'cdt:favorites';
 export const RECENT_KEY = 'cdt:recent';
-export const DIRECTORY_KEY = 'cdt:directory';
 export const FAVORITES_LIMIT = 100;
 export const RECENT_LIMIT = 10;
 
@@ -24,7 +22,6 @@ export interface RecentItem {
   id: string;
   t: number;
 }
-export type DirectoryView = 'grid' | 'list';
 
 function readJson(storage: StorageLike | undefined, key: string): unknown {
   try {
@@ -140,17 +137,6 @@ export function relativeTime(t: number, now: number): string {
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   return `${Math.floor(s / 86400)}d`;
-}
-
-// ---- directory view -----------------------------------------------------------------------------
-
-export function readDirectoryView(storage: StorageLike | undefined): DirectoryView {
-  const data = readJson(storage, DIRECTORY_KEY);
-  return isRecord(data) && data['v'] === 1 && data['view'] === 'list' ? 'list' : 'grid';
-}
-
-export function writeDirectoryView(storage: StorageLike | undefined, view: DirectoryView): boolean {
-  return writeJson(storage, DIRECTORY_KEY, { v: 1, view });
 }
 
 /** Keys whose changes (other tabs via `storage`, this tab via the custom event) affect the UI. */
