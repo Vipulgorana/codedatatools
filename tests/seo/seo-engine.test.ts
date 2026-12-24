@@ -222,4 +222,10 @@ describe('content readiness (functional, not just structural)', () => {
     expect(p.join()).toMatch(/TODO/);
     expect(p.join()).toMatch(/lorem ipsum/i);
   });
+
+  it('lets the page about Lorem Ipsum name it, but still rejects unfinished text there', () => {
+    const review = { status: 'approved', reviewer: 'R', date: '2026-12-15' } as const;
+    expect(contentProblems(review, ['Lorem Ipsum is placeholder text.'], true)).toEqual([]);
+    expect(contentProblems(review, ['TODO: write this'], true)).toHaveLength(1);
+  });
 });

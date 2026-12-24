@@ -22,16 +22,20 @@ export interface ReviewState {
 
 /** Content markers that must never reach a published page. */
 const PLACEHOLDER = /\b(TODO|TBD|lorem ipsum|placeholder|stub)\b/i;
+const UNFINISHED = /\b(TODO|TBD|stub)\b/i;
 
 export function contentProblems(
   review: ReviewState | undefined,
   texts: readonly string[],
+  /** True only for a page whose subject is Lorem Ipsum; it may name it. */
+  isAboutPlaceholders = false,
 ): string[] {
   const problems: string[] = [];
   if (!review) return ['no content entry'];
   if (review.status !== 'approved') problems.push('content review not approved');
   else if (!review.reviewer || !review.date) problems.push('approved content lacks reviewer/date');
+  const marker = isAboutPlaceholders ? UNFINISHED : PLACEHOLDER;
   for (const t of texts)
-    if (PLACEHOLDER.test(t)) problems.push(`placeholder text: "${t.match(PLACEHOLDER)?.[0]}"`);
+    if (marker.test(t)) problems.push(`placeholder text: "${t.match(marker)?.[0]}"`);
   return problems;
 }

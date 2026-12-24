@@ -556,3 +556,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 
 - **Engine:** `src/engines/lines-dedupe/index.test.ts`: every option, line breaks, positions of the notes, and 200,000 lines against a `Set`.
 - **Browser:** `tests/e2e-generators-text/remove-duplicate-lines.spec.ts`: options, note, download, 320 px and axe.
+
+## 49. Subnet Calculator and Lorem Ipsum Generator (2026-12-24)
+
+- **Subnet engine:** `src/engines/subnet/index.test.ts`: 400 networks checked against `node:net` (first and last address inside, neighbors outside), RFC 5952 examples, /0, /31, /32, dividing without gaps, every refusal.
+- **Lorem Ipsum engine:** `src/engines/lorem-ipsum/index.test.ts`: exact counts up to each limit, sentence shape, familiar start, limits.
+- **Browser:** `tests/e2e-yaml-advanced/subnet-calculator.spec.ts` and `tests/e2e-generators-text/lorem-ipsum.spec.ts`: options, copy, download, errors, 320 px and axe.

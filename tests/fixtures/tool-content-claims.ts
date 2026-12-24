@@ -616,6 +616,52 @@ export const claims: readonly Claim[] = [
     options: { day: 'end', timeZone: 'America/New_York' },
     contains: ['Unix seconds: 1773028799'],
   },
+  // subnet-calculator
+  {
+    tool: 'subnet-calculator',
+    input: '172.16.40.9/21',
+    quoted: false,
+    contains: ['Network: 172.16.40.0/21', 'Broadcast: 172.16.47.255'],
+  },
+  { tool: 'subnet-calculator', input: '192.168.01.1/24', code: 'SUBNET_INVALID_ADDRESS' },
+  {
+    tool: 'subnet-calculator',
+    input: '10.0.0.0 0.0.0.255',
+    quoted: false,
+    code: 'SUBNET_INVALID_MASK',
+  },
+  { tool: 'subnet-calculator', input: '100.64.0.0/10', contains: ['Type: Shared by carriers'] },
+  ...(
+    [
+      [30, '255.255.255.252', '2'],
+      [29, '255.255.255.248', '6'],
+      [28, '255.255.255.240', '14'],
+      [27, '255.255.255.224', '30'],
+      [26, '255.255.255.192', '62'],
+      [25, '255.255.255.128', '126'],
+      [24, '255.255.255.0', '254'],
+      [20, '255.255.240.0', '4,094'],
+      [16, '255.255.0.0', '65,534'],
+    ] as const
+  ).map(([prefix, mask, count]) => ({
+    tool: 'subnet-calculator',
+    input: `10.0.0.0/${prefix}`,
+    quoted: false,
+    contains: [`Subnet mask: ${mask}`, `Usable count: ${count}`],
+  })),
+  // lorem-ipsum-generator
+  {
+    tool: 'lorem-ipsum-generator',
+    input: 'unit=paragraphs count=500',
+    quoted: false,
+    code: 'LOREM_INVALID_COUNT',
+  },
+  {
+    tool: 'lorem-ipsum-generator',
+    input: 'unit=words count=5',
+    quoted: false,
+    output: 'Lorem ipsum dolor sit amet',
+  },
   // number-base-converter
   {
     tool: 'number-base-converter',

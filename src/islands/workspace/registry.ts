@@ -69,6 +69,8 @@ export const workspaceLoaders: Record<
   'yaml-validator': () => import('./YamlValidator').then((m) => m.YamlValidator),
   'unix-timestamp-converter': () =>
     import('./UnixTimestampConverter').then((m) => m.UnixTimestampConverter),
+  'subnet-calculator': () => import('./SubnetCalculator').then((m) => m.SubnetCalculator),
+  'lorem-ipsum-generator': () => import('./LoremIpsumGenerator').then((m) => m.LoremIpsumGenerator),
   'number-base-converter': () => import('./NumberBaseConverter').then((m) => m.NumberBaseConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
   'hash-generator': () => import('./HashGenerator').then((m) => m.HashGenerator),

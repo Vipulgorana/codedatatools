@@ -75,17 +75,17 @@ describe('category page data', () => {
 });
 
 describe('real catalogue vs dev fixture', () => {
-  it('production registry exposes only published tools (56 of 57) in discovery listings', () => {
-    expect(homeData(registry).total).toBe(56);
+  it('production registry exposes only published tools (58 of 59) in discovery listings', () => {
+    expect(homeData(registry).total).toBe(58);
     expect(directoryData(registry).groups.map((g) => g.category.id)).toEqual(
       registry.categories.map((c) => c.id),
     );
-    expect(directoryData(registry).total).toBe(56);
+    expect(directoryData(registry).total).toBe(58);
   });
 
-  it('fixture registry shows the full intended catalogue (57 tools, 10 categories) without altering draft statuses', () => {
+  it('fixture registry shows the full intended catalogue (59 tools, 10 categories) without altering draft statuses', () => {
     const f = fixtureRegistry();
-    expect(directoryData(f).total).toBe(57);
+    expect(directoryData(f).total).toBe(59);
     expect(directoryData(f).categoryCount).toBe(10);
     expect(categoryPageData(f, 'json-tools').count).toBe(17); // 15 primary + XML→JSON + YAML→JSON
     expect(registry.tools.filter((t) => t.status === 'draft')).toHaveLength(1);

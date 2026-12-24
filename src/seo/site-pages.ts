@@ -70,7 +70,7 @@ export function assertToolContentReady(tool: ToolDefinition, entry: ToolContent)
         entry?.body ?? '',
       ]
     : [];
-  const problems = contentProblems(d?.review, texts);
+  const problems = contentProblems(d?.review, texts, tool.id === 'lorem-ipsum-generator');
   if (problems.length)
     throw new Error(`tool "${tool.id}" is published but not ready: ${problems.join('; ')}`);
 }

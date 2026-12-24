@@ -29,7 +29,7 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (57 tools, 10 categories)
+## 3. Provisional catalogue (59 tools, 10 categories)
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
@@ -92,10 +92,11 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | CSS Minifier | transform | M | `csso` or Lightning CSS WASM (candidates) | Must not change cascade semantics; document what is removed |
 | Color Converter | form-convert | S | in-house (ADR-059) | HEX, RGB, HSL, OKLCH with alpha; WCAG 2 contrast ratio; colors outside sRGB lose chroma, with a note |
 
-### Generators (`/generator-tools`) — 3
+### Generators (`/generator-tools`) — 4
 | UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
 | Password Generator | generate | S | `crypto.getRandomValues` + rejection sampling | No modulo bias; entropy shown as computed bits; never `Math.random`; nothing stored |
 | Random String Generator | generate | S | shared with Password | Character set options |
+| Lorem Ipsum Generator | generate | S | in-house | Paragraphs, sentences or words; optional `<p>` tags; words of the traditional passage only |
 
 ### Text (`/text-tools`) — 4
 | Case Converter | transform | S | in-house | Unicode-aware (`toLocaleUpperCase` locale choice documented) |
@@ -108,11 +109,12 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | YAML Validator | transform (report) | S | in-house, shared parser with `customTags` | Verdict with position; warns about repeated keys and YAML 1.1 readings; accepts custom tags |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
-### Developer utilities (`/developer-tools`) — 5
+### Developer utilities (`/developer-tools`) — 6
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
 | Hash Generator | transform | M | in-house MD5, SHA-1, SHA-2 (ADR-049) | Checksums only; MD5 and SHA-1 carry a warning; files are hashed as raw bytes |
+| Subnet Calculator | form-convert | S | in-house, `BigInt` addresses | IPv4 and IPv6; /31 per RFC 3021; divides into equal parts only |
 | Number Base Converter | form-convert | S | in-house, `BigInt` fractions | Bases 2 to 36 without rounding; a fraction that never ends is cut and marked; two's complement at a fixed width |
 
 ### Deferral recommendations (historical; outcome: only HTML Minifier is deferred, ADR-042)
@@ -317,6 +319,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 ### Generators (`generate`)
 **UUID Generator** — Out: list of UUIDs. Opt: version v4 (default) / v7; count (1–1000, limit benchmarked); uppercase; hyphens. How: `crypto.randomUUID` (v4); in-house v7 per RFC 9562 with monotonic counter within batch. Tests: format/version/variant bits; v7 ordering within batch. Docs: v4 vs v7 trade-offs.
 **Password Generator** — Out: passwords. Opt: length (8–128), character classes, exclude ambiguous, require each selected class, count. How: `crypto.getRandomValues` + rejection sampling. Sec: never `Math.random`; not stored; no network. Tests: distribution sanity (statistical, seeded where possible), class requirements, no modulo bias (unit on sampler). Docs: entropy estimate formula shown (computed).
+**Lorem Ipsum Generator** (`generate`) — Out: sentences built at random from the passage's words. Opt: unit (100 paragraphs, 500 sentences, 10,000 words), familiar start, `<p>` tags. Tests: exact counts, no word twice in a row. Docs: when real text is better.
 **Random String Generator** — Opt: charset presets/custom, length, count. Shares sampler. Tests/Docs as above, noting not for cryptographic keys unless length/charset adequate (entropy shown).
 
 ### Text
@@ -339,4 +342,5 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Unix Timestamp Converter** (`form-convert`) — In: timestamp or date, or up to 1,000 of them, one per line. Out: ISO 8601 UTC, local time, relative time, seconds/ms/µs; several lines give a table, with unreadable lines marked in place. Opt: unit (auto: ≥1e11 treated as ms, ≥1e14 as µs — rule stated), time zone (Intl), time of day (as entered, start or end of the day in the target zone; a date without a time names a day in that zone). Edge: negative, >2038, non-integer, invalid dates. Tests: fixtures across zones (fixed TZ in tests). Docs: detection rule, leap seconds not represented.
 **Cron Expression Parser** (`form-convert`) — In: cron expression. Out: human description, next N run times in selected TZ, field breakdown. Opt: dialect (5-field POSIX default; Quartz 6/7 optional only if implemented). How: candidate library or in-house. Edge: `L`, `W`, `#` (Quartz only), day-of-month/day-of-week OR semantics (POSIX), but both must match when either field starts with `*`, including `*/n` (Vixie cron and cronie), DST transitions. Err: invalid field with position. Tests: fixtures incl. DST. Docs: dialect differences explicitly. **Builder** (`src/engines/cron-build/`, `CronBuilder.tsx`, passed to the form through `FormConvertConfig.extra`): form choices write the expression, and a typed expression sets the form when the form can show it exactly. Only steps that divide an hour or a day evenly are offered. `COMMON_SCHEDULES` feeds both the menu and the table on the page; a test keeps them equal.
 **Hash Generator** (`transform`) — In: text (UTF-8) or any file (raw bytes). Out: digest as hex or Base64. Opt: algorithm (SHA-256 default, SHA-384, SHA-512, SHA-1, MD5), format. How: in-house, synchronous. Edge: empty input, lone surrogates (rejected), CRLF in files kept. Lim: 10 MiB. Tests: published vectors and `node:crypto` comparison. Docs: hashing is not encryption; not for passwords.
+**Subnet Calculator** (`form-convert`) — In: one address with a prefix or IPv4 mask. Out: network, usable range, broadcast, masks, counts, kind of range (IANA registries). Opt: divide into 2 to 256 equal networks. Edge: /0, /31, /32, IPv4 inside IPv6, leading zeros refused, wildcard mask recognized. Tests: `node:net` as second opinion, RFC 5952 examples. Docs: common sizes, cloud providers reserve more.
 **Number Base Converter** (`form-convert`) — In: whole number or fraction, with optional sign, `0x`/`0b`/`0o` prefix and separators. Out: decimal, binary, octal, hex and one more base. Opt: input base (Auto by default), extra base, fixed width (8 to 128 bits), digit groups. How: in-house, exact `BigInt` fractions. Edge: digits without a prefix are decimal unless they contain A to F (stated above the result), decimal comma (rejected), fractions that never end (cut after 64 digits and marked). Lim: 4,096 characters. Tests: values from Python, round trip through all bases. Docs: detection rule, two's complement.

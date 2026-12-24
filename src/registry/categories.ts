@@ -111,12 +111,12 @@ export const categories = [
     name: 'Generators',
     icon: 'casino',
     intro:
-      'Generators for UUIDs, passwords and random strings that use the browser’s cryptographically secure random number generator.',
-    shortDescription: 'Generate UUIDs, passwords and random strings in your browser.',
+      'Generators for UUIDs, passwords and random strings, which use the browser’s cryptographically secure random number generator, and for Lorem Ipsum placeholder text.',
+    shortDescription: 'Generate UUIDs, passwords, random strings and placeholder text.',
     seo: {
       title: 'Generators: UUIDs, Passwords, Random Strings',
       description:
-        'Generate v4 and v7 UUIDs, passwords and random strings, up to 1,000 at a time, from your browser’s cryptographic random source.',
+        'Generate v4 and v7 UUIDs, passwords and random strings from your browser’s cryptographic random source, or fill a page with Lorem Ipsum text.',
     },
   },
   {
@@ -150,13 +150,13 @@ export const categories = [
     name: 'Developer Utilities',
     icon: 'terminal',
     intro:
-      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules and calculating hashes.',
+      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules, working out subnets and calculating hashes.',
     shortDescription:
-      'Test regular expressions, convert timestamps and number bases, parse cron and hash files.',
+      'Test regular expressions, convert timestamps and numbers, calculate subnets and hashes.',
     seo: {
       title: 'Developer Utilities: Regex, Cron, Epoch Time',
       description:
-        'Test a regular expression, convert Unix timestamps and number bases, read or build a cron schedule, and calculate the checksum of a file.',
+        'Test a regular expression, convert Unix timestamps and number bases, read or build a cron schedule, and calculate a subnet or a file checksum.',
     },
   },
 ] as const satisfies readonly CategoryDefinition[];

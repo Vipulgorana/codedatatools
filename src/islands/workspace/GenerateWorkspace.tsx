@@ -45,6 +45,10 @@ export interface GenerateWorkspaceConfig {
   outputLabel: string;
   downloadName: string;
   securityNote?: string;
+  /** Between items when all are copied or downloaded; default: a line break. */
+  separator?: string;
+  /** Shows items as running text instead of code. */
+  prose?: boolean;
   options: readonly GenerateOptionField[];
   generate: (values: GenerateOptionValues) => GenerateRunOutput | GenerateRunError;
 }
@@ -115,7 +119,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
 
   function handleDownload() {
     if (items.length === 0) return;
-    const blob = new Blob([items.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([totalText + '\n'], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -141,7 +145,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
   };
   const optionProps = { options: config.options, values, onChange: updateField };
   const hasPanel = isDesktop && config.options.length >= PANEL_MIN_OPTIONS;
-  const totalText = items.join('\n');
+  const totalText = items.join(config.separator ?? '\n');
   const totalBytes = items.length > 0 ? utf8ByteLength(totalText) : 0;
 
   return (
@@ -287,9 +291,15 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
                       key={`${idx}-${item.slice(0, 12)}`}
                       className="flex items-center justify-between gap-sm px-md py-xs hover:bg-surface-secondary/60"
                     >
-                      <code className="min-w-0 flex-1 [overflow-wrap:anywhere] font-mono text-mono-sm text-on-editor select-all">
-                        {item}
-                      </code>
+                      {config.prose ? (
+                        <p className="min-w-0 flex-1 text-body-sm wrap-anywhere text-on-editor">
+                          {item}
+                        </p>
+                      ) : (
+                        <code className="min-w-0 flex-1 [overflow-wrap:anywhere] font-mono text-mono-sm text-on-editor select-all">
+                          {item}
+                        </code>
+                      )}
                       <button
                         type="button"
                         className={buttonClass('ghost', 'sm')}
