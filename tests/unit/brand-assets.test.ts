@@ -45,17 +45,18 @@ function box(d: string) {
   );
 }
 
-/** Boxes of a 3×3 grid: four corner tiles, the two joined pairs, the centre. */
-const gridBoxes = (tile: number, gap: number) => {
-  const [a, b] = [tile + gap, 2 * (tile + gap)];
+/** Boxes of a 3×3 grid with 1px gaps: four corner tiles, the two joined pairs, the centre. */
+const gridBoxes = (outer: number, middle: number) => {
+  const [a, b] = [outer + 1, outer + middle + 2];
+  const [aEnd, end] = [a + middle, b + outer];
   return [
-    [0, 0, tile, tile],
-    [b, 0, b + tile, tile],
-    [0, b, tile, b + tile],
-    [b, b, b + tile, b + tile],
-    [a, 0, b + tile, a + tile],
-    [0, a, a + tile, b + tile],
-    [a, a, a + tile, a + tile],
+    [0, 0, outer, outer],
+    [b, 0, end, outer],
+    [0, b, outer, end],
+    [b, b, end, end],
+    [a, 0, end, aEnd],
+    [0, a, aEnd, end],
+    [a, a, aEnd, aEnd],
   ];
 };
 
@@ -67,18 +68,18 @@ describe('brand assets', () => {
 
   it('header symbol has 10px tiles and 1px gaps on whole pixels, two pairs joined', () => {
     expect(LOGO_VIEWBOX).toBe('0 0 32 32');
-    expect([...LOGO_TILE_PATHS, LOGO_CENTER_PATH].map(box)).toEqual(gridBoxes(10, 1));
+    expect([...LOGO_TILE_PATHS, LOGO_CENTER_PATH].map(box)).toEqual(gridBoxes(10, 10));
   });
 
   for (const [file, tile] of [
     ['public/brand/logo-symbol-light.svg', '#111827'],
     ['public/brand/logo-symbol-dark.svg', '#FFFFFF'],
   ] as const) {
-    it(`${file}: 4px tiles and 1px gaps in a 16px browser tab, mint centre, transparent`, () => {
+    it(`${file}: sharp in a 16px browser tab, 6px mint centre, 1px gaps, transparent`, () => {
       const svg = readFileSync(file, 'utf8');
       const paths = pathsOf(svg);
-      expect(svg).toContain('viewBox="-1 -1 16 16"');
-      expect(paths.map((p) => box(p.d))).toEqual(gridBoxes(4, 1));
+      expect(svg).toContain('viewBox="0 0 16 16"');
+      expect(paths.map((p) => box(p.d))).toEqual(gridBoxes(4, 6));
       expect(paths.map((p) => p.fill)).toEqual([...Array<string>(6).fill(tile), '#05FCC0']);
       expect(svg).not.toMatch(/<rect|<metadata|<script|<image/i);
     });

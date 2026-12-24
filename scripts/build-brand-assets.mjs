@@ -15,49 +15,52 @@ const path = (parts, ...values) =>
   parts.reduce((text, part, i) => text + round(values[i - 1]) + part).replaceAll(' -', '-');
 
 /**
- * The symbol on whole pixels: 3×3 tiles, of which two pairs are joined at a corner.
- * `join` is half the thickness of the joins, measured along one axis.
+ * The symbol on whole pixels: 3×3 tiles, of which two pairs are joined at a corner. `sizes` are the
+ * widths of the three columns (and rows), `radius` rounds the tiles, and `join` is half the
+ * thickness of the joins along one axis. From 0.5 a join fills the pixel it crosses.
  */
-function symbol({ tile, gap, join }) {
-  const r = tile * 0.3;
-  const step = tile + gap;
-  const size = 3 * tile + 2 * gap;
-  const side = tile - 2 * r;
-  const square = (x, y) =>
-    path`M${x + r} ${y}h${side}a${r} ${r} 0 0 1 ${r} ${r}v${side}a${r} ${r} 0 0 1 ${-r} ${r}h${-side}a${r} ${r} 0 0 1 ${-r} ${-r}v${-side}a${r} ${r} 0 0 1 ${r} ${-r}z`;
-  // The join is drawn with two curves from tile edge to tile edge, `bend` sets how far they reach.
-  const start = r + 0.3;
-  const bend = (start - 8 * join) / 3;
-  const pair = ([lx, ly], [bx, by]) => {
-    // Left-hand tile at (lx, ly), the tile below and right of it at (bx, by).
-    const right = lx + tile;
-    const bottom = ly + tile;
+function symbol({ sizes, gap, radius: r, join }) {
+  const starts = [0, sizes[0] + gap, sizes[0] + sizes[1] + 2 * gap];
+  // Edges of the tile in a column and row: left, top, right, bottom.
+  const edges = (column, row) => [
+    starts[column],
+    starts[row],
+    starts[column] + sizes[column],
+    starts[row] + sizes[row],
+  ];
+  const single = (column, row) => {
+    const [x, y, right, bottom] = edges(column, row);
     return (
-      path`M${lx + r} ${ly}H${right - r}A${r} ${r} 0 0 1 ${right} ${ly + r}V${bottom - start}` +
-      path`C${right} ${bottom + bend} ${bx - bend} ${by} ${bx + start} ${by}` +
-      path`H${bx + tile - r}A${r} ${r} 0 0 1 ${bx + tile} ${by + r}V${by + tile - r}A${r} ${r} 0 0 1 ${bx + tile - r} ${by + tile}` +
-      path`H${bx + r}A${r} ${r} 0 0 1 ${bx} ${by + tile - r}V${by + start}` +
-      path`C${bx} ${by - bend} ${right + bend} ${bottom} ${right - start} ${bottom}` +
-      path`H${lx + r}A${r} ${r} 0 0 1 ${lx} ${bottom - r}V${ly + r}A${r} ${r} 0 0 1 ${lx + r} ${ly}z`
+      path`M${x + r} ${y}H${right - r}A${r} ${r} 0 0 1 ${right} ${y + r}V${bottom - r}A${r} ${r} 0 0 1 ${right - r} ${bottom}` +
+      path`H${x + r}A${r} ${r} 0 0 1 ${x} ${bottom - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}z`
     );
   };
-  const at = (column, row) => [column * step, row * step];
+  // A tile and the one below and right of it. Two curves draw the join: `start` is where they leave
+  // the tile edge, `bend` how far they reach into the gap.
+  const start = r + 0.3 * (r / 3 + 0.7);
+  const bend = (start - 8 * join) / 3;
+  const pair = (column, row) => {
+    const [ax, ay, aRight, aBottom] = edges(column, row);
+    const [bx, by, bRight, bBottom] = edges(column + 1, row + 1);
+    return (
+      path`M${ax + r} ${ay}H${aRight - r}A${r} ${r} 0 0 1 ${aRight} ${ay + r}V${aBottom - start}` +
+      path`C${aRight} ${aBottom + bend} ${bx - bend} ${by} ${bx + start} ${by}` +
+      path`H${bRight - r}A${r} ${r} 0 0 1 ${bRight} ${by + r}V${bBottom - r}A${r} ${r} 0 0 1 ${bRight - r} ${bBottom}` +
+      path`H${bx + r}A${r} ${r} 0 0 1 ${bx} ${bBottom - r}V${by + start}` +
+      path`C${bx} ${by - bend} ${aRight + bend} ${aBottom} ${aRight - start} ${aBottom}` +
+      path`H${ax + r}A${r} ${r} 0 0 1 ${ax} ${aBottom - r}V${ay + r}A${r} ${r} 0 0 1 ${ax + r} ${ay}z`
+    );
+  };
   return {
-    size,
-    tiles: [
-      square(...at(0, 0)),
-      square(...at(2, 0)),
-      square(...at(0, 2)),
-      square(...at(2, 2)),
-      pair(at(1, 0), at(2, 1)),
-      pair(at(0, 1), at(1, 2)),
-    ],
-    center: square(...at(1, 1)),
+    tiles: [single(0, 0), single(2, 0), single(0, 2), single(2, 2), pair(1, 0), pair(0, 1)],
+    center: single(1, 1),
   };
 }
 
-const header = symbol({ tile: 10, gap: 1, join: 0.45 }); // 32px
-const icon = symbol({ tile: 4, gap: 1, join: 0.35 }); // 14px, centred in a 16px browser tab icon
+// 32px, for the page.
+const header = symbol({ sizes: [10, 10, 10], gap: 1, radius: 2.6, join: 0.8 });
+// 16px, for a browser tab: a larger centre, because equal tiles leave it only 4 pixels wide.
+const icon = symbol({ sizes: [4, 6, 4], gap: 1, radius: 1.3, join: 0.7 });
 
 const svg = (mark, tileFill, viewBox) => {
   const body = [...mark.tiles.map((d) => [tileFill, d]), [MINT, mark.center]]
@@ -75,8 +78,8 @@ const letters = [...readFileSync(ORIGINAL, 'utf8').matchAll(/<path fill="[^"]+" 
 
 mkdirSync('public/brand', { recursive: true });
 mkdirSync('src/brand', { recursive: true });
-writeFileSync('public/brand/logo-symbol-light.svg', svg(icon, TILES.light, '-1 -1 16 16'));
-writeFileSync('public/brand/logo-symbol-dark.svg', svg(icon, TILES.dark, '-1 -1 16 16'));
+writeFileSync('public/brand/logo-symbol-light.svg', svg(icon, TILES.light, '0 0 16 16'));
+writeFileSync('public/brand/logo-symbol-dark.svg', svg(icon, TILES.dark, '0 0 16 16'));
 writeFileSync(
   'src/brand/logo-paths.ts',
   `// GENERATED by scripts/build-brand-assets.mjs — do not edit.
