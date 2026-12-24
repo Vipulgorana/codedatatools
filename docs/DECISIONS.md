@@ -636,7 +636,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision.**
 1. The symbol is the artwork of `logo-original.svg` with every square at 95% of its size, measured from its own centre. Positions, rounded corners, colours and overall size stay. The two joins stay attached and are a little thicker. The founder chose 95% from 95, 90 and 85%.
-2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons (until ADR-066), the phone icon and the sharing images.
+2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons (until ADR-067), the phone icon and the sharing images.
 3. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
 4. `logo-original.svg` stays unchanged.
 
@@ -644,7 +644,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** At 16 px on an ordinary screen the gaps are narrower than a pixel, so the tab icon stays a little soft there. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.
 
-## ADR-066 Tab icon with squares at 85% — Proposed (waiting for the founder, 2026-12-24)
+## ADR-067 Tab icon with squares at 85% — Accepted (founder, 2026-12-24)
 
 **Context.** After the release of ADR-065 the founder found the header logo good and the tab icon still unclear. At 16 px the gaps of that symbol are about 0.7 px wide, so they turn grey.
 

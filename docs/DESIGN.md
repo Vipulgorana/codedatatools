@@ -112,7 +112,7 @@ The founder supplied the logo and asked on 2026-12-24 for a clearer version, bec
 - The symbol is the original artwork with every square at 95% of its size, so the gaps are about 1.3 of 32 units. It is 32 px in the page, and is also used in the phone icon and the sharing images.
 - Colours: outer tiles and lettering `#111827` in light mode and `#FFFFFF` in dark mode, centre `#05FCC0` in both. Transparent background.
 - Lockup (header and footer): symbol, 8 px gap, the lettering of the original file at 162×16 px (124 px wide below 360 px). The name is also there as hidden text. The header draws the lettering and the footer reuses it.
-- Favicons: the same artwork with the squares at 85%, placed so that at 16 px a square is 4 px and a gap 1 px, on whole pixels (ADR-066). The whole icon is 14 of 16 px wide; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
+- Favicons: the same artwork with the squares at 85%, placed so that at 16 px a square is 4 px and a gap 1 px, on whole pixels (ADR-067). The whole icon is 14 of 16 px wide; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
 - The centre `#05FCC0` is not the token `brand-mint #10B981` [R both]; RISKS.md D6.
 
 ### 3.8 Social sharing images [P]
