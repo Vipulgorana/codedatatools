@@ -95,4 +95,4 @@ Removing all whitespace between tags goes wrong in the opposite direction, and "
 
 - [CSS Text: white space processing](https://drafts.csswg.org/css-text/#white-space-processing)
 - [MDN: how whitespace is handled](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_text/Whitespace)
-- [Prettier: whitespace-sensitive formatting](https://prettier.io/blog/2018-11-07-1.15.0.html#whitespace-sensitive-formatting)
+- [Prettier: HTML whitespace sensitivity](https://prettier.io/docs/options#html-whitespace-sensitivity)
