@@ -821,3 +821,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. QR codes are static. No logo in the middle, no scan counting, no redirect through our domain.
 
 **Consequences.** Old `.xls` files, workbooks with passwords, charts and several sheets in one file are out of scope. The code generated for curl must be looked at again when a language's usual library changes.
+
+## ADR-080 Code from JSON, TOML and bcrypt without new packages — Proposed (2026-12-25)
+
+**Context:** Six tools turn JSON into classes, two convert TOML, one hashes with bcrypt. quicktype covers more languages but is large and built for a command line. The TOML packages lose digits of large integers or the order of number-like keys.
+
+**Decision:**
+
+- `src/engines/json-types/model.ts` reads the sample once and gives each language the same model. A language is one short file that writes names, types and annotations.
+- `src/engines/toml-shared` reads TOML 1.1 into maps, so `__proto__` and number-like keys are ordinary, and integers are BigInt.
+- bcrypt is written out in `src/engines/bcrypt/blowfish.ts`. The 1,042 constants are the binary digits of pi and are calculated at the start in a few milliseconds. It always runs in a worker.
+- JWT Encoder signs with shared secrets only. The secret is a text setting, which the site never stores (ADR-071).
+
+**Consequences:** No new package. A new language needs a writer and a compiler run. bcrypt above cost 15 is refused, because it would take longer than a visitor waits.
+
+**Open:** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.

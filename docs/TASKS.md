@@ -172,7 +172,7 @@ Ongoing.
 
 **Listing and guide gaps (founder, 2026-12-24):** a test now compares `/tools`, search and the homepage category tiles with the registry; nothing was missing. YAML Validator links to `json-vs-yaml`. `/guides` is grouped by topic (`src/content/guide-topics.ts`). Five new guides: `sql-quotes`, `css-minify-gzip`, `password-length`, `image-formats` and `css-color-formats`, published under the standing permission of 2026-12-23 and not read by the founder yet. Lorem Ipsum Generator has no guide on purpose: its page already covers the subject. The database errors were run by hand on PostgreSQL (PGlite), MySQL 8.0 and SQLite; the SQL Server statements come from its documentation. The CSS sizes were measured once with Node's zlib.
 
-**Tools beyond images and PDF (founder, 2026-12-24: "explore as many tools as possible"):** first round: QR Code Generator, CSV to Excel, Excel to CSV, cURL Converter, JSONPath Tester and Chmod Calculator (ADR-078, TESTING.md §59), published in the registry. The texts were not read by the founder yet.
+**Tools beyond images and PDF (founder, 2026-12-24: "explore as many tools as possible"):** first round: QR Code Generator, CSV to Excel, Excel to CSV, cURL Converter, JSONPath Tester and Chmod Calculator (ADR-078, TESTING.md §59), published in the registry. Second round: JSON to C#, Java, Python, Go, Kotlin and Dart, TOML to JSON and back, JWT Encoder, Bcrypt Generator, PX to REM Converter, Invisible Character and Invisible Character Detector (ADR-080, TESTING.md §61). The texts were not read by the founder yet.
 
 ## Estimates (revised in audit, AUD-03)
 Arithmetic from the tables above (low–high, ×6 h/d):

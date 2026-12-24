@@ -27,6 +27,9 @@ const FORM_ONLY = new Set([
   'image-resizer',
   'image-color-picker',
   'images-to-pdf',
+  'bcrypt-generator',
+  'px-to-rem',
+  'invisible-character',
   'qr-code-generator',
   'chmod-calculator',
 ]);
@@ -42,6 +45,8 @@ async function runSample(page: Page, id: string): Promise<void> {
   await expect(workspace(page)).toBeVisible();
   const sample = workspace(page).getByRole('button', { name: /^Sample/ });
   if (await sample.count()) await sample.first().click();
+  // It has no example, because it would only teach a password.
+  if (id === 'bcrypt-generator') await workspace(page).getByLabel('Password').first().fill('tide');
   // The image tools start by themselves (ADR-062).
   if (await mainAction(page).count()) await mainAction(page).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');

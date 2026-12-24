@@ -632,3 +632,11 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Chmod Calculator:** every mode reads back, and seven are compared with `chmod` and `stat` on Linux.
 - **Browser:** `tests/e2e-yaml-advanced/qr-chmod.spec.ts` and `tests/e2e-json-tools/tables-and-queries.spec.ts`, with 320 px and axe.
 - **Not covered:** a scan with a physical phone, and Microsoft Excel itself.
+
+## 61. Code from JSON, TOML, JWT, bcrypt, px to rem and hidden characters (2026-12-25)
+
+- **JSON to code:** `src/engines/json-to-*/index.test.ts` with shared cases in `src/engines/json-types/test-support.ts`. Run once: one document with nested lists, reserved words, maps, dates and a 30-digit number went through the generated code and came back the same, for C# (classes, records, Newtonsoft), Java (records and classes with Jackson, classes with Gson), Go, Python (Pydantic), Dart and Kotlin (kotlinx.serialization, Gson). The Moshi classes were only compiled, and the dataclasses and TypedDicts only imported.
+- **TOML:** run once: all 720 files of toml-test for TOML 1.1. The 9 files of the 1.0 list that differ are features of 1.1. 213 documents written by JSON to TOML were read by Python's tomllib with the same content.
+- **bcrypt:** known hashes in the unit tests. Run once: 24 hashes made by the Python package, with passwords up to 80 bytes, are the same.
+- **JWT:** the signatures equal those of Node, and PyJWT accepts the tokens.
+- **Browser:** `tests/e2e-json-tools/code-and-toml.spec.ts` and `tests/e2e-yaml-advanced/bcrypt-rem-blank.spec.ts`, with 320 px and axe.

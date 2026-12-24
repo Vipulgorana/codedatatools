@@ -983,4 +983,86 @@ export const claims: readonly Claim[] = [
   { tool: 'chmod-calculator', input: 'rwxrwxrwt', contains: ['Number: 1777'] },
   { tool: 'chmod-calculator', input: 'rw-rw-r--', contains: ['Number: 664'] },
   { tool: 'chmod-calculator', input: 'u=rwx,go=rx', contains: ['Number: 755'] },
+  // json-to-csharp, json-to-java, json-to-go, json-to-python, json-to-dart, json-to-kotlin
+  {
+    tool: 'json-to-csharp',
+    input: '{"n":123456789012345678901234567890}',
+    quoted: false,
+    contains: ['JsonElement N'],
+  },
+  {
+    tool: 'json-to-java',
+    input: '{"eMail":"a","n":3000000000}',
+    quoted: false,
+    contains: ['long n'],
+  },
+  {
+    tool: 'json-to-go',
+    input: '{"api_url":"x","n":123456789012345678901234567890}',
+    quoted: false,
+    contains: ['APIURL', '*big.Int'],
+  },
+  {
+    tool: 'json-to-python',
+    input: '{"due":"2025-09-01T00:00:00Z"}',
+    quoted: false,
+    contains: ['due: datetime'],
+  },
+  {
+    tool: 'json-to-dart',
+    input: '{"at":"2025-09-01T00:00:00Z"}',
+    quoted: false,
+    contains: ['DateTime.parse', 'toIso8601String'],
+  },
+  {
+    tool: 'json-to-kotlin',
+    input: '{"object":1,"at":"2025-09-01T00:00:00Z"}',
+    quoted: false,
+    contains: ['@SerialName("object")', 'at: String'],
+  },
+  // toml-to-json
+  { tool: 'toml-to-json', input: 'name = tidewatch', code: 'TOML_VALUE' },
+  { tool: 'toml-to-json', input: "a = 'C:\\Users\\kim'", quoted: false, contains: ['C:\\\\Users'] },
+  { tool: 'toml-to-json', input: 'a = "C:\\Users"', quoted: false, code: 'TOML_STRING' },
+  { tool: 'toml-to-json', input: 'a.b = 1\nc = 0xff', quoted: false, contains: ['"b": 1', '255'] },
+  { tool: 'toml-to-json', input: 'a = inf', quoted: false, code: 'TOML_NOT_IN_JSON' },
+  // json-to-toml
+  {
+    tool: 'json-to-toml',
+    input: '{"a":[1,{"x":2}],"b":{}}',
+    quoted: false,
+    contains: ['a = [1, { x = 2 }]', '[b]'],
+  },
+  { tool: 'json-to-toml', input: '[{"a":1}]', quoted: false, code: 'TOML_NEEDS_OBJECT' },
+  // jwt-encoder
+  {
+    tool: 'jwt-encoder',
+    input: '{"exp":1767229200000}',
+    quoted: false,
+    code: 'JWT_TIME_NOT_SECONDS',
+  },
+  // bcrypt-generator
+  { tool: 'bcrypt-generator', input: '$2b$10$', quoted: false, code: 'BCRYPT_NO_SALT' },
+  // px-to-rem: the table of common sizes
+  ...(
+    [
+      ['12px', '0.75rem'],
+      ['14px', '0.875rem'],
+      ['18px', '1.125rem'],
+      ['20px', '1.25rem'],
+      ['30px', '1.875rem'],
+      ['36px', '2.25rem'],
+    ] as const
+  ).map(([input, rem]) => ({
+    tool: 'px-to-rem',
+    input,
+    quoted: false,
+    contains: [`Rem: ${rem}`],
+  })),
+  // invisible-character: the table of what forms cut off
+  { tool: 'invisible-character', input: '\u3164', quoted: false, contains: ['Hangul filler'] },
+  { tool: 'invisible-character', input: '\u00a0', quoted: false, code: 'BLANK_TRIMMED' },
+  // invisible-character-detector
+  { tool: 'invisible-character-detector', input: '\ufeffid', quoted: false, output: 'id' },
+  { tool: 'invisible-character-detector', input: 'a\tb\n', quoted: false, code: 'HIDDEN_NONE' },
 ];
