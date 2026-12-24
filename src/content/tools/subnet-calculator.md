@@ -48,7 +48,7 @@ faq:
     answer: 'It is the subnet mask with every bit reversed, so 255.255.255.0 becomes 0.0.0.255. Cisco access lists and OSPF settings expect it in this form.'
   - question: Why does my cloud provider offer fewer addresses than shown here?
     answer: 'Providers keep some for themselves. An AWS subnet, for example, reserves five addresses, so a /24 leaves 251. This page counts by the general rules of IP.'
-relatedGuideIds: []
+relatedGuideIds: [cidr-subnet-sizes]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

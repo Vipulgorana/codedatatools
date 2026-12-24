@@ -53,7 +53,7 @@ faq:
     answer: 'Check it first. It is meant for reading and sharing, and it has not been tested here as input for patching tools.'
   - question: Is HTML in my text executed?
     answer: 'No. All of it is shown as characters.'
-relatedGuideIds: []
+relatedGuideIds: [invisible-characters, line-endings-crlf-lf]
 review:
   status: approved
   reviewer: Founder

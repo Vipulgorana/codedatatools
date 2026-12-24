@@ -77,7 +77,7 @@ python3 -m json.tool data.json
 
 **The program reports an error.** The file may be damaged or may not be JSON at all. Open it in a text editor. If the first character is `<`, you probably saved a web page, often a login or error page. For anything else, the [JSON Validator](/json-validator) shows the line of the first mistake, and [Fix invalid JSON](/guides/fix-invalid-json) lists the common ones.
 
-**Each line is a separate `{…}`.** That is JSON Lines, a format for logs and exports, often named `.jsonl`. Firefox can show it. Our [JSON Viewer](/json-viewer) shows the records as one list. Many other JSON tools expect one document.
+**Each line is a separate `{…}`.** That is [JSON Lines](/guides/json-lines), a format for logs and exports, often named `.jsonl`. Firefox can show it. Our [JSON Viewer](/json-viewer) shows the records as one list. Many other JSON tools expect one document.
 
 **The page freezes.** The file is too big for that program. Our viewer takes files up to 10 MiB. For larger ones, use `jq` to pull out the part you need.
 

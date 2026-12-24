@@ -82,6 +82,7 @@ relatedGuideIds:
   - json-minification
   - large-numbers-in-json
   - fix-invalid-json
+  - json-lines
 review:
   status: approved
   reviewer: Founder

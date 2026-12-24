@@ -45,7 +45,7 @@ The timestamp is right, but one side read a local time as UTC, or the other way 
 - **From text to number.** `2026-03-08 09:30` has no zone, so each program guesses. Write `2026-03-08T09:30:00Z` or add an offset such as `+05:30`.
 - **From number to text.** Many functions print in the zone of the machine. In Python, `datetime.fromtimestamp(t)` gives local time without saying so. `datetime.fromtimestamp(t, timezone.utc)` gives UTC.
 
-A difference of exactly your own offset from UTC confirms it.
+A difference of exactly your own offset from UTC confirms it. When only the date is wrong, by one day, see [why a date shows one day early](/guides/date-off-by-one-day).
 
 ## A day is not always 86,400 seconds
 

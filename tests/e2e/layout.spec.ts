@@ -110,17 +110,22 @@ test.describe('layout & navigation', () => {
     expect(box && header && box.y >= header.y + header.height - 1).toBe(true);
   });
 
+  // In groups, so that a longer list of guides doesn't run into the time limit of one test.
+  const GROUP = 10;
   for (const scheme of ['light', 'dark'] as const) {
-    test(`axe: no WCAG 2.2 A/AA violations (${scheme})`, async ({ page }) => {
-      await startInTheme(page, scheme);
-      for (const path of PAGES) {
-        await page.goto(path);
-        const result = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        expect(result.violations.map((v) => `${path}: ${v.id} (${v.nodes.length})`)).toEqual([]);
-      }
-    });
+    for (let start = 0; start < PAGES.length; start += GROUP) {
+      const pages = PAGES.slice(start, start + GROUP);
+      test(`axe: no WCAG 2.2 A/AA violations (${scheme}, from ${pages[0]})`, async ({ page }) => {
+        await startInTheme(page, scheme);
+        for (const path of pages) {
+          await page.goto(path);
+          const result = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(result.violations.map((v) => `${path}: ${v.id} (${v.nodes.length})`)).toEqual([]);
+        }
+      });
+    }
   }
 });
 

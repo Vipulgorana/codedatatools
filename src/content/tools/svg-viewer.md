@@ -110,7 +110,7 @@ faq:
     answer: 'The width and height say how large the picture is on the page. The viewBox says which part of the drawing fills that space. With a viewBox the same file works as a small icon and as a poster.'
   - question: Why does the text look different here?
     answer: 'The font is probably in a separate file or not installed on your device, so the browser uses another one. Converting text to paths in a drawing program makes it look the same everywhere.'
-relatedGuideIds: []
+relatedGuideIds: [svg-not-showing]
 review:
   status: approved
   reviewer: Founder
