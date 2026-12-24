@@ -35,6 +35,7 @@ export const cdtTheme = EditorView.theme({
   // Contrast themes drop the background above; an outline keeps the error line visible.
   '@media (forced-colors: active)': {
     '.cm-line.cm-error-line': { outline: '2px solid Highlight', outlineOffset: '-2px' },
+    '.cm-searchMatch': { textDecoration: 'underline' },
   },
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.cm-activeLineGutter': {
@@ -43,6 +44,80 @@ export const cdtTheme = EditorView.theme({
   },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
     { backgroundColor: 'var(--cdt-primary-container)' },
+  '.cm-foldGutter .cm-gutterElement': {
+    width: '16px',
+    fontSize: '1.25em',
+    textAlign: 'center',
+    cursor: 'pointer',
+  },
+  '@media (pointer: coarse)': {
+    '.cm-foldGutter .cm-gutterElement': { width: '24px' },
+  },
+  '.cm-foldPlaceholder': {
+    margin: '0 4px',
+    padding: '0 6px',
+    border: '1px solid var(--cdt-border-strong)',
+    borderRadius: '4px',
+    backgroundColor: 'var(--cdt-surface-muted)',
+    color: 'var(--cdt-on-surface)',
+  },
+  '.cm-panels': { backgroundColor: 'var(--cdt-surface-secondary)', color: 'var(--cdt-on-surface)' },
+  '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--cdt-border)' },
+  '.cm-find': {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '4px 16px',
+    padding: '6px 8px',
+    fontFamily: 'var(--font-sans)',
+    fontSize: '13px',
+  },
+  '.cm-find > div': { display: 'flex', minWidth: '0', alignItems: 'center', gap: '4px' },
+  '.cm-find input': {
+    flex: '0 1 180px',
+    width: '180px',
+    minWidth: '80px',
+    height: '32px',
+    boxSizing: 'border-box',
+    padding: '0 8px',
+    border: '1px solid var(--cdt-border-input)',
+    borderRadius: '6px',
+    backgroundColor: 'var(--cdt-surface)',
+    color: 'var(--cdt-on-surface)',
+    font: 'inherit',
+  },
+  '.cm-find input::placeholder': { color: 'var(--cdt-on-surface-muted)' },
+  '.cm-find [role=status]': {
+    minWidth: '64px',
+    color: 'var(--cdt-on-surface-secondary)',
+    fontVariantNumeric: 'tabular-nums',
+  },
+  '.cm-find button': {
+    minWidth: '32px',
+    height: '32px',
+    padding: '0 8px',
+    border: '1px solid transparent',
+    borderRadius: '6px',
+    backgroundColor: 'transparent',
+    color: 'inherit',
+    font: 'inherit',
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+  },
+  '.cm-find button:hover': { backgroundColor: 'var(--cdt-surface-muted)' },
+  '.cm-find button[aria-pressed=true]': {
+    borderColor: 'var(--cdt-primary)',
+    backgroundColor: 'var(--cdt-primary-container)',
+    color: 'var(--cdt-on-primary-container)',
+  },
+  '.cm-find :is(input, button):focus-visible': {
+    outline: '2px solid var(--cdt-focus-ring)',
+    outlineOffset: '-1px',
+  },
+  '.cm-searchMatch': { backgroundColor: 'var(--cdt-warning-container)' },
+  '.cm-searchMatch-selected': {
+    backgroundColor: 'var(--cdt-warning-container)',
+    outline: '2px solid var(--cdt-primary)',
+  },
   '.cm-placeholder': { color: 'var(--cdt-on-surface-muted)' },
 });
 

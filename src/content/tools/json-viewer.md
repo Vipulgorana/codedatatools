@@ -28,6 +28,8 @@ errorReference:
     description: 'Nesting depth exceeds the 2,500-level viewer limit.'
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 10 MiB limit and was not processed.'
+  - code: JSON_LINES
+    description: 'Notice. The input has one JSON value per line. The records are shown as the items of one array.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (tree still built). Repeated member names stay visible in original order and are badged as duplicates.'
   - code: INPUT_INVALID_UNICODE
@@ -102,7 +104,7 @@ To find what changed between two responses, use [JSON Diff](/json-diff). To get 
 
 **A string starts with `iVBORw0KGgo` or `/9j/`.** It is a PNG or JPEG picture stored as Base64. Copy the value and paste it into [Base64 to Image](/base64-to-image).
 
-**"This looks like NDJSON (one JSON value per line), which this tool does not process."** The file is a log with one document per line. View one line at a time.
+**The tree starts with an array that is not in the file.** The file has one JSON value per line (JSON Lines). The records are shown as the items of one array.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
 

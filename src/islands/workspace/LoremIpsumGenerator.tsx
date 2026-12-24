@@ -4,6 +4,7 @@ import { GenerateWorkspace, type GenerateWorkspaceConfig } from './GenerateWorks
 export function LoremIpsumGenerator({ name }: { name: string; sample: string; slug: string }) {
   const config: GenerateWorkspaceConfig = {
     toolName: name,
+    rememberAs: 'lorem-ipsum-generator',
     processLabel: 'New Text',
     processIcon: 'notes',
     outputLabel: 'Placeholder text',

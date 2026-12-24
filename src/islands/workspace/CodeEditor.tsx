@@ -30,6 +30,7 @@ import {
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { TextEdit } from '../../workspace/contracts';
 import { getLanguageExtension, type EditorLanguage } from './editor-languages';
+import { folding } from './editor-folding';
 import { cdtHighlight, cdtTheme } from './editor-theme';
 
 export interface EditorHandle {
@@ -44,6 +45,8 @@ export interface EditorHandle {
   /** Moves the cursor to a UTF-16 offset, scrolls it into view and focuses the editor. */
   jumpTo(offset: number): void;
   focus(): void;
+  /** Opens find (and replace, if the text can be edited) inside the editor. */
+  openSearch(): void;
 }
 
 export interface CodeEditorProps {
@@ -73,9 +76,17 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
   const wrapCompartment = useRef(new Compartment());
   const darkCompartment = useRef(new Compartment());
   const languageCompartment = useRef(new Compartment());
+  const searchCompartment = useRef(new Compartment());
   const undoHistory = useRef(new Compartment());
   const diagnostic = useRef(new Compartment());
   const degraded = useRef(false);
+  function loadSearch() {
+    void import('./editor-search')
+      .then(({ openSearch }) => {
+        if (viewRef.current) openSearch(viewRef.current, searchCompartment.current);
+      })
+      .catch(() => undefined); // offline: the next press tries again
+  }
   // Initial configuration is captured once; later changes flow through the compartments below.
   const [init] = useState(() => ({
     label: props.label,
@@ -105,6 +116,17 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
       diagnostic.current.of([]),
       syntaxHighlighting(cdtHighlight, { fallback: false }),
       lineNumbers(),
+      init.language === 'plain' ? [] : folding,
+      searchCompartment.current.of([]),
+      keymap.of([
+        {
+          key: 'Mod-f',
+          run: () => {
+            loadSearch();
+            return true;
+          },
+        },
+      ]),
       drawSelection(),
       highlightActiveLine(),
       highlightActiveLineGutter(),
@@ -283,6 +305,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
         view.focus();
       },
       focus: () => viewRef.current?.focus(),
+      openSearch: loadSearch,
     }),
     [],
   );

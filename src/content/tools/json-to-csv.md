@@ -41,6 +41,8 @@ errorReference:
     description: 'Input was an empty array, top-level scalar, or array containing non-object items. Supply an array of objects or a single object.'
   - code: CSV_FORMULA_INJECTION
     description: 'Warning (CSV still produced). A header or cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Review the cells or turn on Protect formulas.'
+  - code: JSON_LINES
+    description: 'Notice. The input has one JSON value per line. Each record becomes a row.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (CSV still produced). Repeated keys in the same object are kept as distinct numbered columns (such as key (2)) instead of overwriting each other.'
   - code: OUTPUT_TOO_LARGE
@@ -125,7 +127,7 @@ The formula is now harmless, and the number is now text.
 
 **"Array item 0 is number; expected a JSON array of objects or a single object."** The list holds plain values. Give each one a name, for example `[{"value":1},{"value":2}]`.
 
-**The file has one JSON object per line.** This is NDJSON. Put a comma after each line except the last, and wrap everything in `[` and `]`.
+**The file has one JSON object per line.** This is called JSON Lines or NDJSON. Paste it as it is: each record becomes a row.
 
 **`00123` shows as `123`.** The zeros are in the CSV. The spreadsheet removed them when it read the column as numbers, so import that column as text.
 

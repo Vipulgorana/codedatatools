@@ -15,6 +15,7 @@ import { describeImage, type ImageInfo } from '../../engines/image-shared';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
 import { useMediaQuery } from './hooks';
+import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
@@ -48,6 +49,8 @@ export interface MadeImage {
 
 export interface ImageBatchConfig {
   toolName: string;
+  /** Under this ID the browser keeps the settings. */
+  toolId: string;
   icon: IconName;
   maxBytes: number;
   /** Names the ZIP file, for example "converted-images". */
@@ -73,6 +76,13 @@ const defaultsOf = (config: ImageBatchConfig): ImageValues => {
   return values;
 };
 
+const firstValues = (config: ImageBatchConfig): ImageValues => {
+  let values = defaultsOf(config);
+  for (let i = 0; i < 2; i++)
+    values = { ...values, ...recallOptions(config.toolId, config.options(values)) };
+  return values;
+};
+
 const messageOf = (error: unknown) =>
   error instanceof ImageProblem
     ? error.message
@@ -81,7 +91,7 @@ const messageOf = (error: unknown) =>
 export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const [sources, setSources] = useState<Source[]>([]);
   const [results, setResults] = useState<Readonly<Record<number, Result>>>({});
-  const [values, setValues] = useState<ImageValues>(() => defaultsOf(config));
+  const [values, setValues] = useState<ImageValues>(() => firstValues(config));
   const [selected, setSelected] = useState<number | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
   const [notice, setNotice] = useState('');
@@ -189,11 +199,15 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     saveBlob(new Blob(parts, { type: 'application/zip' }), `${config.zipName}.zip`);
   }
 
+  const change = (next: ImageValues) => {
+    setValues(next);
+    rememberOptions(config.toolId, config.options(next), next);
+  };
   const onChange = (id: string, value: OptionValue) => {
     setSaid('');
-    setValues((v) => ({ ...v, [id]: value }));
+    change({ ...values, [id]: value });
   };
-  const onReset = () => setValues(defaultsOf(config));
+  const onReset = () => change(defaultsOf(config));
   const optionProps = { options, values, onChange };
   const hasPanel = isDesktop && options.length >= PANEL_MIN_OPTIONS;
   const waiting = made.length === 0 ? 'no image yet' : 'the images are being made';

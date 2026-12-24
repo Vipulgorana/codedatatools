@@ -123,8 +123,8 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
       return fail(
         'JSON_TRAILING_CONTENT',
         trailingNewline && (c === '{' || c === '[')
-          ? 'Expected one JSON value. This looks like NDJSON (one JSON value per line), which this tool does not process.'
-          : 'Expected one JSON value. Additional values and NDJSON are unsupported.',
+          ? 'Expected one JSON value. This looks like several values, one after the other.'
+          : 'Expected one JSON value. More follows after the first one.',
       );
     if (c === '/' && (input[i + 1] === '/' || input[i + 1] === '*'))
       return fail('JSON_COMMENT_NOT_ALLOWED', 'Remove the comment. JSON does not allow comments.');

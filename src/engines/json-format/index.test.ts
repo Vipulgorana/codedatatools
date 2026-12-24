@@ -112,13 +112,13 @@ it('reports all syntax error codes with 1-based line, code-point column and trai
     expect(res.ok, input).toBe(false);
     expect(res.diagnostics[0], input).toMatchObject({ severity: 'error', code, line, column });
   }
-  const ndjson = engine('{"a":1}\n{"b":2}');
-  expect(ndjson.diagnostics[0]).toMatchObject({
+  const several = engine('{\n"a":1}\n{"b":2}');
+  expect(several.diagnostics[0]).toMatchObject({
     code: 'JSON_TRAILING_CONTENT',
-    line: 2,
+    line: 3,
     column: 1,
   });
-  expect(ndjson.diagnostics[0]?.message).toContain('NDJSON');
+  expect(several.diagnostics[0]?.message).toContain('several values');
 });
 
 it('enforces formatter nesting limit before exponential indentation expansion', () => {

@@ -118,13 +118,13 @@ it('reports every documented error code with accurate line/column/offset', () =>
       offset,
     });
   }
-  const ndjson = engine('{"a":1}\n{"b":2}');
-  expect(ndjson.diagnostics[0]).toMatchObject({
+  const several = engine('{\n"a":1}\n{"b":2}');
+  expect(several.diagnostics[0]).toMatchObject({
     code: 'JSON_TRAILING_CONTENT',
-    line: 2,
+    line: 3,
     column: 1,
   });
-  expect(ndjson.diagnostics[0]?.message).toContain('NDJSON');
+  expect(several.diagnostics[0]?.message).toContain('several values');
 });
 
 it('satisfies nested property invariants (no unquoted whitespace, idempotence, parse equivalence, UTF-8 length)', () => {

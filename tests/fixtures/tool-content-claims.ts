@@ -45,8 +45,7 @@ export const claims: readonly Claim[] = [
     tool: 'json-minifier',
     input: '{"a":1}\n{"a":2}',
     quoted: false,
-    code: 'JSON_TRAILING_CONTENT',
-    message: 'This looks like NDJSON (one JSON value per line)',
+    output: '{"a":1}\n{"a":2}',
   },
   { tool: 'json-minifier', input: "{'active': True}", code: 'JSON_EXPECTED_KEY' },
   // json-to-csv
@@ -186,8 +185,7 @@ export const claims: readonly Claim[] = [
     tool: 'json-viewer',
     input: '{"a":1}\n{"a":2}',
     quoted: false,
-    code: 'JSON_TRAILING_CONTENT',
-    message: 'This looks like NDJSON (one JSON value per line), which this tool does not process.',
+    contains: ['$[1].a'],
   },
   // json-repair
   {

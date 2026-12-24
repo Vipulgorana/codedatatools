@@ -1,6 +1,7 @@
 import type { Engine, EngineResult } from '../../workspace/contracts';
 import { formatBytes } from '../../workspace/format';
-import { parseJsonAst, type JsonAstNode } from '../json-shared/ast';
+import { type JsonAstNode } from '../json-shared/ast';
+import { JSON_LINES_CODE, parseDocuments } from '../json-shared/lines';
 import { textLocation } from '../json-shared/location';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
 import { utf8ByteLength } from '../../workspace/utf8';
@@ -22,7 +23,7 @@ export const JSON_TO_YAML_ERROR_CODES = [
   'OUTPUT_TOO_LARGE',
 ] as const;
 
-export const JSON_TO_YAML_WARNING_CODES = JSON_WARNING_CODES;
+export const JSON_TO_YAML_WARNING_CODES = [...JSON_WARNING_CODES, JSON_LINES_CODE] as const;
 
 const YAML_KEYWORD_RE = /^(?:true|false|null|~|y|n|yes|no|on|off|nan|inf|\.nan|[+-]?\.inf)$/i;
 const YAML_NUMBER_RE =
@@ -122,7 +123,7 @@ export const engine: Engine<JsonToYamlOptions | undefined> = (input, options, ct
   const indentWidth = options?.indent === '4' ? 4 : 2;
   const quoteAllStrings = options?.quoteAllStrings === true;
 
-  const parsed = parseJsonAst(input, { maxDepth: YAML_MAX_DEPTH }, ctx);
+  const parsed = parseDocuments(input, { maxDepth: YAML_MAX_DEPTH }, ctx);
   if (!parsed.ok) return parsed;
 
   const chunks: string[] = [];

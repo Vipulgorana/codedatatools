@@ -17,6 +17,7 @@ import {
 import { plainJpeg } from '../../engines/pdf-images/jpeg';
 import imagesToPdf from '../../registry/tools/images-to-pdf';
 import { useMediaQuery } from './hooks';
+import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import {
@@ -140,7 +141,7 @@ async function toPdfImage(page: Page, isSmall: boolean, signal: AbortSignal): Pr
 
 export function ImagesToPdf({ name }: { name: string }) {
   const [pages, setPages] = useState<Page[]>([]);
-  const [values, setValues] = useState(defaults);
+  const [values, setValues] = useState(() => recallOptions('images-to-pdf', OPTIONS));
   const [problems, setProblems] = useState<string[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [said, setSaid] = useState('');
@@ -217,11 +218,15 @@ export function ImagesToPdf({ name }: { name: string }) {
     }
   }
 
+  const change = (next: Values) => {
+    setValues(next);
+    rememberOptions('images-to-pdf', OPTIONS, next);
+  };
   const optionProps = {
     options: OPTIONS,
     values,
-    onChange: (id: string, value: OptionValue) => setValues((v) => ({ ...v, [id]: value })),
-    onReset: () => setValues(defaults()),
+    onChange: (id: string, value: OptionValue) => change({ ...values, [id]: value }),
+    onReset: () => change(defaults()),
   };
   return (
     <section
