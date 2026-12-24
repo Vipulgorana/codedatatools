@@ -168,6 +168,11 @@ const GUIDE_CAPTURES = {
     selector: '[data-panel=output]',
     narrow: 520,
   },
+  'chmod-644-755': {
+    tool: 'chmod-calculator',
+    selector: '[data-workspace] fieldset >> nth=0 >> xpath=../..',
+    narrow: 520,
+  },
   'cidr-subnet-sizes': {
     tool: 'subnet-calculator',
     field: '10.0.2.0/22',
@@ -278,6 +283,13 @@ const GUIDE_CAPTURES = {
     run: 'Convert to YAML',
     result: 'YAML output',
   },
+  'jsonpath-differences': {
+    tool: 'jsonpath-tester',
+    sample: true,
+    run: 'Run',
+    selector: '[data-panel=output]',
+    narrow: true,
+  },
   'jwt-base64url': {
     tool: 'jwt-decoder',
     input: jwt({ alg: 'HS256', typ: 'JWT' }, { name: 'Zoë', role: 'editor' }),
@@ -333,6 +345,11 @@ const GUIDE_CAPTURES = {
     result: 'Generated passwords',
     narrow: true,
     parent: true,
+  },
+  'qr-code-logo-size': {
+    tool: 'qr-code-generator',
+    selector: '[data-qr-code]',
+    narrow: true,
   },
   'read-cron-expressions': {
     tool: 'cron-expression-parser',

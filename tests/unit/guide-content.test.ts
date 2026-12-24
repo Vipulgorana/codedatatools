@@ -36,6 +36,9 @@ import { engine as validateXml } from '../../src/engines/xml-validate';
 import { engine as fromYaml } from '../../src/engines/yaml-to-json';
 import { engine as validate } from '../../src/engines/json-validate';
 import { engine as hex } from '../../src/engines/hex-text';
+import { toLetters } from '../../src/engines/chmod';
+import { engine as queryJson } from '../../src/engines/json-path';
+import { makeQr } from '../../src/engines/qr-code/matrix';
 import { calculateSubnet, type SubnetData } from '../../src/engines/subnet';
 import { layoutPage } from '../../src/engines/pdf-images';
 
@@ -366,6 +369,57 @@ describe('md5-sha1-sha256', () => {
     expect(body).toContain('`faad49866e9498fc1719f5289e7a0269`');
     const sha = async (text: string) => (await hash(text, undefined, ctx)).output;
     expect(await sha(first)).not.toBe(await sha(second));
+  });
+});
+
+describe('chmod-644-755', () => {
+  // What each mode allows was tried on Linux as a second user.
+  it('gives letters in the namei listing that fit the modes', () => {
+    expect(toLetters(0o755)).toBe('rwxr-xr-x');
+    expect(toLetters(0o700)).toBe('rwx------');
+    expect(toLetters(0o644)).toBe('rw-r--r--');
+    expect(0o666 & ~0o027).toBe(0o640);
+    expect(0o777 & ~0o027).toBe(0o750);
+  });
+});
+
+describe('qr-code-logo-size', () => {
+  // The logo, size and color limits were measured with ZXing-C++ and OpenCV.
+  it('gives the right number of squares for each content', async () => {
+    const body = await guide('qr-code-logo-size');
+    const contact = [
+      'BEGIN:VCARD\nVERSION:3.0\nN:Rivera;Sam\nFN:Sam Rivera\nORG:Example Ltd',
+      'TEL:+441632960123\nEMAIL:sam@example.com\nURL:https://example.com\nEND:VCARD',
+    ].join('\n');
+    const link =
+      'https://www.example.com/products/shoes?utm_source=poster&utm_medium=print&utm_campaign=spring-sale-2027&ref=window';
+    const wifi = 'WIFI:T:WPA;S:Cafe Guest;P:correct horse battery;;';
+    for (const text of ['https://example.com/menu', wifi, link, contact])
+      expect(body).toMatch(
+        new RegExp(`\\| ${text.length}\\s+\\| ${makeQr(text, 'M')?.size ?? 0}\\s+\\|`),
+      );
+    expect(makeQr(contact, 'L')?.size).toBe(45);
+    expect(makeQr(contact, 'H')?.size).toBe(65);
+  });
+});
+
+describe('jsonpath-differences', () => {
+  // The other programs were run by hand. The tester follows RFC 9535.
+  it('is right about what the standard returns', async () => {
+    const doc = /```json\n([\s\S]+?)\n```/.exec(await guide('jsonpath-differences'))?.[1] ?? '';
+    const find = (path: string) => {
+      const { ok, output } = queryJson(doc, { path }, ctx);
+      return ok ? (JSON.parse(output ?? '') as unknown) : 'error';
+    };
+    expect(find('$.shipments[-1].id')).toEqual(['S-313']);
+    expect(find('$.shipments[-1:].id')).toEqual(['S-313']);
+    expect(find('$.shipments[(@.length-1)].id')).toBe('error');
+    for (const filter of ['?@.weight > 25', '?(@.weight > 25)'])
+      expect(find(`$.shipments[${filter}].id`)).toEqual(['S-312', 'S-313']);
+    expect(find('$.shipments[?(@.note)].id')).toEqual(['S-313']);
+    expect(find('$.shipments[?(@.note != null)].id')).toEqual(['S-311', 'S-312']);
+    expect(find('$.shipments[?(@.note && @.note != null)].id')).toEqual([]);
+    expect(find('$.nothing')).toEqual([]);
   });
 });
 
