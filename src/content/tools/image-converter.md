@@ -42,7 +42,7 @@ faq:
     answer: 'Browsers can show AVIF images but have no function to write them. A page would have to load a large extra program for it.'
   - question: Are the photos uploaded for the conversion?
     answer: 'No. Your browser opens and writes the files itself, which is also why a large set depends on the speed of your device.'
-relatedGuideIds: []
+relatedGuideIds: [image-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

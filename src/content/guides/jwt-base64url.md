@@ -1,6 +1,7 @@
 ---
 title: Why JWTs use Base64URL and what can go wrong
 description: See why JWTs use Base64URL and not plain Base64, why decoding works for one token and fails for the next, and how to decode one in JavaScript or Python.
+topic: security
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

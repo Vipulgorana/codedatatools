@@ -1,6 +1,7 @@
 ---
 title: Why Base64 is not encryption
 description: Base64 hides a password from a quick glance, not from a person who wants it. See where this goes wrong and what to use in its place.
+topic: security
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

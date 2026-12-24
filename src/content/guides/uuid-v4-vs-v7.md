@@ -1,6 +1,7 @@
 ---
 title: 'UUID v4 vs v7: which one to use'
 description: Compare random v4 and time-ordered v7 UUIDs, see what each means for a database index and for privacy, and learn how to switch an existing table.
+topic: time
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

@@ -64,7 +64,7 @@ faq:
     answer: 'Yes. They stay in order, separated by their semicolons, on the same line.'
   - question: Does it hide or protect my query?
     answer: 'No. Anyone can read or reformat a one-line query. Do not treat it as a way to conceal logic or secrets.'
-relatedGuideIds: []
+relatedGuideIds: [sql-quotes]
 review:
   status: approved
   reviewer: Founder

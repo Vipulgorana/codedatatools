@@ -106,7 +106,7 @@ faq:
     answer: 'By the specification, yes. Because many programs accept such files and silently drop one value, the validator reports it as a warning and still checks the rest of the file.'
   - question: How is this different from the YAML formatter?
     answer: 'The validator only reports. It also accepts custom tags and compares YAML versions. The formatter rewrites the file with even indentation and refuses custom tags.'
-relatedGuideIds: []
+relatedGuideIds: [json-vs-yaml]
 review:
   status: approved
   reviewer: Founder

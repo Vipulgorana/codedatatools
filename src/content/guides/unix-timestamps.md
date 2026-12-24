@@ -1,6 +1,7 @@
 ---
 title: 'Unix timestamps: units, time zones and 2038'
 description: Learn how to tell seconds from milliseconds, why a converted date can land in 1970 or be a few hours off, and how to store times that stay correct.
+topic: time
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

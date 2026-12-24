@@ -4,6 +4,7 @@
  * published — no placeholder pages. MINIMAL body; noindex until TEMPLATE_READY.guide.
  */
 import { render, type CollectionEntry } from 'astro:content';
+import { groupGuides } from '../../content/guide-topics';
 import { registry } from '../../registry';
 import { isPublished } from '../../registry/queries';
 import type { ToolDefinition } from '../../registry/types';
@@ -59,11 +60,14 @@ const relatedTools: ToolDefinition[] = guide
   ) : (
     <>
       <h1 class="text-headline-lg-mobile md:text-headline-lg">Technical Guides</h1>
-      <GuideList
-        guides={guides.map((g) => ({ slug: g.id, ...g.data }))}
-        columns={2}
-        headingLevel={2}
-      />
+      {groupGuides(guides.map((g) => ({ slug: g.id, ...g.data }))).map((topic) => (
+        <section class="flex flex-col gap-md" aria-labelledby={`topic-${topic.id}`}>
+          <h2 id={`topic-${topic.id}`} class="text-headline-md">
+            {topic.heading}
+          </h2>
+          <GuideList guides={topic.guides} columns={2} />
+        </section>
+      ))}
     </>
   )}
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 title: 'URL encoding: %20, + and double encoding'
 description: See which characters need percent-encoding in a URL, when a space becomes %20 or a plus sign, and how to find and fix values that were encoded twice.
+topic: security
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

@@ -1,14 +1,15 @@
 ---
 title: 'JSON vs YAML: differences and when to use each'
 description: Compare JSON and YAML with the same data in both, see which values YAML reads differently than you expect, and decide which format fits your file.
+topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 status: published
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-23
-relatedToolIds: [json-to-yaml, yaml-to-json, yaml-formatter, json-formatter]
+relatedToolIds: [json-to-yaml, yaml-to-json, yaml-formatter, yaml-validator, json-formatter]
 ---
 
 Use JSON when programs write and read the data, such as in an API. Use YAML when people edit the file by hand, such as a CI pipeline or a Kubernetes manifest. Both describe the same things: objects, lists, strings, numbers, booleans and null.
@@ -63,7 +64,7 @@ Without quotes, YAML guesses the type from the text:
 | `country: NO` | The text NO | YAML 1.1 reads it as false |
 | `enabled: yes` | The text yes | YAML 1.1 reads it as true |
 
-The fix is the same each time: put quotes around anything that is a label and not a quantity, as in `version: "1.10"`. To see what your own file means, convert it with [YAML to JSON](/yaml-to-json). The quotes in the result show which values are text.
+The fix is the same each time: put quotes around anything that is a label and not a quantity, as in `version: "1.10"`. To see what your own file means, convert it with [YAML to JSON](/yaml-to-json). The quotes in the result show which values are text. The [YAML Validator](/yaml-validator) warns about such values without converting anything.
 
 ## Indentation mistakes
 

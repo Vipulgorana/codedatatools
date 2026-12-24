@@ -73,7 +73,7 @@ faq:
     answer: 'Yes. Minifying removes characters from the file, and compression then makes the transfer smaller. Compression usually saves more on CSS, so set it up on the server first.'
   - question: Can I minify SCSS or Less with this tool?
     answer: 'No. Compile it to CSS first. A // comment is the biggest risk, because it is not a CSS comment. The line break after it is removed, and the browser then ignores the rule that follows.'
-relatedGuideIds: []
+relatedGuideIds: [css-minify-gzip]
 review:
   status: approved
   reviewer: Founder

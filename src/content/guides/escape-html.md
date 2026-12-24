@@ -1,6 +1,7 @@
 ---
 title: 'Which characters to escape in HTML, and where'
 description: Learn which five characters to escape in HTML, why the place matters more than the list, and why escaped text sometimes appears on the page as it is.
+topic: code
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

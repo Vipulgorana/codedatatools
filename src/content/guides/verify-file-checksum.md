@@ -1,6 +1,7 @@
 ---
 title: 'How to verify a file with a SHA-256 checksum'
 description: Check a download against its SHA-256 checksum on Linux, macOS and Windows, find out why two hashes differ, and learn what a match does and does not prove.
+topic: security
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

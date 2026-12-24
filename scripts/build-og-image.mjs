@@ -156,6 +156,20 @@ const GUIDE_CAPTURES = {
     run: 'Decode Base64',
     result: 'Decoded output',
   },
+  'css-color-formats': {
+    tool: 'color-converter',
+    field: '#2563eb',
+    list: true,
+    narrow: 520,
+  },
+  'css-minify-gzip': {
+    tool: 'css-minifier',
+    input:
+      '/* Card grid */\n.card {\n  padding: 16px 24px;\n  color: #1e293b;\n}\n\n.card:hover {\n  color: #0f766e;\n}',
+    run: 'Minify CSS',
+    result: 'Minified CSS',
+    narrow: true,
+  },
   'escape-html': {
     tool: 'html-entity-encoder',
     input: '<img src=x\n  onerror="alert(1)">\n<b>Tom & Jerry</b>',
@@ -174,6 +188,12 @@ const GUIDE_CAPTURES = {
       '<order id="1042">\n  <company>Tom & Jerry</company>\n  <item>Keyboard</item>\n  <total>49.90</total>\n</order>',
     run: 'Validate XML',
     result: 'Input XML',
+  },
+  'image-formats': {
+    tool: 'image-converter',
+    sample: true,
+    result: 'Image Converter workspace',
+    narrow: true,
   },
   'json-minification': {
     tool: 'json-minifier',
@@ -210,12 +230,25 @@ const GUIDE_CAPTURES = {
     narrow: true,
     parent: true,
   },
+  'password-length': {
+    tool: 'password-generator',
+    result: 'Generated passwords',
+    narrow: true,
+    parent: true,
+  },
   'read-cron-expressions': {
     tool: 'cron-expression-parser',
     field: '30 6 * * 1',
     run: 'Explain Cron',
     list: true,
     narrow: 520,
+  },
+  'sql-quotes': {
+    tool: 'sql-formatter',
+    input:
+      "select id, name from customers where name = 'O''Brien' and city = 'London' order by name;",
+    run: 'Format SQL',
+    result: 'Formatted SQL',
   },
   'unix-timestamps': {
     tool: 'unix-timestamp-converter',
@@ -310,7 +343,7 @@ async function capture(browser, site, spec) {
   });
   await page.goto(`${site}/${tool}`, { waitUntil: 'networkidle' });
   if (field) {
-    await page.locator('#fc-expression, #fc-value').fill(field);
+    await page.locator('#fc-expression, #fc-value, #fc-color').fill(field);
   } else if (input) {
     await page.locator('.cm-content').first().click();
     await page.keyboard.insertText(input);

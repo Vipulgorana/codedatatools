@@ -1,6 +1,7 @@
 ---
 title: 'How to fix common XML errors'
 description: Find out what an XML error message means and how to fix it, from unescaped ampersands and unclosed tags to text before the XML declaration.
+topic: data
 datePublished: 2026-12-23
 dateModified: 2026-12-23
 status: published

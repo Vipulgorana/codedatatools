@@ -68,7 +68,7 @@ faq:
     answer: 'Choose PostgreSQL. It treats text between $$ marks as a string and leaves it alone. Under the other dialects the spacing inside can change.'
   - question: Can it change what my query does?
     answer: 'It changes white space and, if you choose, keyword case. With the wrong dialect, a string or comment can be read differently, so select the right one.'
-relatedGuideIds: []
+relatedGuideIds: [sql-quotes]
 review:
   status: approved
   reviewer: Founder

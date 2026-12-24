@@ -4,6 +4,7 @@
  */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { categoryPageData, directoryData } from '../layout/discovery';
+import { groupGuides } from '../content/guide-topics';
 import { registry } from '../registry';
 import {
   getPublishedCategories,
@@ -112,7 +113,10 @@ export async function guidesIndexPage(): Promise<PageSeo> {
   return guidesIndexSeo({
     description:
       'Technical guides explaining the formats and standards behind CodeDataTools utilities.',
-    guidePaths: (await publishedGuides()).map((g) => `/guides/${g.id}`),
+    // Same order as the visible list (SEO.md §4).
+    guidePaths: groupGuides(await guideSummaries()).flatMap((t) =>
+      t.guides.map((g) => `/guides/${g.slug}`),
+    ),
     ready: TEMPLATE_READY.guide,
   });
 }
@@ -188,6 +192,7 @@ export async function guideSummaries() {
     slug: g.id,
     title: g.data.title,
     description: g.data.description,
+    topic: g.data.topic,
     relatedToolIds: g.data.relatedToolIds,
   }));
 }
