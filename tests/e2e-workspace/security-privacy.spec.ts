@@ -2,6 +2,7 @@
  * Prompt 20 — every implemented tool, under the production headers: hostile text stays text, and
  * user content never reaches a request, the URL, browser storage or the console (SECURITY.md §2).
  */
+import { engine as csvToExcel, type CsvToXlsxData } from '../../src/engines/csv-to-xlsx';
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
 import { settingControl, switchSetting } from '../support/settings';
@@ -24,7 +25,9 @@ const IMAGE_TOOLS = [
   'images-to-pdf',
 ];
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
-const PAYLOADS: Record<string, string> = {
+/** Excel allows 31 characters in the name of a sheet. */
+const SHEET = `<img src=x onerror=1>${CANARY}`;
+const PAYLOADS: Record<string, string | Uint8Array> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
   'jwt-decoder': `${encoded('{"alg":"none"}')}.${encoded(JSON.stringify({ sub: MARKUP }))}.`,
   'url-decoder': encodeURIComponent(MARKUP),
@@ -38,11 +41,21 @@ const PAYLOADS: Record<string, string> = {
   'base64-to-image': `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`,
   // Refused by the image tools, which read pixels only: the message must not run or load anything.
   ...Object.fromEntries(IMAGE_TOOLS.map((id) => [id, SVG])),
+  'curl-converter': `curl https://example.com/${CANARY} -d '${MARKUP}'`,
+  'jsonpath-tester': JSON.stringify([{ [MARKUP]: MARKUP }]),
+  'excel-to-csv': (
+    csvToExcel(MARKUP, { sheetName: SHEET }, { progress: () => undefined }).data as CsvToXlsxData
+  ).bytes,
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
 const DRAWS_IMAGE = new Set(['image-to-base64', 'base64-to-image', 'svg-viewer']);
-function payloadFor(id: string): string {
+/** For fields where the markup alone is not a valid entry, so that a result is drawn. */
+const FIELDS: Record<string, string> = {
+  'jsonpath-tester': `$..[?@ != '${MARKUP}!']`,
+  'excel-to-csv': SHEET,
+};
+function payloadFor(id: string): string | Uint8Array {
   const special = PAYLOADS[id];
   if (special) return special;
   if (id.startsWith('json-')) return JSON.stringify([{ [MARKUP]: MARKUP }]);
@@ -86,7 +99,7 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
       });
     const fields = ws.locator('input[type=text]:visible');
     const fieldCount = await fields.count();
-    for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(MARKUP);
+    for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(FIELDS[id] ?? MARKUP);
     await page.keyboard.press('Escape'); // closes a list of suggestions over the button
 
     const run = ws.locator('[data-action="process"]:visible').first();

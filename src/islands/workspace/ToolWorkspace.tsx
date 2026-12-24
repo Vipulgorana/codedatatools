@@ -678,17 +678,16 @@ export function ToolWorkspace<O>({
             </Message>
           )}
           {infos.length > 0 && state.status === 'success' && (
-            <Message
-              tone="info"
-              title={`${infos.length} change${infos.length === 1 ? '' : 's'} / notice${infos.length === 1 ? '' : 's'}`}
-            >
+            <Message tone="info" title={infos.length === 1 ? 'Note' : `${infos.length} notes`}>
               <ul className="list-disc pl-lg">
                 {infos.map((info, i) => (
                   <li key={`${info.code}-${i}`}>
-                    {info.message}{' '}
-                    <button type="button" className="underline" onClick={() => jump(info)}>
-                      Line {info.line}, col {info.column}
-                    </button>
+                    {info.message} {/* A note at the very start is about the whole input. */}
+                    {info.offset > 0 && (
+                      <button type="button" className="underline" onClick={() => jump(info)}>
+                        Line {info.line}, col {info.column}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1083,16 +1082,16 @@ export function ToolWorkspace<O>({
                     data-binary-output
                     className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
                   >
-                    <p className="font-mono text-mono-sm text-on-surface">
-                      Binary data ({formatBytes(binaryOutputData.length)} ·{' '}
-                      {binaryOutputData.length.toLocaleString('en-US')} bytes)
-                    </p>
                     {config.renderBinaryOutput?.(state.outputData) ?? (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        Decoded bytes are not valid UTF-8 text. Binary payloads and images are never
-                        rendered or previewed for security. Use Download to save the raw bytes as a
-                        file.
-                      </p>
+                      <>
+                        <p className="text-body-md">
+                          Binary data, {formatBytes(binaryOutputData.length)}
+                        </p>
+                        <p className="text-body-sm text-on-surface-secondary">
+                          The result is not text, so it is not shown here. Use Download to save it
+                          as a file.
+                        </p>
+                      </>
                     )}
                   </div>
                 ) : omitLargePreview ? (

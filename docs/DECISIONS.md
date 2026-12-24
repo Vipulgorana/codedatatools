@@ -791,3 +791,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. Sharing images use the light theme and plain backgrounds. They have new addresses under `/brand/sharing/`, because the old ones are cached.
 
 **Consequences.** Every tool is one click from the homepage. Fifteen guides are now two clicks away instead of one. The `featured` flag is used by the footer only.
+
+## ADR-078 QR codes, Excel files, curl and JSONPath without new packages — Proposed (2026-12-25)
+
+**Context.** The founder asked for more tools and gave this work the choice of tools and packages (2026-12-24). QR codes and conversions between CSV and Excel are searched the most; curl conversion, JSONPath and chmod are searched by developers.
+
+**Decision.**
+1. All six engines are in-house. A new package was considered for each: SheetJS is large and its current versions are not on npm, ExcelJS needs Node modules, and the curl converters bring a shell parser in WASM. We need one sheet of values, five languages and one standard.
+2. `src/engines/xlsx-shared` reads and writes ZIP and XML for workbooks, with its own DEFLATE, because the browser's compression streams are asynchronous and engines are not.
+3. A new category, `/csv-tools`, holds the two Excel tools. CSV to JSON and JSON to CSV are listed there as well and keep their addresses and breadcrumbs.
+4. In a CSV, a value becomes a number or date only if nothing is lost. A comma counts as a decimal sign only in files with semicolons. Text such as `=1+1` never becomes a formula.
+5. JSONPath follows RFC 9535 only. Older forms such as `(@.length-1)` are refused with a message.
+6. QR codes are static. No logo in the middle, no scan counting, no redirect through our domain.
+
+**Consequences.** Old `.xls` files, workbooks with passwords, charts and several sheets in one file are out of scope. The code generated for curl must be looked at again when a language's usual library changes.

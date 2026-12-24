@@ -115,6 +115,7 @@ describe('search index payload', () => {
     expect(idx.tools.some((t) => t.id === 'html-minifier')).toBe(false);
     expect(idx.categories.map((c) => c.id)).toEqual([
       'json-tools',
+      'csv-tools',
       'xml-tools',
       'sql-tools',
       'encoding-tools',
@@ -143,7 +144,13 @@ describe('search index payload', () => {
         'path',
       ].sort(),
     );
-    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(17);
+    expect(idx.categories.find((c) => c.id === 'json-tools')?.count).toBe(
+      registry.tools.filter(
+        (t) =>
+          t.primaryCategory === 'json-tools' ||
+          (t.secondaryCategories as readonly string[]).includes('json-tools'),
+      ).length,
+    );
     const json = JSON.stringify(idx);
     expect(json).not.toMatch(/"status"|"engine"|"seo"|"references"/);
   });

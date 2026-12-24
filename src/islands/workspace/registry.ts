@@ -79,5 +79,11 @@ export const workspaceLoaders: Record<
   'number-base-converter': () => import('./NumberBaseConverter').then((m) => m.NumberBaseConverter),
   'cron-expression-parser': () => import('./CronParser').then((m) => m.CronParser),
   'hash-generator': () => import('./HashGenerator').then((m) => m.HashGenerator),
+  'qr-code-generator': () => import('./QrCodeGenerator').then((m) => m.QrCodeGenerator),
+  'csv-to-excel': () => import('./CsvToExcel').then((m) => m.CsvToExcel),
+  'excel-to-csv': () => import('./ExcelToCsv').then((m) => m.ExcelToCsv),
+  'curl-converter': () => import('./CurlConverter').then((m) => m.CurlConverter),
+  'jsonpath-tester': () => import('./JsonPathTester').then((m) => m.JsonPathTester),
+  'chmod-calculator': () => import('./ChmodCalculator').then((m) => m.ChmodCalculator),
   'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),
 };

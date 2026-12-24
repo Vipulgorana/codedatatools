@@ -11,7 +11,7 @@ export const categories = [
     name: 'JSON Tools',
     icon: 'data_object',
     intro:
-      'Utilities for JavaScript Object Notation (RFC 8259): formatting, minifying, validating, comparing and converting JSON documents.',
+      'Utilities for JavaScript Object Notation (RFC 8259): formatting, minifying, validating, querying, comparing and converting JSON documents.',
     shortDescription: 'Format, minify, validate, compare and convert JSON data.',
     seo: {
       title: 'JSON Tools: Format, Validate and Convert',
@@ -25,7 +25,10 @@ export const categories = [
         heading: 'Validate and Repair',
         toolIds: ['json-validator', 'json-schema-validator', 'json-repair'],
       },
-      { heading: 'View, Edit and Compare', toolIds: ['json-viewer', 'json-diff'] },
+      {
+        heading: 'View, Edit and Compare',
+        toolIds: ['json-viewer', 'jsonpath-tester', 'json-diff'],
+      },
       {
         heading: 'Convert JSON',
         toolIds: [
@@ -41,6 +44,19 @@ export const categories = [
       },
       { heading: 'Generate and Encode', toolIds: ['json-escape', 'json-unescape'] },
     ],
+  },
+  {
+    id: 'csv-tools',
+    name: 'CSV and Excel Tools',
+    icon: 'csv',
+    intro:
+      'Utilities for moving tables between CSV, Excel workbooks and JSON. Leading zeros, long IDs and dates come out as they went in.',
+    shortDescription: 'Convert tables between CSV, Excel and JSON.',
+    seo: {
+      title: 'CSV and Excel Tools: Convert Tables',
+      description:
+        'Turn CSV into an Excel workbook, save a sheet as CSV, or convert rows to JSON and back. ZIP codes and long IDs keep every digit.',
+    },
   },
   {
     id: 'xml-tools',
@@ -124,12 +140,12 @@ export const categories = [
     name: 'Generators',
     icon: 'casino',
     intro:
-      'Generators for UUIDs, passwords and random strings, which use the browser’s cryptographically secure random number generator, and for Lorem Ipsum placeholder text.',
-    shortDescription: 'Generate UUIDs, passwords, random strings and placeholder text.',
+      'Generators for QR codes, for UUIDs, passwords and random strings, which use the browser’s cryptographically secure random number generator, and for Lorem Ipsum placeholder text.',
+    shortDescription: 'Generate QR codes, UUIDs, passwords, random strings and placeholder text.',
     seo: {
-      title: 'Generators: UUIDs, Passwords, Random Strings',
+      title: 'Generators: QR Codes, UUIDs, Passwords',
       description:
-        'Generate v4 and v7 UUIDs, passwords and random strings from your browser’s cryptographic random source, or fill a page with Lorem Ipsum text.',
+        'Make a QR code, generate v4 and v7 UUIDs, passwords and random strings from your browser’s random source, or fill a page with Lorem Ipsum text.',
     },
   },
   {
@@ -163,13 +179,13 @@ export const categories = [
     name: 'Developer Utilities',
     icon: 'terminal',
     intro:
-      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules, working out subnets and calculating hashes.',
+      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules, turning curl commands into code, and working out subnets, file permissions and hashes.',
     shortDescription:
-      'Test regular expressions, convert timestamps and numbers, calculate subnets and hashes.',
+      'Test regular expressions, convert timestamps and curl commands, calculate subnets and hashes.',
     seo: {
       title: 'Developer Utilities: Regex, Cron, Epoch Time',
       description:
-        'Test a regular expression, convert Unix timestamps and number bases, read or build a cron schedule, and calculate a subnet or a file checksum.',
+        'Test a regular expression, convert Unix timestamps and number bases, turn curl into code, and work out a cron schedule, a subnet or a chmod number.',
     },
   },
 ] as const satisfies readonly CategoryDefinition[];

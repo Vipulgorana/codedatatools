@@ -22,6 +22,7 @@ describe('dev-only discovery promotion (13F.1)', () => {
       eligible.every((t) =>
         [
           'json-tools',
+          'csv-tools',
           'xml-tools',
           'sql-tools',
           'encoding-tools',

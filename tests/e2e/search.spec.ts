@@ -65,6 +65,7 @@ test.describe('command palette — production catalogue', () => {
     expect(data.tools.every((t: { draft?: boolean }) => t.draft === undefined)).toBe(true);
     expect(data.categories.map((c: { id: string }) => c.id)).toEqual([
       'json-tools',
+      'csv-tools',
       'xml-tools',
       'sql-tools',
       'encoding-tools',
