@@ -60,7 +60,7 @@ faq:
     answer: "awk '!seen[$0]++' file.txt keeps the first copy of each line in the original order. sort -u file.txt sorts as well."
   - question: Which copy should I keep, the first or the last?
     answer: 'The first is right for most lists. The last is useful when later lines are newer, such as settings where the last value wins.'
-relatedGuideIds: []
+relatedGuideIds: [invisible-characters]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

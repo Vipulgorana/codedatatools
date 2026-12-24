@@ -176,6 +176,19 @@ const GUIDE_CAPTURES = {
     result: 'Minified CSS',
     narrow: true,
   },
+  'csv-excel-leading-zeros': {
+    tool: 'csv-to-json',
+    input: 'zip,order_id,sku\n01234,7203685477580712345,3E10\n00501,7203685477580712346,A-17\n',
+    run: 'Convert to JSON',
+    result: 'JSON output',
+  },
+  'date-off-by-one-day': {
+    tool: 'unix-timestamp-converter',
+    field: '2026-03-05',
+    run: 'Convert Timestamp',
+    list: true,
+    narrow: 520,
+  },
   'escape-html': {
     tool: 'html-entity-encoder',
     input: '<img src=x\n  onerror="alert(1)">\n<b>Tom & Jerry</b>',
@@ -206,6 +219,14 @@ const GUIDE_CAPTURES = {
     tool: 'image-converter',
     sample: true,
     result: 'Image Converter workspace',
+    narrow: true,
+  },
+  'invisible-characters': {
+    tool: 'remove-duplicate-lines',
+    // The third line ends with a zero-width space.
+    input: 'ada@example.com\ngrace@example.com\nada@example.com\u200b\nlinus@example.com\n',
+    run: 'Clean up lines',
+    result: 'Result',
     narrow: true,
   },
   'json-minification': {
@@ -262,6 +283,12 @@ const GUIDE_CAPTURES = {
       "select id, name from customers where name = 'O''Brien' and city = 'London' order by name;",
     run: 'Format SQL',
     result: 'Formatted SQL',
+  },
+  'svg-not-showing': {
+    tool: 'svg-viewer',
+    sample: true,
+    result: 'SVG Viewer workspace',
+    narrow: true,
   },
   'unix-timestamps': {
     tool: 'unix-timestamp-converter',

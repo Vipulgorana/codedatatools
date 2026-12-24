@@ -19,6 +19,8 @@ import { engine as view } from '../../src/engines/json-viewer';
 import { engine as escape } from '../../src/engines/json-escape';
 import { engine as format } from '../../src/engines/json-format';
 import { engine as minify } from '../../src/engines/json-minify';
+import { engine as fromCsv } from '../../src/engines/csv-to-json';
+import { engine as viewSvg } from '../../src/engines/svg-viewer';
 import { engine as toCsv } from '../../src/engines/json-to-csv';
 import { engine as toTypeScript } from '../../src/engines/json-to-typescript';
 import { engine as toYaml } from '../../src/engines/json-to-yaml';
@@ -692,5 +694,109 @@ describe('a4-size-in-pixels', () => {
     expect(Math.round(dpi(1920, 1080))).toBe(164);
     expect(Math.round(dpi(2000, 1414) / 10)).toBe(17);
     expect(Math.round(4032 / (420 / 25.4))).toBe(244);
+  });
+});
+
+describe('date-off-by-one-day', () => {
+  const inZone = <T>(zone: string, run: () => T): T => {
+    const before = process.env.TZ;
+    process.env.TZ = zone;
+    try {
+      return run();
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  };
+
+  it('gives the results that New York sees', async () => {
+    const body = await guide('date-off-by-one-day');
+    const rows = [...body.matchAll(/^\| `([^`]+)` \| March (\d), (\d\d:\d\d) \|$/gm)];
+    expect(rows).toHaveLength(5);
+    for (const [, text = '', day, time] of rows) {
+      const shown = inZone('America/New_York', () => new Date(text).toString());
+      expect(shown, text).toContain(`Mar 0${day} 2026 ${time}`);
+    }
+  });
+
+  it('gives the text of toISOString in three zones', async () => {
+    const body = await guide('date-off-by-one-day');
+    for (const [name, zone] of [
+      ['New York', 'America/New_York'],
+      ['Berlin', 'Europe/Berlin'],
+      ['Mumbai', 'Asia/Kolkata'],
+    ] as const) {
+      const text = inZone(zone, () => new Date(2026, 2, 5).toISOString());
+      expect(body).toMatch(new RegExp(`${name}: +${text}`));
+    }
+    const fixed = inZone('America/New_York', () =>
+      new Date('2026-03-05').toLocaleDateString('en-US', { timeZone: 'UTC' }),
+    );
+    expect(fixed).toBe('3/5/2026');
+  });
+});
+
+describe('invisible-characters', () => {
+  it('is right about the bytes and trim()', async () => {
+    const body = await guide('invisible-characters');
+    const rows = [...body.matchAll(/^\| [\w -]+ \| `([\da-f ]+)` \| (Yes|No) \|$/gm)];
+    expect(rows).toHaveLength(8);
+    for (const [, bytes = '', removed] of rows) {
+      const char = Buffer.from(bytes.replaceAll(' ', ''), 'hex').toString();
+      expect([...char], bytes).toHaveLength(1);
+      expect(`${char}a${char}`.trim() === 'a', bytes).toBe(removed === 'Yes');
+      expect(validate(`{${char}"a":1}`, undefined, ctx).ok).toBe(false);
+      expect(validate(`{"a":"x${char}"}`, undefined, ctx).ok).toBe(true);
+    }
+  });
+
+  it('has patterns that clean a value and keep emoji whole', async () => {
+    const body = await guide('invisible-characters');
+    const patterns = [...body.matchAll(/\.replace\(\/(\[.+?\])\/g, '( ?)'\)/g)];
+    expect(patterns).toHaveLength(2);
+    const clean = (text: string) =>
+      patterns.reduce((t, [, set = '', by = '']) => t.replace(new RegExp(set, 'g'), by), text);
+    expect(clean('\ufeffada\u200b\u00a0b\u00adc\u2060\u200e')).toBe('ada bc');
+    expect(clean('👩‍💻')).toBe('👩‍💻');
+    expect('👩‍💻'.replace('\u200d', '')).toBe('👩💻');
+    expect(hex('ada\u200b', { direction: 'to-hex', separator: 'space' }, ctx).output).toBe(
+      '61 64 61 e2 80 8b',
+    );
+  });
+});
+
+describe('svg-not-showing', () => {
+  const NS = 'xmlns="http://www.w3.org/2000/svg"';
+
+  // How a browser shows each file was seen in Chromium 159.
+  it.each([
+    `<svg ${NS}><title>Salt & Pepper</title></svg>`,
+    `<svg ${NS}><title>a&nbsp;b</title></svg>`,
+    `<svg ${NS}><path d="M0 0h24"></svg>`,
+    `<svg ${NS}><use xlink:href="#a"/></svg>`,
+    `\n<?xml version="1.0"?><svg ${NS}/>`,
+    `<!doctype html><svg ${NS}/>`,
+  ])('%s is reported by the XML Validator', (svg) => {
+    expect(validateXml(svg, undefined, ctx).ok).toBe(false);
+  });
+
+  it('sends the reader to the viewer for a missing xmlns', () => {
+    const svg = '<svg viewBox="0 0 24 24"><path d="M0 0h24"/></svg>';
+    expect(validateXml(svg, undefined, ctx).ok).toBe(true);
+    expect(viewSvg(svg, undefined, ctx).output).toContain(NS);
+  });
+});
+
+describe('csv-excel-leading-zeros', () => {
+  it('describes our converters correctly', async () => {
+    const body = await guide('csv-excel-leading-zeros');
+    const values = [...body.matchAll(/^\| `([^`]+)` \([a-zA-Z ]+\) \|/gm)].map((m) => m[1] ?? '');
+    expect(values).toHaveLength(6);
+    const json = fromCsv(`a,b,c,d,e,f\n${values.join(',')}\n`, undefined, ctx).output ?? '';
+    for (const value of values) expect(json).toContain(value);
+    expect(json).toContain('"01234"');
+    expect(toCsv('[{"id":7203685477580712345}]', undefined, ctx).output).toContain(
+      '7203685477580712345',
+    );
   });
 });

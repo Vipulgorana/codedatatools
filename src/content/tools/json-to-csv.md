@@ -97,6 +97,7 @@ relatedGuideIds:
   - fix-invalid-json
   - large-numbers-in-json
   - garbled-characters
+  - csv-excel-leading-zeros
 review:
   status: approved
   reviewer: Founder

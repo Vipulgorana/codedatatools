@@ -54,7 +54,7 @@ faq:
     answer: 'They are JavaScript string indexes. An emoji takes two of them.'
   - question: Is a passing pattern safe for validating input?
     answer: 'It shows how the pattern behaves on your samples. Also test input that should be rejected, and anchor the pattern with ^ and $ when the whole value must match.'
-relatedGuideIds: []
+relatedGuideIds: [invisible-characters]
 review:
   status: approved
   reviewer: Founder

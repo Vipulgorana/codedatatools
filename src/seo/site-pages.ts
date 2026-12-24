@@ -40,7 +40,7 @@ export function homePage(): PageSeo {
 export function directoryPage(): PageSeo {
   return directorySeo({
     description:
-      'All free tools on one page: JSON, XML, YAML, SQL, HTML and CSS, text, encoding, images and generators. Filter the list by name or category.',
+      'All free tools on one page: JSON, XML, YAML, SQL, HTML and CSS, text, encoding, images and generators. Type a word to shorten the list.',
     // ItemList follows the visible order (SEO.md §4), so it uses the same data as the page body.
     toolPaths: directoryData(registry).groups.flatMap((g) => g.tools.map(toolPath)),
     ready: TEMPLATE_READY.directory && getTotalCount(registry) > 0,
