@@ -622,3 +622,13 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Passphrases:** size of the list, first and last word reachable, entropy.
 - **CSV:** nested names, clashes, uneven rows, and back from JSON to CSV.
 - **Browser:** `tests/e2e-generators-text/tool-extras.spec.ts`, `regex-tester.spec.ts` and `tests/e2e-yaml-advanced/cron-builder.spec.ts`, with axe.
+
+## 59. QR codes, Excel files, curl, JSONPath and chmod (2026-12-25)
+
+- **QR Code Generator:** five symbols must equal those of segno module by module, and each error correction level fills version 40 to the last character. Run once: 62 symbols of all sizes were read back by ZXing.
+- **Excel files:** compression is compared with Node's zlib in both directions. `tests/fixtures/workbooks/` has the same table saved by openpyxl and LibreOffice. Damaged files must give a message and never an exception. Run once: both programs opened the files that CSV to Excel writes.
+- **cURL Converter:** the generated JavaScript is run against a stand-in for `fetch`. Run once: 15 commands in all five languages were sent to a local server, and the requests equalled those of curl.
+- **JSONPath Tester:** the official suite of RFC 9535 (`tests/fixtures/jsonpath-suite/`, BSD-2-Clause).
+- **Chmod Calculator:** every mode reads back, and seven are compared with `chmod` and `stat` on Linux.
+- **Browser:** `tests/e2e-yaml-advanced/qr-chmod.spec.ts` and `tests/e2e-json-tools/tables-and-queries.spec.ts`, with 320 px and axe.
+- **Not covered:** a scan with a physical phone, and Microsoft Excel itself.
