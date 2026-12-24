@@ -10,7 +10,7 @@ definition: |-
   Select a row to see its XPath. You can copy that path, the value, or the piece of XML behind the row.
 steps:
   - Upload an .xml file or paste the document into Input XML.
-  - Select View XML Tree, or press Ctrl+Enter (⌘+Enter on a Mac). The root element opens.
+  - Select View XML tree, or press Ctrl+Enter (⌘+Enter on a Mac). The root element opens.
   - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
   - Type in the filter box to keep only the rows whose name, value or path matches.
   - Select a row, then Copy XPath, Copy value or Copy XML.
@@ -83,7 +83,7 @@ errorReference:
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
   - question: Can I edit the XML in the tree?
-    answer: 'No. The tree is for reading. Change the text in Input XML and select View XML Tree again.'
+    answer: 'No. The tree is for reading. Change the text in Input XML and select View XML tree again.'
   - question: Which file types can I open?
     answer: 'Any well-formed XML, whatever the extension: RSS and Atom feeds, sitemaps, SVG, XSD, WSDL, SOAP messages and Maven pom.xml files. A .docx or .xlsx file is a ZIP archive, so extract the XML from it first.'
   - question: How do I open an XML file that my browser shows as plain text?
@@ -145,10 +145,10 @@ The numbers depend on the order of the document. For a script that has to surviv
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Rows | `500,000`, attributes included |
 | Nesting | `2,500` levels |
 
 Files above `128 KiB` are read in a background thread that stops after `30 s`. A row shows at most 300 characters of a long value, and **Copy value** returns all of it.
 
-The document is read in your browser and is not sent to our servers. **Reset session** clears the text, the tree and the filter.
+The document is read in your browser and is not sent to our servers. **Reset** clears the text, the tree and the filter.

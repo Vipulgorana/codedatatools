@@ -10,7 +10,7 @@ definition: |-
   The format comes from the decoded data and not from the label, so a PNG that claims to be a JPEG is still saved as .png.
 steps:
   - Paste the text into Input Base64 or data URI, upload a text file, or click Sample.
-  - Click Convert to Image or press Ctrl/⌘+Enter.
+  - Click Convert to image or press Ctrl/⌘+Enter.
   - Check the preview, the format and the pixel size.
   - Click Download to save the image.
 examples:
@@ -21,8 +21,8 @@ examples:
     input: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
     note: This is the transparent GIF of one pixel that many web pages use as a spacer. Its first characters are enough to identify the format.
 options:
-  - name: Auto-process on input
-    description: Off on first visit. When it is on, the image appears shortly after you paste up to 512 KiB of text.
+  - name: Update as you type
+    description: The image appears shortly after you paste up to 512 KiB of text.
 errorReference:
   - code: BASE64_EMPTY_INPUT
     description: 'There is no Base64 text, or nothing follows the comma of the data URI.'

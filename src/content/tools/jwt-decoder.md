@@ -22,8 +22,8 @@ examples:
     input: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0Iiwicm9sZSI6ImFkbWluIn0.'
     note: 'The header says alg none and nothing follows the last dot. A server must reject a token like this, and the tool warns about it.'
 options:
-  - name: Auto-process on input
-    description: Off on first visit, so a pasted token is decoded when you ask.
+  - name: Update as you type
+    description: Decodes a token as soon as you paste it.
   - name: Clear all and history
     description: In the History menu. Removes the token, the result and the editor history.
 errorReference:
@@ -103,6 +103,6 @@ To read a single Base64 value, use the [Base64 Decoder](/base64-decoder). To re-
 | Limit | Value |
 | --- | --- |
 | Input size | `512 KiB` |
-| Automatic processing | Up to `256 KiB` |
+| Updates as you type | Up to `256 KiB` |
 
 The token is decoded in your browser. It is not sent to our servers, not saved by the site and not added to the page address.

@@ -24,7 +24,7 @@ export function HashGenerator({
     allowWhitespaceOnly: true,
     binaryUpload: true,
     sampleInput: sample,
-    processLabel: 'Generate Hash',
+    processLabel: 'Generate hash',
     processIcon: 'fingerprint',
     validLabel: 'Generated hash',
     invalidLabel: 'Invalid input',

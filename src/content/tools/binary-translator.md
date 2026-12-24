@@ -27,8 +27,8 @@ options:
     description: Puts a space or nothing between the bytes when translating to binary.
   - name: Invalid bytes
     description: Stops with an error, or shows the symbol � in place of each problem.
-  - name: Auto-process on input
-    description: Off on first visit. When it is on, the translation follows your typing up to 512 KiB.
+  - name: Update as you type
+    description: The translation follows your typing up to 512 KiB.
 errorReference:
   - code: BYTES_INVALID_DIGIT
     description: 'A character other than 0, 1 or a separator was found while reading binary.'

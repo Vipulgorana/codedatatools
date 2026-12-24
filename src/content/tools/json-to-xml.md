@@ -118,7 +118,7 @@ To check a finished document, use the [XML Validator](/xml-validator). For the o
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Generated XML | `20 MiB` |

@@ -29,8 +29,8 @@ options:
     description: Writes A to F instead of a to f in Text to hex.
   - name: Invalid bytes
     description: Reports the first invalid byte as an error, or continues and marks invalid bytes with �.
-  - name: Auto-process on input
-    description: Off on first visit. When it is on, edits up to 512 KiB are converted as you type.
+  - name: Update as you type
+    description: Edits up to 512 KiB are converted as you type.
 errorReference:
   - code: BYTES_INVALID_DIGIT
     description: 'A character is not 0 to 9, A to F, a separator or a prefix.'

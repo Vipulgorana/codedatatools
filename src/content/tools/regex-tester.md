@@ -13,7 +13,7 @@ steps:
   - Type the pattern without slashes, and set the flags.
   - Paste or upload the text to search.
   - Turn on Replace preview if you want to try a replacement.
-  - Select Test Regex, or press Ctrl+Enter (⌘+Enter on a Mac). Select a range in the list to jump to that match.
+  - Select Test regex, or press Ctrl+Enter (⌘+Enter on a Mac). Select a range in the list to jump to that match.
 examples:
   - title: Named & numbered capture groups with replacement preview
     input: '{"pattern":"(?<year>\\d{4})-(\\d{2})-(\\d{2})","flags":"g","text":"2026-12-18 and 2027-01-05","replacement":"$2/$3/$<year>"}'

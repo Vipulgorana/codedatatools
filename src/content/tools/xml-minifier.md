@@ -135,7 +135,7 @@ To read the result again, use the [XML Formatter](/xml-formatter).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Nodes | `500,000` |

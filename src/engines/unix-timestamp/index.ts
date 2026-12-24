@@ -234,10 +234,9 @@ function convertValue(
 
   let note: string | undefined;
   if (epochSeconds > 2_147_483_647) {
-    note =
-      'Exceeds signed 32-bit Unix time_t max (2038-01-19T03:14:07Z); valid in 64-bit timestamps and JS Date.';
+    note = 'Systems with 32-bit timestamps cannot store this date. They end on 19 January 2038.';
   } else if (epochMs < 0) {
-    note = 'Pre-epoch negative timestamp (before 1970-01-01T00:00:00Z).';
+    note = 'Negative, because the moment is before 1970.';
   }
 
   return {

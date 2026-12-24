@@ -26,7 +26,7 @@ async function checkAccessibilityAndResponsive(
   shotDir: string,
 ) {
   const ws = page.locator('[data-workspace]');
-  const dhLink = ws.getByRole('link', { name: 'Data handling', exact: true });
+  const dhLink = ws.getByRole('link', { name: 'Limits and privacy', exact: true });
   await expect(dhLink).toBeVisible();
   expect(await dhLink.getAttribute('href')).toBe('#limits-and-resource-protection');
   await expect(page.locator('#limits-and-resource-protection')).toBeAttached();
@@ -87,7 +87,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   if (SHOTS && info.project.name === 'chromium') mkdirSync(yfDir, { recursive: true });
   await gotoAndAssertCsp(page, '/yaml-formatter', 'YAML Formatter');
   await expect(page.locator('[data-panel="input"] .cm-content')).toBeAttached();
-  await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
+  await expect(page.getByLabel('Update as you type')).toBeChecked();
   await page.locator('[data-panel="input"] input[type=file]').setInputFiles({
     name: 'sample.yaml',
     mimeType: 'text/yaml',
@@ -135,8 +135,8 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   if (SHOTS && info.project.name === 'chromium') mkdirSync(utDir, { recursive: true });
   await gotoAndAssertCsp(page, '/unix-timestamp-converter', 'Unix Timestamp Converter');
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
-  await page.getByLabel('Unix timestamp or ISO 8601 date').fill('1772955000000');
-  await pickZone(page, 'Target timezone', 'new york');
+  await page.getByLabel('Timestamp or date, one per line').fill('1772955000000');
+  await pickZone(page, 'Time zone', 'new york');
   await expect(page.locator('[data-panel="output"]')).toContainText('2026-03-08T07:30:00.000Z');
   await expect(page.locator('[data-panel="output"]')).toContainText('milliseconds');
   expect(
@@ -144,7 +144,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   ).toBeNull();
   await checkAccessibilityAndResponsive(page, info.project.name, 'unix-timestamp-converter', utDir);
 
-  await page.getByLabel('Unix timestamp or ISO 8601 date').fill('not-a-timestamp');
+  await page.getByLabel('Timestamp or date, one per line').fill('not-a-timestamp');
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'invalid');
   if (SHOTS && info.project.name === 'chromium') {
     await page.screenshot({ path: `${utDir}/desktop-light-invalid.png` });
@@ -154,12 +154,12 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   const crDir = 'playwright-report/prompt-18/cron-expression-parser';
   if (SHOTS && info.project.name === 'chromium') mkdirSync(crDir, { recursive: true });
   await gotoAndAssertCsp(page, '/cron-expression-parser', 'Cron Expression Parser');
-  await page.getByLabel('5-field POSIX cron expression').fill('0 12 15 * 5');
+  await page.getByLabel(/^Cron expression/).fill('0 12 15 * 5');
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
-  await expect(page.locator('[data-workspace]')).toContainText('POSIX union');
+  await expect(page.locator('[data-workspace]')).toContainText('either the day of the month');
   await checkAccessibilityAndResponsive(page, info.project.name, 'cron-expression-parser', crDir);
 
-  await page.getByLabel('5-field POSIX cron expression').fill('0 0 12 ? * WED');
+  await page.getByLabel(/^Cron expression/).fill('0 0 12 ? * WED');
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'invalid');
   await expect(page.getByRole('alert')).toBeVisible();
   if (SHOTS && info.project.name === 'chromium') {
@@ -170,7 +170,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   const rxDir = 'playwright-report/prompt-18/regex-tester';
   if (SHOTS && info.project.name === 'chromium') mkdirSync(rxDir, { recursive: true });
   await gotoAndAssertCsp(page, '/regex-tester', 'Regex Tester');
-  await page.getByRole('button', { name: 'Test Regex', exact: true }).click();
+  await page.getByRole('button', { name: 'Test regex', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await expect(page.locator('[data-panel="output"]')).toContainText('2 matches');
   await expect(page.locator('[data-workspace]')).toContainText('12/18/2026');
@@ -184,7 +184,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
   });
   await page.locator('#cdt-regex-pattern').fill('@(?:(?:[a-z]+)+b|)');
   const redosStart = Date.now();
-  await page.getByRole('button', { name: 'Test Regex', exact: true }).click();
+  await page.getByRole('button', { name: 'Test regex', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'failed', {
     timeout: 10_000,
   });
@@ -202,7 +202,7 @@ test('all five Prompt 18 YAML & advanced tools pass CSP, zero third-party networ
     buffer: Buffer.from('ok-42\n<script>window.__cdtXss=18</script>'),
   });
   await page.locator('#cdt-regex-pattern').fill('\\d+');
-  await page.getByRole('button', { name: 'Test Regex', exact: true }).click();
+  await page.getByRole('button', { name: 'Test regex', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await expect(page.locator('[data-panel="output"]')).toContainText('42');
   expect(
@@ -217,7 +217,7 @@ test('Unix Timestamp Converter handles microseconds, day boundaries and several 
 }) => {
   await gotoAndAssertCsp(page, '/unix-timestamp-converter', 'Unix Timestamp Converter');
   const workspace = page.locator('[data-workspace]');
-  const input = page.getByLabel('Unix timestamp or ISO 8601 date');
+  const input = page.getByLabel('Timestamp or date, one per line');
   const row = (id: string) => page.locator(`[data-result-row="${id}"]`);
 
   await input.fill('1700000000123456');
@@ -225,7 +225,7 @@ test('Unix Timestamp Converter handles microseconds, day boundaries and several 
   await expect(row('epochMicroseconds')).toContainText('1700000000123456');
 
   await input.fill('2026-03-08');
-  await pickZone(page, 'Target timezone', 'new york');
+  await pickZone(page, 'Time zone', 'new york');
   await page.getByLabel('Time of day').selectOption('start');
   await expect(row('epochSeconds')).toContainText('1772946000');
   await page.getByLabel('Time of day').selectOption('end');

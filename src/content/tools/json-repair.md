@@ -10,10 +10,10 @@ definition: |-
 
   If a value or bracket is missing, it stops instead of guessing. The result is checked with a strict JSON parser before you see it, and your original text stays in the left editor.
 steps:
-  - Paste the text into Malformed JSON input, or upload a file.
+  - Paste the text into Broken JSON, or upload a file.
   - Select Repair JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read the list of changes. Select a line number to see that place in your text.
-  - Copy or download the result. Apply repaired JSON to input replaces the left editor, and you can undo that.
+  - Copy or download the result. “Use this as the input” puts it into the left editor, and you can undo that.
 examples:
   - title: A settings file with comments
     input: |
@@ -117,7 +117,7 @@ review:
 
 <pre tabindex="0"><code>{'status': 'can't connect'}</code></pre>
 
-The message is "Missing comma or unexpected token between items". The string ends after `can`, and the rest makes no sense. Put a backslash before the apostrophe, or use double quotes around the value:
+The message is "A comma may be missing here". The string ends after `can`, and the rest makes no sense. Put a backslash before the apostrophe, or use double quotes around the value:
 
 <pre tabindex="0"><code>{'status': "can't connect"}</code></pre>
 
@@ -142,7 +142,7 @@ When the document is valid again, the [JSON Formatter](/json-formatter) can inde
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 | Repaired size | `10 MiB` |
 | Changes listed | The first `50`, with the total |

@@ -16,13 +16,13 @@ export function JsonToCsv({ name, sample, slug }: { name: string; sample: string
     processLabel: 'Convert to CSV',
     processIcon: 'table_chart',
     validLabel: 'Converted CSV',
-    invalidLabel: 'Invalid JSON or shape',
+    invalidLabel: 'Cannot convert',
     downloadName: 'output.csv',
     downloadUploadedSuffix: '.csv',
     downloadMime: 'text/csv;charset=utf-8',
     accept: '.json,application/json,text/plain',
     inputPlaceholder: 'Paste a JSON array of objects (or a single object), or drop a .json file',
-    outputPlaceholder: 'RFC 4180 CSV output will appear here.',
+    outputPlaceholder: 'CSV will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

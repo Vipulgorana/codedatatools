@@ -206,9 +206,9 @@ function evaluateTimestampClaim(
 ): JwtTimestampClaim | null {
   if (!node) return null;
   const labels = {
-    exp: 'Expiration Time (exp)',
-    iat: 'Issued At (iat)',
-    nbf: 'Not Before (nbf)',
+    exp: 'Expires (exp)',
+    iat: 'Issued (iat)',
+    nbf: 'Valid from (nbf)',
   } as const;
 
   if (node.kind !== 'number') {
@@ -220,7 +220,7 @@ function evaluateTimestampClaim(
       rawValue: preview,
       unixSeconds: null,
       isoUtc: null,
-      statusText: `Non-numeric value (${preview}) — RFC 7519 NumericDate expects a number`,
+      statusText: `Non-numeric value (${preview}) instead of a number of seconds`,
       tone: 'warning',
     };
   }
@@ -234,7 +234,7 @@ function evaluateTimestampClaim(
       rawValue: node.raw,
       unixSeconds: null,
       isoUtc: null,
-      statusText: 'Timestamp outside representable ISO 8601 Date range',
+      statusText: 'This date is out of range',
       tone: 'warning',
     };
   }
@@ -328,7 +328,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
           0,
           'error',
           'JWT_EMPTY_INPUT',
-          'Paste a compact JWT (header.payload.signature) to decode locally.',
+          'Paste a token. It has three parts with dots between them.',
         ),
       ],
     };
@@ -343,7 +343,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
           leadingWs,
           'error',
           'JWT_BEARER_PREFIX',
-          'Input starts with "Bearer ". Remove the authorization scheme prefix and paste only the compact JWT.',
+          'The text starts with "Bearer". Paste only the token after it.',
         ),
       ],
     };
@@ -379,8 +379,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
         }
       }
     }
-    const message =
-      'Encrypted token (JWE, 5 parts) — cannot decode payload locally without the decryption key.';
+    const message = 'This token is encrypted (JWE). Its content cannot be read without the key.';
     const data: DecodedJwtData = {
       kind: 'jwe',
       partCount: 5,
@@ -409,7 +408,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
           leadingWs,
           'error',
           'JWT_INVALID_SEGMENTS',
-          `Expected 3 dot-separated JWS segments (header.payload.signature), or 5 for JWE; found ${parts.length}.`,
+          `A token has 3 parts separated by dots, or 5 when it is encrypted. This text has ${parts.length}.`,
         ),
       ],
     };
@@ -530,7 +529,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
       sigOffset,
       'warning',
       'JWT_SIGNATURE_NOT_VERIFIED',
-      'Signature is NOT verified. Decoding inspects Base64URL JSON claims only and does not prove authenticity.',
+      'The signature is not checked, so this does not prove who issued the token.',
     ),
   ];
 
@@ -541,7 +540,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
         headerOffset,
         'warning',
         'JWT_ALG_NONE',
-        'Unsecured JWT (alg: "none"): this token has no cryptographic signature and can be altered by anyone.',
+        'This token has no signature (alg: "none"). Anyone can change it.',
       ),
     );
   }
@@ -571,7 +570,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
   const headerJson = hFormatted.output ?? '{}';
   const payloadJson = pFormatted.output ?? '{}';
   const reportText = [
-    '// NOTICE: Signature is NOT verified. Decoded locally for inspection only.',
+    '// NOTICE: The signature is not checked. Decoded locally for inspection only.',
     ...(isAlgNone
       ? ['// WARNING: Unsecured JWT (alg: "none") carries no cryptographic signature.']
       : []),

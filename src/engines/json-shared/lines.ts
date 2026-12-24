@@ -110,10 +110,9 @@ export function scanDocuments(
     return {
       ok: true,
       output: [
-        'Valid JSON Lines (one JSON value per line)',
+        'Every line is valid JSON',
         `Records: ${lines.length.toLocaleString('en-US')}`,
-        'Each record is valid JSON (RFC 8259). The file as a whole is not one JSON document.',
-        'Scope: syntax check only — does not validate against JSON Schema.',
+        'The file as a whole is JSON Lines, not one JSON document.',
       ].join('\n'),
       diagnostics: warnings,
     };

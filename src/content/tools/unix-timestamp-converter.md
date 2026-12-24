@@ -11,7 +11,7 @@ definition: |-
   JavaScript and many APIs count milliseconds instead. The converter works out which one you have, and you can override it.
 steps:
   - Enter a number or a date, or select Now. For several, put each on its own line.
-  - Leave Input interpretation on Auto unless the guess is wrong.
+  - Leave Read the input as on Auto unless the guess is wrong.
   - Choose a time zone. To get the first or last moment of that day, change Time of day.
   - Copy the field you need, or all of them. With several lines you get a table, and each column has its own Copy button.
 examples:
@@ -32,9 +32,9 @@ examples:
     shown: '1700000000123456, shown in UTC'
     note: 'A sixteen-digit value is read as microseconds. All six decimals are kept in the ISO 8601 line.'
 options:
-  - name: Input interpretation
+  - name: Read the input as
     description: Auto, Seconds, Milliseconds, Microseconds or Date. Auto treats numbers of at least 100,000,000,000 as milliseconds and numbers of at least 100,000,000,000,000 as microseconds. It decides for each line separately.
-  - name: Target timezone
+  - name: Time zone
     description: UTC, your local zone or any other zone that your browser knows. Type a city or region to find it.
   - name: Time of day
     description: As entered, Start of day or End of day. The day is the one in the target timezone.
@@ -82,7 +82,7 @@ To see the times inside a token, use the [JWT Decoder](/jwt-decoder). For schedu
 
 ## Start and end of day
 
-A day starts at a different moment in each zone, so set **Target timezone** first. A date without a time, such as `2026-03-08`, means that day in the target zone. Anything else is a moment, and the converter uses the day it falls on there.
+A day starts at a different moment in each zone, so set **Time zone** first. A date without a time, such as `2026-03-08`, means that day in the target zone. Anything else is a moment, and the converter uses the day it falls on there.
 
 When the clocks change, a day has 23 or 25 hours. In New York, 8 March 2026 runs from `1772946000` to `1773028799`, which is 23 hours. Adding 86,400 seconds to the start would land an hour into the next day.
 

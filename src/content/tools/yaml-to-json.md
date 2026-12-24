@@ -35,7 +35,7 @@ examples:
 options:
   - name: JSON indentation
     description: 2 spaces (default), 4 spaces or Compact.
-  - name: Multi-document stream
+  - name: Several documents
     description: Array of documents (default), or First document only with a warning.
 errorReference:
   - code: YAML_NON_STRING_KEY
@@ -128,7 +128,7 @@ To tidy the file without converting it, use the [YAML Formatter](/yaml-formatter
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic processing | Up to `256 KiB` |
+| Updates as you type | Up to `256 KiB` |
 | Output preview | Up to `256 KiB` |
 | Nesting | `250` levels |
 

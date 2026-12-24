@@ -48,11 +48,7 @@ export function ToolbarButton(props: {
       <Icon name={icon} size={16} />
       <span
         className={
-          compact
-            ? 'lg:max-xl:sr-only lg:@max-[37rem]:sr-only'
-            : props.iconOnPhone
-              ? 'max-sm:sr-only'
-              : undefined
+          compact ? 'lg:@max-[44rem]:sr-only' : props.iconOnPhone ? 'max-sm:sr-only' : undefined
         }
       >
         {children}
@@ -336,8 +332,7 @@ export function PanelTabs(props: {
   );
 }
 
-const LOCAL_PROCESSING_NOTE =
-  'Processed locally in your browser. Your input is not uploaded to our servers.';
+const LOCAL_PROCESSING_NOTE = 'Runs in your browser. Your input is not uploaded to our servers.';
 
 /** Shared workspace footer displaying local-only privacy notice and in-page data-handling anchor. */
 export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: string | undefined }) {
@@ -352,7 +347,7 @@ export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: strin
           href={dataHandlingHref}
           className="text-primary underline underline-offset-2 hover:text-primary-hover pointer-coarse:-my-1.5 pointer-coarse:py-1.5"
         >
-          Data handling
+          Limits and privacy
         </a>
       )}
     </div>

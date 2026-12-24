@@ -3,7 +3,7 @@ headings:
   definition: What does the word counter measure?
   steps: How to count words and characters
   examples: Text and its counts
-  options: Automatic counting
+  options: Counting while you type
 showExampleSizes: false
 definition: |-
   Words, characters, bytes, sentences, paragraphs and reading time, all for the same text. You need different ones for different limits: an essay may allow 500 words, a post 280 characters and a database column 255 bytes.
@@ -11,7 +11,7 @@ definition: |-
   An emoji counts as one character, even one like the family emoji that is really several joined together.
 steps:
   - Paste your text into Input text, or upload a .txt or .md file.
-  - Select Count Words.
+  - Select Count words.
   - Read the figure that matches your limit, then copy the summary or download it as JSON.
 examples:
   - title: Emoji, accents and Japanese
@@ -24,8 +24,8 @@ examples:
     input: 'Fast, browser-local word counting without external network requests.'
     note: 'Hyphenated browser-local counts as two words here. Some editors count it as one.'
 options:
-  - name: Auto-count on input
-    description: Off on first visit. Counts again after you stop typing.
+  - name: Update as you type
+    description: Counts again after you stop typing.
   - name: Leave out common English words
     description: On by default. Hides words such as the, and or is from the list of most used words. The word count itself does not change.
 errorReference:
@@ -70,6 +70,6 @@ The ten words you use most are listed below the figures, which makes it easy to 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 
 Your draft stays in your browser and is not sent to our servers.

@@ -80,7 +80,7 @@ To make the file small again, use the [CSS Minifier](/css-minifier).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Generated CSS | `20 MiB` |

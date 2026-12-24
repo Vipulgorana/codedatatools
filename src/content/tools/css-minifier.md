@@ -9,7 +9,7 @@ definition: |-
   It is a conservative minifier. Colors are not shortened, 0px stays 0px, and duplicate rules are not merged. Test the result before you publish it, as with any build step.
 steps:
   - Paste your CSS into Input CSS, or upload a .css file.
-  - Leave Safe restructure cleanup off for the first run.
+  - Leave Remove empty rules off for the first run.
   - Select Minify CSS, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Compare the size in the status bar, then copy the result or download it. An uploaded theme.css is saved as theme.min.css.
 examples:
@@ -39,9 +39,9 @@ examples:
       }
     note: 'Both backgrounds stay, because older browsers use the first and ignore the second. The space in --shadow also stays, since it gives the property a valid empty value.'
 options:
-  - name: Safe restructure cleanup (off by default)
+  - name: Remove empty rules (off by default)
     description: 'Also removes empty rules such as .old {} and the semicolon before a closing brace. A media query that ends up empty goes too. An empty @layer or @keyframes stays, because it still has an effect.'
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Minifies shortly after you stop typing, for input up to 512 KiB.
 errorReference:
   - code: CSS_EMPTY_INPUT
@@ -53,7 +53,7 @@ errorReference:
   - code: CSS_UNCLOSED_BRACE
     description: 'One or more opening { braces have no matching closing }.'
   - code: CSS_UNEXPECTED_CLOSE_BRACE
-    description: 'A closing } has no matching opening {. With Safe restructure cleanup on, an empty rule at the start of a block can also cause this.'
+    description: 'A closing } has no matching opening {. With Remove empty rules on, an empty rule at the start of a block can also cause this.'
   - code: CSS_UNCLOSED_PAREN
     description: 'Unbalanced () or [] bracket inside selectors, functions, or at-rules.'
   - code: INPUT_TOO_LARGE
@@ -116,9 +116,9 @@ To find a structural mistake in a long file, run it through the [CSS Formatter](
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 
 Stylesheets above `128 KiB` are processed in a background thread for at most `30 s`.
 
-The CSS stays in your browser and is not sent to our servers. The site remembers your **Auto-process on input** choice, not the code.
+The CSS stays in your browser and is not sent to our servers. The site remembers your **Update as you type** choice, not the code.

@@ -29,7 +29,7 @@ options:
     description: Fills the last group up to four characters. Turn it off only if the receiving system asks for unpadded Base64.
   - name: Wrap at 76 characters (off by default)
     description: Adds a line break after every 76 characters, as MIME email does. Leave it off for JSON, headers and data URIs.
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Encodes shortly after you stop typing, for text up to 512 KiB.
 errorReference:
   - code: INPUT_INVALID_UNICODE
@@ -101,7 +101,7 @@ The other side probably decoded the bytes as Latin-1 instead of UTF-8. The Base6
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 
 Input above `128 KiB` is encoded in a background thread that stops after `30 s`.

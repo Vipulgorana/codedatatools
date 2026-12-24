@@ -15,7 +15,7 @@ test('lorem-ipsum-generator: units, tags, start, limits, download, 320 px and ax
   await expect(items.first()).toHaveText(/^Lorem ipsum dolor,? sit,? amet/);
 
   const before = await items.last().innerText();
-  await ws.getByRole('button', { name: 'New Text', exact: true }).click();
+  await ws.getByRole('button', { name: 'New text', exact: true }).click();
   await expect(items.last()).not.toHaveText(before);
 
   await chooseSetting(page, 'Count by', 'words');

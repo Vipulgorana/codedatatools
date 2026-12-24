@@ -94,7 +94,7 @@ To make a minified query readable again, use the [SQL Formatter](/sql-formatter)
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Parenthesis depth | `2,500` |
 | Generated SQL | `20 MiB` |

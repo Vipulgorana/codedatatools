@@ -167,7 +167,7 @@ Extension rule: specialised tools (JSON Diff, JSON Viewer, Regex Tester, generat
 | `cdt:recent` | `{"v":1,"items":[{ id, t }]}` (max 10, most recent first) | `t` = epoch ms of a real tool-page visit; "Clear history" removes key |
 | `cdt:directory` | `{"v":1,"view":"grid"\|"list"}` | No longer read or written (ADR-077); may remain from earlier visits |
 | `cdt:consent` | `{"v":1,"analytics":boolean,"t":ms}` | Answer to the analytics question; a yes is ignored after 180 days (`src/lib/consent.ts`, ADR-066) |
-| `cdt:ws:<toolId>` | `"true" \| "false"` | The **Auto-process on input** choice, written only when the user changes it. Wrap stays in memory. |
+| `cdt:ws:<toolId>` | `"true" \| "false"` | The **Update as you type** choice ("Compare as you type" in the diff tools), written only when the user changes it. Without a saved choice it is on, in the diff tools off (`src/workspace/auto-preference.ts`, ADR-078). Wrap stays in memory. |
 | `cdt:opts:<toolId>` | JSON of the menu, switch and number settings that differ from the default | Never a setting with free text. Checked on read; **Reset options** removes it (`src/workspace/remembered-options.ts`, ADR-071) |
 
 `src/lib/prefs.ts` and `src/lib/theme.ts` validate stored preferences and handle unavailable storage. The workspace keeps input and output in memory.

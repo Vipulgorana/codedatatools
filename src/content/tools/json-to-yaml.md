@@ -107,7 +107,7 @@ To read a YAML file back as JSON, use [YAML to JSON](/yaml-to-json). To tidy YAM
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Generated YAML | `20 MiB` |

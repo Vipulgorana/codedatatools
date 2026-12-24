@@ -27,7 +27,7 @@ options:
     description: 'Overrides $schema. The same schema can give different results, because keywords such as items, $ref and exclusiveMinimum changed their meaning.'
   - name: Check formats (on by default)
     description: 'Checks values against format, such as email, date-time, uuid or uri. Since 2019-09 the standard treats format as a note by default, and Ajv needs an extra package for it. Turn this off if your own validator does not check formats.'
-  - name: Auto-validate (off by default)
+  - name: Update as you type
     description: 'Checks again shortly after you stop typing. It pauses for large documents.'
 errorReference:
   - code: SCHEMA_JSON_INVALID
@@ -147,7 +147,7 @@ If you only need to know whether the text is JSON at all, the [JSON Validator](/
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` for both documents together |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Nesting | `200` levels |
 | Values per document | `1,000,000` |
 | Listed errors | The first `200`, and up to `5` for each option of anyOf or oneOf |

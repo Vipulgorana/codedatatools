@@ -129,7 +129,7 @@ A drawing keeps its proportions. If it is square and you need 1200 × 630, chang
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 | Longest side of the PNG | `8,192 pixels` |
 | Pixels in total | `16,777,216` (4,096 × 4,096) |
 

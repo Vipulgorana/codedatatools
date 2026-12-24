@@ -34,7 +34,7 @@ options:
     description: Turn it off when you append rows to a file that already has a header.
   - name: Protect formulas (off by default)
     description: 'Adds an apostrophe in front of cells that start with =, +, - or @, which a spreadsheet could run as a formula. Negative numbers are changed as well, so use it for files that people will open, not for imports.'
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Converts shortly after you stop typing, for input up to 512 KiB.
 errorReference:
   - code: CSV_UNSUPPORTED_SHAPE
@@ -140,7 +140,7 @@ If the JSON itself has a syntax error, the message gives the line and column. Th
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 | CSV size | `20 MiB` |
 | Columns | `5,000` |

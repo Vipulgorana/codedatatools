@@ -23,8 +23,8 @@ describe('JSONTestSuite (validator)', () => {
         : decoded;
       expect(result.ok).toBe(accepted);
       if (result.ok) {
-        expect(result.output).toContain('Valid JSON (RFC 8259)');
-        expect(result.output).toContain('does not validate against JSON Schema');
+        expect(result.output).toContain('Valid JSON');
+        expect(result.output).toContain('Only the syntax was checked');
       }
     });
   }
@@ -46,7 +46,7 @@ it('validates top-level scalars, arrays and objects and preserves large numbers 
     const res = engine(sample, undefined, { progress: () => undefined });
     expect(res.ok, sample).toBe(true);
     expect(res.diagnostics).toEqual([]);
-    expect(res.output).toContain('Duplicate keys: 0');
+    expect(res.output).not.toContain('Keys used twice');
   }
 });
 
@@ -55,7 +55,7 @@ it('reports duplicate-key warnings with location while keeping document valid', 
     progress: () => undefined,
   });
   expect(res.ok).toBe(true);
-  expect(res.output).toContain('Duplicate keys: 2');
+  expect(res.output).toContain('Keys used twice in the same object: 2');
   expect(res.diagnostics).toEqual([
     {
       severity: 'warning',
@@ -85,7 +85,7 @@ it('tracks line/column across CRLF and astral emoji and includes trailing-comma 
 it('handles leading BOM, values one after the other and iterative 100k nesting without stack overflow', () => {
   const bom = engine('\uFEFF{"ok":true}', undefined, { progress: () => undefined });
   expect(bom.ok).toBe(true);
-  expect(bom.output).toContain('leading UTF-8 BOM ignored');
+  expect(bom.output).toContain('A byte order mark at the start was skipped');
 
   const several = engine('{\n"a":1}\n{"b":2}', undefined, { progress: () => undefined });
   expect(several.ok).toBe(false);

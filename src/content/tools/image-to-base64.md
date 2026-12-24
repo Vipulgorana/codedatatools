@@ -23,8 +23,8 @@ examples:
 options:
   - name: Output as
     description: Data URI, Base64 only, HTML <img> tag or CSS background. The image data is the same in all four.
-  - name: Auto-process on input
-    description: Off on first visit. When it is on, a file is converted as soon as it is loaded, up to 512 KiB.
+  - name: Update as you type
+    description: A file is converted as soon as it is loaded, up to 512 KiB.
 errorReference:
   - code: IMAGE_NOT_RECOGNIZED
     description: 'The file is not a PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG image, or the pasted text is not SVG code.'

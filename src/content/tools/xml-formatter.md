@@ -114,7 +114,7 @@ To shrink a file again, use the [XML Minifier](/xml-minifier). To check without 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Nodes | `500,000` |

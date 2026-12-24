@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste or upload the first version into Original text and the second into Modified text.
   - Choose Line, Word or Character.
-  - Select Compare Text, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Select Compare text, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Step through the changes with the arrow buttons, or turn off a kind of change to ignore it.
   - Copy or download the result. Edit brings the two editors back.
 examples:
@@ -25,12 +25,12 @@ examples:
       {"left":"The quick brown fox jumps.","right":"The fast brown fox leaps.","granularity":"word"}
     note: 'Word mode points at quick and jumps, not at the whole sentence.'
 options:
-  - name: Granularity
+  - name: Compare by
     description: Line for files and code, Word for prose, Character for a short value such as a key.
   - name: Ignore whitespace and Ignore case
     description: Treats lines that differ only in spacing or capitals as equal. The text shown is still your own.
-  - name: Auto-compare
-    description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare Text button.
+  - name: Compare as you type
+    description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare text button.
 errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The two texts together are larger than 2 MiB, so they were not compared.'
@@ -72,14 +72,14 @@ To compare data by structure, use [JSON Diff](/json-diff). Format minified code 
 
 **Character mode is refused.** It is limited to shorter texts. Use Word.
 
-**Auto-compare does nothing.** The two texts are above `256 KiB` together. Select **Compare Text** instead.
+**Compare as you type does nothing.** The two texts are above `256 KiB` together. Select **Compare text** instead.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic processing | Up to `256 KiB` |
+| Updates as you type | Up to `256 KiB` |
 | Lines or words per side | `25,000` |
 | Characters per side in Character mode | `12,000` |
 | Differences | `4,000` edit steps |

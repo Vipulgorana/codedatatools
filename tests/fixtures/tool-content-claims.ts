@@ -192,7 +192,7 @@ export const claims: readonly Claim[] = [
     tool: 'json-repair',
     input: "{'status': 'can't connect'}",
     code: 'REPAIR_AMBIGUOUS_SYNTAX',
-    message: 'Missing comma or unexpected token between items',
+    message: 'A comma may be missing here',
   },
   {
     tool: 'json-repair',
@@ -593,7 +593,7 @@ export const claims: readonly Claim[] = [
     tool: 'cron-expression-parser',
     input: '0 0 */2 * 1',
     quoted: false,
-    contains: ['AND on Mon (both must match)'],
+    contains: ['if it is Mon'],
   },
   { tool: 'cron-expression-parser', input: '@reboot', code: 'CRON_UNSUPPORTED_DIALECT' },
   // unix-timestamp-converter

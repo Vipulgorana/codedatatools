@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a typical document into Sample JSON, or upload a .json file. A sample with all optional parts gives the best result.
   - If you have several documents, put them in one list and turn on List holds samples.
-  - Select Generate Schema.
+  - Select Generate schema.
   - Read the warnings. They mark places where the sample was not enough, such as an empty list.
   - Add your own rules, then test the schema with documents that should pass and fail.
 examples:
@@ -131,7 +131,7 @@ Then test it in the [JSON Schema Validator](/json-schema-validator). Try one doc
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 | Nesting | `90` levels |
 | Values | `500,000` |
 

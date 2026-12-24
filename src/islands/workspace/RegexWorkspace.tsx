@@ -10,6 +10,7 @@
  *  - Never persists user regex patterns, test strings, or replacements.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { readAuto } from '../../workspace/auto-preference';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import type { RegexTestData, RegexTestOptions } from '../../engines/regex-test';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
@@ -30,13 +31,13 @@ export interface RegexFlagDef {
 }
 
 const FLAG_DEFS: readonly RegexFlagDef[] = [
-  { flag: 'g', label: 'g', title: 'Global: find all matches rather than stopping after the first' },
-  { flag: 'i', label: 'i', title: 'Ignore case: case-insensitive matching' },
-  { flag: 'm', label: 'm', title: 'Multiline: ^ and $ match line boundaries' },
-  { flag: 's', label: 's', title: 'DotAll: . also matches newline characters' },
-  { flag: 'u', label: 'u', title: 'Unicode: full code-point and \\u{} escape mode' },
-  { flag: 'v', label: 'v', title: 'UnicodeSets (ES2024): set operations & properties of strings' },
-  { flag: 'y', label: 'y', title: 'Sticky: match strictly starting at lastIndex' },
+  { flag: 'g', label: 'g', title: 'Find all matches, not only the first' },
+  { flag: 'i', label: 'i', title: 'Ignore upper and lower case' },
+  { flag: 'm', label: 'm', title: '^ and $ match at every line' },
+  { flag: 's', label: 's', title: 'The dot also matches line breaks' },
+  { flag: 'u', label: 'u', title: 'Unicode mode' },
+  { flag: 'v', label: 'v', title: 'Unicode mode with character set operations' },
+  { flag: 'y', label: 'y', title: 'Matches have to follow each other without a gap' },
 ];
 
 export interface RegexWorkspaceConfig {
@@ -70,13 +71,7 @@ export function RegexWorkspace({
   const [enableReplace, setEnableReplace] = useState(Boolean(config.defaultReplacement));
   const [replacement, setReplacement] = useState(config.defaultReplacement ?? '');
   const [wrap, setWrap] = useState(true);
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(config.autoPreferenceKey) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(config.autoPreferenceKey));
   const [status, setStatus] = useState<
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
   >('dirty');
@@ -166,7 +161,7 @@ export function RegexWorkspace({
       setData(null);
       setErrorMsg(
         outcome.code === 'TIMEOUT'
-          ? `Evaluation timed out after ${formatDuration(limits.timeoutMs)} and the Web Worker was terminated to prevent catastrophic backtracking (ReDoS).`
+          ? `The test timed out after ${formatDuration(limits.timeoutMs)} and was stopped. Some patterns try so many combinations on a long text that they never finish. Nested repeats such as (a+)+ are the usual cause.`
           : outcome.message,
       );
       setStatus('failed');
@@ -231,20 +226,20 @@ export function RegexWorkspace({
 
   async function copyText(val: string, label: string) {
     if (!navigator.clipboard?.writeText) {
-      notifyCopy('Clipboard unavailable');
+      notifyCopy('The browser blocked copying');
       return;
     }
     try {
       await navigator.clipboard.writeText(val);
       notifyCopy(`${label} copied`);
     } catch {
-      notifyCopy('Clipboard permission denied');
+      notifyCopy('The browser blocked copying');
     }
   }
 
   async function handlePaste() {
     if (!navigator.clipboard?.readText) {
-      notifyCopy('Clipboard read unavailable');
+      notifyCopy('The browser blocked pasting. Use the keyboard.');
       return;
     }
     try {
@@ -253,7 +248,7 @@ export function RegexWorkspace({
       setInputBytes(utf8ByteLength(txt));
       scheduleAuto({ text: txt });
     } catch {
-      notifyCopy('Clipboard read denied');
+      notifyCopy('The browser blocked pasting. Use the keyboard.');
     }
   }
 
@@ -387,7 +382,7 @@ export function RegexWorkspace({
                 htmlFor="cdt-regex-pattern"
                 className="text-label-md text-on-surface-secondary"
               >
-                Regular expression (JavaScript ECMAScript)
+                Regular expression (JavaScript)
               </label>
               <div className="flex min-h-control-md min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:outline-2 focus-within:outline-primary">
                 <span
@@ -478,7 +473,7 @@ export function RegexWorkspace({
                   onClick={() => void runTest()}
                 >
                   <Icon name="regular_expression" size={18} />
-                  <span>Test Regex</span>
+                  <span>Test regex</span>
                 </button>
               )}
 
@@ -526,13 +521,9 @@ export function RegexWorkspace({
                   }}
                   className="cdt-switch"
                 />
-                <span>Auto-test</span>
+                <span>Update as you type</span>
               </label>
             </div>
-
-            <span className="text-body-sm text-on-surface-secondary">
-              Runs in isolated Web Worker ({formatDuration(limits.timeoutMs)} timeout)
-            </span>
           </div>
 
           {enableReplace && (
@@ -541,8 +532,7 @@ export function RegexWorkspace({
                 htmlFor="cdt-regex-replace"
                 className="text-label-md text-on-surface-secondary"
               >
-                Replacement template (supports <code>$&amp;</code>, <code>$1</code>,{' '}
-                <code>$&lt;name&gt;</code>, <code>$$</code>)
+                Replace with (<code>$1</code> and <code>$&lt;name&gt;</code> insert groups)
               </label>
               <input
                 id="cdt-regex-replace"
@@ -577,7 +567,7 @@ export function RegexWorkspace({
         )}
         <StatusRegion>
           {warningMsg && (
-            <Message tone="warning" title="Output limit notice">
+            <Message tone="warning" title="Not every match is shown">
               {warningMsg}
             </Message>
           )}
@@ -586,7 +576,7 @@ export function RegexWorkspace({
         {/* Main split workspace: Test text editor + Match inspection */}
         <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
           <div
-            className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+            className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
             data-panel="input"
           >
             <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -623,10 +613,15 @@ export function RegexWorkspace({
               >
                 Sample
               </ToolbarButton>
-              <ToolbarButton icon="delete" onClick={handleClear}>
+              <ToolbarButton compact icon="delete" onClick={handleClear}>
                 Clear
               </ToolbarButton>
-              <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
+              <ToolbarButton
+                compact
+                icon="wrap_text"
+                pressed={wrap}
+                onClick={() => setWrap((w) => !w)}
+              >
                 Wrap
               </ToolbarButton>
             </div>
@@ -656,18 +651,18 @@ export function RegexWorkspace({
             data-panel="output"
           >
             <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
-              <span className="text-label-md text-on-surface">Matches &amp; capture groups</span>
+              <span className="text-label-md text-on-surface">Matches</span>
               <span
                 role="status"
                 data-stale-badge={stale ? true : undefined}
                 className={`inline-flex items-center rounded-full border px-sm py-0.5 font-mono text-[0.75rem] font-medium ${tone}`}
               >
                 {status === 'processing'
-                  ? 'Running in worker…'
+                  ? 'Searching…'
                   : status === 'cancelled'
                     ? 'Cancelled'
                     : status === 'failed'
-                      ? 'Timed out / stopped'
+                      ? 'Stopped'
                       : status === 'invalid'
                         ? 'Invalid regex'
                         : status === 'dirty' && data
@@ -715,9 +710,7 @@ export function RegexWorkspace({
             >
               {!data ? (
                 <p className="p-sm text-body-sm text-on-surface-secondary">
-                  Enter a pattern and test text, then click <strong>Test Regex</strong> (or press{' '}
-                  <kbd className="rounded border border-border px-1 font-mono">Ctrl</kbd>+
-                  <kbd className="rounded border border-border px-1 font-mono">Enter</kbd>).
+                  The matches and their groups will appear here.
                 </p>
               ) : data.matches.length === 0 ? (
                 <p className="p-sm text-body-sm text-on-surface-secondary">No matches found.</p>

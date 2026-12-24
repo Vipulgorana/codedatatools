@@ -93,7 +93,7 @@ To see what changed between two versions of a list, use [Text Diff](/text-diff).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 
 The kind of line break stays the same. If a text mixes several kinds, the first one is used for all lines.
 

@@ -71,7 +71,7 @@ options:
     description: Useful when a project already uses 4 spaces, because formatting then changes fewer lines.
   - name: 'Preserve # comments (on by default)'
     description: 'Preserves YAML comments during formatting. Their indentation and line may change when inline lists or mappings are expanded. Disable this option to remove comments. A # inside a quoted or multiline string is part of the text.'
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Formats shortly after you stop typing. Input above 256 KiB waits for the Format YAML button.
 errorReference:
   - code: YAML_EMPTY_INPUT
@@ -226,7 +226,7 @@ Valid YAML can still be a wrong configuration. This tool does not know which fie
 
 Pasted text and uploaded files are processed in your browser and are not sent to our servers. Downloads are created there too. **Share** passes on the address of this page, not your text.
 
-The site does not save your YAML. It keeps a few preferences in your browser, such as the **Auto-process on input** setting, your theme, favorites and recently opened tools.
+The site does not save your YAML. It keeps a few preferences in your browser, such as the **Update as you type** setting, your theme, favorites and recently opened tools.
 
 The [Privacy Policy](/privacy) explains what our hosting provider sees when you visit.
 
@@ -235,7 +235,7 @@ The [Privacy Policy](/privacy) explains what our hosting provider sees when you 
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic formatting | Up to `256 KiB` |
+| Updates as you type | Up to `256 KiB` |
 | Output preview | Up to `256 KiB`. Copy and Download still give you everything |
 | Nesting | `250` levels |
 | Aliases | `100` followed in each document |

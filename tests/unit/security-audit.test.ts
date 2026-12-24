@@ -87,13 +87,13 @@ describe('Prompt 20 — hostile input', () => {
     const res = engine('json-repair')("[ // é😀\r\n '😀', 'b',\n  None,]", undefined, ctx);
     const at = res.diagnostics
       .filter((d) => d.code === 'REPAIR_CHANGE')
-      .map((d) => [d.message.split(']')[0]?.slice(1), d.line, d.column]);
+      .map((d) => [d.message, d.line, d.column]);
     expect(at).toEqual([
-      ['comment', 1, 3],
-      ['single-quoted-string', 2, 2],
-      ['single-quoted-string', 2, 7],
-      ['python-literal', 3, 3],
-      ['trailing-comma', 3, 7],
+      ['Removed a // comment.', 1, 3],
+      ['Changed the single quotes around a string to double quotes.', 2, 2],
+      ['Changed the single quotes around a string to double quotes.', 2, 7],
+      ['Changed None (Python) to null.', 3, 3],
+      ["Removed the comma before ']'.", 3, 7],
     ]);
   });
 

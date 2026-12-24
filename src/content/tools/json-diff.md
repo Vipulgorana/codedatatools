@@ -38,7 +38,7 @@ options:
     description: 'Names or paths, separated by commas. updatedAt leaves out every field with that name. $.meta.id leaves out one field, and $.users[*].token that field in every item. Ignored fields stay visible in gray.'
   - name: Ignore key order (on by default)
     description: 'Turn it off to have moved keys reported as removed and added. JSON itself gives key order no meaning, but a signature or a snapshot test may depend on it.'
-  - name: Auto-compare (off by default)
+  - name: Compare as you type (off by default)
     description: Compares again shortly after you stop typing, and keeps the editors above the result. Above 512 KiB for both documents together it waits for the Compare JSON button.
   - name: Swap sides
     description: Puts the left document on the right and the right one on the left.
@@ -147,7 +147,7 @@ If a key occurs twice in one object, the second one is compared separately and a
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` for both documents together |
-| Automatic processing | Up to `512 KiB` for both together |
+| Updates as you type | Up to `512 KiB` for both together |
 | Values per document | `200,000` |
 | Nesting | `1,000` levels |
 | List of differences | The first `25,000`, with a warning. The counts are complete |

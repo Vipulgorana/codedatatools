@@ -31,8 +31,8 @@ export function Base64Decoder({
     binaryDownloadName: 'decoded.bin',
     binaryDownloadUploadedSuffix: '.decoded.bin',
     accept: '.txt,.b64,.base64,text/plain',
-    inputPlaceholder: 'Paste standard Base64 or Base64URL text, or drop a .b64/.txt file',
-    outputPlaceholder: 'Decoded UTF-8 text (or downloadable binary size summary) will appear here.',
+    inputPlaceholder: 'Paste Base64, or drop a text file that contains it',
+    outputPlaceholder: 'The decoded text or file will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

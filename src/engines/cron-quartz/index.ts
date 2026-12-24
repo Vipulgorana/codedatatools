@@ -4,7 +4,13 @@
  * https://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html
  */
 import type { EngineResult } from '../../workspace/contracts';
-import { openCronZone, parseCronExpression, type CronParseData } from '../cron-parse';
+import {
+  openCronZone,
+  parseCronExpression,
+  type CronParseData,
+  hoursInWords,
+  minutesInWords,
+} from '../cron-parse';
 
 const DAY_MS = 86_400_000;
 const MIN_YEAR = 1970;
@@ -31,7 +37,7 @@ const HOUR = { id: 'hour', name: 'hour', label: 'Hour (0–23)', min: 0, max: 23
 const DAY_OF_MONTH = {
   id: 'dayOfMonth',
   name: 'day-of-month',
-  label: 'Day of Month (1–31)',
+  label: 'Day of month (1–31)',
   min: 1,
   max: 31,
 } as const;
@@ -46,7 +52,7 @@ const MONTH = {
 const DAY_OF_WEEK = {
   id: 'dayOfWeek',
   name: 'day-of-week',
-  label: 'Day of Week (1–7, Sun=1)',
+  label: 'Day of week (1–7, Sunday is 1)',
   min: 1,
   max: 7,
   names: DAYS,
@@ -205,13 +211,14 @@ const two = (n: number) => String(n).padStart(2, '0');
 
 function describeTime(raws: readonly string[], sets: readonly number[][]): string {
   const [seconds = [], minutes = [], hours = []] = sets;
-  const [, minuteRaw = '', hourRaw = ''] = raws;
-  const during = hours.length === 24 ? '' : ` during hour(s) ${hourRaw}`;
+  const [, minuteRaw = ''] = raws;
+  const during = hours.length === 24 ? '' : `, ${hoursInWords(hours)}`;
   const only = (list: number[]) => (list.length === 1 ? list[0] : undefined);
   const second = only(seconds);
   const minute = only(minutes);
   if (seconds.length === 60 && minutes.length === 60) return `Every second${during}`;
-  if (second === undefined) return `At second(s) ${raws[0]} of minute(s) ${minuteRaw}${during}`;
+  if (second === undefined)
+    return `At seconds ${raws[0]} of ${minutes.length === 60 ? 'every minute' : minutesInWords(minutes)}${during}`;
   const at = second === 0 ? '' : `, at second ${second}`;
   if (minutes.length === 60) return `Every minute${during}${at}`;
   const step = /^(\*|\d+)?\/(\d+)$/.exec(minuteRaw);
@@ -220,12 +227,11 @@ function describeTime(raws: readonly string[], sets: readonly number[][]): strin
     const start = from === 0 ? '' : ` from minute ${from}`;
     return `Every ${step[2]} minutes${start}${during}${at}`;
   }
-  if (minute === undefined) return `At minute(s) ${minuteRaw}${during || ' of every hour'}${at}`;
+  if (minute === undefined)
+    return `At ${minutesInWords(minutes)}${during || ' of every hour'}${at}`;
   const clock = (h: number) => `${two(h)}:${two(minute)}${second === 0 ? '' : `:${two(second)}`}`;
-  if (hours.length === 24) return `At minute :${two(minute)} of every hour${at}`;
-  return hours.length <= 6
-    ? `At ${listed(hours.map(clock))}`
-    : `At minute :${two(minute)}${during}${at}`;
+  if (hours.length === 24) return `At minute ${minute} of every hour${at}`;
+  return hours.length <= 6 ? `At ${listed(hours.map(clock))}` : `At minute ${minute}${during}${at}`;
 }
 
 export interface QuartzOptions {
@@ -356,7 +362,7 @@ function parse(input: string, options: QuartzOptions): EngineResult {
     describeTime([s, mi, h], [seconds, minutes, hours]),
     rule.text,
     mo === '*' ? '' : `in ${listed(months.map((m) => titled(MONTHS[m - 1] ?? '')))}`,
-    y === '*' ? '' : `in the year(s) ${y}`,
+    y === '*' ? '' : `in ${y}`,
   ]
     .filter(Boolean)
     .join(', ');
@@ -380,7 +386,7 @@ function parse(input: string, options: QuartzOptions): EngineResult {
       note:
         nextRuns.length === 0
           ? `This schedule has no run left before the end of ${MAX_YEAR}.`
-          : `Only ${nextRuns.length} run(s) are left before the end of ${MAX_YEAR}.`,
+          : `Only ${nextRuns.length} ${nextRuns.length === 1 ? 'run is' : 'runs are'} left before the end of ${MAX_YEAR}.`,
     }),
   };
   return {

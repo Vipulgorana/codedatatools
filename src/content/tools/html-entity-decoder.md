@@ -10,9 +10,9 @@ definition: |-
 
   It uses the HTML standard's list of names and its rules for odd input, so the result matches what a browser would show. Nothing is rendered.
 steps:
-  - Paste the text into HTML entities input, or upload a file.
+  - Paste the text into Text with entities, or upload a file.
   - Turn on Attribute value rules if the text came from an attribute.
-  - Select Decode Entities, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Select Decode entities, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read any notices, then copy or download the text.
 examples:
   - title: A feed description
@@ -80,7 +80,7 @@ To go the other way, use the [HTML Entity Encoder](/html-entity-encoder).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 Decoding is done locally. The text is not sent to our servers.

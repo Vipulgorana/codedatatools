@@ -15,10 +15,8 @@ test('json-validator: report panel, duplicate warning, jump-to-error, strict CSP
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
   await page.getByRole('button', { name: 'Validate JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await expect(ws.locator('[data-report-output]')).toContainText('Valid JSON (RFC 8259)');
-  await expect(ws.locator('[data-report-output]')).toContainText(
-    'does not validate against JSON Schema',
-  );
+  await expect(ws.locator('[data-report-output]')).toContainText('Valid JSON');
+  await expect(ws.locator('[data-report-output]')).toContainText('Only the syntax was checked');
 
   if (info.project.name === 'chromium' || info.project.name === 'chromium-mobile') {
     await page.screenshot({

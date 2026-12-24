@@ -10,7 +10,7 @@ definition: |-
 
   It does not visit the address.
 steps:
-  - Paste the URL or query string into Encoded URL or query string.
+  - Paste the URL or query string into Encoded URL or text.
   - Turn on Treat "+" as space for data sent by an HTML form.
   - Select Decode URL, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Select Parts above the result to see the host, the path and each query parameter in a list.
@@ -27,8 +27,8 @@ options:
     description: Off by default, because a plus in a path is a real plus. Form submissions use it for a space.
   - name: Parts
     description: Offered when the input is one address or query string. The address is split before it is decoded, so an encoded & stays inside its value.
-  - name: Auto-process on input
-    description: Off on first visit. Decodes shortly after you stop typing.
+  - name: Update as you type
+    description: Decodes shortly after you stop typing.
 errorReference:
   - code: URL_INVALID_PERCENT
     description: 'A "%" character is not followed by two valid hexadecimal digits (0–9, A–F).'
@@ -75,7 +75,7 @@ Values that are Base64 can then go to the [Base64 Decoder](/base64-decoder). For
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The string is decoded on your device. It is not uploaded to our servers. Links can contain session tokens, so look before you share one.

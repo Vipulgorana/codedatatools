@@ -16,7 +16,7 @@ const OTHER_BASES = Array.from({ length: MAX_BASE - MIN_BASE + 1 }, (_, i) => i 
 export function NumberBaseConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert Number',
+    processLabel: 'Convert number',
     processIcon: 'swap_horiz',
     resultHeading: 'The same number in each base',
     downloadName: 'number-bases.json',

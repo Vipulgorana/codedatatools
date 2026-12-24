@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Choose a set under Characters, or Custom alphabet and type the characters.
   - Set Length and Count.
-  - Select Regenerate Strings and read the entropy estimate.
+  - Select New strings and read the entropy estimate.
   - Copy the list or download it as text.
 examples:
   - title: URL-safe tokens

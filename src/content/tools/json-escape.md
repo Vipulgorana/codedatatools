@@ -10,7 +10,7 @@ definition: |-
 
   By default the result has no surrounding quotes, ready to paste between quotes that are already in your file.
 steps:
-  - Paste your text into Plain text input, or upload a .txt file.
+  - Paste your text into Text, or upload a .txt file.
   - Turn on Wrap in double quotes if you need a complete string value.
   - Select Escape JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy the result and paste it into your JSON.
@@ -82,7 +82,7 @@ To go the other way, use [JSON Unescape](/json-unescape).
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 Text above `128 KiB` is escaped in a background thread that you can cancel. A result too large to preview can still be copied or downloaded.

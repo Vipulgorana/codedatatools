@@ -140,7 +140,7 @@ The country code of Norway is the best known case: a list of countries with `no`
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic processing | `256 KiB` |
+| Updates as you type | `256 KiB` |
 
 Two rare cases differ from the specification. A text or inline list that continues on the next line is accepted even when that line is not indented enough. A line such as `- item` that is indented below a finished value is reported as an error, although YAML would join both into one text.
 

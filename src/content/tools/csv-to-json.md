@@ -113,7 +113,7 @@ The reverse direction is [JSON to CSV](/json-to-csv).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Columns | `5,000` |
 | Generated JSON | `20 MiB` |

@@ -300,14 +300,31 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
   if (frames.length || !complete)
     return fail('JSON_UNEXPECTED_END', 'Expected a complete JSON value.');
 
+  const plural = (n: number, noun: string, many = `${noun}s`) =>
+    `${n.toLocaleString('en-US')} ${n === 1 ? noun : many}`;
+  const contents = [
+    [counts.objects, 'object'],
+    [counts.arrays, 'array'],
+    [counts.keys, 'key'],
+    [counts.strings, 'string'],
+    [counts.numbers, 'number'],
+    [counts.booleans, 'boolean'],
+    [counts.nulls, 'null'],
+  ].flatMap(([n, noun]) => (n ? [plural(n as number, noun as string)] : []));
+
   const output = isValidate
     ? [
-        'Valid JSON (RFC 8259)',
-        `Root type: ${rootType ?? 'unknown'}${hadBom ? ' (leading UTF-8 BOM ignored)' : ''}`,
-        `Max nesting depth: ${maxDepthSeen.toLocaleString('en-US')}`,
-        `Counts: ${counts.objects.toLocaleString('en-US')} objects, ${counts.arrays.toLocaleString('en-US')} arrays, ${counts.keys.toLocaleString('en-US')} keys, ${counts.strings.toLocaleString('en-US')} strings, ${counts.numbers.toLocaleString('en-US')} numbers, ${counts.booleans.toLocaleString('en-US')} booleans, ${counts.nulls.toLocaleString('en-US')} nulls`,
-        `Duplicate keys: ${duplicateCount.toLocaleString('en-US')}${duplicateCount > 0 ? ' (all occurrences preserved per RFC 8259; warning emitted)' : ''}`,
-        'Scope: RFC 8259 syntax check only — does not validate against JSON Schema.',
+        'Valid JSON',
+        rootType === 'object' || rootType === 'array'
+          ? `The document is an ${rootType}, nested ${plural(maxDepthSeen, 'level')} deep, with ${contents.join(', ')}.`
+          : `The document is a single value${rootType === 'null' ? ': null' : ` (${rootType ?? 'unknown'})`}.`,
+        ...(hadBom ? ['A byte order mark at the start was skipped.'] : []),
+        ...(duplicateCount > 0
+          ? [
+              `Keys used twice in the same object: ${duplicateCount.toLocaleString('en-US')}. Most programs keep only the last one.`,
+            ]
+          : []),
+        'Only the syntax was checked, not the data against a schema.',
       ].join('\n')
     : isFormat
       ? chunks.join('')

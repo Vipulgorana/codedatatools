@@ -4,7 +4,7 @@
  * Evaluates live as inputs change with zero storage/network persistence of user input.
  */
 import { useState, type ReactNode } from 'react';
-import { badgeTones, buttonClass } from '../../components/ui/variants';
+import { buttonClass } from '../../components/ui/variants';
 import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
@@ -253,9 +253,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                 htmlFor={`fc-${field.id}`}
                 className="flex flex-col gap-xs text-label-md text-on-surface"
               >
-                <span className="text-on-surface-secondary">
-                  {field.label} ({field.min}–{field.max})
-                </span>
+                <span className="text-on-surface-secondary">{field.label}</span>
                 <input
                   id={`fc-${field.id}`}
                   type="number"
@@ -335,11 +333,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
           <div className="rounded-md border border-border bg-surface-secondary">
             <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border px-md py-xs">
               <span className="text-label-md text-on-surface">{config.resultHeading}</span>
-              <span
-                className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones.success}`}
-              >
-                {copyNote ?? 'Valid'}
-              </span>
+              {copyNote && <span className="text-label-sm text-primary">{copyNote}</span>}
             </div>
 
             {output.table && (
@@ -391,7 +385,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
           {output.listItems && output.listItems.length > 0 && (
             <div className="rounded-md border border-border bg-surface-secondary">
               <div className="border-b border-border px-md py-xs text-label-md text-on-surface">
-                {output.listTitle ?? 'Upcoming executions'}
+                {output.listTitle ?? 'Next runs'}
               </div>
               <ol className="divide-y divide-border bg-editor px-md py-xs font-mono text-mono-sm text-on-editor">
                 {output.listItems.map((item, idx) => (

@@ -3,10 +3,11 @@
  * Reuses CodeEditor, worker runner, file handling, manual-first auto toggle, and WorkspaceFooter.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { readAuto } from '../../workspace/auto-preference';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import type { Engine, EngineResult } from '../../workspace/contracts';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
-import { formatBytes, formatDuration } from '../../workspace/format';
+import { formatBytes } from '../../workspace/format';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
@@ -59,13 +60,7 @@ export function StatsWorkspace({
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [wrap, setWrap] = useState(true);
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(config.autoPreferenceKey) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(config.autoPreferenceKey));
   const [status, setStatus] = useState<
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
   >('empty');
@@ -74,7 +69,6 @@ export function StatsWorkspace({
   const [summaryText, setSummaryText] = useState('');
   const [jsonText, setJsonText] = useState('');
   const [inputBytes, setInputBytes] = useState(0);
-  const [durationMs, setDurationMs] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copyNote, setCopyNote] = useState<string | null>(null);
   const runIdRef = useRef(0);
@@ -153,7 +147,6 @@ export function StatsWorkspace({
         setDetails(formatted.details);
         setSummaryText(formatted.summaryText);
         setJsonText(formatted.jsonText);
-        setDurationMs(out.durationMs);
         setStatus('success');
       });
   }
@@ -222,8 +215,8 @@ export function StatsWorkspace({
   const stale = cards.length > 0 && status !== 'success';
   const exportReason = stale ? 'counts are out of date' : 'no counts yet';
   const statusText = {
-    empty: 'Waiting for input',
-    dirty: 'Edited — not counted',
+    empty: 'Ready',
+    dirty: 'Edited, not counted yet',
     processing: 'Counting…',
     success: 'Counted',
     invalid: 'Not counted',
@@ -285,7 +278,7 @@ export function StatsWorkspace({
                 }
               }}
             />
-            <span>Auto-count on input</span>
+            <span>Update as you type</span>
           </label>
 
           <button
@@ -297,7 +290,6 @@ export function StatsWorkspace({
               setSummaryText('');
               setJsonText('');
               setInputBytes(0);
-              setDurationMs(null);
               setErrorMsg(null);
               setCopyNote(null);
               setStatus('empty');
@@ -313,7 +305,7 @@ export function StatsWorkspace({
 
         <div className="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <div
-            className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+            className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
             data-panel="input"
           >
             <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -339,10 +331,15 @@ export function StatsWorkspace({
               >
                 Sample
               </ToolbarButton>
-              <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
+              <ToolbarButton compact icon="delete" onClick={() => editorRef.current?.setText('')}>
                 Clear
               </ToolbarButton>
-              <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
+              <ToolbarButton
+                compact
+                icon="wrap_text"
+                pressed={wrap}
+                onClick={() => setWrap((w) => !w)}
+              >
                 Wrap
               </ToolbarButton>
             </div>
@@ -393,9 +390,7 @@ export function StatsWorkspace({
 
             <div className="flex flex-1 flex-col gap-md p-md">
               {cards.length === 0 ? (
-                <p className="text-body-sm text-on-surface-muted">
-                  Enter text or load Sample, then click {config.processLabel}.
-                </p>
+                <p className="text-body-sm text-on-surface-muted">The figures will appear here.</p>
               ) : (
                 <dl className={`grid grid-cols-2 gap-sm ${stale ? 'grayscale' : ''}`}>
                   {cards.map((c) => (
@@ -435,9 +430,8 @@ export function StatsWorkspace({
           >
             {statusText}
           </span>
-          <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
-          {durationMs !== null && (
-            <span className="font-mono tabular-nums">Time: {formatDuration(durationMs)}</span>
+          {inputBytes > 0 && (
+            <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
           )}
           <span
             role="status"

@@ -10,7 +10,7 @@ const ALL_JSON_TOOLS = [
   { id: 'json-to-csv', path: '/json-to-csv', action: 'Convert to CSV' },
   { id: 'json-to-yaml', path: '/json-to-yaml', action: 'Convert to YAML' },
   { id: 'json-to-xml', path: '/json-to-xml', action: 'Convert to XML' },
-  { id: 'json-viewer', path: '/json-viewer', action: 'View JSON Tree' },
+  { id: 'json-viewer', path: '/json-viewer', action: 'View JSON tree' },
   { id: 'json-diff', path: '/json-diff', action: 'Compare JSON' },
   { id: 'json-to-typescript', path: '/json-to-typescript', action: 'Generate TypeScript' },
   { id: 'json-repair', path: '/json-repair', action: 'Repair JSON' },
@@ -36,7 +36,7 @@ test('all 12 JSON tools: zero third-party requests, URL privacy, XSS inertness, 
     await expect(page.locator('[data-workspace]')).toBeVisible();
 
     if (tool.id === 'json-diff') {
-      await page.getByRole('button', { name: 'Sample pair' }).click();
+      await page.getByRole('button', { name: 'Sample' }).click();
     } else {
       await page.getByRole('button', { name: 'Sample', exact: true }).click();
     }
@@ -45,10 +45,10 @@ test('all 12 JSON tools: zero third-party requests, URL privacy, XSS inertness, 
 
     const dataHandlingLink = page
       .locator('[data-workspace]')
-      .getByRole('link', { name: 'Data handling', exact: true });
-    await expect(dataHandlingLink, `${tool.id} missing Data handling link`).toBeVisible();
+      .getByRole('link', { name: 'Limits and privacy', exact: true });
+    await expect(dataHandlingLink, `${tool.id} missing Limits and privacy link`).toBeVisible();
     const dhHref = await dataHandlingLink.getAttribute('href');
-    expect(dhHref, `${tool.id} invalid Data handling anchor`).toMatch(/^#[a-z0-9-]+$/);
+    expect(dhHref, `${tool.id} invalid Limits and privacy anchor`).toMatch(/^#[a-z0-9-]+$/);
     if (dhHref) {
       await expect(page.locator(dhHref), `${tool.id} target ${dhHref} missing`).toBeAttached();
     }
@@ -90,7 +90,7 @@ test('all 12 JSON tools: zero third-party requests, URL privacy, XSS inertness, 
       buffer: Buffer.from(xssPayload),
     });
     await page
-      .getByRole('button', { name: target === '/json-viewer' ? 'View JSON Tree' : 'Repair JSON' })
+      .getByRole('button', { name: target === '/json-viewer' ? 'View JSON tree' : 'Repair JSON' })
       .click();
     await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
     expect(
@@ -108,7 +108,7 @@ test('json-viewer keyboard tree navigation & json-repair confirmable undoable ap
   // 1. JSON Viewer roaming-tabindex keyboard navigation moves DOM focus on ArrowDown/ArrowUp
   await page.goto('/json-viewer');
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
-  await page.getByRole('button', { name: 'View JSON Tree', exact: true }).click();
+  await page.getByRole('button', { name: 'View JSON tree', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
 
   const firstItem = page.getByRole('treeitem').first();
@@ -131,19 +131,13 @@ test('json-viewer keyboard tree navigation & json-repair confirmable undoable ap
 
   await page.locator('[data-action="accept-repaired"]').click();
   await expect(page.locator('[data-action="accept-repaired"]')).toHaveCount(0);
-  await expect(page.locator('[data-workspace]')).toContainText('0 heuristic repairs applied');
+  await expect(page.locator('[data-workspace]')).toContainText('This is already valid JSON');
 
   if (info.project.name === 'chromium') {
-    await page
-      .getByRole('group', { name: 'Input' })
-      .locator('summary')
-      .click()
-      .catch(async () => {
-        await page.locator('[data-panel="input"] summary').click();
-      });
+    await page.locator('[data-panel="input"] summary', { hasText: 'History' }).click();
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await page.getByRole('button', { name: 'Repair JSON', exact: true }).click();
-    await expect(page.locator('[data-workspace]')).toContainText('[unquoted-key]');
+    await expect(page.locator('[data-workspace]')).toContainText('Added quotes around the key');
   }
 
   expect(

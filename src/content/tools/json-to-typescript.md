@@ -110,7 +110,7 @@ review:
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Values in the document | `200,000` |
 | Nesting | `500` levels |

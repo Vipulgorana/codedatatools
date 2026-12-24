@@ -131,7 +131,7 @@ A document can be valid JSON and still be wrong for the program that reads it. T
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Nesting | `100,000` levels |
 
 Files above `256 KiB` are checked in a background thread, for at most `30 s`.

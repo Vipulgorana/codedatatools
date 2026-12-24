@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste text into Input text or file, or upload any file.
   - Pick the Algorithm that your checksum was published with.
-  - Select Generate Hash, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Select Generate hash, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Compare the result with the published value, or copy it.
 examples:
   - title: The text "abc"
@@ -30,8 +30,8 @@ options:
     description: With a key, the result is an HMAC, which proves that the sender knew the key. Leave it empty for a plain hash.
   - name: Key is
     description: Text, hex or Base64. This is how the characters of the key are turned into bytes.
-  - name: Auto-process on input
-    description: Off on first visit. Recalculates as you type.
+  - name: Update as you type
+    description: Recalculates as you type.
 errorReference:
   - code: HASH_WEAK_ALGORITHM
     description: 'Warning. MD5 and SHA-1 are broken: two different files can be made to have the same hash.'
@@ -90,6 +90,6 @@ For a Subresource Integrity attribute, choose SHA-384 and Base64, then write `sh
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 
 An empty file can be hashed, but an empty text box cannot. The hash is computed in your browser, and neither the text, the file nor the key is sent to our servers. Your browser remembers the algorithm and the formats, but not the key.

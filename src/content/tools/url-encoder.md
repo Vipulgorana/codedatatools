@@ -76,7 +76,7 @@ To check what a server will read, use the [URL Decoder](/url-decoder).
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Result | `20 MiB` |
 

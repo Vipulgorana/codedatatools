@@ -26,8 +26,8 @@ options:
     description: On by default. Accepts - and _ and a missing = at the end.
   - name: Ignore whitespace
     description: Off by default. Skips spaces and line breaks, such as in email attachments.
-  - name: Auto-process on input
-    description: Off on first visit. Decodes shortly after you stop typing.
+  - name: Update as you type
+    description: Decodes shortly after you stop typing.
 errorReference:
   - code: BASE64_EMPTY_INPUT
     description: 'Input is empty. Provide valid Base64 or Base64URL data.'
@@ -91,7 +91,7 @@ For a three-part token, use the [JWT Decoder](/jwt-decoder). To make Base64 from
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The value is decoded in your browser and is not sent to our servers. Decoded bytes are never run or shown as a page.

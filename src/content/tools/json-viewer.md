@@ -10,7 +10,7 @@ definition: |-
   Select a row to see its path, such as $.items[0].price. You can copy that path, or copy everything below the row as JSON.
 steps:
   - Upload a .json file or paste JSON into Input JSON.
-  - Select View JSON Tree, or press Ctrl+Enter (⌘+Enter on a Mac). The first level opens.
+  - Select View JSON tree, or press Ctrl+Enter (⌘+Enter on a Mac). The first level opens.
   - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
   - Type in the filter box to show only matching keys, values and paths.
   - Select a row, then Copy path or Copy value.
@@ -111,10 +111,10 @@ To find what changed between two responses, use [JSON Diff](/json-diff). To get 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Nodes | `500,000` |
 | Nesting | `2,500` levels |
 
 Files above `128 KiB` are parsed in a background thread that stops after `30 s`.
 
-Opening a file here means that your browser reads it from your disk. It is not uploaded to our servers. **Reset session** clears the text, the tree and the filter.
+Opening a file here means that your browser reads it from your disk. It is not uploaded to our servers. **Reset** clears the text, the tree and the filter.

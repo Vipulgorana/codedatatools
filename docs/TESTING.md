@@ -622,3 +622,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Passphrases:** size of the list, first and last word reachable, entropy.
 - **CSV:** nested names, clashes, uneven rows, and back from JSON to CSV.
 - **Browser:** `tests/e2e-generators-text/tool-extras.spec.ts`, `regex-tester.spec.ts` and `tests/e2e-yaml-advanced/cron-builder.spec.ts`, with axe.
+
+## 59. Tools that update as you type (2026-12-24)
+
+- **Default:** `formatter.spec.ts`, `review.spec.ts` and the suites of the other tools check that the switch is on at the first visit and that nothing is stored before it is changed.
+- **Outdated results:** the accessibility tests and the tests of outdated output turn the switch off first (`startManual`). They still check that an outdated result cannot be copied or downloaded.

@@ -112,7 +112,7 @@ To put a formatted query back on one line, use the [SQL Minifier](/sql-minifier)
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Parenthesis depth | `2,500` |
 | Generated SQL | `20 MiB` |

@@ -11,7 +11,7 @@ definition: |-
   The result is shown as text. Nothing in it is rendered or run.
 steps:
   - Paste markup into Input HTML, or upload an .html file.
-  - Choose the indentation, and set Attribute wrap width if you want long tags split.
+  - Choose the indentation, and set Wrap attributes at if you want long tags split.
   - Select Format HTML, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read any warnings about tags, then copy or download.
 examples:
@@ -26,7 +26,7 @@ examples:
 options:
   - name: Indentation
     description: 2 spaces (default), 4 spaces or a tab.
-  - name: Attribute wrap width
+  - name: Wrap attributes at
     description: A tag longer than 80, 100 or 120 characters gets one attribute per line. Single line turns this off.
 errorReference:
   - code: HTML_EMPTY_INPUT
@@ -84,7 +84,7 @@ To see the result as a page, open it in the [HTML Viewer](/html-viewer).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `1,000` levels |
 | Nodes | `500,000` |

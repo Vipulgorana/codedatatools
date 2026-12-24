@@ -54,42 +54,42 @@ function convertLines(
 export function UnixTimestampConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert Timestamp',
+    processLabel: 'Convert timestamp',
     processIcon: 'schedule',
-    resultHeading: 'Converted date & epoch values',
+    resultHeading: 'The same moment in each format',
     downloadName: 'timestamp.json',
     fields: [
       {
         type: 'text',
         id: 'value',
-        label: 'Unix timestamp or ISO 8601 date (one per line)',
+        label: 'Timestamp or date, one per line',
         multiline: true,
         default: '1700000000',
         placeholder: 'e.g. 1700000000, 1700000000000, or 2026-12-18T12:00:00Z',
         monospace: true,
         presets: [
           { label: 'Now', value: () => String(Math.floor(Date.now() / 1000)) },
-          { label: 'Epoch 0', value: '0' },
-          { label: 'Y2038', value: '2147483647' },
+          { label: '1970', value: '0' },
+          { label: '2038', value: '2147483647' },
         ],
       },
       {
         type: 'select',
         id: 'unit',
-        label: 'Input interpretation',
+        label: 'Read the input as',
         default: 'auto',
         choices: [
-          { value: 'auto', label: 'Auto (by size, or date string)' },
+          { value: 'auto', label: 'Detect' },
           { value: 'seconds', label: 'Unix seconds' },
           { value: 'milliseconds', label: 'Unix milliseconds' },
           { value: 'microseconds', label: 'Unix microseconds' },
-          { value: 'date', label: 'Date / ISO 8601 string' },
+          { value: 'date', label: 'Date' },
         ],
       },
       {
         type: 'zone',
         id: 'timeZone',
-        label: 'Target timezone',
+        label: 'Time zone',
         default: 'UTC',
       },
       {
@@ -117,16 +117,13 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
       const d = res.data as UnixTimestampData;
       return {
         ok: true,
-        info:
-          dayPrefix(day, d.timeZone) +
-          (d.note ??
-            `Detected input as ${d.detectedMode} (leap seconds are not represented in Unix epoch time).`),
+        info: `${dayPrefix(day, d.timeZone)}Read as ${d.detectedMode === 'date-string' ? 'a date' : d.detectedMode}.${d.note ? ` ${d.note}` : ''}`,
         rows: [
           { id: 'isoUtc', label: 'ISO 8601 (UTC)', value: d.isoUtc, monospace: true },
           { id: 'utcReadable', label: 'RFC 2822 (UTC)', value: d.utcReadable, monospace: true },
           {
             id: 'zonedFormatted',
-            label: `Zoned (${d.timeZone})`,
+            label: `In ${d.timeZone}`,
             value: d.zonedFormatted,
             monospace: true,
           },

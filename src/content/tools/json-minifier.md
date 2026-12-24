@@ -146,10 +146,10 @@ Log exports often put one object on each line. This format is called JSON Lines 
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Output preview | Up to `1 MiB`. Copy and Download still give you everything |
 | Nesting | `100,000` levels |
 
 Input above `256 KiB` is handled in a background thread that you can cancel, with a limit of `30 s`. Above one million characters, syntax colors and undo are switched off to save memory.
 
-Minifying happens in your browser, and your JSON is not sent to our servers or saved by the site. The page does remember whether you switched on **Auto-process on input**. The [Privacy Policy](/privacy) covers the rest.
+Minifying happens in your browser, and your JSON is not sent to our servers or saved by the site. The page does remember whether you switched on **Update as you type**. The [Privacy Policy](/privacy) covers the rest.

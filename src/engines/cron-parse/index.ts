@@ -217,6 +217,37 @@ function parseCronField(
   return { ok: true, values: [...set].sort((a, b) => a - b), wildcard };
 }
 
+const clock = (hour: number, minute: number) =>
+  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+function listInWords(items: readonly (string | number)[]): string {
+  return items.length < 2
+    ? String(items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+/** "from 09:00 to 17:59", "from 09:00 to 09:59 and 14:00 to 14:59" or a list of hours. */
+export function hoursInWords(hours: readonly number[]): string {
+  const ranges: [number, number][] = [];
+  for (const hour of hours) {
+    const last = ranges.at(-1);
+    if (last && hour === last[1] + 1) last[1] = hour;
+    else ranges.push([hour, hour]);
+  }
+  if (ranges.length > 2) return `in the hours ${listInWords(hours)}`;
+  return `from ${ranges.map(([from, to]) => `${clock(from, 0)} to ${clock(to, 59)}`).join(' and ')}`;
+}
+
+export function minutesInWords(minutes: readonly number[]): string {
+  return `minute${minutes.length === 1 ? '' : 's'} ${listInWords(minutes)}`;
+}
+
+/** "day 1", "days 1 and 15" or "days 1, 3, 5, 7, …". */
+function daysInWords(days: readonly number[]): string {
+  if (days.length > 6) return `days ${days.slice(0, 4).join(', ')}, …`;
+  return `day${days.length === 1 ? '' : 's'} ${listInWords(days)}`;
+}
+
 function describeSchedule(fields: readonly CronFieldBreakdown[], posixOr: boolean): string {
   const [minF, hourF, domF, monF, dowF] = fields;
   if (!minF || !hourF || !domF || !monF || !dowF) return '';
@@ -243,28 +274,28 @@ function describeSchedule(fields: readonly CronFieldBreakdown[], posixOr: boolea
     if (minF.raw.startsWith('*/')) {
       return hourF.wildcard
         ? `Every ${minF.raw.slice(2)} minutes`
-        : `Every ${minF.raw.slice(2)} minutes during hour(s) ${hourF.raw}`;
+        : `Every ${minF.raw.slice(2)} minutes, ${hoursInWords(hourF.values)}`;
     }
     if (minF.values.length === 1 && hourF.wildcard) {
-      return `At minute :${String(minF.values[0]).padStart(2, '0')} of every hour`;
+      return `At ${minutesInWords(minF.values)} of every hour`;
     }
     if (minF.values.length === 1 && hourF.values.length === 1) {
       return `At ${String(hourF.values[0]).padStart(2, '0')}:${String(minF.values[0]).padStart(2, '0')}`;
     }
-    return `At minute(s) ${minF.raw} during hour(s) ${hourF.raw}`;
+    return `At ${minutesInWords(minF.values)}, ${hoursInWords(hourF.values)}`;
   })();
 
   const dayStr = (() => {
     if (domF.wildcard && dowF.wildcard) return '';
-    if (!domF.wildcard && dowF.wildcard) return `on day ${domF.raw} of month`;
+    if (!domF.wildcard && dowF.wildcard) return `on ${daysInWords(domF.values)} of the month`;
     if (domF.wildcard && !dowF.wildcard) {
       const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
       return `on ${label}`;
     }
     const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
     return posixOr
-      ? `on day ${domF.raw} of month OR on ${label} (POSIX union)`
-      : `on day ${domF.raw} of month AND on ${label} (both must match)`;
+      ? `on ${daysInWords(domF.values)} of the month and also on ${label}`
+      : `on ${daysInWords(domF.values)} of the month if it is ${label}`;
   })();
 
   const monthStr = monF.wildcard
@@ -594,7 +625,7 @@ export function parseCronExpression(
     { id: 'hour', label: 'Hour (0–23)', raw: hRaw, values: fHour.values, wildcard: fHour.wildcard },
     {
       id: 'dayOfMonth',
-      label: 'Day of Month (1–31)',
+      label: 'Day of month (1–31)',
       raw: domRaw,
       values: fDom.values,
       wildcard: fDom.wildcard,
@@ -608,7 +639,7 @@ export function parseCronExpression(
     },
     {
       id: 'dayOfWeek',
-      label: 'Day of Week (0–6, Sun=0)',
+      label: 'Day of week (0–6, Sunday is 0)',
       raw: dowRaw,
       values: fDow.values,
       wildcard: fDow.wildcard,
@@ -655,9 +686,9 @@ export function parseCronExpression(
   const description = describeSchedule(fields, posixOr);
   const note =
     nextRuns.length < count
-      ? `Found ${nextRuns.length} run(s) within the 8-year lookahead window.`
+      ? `Only ${nextRuns.length} ${nextRuns.length === 1 ? 'run' : 'runs'} in the next 8 years.`
       : posixOr
-        ? 'POSIX union active: triggers when day-of-month OR day-of-week matches.'
+        ? 'It runs when either the day of the month or the day of the week matches, not only when both do.'
         : !fDom.wildcard && !fDow.wildcard
           ? 'Both day fields must match, because one of them starts with *. Some schedulers, such as Kubernetes, run on either.'
           : undefined;

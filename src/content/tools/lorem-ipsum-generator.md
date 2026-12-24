@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Choose Paragraphs, Sentences or Words under Count by, and set the Amount.
   - Turn on HTML tags if the text goes straight into a page.
-  - Use Copy all, or select New Text for a different mix.
+  - Use Copy all, or select New text for a different mix.
 examples:
   - title: One paragraph
     input: unit=paragraphs count=1

@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Choose v4 or v7 under UUID version.
   - Set Count to a number from 1 to 1,000, and choose the letter case and hyphens.
-  - Select Regenerate UUIDs for a new batch.
+  - Select New UUIDs for a new batch.
   - To look inside a UUID you already have, paste it under Read a UUID.
   - Copy a single row, use Copy all, or download the list as uuids.txt with one UUID per line.
 examples:

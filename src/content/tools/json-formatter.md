@@ -134,7 +134,7 @@ Here the string ends after `5`. Write the inner quote as `\"`:
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 | Formatted size | `20 MiB` |
 | Nesting | `2,500` levels |

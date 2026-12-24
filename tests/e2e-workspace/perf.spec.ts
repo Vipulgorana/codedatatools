@@ -85,7 +85,7 @@ test('worker and inline processing times, cold and warm, by input size', async (
   for (const kib of [1, 100, 1024, 5 * 1024]) {
     for (const mode of ['worker', 'inline']) {
       await open(page, `?mode=${mode}&hard=${30 * 1024 * 1024}&soft=${30 * 1024 * 1024}`);
-      await switchSetting(page, 'Auto-process on input', false);
+      await switchSetting(page, 'Update as you type', false);
       await loadFile(page, kib * 1024);
       const walls: number[] = [];
       const workspaceTime: string[] = [];
@@ -126,7 +126,7 @@ test('responsiveness: main thread stays free during a 2 s worker run; typing lat
   page,
 }) => {
   await open(page, '?debounce=50');
-  await switchSetting(page, 'Auto-process on input', false);
+  await switchSetting(page, 'Update as you type', false);
   await input(page).click();
   await page.keyboard.insertText('x @@delay:2000');
   const drift = await page.evaluate(async () => {
@@ -146,7 +146,7 @@ test('responsiveness: main thread stays free during a 2 s worker run; typing lat
   await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 10_000 });
 
   await open(page, `?debounce=50&hard=${30 * 1024 * 1024}&soft=${30 * 1024 * 1024}`);
-  await switchSetting(page, 'Auto-process on input', false);
+  await switchSetting(page, 'Update as you type', false);
   await loadFile(page, 1024 * 1024);
   await page.evaluate(() => {
     (window as unknown as { __long: number[] }).__long = [];

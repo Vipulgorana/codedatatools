@@ -13,7 +13,7 @@ steps:
   - Choose Characters for a password, or Words for a passphrase.
   - Set the length and how many you want.
   - For a password, choose uppercase, lowercase, digits and symbols.
-  - Select Regenerate Passwords to draw new ones.
+  - Select New passwords to draw new ones.
   - Copy one into your password manager straight away.
 examples:
   - title: Twenty characters from all four sets

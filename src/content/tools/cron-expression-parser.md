@@ -21,7 +21,7 @@ examples:
   - title: A Quartz schedule for the last Friday of the month
     input: '{"expression":"0 0 18 ? * 6L","dialect":"quartz","timeZone":"UTC","count":4}'
     note: 'Quartz starts with seconds and counts Sunday as 1, so 6L is the last Friday.'
-  - title: POSIX union when both day-of-month and day-of-week are restricted
+  - title: A day of the month and a day of the week together
     input: '{"expression":"0 12 15 * 5","timeZone":"America/New_York","count":4}'
     note: 'With both day fields set, the job runs on the 15th and also on each Friday.'
 options:

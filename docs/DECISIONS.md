@@ -807,3 +807,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Restyling the cards: they would still repeat the same box dozens of times. Centred text pages: the left edge would differ from the workspace above.
 
 **Consequences.** Addresses, titles, H1s, descriptions and internal links do not change. The Privacy Policy still lists `cdt:directory`, which earlier visits may have stored; the row can go when the founder next edits that page.
+
+## ADR-078 Tools update as you type, and say less — Accepted (founder mandate, 2026-12-24)
+
+**Context.** The founder asked for a scan of every tool and for changes to whatever looks generated or lacks a human feel, and let Claude approve the changes for the preview. Every workspace started with "Waiting for input", zeros in the status bar and a button to press, although the result usually takes a few milliseconds. Labels and messages used the vocabulary of the code ("Auto-process on input", "heuristic repairs applied", "POSIX union active").
+
+**Decision.**
+1. **"Update as you type" is on** until the visitor turns it off. This replaces the manual first use of D4. Text Diff and JSON Diff keep the button, because their result takes the place of the editors. The limits for large inputs stay: above them the tool waits for the button. The storage key and its meaning do not change, so an earlier choice still counts.
+2. **The status bar shows a value only when it says something.** No zeros, savings only in the minifiers, the time only from one second.
+3. **Labels are in sentence case and in the words of a visitor.** Engine messages follow DESIGN.md §5.0, rule 11. Error codes do not change.
+4. **Toolbar buttons that everybody knows by their icon** lose their label when the panel is narrow, so the panel name stays readable.
+5. The generators show the strength of the result in the list header instead of a row of badges.
+
+**Alternatives.** Hiding the switch: some visitors want a stable result while they edit. Updating in the diff tools too: the editor would disappear while typing.
+
+**Consequences.** Browser tests that need an outdated result start with the switch off (`startManual` in `tests/support/settings.ts`).

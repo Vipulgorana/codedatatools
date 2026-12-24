@@ -29,8 +29,8 @@ export function JsonToTypeScript({
     downloadUploadedSuffix: '.types.ts',
     downloadMime: 'text/typescript;charset=utf-8',
     accept: '.json,application/json,text/plain',
-    inputPlaceholder: 'Paste sample JSON payload, or drop a .json file',
-    outputPlaceholder: 'Generated TypeScript interfaces or type aliases will appear here.',
+    inputPlaceholder: 'Paste a JSON example, or drop a .json file',
+    outputPlaceholder: 'The types will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

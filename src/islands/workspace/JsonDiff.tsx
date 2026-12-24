@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readAuto } from '../../workspace/auto-preference';
 import { flushSync } from 'react-dom';
 import diffTool from '../../registry/tools/json-diff';
 import {
@@ -152,13 +153,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const [showUnchanged, setShowUnchanged] = useState({ inline: true, list: false });
   const [listCap, setListCap] = useState(LIST_STEP);
   const [wrap, setWrap] = useState(true);
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(AUTO_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(AUTO_KEY, false));
 
   const [status, setStatus] = useState<
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
@@ -170,7 +165,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [durationMs, setDurationMs] = useState<number | null>(null);
   const [activeDiffIdx, setActiveDiffIdx] = useState<number>(-1);
-  /** Auto-compare is on, but the inputs are too large to compare on every pause in typing. */
+  /** Compare as you type is on, but the inputs are too large to compare on every pause in typing. */
   const [autoPaused, setAutoPaused] = useState(false);
   /** The tool whose result is in the left editor. */
   const [loadedFrom, setLoadedFrom] = useState<string>();
@@ -583,7 +578,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
                 }
               }}
             />
-            <span>Auto-compare</span>
+            <span>Compare as you type</span>
           </label>
           <button
             type="button"
@@ -601,7 +596,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               rightRef.current?.setText(SAMPLE_RIGHT);
             }}
           >
-            Sample pair
+            Sample
           </button>
           <button
             type="button"
@@ -642,8 +637,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             </Message>
           )}
           {autoPaused && (
-            <Message tone="warning" title="Auto-compare is paused for these large inputs">
-              Press “Compare JSON” to compare them (Auto-compare pauses above{' '}
+            <Message tone="warning" title="Compare as you type is paused for these large inputs">
+              Press “Compare JSON” to compare them (Compare as you type pauses above{' '}
               {formatBytes(limits.softBytes)} for both together).
             </Message>
           )}
@@ -691,8 +686,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           rightFileRef={rightFileRef}
           leftLabel="Left JSON (Original)"
           rightLabel="Right JSON (Modified)"
-          leftUploadAriaLabel="Upload Left JSON file"
-          rightUploadAriaLabel="Upload Right JSON file"
+          leftUploadAriaLabel="Upload left JSON file"
+          rightUploadAriaLabel="Upload right JSON file"
           leftPlaceholder="Paste original JSON…"
           rightPlaceholder="Paste modified JSON…"
           accept=".json,application/json,text/plain"

@@ -151,7 +151,7 @@ export function repairJsonDetailed(
         recordChange(
           i,
           'outer-whitespace',
-          'Replaced non-breaking space (U+00A0) with standard whitespace.',
+          'Replaced a non-breaking space (U+00A0) with a normal one.',
         );
         i++;
         continue;
@@ -160,17 +160,21 @@ export function repairJsonDetailed(
         const start = i;
         i += 2;
         while (i < input.length && input.charAt(i) !== '\n' && input.charAt(i) !== '\r') i++;
-        recordChange(start, 'comment', 'Removed single-line (//) comment.');
+        recordChange(start, 'comment', 'Removed a // comment.');
         continue;
       }
       if (ch === '/' && input.charAt(i + 1) === '*') {
         const start = i;
         const endIdx = input.indexOf('*/', i + 2);
         if (endIdx < 0) {
-          return fail('JSON_COMMENT_NOT_ALLOWED', 'Unterminated block comment (/* ... */).', start);
+          return fail(
+            'JSON_COMMENT_NOT_ALLOWED',
+            'This comment starts with /* and never ends.',
+            start,
+          );
         }
         i = endIdx + 2;
-        recordChange(start, 'comment', 'Removed block (/* ... */) comment.');
+        recordChange(start, 'comment', 'Removed a /* */ comment.');
         continue;
       }
       break;
@@ -193,16 +197,13 @@ export function repairJsonDetailed(
     if (!frame && complete) {
       return fail(
         trailingNewline ? 'JSON_TRAILING_CONTENT' : 'REPAIR_UNSUPPORTED_CONSTRUCT',
-        'Multiple top-level JSON values or trailing text cannot be repaired safely without merging records.',
+        'There is more text after the end of the JSON value. Joining several values would be a guess.',
       );
     }
 
     if (frame && c === frame.close && frame.phase !== 'colon') {
       if (frame.phase === 'value' && frame.close === '}') {
-        return fail(
-          'REPAIR_AMBIGUOUS_SYNTAX',
-          'Expected an object member value before closing brace.',
-        );
+        return fail('REPAIR_AMBIGUOUS_SYNTAX', 'A key has no value before the closing brace.');
       }
       frames.pop();
       const err = emit(c, i);
@@ -215,7 +216,7 @@ export function repairJsonDetailed(
       if (c !== ',') {
         return fail(
           'REPAIR_AMBIGUOUS_SYNTAX',
-          'Missing comma or unexpected token between items — cannot repair safely without guessing boundaries.',
+          'A comma may be missing here. Where one item ends and the next begins would be a guess.',
         );
       }
       const commaOffset = i++;
@@ -223,16 +224,12 @@ export function repairJsonDetailed(
       if (lookErr) return lookErr;
       const nextChar = input.charAt(i);
       if (nextChar === frame.close) {
-        recordChange(
-          commaOffset,
-          'trailing-comma',
-          `Removed trailing comma before '${frame.close}'.`,
-        );
+        recordChange(commaOffset, 'trailing-comma', `Removed the comma before '${frame.close}'.`);
         frame.phase = 'separator';
         continue;
       }
       if (!nextChar) {
-        return fail('JSON_UNEXPECTED_END', 'Input ended after a comma.');
+        return fail('JSON_UNEXPECTED_END', 'The text ends after a comma.');
       }
       const err = emit(',', commaOffset);
       if (err) return err;
@@ -288,7 +285,7 @@ export function repairJsonDetailed(
         if (ch === '\\') {
           const next = input.charAt(i + 1);
           if (!next) {
-            return fail('JSON_INVALID_ESCAPE', 'Trailing backslash inside string literal.', i);
+            return fail('JSON_INVALID_ESCAPE', 'The string ends with a backslash.', i);
           }
           if (quote === "'" && next === "'") {
             strChunks.push("'");
@@ -310,7 +307,7 @@ export function repairJsonDetailed(
           }
           return fail(
             'JSON_INVALID_ESCAPE',
-            `Unsupported escape sequence "\\${next}" — cannot guess intended character.`,
+            `Unsupported escape sequence "\\${next}". Which character was meant would be a guess.`,
             i,
           );
         }
@@ -335,14 +332,14 @@ export function repairJsonDetailed(
         recordChange(
           start,
           'single-quoted-string',
-          `Converted single-quoted ${expectingKey ? 'key' : 'string'} to double quotes.`,
+          `Changed the single quotes around a ${expectingKey ? 'key' : 'string'} to double quotes.`,
         );
       }
       if (fixedControls) {
         recordChange(
           start,
           'control-char-in-string',
-          'Escaped literal control character inside string.',
+          'Escaped a control character inside a string.',
         );
       }
       const err = emit(strChunks.join(''), start);
@@ -354,11 +351,11 @@ export function repairJsonDetailed(
       UNQUOTED_KEY_RE.lastIndex = i;
       const match = UNQUOTED_KEY_RE.exec(input);
       if (!match) {
-        return fail('JSON_EXPECTED_KEY', 'Expected a quoted or simple identifier object key.');
+        return fail('JSON_EXPECTED_KEY', 'Expected a key here.');
       }
       const key = match[0];
       i = UNQUOTED_KEY_RE.lastIndex;
-      recordChange(start, 'unquoted-key', `Wrapped unquoted object key "${key}" in double quotes.`);
+      recordChange(start, 'unquoted-key', `Added quotes around the key "${key}".`);
       const err = emit(JSON.stringify(key), start);
       if (err) return err;
       continue;
@@ -368,7 +365,7 @@ export function repairJsonDetailed(
       if (frames.length >= REPAIR_MAX_DEPTH) {
         return fail(
           'INPUT_TOO_DEEP',
-          `Nesting exceeds the ${REPAIR_MAX_DEPTH.toLocaleString('en-US')}-level repair cap.`,
+          `Nesting exceeds the ${REPAIR_MAX_DEPTH.toLocaleString('en-US')} levels that this tool can repair.`,
         );
       }
       frames.push({ close: c === '{' ? '}' : ']', phase: c === '{' ? 'key' : 'value' });
@@ -383,14 +380,14 @@ export function repairJsonDetailed(
       if (!NUMBER_RE.test(input)) {
         return fail(
           'REPAIR_UNSUPPORTED_CONSTRUCT',
-          'Non-standard number literal (e.g. leading zero, hex, bare decimal) — repair refused to avoid changing numeric meaning.',
+          'This number is not valid JSON, for example because of a leading zero or a hex prefix. Changing it could change its value.',
         );
       }
       i = NUMBER_RE.lastIndex;
       if (/[0-9.EeXxBbOo]/.test(input.charAt(i))) {
         return fail(
           'REPAIR_UNSUPPORTED_CONSTRUCT',
-          'Non-standard number continuation — repair refused cleanly.',
+          'This number is followed by characters that do not belong to it.',
         );
       }
       const err = emit(input.slice(start, i), start);
@@ -410,33 +407,20 @@ export function repairJsonDetailed(
     if (word === 'True' || word === 'False' || word === 'None') {
       const replacement = word === 'True' ? 'true' : word === 'False' ? 'false' : 'null';
       i += word.length;
-      recordChange(
-        start,
-        'python-literal',
-        `Converted Python literal '${word}' to JSON '${replacement}'.`,
-      );
+      recordChange(start, 'python-literal', `Changed ${word} (Python) to ${replacement}.`);
       const err = emit(replacement, start);
       if (err) return err;
       continue;
     }
     if (word === 'NaN' || word === 'Infinity' || word === 'undefined') {
-      return fail(
-        'REPAIR_UNSUPPORTED_CONSTRUCT',
-        `Token '${word}' cannot be losslessly converted to RFC 8259 JSON without altering data semantics.`,
-      );
+      return fail('REPAIR_UNSUPPORTED_CONSTRUCT', `Token '${word}' has no equivalent in JSON.`);
     }
 
-    return fail(
-      'REPAIR_AMBIGUOUS_SYNTAX',
-      'Unexpected character or missing value — repair refused cleanly.',
-    );
+    return fail('REPAIR_AMBIGUOUS_SYNTAX', 'Expected a value here.');
   }
 
   if (frames.length > 0 || !complete) {
-    return fail(
-      'JSON_UNEXPECTED_END',
-      'Unexpected end of input — missing closing braces or value.',
-    );
+    return fail('JSON_UNEXPECTED_END', 'The text ends before the JSON is complete.');
   }
 
   const rawRepaired = out.join('');
@@ -463,7 +447,7 @@ export function repairJsonDetailed(
     diagnostics.push({
       severity: 'info',
       code: 'REPAIR_NO_CHANGES',
-      message: 'Input is already valid RFC 8259 JSON (0 heuristic repairs applied).',
+      message: 'This is already valid JSON. Nothing was changed.',
       line: 1,
       column: 1,
       offset: 0,
@@ -472,7 +456,7 @@ export function repairJsonDetailed(
     diagnostics.push({
       severity: 'warning',
       code: 'REPAIR_APPLIED',
-      message: `Applied ${totalChanges.toLocaleString('en-US')} heuristic ${totalChanges === 1 ? 'repair' : 'repairs'} and revalidated against strict RFC 8259 syntax. Review the changes below before accepting or exporting.`,
+      message: `Changed ${totalChanges.toLocaleString('en-US')} ${totalChanges === 1 ? 'thing' : 'things'} to make this valid JSON. Check the list before you use the result.`,
       line: changes[0]?.line ?? 1,
       column: changes[0]?.column ?? 1,
       offset: changes[0]?.offset ?? 0,
@@ -481,7 +465,7 @@ export function repairJsonDetailed(
       diagnostics.push({
         severity: 'info',
         code: 'REPAIR_CHANGE',
-        message: `[${ch.kind}] ${ch.description}`,
+        message: ch.description,
         line: ch.line,
         column: ch.column,
         offset: ch.offset,
@@ -490,12 +474,12 @@ export function repairJsonDetailed(
     if (totalChanges > REPAIR_DISPLAY_CHANGE_LIMIT) {
       const capMsg =
         totalChanges > REPAIR_MAX_CHANGES
-          ? `Showing first ${REPAIR_DISPLAY_CHANGE_LIMIT} of ${totalChanges.toLocaleString('en-US')} repairs inline (per-line tracking capped at ${REPAIR_MAX_CHANGES.toLocaleString('en-US')}).`
-          : `Showing first ${REPAIR_DISPLAY_CHANGE_LIMIT} of ${totalChanges.toLocaleString('en-US')} tracked repairs inline.`;
+          ? `Showing first ${REPAIR_DISPLAY_CHANGE_LIMIT} of ${totalChanges.toLocaleString('en-US')} changes (positions are recorded for the first ${REPAIR_MAX_CHANGES.toLocaleString('en-US')}).`
+          : `Showing first ${REPAIR_DISPLAY_CHANGE_LIMIT} of ${totalChanges.toLocaleString('en-US')} changes.`;
       diagnostics.push({
         severity: 'info',
         code: 'REPAIR_CHANGE_LIMIT',
-        message: `${capMsg} Inspect repaired output before accepting or downloading.`,
+        message: `${capMsg} Look through the result before you use it.`,
         line: changes[REPAIR_DISPLAY_CHANGE_LIMIT - 1]?.line ?? 1,
         column: changes[REPAIR_DISPLAY_CHANGE_LIMIT - 1]?.column ?? 1,
         offset: changes[REPAIR_DISPLAY_CHANGE_LIMIT - 1]?.offset ?? 0,

@@ -25,9 +25,9 @@ options:
   - name: Indentation
     description: 2 spaces (default), 4 spaces or Compact.
   - name: Attribute prefix
-    description: '@ (default), _ or None. With None, a name used twice is handled as described below.'
+    description: '@, _ or None. With None, a name used twice is handled as described below.'
   - name: Text content key
-    description: '#text (default), $text or text.'
+    description: '#text, $text or text.'
   - name: Child elements
     description: Array when repeated (default), or Always arrays for every child element.
 errorReference:
@@ -128,7 +128,7 @@ For the reverse, see [JSON to XML](/json-to-xml). The two tools use similar conv
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Nodes | `500,000` |

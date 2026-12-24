@@ -20,6 +20,7 @@ export function XmlMinifier({
     outputLabel: 'Minified output',
     language: 'xml',
     sampleInput: sample,
+    showSavings: true,
     processLabel: 'Minify XML',
     processIcon: 'compress',
     validLabel: 'Valid XML',
@@ -28,7 +29,7 @@ export function XmlMinifier({
     downloadUploadedSuffix: '.minified.xml',
     downloadMime: 'application/xml;charset=utf-8',
     accept: '.xml,application/xml,text/xml,text/plain',
-    inputPlaceholder: 'Paste XML to compact, or drop an .xml file',
+    inputPlaceholder: 'Paste XML, or drop an .xml file',
     outputPlaceholder: 'Minified XML will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [

@@ -16,7 +16,7 @@ test('hash-generator: text, raw file bytes, worker run, options, mobile width an
   await expect(page.locator('h1')).toHaveText('Hash Generator');
   const ws = page.locator('[data-workspace]');
   const output = ws.locator('[data-panel=output] .cm-content');
-  const generate = page.getByRole('button', { name: 'Generate Hash', exact: true });
+  const generate = page.getByRole('button', { name: 'Generate hash', exact: true });
 
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
   await generate.click();

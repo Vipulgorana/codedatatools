@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste text or markup into Input text, or upload a file.
   - Choose Minimal, All non-ASCII or Named HTML5 entities.
-  - Select Encode Entities, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Select Encode entities, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy the result into your page or template.
 examples:
   - title: A link you want to display
@@ -70,7 +70,7 @@ To reverse the step, use the [HTML Entity Decoder](/html-entity-decoder).
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Result | `20 MiB` |
 

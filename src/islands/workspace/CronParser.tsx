@@ -16,9 +16,9 @@ const isQuartz = (values: FormValues) => values['dialect'] === 'quartz';
 export function CronParser({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Explain Cron',
+    processLabel: 'Explain cron',
     processIcon: 'schedule',
-    resultHeading: 'Schedule description & field breakdown',
+    resultHeading: 'What the expression means',
     downloadName: 'cron-schedule.json',
     fields: [
       {
@@ -27,7 +27,7 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
         label: (values) =>
           isQuartz(values)
             ? 'Quartz expression with 6 or 7 fields'
-            : '5-field POSIX cron expression or @shortcut',
+            : 'Cron expression or a shortcut such as @daily',
         default: '*/15 9-17 * * 1-5',
         placeholder: 'minute hour day-of-month month day-of-week',
         monospace: true,
@@ -51,7 +51,7 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
       {
         type: 'zone',
         id: 'timeZone',
-        label: 'Timezone',
+        label: 'Time zone',
         default: 'UTC',
       },
       {
@@ -85,10 +85,10 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
         ok: true,
         ...(d.note ? { info: d.note } : {}),
         rows: [
-          { id: 'description', label: 'Human summary', value: d.description },
+          { id: 'description', label: 'In words', value: d.description },
           {
             id: 'normalized',
-            label: quartz ? 'Quartz form' : '5-field POSIX form',
+            label: 'Expression',
             value: d.normalized,
             monospace: true,
           },
@@ -108,11 +108,15 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
             value:
               f.values.length === 0
                 ? f.raw
-                : `${f.raw} -> [${f.values.slice(0, 12).join(', ')}${f.values.length > 12 ? ', …' : ''}] (${f.values.length} values)`,
+                : f.wildcard
+                  ? 'every'
+                  : f.values.length > 12
+                    ? `${f.values.slice(0, 12).join(', ')}, …`
+                    : f.values.join(', '),
             monospace: true,
           })),
         ],
-        listTitle: `Next ${d.nextRuns.length} scheduled run(s) (${d.timeZone})`,
+        listTitle: `Next runs (${d.timeZone})`,
         listItems: d.nextRuns,
         jsonPayload: d,
       };

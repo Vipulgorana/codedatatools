@@ -21,8 +21,8 @@ export function XmlToJson({ name, sample, slug }: { name: string; sample: string
     downloadUploadedSuffix: '.json',
     downloadMime: 'application/json;charset=utf-8',
     accept: '.xml,application/xml,text/xml,text/plain',
-    inputPlaceholder: 'Paste XML to convert to JSON, or drop an .xml file',
-    outputPlaceholder: 'JSON output will appear here.',
+    inputPlaceholder: 'Paste XML, or drop an .xml file',
+    outputPlaceholder: 'JSON will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {
@@ -42,7 +42,7 @@ export function XmlToJson({ name, sample, slug }: { name: string; sample: string
         label: 'Attribute prefix',
         default: '@',
         choices: [
-          { value: '@', label: '@ (default)' },
+          { value: '@', label: '@' },
           { value: '_', label: '_' },
           { value: '', label: 'None' },
         ],
@@ -53,7 +53,7 @@ export function XmlToJson({ name, sample, slug }: { name: string; sample: string
         label: 'Text content key',
         default: '#text',
         choices: [
-          { value: '#text', label: '#text (default)' },
+          { value: '#text', label: '#text' },
           { value: '$text', label: '$text' },
           { value: 'text', label: 'text' },
         ],

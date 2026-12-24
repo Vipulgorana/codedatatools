@@ -81,7 +81,7 @@ If the decoded text is JSON, paste it into the [JSON Formatter](/json-formatter)
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Output preview | Up to `1 MiB` |
 
 Input above `256 KiB` is decoded in a background thread that stops after `30 s`.

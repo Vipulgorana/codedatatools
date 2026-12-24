@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
-import { formatBytes, formatDuration } from '../../workspace/format';
+import { readAuto } from '../../workspace/auto-preference';
+import { formatBytes } from '../../workspace/format';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
@@ -88,6 +89,15 @@ interface FlatRow extends TreeRow {
   isExpanded: boolean;
 }
 
+const TREE_STATUS = {
+  empty: 'Ready',
+  dirty: 'Edited, tree not updated yet',
+  processing: 'Building tree…',
+  invalid: 'The input has an error',
+  cancelled: 'Cancelled',
+  failed: 'Failed',
+} as const;
+
 export function TreeWorkspace<T extends PackedTree>({
   name,
   sample,
@@ -110,13 +120,7 @@ export function TreeWorkspace<T extends PackedTree>({
   const gridRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(config.autoPreferenceKey) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(config.autoPreferenceKey));
   const [inputLen, setInputLen] = useState(0);
   const [inputRev, setInputRev] = useState(0);
   const [treeRev, setTreeRev] = useState<number | null>(null);
@@ -142,7 +146,6 @@ export function TreeWorkspace<T extends PackedTree>({
   const [split, setSplit] = useState(46);
   const [tab, setTab] = useState<PanelId>('input');
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
-  const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [notice, setNotice] = useState<string | null>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const runIdRef = useRef(0);
@@ -396,7 +399,7 @@ export function TreeWorkspace<T extends PackedTree>({
       await navigator.clipboard.writeText(text);
       setNotice(`Copied ${label}.`);
     } catch {
-      setNotice('Clipboard access blocked.');
+      setNotice('The browser blocked copying.');
     }
   }
 
@@ -452,7 +455,7 @@ export function TreeWorkspace<T extends PackedTree>({
                 }
               }}
             />
-            <span>Auto-process on input</span>
+            <span>Update as you type</span>
           </label>
           <button
             type="button"
@@ -469,7 +472,7 @@ export function TreeWorkspace<T extends PackedTree>({
             }}
           >
             <Icon name="undo" size={16} />
-            Reset session
+            Reset
           </button>
         </div>
 
@@ -526,7 +529,7 @@ export function TreeWorkspace<T extends PackedTree>({
             {...(!isDesktop
               ? { role: 'tabpanel', id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' }
               : {})}
-            className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'input' ? '' : 'max-lg:hidden'}`}
+            className={`@container flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'input' ? '' : 'max-lg:hidden'}`}
             data-panel="input"
           >
             <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -558,10 +561,11 @@ export function TreeWorkspace<T extends PackedTree>({
               <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
                 Sample
               </ToolbarButton>
-              <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
+              <ToolbarButton compact icon="delete" onClick={() => editorRef.current?.setText('')}>
                 Clear
               </ToolbarButton>
               <ToolbarButton
+                compact
                 icon="wrap_text"
                 pressed={wrapInput}
                 onClick={() => setWrapInput((w) => !w)}
@@ -581,7 +585,6 @@ export function TreeWorkspace<T extends PackedTree>({
                 highlightMaxChars={limits.highlightMaxChars}
                 onChange={(info) => handleEdit(info.length)}
                 onCursor={setCursor}
-                onHistory={setHistory}
                 onSubmit={() => runParse(true)}
               />
             </div>
@@ -593,7 +596,7 @@ export function TreeWorkspace<T extends PackedTree>({
             {...(!isDesktop
               ? { role: 'tabpanel', id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' }
               : {})}
-            className={`flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'output' ? '' : 'max-lg:hidden'} ${stale ? 'grayscale' : ''}`}
+            className={`@container flex min-w-0 flex-col rounded-md border border-border bg-editor ${tab === 'output' ? '' : 'max-lg:hidden'} ${stale ? 'grayscale' : ''}`}
             data-panel="output"
           >
             <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -748,22 +751,23 @@ export function TreeWorkspace<T extends PackedTree>({
 
         <div className="flex flex-wrap items-center gap-lg rounded-md border border-border bg-surface-secondary px-md py-sm font-mono text-mono-sm text-on-surface-secondary">
           <span role="status">
-            Status:{' '}
             {status === 'success'
               ? noMatches
-                ? 'No match for this filter'
+                ? 'Nothing matches the filter'
                 : 'Tree ready'
-              : status}
+              : TREE_STATUS[status]}
           </span>
           {stats && (
             <span>
-              Input: {formatBytes(stats.bytes)} · Nodes: {stats.nodes.toLocaleString('en-US')} · Max
-              depth: {stats.depth.toLocaleString('en-US')} · Time: {formatDuration(stats.ms)}
+              {formatBytes(stats.bytes)} · {stats.nodes.toLocaleString('en-US')} nodes ·{' '}
+              {stats.depth.toLocaleString('en-US')} levels
             </span>
           )}
-          <span className="ml-auto">
-            Ln {cursor.line}, Col {cursor.column} · Undo: {history.canUndo ? 'ready' : 'none'}
-          </span>
+          {status !== 'empty' && (
+            <span className="ml-auto">
+              Ln {cursor.line}, Col {cursor.column}
+            </span>
+          )}
         </div>
       </div>
 

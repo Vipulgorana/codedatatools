@@ -142,7 +142,7 @@ If a program or website does not accept SVG, make an image with [SVG to PNG](/sv
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 
 Larger files appear after you select **Show SVG**. A DOCTYPE is not used, except for simple text entities, which some older Illustrator files need. Zoom stops when the longer side reaches 8,000 pixels.
 

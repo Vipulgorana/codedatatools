@@ -26,8 +26,8 @@ examples:
     input: '<entry><value>&#x3A9; &amp; &lt;ok&gt;</value><![CDATA[a < b && c]]></entry>'
     note: 'Numeric references and the five built-in entities are accepted. Inside CDATA, < and & need no escaping.'
 options:
-  - name: Auto-process on input
-    description: Off on first visit. Validates again shortly after you stop typing.
+  - name: Update as you type
+    description: Validates again shortly after you stop typing.
 errorReference:
   - code: XML_EMPTY_INPUT
     description: 'Input is empty or whitespace only.'
@@ -122,7 +122,7 @@ Once the file passes, you can indent it with the [XML Formatter](/xml-formatter)
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Nodes | `500,000` |
 
