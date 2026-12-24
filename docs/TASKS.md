@@ -122,7 +122,7 @@ Legal pages final content (RISKS.md Q5) must be complete before the production d
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics per ADR-066. 0.5–1 d.
 
-**Google Analytics (founder, 2026-12-24):** consent banner, loading rules and Privacy text are built (ADR-066, TESTING.md §52). **Open, with the founder:** the measurement ID, the settings listed in ADR-066, approval of the wording, and the production release.
+**Google Analytics (founder, 2026-12-24):** consent banner, loading rules and Privacy text are built (ADR-066, TESTING.md §52). The founder approved the banner and the wording on 2026-12-24. **Open, with the founder:** the settings listed in ADR-066 and the production release.
 
 ## Prompt 25 — AdSense and consent
 Gated on AdSense approval and consent requirements (RISKS.md Q3). AdSlot live states, CSP changes, consent, with/without-ads evaluation. 3–6 d excluding approval wait.

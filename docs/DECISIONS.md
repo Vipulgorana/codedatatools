@@ -644,7 +644,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** At 16 px on an ordinary screen the gaps are narrower than a pixel, so the tab icon stays a little soft there. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.
 
-## ADR-066 Google Analytics after consent — Proposed (founder asked for it, 2026-12-24; wording and release await his approval; Prompt 24)
+## ADR-066 Google Analytics after consent — Accepted (founder, 2026-12-24; the release still needs approval; Prompt 24)
 
 **Context.** The site is live and has no visit statistics apart from Cloudflare's totals. The founder chose to add Google Analytics (GA4) with a consent banner. ADR-011 allowed GA4 only with consent and without user content.
 

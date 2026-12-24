@@ -6,7 +6,7 @@ dateModified: 2026-12-24
 review:
   status: approved
   reviewer: Founder
-  date: 2026-12-23
+  date: 2026-12-24
 ---
 
 ## <span id="what-you-put-in-a-tool"></span>What you put into a tool

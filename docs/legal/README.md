@@ -8,6 +8,8 @@ The founder asked for a rewrite of `/privacy` and `/terms` on 2026-12-22 because
 
 On 2026-12-23 the founder asked for all four pages to follow comparable tool sites (Code Beautify, JSON Formatter, JSON Minify, BeautifyTools, JSON Checker) and to read as if a person wrote them. He had just asked whether those sites name a developer or a country, and they do not. The revision (branch `claude/project-thread-8scgg7`) therefore uses the site name only. The founder approved merging it on 2026-12-23 ("Merge as written", PR 32). That is not a legal review and not approval of a production deploy.
 
+On 2026-12-24 the founder approved the Google Analytics text in `/privacy` (ADR-066, PR 89) after reading the changed passages. That is not a legal review and not approval of a production deploy.
+
 ## Facts supplied by the founder (2026-12-22)
 
 The name and country are kept here for the legal review. Since 2026-12-23 the pages do not show them.
