@@ -636,10 +636,20 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision.**
 1. The symbol is the artwork of `logo-original.svg` with every square at 95% of its size, measured from its own centre. Positions, rounded corners, colours and overall size stay. The two joins stay attached and are a little thicker. The founder chose 95% from 95, 90 and 85%.
-2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons, the phone icon and the sharing images.
+2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons (until ADR-066), the phone icon and the sharing images.
 3. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
 4. `logo-original.svg` stays unchanged.
 
 **Alternatives.** Symbols redrawn on whole pixels are sharper at 16 px but no longer look like the original. A separate file for the lettering would be one more request before the header is complete.
 
 **Consequences.** At 16 px on an ordinary screen the gaps are narrower than a pixel, so the tab icon stays a little soft there. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.
+
+## ADR-066 Tab icon with squares at 85% — Proposed (waiting for the founder, 2026-12-24)
+
+**Context.** After the release of ADR-065 the founder found the header logo good and the tab icon still unclear. At 16 px the gaps of that symbol are about 0.7 px wide, so they turn grey.
+
+**Decision.**
+1. The favicons use the same artwork with every square at 85% of its original size. One square starts every 5 px at 16 px, so a square is 4 px and a gap 1 px. The icon is 14 px wide with a margin of 1 px.
+2. The files have new names, `tab-icon-light.svg` and `tab-icon-dark.svg`, so that no browser keeps an old icon from its cache.
+
+**Alternatives.** Icons redrawn with unequal squares showed the green centre better, but the founder wants the logo's own shape. Separate 16 px and 32 px PNG files do not help: Chrome takes the 32 px one and shrinks it.

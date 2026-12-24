@@ -1,6 +1,7 @@
 // Writes the logo files. See docs/DESIGN.md §3.7 and ADR-065.
 // Symbol and lettering come from design/brand-assets/logo-original.svg. The only change to the
-// symbol: every square is 95% of its original size, so the gaps and the two joins stay visible.
+// symbol: every square is 95% of its original size (85% in the tab icon), so the gaps and the two
+// joins stay visible.
 //   node scripts/build-brand-assets.mjs            → writes SVGs + src/brand/logo-paths.ts
 //   node scripts/build-brand-assets.mjs --png <sharp-module-path>  → also apple-touch-icon.png
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -11,8 +12,9 @@ const MINT = '#05FCC0';
 const TILES = { light: '#111827', dark: '#FFFFFF' };
 const VIEWBOX = '0 0 32 32';
 
-/** Size of a square compared with the original. */
-const SCALE = 0.95;
+/** Size of a square compared with the original, in the logo and in the tab icon. */
+const LOGO_SCALE = 0.95;
+const TAB_SCALE = 0.85;
 /** How much thicker the joins are than in the original, at their middle. */
 const JOIN = 0.35;
 
@@ -40,23 +42,23 @@ function segments(d) {
   });
 }
 
-const shrink = ([x, y], [cx, cy]) => [cx + (x - cx) * SCALE, cy + (y - cy) * SCALE];
+const shrink = ([x, y], [cx, cy], scale) => [cx + (x - cx) * scale, cy + (y - cy) * scale];
 const nearest = (value, centres) =>
   centres.reduce((best, c) => (Math.abs(c - value) < Math.abs(best - value) ? c : best));
 
 /** Shrinks a single square around its centre. */
-function single(path) {
+function single(path, scale) {
   const points = path.flatMap((s) => s.points);
   const middle = (axis) => {
     const values = points.map((p) => p[axis]);
     return (Math.min(...values) + Math.max(...values)) / 2;
   };
   const centre = [nearest(middle(0), COLUMNS), nearest(middle(1), ROWS)];
-  return (point) => shrink(point, centre);
+  return (point) => shrink(point, centre, scale);
 }
 
 /** Shrinks two joined squares around their own centres `a` and `b`; the join stretches between them. */
-function pair(a, b) {
+function pair(a, b, scale) {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const length = dx * dx + dy * dy;
   return ([x, y]) => {
@@ -66,48 +68,66 @@ function pair(a, b) {
     const widen = Math.abs(beside) < 0.35 ? JOIN * Math.max(0, 1 - Math.abs(along - 0.5) / 0.2) : 0;
     const point = [x - beside * dy * widen, y + beside * dx * widen];
     const weight = Math.min(1, Math.max(0, (along - 0.42) / 0.16));
-    const [p, q] = [shrink(point, a), shrink(point, b)];
+    const [p, q] = [shrink(point, a, scale), shrink(point, b, scale)];
     return [0, 1].map((axis) => p[axis] * (1 - weight) + q[axis] * weight);
   };
 }
 
-// The symbol keeps its overall size: the smaller squares are fitted into the 32×32 box again.
-const width = COLUMNS[2] - COLUMNS[0] + 2 * HALF.x * SCALE;
-const height = ROWS[2] - ROWS[0] + 2 * HALF.y * SCALE;
-const fit = 32 / Math.max(width, height);
-const place = ([x, y]) => [
-  16 + (x - (COLUMNS[0] + COLUMNS[2]) / 2) * fit,
-  16 + (y - (ROWS[0] + ROWS[2]) / 2) * fit,
-];
-
 const [leftPair, bottomLeft, topLeft, rightPair, bottomRight, topRight, centre] = original
   .slice(1, 8)
   .map(segments);
-const draw = (path, move) =>
-  path
-    .map(
-      ({ command, points }) =>
-        command +
-        points
-          .map((p) =>
-            place(move(p))
-              .map((n) => Number(n.toFixed(2)))
-              .join(' '),
-          )
-          .join(' '),
-    )
-    .join('')
-    .replaceAll(' -', '-');
-const mark = {
-  tiles: [
-    ...[topLeft, topRight, bottomLeft, bottomRight].map((path) => draw(path, single(path))),
-    draw(rightPair, pair([COLUMNS[1], ROWS[0]], [COLUMNS[2], ROWS[1]])),
-    draw(leftPair, pair([COLUMNS[0], ROWS[1]], [COLUMNS[1], ROWS[2]])),
-  ],
-  center: draw(centre, single(centre)),
-};
 
-const svg = (tileFill) => {
+/** Middle of the symbol, in the original's units. */
+const MIDDLE = [(COLUMNS[0] + COLUMNS[2]) / 2, (ROWS[0] + ROWS[2]) / 2];
+
+/** The symbol with squares at `scale` of their size; `place` maps the original's units to the box. */
+function symbol(scale, place) {
+  const draw = (path, move) =>
+    path
+      .map(
+        ({ command, points }) =>
+          command +
+          points
+            .map((p) =>
+              place(move(p))
+                .map((n) => Number(n.toFixed(2)))
+                .join(' '),
+            )
+            .join(' '),
+      )
+      .join('')
+      .replaceAll(' -', '-');
+  return {
+    tiles: [
+      ...[topLeft, topRight, bottomLeft, bottomRight].map((path) =>
+        draw(path, single(path, scale)),
+      ),
+      draw(rightPair, pair([COLUMNS[1], ROWS[0]], [COLUMNS[2], ROWS[1]], scale)),
+      draw(leftPair, pair([COLUMNS[0], ROWS[1]], [COLUMNS[1], ROWS[2]], scale)),
+    ],
+    center: draw(centre, single(centre, scale)),
+  };
+}
+
+// The logo keeps its overall size: the smaller squares are fitted into the 32×32 box again.
+const width = COLUMNS[2] - COLUMNS[0] + 2 * HALF.x * LOGO_SCALE;
+const height = ROWS[2] - ROWS[0] + 2 * HALF.y * LOGO_SCALE;
+const fit = 32 / Math.max(width, height);
+const logo = symbol(LOGO_SCALE, ([x, y]) => [
+  16 + (x - MIDDLE[0]) * fit,
+  16 + (y - MIDDLE[1]) * fit,
+]);
+
+// A browser tab shows 16 pixels, that is 2 units of the box each. With squares at 85% and one every
+// 5 pixels, a square is 4 pixels and a gap 1, all on whole pixels. Chrome draws an SVG icon at 32
+// pixels and halves it, so the same drawing serves ordinary and sharp screens.
+const STEP = 10;
+const tabIcon = symbol(TAB_SCALE, ([x, y]) => [
+  16 + ((x - MIDDLE[0]) * 2 * STEP) / (COLUMNS[2] - COLUMNS[0]),
+  16 + ((y - MIDDLE[1]) * 2 * STEP) / (ROWS[2] - ROWS[0]),
+]);
+
+const svg = (mark, tileFill) => {
   const body = [...mark.tiles.map((d) => [tileFill, d]), [MINT, mark.center]]
     .map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`)
     .join('');
@@ -123,19 +143,19 @@ const letters = original
 
 mkdirSync('public/brand', { recursive: true });
 mkdirSync('src/brand', { recursive: true });
-writeFileSync('public/brand/logo-symbol-light.svg', svg(TILES.light));
-writeFileSync('public/brand/logo-symbol-dark.svg', svg(TILES.dark));
+writeFileSync('public/brand/tab-icon-light.svg', svg(tabIcon, TILES.light));
+writeFileSync('public/brand/tab-icon-dark.svg', svg(tabIcon, TILES.dark));
 writeFileSync(
   'src/brand/logo-paths.ts',
   `// GENERATED by scripts/build-brand-assets.mjs — do not edit.
 export const LOGO_VIEWBOX = '${VIEWBOX}';
 /** Outer tiles: four single ones and two joined pairs. */
 export const LOGO_TILE_PATHS = [
-${mark.tiles.map((d) => `  '${d}',`).join('\n')}
+${logo.tiles.map((d) => `  '${d}',`).join('\n')}
 ] as const;
 /** Mint centre tile. */
 export const LOGO_CENTER_PATH =
-  '${mark.center}';
+  '${logo.center}';
 /** Lettering from ${ORIGINAL}; fill it with the even-odd rule. */
 export const WORDMARK_VIEWBOX = '371 340 1152 114';
 export const WORDMARK_PATH =
@@ -147,7 +167,7 @@ const pngFlag = process.argv.indexOf('--png');
 if (pngFlag !== -1) {
   const sharp = (await import(pathToFileURL(process.argv[pngFlag + 1]).href)).default;
   // 180×180 opaque PNG (iOS ignores transparency): symbol at 71% on white, centred.
-  const inner = await sharp(Buffer.from(svg(TILES.light)), { density: 600 })
+  const inner = await sharp(Buffer.from(svg(logo, TILES.light)), { density: 600 })
     .resize(128, 128)
     .png()
     .toBuffer();
