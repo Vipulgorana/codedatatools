@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: 'What CodeDataTools does with your data: tools run in your browser, Cloudflare hosts the site, and you can turn Google Analytics off.'
-lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for. We use Google Analytics to count visits. In some countries we ask you first, and you can turn it off anywhere.
+lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for. We use Google Analytics to count visits, and you can turn it off.
 dateModified: 2026-12-24
 review:
   status: approved
@@ -61,7 +61,7 @@ A few preferences are kept in your browser's local storage. They are not sent to
 
 </div>
 
-These entries stay until you remove them or your browser clears them. If you allowed analytics where we ask first, we ask again after 180 days. If you declined, that stays until you change it. If you share a browser profile, anyone else who uses it can see which tools you opened and when.
+These entries stay until you remove them or your browser clears them. If a banner asked you about analytics and you allowed it, we ask again after 180 days. If you declined, that stays until you change it. If you share a browser profile, anyone else who uses it can see which tools you opened and when.
 
 The button below removes everything at once. Clearing the site data for codedatatools.com in your browser settings does the same. Either way, your theme, favorites, history, tool settings and analytics choice are reset. If you had turned analytics off and want it to stay off, decline it again afterwards.
 
@@ -88,14 +88,11 @@ Cloudflare's network is worldwide, so your request may be handled outside your c
 
 ## Google Analytics
 
-We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to see which pages people visit and how they find the site. Whether we ask you first depends on where you are:
+We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to see which pages people visit and how they find the site.
 
-- **In the European Economic Area, the UK and Switzerland**, it is off until you select **Allow** in the banner. Before that, and if you decline, your browser does not contact Google.
-- **Everywhere else**, it is on unless you turn it off.
+**You can turn it off with "Privacy choices" at the bottom of the page.** Select **Decline** there, and analytics stops at once and its cookies are deleted from your browser. If your browser sends a [Global Privacy Control](https://globalprivacycontrol.org/) signal, analytics is off from the start.
 
-To find out which applies, the page asks Cloudflare, on our own address, which country your connection comes from. We don't store the answer. If it isn't clear, we ask you first.
-
-**To turn it off or change your mind**, select **Privacy choices** at the bottom of any page, then **Decline**. Analytics stops at once and its cookies are deleted from your browser. If your browser sends a [Global Privacy Control](https://globalprivacycontrol.org/) signal, analytics is off from the start, wherever you are.
+In some countries a banner asks you first, and analytics stays off until you select **Allow**. We use the country of your connection to decide whether to show the banner, and we don't store it.
 
 While analytics is on, Google receives:
 
