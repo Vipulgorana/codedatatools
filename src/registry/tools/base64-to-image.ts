@@ -8,7 +8,7 @@ export default {
   icon: 'swap_horiz',
   shortDescription: 'Turn Base64 or a data URI back into an image that you can view and download.',
   primaryCategory: 'encoding-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['image-tools'],
   aliases: ['base64 image decoder', 'data uri to image', 'base64 to png', 'base64 to jpg'],
   template: 'transform',
   io: { input: ['base64'], output: ['binary'] },

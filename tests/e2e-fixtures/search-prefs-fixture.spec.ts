@@ -160,10 +160,10 @@ test.describe('directory controls', () => {
   test('filter, category, sort, favorites-only, reset and view toggle', async ({ page }) => {
     await page.goto(TOOLS);
     const visibleCards = page.locator('li[data-dir-tool]:visible');
-    await expect(visibleCards).toHaveCount(59);
+    await expect(visibleCards).toHaveCount(64);
 
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('minif');
-    await expect(page.locator('[data-dir-count]')).toHaveText(/Showing (\d+) of 59 tools/);
+    await expect(page.locator('[data-dir-count]')).toHaveText(/Showing (\d+) of 64 tools/);
     // Descriptions count too: "Indent minified CSS" is a match.
     const all = page.locator('li[data-dir-tool]');
     const texts = await all.evaluateAll((els) =>
@@ -184,7 +184,7 @@ test.describe('directory controls', () => {
     await expect(visibleCards.locator('h3')).toHaveText(['JSON Minifier']);
 
     await page.getByRole('button', { name: 'Reset filters' }).click();
-    await expect(visibleCards).toHaveCount(59);
+    await expect(visibleCards).toHaveCount(64);
 
     await page.getByRole('combobox', { name: 'Sort' }).selectOption('za');
     const names = await visibleCards.locator('h3').allInnerTexts();
@@ -220,7 +220,7 @@ test.describe('mobile homepage', () => {
     await expect(
       page.locator('section[aria-labelledby="featured-title"] [data-tool-card]:visible'),
     ).toHaveCount(6);
-    await expect(page.getByRole('link', { name: /View all 59 tools/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /View all 64 tools/ })).toBeVisible();
   });
 });
 

@@ -8,7 +8,7 @@ export default {
   icon: 'image',
   shortDescription: 'See an SVG file or code as a drawing, with its size and possible problems.',
   primaryCategory: 'html-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['image-tools'],
   aliases: ['svg preview', 'svg file viewer', 'svg reader', 'open svg file', 'svg document viewer'],
   template: 'transform',
   io: { input: ['svg'], output: ['svg'] },

@@ -9,7 +9,7 @@ export default {
   shortDescription:
     'Convert an image or SVG code to a data URI, Base64, an HTML tag or a CSS rule.',
   primaryCategory: 'encoding-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['image-tools'],
   aliases: ['image to data uri', 'png to base64', 'svg to base64', 'base64 image encoder'],
   template: 'transform',
   io: { input: ['binary', 'text'], output: ['base64', 'html', 'css'] },
@@ -17,6 +17,7 @@ export default {
     'base64-to-image',
     'base64-encoder',
     'svg-viewer',
+    'image-compressor',
     'svg-to-png',
     'css-minifier',
     'html-viewer',

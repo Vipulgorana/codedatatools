@@ -117,6 +117,12 @@ const CAPTURES = {
     result: 'Formatted HTML',
   },
   'css-tools': { tool: 'css-formatter', run: 'Format CSS', result: 'Formatted CSS' },
+  'image-tools': {
+    tool: 'image-color-picker',
+    sample: true,
+    result: 'Image Color Picker workspace',
+    narrow: true,
+  },
   'generator-tools': {
     tool: 'uuid-generator',
     result: 'Generated UUIDs',
@@ -308,7 +314,7 @@ async function capture(browser, site, spec) {
   } else if (input) {
     await page.locator('.cm-content').first().click();
     await page.keyboard.insertText(input);
-  } else if (run) {
+  } else if (run || spec.sample) {
     await page.getByRole('button', { name: /^sample/i }).click();
   }
   if (run) await page.getByRole('button', { name: run }).click();

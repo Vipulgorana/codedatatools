@@ -21,6 +21,11 @@ const FORM_ONLY = new Set([
   'number-base-converter',
   'subnet-calculator',
   'lorem-ipsum-generator',
+  'image-converter',
+  'image-compressor',
+  'image-resizer',
+  'image-color-picker',
+  'images-to-pdf',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -34,7 +39,8 @@ async function runSample(page: Page, id: string): Promise<void> {
   await expect(workspace(page)).toBeVisible();
   const sample = workspace(page).getByRole('button', { name: /^Sample/ });
   if (await sample.count()) await sample.first().click();
-  await mainAction(page).click();
+  // The image tools start by themselves (ADR-062).
+  if (await mainAction(page).count()) await mainAction(page).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
 }
 
@@ -64,7 +70,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(58);
+  expect(TOOLS).toHaveLength(63);
 });
 
 for (const id of TOOLS) {

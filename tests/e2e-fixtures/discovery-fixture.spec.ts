@@ -9,32 +9,32 @@ const PAGES = {
 } as const;
 
 test.describe('discovery layouts with the full fixture catalogue', () => {
-  test('homepage: featured tools, quick access, all 10 categories with published counts', async ({
+  test('homepage: featured tools, quick access, all 11 categories with published counts', async ({
     page,
   }) => {
     await page.goto(PAGES.home);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
     const featured = page.locator('section[aria-labelledby="featured-title"] [data-tool-card]');
     await expect(featured).toHaveCount(11); // tools flagged featured in the registry (≤ 12)
-    await expect(page.getByRole('link', { name: /All 59 tools/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /All 64 tools/ })).toHaveAttribute(
       'href',
       '/tools',
     );
     await expect(page.locator('nav[aria-label="Quick access"] a')).toHaveCount(6);
-    await expect(page.locator('[data-category-tile]')).toHaveCount(10);
+    await expect(page.locator('[data-category-tile]')).toHaveCount(11);
     await expect(page.locator('[data-category-tile="json-tools"]')).toContainText('16');
-    await expect(page.getByText('10 categories')).toBeVisible();
+    await expect(page.getByText('11 categories')).toBeVisible();
     await expect(page.getByText(/popular|217/i)).toHaveCount(0);
   });
 
   test('/tools: every tool once, grouped by primary category, alphabetical', async ({ page }) => {
     await page.goto(PAGES.tools);
-    await expect(page.getByText('Browse all 59 tools across 10 categories.')).toBeVisible();
+    await expect(page.getByText('Browse all 64 tools across 11 categories.')).toBeVisible();
     const ids = await page
       .locator('[data-tool-card]')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-tool-card')));
-    expect(ids).toHaveLength(59);
-    expect(new Set(ids).size).toBe(59);
+    expect(ids).toHaveLength(64);
+    expect(new Set(ids).size).toBe(64);
     const jsonNames = await page.locator('#json-tools [data-tool-card] h3').allInnerTexts();
     expect(jsonNames).toEqual(
       [...jsonNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),

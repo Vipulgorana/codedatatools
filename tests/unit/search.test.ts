@@ -110,7 +110,7 @@ describe('highlighting', () => {
 describe('search index payload', () => {
   it('production index includes only published tools and categories with published members', () => {
     const idx = buildSearchIndex(registry);
-    expect(idx.tools).toHaveLength(58);
+    expect(idx.tools).toHaveLength(63);
     expect(idx.tools.some((t) => t.id === 'html-minifier')).toBe(false);
     expect(idx.categories.map((c) => c.id)).toEqual([
       'json-tools',
@@ -119,6 +119,7 @@ describe('search index payload', () => {
       'encoding-tools',
       'html-tools',
       'css-tools',
+      'image-tools',
       'generator-tools',
       'text-tools',
       'yaml-tools',
@@ -128,7 +129,7 @@ describe('search index payload', () => {
 
   it('fixture index has only metadata fields (no drafts, engines or docs)', () => {
     const idx = buildSearchIndex(fixtureRegistry());
-    expect(idx.tools).toHaveLength(59);
+    expect(idx.tools).toHaveLength(64);
     expect(Object.keys(idx.tools[0] ?? {}).sort()).toEqual(
       [
         'aliases',

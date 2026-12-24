@@ -562,3 +562,17 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Subnet engine:** `src/engines/subnet/index.test.ts`: 400 networks checked against `node:net` (first and last address inside, neighbors outside), RFC 5952 examples, /0, /31, /32, dividing without gaps, every refusal.
 - **Lorem Ipsum engine:** `src/engines/lorem-ipsum/index.test.ts`: exact counts up to each limit, sentence shape, familiar start, limits.
 - **Browser:** `tests/e2e-yaml-advanced/subnet-calculator.spec.ts` and `tests/e2e-generators-text/lorem-ipsum.spec.ts`: options, copy, download, errors, 320 px and axe.
+
+## 50. Image Converter, Compressor, Resizer and Color Picker (2026-12-24)
+
+- **Engines:** `image-output`, `image-convert`, `image-resize`, `image-compress`, `image-colors`, `png-palette` and `zip-store`. The palette PNG is read back by a small reader written from the specification; ZIP checksums are compared with Node's zlib.
+- **Browser:** `tests/e2e-encoding/image-editing.spec.ts` reads the saved files: format, size, pixels, background, ZIP content, removed photo details, rotation, a size limit, a file that cannot shrink, wrong files, paste, keyboard picking, 320 px and axe.
+- **Not covered:** a physical phone, its canvas limit, and very large sets.
+
+## 51. Images to PDF (2026-12-24)
+
+- **Engine:** the `pdf-images` tests check every offset in the cross-reference table, every stream length, the page layouts, the PNG filters by undoing them, and the JPEG reader with rotated, CMYK, wide-color, cut-off and extended files.
+- **Browser:** `tests/e2e-encoding/images-to-pdf.spec.ts` saves a PDF and checks page order, sizes, unchanged JPEG data, removed photo details, exact PNG pixels, a rotated photo, the smaller file, refusals, 320 px and axe.
+- **Firefox:** it saves WebP and PDF files and then opens them in a tab. Playwright reports no download there, so `tests/support/saved-file.ts` reads the file from the page. A separate run with Firefox 162 saved both files.
+- **By hand:** a saved file was drawn with Poppler and compared with the preview.
+- **Not covered:** printing, Adobe Acrobat, and sets that fill the memory of a phone.

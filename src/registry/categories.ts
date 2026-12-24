@@ -107,6 +107,19 @@ export const categories = [
     },
   },
   {
+    id: 'image-tools',
+    name: 'Image Tools',
+    icon: 'image',
+    intro:
+      'Utilities for converting, compressing and resizing JPEG, PNG and WebP images, for putting them into a PDF, and for reading colors from them. The images are processed on your device.',
+    shortDescription: 'Convert, compress and resize images, and pick colors from them.',
+    seo: {
+      title: 'Image Tools: Convert, Compress, Resize',
+      description:
+        'Convert images between JPEG, PNG and WebP, get a file under a size limit, resize for a website or read a color. Images are not uploaded.',
+    },
+  },
+  {
     id: 'generator-tools',
     name: 'Generators',
     icon: 'casino',

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 // Icons referenced by the approved Stitch screens (docs/DESIGN.md §5). Keep sorted.
 const ICONS = [
   'account_tree',
+  'arrow_back',
   'arrow_forward',
   'casino',
   'check_circle',
@@ -36,6 +37,7 @@ const ICONS = [
   'history',
   'image',
   'photo_size_select_large',
+  'picture_as_pdf',
   'info',
   'key',
   'keyboard_arrow_down',

@@ -15,6 +15,13 @@ const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
 const CANARY = 'CANARY7f3a';
 const MARKUP = `<img src=x onerror="window.__cdtXss=1"><script>window.__cdtXss=1</script>${CANARY}`;
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" onload="window.__cdtXss=1"><script>window.__cdtXss=1</script><image href="/${CANARY}.png"/><text>${CANARY}</text></svg>`;
+const IMAGE_TOOLS = [
+  'image-converter',
+  'image-compressor',
+  'image-resizer',
+  'image-color-picker',
+  'images-to-pdf',
+];
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 const PAYLOADS: Record<string, string> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
@@ -28,6 +35,8 @@ const PAYLOADS: Record<string, string> = {
   'svg-viewer': SVG,
   'svg-to-png': SVG,
   'base64-to-image': `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`,
+  // Refused by the image tools, which read pixels only: the message must not run or load anything.
+  ...Object.fromEntries(IMAGE_TOOLS.map((id) => [id, SVG])),
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
@@ -44,7 +53,7 @@ function payloadFor(id: string): string {
 }
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(58);
+  expect(TOOLS).toHaveLength(63);
 });
 
 // HTML Viewer renders its input on purpose; tests/e2e-html-css/html-viewer.spec.ts covers it (ADR-050).
@@ -82,7 +91,7 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     if ((await run.count()) && (await run.isEnabled())) await run.click();
     // Regex Tester alone may use its full 2.5 s limit.
     await expect(ws).toHaveAttribute('data-status', /success|invalid|failed/, { timeout: 10_000 });
-    if (uploadCount && id !== 'regex-tester')
+    if (uploadCount && id !== 'regex-tester' && !IMAGE_TOOLS.includes(id))
       await expect(ws, 'the payload is accepted, so its output is rendered').toHaveAttribute(
         'data-status',
         'success',
