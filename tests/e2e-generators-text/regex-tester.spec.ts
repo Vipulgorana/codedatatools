@@ -5,8 +5,10 @@ const marks = (page: Page) => page.locator('.cm-mark-a, .cm-mark-b');
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/regex-tester');
+  await expect(page.locator('.cm-content')).toContainText('2026'); // the sample is loaded
+  // Not by keyboard: Ctrl+A did not select the text in the iPhone project (WebKit).
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await page.locator('.cm-content').click();
-  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText('ab12 cd345');
 });
 
