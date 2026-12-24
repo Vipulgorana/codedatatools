@@ -103,3 +103,38 @@ export function DiffSteps(props: {
     </div>
   );
 }
+
+/** Headings of the two columns, with buttons that bring the editors back. */
+export function DiffHeads(props: {
+  left: string;
+  right: string;
+  /** Left out while the editors are visible anyway. */
+  onEdit: ((side: 'left' | 'right') => void) | undefined;
+  /** What the buttons edit, such as "JSON". Read out after "Edit left". */
+  noun: string;
+}) {
+  return (
+    <div className="grid grid-cols-2 border-b border-border">
+      {(['left', 'right'] as const).map((side) => (
+        <div
+          key={side}
+          className="flex min-h-control items-center justify-between gap-sm px-md text-label-md text-on-surface not-first:border-l not-first:border-border"
+        >
+          <span>{props[side]}</span>
+          {props.onEdit && (
+            <button
+              type="button"
+              className={buttonClass('ghost', 'sm')}
+              onClick={() => props.onEdit?.(side)}
+            >
+              Edit{' '}
+              <span className="sr-only">
+                {side} {props.noun}
+              </span>
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}

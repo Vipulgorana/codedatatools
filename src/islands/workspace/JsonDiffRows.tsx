@@ -36,7 +36,7 @@ export function jsonRowView(
   const [kind, depth, rawKey, left, rightText, commas, , rightRawKey] = row;
   const right = rightText === SAME_TEXT ? left : rightText;
   const found = ROW_KINDS[kind] ?? 'same';
-  const tone = found !== 'same' && hidden.has(found) ? 'same' : found;
+  const tone = found === 'same' || found === 'ignored' || hidden.has(found) ? 'same' : found;
 
   const whole = (text: string): TextPart[] => [
     { text: shownText(text), mark: tone === 'type' && !'[]{}'.includes(text) },
@@ -48,15 +48,15 @@ export function jsonRowView(
   const markClass = tone === 'type' || tone === 'value' ? MARK_CLASS[tone] : '';
 
   const content = (key: string, raw: string, shown: TextPart[], comma: boolean): ReactNode => (
-    <>
+    <span className={found === 'ignored' ? 'text-on-surface-secondary italic' : undefined}>
       {'  '.repeat(Math.min(depth, MAX_INDENT))}
       {key && (
         <>
-          <span className="text-json-key">{shownText(key)}</span>
+          <span className={found === 'ignored' ? '' : 'text-json-key'}>{shownText(key)}</span>
           {': '}
         </>
       )}
-      <span className={valueClass(raw)}>
+      <span className={found === 'ignored' ? '' : valueClass(raw)}>
         {shown.map((p, i) =>
           p.mark ? (
             <mark key={i} className={markClass}>
@@ -68,7 +68,7 @@ export function jsonRowView(
         )}
       </span>
       {comma && ','}
-    </>
+    </span>
   );
   return {
     tone,

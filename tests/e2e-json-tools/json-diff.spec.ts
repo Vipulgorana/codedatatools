@@ -101,6 +101,43 @@ test('shows where an invalid document breaks', async ({ page }) => {
   await expect(page.locator('[data-panel="right"] .cm-content')).toBeFocused();
 });
 
+test('matches list items by id, ignores a field, swaps sides and exports', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  // Only Chromium lets a test read the clipboard.
+  const readsClipboard = browserName === 'chromium';
+  if (readsClipboard) await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const left = { updatedAt: 1, users: [{ id: 1, n: 'Asha' }, { id: 2 }] };
+  const right = { updatedAt: 2, users: [{ id: 2 }, { id: 3 }, { id: 1, n: 'Asha K' }] };
+  if (isMobile) await page.locator('[data-settings-open]').click();
+  await page.getByLabel('Lists', { exact: true }).selectOption('field');
+  await expect(page.getByLabel('Match field')).toHaveValue('id');
+  await page.getByLabel('Ignore fields', { exact: true }).fill('updatedAt');
+  if (isMobile) await page.getByRole('button', { name: 'Done' }).click();
+  await compare(page, JSON.stringify(left), JSON.stringify(right));
+
+  await expect(page.getByText('2 differences', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 ignored')).toBeVisible();
+  if (readsClipboard) {
+    await page.getByRole('button', { name: 'Copy', exact: true }).click();
+    await expect(page.getByText('Copied report')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      '~ $.users[0].n: "Asha" → "Asha K"',
+    );
+  }
+
+  await page.getByLabel('Export as').selectOption('patch');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
+  expect((await download).suggestedFilename()).toBe('changes.patch.json');
+
+  await page.getByRole('button', { name: 'Swap sides' }).click();
+  await expect(row(page, 'removed').first()).toBeVisible();
+  await expect(row(page, 'added')).toHaveCount(0);
+});
+
 test('user text is never read as HTML', async ({ page }) => {
   const attack = '<img src=x onerror="window.__xss=1">';
   await compare(page, JSON.stringify({ [attack]: 1 }), JSON.stringify({ a: attack }));

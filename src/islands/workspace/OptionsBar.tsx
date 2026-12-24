@@ -25,7 +25,13 @@ export type NumberOption = OptionBase & {
   max: number;
   step?: number;
 };
-export type TextOption = OptionBase & { type: 'text'; default: string; placeholder?: string };
+export type TextOption = OptionBase & {
+  type: 'text';
+  default: string;
+  placeholder?: string;
+  /** Room for one word, such as a field name. */
+  short?: boolean;
+};
 export type OptionField = SelectOption | CheckboxOption | NumberOption | TextOption;
 
 interface OptionsProps {
@@ -160,7 +166,7 @@ function Field(props: {
       id={controlId}
       aria-describedby={describedBy}
       type="text"
-      className="cdt-field w-80 max-w-full font-mono"
+      className={`cdt-field max-w-full font-mono ${o.short ? 'w-28' : 'w-80'}`}
       value={String(value)}
       placeholder={o.placeholder}
       onChange={(e) => onChange(o.id, e.target.value)}
@@ -389,6 +395,7 @@ export function ResetOptions({
 function summaryOf(o: OptionField, value: OptionValue): string | undefined {
   if (o.type === 'checkbox') return value === true ? o.label : undefined;
   if (o.type === 'select') return o.choices.find((c) => c.value === value)?.label;
+  if (o.type === 'text' && !value) return undefined;
   return `${o.label} ${value}`;
 }
 

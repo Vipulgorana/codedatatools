@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import diffTool from '../../registry/tools/json-diff';
 import {
   engine,
+  reportText,
   ROW_KINDS,
   type DiffEntry,
-  type DiffNumericMode,
   type DiffRow,
   type DiffSummary,
 } from '../../engines/json-diff';
@@ -17,18 +17,25 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
-import { DiffFilters, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
+import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, visibleRows, type DiffRowsHandle } from './DiffRows';
 import { useDarkMode, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import { jsonRowView, numberLines } from './JsonDiffRows';
-import { BarSelect } from './OptionsBar';
+import {
+  OptionsBar,
+  Select,
+  SettingsSheet,
+  type OptionField,
+  type OptionValue,
+} from './OptionsBar';
 import {
   Announcer,
   focusMainAction,
   Message,
   StaleBadge,
   StatusRegion,
+  ToolbarButton,
   WorkspaceFooter,
 } from './parts';
 
@@ -67,6 +74,49 @@ function toneOf(entry: DiffEntry): DiffTone | 'same' {
   return entry.kind;
 }
 
+const OPTIONS: OptionField[] = [
+  {
+    id: 'numericMode',
+    label: 'Numbers',
+    type: 'select',
+    default: 'exact-text',
+    choices: [
+      { value: 'exact-text', label: 'Exact text (1.0 ≠ 1)' },
+      { value: 'numeric-value', label: 'Numeric value (1.0 == 1)' },
+    ],
+  },
+  {
+    id: 'listMode',
+    label: 'Lists',
+    hint: 'How the items of two lists are matched: first with first, by a shared field such as id, or as equal items in any order.',
+    type: 'select',
+    default: 'position',
+    choices: [
+      { value: 'position', label: 'By position' },
+      { value: 'field', label: 'By a field' },
+      { value: 'any-order', label: 'In any order' },
+    ],
+  },
+  {
+    id: 'listField',
+    label: 'Match field',
+    type: 'text',
+    default: 'id',
+    placeholder: 'id',
+    short: true,
+  },
+  {
+    id: 'ignored',
+    label: 'Ignore fields',
+    hint: 'Names or paths, separated by commas. A name counts everywhere. In a path, [*] stands for every list item.',
+    type: 'text',
+    default: '',
+    placeholder: 'updatedAt, $.users[*].token',
+  },
+  { id: 'ignoreKeyOrder', label: 'Ignore key order', type: 'checkbox', default: true },
+];
+const DEFAULTS = Object.fromEntries(OPTIONS.map((o) => [o.id, o.default]));
+
 type View = 'inline' | 'list';
 const NO_ROWS: DiffRow[] = [];
 
@@ -87,8 +137,10 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const leftFileRef = useRef<HTMLInputElement>(null);
   const rightFileRef = useRef<HTMLInputElement>(null);
 
-  const [ignoreKeyOrder, setIgnoreKeyOrder] = useState(true);
-  const [numericMode, setNumericMode] = useState<DiffNumericMode>('exact-text');
+  const [options, setOptions] = useState<Record<string, OptionValue>>(DEFAULTS);
+  const [exportAs, setExportAs] = useState<'report' | 'patch'>('report');
+  const [patch, setPatch] = useState<{ text: string } | { problem: string } | null>(null);
+  const [exportNote, setExportNote] = useState<string | null>(null);
   const [view, setView] = useState<View>('inline');
   const [editing, setEditing] = useState(true);
   const [hidden, setHidden] = useState<ReadonlySet<DiffTone>>(new Set());
@@ -118,8 +170,13 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const [autoPaused, setAutoPaused] = useState(false);
   const runIdRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
+  /** What the result on the page was made from. */
+  const comparedRef = useRef<{ payload: string; options: Record<string, OptionValue> } | null>(
+    null,
+  );
   const rowsRef = useRef<DiffRowsHandle>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const isPhone = useMediaQuery('(max-width: 639px)');
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const runner = useMemo(
@@ -144,10 +201,34 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     setEntries([]);
     setRows(NO_ROWS);
     setSummary(null);
+    setPatch(null);
     setEditing(true);
   }
 
-  function runCompare(nextOpts?: { ignoreKeyOrder?: boolean; numericMode?: DiffNumericMode }) {
+  /** Made on request only, because it takes a second pass over both documents. */
+  function makePatch() {
+    const compared = comparedRef.current;
+    if (!compared) return;
+    const myRun = runIdRef.current;
+    void runner
+      .run(
+        compared.payload,
+        { ...compared.options, format: 'json-patch' },
+        { inputBytes: compared.payload.length, onProgress: () => undefined },
+      )
+      .promise.then((outcome) => {
+        if (myRun !== runIdRef.current || outcome.kind === 'cancelled') return;
+        if (outcome.kind === 'failed') return setPatch({ problem: outcome.message });
+        const res = outcome.result;
+        setPatch(
+          res.ok
+            ? { text: res.output ?? '' }
+            : { problem: res.diagnostics[0]?.message ?? 'JSON Patch is not available.' },
+        );
+      });
+  }
+
+  function runCompare(used: Record<string, OptionValue> = options) {
     window.clearTimeout(timerRef.current);
     setAutoPaused(false);
     const leftText = leftRef.current?.getText() ?? '';
@@ -178,16 +259,14 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     const myRun = ++runIdRef.current;
     setStatus('processing');
     setErrorMsg(null);
+    setPatch(null);
+    setExportNote(null);
     const payload = JSON.stringify({ left: leftText, right: rightText });
 
     void runner
       .run(
         payload,
-        {
-          ignoreKeyOrder: nextOpts?.ignoreKeyOrder ?? ignoreKeyOrder,
-          numericMode: nextOpts?.numericMode ?? numericMode,
-          format: 'json-diff',
-        },
+        { ...used, format: 'json-diff' },
         { inputBytes: totalBytes, onProgress: () => undefined },
       )
       .promise.then((outcome) => {
@@ -224,6 +303,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         );
         setStatus('success');
         setEditing(false);
+        comparedRef.current = { payload, options: used };
+        if (exportAs === 'patch') makePatch();
       });
   }
 
@@ -238,6 +319,28 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       if (bytes > limits.softBytes) setAutoPaused(true);
       else runCompare();
     }, limits.debounceMs);
+  }
+
+  function changeOption(id: string, value: OptionValue, isTyping = false) {
+    const next = { ...options, [id]: value };
+    setOptions(next);
+    if (summary === null || (status !== 'success' && status !== 'processing')) return;
+    window.clearTimeout(timerRef.current);
+    if (isTyping || typeof DEFAULTS[id] === 'string')
+      timerRef.current = window.setTimeout(
+        () => runCompare(next),
+        isTyping ? limits.debounceMs : 0,
+      );
+    else runCompare(next);
+  }
+
+  function swapSides() {
+    const left = leftRef.current?.getText() ?? '';
+    const right = rightRef.current?.getText() ?? '';
+    const compared = status === 'success';
+    leftRef.current?.setText(right);
+    rightRef.current?.setText(left);
+    if (compared) runCompare();
   }
 
   async function handleFileUpload(target: 'left' | 'right', file: File | undefined) {
@@ -291,7 +394,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     if (showUnchanged.inline) return rows.map((_, i) => i);
     return visibleRows(rows.length, (i) => {
       const tone = ROW_KINDS[rows[i]?.[0] ?? 0] ?? 'same';
-      return tone === 'same' || hidden.has(tone);
+      return tone === 'same' || tone === 'ignored' || hidden.has(tone);
     });
   }, [rows, hidden, showUnchanged.inline]);
 
@@ -302,6 +405,46 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     : summary
       ? `${summary.removed} only in left. ${summary.added} only in right. ${summary.typeChanged} changed type. ${summary.changed - summary.typeChanged} changed value. ${summary.unchanged} unchanged. ${diagnostics.find((d) => d.severity !== 'error')?.message ?? ''}`
       : '';
+
+  const exportText =
+    exportAs === 'patch'
+      ? patch && 'text' in patch
+        ? patch.text
+        : null
+      : summary &&
+        reportText(
+          marked.flatMap((i) => entries[i] ?? []),
+          summary,
+        );
+  const exportReason = stale
+    ? 'comparison is out of date'
+    : patch && 'problem' in patch
+      ? patch.problem
+      : 'not ready yet';
+
+  async function copyExport() {
+    if (exportText === null) return;
+    try {
+      await navigator.clipboard.writeText(exportText);
+      setExportNote(exportAs === 'patch' ? 'Copied JSON Patch' : 'Copied report');
+    } catch {
+      setExportNote('Copying is not available here. Use Download.');
+    }
+  }
+
+  function downloadExport() {
+    if (exportText === null) return;
+    const [name, type] =
+      exportAs === 'patch'
+        ? ['changes.patch.json', 'application/json-patch+json']
+        : ['json-differences.txt', 'text/plain;charset=utf-8'];
+    const url = URL.createObjectURL(new Blob([exportText + '\n'], { type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   function showEntry(index: number) {
     setActiveDiffIdx(index);
@@ -353,6 +496,15 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     window.requestAnimationFrame(() => (side === 'left' ? leftRef : rightRef).current?.focus());
   }
 
+  const optionProps = {
+    options: OPTIONS.filter((o) => o.id !== 'listField' || options['listMode'] === 'field'),
+    values: options,
+    onChange: changeOption,
+  };
+  const reordered = [
+    ...(options['ignoreKeyOrder'] === true ? ['key order'] : []),
+    ...(options['listMode'] === 'position' ? [] : ['list order']),
+  ];
   const showEditors = editing || auto || !summary;
   const firstError = errorMsg ? diagnostics.find((d) => d.severity === 'error') : undefined;
   const errorSide = firstError?.message.startsWith('Right') ? 'right' : 'left';
@@ -396,30 +548,6 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               Cancel
             </button>
           )}
-          <BarSelect
-            label="Numbers"
-            value={numericMode}
-            onChange={(picked) => {
-              const mode = picked as DiffNumericMode;
-              setNumericMode(mode);
-              if (status === 'success') runCompare({ numericMode: mode });
-            }}
-          >
-            <option value="exact-text">Exact text (1.0 ≠ 1)</option>
-            <option value="numeric-value">Numeric value (1.0 == 1)</option>
-          </BarSelect>
-          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-            <input
-              type="checkbox"
-              className="cdt-switch"
-              checked={ignoreKeyOrder}
-              onChange={(e) => {
-                setIgnoreKeyOrder(e.target.checked);
-                if (status === 'success') runCompare({ ignoreKeyOrder: e.target.checked });
-              }}
-            />
-            <span>Ignore key order</span>
-          </label>
           <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
             <input
               type="checkbox"
@@ -440,6 +568,14 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           <button
             type="button"
             className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            onClick={swapSides}
+          >
+            <Icon name="swap_horiz" size={16} />
+            Swap sides
+          </button>
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);
               rightRef.current?.setText(SAMPLE_RIGHT);
@@ -464,6 +600,18 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             Reset
           </button>
         </div>
+
+        {isPhone ? (
+          <SettingsSheet
+            {...optionProps}
+            onReset={() => {
+              setOptions(DEFAULTS);
+              if (status === 'success') runCompare(DEFAULTS);
+            }}
+          />
+        ) : (
+          <OptionsBar {...optionProps} />
+        )}
 
         <Announcer message={announcement} />
         <StatusRegion>
@@ -576,6 +724,9 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               </div>
             </div>
 
+            {exportAs === 'patch' && patch && 'problem' in patch && (
+              <Message tone="warning" title={patch.problem} />
+            )}
             <div className="flex flex-wrap items-center gap-x-md gap-y-xs border-b border-border px-sm py-xs">
               <label className="inline-flex min-h-control items-center gap-xs text-label-md">
                 <input
@@ -592,45 +743,65 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               <span className="text-body-sm text-on-surface-secondary">
                 {summary.unchanged.toLocaleString('en-US')} unchanged
                 {durationMs !== null ? ` · ${formatDuration(durationMs)}` : ''}
+                {summary.ignored > 0 && ` · ${summary.ignored.toLocaleString('en-US')} ignored`}
                 {view === 'inline' &&
-                  ignoreKeyOrder &&
-                  ' · the right side is shown in the key order of the left'}
+                  reordered.length > 0 &&
+                  ` · the right side is shown in the ${reordered.join(' and ')} of the left`}
               </span>
-              {!showEditors && (
-                <button
-                  type="button"
-                  className={`${buttonClass('secondary', 'sm')} ml-auto lg:hidden`}
-                  onClick={() => edit('left')}
+              <div className="ml-auto flex flex-wrap items-center gap-xs">
+                <Select
+                  aria-label="Export as"
+                  value={exportAs}
+                  onChange={(e) => {
+                    const as = e.target.value === 'patch' ? 'patch' : 'report';
+                    setExportAs(as);
+                    setExportNote(null);
+                    if (as === 'patch' && !patch && !stale) makePatch();
+                  }}
                 >
-                  Edit JSON
-                </button>
-              )}
+                  <option value="report">Report</option>
+                  <option value="patch">JSON Patch</option>
+                </Select>
+                <ToolbarButton
+                  icon="content_copy"
+                  disabled={exportText === null || stale}
+                  reason={exportReason}
+                  onClick={() => void copyExport()}
+                >
+                  Copy
+                </ToolbarButton>
+                <ToolbarButton
+                  icon="download"
+                  disabled={exportText === null || stale}
+                  reason={exportReason}
+                  onClick={downloadExport}
+                >
+                  Download
+                </ToolbarButton>
+                {!showEditors && (
+                  <button
+                    type="button"
+                    className={`${buttonClass('secondary', 'sm')} lg:hidden`}
+                    onClick={() => edit('left')}
+                  >
+                    Edit JSON
+                  </button>
+                )}
+              </div>
+              <p role="status" className={exportNote ? 'text-label-md text-primary' : 'sr-only'}>
+                {exportNote}
+              </p>
             </div>
 
             {view === 'inline' ? (
               <>
                 {isDesktop && (
-                  <div className="grid grid-cols-2 border-b border-border">
-                    {(['left', 'right'] as const).map((side) => (
-                      <div
-                        key={side}
-                        className="flex min-h-control items-center justify-between gap-sm px-md text-label-md text-on-surface not-first:border-l not-first:border-border"
-                      >
-                        <span>
-                          {side === 'left' ? 'Left JSON (Original)' : 'Right JSON (Modified)'}
-                        </span>
-                        {!showEditors && (
-                          <button
-                            type="button"
-                            className={buttonClass('ghost', 'sm')}
-                            onClick={() => edit(side)}
-                          >
-                            Edit <span className="sr-only">{side} JSON</span>
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <DiffHeads
+                    left="Left JSON (Original)"
+                    right="Right JSON (Modified)"
+                    onEdit={showEditors ? undefined : edit}
+                    noun="JSON"
+                  />
                 )}
                 <DiffRows
                   ref={rowsRef}

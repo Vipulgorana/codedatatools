@@ -1,5 +1,7 @@
 import type { Diagnostic, Engine, EngineContext, EngineResult } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { layoutLines } from './lines';
+import { myersDiffIndices } from './myers';
 
 export type DiffGranularity = 'line' | 'word' | 'char';
 
@@ -71,12 +73,11 @@ function normalizeForKey(
   granularity: DiffGranularity,
   opts: { ignoreWs: boolean; ignoreCase: boolean },
 ): string {
-  let k = token;
+  // A line is the same line whether or not it is the last one, which has no line break.
+  let k = granularity === 'line' && token.endsWith('\n') ? token.slice(0, -1) : token;
   if (opts.ignoreWs) {
     if (granularity === 'line') {
-      const hasNl = k.endsWith('\n');
-      const body = (hasNl ? k.slice(0, -1) : k).trim().replace(/[ \t]+/g, ' ');
-      k = hasNl ? `${body}\n` : body;
+      k = k.trim().replace(/[ \t]+/g, ' ');
     } else if (/^\s+$/u.test(k)) {
       k = ' ';
     } else {
@@ -87,261 +88,6 @@ function normalizeForKey(
     k = k.toLowerCase();
   }
   return k;
-}
-
-interface Range {
-  aStart: number;
-  aEnd: number;
-  bStart: number;
-  bEnd: number;
-}
-
-/**
- * Linear-space Myers `O((N+M)D)` middle-snake solver (`O(D)` stack + `O(D)` int buffers).
- * Returns edit script as index runs on `aKeys` / `bKeys`, or `'EDIT_LIMIT'` if `D > maxD`.
- */
-function myersDiffIndices(
-  aKeys: readonly string[],
-  bKeys: readonly string[],
-  maxD: number,
-  ctx?: EngineContext,
-):
-  | {
-      ok: true;
-      edits: { kind: DiffOpKind; aFrom: number; aTo: number; bFrom: number; bTo: number }[];
-    }
-  | { ok: false } {
-  const result: { kind: DiffOpKind; aFrom: number; aTo: number; bFrom: number; bTo: number }[] = [];
-
-  function findMiddleSnake(
-    aStart: number,
-    aEnd: number,
-    bStart: number,
-    bEnd: number,
-  ): { x: number; y: number; u: number; v: number } | null {
-    const N = aEnd - aStart;
-    const M = bEnd - bStart;
-    const delta = N - M;
-    const odd = (delta & 1) !== 0;
-    const maxStep = Math.min(Math.ceil((N + M) / 2), maxD);
-    const offset = maxStep + 1;
-    const vLen = 2 * offset + 2;
-    const vf = new Int32Array(vLen);
-    const vb = new Int32Array(vLen);
-    vf.fill(-1);
-    vb.fill(-1);
-    vf[offset + 1] = 0;
-    vb[offset + 1] = 0;
-
-    for (let d = 0; d <= maxStep; d++) {
-      if ((d & 63) === 0) ctx?.progress(d, maxStep);
-      // Forward pass
-      for (let k = -d; k <= d; k += 2) {
-        const kOff = k + offset;
-        let x =
-          k === -d || (k !== d && (vf[kOff - 1] ?? 0) < (vf[kOff + 1] ?? 0))
-            ? (vf[kOff + 1] ?? 0)
-            : (vf[kOff - 1] ?? 0) + 1;
-        let y = x - k;
-        const startX = x;
-        const startY = y;
-        while (x < N && y < M && aKeys[aStart + x] === bKeys[bStart + y]) {
-          x++;
-          y++;
-        }
-        vf[kOff] = x;
-
-        if (odd && k >= delta - (d - 1) && k <= delta + (d - 1)) {
-          const revK = delta - k;
-          const bx = vb[revK + offset] ?? -1;
-          if (bx >= 0 && x + bx >= N) {
-            return {
-              x: aStart + startX,
-              y: bStart + startY,
-              u: aStart + x,
-              v: bStart + y,
-            };
-          }
-        }
-      }
-
-      // Backward pass
-      for (let k = -d; k <= d; k += 2) {
-        const kOff = k + offset;
-        let x =
-          k === -d || (k !== d && (vb[kOff - 1] ?? 0) < (vb[kOff + 1] ?? 0))
-            ? (vb[kOff + 1] ?? 0)
-            : (vb[kOff - 1] ?? 0) + 1;
-        let y = x - k;
-        const startX = x;
-        const startY = y;
-        while (x < N && y < M && aKeys[aEnd - 1 - x] === bKeys[bEnd - 1 - y]) {
-          x++;
-          y++;
-        }
-        vb[kOff] = x;
-
-        if (!odd && k >= delta - d && k <= delta + d) {
-          const fwdK = delta - k;
-          const fx = vf[fwdK + offset] ?? -1;
-          if (fx >= 0 && fx + x >= N) {
-            return {
-              x: aEnd - x,
-              y: bEnd - y,
-              u: aEnd - startX,
-              v: bEnd - startY,
-            };
-          }
-        }
-      }
-    }
-    return null;
-  }
-
-  // Iterative work stack preserving left-to-right order (push right subproblem then left)
-  const stack: Range[] = [{ aStart: 0, aEnd: aKeys.length, bStart: 0, bEnd: bKeys.length }];
-  while (stack.length > 0) {
-    const cur = stack.pop();
-    if (!cur) break;
-    let { aStart, aEnd, bStart, bEnd } = cur;
-
-    // Trim common prefix & suffix in O(N)
-    while (aStart < aEnd && bStart < bEnd && aKeys[aStart] === bKeys[bStart]) {
-      result.push({
-        kind: 'equal',
-        aFrom: aStart,
-        aTo: aStart + 1,
-        bFrom: bStart,
-        bTo: bStart + 1,
-      });
-      aStart++;
-      bStart++;
-    }
-    const suffixStartA = aEnd;
-    let tailLen = 0;
-    while (
-      aStart < aEnd - tailLen &&
-      bStart < bEnd - tailLen &&
-      aKeys[aEnd - 1 - tailLen] === bKeys[bEnd - 1 - tailLen]
-    ) {
-      tailLen++;
-    }
-    aEnd -= tailLen;
-    bEnd -= tailLen;
-
-    const pushTail = () => {
-      if (tailLen > 0) {
-        stack.push({
-          aStart: suffixStartA - tailLen,
-          aEnd: suffixStartA,
-          bStart: bEnd,
-          bEnd: bEnd + tailLen,
-        });
-      }
-    };
-
-    if (aStart === aEnd && bStart === bEnd) {
-      pushTail();
-      continue;
-    }
-    if (aStart === aEnd) {
-      result.push({ kind: 'insert', aFrom: aStart, aTo: aStart, bFrom: bStart, bTo: bEnd });
-      pushTail();
-      continue;
-    }
-    if (bStart === bEnd) {
-      result.push({ kind: 'delete', aFrom: aStart, aTo: aEnd, bFrom: bStart, bTo: bStart });
-      pushTail();
-      continue;
-    }
-
-    const snake = findMiddleSnake(aStart, aEnd, bStart, bEnd);
-    if (!snake) {
-      return { ok: false };
-    }
-
-    pushTail();
-    // Push in reverse order onto LIFO stack: suffix -> middle snake -> prefix
-    stack.push({ aStart: snake.u, aEnd, bStart: snake.v, bEnd });
-    if (snake.u > snake.x || snake.v > snake.y) {
-      stack.push({ aStart: snake.x, aEnd: snake.u, bStart: snake.y, bEnd: snake.v });
-    }
-    stack.push({ aStart, aEnd: snake.x, bStart, bEnd: snake.y });
-  }
-
-  return { ok: true, edits: result };
-}
-
-function buildLineSideRows(ops: readonly TextDiffOp[]): SideBySideRow[] {
-  // Split ops into discrete lines per op kind and pair adjacent delete+insert blocks as changed rows
-  const expanded: { kind: DiffOpKind; lineText: string }[] = [];
-  for (const op of ops) {
-    const rawLines = op.value.split('\n');
-    // Ignore phantom trailing '' when value ends with '\n'
-    const count = op.value.endsWith('\n') ? rawLines.length - 1 : rawLines.length;
-    for (let i = 0; i < count; i++) {
-      expanded.push({ kind: op.kind, lineText: rawLines[i] ?? '' });
-    }
-  }
-
-  const rows: SideBySideRow[] = [];
-  let lNo = 1;
-  let rNo = 1;
-  let i = 0;
-  while (i < expanded.length) {
-    const item = expanded[i];
-    if (!item) break;
-    if (item.kind === 'equal') {
-      rows.push({
-        kind: 'equal',
-        leftLine: lNo++,
-        rightLine: rNo++,
-        leftText: item.lineText,
-        rightText: item.lineText,
-      });
-      i++;
-      continue;
-    }
-
-    const dels: string[] = [];
-    const ins: string[] = [];
-    while (i < expanded.length && expanded[i]?.kind !== 'equal') {
-      const cur = expanded[i];
-      if (!cur) break;
-      if (cur.kind === 'delete') dels.push(cur.lineText);
-      else if (cur.kind === 'insert') ins.push(cur.lineText);
-      i++;
-    }
-    const maxLen = Math.max(dels.length, ins.length);
-    for (let k = 0; k < maxLen; k++) {
-      const l = dels[k];
-      const r = ins[k];
-      if (l !== undefined && r !== undefined) {
-        rows.push({
-          kind: 'changed',
-          leftLine: lNo++,
-          rightLine: rNo++,
-          leftText: l,
-          rightText: r,
-        });
-      } else if (l !== undefined) {
-        rows.push({
-          kind: 'removed',
-          leftLine: lNo++,
-          leftText: l,
-          rightText: '',
-        });
-      } else if (r !== undefined) {
-        rows.push({
-          kind: 'added',
-          rightLine: rNo++,
-          leftText: '',
-          rightText: r,
-        });
-      }
-    }
-  }
-  return rows;
 }
 
 export function compareTexts(
@@ -427,7 +173,7 @@ export function compareTexts(
     if (prev && prev.kind === run.kind) {
       prev.value += chunk;
     } else {
-      if (ops.length >= TEXT_DIFF_MAX_OUTPUT_OPS) {
+      if (granularity !== 'line' && ops.length >= TEXT_DIFF_MAX_OUTPUT_OPS) {
         truncated = true;
         break;
       }
@@ -437,7 +183,7 @@ export function compareTexts(
 
   const sideRows: SideBySideRow[] =
     granularity === 'line'
-      ? buildLineSideRows(ops)
+      ? layoutLines(leftTokens, rightTokens, diffRes.edits)
       : ops.map((op) =>
           op.kind === 'equal'
             ? { kind: 'equal', leftText: op.value, rightText: op.value }
@@ -456,18 +202,24 @@ export function compareTexts(
 
   // Build plain-text unified diff representation (also used for Copy/Download and docs examples)
   const unifiedLines: string[] = [];
-  for (const op of ops) {
-    if (granularity === 'line') {
-      const prefix = op.kind === 'equal' ? '  ' : op.kind === 'insert' ? '+ ' : '- ';
-      const split = op.value.split('\n');
-      const count = op.value.endsWith('\n') ? split.length - 1 : split.length;
-      for (let k = 0; k < count; k++) {
-        unifiedLines.push(`${prefix}${split[k] ?? ''}`);
-      }
-    } else {
-      const tag = op.kind === 'equal' ? '' : op.kind === 'insert' ? '{+' : '{-';
-      const end = op.kind === 'equal' ? '' : op.kind === 'insert' ? '+}' : '-}';
-      unifiedLines.push(`${tag}${op.value}${end}`);
+  if (granularity === 'line') {
+    const line = (prefix: string, token: string | undefined) =>
+      unifiedLines.push(prefix + (token ?? '').replace(/\n$/, ''));
+    for (const run of diffRes.edits) {
+      if (run.kind === 'insert')
+        for (let k = run.bFrom; k < run.bTo; k++) line('+ ', rightTokens[k]);
+      else
+        for (let k = run.aFrom; k < run.aTo; k++) {
+          // Both texts end with a line break: there is no further line to show.
+          if (run.kind === 'equal' && k === leftTokens.length - 1 && leftTokens[k] === '') continue;
+          line(run.kind === 'equal' ? '  ' : '- ', leftTokens[k]);
+        }
+    }
+  } else {
+    for (const op of ops) {
+      const [start, end] =
+        op.kind === 'equal' ? ['', ''] : op.kind === 'insert' ? ['{+', '+}'] : ['{-', '-}'];
+      unifiedLines.push(`${start}${op.value}${end}`);
     }
   }
 

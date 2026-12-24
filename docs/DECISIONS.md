@@ -685,12 +685,24 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The engine lays out both documents in the same walk that finds the differences, so list, counts and rows cannot disagree. Each row has a line on the left, on the right or on both. A missing line leaves a striped gap.
 3. While key order is ignored, the right side is shown in the order of the left. A field that is only on the right follows the shared field it follows there.
 4. Four kinds, each with a sign as well as a color: only in left, only in right, type changed, value changed. Each can be turned off.
-5. `DiffRows.tsx` keeps only the blocks near the visible part in the page. It measures blocks, because wrapped lines have no fixed height. It knows nothing about JSON, so Text Diff can use it.
+5. `DiffRows.tsx` keeps only the blocks near the visible part in the page. It measures blocks, because wrapped lines have no fixed height. It knows nothing about JSON, so Text Diff uses it too.
 6. Every value is compared. The limit of 25,000 applies to listed differences only. Before, equal values counted too, and a difference behind them was missed with the text "No structural differences".
 
 **Alternatives.** Two read-only CodeMirror editors with line decorations: wrapped lines of different height would no longer face each other. `@codemirror/merge` compares text and not JSON structure.
 
 **Consequences.** The browser's own page search finds only text in the drawn blocks. Values above 2,000 characters are shortened in the result.
+
+## ADR-069 JSON Diff: matching lists, ignored fields and JSON Patch — Accepted (founder, 2026-12-24)
+
+**Context.** Lists from an API often come back in another order, and fields such as `updatedAt` always differ. The founder approved options for both, and an export as JSON Patch.
+
+**Decision.**
+1. Lists are compared by position unless the user chooses a field or any order. Any order looks for equal items first. Objects and lists that are left over are paired in order, because they are usually changed items. Single values that are left over are reported as removed and added.
+2. An ignored field is a name (everywhere) or a path with `[*]` for list positions. It stays visible in gray and is counted, so nothing disappears without a trace.
+3. The JSON Patch (RFC 6902) always leads to the right document, including the order of lists, because a patch that depends on the settings of a comparison would be wrong elsewhere. Only ignored fields are left out. Objects that repeat a name are refused.
+4. Built in-house, without a dependency: `src/engines/json-diff/match.ts` and `patch.ts`.
+
+**Consequences.** The patch is correct, but not always the shortest one: a moved item becomes a replacement or a removal and an addition.
 
 ## ADR-072 Sitemap entries hold only the address, in groups — Accepted (founder, 2026-12-24)
 

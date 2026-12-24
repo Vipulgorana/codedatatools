@@ -271,3 +271,5 @@ Parallelisable (if a second person or founder time is available): content writin
 ## Improvements to existing tools (branch `claude/project-thread-r8mkux`)
 - **Approved (2026-12-24)** by the founder, to be built one by one.
 - **JSON Diff inside the documents (Done, 2026-12-24):** ADR-068, `docs/TESTING.md §53`.
+- **Text Diff in the same view (Done, 2026-12-24):** changed words marked, `docs/TESTING.md §54`.
+- **JSON Diff extras (Done, 2026-12-24):** lists by field or in any order, ignored fields, swap, report and JSON Patch. ADR-069, `docs/TESTING.md §55`.
