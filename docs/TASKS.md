@@ -273,4 +273,4 @@ Parallelisable (if a second person or founder time is available): content writin
 - **JSON Diff inside the documents (Done, 2026-12-24):** ADR-068, `docs/TESTING.md §53`.
 - **Text Diff in the same view (Done, 2026-12-24):** changed words marked, `docs/TESTING.md §54`.
 - **JSON Diff extras (Done, 2026-12-24):** lists by field or in any order, ignored fields, swap, report and JSON Patch. ADR-069, `docs/TESTING.md §55`.
-- **Editors (Done, 2026-12-24):** find and replace, folding, JSON Lines. ADR-070, `docs/TESTING.md §56`.
+- **Editors (Done, 2026-12-24):** find and replace, folding, remembered settings, JSON Lines. ADR-070, ADR-071, `docs/TESTING.md §56`.

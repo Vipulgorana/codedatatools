@@ -7,6 +7,7 @@ import { canWriteWebp, drawImage, encodeCanvas, freeCanvas } from './imageCanvas
 export function ImageConverter({ name }: { name: string }) {
   const config: ImageBatchConfig = {
     toolName: name,
+    toolId: 'image-converter',
     icon: 'swap_horiz',
     maxBytes: imageConverter.limits.hardBytes,
     zipName: 'converted-images',

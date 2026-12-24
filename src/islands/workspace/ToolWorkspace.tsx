@@ -20,6 +20,7 @@ import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { formatBytes, formatDuration, formatPercent } from '../../workspace/format';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
+import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
@@ -175,6 +176,14 @@ function defaultOptions(specs: readonly OptionSpec[]): Record<string, boolean | 
   return Object.fromEntries(specs.map((s) => [s.id, s.default]));
 }
 
+/** The settings chosen on an earlier visit. */
+function firstOptions(config: WorkspaceConfig): Record<string, boolean | string> {
+  // Tools of this workspace have switches and lists of choices only.
+  return recallOptions(toolIdOf(config), config.options) as Record<string, boolean | string>;
+}
+
+const toolIdOf = (config: WorkspaceConfig) => config.autoPreferenceKey?.replace('cdt:ws:', '');
+
 export function ToolWorkspace<O>({
   config,
   createWorker,
@@ -218,7 +227,7 @@ export function ToolWorkspace<O>({
           return false;
         }
       })(),
-      options: defaultOptions(config.options),
+      options: firstOptions(config),
     });
   });
   useEffect(() => () => controller.dispose(), [controller]);
@@ -229,7 +238,7 @@ export function ToolWorkspace<O>({
   /** Room for a settings column beside two editors. */
   const isWide = useMediaQuery('(min-width: 1280px)');
 
-  const [optionValues, setOptionValues] = useState(() => defaultOptions(config.options));
+  const [optionValues, setOptionValues] = useState(() => firstOptions(config));
   const [wrapInput, setWrapInput] = useState(config.wrapInput ?? false);
   const [wrapOutput, setWrapOutput] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -438,6 +447,7 @@ export function ToolWorkspace<O>({
   function changeOptions(next: Record<string, boolean | string>) {
     setOptionValues(next);
     controller.setOptions(next);
+    rememberOptions(toolIdOf(config), config.options, next);
   }
 
   const editorHeight = expanded

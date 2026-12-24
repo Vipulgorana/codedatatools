@@ -715,6 +715,14 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Alternatives.** An own search would repeat match highlighting and the undo handling. Folding by syntax needs a full parser for each language and fails on invalid text.
 
+## ADR-071 Tools remember their settings, never text — Accepted (founder, 2026-12-24)
+
+**Context.** Every visit started with the default settings.
+
+**Decision.** `src/workspace/remembered-options.ts` stores choices that differ from the default under `cdt:opts:<toolId>`. Only menus, switches and whole numbers are stored. A setting with free text (an XML name, an ignored field) can hold private data and is never stored, by type and not by a list of exceptions. Stored values are checked against the current settings when they are read. **Reset options** removes the key. Password Generator and Random String Generator store nothing.
+
+**Consequences.** The Privacy page lists the key. R8 still holds, because no input, output or typed text is stored.
+
 ## ADR-072 Sitemap entries hold only the address, in groups — Accepted (founder, 2026-12-24)
 
 **Context.** The sitemap gave a `lastmod` for tools, guides and site pages but not for the home, directory and category pages, and `/guides` stood behind the tools. The founder asked for a clean and consistent file.

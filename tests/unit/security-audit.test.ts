@@ -210,6 +210,7 @@ describe('Prompt 20 — privacy', () => {
       'src/lib/consent.ts',
       'src/lib/prefs.ts',
       'src/lib/theme.ts',
+      'src/workspace/remembered-options.ts', // choices only, never text (ADR-071)
     ]);
   });
 

@@ -71,6 +71,30 @@ test('folds a section and opens it again', async ({ page }) => {
   await expect(text).toContainText('1,');
 });
 
+test('settings are kept for the next visit, and reset removes them', async ({ page, isMobile }) => {
+  const indentation = page.getByLabel('Indentation');
+  const open = async () => {
+    if (isMobile) await page.locator('[data-settings-open]').click();
+  };
+  await open();
+  await indentation.selectOption('4');
+  await page.reload();
+  await open();
+  await expect(indentation).toHaveValue('4');
+  expect(await page.evaluate(() => localStorage.getItem('cdt:opts:json-formatter'))).toBe(
+    '{"indent":"4"}',
+  );
+  if (isMobile) await page.getByRole('button', { name: 'Done' }).click();
+  await format(page, '{"a":1}');
+  if (isMobile) await page.getByRole('tab').nth(1).click();
+  await expect(output(page).locator('.cm-content')).toContainText('    "a": 1');
+
+  await open();
+  await page.getByRole('button', { name: /^Reset options/ }).click();
+  await expect(indentation).toHaveValue('2');
+  expect(await page.evaluate(() => localStorage.getItem('cdt:opts:json-formatter'))).toBeNull();
+});
+
 test('JSON Lines are formatted record by record', async ({ page }) => {
   await format(page, '{"a":1}\n{"a":2}');
   await expect(page.getByText(/Read as JSON Lines: 2 records/)).toBeVisible();
