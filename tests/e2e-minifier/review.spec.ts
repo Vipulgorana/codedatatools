@@ -164,9 +164,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   });
   await page.getByRole('button', { name: 'Minify JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await expect(
-    ws.getByText(/This key is used twice in the same object\./),
-  ).toBeVisible();
+  await expect(ws.getByText(/This key is used twice in the same object\./)).toBeVisible();
   await expect(page.locator('[data-panel=output] .cm-content')).toContainText(
     '{"a":1,"\\u0061":2}',
   );

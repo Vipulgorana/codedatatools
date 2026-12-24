@@ -182,9 +182,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   });
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await expect(
-    ws.getByText(/This key is used twice in the same object\./),
-  ).toBeVisible();
+  await expect(ws.getByText(/This key is used twice in the same object\./)).toBeVisible();
   const [dlNamed] = await Promise.all([page.waitForEvent('download'), downloadBtn.click()]);
   expect(dlNamed.suggestedFilename()).toBe('payload.formatted.json');
 
