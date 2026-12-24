@@ -79,19 +79,19 @@ errorReference:
   - code: XML_UNEXPECTED_EOF
     description: 'Unexpected end of document inside markup.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Unpaired UTF-16 surrogate in pasted text.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Invalid UTF-8 byte sequence in uploaded file.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the application-enforced 10 MiB cap.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting exceeds 2,500 levels.'
+    description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Node count exceeds 500,000 nodes or attribute count exceeds 10,000 per tag.'
+    description: 'The file has more than 500,000 nodes, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Output exceeds the 20 MiB cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
-    description: 'Info notice: leading UTF-8 BOM stripped.'
+    description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
   - question: Are empty elements rewritten?
     answer: 'No. <tags></tags> stays as two tags and <cache/> stays self-closing. Only the space before /> is removed.'

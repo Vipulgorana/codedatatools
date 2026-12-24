@@ -35,11 +35,11 @@ errorReference:
   - code: URL_INVALID_UTF8
     description: 'Contiguous %XX byte sequences do not form valid RFC 3629 UTF-8.'
   - code: URL_DOUBLE_ENCODING_HINT
-    description: 'Info: decoded output still contains %XX hex triplets (such as %20 or %3A), indicating the input was likely encoded twice.'
+    description: 'Info. The result still contains codes such as %20 or %3A. The text was probably encoded twice.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains an unpaired UTF-16 surrogate code unit.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the application-enforced 20 MiB limit.'
+    description: 'The text is larger than 20 MiB.'
 faq:
   - question: Why does my decoded text still contain &?
     answer: 'An encoded %26 was part of a value. After decoding it looks like a separator. Select Parts to see each parameter with its own value.'

@@ -35,9 +35,9 @@ options:
     description: Writes / as \/. JSON does not require it, but it stops the text </script> from ending a script block in an HTML page.
 errorReference:
   - code: INPUT_UNPAIRED_SURROGATE
-    description: 'Warning (output still produced). Input text contains an unpaired UTF-16 surrogate, escaped as \uXXXX. Strictly compliant UTF-8 JSON interchange forbids lone surrogates.'
+    description: 'Warning. The text contains half of a surrogate pair. It was written as \uXXXX, but other programs may refuse it.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 5 MiB limit (escaped strings can expand up to 6× input size when non-ASCII or control characters are converted).'
+    description: 'The input is larger than 5 MiB. Escaping can make a text up to 6 times longer.'
 faq:
   - question: Which characters have to be escaped in JSON?
     answer: 'The double quote, the backslash and the control characters below U+0020, which include line breaks and tabs. Single quotes and forward slashes can stay as they are.'

@@ -1,5 +1,13 @@
 ---
-definition: Translate text into the zeros and ones that computers store, or read binary code back as text. Binary Translator uses UTF-8, so accents, other scripts and emoji work in both directions, and it detects which way to translate.
+headings:
+  definition: How does text turn into zeros and ones?
+  steps: How to translate binary code
+  examples: One word in each direction
+  options: Direction, spacing and bad bytes
+definition: |-
+  Each character has a number, and binary is that number written with only 0 and 1. The letter A is 65, or 01000001.
+
+  Paste text or binary and the page works out which way to translate. It uses UTF-8, the encoding of nearly all web pages, so accents, other scripts and emoji work too.
 steps:
   - Type or paste text or binary into Input text or binary, or click Sample.
   - Keep Direction on Detect, or choose Binary to text or Text to binary.
@@ -50,27 +58,24 @@ faq:
 relatedGuideIds: []
 review:
   status: approved
-  reviewer: Founder
-  date: 2026-12-23
+  reviewer: Standing permission, text not read by the founder yet
+  date: 2026-12-24
 ---
 
-## Common use cases
+## Binary from puzzles and old books
 
-- Solving a puzzle, a geocache or a school exercise that contains binary code.
-- Showing how characters are stored when you teach or learn about encodings.
-- Checking the exact bytes of a character that looks wrong in a program.
+Puzzles, geocaches and school exercises write binary in all sorts of ways. Spaces, commas, hyphens, line breaks and most other separators are fine, and so is no separator at all. You can leave a `0b` prefix in.
 
-## Accepted ways to write binary
+Groups of 7 digits are read as 7-bit ASCII, which older material often uses. Groups of 4 are refused, because they could be halves of a byte or shortened numbers.
 
-Bytes may be separated by spaces, line breaks, commas, colons, semicolons, hyphens, underscores or vertical bars, or by nothing at all. A `0b` prefix is allowed. If every group has 7 digits, the text is read as 7-bit ASCII. Groups of 4 digits are rejected, because it is unclear whether they are halves of a byte or shortened numbers.
+## Binary translation troubleshooting
 
-## Common errors and troubleshooting
+**A group has the wrong length.** A digit probably got lost when copying. The message points to the first incomplete group.
 
-- **A group has the wrong length:** A digit was probably lost when copying. The message points to the first incomplete group.
-- **The result is unreadable:** The binary may hold a file or numbers instead of text, or it may start in the middle of a byte.
-- **Binary was translated to more binary:** Another character is hidden in the input, so Detect treated it as text. Choose **Binary to text** to see where it is.
+**The result is unreadable.** The binary may start in the middle of a byte, or it isn't text at all but a file or a list of numbers.
 
-## Limits and resource protection
+**Binary was translated to more binary.** Another character is hidden in the input, so Detect took it for text. Choose **Binary to text** to see where it is.
 
-- Input up to `10 MiB` is accepted. Text to binary makes the text 9 times larger, so the `20 MiB` output limit is reached at about `2.2 MiB` of plain English text.
-- Input above `128 KiB` is handled in a Web Worker with **Cancel** and a `30 s` timeout.
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+The input can be up to `10 MiB`. Binary takes 9 times the space of the text, though, so plain English reaches the `20 MiB` output limit at about `2.2 MiB`. Input above `128 KiB` is translated in the background, where you can cancel it and where it stops after `30 s`. Your text is not sent to our servers.

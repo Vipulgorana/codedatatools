@@ -38,7 +38,7 @@ errorReference:
   - code: HASH_INVALID_KEY
     description: 'The secret key does not fit the chosen format, such as an odd number of hex digits.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains an unpaired UTF-16 surrogate, which has no UTF-8 form.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
     description: 'The text or file is larger than 10 MiB.'
 faq:

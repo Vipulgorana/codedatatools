@@ -8,7 +8,7 @@ Authoritative for: product scope, users, goals, release scope and acceptance tar
 |---|---|
 | Brand | CodeDataTools |
 | Domain | https://codedatatools.com |
-| Tagline | Less interface. More utility. |
+| Tagline | None on the site (removed 2026-12-24, ADR-075) |
 | Positioning | Free online tools for code, text and data |
 | Initial market | English-speaking developers worldwide |
 | Revenue | Google AdSense (not assumed approved; not a launch prerequisite — ADR-012); premium features possible later |

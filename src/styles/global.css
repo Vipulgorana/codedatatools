@@ -726,6 +726,33 @@ body:has(.cdt-sheet[open]) {
 .cdt-prose th {
   color: var(--cdt-on-surface);
 }
+/* Real results of the image tools, side by side (ADR-075). */
+.cdt-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--spacing-md);
+  align-items: end;
+}
+.cdt-pictures figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  max-width: 300px;
+}
+.cdt-pictures img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.cdt-pictures-tinted img {
+  border-radius: 0;
+  border: 24px solid #7cc4ff;
+  background: #7cc4ff;
+}
+.cdt-pictures figcaption {
+  font-size: var(--text-body-sm);
+  color: var(--cdt-on-surface-secondary);
+}
 .cdt-prose pre {
   /* Wraps, so a block never needs sideways scrolling, which keyboard users could not reach. */
   white-space: pre-wrap;

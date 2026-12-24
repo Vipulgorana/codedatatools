@@ -19,6 +19,7 @@ examples:
     note: 'Each pair of digits is one channel: 0f is 15, 76 is 118 and 6e is 110.'
   - title: Half transparent on a dark background
     input: 'value=rgba(94,234,212,0.5) background=#111827'
+    shown: 'rgba(94, 234, 212, 0.5), Background #111827'
     note: 'In HEX the alpha value is a fourth pair of digits. The ratio is calculated from the mixed color that you see, not from the full one.'
   - title: An OKLCH color that sRGB cannot show
     input: 'oklch(70% 0.3 150)'

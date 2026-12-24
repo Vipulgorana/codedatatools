@@ -46,17 +46,17 @@ errorReference:
   - code: JWT_INVALID_PAYLOAD_JSON
     description: 'Decoded JWT payload is not valid RFC 8259 JSON.'
   - code: JWT_SIGNATURE_NOT_VERIFIED
-    description: 'Warning: always displayed because decoding Base64URL JSON does not verify cryptographic signatures.'
+    description: 'Warning. Always shown, because decoding a token does not verify cryptographic signatures.'
   - code: JWT_ALG_NONE
-    description: 'Warning: unsecured JWT (alg:"none") carries no signature and can be freely modified.'
+    description: 'Warning. The token has alg "none" and no signature, so anyone can change it.'
   - code: JWT_ENCRYPTED_JWE
-    description: 'Warning: 5-part encrypted JWE payload cannot be decoded locally without decryption keys.'
+    description: 'Warning. The token has five parts, which means that it is encrypted (JWE). Its payload cannot be read without the key.'
   - code: JWT_EXPIRED
-    description: 'Warning: numeric exp claim is earlier than the current system time.'
+    description: 'Warning. The token has expired: exp is earlier than the time on your device.'
   - code: JWT_NOT_YET_VALID
-    description: 'Warning: numeric nbf claim is later than the current system time.'
+    description: 'Warning. The token is not valid yet: nbf is later than the time on your device.'
   - code: INPUT_TOO_LARGE
-    description: 'Token exceeds the 512 KiB input limit.'
+    description: 'The token is larger than 512 KiB.'
 faq:
   - question: Can it verify my signature?
     answer: 'No. That needs the secret or the public key, and it belongs on the server that accepts the token. Do it with a maintained JWT library.'

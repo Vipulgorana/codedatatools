@@ -32,21 +32,21 @@ options:
     description: Off by default. A string in a list becomes a union such as "open" | "closed" when it has 2 to 10 different values in at least 4 samples, and each value appears twice on average.
 errorReference:
   - code: TS_PRECISION_LOSS_WARNING
-    description: 'Info notice (TypeScript still generated). Input contains an integer exceeding JavaScript Number.MAX_SAFE_INTEGER (±2^53−1). TypeScript types all JSON numbers as `number`, so runtime JSON.parse would lose low digits unless parsed via custom string/bigint handling.'
+    description: 'Info. The sample has a whole number above 9007199254740991. The type is number, but JSON.parse rounds such a value. Ask the API for a string if you need every digit.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. The records are read as one array, so the types describe all of them.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (TypeScript still generated). Duplicate keys inside the same object merge into the property type union cleanly.'
+    description: 'Warning. A key repeats in one object. Its type allows both values.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Generated TypeScript exceeds the 10 MiB limit.'
+    description: 'The result would be larger than 10 MiB.'
   - code: INPUT_TOO_COMPLEX
-    description: 'JSON AST exceeds the 200,000-node inference cap.'
+    description: 'The input has more than 200,000 values.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting depth exceeds the 500-level inference limit.'
+    description: 'The input is nested more than 500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 5 MiB limit and was not processed.'
+    description: 'The input is larger than 5 MiB.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains a broken (unpaired) UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Unexpected token or non-standard outer whitespace outside strings.'
   - code: JSON_UNEXPECTED_END
@@ -60,13 +60,13 @@ errorReference:
   - code: JSON_EXPECTED_KEY
     description: 'Object keys must use double quotes.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid RFC 8259 number literal.'
+    description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
     description: 'Invalid backslash escape sequence.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'Unescaped ASCII control character inside a string.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing quote on a string literal.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON forbids comments.'
   - code: JSON_TRAILING_CONTENT

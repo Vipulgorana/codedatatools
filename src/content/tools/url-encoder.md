@@ -28,11 +28,11 @@ options:
     description: For form-style query strings, in Component mode only. A real plus sign is still written as %2B.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'Text contains an unpaired UTF-16 surrogate code unit, which has no valid UTF-8 percent encoding.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 5 MiB limit (bounding 3x worst-case percent-encoding expansion within 20 MiB).'
+    description: 'The text is larger than 5 MiB. Encoding can make it 3 times longer.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Percent-encoded output would exceed the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: URL_FORM_SPACE_COMPONENT_ONLY
     description: 'Info: "+" form space encoding applies only in Component mode; Full URL mode encodes spaces as %20.'
 faq:

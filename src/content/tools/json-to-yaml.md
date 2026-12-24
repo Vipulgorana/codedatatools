@@ -28,19 +28,19 @@ options:
     description: Puts double quotes around every key and string, and writes line breaks as \n instead of blocks.
 errorReference:
   - code: OUTPUT_TOO_LARGE
-    description: 'Generated YAML would exceed the 20 MiB output limit.'
+    description: 'The result would be larger than 20 MiB.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. The records become the items of one YAML list.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (YAML still produced). Duplicate object keys are preserved in order; note that strict YAML 1.2 parsers forbid duplicate mapping keys and may reject or overwrite them.'
+    description: 'Warning. A key repeats in one object. Both lines are kept, but YAML does not allow this, so the program that reads the file may refuse it or drop one.'
   - code: INPUT_TOO_COMPLEX
-    description: 'JSON AST exceeds the 2,000,000-node limit.'
+    description: 'The input has more than 2,000,000 values.'
   - code: INPUT_TOO_DEEP
-    description: 'JSON nesting exceeds the 2,500-level converter limit.'
+    description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB limit and was not processed.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains an unpaired UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes.'
   - code: JSON_UNEXPECTED_CHARACTER
@@ -56,13 +56,13 @@ errorReference:
   - code: JSON_EXPECTED_KEY
     description: 'Object keys must be double-quoted strings.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid RFC 8259 number literal.'
+    description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
     description: 'Invalid backslash escape sequence.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'Unescaped control character (U+0000–U+001F) inside a string.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing quote on a string literal.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON forbids // and /* ... */ comments.'
   - code: JSON_TRAILING_CONTENT

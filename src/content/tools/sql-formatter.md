@@ -36,27 +36,27 @@ errorReference:
   - code: SQL_UNTERMINATED_DOLLAR_QUOTE
     description: 'PostgreSQL dollar-quoted literal ($tag$...$tag$) has no closing tag.'
   - code: SQL_UNTERMINATED_IDENTIFIER
-    description: 'Quoted identifier ("...", `...` or [...]) is missing its closing delimiter.'
+    description: 'A quoted name has no closing quote, backtick or square bracket.'
   - code: SQL_UNTERMINATED_COMMENT
     description: 'Block comment /* ... */ is missing closing */ (PostgreSQL and SQL Server allow nested /* ... */).'
   - code: SQL_UNBALANCED_PARENS
     description: 'Unmatched "(" or ")" parenthesis detected.'
   - code: SQL_TOKEN_MISMATCH_INTERNAL
-    description: 'Safety guard: output failed token-preservation verification; input stays untouched instead of corrupting SQL.'
+    description: 'The formatted query did not contain the same parts as yours, so it was thrown away. This is a fault in the tool. Please report it.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input text contains an unpaired UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the application-enforced 10 MiB limit.'
+    description: 'The query is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Parenthesis nesting exceeds 2,500 levels.'
+    description: 'Parentheses are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Token count exceeds 1,500,000 tokens.'
+    description: 'The input has more than 1,500,000 tokens (words, names, numbers and signs).'
   - code: OUTPUT_TOO_LARGE
-    description: 'Formatted SQL exceeds the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
-    description: 'Info notice: leading UTF-8 BOM stripped.'
+    description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
   - question: Does it check my SQL?
     answer: 'Only that quotes, comments and parentheses are closed. A misspelled word such as selec passes through unchanged. Your database reports grammar errors.'

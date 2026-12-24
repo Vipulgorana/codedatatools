@@ -66,19 +66,19 @@ errorReference:
   - code: XML_UNEXPECTED_EOF
     description: 'Input ended unexpectedly inside a tag or declaration.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Pasted text contains an unpaired UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains malformed UTF-8 byte sequences.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the application-enforced 10 MiB limit.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Element nesting exceeds the 2,500-level limit.'
+    description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Node count exceeds 500,000 nodes or an element exceeds 10,000 attributes.'
+    description: 'The file has more than 500,000 nodes, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Formatted output would exceed the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
-    description: 'Info notice: leading UTF-8 BOM was stripped before parsing.'
+    description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
   - question: Why is my DOCTYPE refused?
     answer: 'The tool does not process DTDs or the entities they define. That rules out entity expansion attacks and requests for external files. Remove the DOCTYPE line and try again.'

@@ -26,21 +26,21 @@ options:
     description: Off by default. When on, a name without a semicolon that is followed by = or a letter or digit is left alone, as browsers do inside attributes.
 errorReference:
   - code: HTML_ENTITY_LEGACY_NO_SEMICOLON
-    description: 'Info: a legacy HTML4 named reference was decoded without a trailing ";".'
+    description: 'Info. An old entity name such as &copy was decoded although its semicolon is missing.'
   - code: HTML_ENTITY_AMBIGUOUS_ATTRIBUTE
-    description: 'Info: a semicolon-less "&name=" or "&name1" sequence was preserved literally under attribute rules.'
+    description: 'Info. A name without a semicolon is followed by = or a letter or digit, so the attribute rules leave it as it is.'
   - code: HTML_ENTITY_MISSING_SEMICOLON
-    description: 'Info: a numeric character reference omitted trailing ";" and was decoded per HTML5 rules.'
+    description: 'Info. A numeric entity had no semicolon at the end. It was decoded anyway, as browsers do.'
   - code: HTML_ENTITY_INVALID_CODEPOINT
-    description: 'Info: code point 0x00, surrogate D800–DFFF, or >U+10FFFF replaced with U+FFFD per WHATWG HTML5.'
+    description: 'Info. The number is not a valid character, so the result has U+FFFD (�) in its place, as in a browser.'
   - code: HTML_ENTITY_WINDOWS1252_CODEPOINT
-    description: 'Info: numeric code points in 0x80–0x9F mapped via the HTML5 Windows-1252 table (for example &#128; -> €).'
+    description: 'Info. Numbers from 128 to 159 are read as Windows-1252 characters, as browsers do. &#128; gives €.'
   - code: HTML_ENTITY_UNKNOWN_NAME
-    description: 'Info: unknown &name; reference not present in the WHATWG list was left verbatim.'
+    description: 'Info. HTML has no entity with this name, so it was left as it is.'
   - code: HTML_ENTITY_MALFORMED
-    description: 'Info: incomplete numeric reference such as &#; or &#x; left verbatim.'
+    description: 'Info. A numeric entity has no digits, such as &#; or &#x;. It was left as it is.'
   - code: HTML_ENTITY_CONTROL_OR_NONCHAR
-    description: 'Info: a numeric reference produced a control character or Unicode noncharacter that HTML5 disallows; it was decoded as written.'
+    description: 'Info. The number stands for a control character that HTML does not allow. It was decoded as written.'
 faq:
   - question: Can decoding run a script hidden in the text?
     answer: 'No. The result is put into a text editor, never into the page. Be careful where you paste it next.'

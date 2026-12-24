@@ -32,21 +32,21 @@ errorReference:
   - code: HTML_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB HTML Formatter limit.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Element nesting exceeds the 1,000-level limit.'
+    description: 'Elements are nested more than 1,000 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Node count exceeds 500,000 nodes.'
+    description: 'The page has more than 500,000 tags and pieces of text.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Formatted output would exceed the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: HTML_UNCLOSED_COMMENT
-    description: 'Warning: an HTML comment is missing its closing "-->".'
+    description: 'Warning. An HTML comment is missing its closing "-->".'
   - code: HTML_UNCLOSED_RAW_ELEMENT
     description: 'Warning: <pre>, <textarea>, <script>, or <style> is missing its closing tag.'
   - code: HTML_UNCLOSED_TAG
-    description: 'Warning: an open element was never explicitly closed.'
+    description: 'Warning. An element was opened and never closed.'
   - code: HTML_UNEXPECTED_CLOSING_TAG
-    description: 'Warning: a closing tag has no matching open element.'
+    description: 'Warning. A closing tag has no matching open element.'
 faq:
   - question: Can I leave out closing li or p tags?
     answer: 'Yes, where HTML allows it. The formatter ends a list item, paragraph, table cell or option at the same place as a browser does. It does not write the missing tag for you.'

@@ -30,7 +30,7 @@ errorReference:
   - code: JSON_INVALID_ESCAPE
     description: 'Unsupported escape sequence (such as \x20, \'', short \u12, or a trailing backslash). Only RFC 8259 escapes are accepted.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped literal newline, tab, or ASCII control character (U+0000–U+001F) found in the JSON string literal.'
+    description: 'The string contains a real line break, tab or other control character instead of its escape.'
   - code: JSON_UNESCAPED_QUOTE
     description: 'Literal " found inside an unquoted string body. Escape it as \" or switch to quoted input.'
   - code: JSON_UNTERMINATED_STRING
@@ -40,9 +40,9 @@ errorReference:
   - code: JSON_TRAILING_CONTENT
     description: 'Extra characters appear after the closing double quote of a quoted JSON string.'
   - code: INPUT_UNPAIRED_SURROGATE
-    description: 'Warning (output still produced). Input decoded an unpaired UTF-16 surrogate unit (\uD800–\uDFFF), which is invalid UTF-8.'
+    description: 'Warning. The string contains half of a surrogate pair (\uD800–\uDFFF), which can''t be saved as valid UTF-8.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB limit and was not processed.'
+    description: 'The input is larger than 10 MiB.'
 faq:
   - question: How do I decode text that was escaped twice?
     answer: 'Run the tool, then put the result into the input and run it again. Only do this if the remaining backslashes are escapes. In a file path they are part of the text.'

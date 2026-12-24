@@ -6,7 +6,7 @@ headings:
   options: Dividing a network
 showExampleSizes: false
 definition: |-
-  It is the prefix length: how many bits from the left are the same for every address in the network. In `10.20.0.0/16` the first 16 bits are fixed, which leaves 16 bits, or 65,536 addresses, for the devices inside.
+  It's the prefix length, or how many bits from the left are the same for every address in the network. In 10.20.0.0/16 the first 16 bits are fixed, which leaves 16 bits, or 65,536 addresses, for the devices inside.
 
   Enter any address with its prefix or its mask to see where the network starts and ends, how many hosts fit and which masks to put in a router or firewall.
 steps:
@@ -20,6 +20,7 @@ examples:
     note: 'The server address is inside the network. The /21 starts at 172.16.40.0 and runs to 172.16.47.255.'
   - title: A /22 divided into four office networks
     input: 'value=10.12.8.0/22 split=4'
+    shown: 10.12.8.0/22, Divide into 4
     note: 'Two more bits are fixed, so each part is a /24.'
   - title: An IPv6 site
     input: '2001:db8:abcd:12::1/48'
@@ -68,11 +69,11 @@ review:
 | /20 | 255.255.240.0 | 4,094 |
 | /16 | 255.255.0.0 | 65,534 |
 
-Each step up in the prefix halves the network. That is also why a network can be divided into 2, 4 or 8 equal parts, but not into 3.
+Each step up in the prefix halves the network, which is why you can divide one into 2, 4 or 8 equal parts but not into 3.
 
-## What the type row tells you
+## Private, public or something else?
 
-The **Type** row compares the network with the ranges that IANA has set aside. `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12` are private and never reachable from the internet. `100.64.0.0/10` looks public but is used by providers behind their own NAT, so a router with such an address cannot take incoming connections. **Public** means only that no special range matches. It does not say that the address is in use, or by whom.
+The **Type** row compares the network with the ranges that IANA has set aside. `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12` are private and never reachable from the internet. `100.64.0.0/10` looks public but is used by providers behind their own NAT, so a router with such an address cannot take incoming connections. **Public** only means that no special range matches. It doesn't tell you whether the address is in use, or by whom.
 
 ## Subnet troubleshooting
 
@@ -82,10 +83,10 @@ The **Type** row compares the network with the ranges that IANA has set aside. `
 
 **A mask such as `0.0.0.255` is refused.** That is a wildcard mask. The message gives the subnet mask that belongs to it.
 
-**Two networks overlap.** Enter each one and compare the first and last addresses. Two CIDR networks are either separate, or one lies completely inside the other.
+**Two networks overlap.** Enter each one and compare the first and last addresses. Two CIDR networks are either separate or one lies completely inside the other, so there's no such thing as a partial overlap.
 
 To see the bits of one part of an address, enter it in the [Number Base Converter](/number-base-converter).
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
 
-The page works out one network at a time and lists up to `256` parts. It does not look up who owns an address and does not contact it. The calculation runs in your browser, and the address is not sent to our servers.
+The page works out one network at a time and lists up to `256` parts. It doesn't contact the address or look up who owns it, and the address is not sent to our servers.

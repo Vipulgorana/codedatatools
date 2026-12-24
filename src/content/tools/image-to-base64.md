@@ -1,5 +1,13 @@
 ---
-definition: Turn an image file or SVG code into Base64 text that can sit directly inside HTML, CSS or JSON. Image to Base64 reads the real image type from the file itself and returns a data URI, plain Base64, an HTML <img> tag or a CSS background rule.
+headings:
+  definition: When does an image belong inside the code?
+  steps: How to convert an image to Base64
+  examples: Two SVG icons as data URIs
+  options: Data URI, tag or CSS rule
+definition: |-
+  When the page has to work as a single file, such as a report you hand to someone, or when a small icon isn't worth a separate request. Some APIs also expect images as Base64 text.
+
+  You get a data URI, plain Base64, a finished <img> tag or a CSS background rule, whichever you want to paste.
 steps:
   - Upload or drop an image, paste SVG code into Input image or SVG code, or click Sample.
   - Pick a format under Output as. Data URI is the default.
@@ -21,7 +29,7 @@ errorReference:
   - code: IMAGE_NOT_RECOGNIZED
     description: 'The file is not a PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG image, or the pasted text is not SVG code.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The pasted SVG code contains an unpaired UTF-16 surrogate, which cannot be written as UTF-8.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
     description: 'The image is larger than 10 MiB.'
 faq:
@@ -30,35 +38,32 @@ faq:
   - question: Is the image compressed or changed?
     answer: No. The bytes of the file are encoded as they are, including metadata such as the camera model or location in a photo. Remove private metadata before you publish the result.
   - question: When should I not embed an image?
-    answer: Avoid it for photos and for images used on several pages. An embedded image is downloaded again with every page that contains it, and the browser cannot cache it separately.
+    answer: Leave out photos and any image that appears on several pages. An embedded image is downloaded again with every page that contains it, and the browser can't cache it separately.
   - question: Why does the HTML tag have an empty alt attribute?
     answer: An empty alt marks an image as decoration. If the image carries information, write a short description between the quotes.
 relatedGuideIds: []
 review:
   status: approved
-  reviewer: Founder
-  date: 2026-12-23
+  reviewer: Standing permission, text not read by the founder yet
+  date: 2026-12-24
 ---
 
-## Common use cases
+## A wrong file name doesn't matter
 
-- Placing a small icon in a stylesheet to save a separate request.
-- Adding a logo to an HTML file that must work on its own, such as a report or an offline page.
-- Filling an API field that expects an image as Base64 text. Choose **Base64 only** for this.
+The type in the data URI comes from the first bytes of the file. A JPEG photo that somebody saved as `photo.png` still gets `image/jpeg`, which is what browsers need. HEIC, TIFF and PDF files are not supported, because most browsers can't show them in a web page.
 
-## How the type is chosen
+For an API field, choose **Base64 only**. The other three formats add text around the image data that the API won't expect.
 
-The media type in the data URI comes from the first bytes of the file, not from its name. A JPEG photo saved as `photo.png` is labelled `image/jpeg`, which is what browsers need. HEIC, TIFF and PDF files are not supported, because most browsers cannot show them in a web page.
+## Embedded image troubleshooting
 
-## Common errors and troubleshooting
+**The file is not recognized.** Check that it opens in an image viewer. For any other kind of file, use the [Base64 Encoder](/base64-encoder).
 
-- **The file is not recognized:** Check that it opens in an image viewer. To encode any other kind of file, use Base64 Encoder.
-- **The SVG does not appear in the page:** An embedded SVG needs `xmlns="http://www.w3.org/2000/svg"` on its first element. Code copied from an HTML page often lacks it. [SVG Viewer](/svg-viewer) adds it and shows the drawing.
-- **The image is blocked on a live site:** The Content Security Policy of that site must allow `data:` under `img-src`.
-- **The image does not show in an email:** Several email programs remove data URIs. Attach or host the image instead.
+**The SVG does not appear in the page.** An embedded SVG needs `xmlns="http://www.w3.org/2000/svg"` on its first element. Code copied from an HTML page often lacks it. [SVG Viewer](/svg-viewer) adds it and shows the drawing.
 
-## Limits and resource protection
+**The image is blocked on a live site.** The Content Security Policy of that site must allow `data:` under `img-src`.
 
-- Images up to `10 MiB` are read in browser memory, and in a Web Worker above `128 KiB` with **Cancel** and a `30 s` timeout.
-- Results above `512 KiB` are not displayed as text, but can be copied and downloaded.
-- Images above 50 million pixels are converted without a preview.
+**The image does not show in an email.** Several email programs remove data URIs. Attach or host the image instead.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+Images can be up to `10 MiB`. Above `128 KiB` the work runs in the background, where you can cancel it and where it stops after `30 s`. A result above `512 KiB` is too long to display, but you can still copy or download it, and images above 50 million pixels are converted without a preview. The image is not sent to our servers.

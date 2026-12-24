@@ -15,7 +15,7 @@ test.describe('discovery pages — published catalogue', () => {
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
-    await expect(page.getByText('Free online tools for code, text and data.')).toBeVisible();
+    await expect(page.getByText('Format JSON, decode a token, compare two files')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     await expect(page.locator('[data-tool-card]')).toHaveCount(11);
     await expect(page.locator('main')).toContainText('All 63 tools');
@@ -24,7 +24,9 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('[data-category-tile]').first()).toContainText('JSON Tools');
     await expect(page.getByText(/217|popular/i)).toHaveCount(0);
     await expectRobotsTag(page);
-    await expect(page.locator('footer')).toContainText('Less interface. More utility.');
+    await expect(page.locator('footer')).toContainText(
+      'Free online tools for code, text and data.',
+    );
   });
 
   test('/tools: shows 63 published tools without Draft badges or unfinished drafts', async ({

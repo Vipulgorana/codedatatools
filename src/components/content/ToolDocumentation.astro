@@ -134,7 +134,7 @@ const relatedGuides = d.relatedGuideIds
             <pre
               tabindex="0"
               class="min-w-0 overflow-x-auto rounded-base border border-border bg-editor p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-            >{shownInput(ex.input)}</pre>
+            >{ex.shown ?? shownInput(ex.input)}</pre>
           </div>
           {ex.output !== undefined && ex.outputBytes !== undefined && (
             <div class="flex min-w-0 flex-col gap-xs">
@@ -178,7 +178,8 @@ const relatedGuides = d.relatedGuideIds
     <section class="flex flex-col gap-sm" aria-label="Full error and warning code reference">
       <details class="rounded-md border border-border bg-surface-secondary">
         <summary class="cursor-pointer px-md py-sm text-title-md text-on-surface">
-          Full error and warning code reference ({d.errorReference.length} codes)
+          Full error and warning code reference ({d.errorReference.length}{' '}
+          {d.errorReference.length === 1 ? 'code' : 'codes'})
         </summary>
         <dl class="divide-y divide-border border-t border-border bg-surface px-md">
           {d.errorReference.map((item) => (

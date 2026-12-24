@@ -17,9 +17,11 @@ steps:
 examples:
   - title: URL-safe tokens
     input: 'preset=base64url length=32 count=2'
+    shown: 'URL-safe characters, length 32, two strings'
     note: 'With 64 possible characters, 32 of them give 192 bits. They can go into a path or query without encoding.'
   - title: Short hex identifiers
     input: 'preset=hex length=16 count=3'
+    shown: 'Hex characters, length 16, three strings'
     note: '64 bits is enough to tell test records apart, but too little for a secret.'
 options:
   - name: Preset or custom alphabet

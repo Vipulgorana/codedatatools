@@ -44,11 +44,11 @@ errorReference:
   - code: BASE64_INVALID_LENGTH
     description: 'Trailing block length leaves 6 bits (1 Base64 character), which cannot encode a full byte.'
   - code: BASE64_NON_CANONICAL_PADDING
-    description: 'Warning: unused trailing bits before "=" are non-zero; full bytes decoded literally.'
+    description: 'Warning. The last character contains extra bits that carry no data. They were ignored.'
   - code: BASE64_BINARY_OUTPUT
-    description: 'Info: decoded bytes are not valid UTF-8 text; preview is disabled and raw binary bytes are available via Download.'
+    description: 'Info. The result is a file and not text, so there is no preview. Use Download to save it.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Decoded output would exceed the 20 MiB limit.'
+    description: 'The result would be larger than 20 MiB.'
 faq:
   - question: Is Base64 encryption?
     answer: 'No. It has no key. A password in an HTTP Basic header is readable by anyone who sees the header.'

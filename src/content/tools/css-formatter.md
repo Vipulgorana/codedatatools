@@ -30,7 +30,7 @@ errorReference:
   - code: CSS_UNCLOSED_COMMENT
     description: 'A /* ... */ comment was opened without a matching closing */.'
   - code: CSS_UNCLOSED_STRING
-    description: 'A quoted string literal was left unclosed.'
+    description: 'A quoted string has no closing quote.'
   - code: CSS_UNCLOSED_BRACE
     description: 'One or more opening { braces have no matching closing }.'
   - code: CSS_UNEXPECTED_CLOSE_BRACE
@@ -38,13 +38,13 @@ errorReference:
   - code: CSS_UNCLOSED_PAREN
     description: 'Unbalanced () or [] bracket inside selectors, functions, or at-rules.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB CSS Formatter limit.'
+    description: 'The stylesheet is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Block nesting exceeds the 2,500-level limit.'
+    description: 'Blocks are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Token count exceeds 1,500,000 CSS tokens.'
+    description: 'The input has more than 1,500,000 tokens (words, names, numbers and signs).'
   - code: OUTPUT_TOO_LARGE
-    description: 'Formatted output exceeds the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
 faq:
   - question: Are missing semicolons added?
     answer: 'No. A block that ends without a semicolon stays that way. It is valid CSS.'

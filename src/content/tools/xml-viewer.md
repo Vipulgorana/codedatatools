@@ -70,17 +70,17 @@ errorReference:
   - code: XML_UNEXPECTED_EOF
     description: 'Unexpected end of document.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Unpaired UTF-16 surrogate in input text.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Malformed UTF-8 bytes in uploaded file.'
   - code: INPUT_TOO_LARGE
-    description: 'Exceeds the 10 MiB input cap.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Element depth exceeds 2,500.'
+    description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
     description: 'More than 500,000 nodes, 10,000 attributes on one tag, or 500,000 rows in the tree.'
   - code: INPUT_BOM_STRIPPED
-    description: 'Info notice: leading UTF-8 BOM stripped.'
+    description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
   - question: Can I edit the XML in the tree?
     answer: 'No. The tree is for reading. Change the text in Input XML and select View XML Tree again.'

@@ -42,7 +42,7 @@ errorReference:
   - code: SVG_WRONG_NAMESPACE
     description: 'The svg element names a namespace that is not the one of SVG.'
   - code: SVG_NAMESPACE_ADDED
-    description: 'Warning. xmlns or xmlns:xlink was missing and has been added to the output.'
+    description: 'Warning. The attribute xmlns or xmlns:xlink was missing and has been added to the output.'
   - code: SVG_NO_SIZE
     description: 'Warning. The file has no viewBox and no complete width and height. Missing values use the browser default of 300 × 150 pixels.'
   - code: SVG_NO_VIEWBOX

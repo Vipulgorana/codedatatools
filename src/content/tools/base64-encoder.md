@@ -33,11 +33,11 @@ options:
     description: Encodes shortly after you stop typing, for text up to 512 KiB.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'Text input contains an unpaired UTF-16 surrogate code unit that cannot be represented in valid UTF-8.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB Base64 Encoder limit (preventing Base64 expansion above 20 MiB).'
+    description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Encoded output would exceed the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
 faq:
   - question: Is Base64 a form of encryption?
     answer: 'No. There is no key, and any decoder can reverse it. Encrypt the data first if it has to stay secret, and use Base64 only to carry the encrypted bytes.'

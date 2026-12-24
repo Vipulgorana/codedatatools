@@ -17,9 +17,11 @@ steps:
 examples:
   - title: Three random identifiers
     input: 'version=v4 count=3'
+    shown: 'UUID version v4, Count 3'
     note: 'The first digit of the third group is always 4, which is the version. The first digit of the fourth group is 8, 9, a or b. The other digits are random.'
   - title: Three time-ordered identifiers
     input: 'version=v7 count=3'
+    shown: 'UUID version v7, Count 3'
     note: 'The first 12 digits are the time in milliseconds, so these three begin almost the same. The version digit is 7.'
 options:
   - name: 'UUID version: v4 (default) or v7'
