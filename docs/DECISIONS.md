@@ -145,7 +145,7 @@ Naming note: display names "Generators" and "Developer Utilities" intentionally 
 Use the Stitch spec pattern (`/json-tools`, `/xml-tools`, `/encoding-tools`, `/text-tools`, …), not mockup variants (`/encoding-decoding`, `/developer-utilities`). Launch categories: `json-tools`, `xml-tools`, `sql-tools`, `encoding-tools`, `html-tools`, `css-tools`, `generator-tools`, `text-tools`, `yaml-tools`, `developer-tools`. Founder to confirm `generator-tools` and `developer-tools` wording.
 
 ## ADR-020 Sitemap and robots generated from the registry — Accepted
-Custom endpoints (`sitemap.xml.ts`, `robots.txt.ts`) instead of a sitemap integration, so inclusion follows `publicationStatus` and `indexable` exactly. `lastmod` was part of this decision until ADR-069 removed it.
+Custom endpoints (`sitemap.xml.ts`, `robots.txt.ts`) instead of a sitemap integration, so inclusion follows `publicationStatus` and `indexable` exactly. `lastmod` was part of this decision until ADR-072 removed it.
 
 ## ADR-021 Test tooling — Accepted
 Vitest (unit/integration), fast-check (property tests for engines; dev-only), Playwright (E2E, Chromium/Firefox/WebKit + mobile emulation), `@axe-core/playwright` (a11y), a custom built-HTML SEO/link checker script (no crawler service).
@@ -692,7 +692,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** The browser's own page search finds only text in the drawn blocks. Values above 2,000 characters are shortened in the result.
 
-## ADR-069 Sitemap entries hold only the address, in groups — Accepted (founder, 2026-12-24)
+## ADR-072 Sitemap entries hold only the address, in groups — Accepted (founder, 2026-12-24)
 
 **Context.** The sitemap gave a `lastmod` for tools, guides and site pages but not for the home, directory and category pages, and `/guides` stood behind the tools. The founder asked for a clean and consistent file.
 

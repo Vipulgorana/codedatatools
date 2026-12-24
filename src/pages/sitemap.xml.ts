@@ -4,7 +4,7 @@ import { sitemapUrls } from '../seo/site-pages';
 const escapeXml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Indexable canonical pages only, each with nothing but its <loc> (SEO.md §6, ADR-069). */
+/** Indexable canonical pages only, each with nothing but its <loc> (SEO.md §6, ADR-072). */
 export const GET: APIRoute = async () => {
   const urls = (await sitemapUrls())
     .map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`)

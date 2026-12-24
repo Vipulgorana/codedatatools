@@ -54,7 +54,7 @@ export function pagePath(file) {
 const CORE_PATHS = ['/', '/tools', '/guides'];
 const INFO_PATHS = ['/about', '/contact', '/privacy', '/terms'];
 
-/** Sitemap order (ADR-069). Categories keep the order they have, which is the registry's. */
+/** Sitemap order (ADR-072). Categories keep the order they have, which is the registry's. */
 function sitemapOrder(locs, toolSlugs) {
   const paths = locs.map((loc) => loc.replace(SITE, ''));
   const isTool = (p) => toolSlugs.includes(p.slice(1));

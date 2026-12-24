@@ -149,7 +149,7 @@ export function infoPage(entry: CollectionEntry<'pages'>): PageSeo {
 }
 
 /**
- * Canonical URLs of the indexable pages, grouped (ADR-069): core pages, categories in registry order,
+ * Canonical URLs of the indexable pages, grouped (ADR-072): core pages, categories in registry order,
  * tools and guides alphabetically by URL, then the site and legal pages.
  */
 export async function sitemapUrls(): Promise<string[]> {

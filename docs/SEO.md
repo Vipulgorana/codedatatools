@@ -67,7 +67,7 @@ All documentation sections, FAQs (as `<details>` whose content is in the DOM eve
 - Links only to published pages (registry validation).
 
 ## 6. Sitemap & robots
-- `/sitemap.xml` generated from registry + content (ADR-020): published & indexable only, absolute canonical URLs without a trailing slash (except the root). Each entry has only a `<loc>` (ADR-069). Order: `/`, `/tools`, `/guides`; categories in registry order; tools by URL; guides by URL; `/about`, `/contact`, `/privacy`, `/terms`. Served as `application/xml; charset=utf-8` (`public/_headers`). `check:seo` checks entries and order, `check:live` the content type. Single file until 50,000 URLs.
+- `/sitemap.xml` generated from registry + content (ADR-020): published & indexable only, absolute canonical URLs without a trailing slash (except the root). Each entry has only a `<loc>` (ADR-072). Order: `/`, `/tools`, `/guides`; categories in registry order; tools by URL; guides by URL; `/about`, `/contact`, `/privacy`, `/terms`. Served as `application/xml; charset=utf-8` (`public/_headers`). `check:seo` checks entries and order, `check:live` the content type. Single file until 50,000 URLs.
 - `/robots.txt` (production):
   ```text
   User-agent: *
