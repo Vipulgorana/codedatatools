@@ -94,7 +94,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 - `connect-src 'self'` restricts connections to the current origin. Workspace processing uses in-memory engine calls or worker messages. Browser tests check that sample user content stays out of requests and storage.
 - Ads will require a looser CSP on tool pages and guide articles. How to do that is still open (ADR-012). Other pages keep this policy.
 
-The local static build also serves `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` from `public/_headers`. HSTS is a deployment step after HTTPS verification (DEPLOYMENT.md §3).
+The local static build also serves `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and `Strict-Transport-Security` from `public/_headers`. HSTS was added on 2026-12-24, after HTTPS worked on the apex and on `www` (DEPLOYMENT.md §4).
 
 ## 8. Security testing
 See TESTING.md §4.4: payload corpus tests (XSS strings rendered as text, `__proto__`, XML/YAML bombs, ReDoS patterns), CSP violation monitoring in E2E (fail on any `securitypolicyviolation` event), network assertion in E2E (no requests other than same-origin static assets during tool use), dependency audit. Checks that apply to every tool are in `tests/unit/security-audit.test.ts` and `tests/e2e-workspace/security-privacy.spec.ts`; results of the Prompt 20 audit are in TESTING.md §25.

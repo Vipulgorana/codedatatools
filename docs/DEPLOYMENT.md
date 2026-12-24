@@ -33,7 +33,7 @@ Build-time env var `PUBLIC_SITE_ENV=production|preview` controls the robots tag,
 ### `_headers`
 `public/_headers` is the source: the security headers from SECURITY.md §7 on every path, `immutable` caching for `/_astro/*`, one week for `/fonts/*` and `/brand/*` (their names are not hashed), and revalidation for `search-index.json`. Preview builds add `X-Robots-Tag: noindex, nofollow` to `/*`.
 
-**HSTS is not in the file yet.** After HTTPS works on the apex and on `www`, add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the `/*` block and to the expected list in `tests/e2e/headers.spec.ts`, then deploy again. Browsers remember it for a year, so do not add it before every subdomain in use serves HTTPS.
+**HSTS** (`max-age=31536000; includeSubDomains`) is in the `/*` block since 2026-12-24, after HTTPS worked on the apex and on `www`. Browsers remember it for a year, so every new subdomain must serve HTTPS from its first day.
 
 HTML, `sitemap.xml` and `robots.txt` use Cloudflare's default, which is `public, max-age=0, must-revalidate`. On the preview, a new deploy and a rollback both showed immediately (2026-12-22).
 
@@ -68,9 +68,11 @@ Run the workflow with target `preview`. Then test the rollback once (§7).
 ### First production deploy
 1. Finish the parts of §10 that do not need the live site.
 2. Run the workflow from `main` with target `production`, the confirmation text, and **the domain is not connected yet** ticked. The Worker now exists but has no public address.
-3. In Cloudflare: open the Worker → Settings → Domains & Routes and add the custom domain `codedatatools.com`. Turn on Always Use HTTPS and add the `www` redirect (§3).
+3. In Cloudflare: open the Worker → **Domains** tab → **Add Domain** and add `codedatatools.com` (older dashboards: Settings → Domains & Routes). Turn on Always Use HTTPS and add the `www` redirect (§3).
 4. Run the workflow again without the tick, so that the live check runs.
 5. Add HSTS (§4) in its own pull request and deploy again.
+
+Steps 2 and 3 were done on 2026-12-24. The domain is registered at Hostinger and its DNS is on Cloudflare (Free plan). The `www` record is a proxied `A` record to the placeholder `192.0.2.1`, which only the redirect rule uses. Cloudflare's Bot Preference Sync must stay off, because it changes `robots.txt` and the live check then fails.
 
 ## 6. Asset versioning & caching
 Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copied with hashed names or versioned paths. HTML never cached long. No service worker.
@@ -108,12 +110,12 @@ Limits: only the 100 most recent versions can be restored, and versions older th
 Search Console (DNS TXT) at first production deploy; submit sitemap. Analytics per ADR-011 (none at launch).
 
 ## 10. Launch checklist (production)
-- [ ] All CI gates green on `main`.
+- [x] All CI gates green on `main` (`4eb6f5b`, 2026-12-24).
 - [ ] Manual device and screen reader checks done (TESTING.md §9): iPhone and screen reader reported done, Windows contrast theme open.
 - [ ] Preview manually reviewed against Stitch screens.
-- [ ] 404 returns 404; `www` and `http` redirect correctly; trailing-slash behaviour matches ADR-015.
+- [x] 404 returns 404; `www` and `http` redirect correctly; trailing-slash behaviour matches ADR-015 (`check:live`, 2026-12-24).
 - [ ] Headers and CSP verified on production (no violations in console), HSTS added.
-- [ ] robots.txt allows crawl; sitemap lists only published pages.
+- [x] robots.txt allows crawl; sitemap lists only published pages (2026-12-24).
 - [x] Privacy policy, terms, about, contact published (`src/content/pages/`, open legal questions: `docs/legal/README.md`).
 - [ ] `security@codedatatools.com` and `support@codedatatools.com` each receive a test message from an outside address, and `/.well-known/security.txt` returns 200.
 - [ ] Rich Results Test run on one tool page, one guide and one category page.

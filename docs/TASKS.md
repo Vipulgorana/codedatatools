@@ -11,7 +11,7 @@ Effort unit: developer-days (d) of ~6 productive hours, one experienced develope
 ## Current state (2026-12-24)
 - **Done:** Prompts 00–19. The registry has 64 tools, 63 published; `html-minifier` is deferred (ADR-042). Nineteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
-- **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
+- **Prompt 23:** `codedatatools.com` is live since 2026-12-24, with the founder's approval. Open: the rest of the launch checklist (DEPLOYMENT.md §10).
 - **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; the ranked build list is at the end of `docs/SEO_RESEARCH.md`.
 
 ## Prompt 00–02 — Discovery, architecture, audit
@@ -115,7 +115,7 @@ Deferrals (RISKS.md D13): HTML Minifier is deferred (ADR-042). JSON Repair and J
 | T1.9b | Production environment, custom domain, `www` redirect, headers, rollback test, launch checklist (DEPLOYMENT.md §10) | T1.9a, Prompts 19–22 | 1–2 d |
 Legal pages final content (RISKS.md Q5) must be complete before the production deploy.
 
-**First preview deployed 2026-12-22, production not deployed.** Prepared: manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** domain and DNS (he will set this up later), Windows contrast check, whether to get a legal review, production approval.
+**First preview deployed 2026-12-22, production deployed 2026-12-24** from commit `4eb6f5b`, after the founder approved the launch and connected the domain. The rest of this note describes 2026-12-22. Prepared: manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** domain and DNS (he will set this up later), Windows contrast check, whether to get a legal review, production approval.
 
 **Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`63` since 2026-12-24, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
 
