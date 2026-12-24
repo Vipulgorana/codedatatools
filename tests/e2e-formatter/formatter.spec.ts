@@ -42,7 +42,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
 
   // Documentation section order, error reference in initial HTML, non-clipping examples, related links
-  const docHeadings = await page.locator('[data-doc="tool"] h2').allInnerTexts();
+  const docHeadings = await page.locator('[data-doc="tool"] article h2').allInnerTexts();
   expect(docHeadings).toEqual([
     'What does JSON Formatter do?',
     'How to format JSON',
@@ -53,13 +53,12 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     'Troubleshooting: JSON that cannot be formatted',
     'Limits and data handling',
     'Frequently asked questions',
-    'Related tools',
-    'Technical references',
+    'References',
   ]);
-  const errorDetails = page.locator('[aria-label="Full error and warning code reference"] details');
+  const errorDetails = page.locator('details[data-messages]');
   await expect(errorDetails).not.toHaveAttribute('open', '');
-  await expect(errorDetails).toContainText('OUTPUT_TOO_LARGE');
-  await expect(errorDetails).toContainText('INPUT_TOO_DEEP');
+  await expect(errorDetails.locator('[data-code=OUTPUT_TOO_LARGE]')).toHaveCount(1);
+  await expect(errorDetails.locator('[data-code=INPUT_TOO_DEEP]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

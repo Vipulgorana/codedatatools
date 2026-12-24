@@ -6,6 +6,7 @@
  */
 import { render } from 'astro:content';
 import { infoEntry, infoPage } from '../../seo/site-pages';
+import { longDate } from '../../lib/long-date';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 interface Props {
@@ -15,12 +16,6 @@ const entry = await infoEntry(Astro.props.id);
 const { title, lead, dateModified } = entry.data;
 const { Content, headings } = await render(entry);
 const sections = headings.filter((h) => h.depth === 2);
-const effective = new Date(`${dateModified}T00:00:00Z`).toLocaleDateString('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 const linkClass =
   'block rounded-sm py-xs text-on-surface-secondary underline-offset-2 hover:text-on-surface hover:underline';
 ---
@@ -36,7 +31,7 @@ const linkClass =
         <div>
           <dt class="text-on-surface-muted">In effect since</dt>
           <dd class="font-medium">
-            <time datetime={dateModified}>{effective}</time>
+            <time datetime={dateModified}>{longDate(dateModified)}</time>
           </dd>
         </div>
         <div>

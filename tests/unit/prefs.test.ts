@@ -4,7 +4,6 @@ import {
   clearRecent,
   FAVORITES_KEY,
   FAVORITES_LIMIT,
-  readDirectoryView,
   readFavorites,
   readRecent,
   RECENT_KEY,
@@ -12,7 +11,6 @@ import {
   recordVisit,
   relativeTime,
   toggleFavorite,
-  writeDirectoryView,
 } from '../../src/lib/prefs';
 import type { StorageLike } from '../../src/lib/theme';
 
@@ -129,15 +127,5 @@ describe('recently used', () => {
       relativeTime(0, 7_200_000),
       relativeTime(0, 172_800_000),
     ]).toEqual(['now', '2m', '2h', '2d']);
-  });
-});
-
-describe('directory view preference', () => {
-  it('defaults to grid and persists list', () => {
-    const s = mem();
-    expect(readDirectoryView(s)).toBe('grid');
-    writeDirectoryView(s, 'list');
-    expect(readDirectoryView(s)).toBe('list');
-    expect(readDirectoryView(mem({ 'cdt:directory': '{"v":1,"view":"table"}' }))).toBe('grid');
   });
 });

@@ -10,8 +10,7 @@ export const categories = [
     id: 'json-tools',
     name: 'JSON Tools',
     icon: 'data_object',
-    intro:
-      'Utilities for JavaScript Object Notation (RFC 8259): formatting, minifying, validating, querying, comparing and converting JSON documents.',
+    intro: 'Read it, fix it, compare it or turn it into something else.',
     shortDescription: 'Format, minify, validate, compare and convert JSON data.',
     seo: {
       title: 'JSON Tools: Format, Validate and Convert',
@@ -20,13 +19,13 @@ export const categories = [
     },
     // Headings retrieved from Stitch screen 6; membership limited to the launch catalogue.
     taskGroups: [
-      { heading: 'Format and Optimize', toolIds: ['json-minifier', 'json-formatter'] },
+      { heading: 'Format and optimize', toolIds: ['json-minifier', 'json-formatter'] },
       {
-        heading: 'Validate and Repair',
+        heading: 'Validate and repair',
         toolIds: ['json-validator', 'json-schema-validator', 'json-repair'],
       },
       {
-        heading: 'View, Edit and Compare',
+        heading: 'View, edit and compare',
         toolIds: ['json-viewer', 'jsonpath-tester', 'json-diff'],
       },
       {
@@ -42,7 +41,7 @@ export const categories = [
           'yaml-to-json',
         ],
       },
-      { heading: 'Generate and Encode', toolIds: ['json-escape', 'json-unescape'] },
+      { heading: 'Generate and encode', toolIds: ['json-escape', 'json-unescape'] },
     ],
   },
   {
@@ -50,7 +49,7 @@ export const categories = [
     name: 'CSV and Excel Tools',
     icon: 'csv',
     intro:
-      'Utilities for moving tables between CSV, Excel workbooks and JSON. Leading zeros, long IDs and dates come out as they went in.',
+      'Move a table between CSV, Excel and JSON without losing a leading zero or the end of a long ID.',
     shortDescription: 'Convert tables between CSV, Excel and JSON.',
     seo: {
       title: 'CSV and Excel Tools: Convert Tables',
@@ -63,7 +62,7 @@ export const categories = [
     name: 'XML Tools',
     icon: 'code',
     intro:
-      'Utilities for XML 1.0 documents: formatting, minifying, viewing them as a tree, checking well-formedness and converting between XML and JSON.',
+      'Make XML readable, find the line with the error, look up an XPath, or change XML into JSON and back.',
     shortDescription: 'Format, minify, view, check and convert XML documents.',
     seo: {
       title: 'XML Tools: Format, View and Validate',
@@ -75,7 +74,8 @@ export const categories = [
     id: 'sql-tools',
     name: 'SQL Tools',
     icon: 'database',
-    intro: 'Utilities for formatting and compacting SQL queries across common database dialects.',
+    intro:
+      'For the query you copied out of a log, and for the one that has to fit on a single line. Works with PostgreSQL, MySQL and SQL Server.',
     shortDescription: 'Format and minify SQL queries.',
     seo: {
       title: 'SQL Tools: Format and Minify Queries',
@@ -88,7 +88,7 @@ export const categories = [
     name: 'Encoding Tools',
     icon: 'swap_horiz',
     intro:
-      'Utilities for converting text and images to and from Base64 (RFC 4648), for percent-encoding (RFC 3986), binary and hex, and for inspecting JSON Web Tokens without verifying them.',
+      'Turn Base64, percent-encoding, hex and binary back into something you can read, or the other way round. You can also look inside a JWT.',
     shortDescription: 'Convert Base64, URLs, binary and hex, and decode JWTs.',
     seo: {
       title: 'Encoding Tools: Base64, URL, Hex and JWT',
@@ -101,7 +101,7 @@ export const categories = [
     name: 'HTML Tools',
     icon: 'web',
     intro:
-      'Utilities for formatting HTML markup, previewing pages, viewing SVG drawings or saving them as PNG, turning Markdown into HTML and converting characters to and from HTML entities.',
+      'Tidy up markup, see how a page, an SVG or a Markdown file looks, and escape characters that would break a page.',
     shortDescription: 'Format and preview HTML, view Markdown and SVG, convert HTML entities.',
     seo: {
       title: 'HTML Tools: Viewer, Formatter and Entities',
@@ -114,7 +114,7 @@ export const categories = [
     name: 'CSS Tools',
     icon: 'palette',
     intro:
-      'Utilities for formatting and minifying CSS stylesheets, and for converting colors between HEX, RGB, HSL and OKLCH.',
+      'Read a minified stylesheet, shrink a finished one, or convert a color between HEX, RGB, HSL and OKLCH.',
     shortDescription: 'Format and minify CSS, and convert colors.',
     seo: {
       title: 'CSS Tools: Format, Minify, Convert Colors',
@@ -127,7 +127,7 @@ export const categories = [
     name: 'Image Tools',
     icon: 'image',
     intro:
-      'Utilities for converting, compressing and resizing JPEG, PNG and WebP images, for putting them into a PDF, and for reading colors from them. The images are processed on your device.',
+      'Convert, shrink and resize pictures, join them into a PDF, or pick a color out of one. Your pictures stay on your device.',
     shortDescription: 'Convert, compress and resize images, and pick colors from them.',
     seo: {
       title: 'Image Tools: Convert, Compress, Resize',
@@ -140,7 +140,7 @@ export const categories = [
     name: 'Generators',
     icon: 'casino',
     intro:
-      'Generators for QR codes, for UUIDs, passwords and random strings, which use the browser’s cryptographically secure random number generator, and for Lorem Ipsum placeholder text.',
+      "QR codes, random values for passwords, keys and test data, and placeholder text for an empty layout. The random numbers come from your browser's secure generator.",
     shortDescription: 'Generate QR codes, UUIDs, passwords, random strings and placeholder text.',
     seo: {
       title: 'Generators: QR Codes, UUIDs, Passwords',
@@ -153,7 +153,7 @@ export const categories = [
     name: 'Text Tools',
     icon: 'text_fields',
     intro:
-      'Utilities for changing text case, counting words and characters, comparing two texts, and removing duplicate lines from a list.',
+      'Count words, change the case of names, find what changed between two texts, or throw out duplicate lines.',
     shortDescription: 'Convert case, count words, compare text and clean up lists.',
     seo: {
       title: 'Text Tools: Word Count, Case and Diff',
@@ -166,7 +166,7 @@ export const categories = [
     name: 'YAML Tools',
     icon: 'tune',
     intro:
-      'Utilities for checking and formatting YAML documents and converting between YAML and JSON.',
+      'Find out why a YAML file is refused, clean up its indentation, or convert it to JSON and back.',
     shortDescription: 'Check and format YAML, and convert between YAML and JSON.',
     seo: {
       title: 'YAML Tools: Validate, Format, Convert',
@@ -179,7 +179,7 @@ export const categories = [
     name: 'Developer Utilities',
     icon: 'terminal',
     intro:
-      'Utilities for testing JavaScript regular expressions, converting Unix timestamps and number bases, explaining cron schedules, turning curl commands into code, and working out subnets, file permissions and hashes.',
+      "Try out a regular expression, read a cron line or a Unix timestamp, turn a curl command into code, work out a subnet, or check a file's hash.",
     shortDescription:
       'Test regular expressions, convert timestamps and curl commands, calculate subnets and hashes.',
     seo: {
