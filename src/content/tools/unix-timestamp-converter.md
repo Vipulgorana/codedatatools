@@ -68,6 +68,7 @@ relatedGuideIds:
   - unix-timestamps
   - uuid-v4-vs-v7
   - read-cron-expressions
+  - date-off-by-one-day
 review:
   status: approved
   reviewer: Founder

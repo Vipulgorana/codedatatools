@@ -294,6 +294,8 @@
     color: var(--cdt-on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* The mono font joins signs such as |- and != into one. Code has to show what is typed. */
+    font-variant-ligatures: no-contextual;
     /* WCAG 2.4.11: keep focused elements clear of the 60px sticky header (Prompt 07). */
     scroll-padding-top: 72px;
   }

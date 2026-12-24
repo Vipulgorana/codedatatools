@@ -84,7 +84,7 @@ function Hint({ id, label, text }: { id: string; label: string; text: string }) 
         type="button"
         aria-label={`About ${label}`}
         aria-describedby={id}
-        className="inline-flex size-6 cursor-help items-center justify-center rounded-full text-on-surface-secondary hover:text-on-surface"
+        className="inline-flex size-6 pointer-coarse:size-11 cursor-help items-center justify-center rounded-full text-on-surface-secondary hover:text-on-surface"
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onClick={() => setOpen(true)}

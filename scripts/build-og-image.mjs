@@ -147,6 +147,12 @@ const CAPTURES = {
 
 // The same for each guide, with input that shows what the guide is about.
 const GUIDE_CAPTURES = {
+  'a4-size-in-pixels': {
+    tool: 'images-to-pdf',
+    sample: true,
+    result: 'Images to PDF workspace',
+    narrow: true,
+  },
   'base64-is-not-encryption': {
     tool: 'base64-decoder',
     input: Buffer.from(
@@ -154,6 +160,12 @@ const GUIDE_CAPTURES = {
     ).toString('base64'),
     run: 'Decode Base64',
     result: 'Decoded output',
+  },
+  'cidr-subnet-sizes': {
+    tool: 'subnet-calculator',
+    field: '10.0.2.0/22',
+    list: true,
+    narrow: 520,
   },
   'css-color-formats': {
     tool: 'color-converter',
@@ -168,6 +180,19 @@ const GUIDE_CAPTURES = {
     run: 'Minify CSS',
     result: 'Minified CSS',
     narrow: true,
+  },
+  'csv-excel-leading-zeros': {
+    tool: 'csv-to-json',
+    input: 'zip,order_id,sku\n01234,7203685477580712345,3E10\n00501,7203685477580712346,A-17\n',
+    run: 'Convert to JSON',
+    result: 'JSON output',
+  },
+  'date-off-by-one-day': {
+    tool: 'unix-timestamp-converter',
+    field: '2026-03-05',
+    run: 'Convert Timestamp',
+    list: true,
+    narrow: 520,
   },
   'escape-html': {
     tool: 'html-entity-encoder',
@@ -188,11 +213,42 @@ const GUIDE_CAPTURES = {
     run: 'Validate XML',
     result: 'Input XML',
   },
+  'garbled-characters': {
+    tool: 'hex-to-text',
+    input: '43 61 66 C3 A9 20 E2 80 93 20 69 74 E2 80 99 73 20 35 20 E2 82 AC',
+    run: 'Convert',
+    result: 'Result',
+    narrow: true,
+  },
   'image-formats': {
     tool: 'image-converter',
     sample: true,
     result: 'Image Converter workspace',
     narrow: true,
+  },
+  'inline-images-base64': {
+    tool: 'image-to-base64',
+    sample: true,
+    run: 'Convert to Base64',
+    result: 'Base64 output',
+    narrow: true,
+  },
+  'invisible-characters': {
+    tool: 'remove-duplicate-lines',
+    // The third line ends with a zero-width space.
+    input: 'ada@example.com\ngrace@example.com\nada@example.com\u200b\nlinus@example.com\n',
+    run: 'Clean up lines',
+    result: 'Result',
+    narrow: true,
+  },
+  'json-lines': {
+    tool: 'json-viewer',
+    input:
+      '{"id":1,"event":"view","user":"ada"}\n{"id":2,"event":"buy","user":"grace"}\n{"id":3,"event":"view","user":"linus"}\n',
+    run: 'View JSON Tree',
+    result: 'JSON structure tree',
+    narrow: true,
+    parent: true,
   },
   'json-minification': {
     tool: 'json-minifier',
@@ -220,6 +276,20 @@ const GUIDE_CAPTURES = {
     run: 'Format JSON',
     result: 'Formatted output',
   },
+  'line-endings-crlf-lf': {
+    tool: 'hex-to-text',
+    input: '23 21 2F 62 69 6E 2F 62 61 73 68 0D 0A 65 63 68 6F 20 68 69 0D 0A',
+    run: 'Convert',
+    result: 'Result',
+    narrow: true,
+  },
+  'markdown-line-breaks': {
+    tool: 'markdown-viewer',
+    input:
+      'Pack 4\\\nShelf 12\n\n| Day | Opening hours |\n| --- | --- |\n| Saturday | 9:00 to 12:00<br>14:00 to 18:00 |\n',
+    result: 'Markdown Viewer workspace',
+    narrow: true,
+  },
   'open-json-file': {
     tool: 'json-viewer',
     input:
@@ -242,12 +312,25 @@ const GUIDE_CAPTURES = {
     list: true,
     narrow: 520,
   },
+  'regex-different-languages': {
+    tool: 'regex-tester',
+    run: 'Test Regex',
+    result: 'Matches and capture groups',
+    narrow: true,
+    parent: true,
+  },
   'sql-quotes': {
     tool: 'sql-formatter',
     input:
       "select id, name from customers where name = 'O''Brien' and city = 'London' order by name;",
     run: 'Format SQL',
     result: 'Formatted SQL',
+  },
+  'svg-not-showing': {
+    tool: 'svg-viewer',
+    sample: true,
+    result: 'SVG Viewer workspace',
+    narrow: true,
   },
   'unix-timestamps': {
     tool: 'unix-timestamp-converter',
@@ -275,6 +358,13 @@ const GUIDE_CAPTURES = {
     run: 'Generate Hash',
     result: 'Hash',
     narrow: true,
+  },
+  'yaml-multiline-strings': {
+    tool: 'yaml-to-json',
+    input:
+      'pipe: |\n  npm ci\n  npm test\nfolded: >\n  npm ci\n  npm test\nno_break_at_end: |-\n  npm ci\n  npm test\n',
+    run: 'Convert to JSON',
+    result: 'Output JSON',
   },
 };
 
