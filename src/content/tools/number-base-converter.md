@@ -58,6 +58,7 @@ faq:
     answer: 'No. This page writes one number with the digits 0 to 9 and then letters. Base32 encoding turns bytes into text and uses a different alphabet.'
 relatedGuideIds:
   - large-numbers-in-json
+  - cidr-subnet-sizes
 review:
   status: approved
   reviewer: Founder

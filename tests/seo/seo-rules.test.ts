@@ -127,6 +127,13 @@ describe('SEO rules (built-output checker)', () => {
     ).toMatch(/duplicate title/);
   });
 
+  it('reads a meta tag whose content has a ">"', () => {
+    const errors = run(
+      mutate('tools.html', (s) => s.replaceAll('content="All', 'content="How | and > work. All')),
+    );
+    expect(errors).toBe('');
+  });
+
   it('ignores markup inside a sample input attribute, but not a second real title', () => {
     const add = (html: string) =>
       run(mutate('tools.html', (s) => s.replace('</body>', `${html}</body>`)));

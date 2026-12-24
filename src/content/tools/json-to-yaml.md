@@ -80,6 +80,7 @@ relatedGuideIds:
   - json-vs-yaml
   - large-numbers-in-json
   - fix-invalid-json
+  - yaml-multiline-strings
 review:
   status: approved
   reviewer: Founder

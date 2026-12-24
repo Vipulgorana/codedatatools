@@ -96,6 +96,7 @@ relatedGuideIds:
   - open-json-file
   - fix-invalid-json
   - large-numbers-in-json
+  - garbled-characters
 review:
   status: approved
   reviewer: Founder

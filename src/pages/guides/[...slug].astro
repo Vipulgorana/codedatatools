@@ -38,6 +38,16 @@ const relatedTools: ToolDefinition[] = guide
       .map((id) => registry.tools.find((t) => t.id === id))
       .filter((t): t is ToolDefinition => t !== undefined && isPublished(t))
   : [];
+/** Guides that share the most tools come first, then the others on the same topic. */
+const sharedTools = (g: CollectionEntry<'guides'>) =>
+  g.data.relatedToolIds.filter((id) => guide?.data.relatedToolIds.includes(id)).length;
+const moreGuides = guide
+  ? guides
+      .filter((g) => g.id !== guide.id && (sharedTools(g) > 0 || g.data.topic === guide.data.topic))
+      .sort((a, b) => sharedTools(b) - sharedTools(a))
+      .slice(0, 4)
+      .map((g) => ({ slug: g.id, ...g.data }))
+  : [];
 ---
 
 <BaseLayout seo={seo} width="article">
@@ -56,10 +66,18 @@ const relatedTools: ToolDefinition[] = guide
           <ToolGrid tools={relatedTools} columns={2} favoritable={false} dense />
         </section>
       )}
+      {moreGuides.length > 0 && (
+        <section class="mt-lg flex flex-col gap-md" aria-labelledby="more-guides">
+          <h2 id="more-guides" class="text-headline-md">
+            More guides
+          </h2>
+          <GuideList guides={moreGuides} columns={2} />
+        </section>
+      )}
     </article>
   ) : (
     <>
-      <h1 class="text-headline-lg-mobile md:text-headline-lg">Technical Guides</h1>
+      <h1 class="text-headline-lg-mobile md:text-headline-lg">Guides</h1>
       {groupGuides(guides.map((g) => ({ slug: g.id, ...g.data }))).map((topic) => (
         <section class="flex flex-col gap-md" aria-labelledby={`topic-${topic.id}`}>
           <h2 id={`topic-${topic.id}`} class="text-headline-md">

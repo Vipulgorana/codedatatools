@@ -84,6 +84,7 @@ faq:
     answer: 'No. Save the sheet as CSV UTF-8 in your spreadsheet program first.'
 relatedGuideIds:
   - large-numbers-in-json
+  - garbled-characters
 review:
   status: approved
   reviewer: Founder

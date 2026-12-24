@@ -1,9 +1,10 @@
 /** Headings of the guides index, in display order. A guide names its topic in its front matter. */
 export const GUIDE_TOPICS = {
   data: 'JSON, YAML and XML',
+  text: 'Text and characters',
   code: 'HTML, CSS and SQL',
   security: 'Encoding and security',
-  time: 'Times, schedules and IDs',
+  time: 'Times, IDs and networks',
   images: 'Images and colors',
 } as const;
 

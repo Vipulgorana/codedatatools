@@ -142,6 +142,12 @@ const CAPTURES = {
 
 // The same for each guide, with input that shows what the guide is about.
 const GUIDE_CAPTURES = {
+  'a4-size-in-pixels': {
+    tool: 'images-to-pdf',
+    sample: true,
+    result: 'Images to PDF workspace',
+    narrow: true,
+  },
   'base64-is-not-encryption': {
     tool: 'base64-decoder',
     input: Buffer.from(
@@ -149,6 +155,12 @@ const GUIDE_CAPTURES = {
     ).toString('base64'),
     run: 'Decode Base64',
     result: 'Decoded output',
+  },
+  'cidr-subnet-sizes': {
+    tool: 'subnet-calculator',
+    field: '10.0.2.0/22',
+    list: true,
+    narrow: 520,
   },
   'css-color-formats': {
     tool: 'color-converter',
@@ -182,6 +194,13 @@ const GUIDE_CAPTURES = {
       '<order id="1042">\n  <company>Tom & Jerry</company>\n  <item>Keyboard</item>\n  <total>49.90</total>\n</order>',
     run: 'Validate XML',
     result: 'Input XML',
+  },
+  'garbled-characters': {
+    tool: 'hex-to-text',
+    input: '43 61 66 C3 A9 20 E2 80 93 20 69 74 E2 80 99 73 20 35 20 E2 82 AC',
+    run: 'Convert',
+    result: 'Result',
+    narrow: true,
   },
   'image-formats': {
     tool: 'image-converter',
@@ -270,6 +289,13 @@ const GUIDE_CAPTURES = {
     run: 'Generate Hash',
     result: 'Hash',
     narrow: true,
+  },
+  'yaml-multiline-strings': {
+    tool: 'yaml-to-json',
+    input:
+      'pipe: |\n  npm ci\n  npm test\nfolded: >\n  npm ci\n  npm test\nno_break_at_end: |-\n  npm ci\n  npm test\n',
+    run: 'Convert to JSON',
+    result: 'Output JSON',
   },
 };
 

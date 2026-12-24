@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { GUIDES, expect, test } from './fixtures';
 
 /** Preview builds carry a noindex tag. Production builds must not (PUBLIC_SITE_ENV, SEO.md §2). */
 async function expectRobotsTag(page: Page) {
@@ -8,7 +8,7 @@ async function expectRobotsTag(page: Page) {
   else await expect(robots).toHaveAttribute('content', /noindex/);
 }
 
-/** Production build (real registry: 63 published tools + 19 guides; one tool is a draft). */
+/** Production build (real registry: 63 published tools and all guides; one tool is a draft). */
 test.describe('discovery pages — published catalogue', () => {
   test('homepage: approved hero, every tool linked under 11 categories, four guides, robots tag', async ({
     page,
@@ -128,16 +128,16 @@ test.describe('discovery pages — published catalogue', () => {
     await page.goto('/guides');
     await expect(page.locator('main h2')).toHaveText([
       'JSON, YAML and XML',
+      'Text and characters',
       'HTML, CSS and SQL',
       'Encoding and security',
-      'Times, schedules and IDs',
+      'Times, IDs and networks',
       'Images and colors',
     ]);
     const links = await page
       .locator('main section a[href^="/guides/"]')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-    expect(links).toHaveLength(19);
-    expect(new Set(links).size).toBe(19);
+    expect(links.sort()).toEqual([...GUIDES].sort());
   });
 
   test('discovery and guide pages load no React runtime, dev toolbar, or third-party resources', async ({

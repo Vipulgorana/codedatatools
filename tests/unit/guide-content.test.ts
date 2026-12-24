@@ -8,6 +8,7 @@ import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
 import { engine as formatSql } from '../../src/engines/sql-format';
 import { engine as minifySql } from '../../src/engines/sql-minify';
+import { engine as formatYaml } from '../../src/engines/yaml-format';
 import { engine as validateYaml } from '../../src/engines/yaml-validate';
 import { engine as diff } from '../../src/engines/json-diff';
 import { engine as hash } from '../../src/engines/hash-generate';
@@ -26,6 +27,9 @@ import { engine as encodeUrl } from '../../src/engines/url-encode';
 import { engine as validateXml } from '../../src/engines/xml-validate';
 import { engine as fromYaml } from '../../src/engines/yaml-to-json';
 import { engine as validate } from '../../src/engines/json-validate';
+import { engine as hex } from '../../src/engines/hex-text';
+import { calculateSubnet, type SubnetData } from '../../src/engines/subnet';
+import { layoutPage } from '../../src/engines/pdf-images';
 
 async function guide(id: string) {
   const body = (await getEntry('guides', id))?.body;
@@ -565,5 +569,128 @@ describe('css-color-formats', () => {
     expect(shades).toHaveLength(3);
     for (const shade of shades)
       expect((convertColor(shade).data as ColorData).notes, shade).toEqual([]);
+  });
+});
+
+describe('garbled-characters', () => {
+  /** What a reader sees when UTF-8 bytes are taken for Windows-1252. */
+  const garble = (text: string) => new TextDecoder('windows-1252').decode(Buffer.from(text));
+
+  it('names the right character for each garbled one', async () => {
+    const body = await guide('garbled-characters');
+    const rows = [...body.matchAll(/^\| `(\S+)` \| (\S+)(?: \([a-z ]+\))? \|$/gm)];
+    expect(rows).toHaveLength(10);
+    for (const [, seen, was = ''] of rows) expect(garble(was), was).toBe(seen);
+    expect(garble('\u00a0')).toBe('Â\u00a0');
+    expect(garble('Café – it’s 5 €')).toBe('CafÃ© â€“ itâ€™s 5 â‚¬');
+    expect(body).toContain('`CafÃ© â€“ itâ€™s 5 â‚¬`');
+    expect(new TextDecoder('macintosh').decode(Buffer.from('é'))).toBe('√©');
+    expect(garble(garble('Café'))).toBe('CafÃƒÂ©');
+  });
+
+  it('tells damaged text from text that is only shown wrong', async () => {
+    const body = await guide('garbled-characters');
+    for (const [text, bytes] of [
+      ['é', 'c3 a9'],
+      ['Ã©', 'c3 83 c2 a9'],
+    ] as const) {
+      expect(hex(text, { direction: 'to-hex', separator: 'space' }, ctx).output).toBe(bytes);
+      expect(body).toContain(`\`${bytes}\``);
+    }
+  });
+});
+
+describe('yaml-multiline-strings', () => {
+  const read = (yaml: string) => JSON.parse(fromYaml(yaml, undefined, ctx).output ?? '') as unknown;
+
+  it('gives the text each sign produces', async () => {
+    const body = await guide('yaml-multiline-strings');
+    const rows = [...body.matchAll(/^\| `text: (\S+)` \| `(.+)` \|$/gm)];
+    expect(rows).toHaveLength(4);
+    for (const [, sign = '', result = ''] of rows)
+      expect(read(`text: ${sign.replace('\\', '')}\n  one\n  two\n`), sign).toEqual({
+        text: result.replaceAll('\\n', '\n'),
+      });
+    expect(read('text: one\n  two\n')).toEqual({ text: 'one two' });
+    expect(read('text: |+\n  one\n\nnext: 1\n')).toEqual({ text: 'one\n\n', next: 1 });
+  });
+
+  it('describes its examples correctly', async () => {
+    const body = await guide('yaml-multiline-strings');
+    const blocks = [...body.matchAll(/```yaml\n([\s\S]*?)\n```/g)].map((m) => read(`${m[1]}\n`));
+    expect(blocks).toEqual([
+      { text: 'one\ntwo\n' },
+      { run: 'npm ci npm test\n' },
+      { help: 'Usage:\n  run --all\n  run --one\nDone.\n' },
+      { code: '  return total\n}\n' },
+      { message: 'First line, still the first line.\nSecond line.' },
+    ]);
+  });
+
+  it('is right about indentation, comments, tabs and our tools', () => {
+    expect(fromYaml('text: |\n    code\n  text\n', undefined, ctx).ok).toBe(false);
+    expect(read('run: | # note\n  echo # text\n')).toEqual({ run: 'echo # text\n' });
+    expect(validateYaml('text: |\n\tone\n', undefined, ctx).diagnostics[0]?.line).toBe(2);
+    expect(formatYaml('a: >-\n   one\n   two\n', undefined, ctx).output).toContain('a: >-');
+    expect(toYaml('{"a":"one\\ntwo\\n"}', undefined, ctx).output).toContain('a: |');
+  });
+});
+
+describe('cidr-subnet-sizes', () => {
+  const subnet = (text: string) =>
+    Object.fromEntries(
+      (calculateSubnet(text).data as SubnetData).rows.map((r) => [r.id, r.value]),
+    ) as Record<string, string>;
+
+  it('has the masks and counts of the calculator', async () => {
+    const body = await guide('cidr-subnet-sizes');
+    const rows = [...body.matchAll(/^\| \/(\d+) \| ([\d.]+) \| ([\d,]+) \| ([\d,]+) \|$/gm)];
+    expect(rows).toHaveLength(19);
+    for (const [, prefix, mask, total, usable] of rows)
+      expect(subnet(`10.0.0.0/${prefix}`), prefix).toMatchObject({ mask, total, usable });
+  });
+
+  it('finds the networks named in the text', () => {
+    expect(subnet('192.168.1.100/26').cidr).toBe('192.168.1.64/26');
+    expect(subnet('10.0.2.0/22').cidr).toBe('10.0.0.0/22');
+    expect(subnet('172.31.255.255/32').type).toContain('Private');
+    expect(subnet('172.32.0.1/32').type).toBe('Public');
+  });
+});
+
+describe('a4-size-in-pixels', () => {
+  const MM = {
+    A3: [297, 420],
+    A4: [210, 297],
+    A5: [148, 210],
+    'US Letter': [215.9, 279.4],
+    'US Legal': [215.9, 355.6],
+  };
+
+  it('calculates every size in the table', async () => {
+    const body = await guide('a4-size-in-pixels');
+    for (const [name, sides] of Object.entries(MM)) {
+      const cells = [96, 150, 200, 300].map((dpi) =>
+        sides.map((mm) => Math.round((mm / 25.4) * dpi)).join(' × '),
+      );
+      expect(body).toContain(`| ${name} | ${cells.join(' | ')} |`);
+    }
+    expect([35, 45].map((mm) => Math.round((mm / 25.4) * 300))).toEqual([413, 531]);
+  });
+
+  it('gives the dpi that Images to PDF arrives at', async () => {
+    const body = await guide('a4-size-in-pixels');
+    const dpi = (width: number, height: number) =>
+      (width /
+        layoutPage(width, height, { page: 'a4', orientation: 'auto', margin: 'none' }).image
+          .width) *
+      72;
+    // The whole photo has to fit, so it is a little smaller than the page and has more dpi.
+    expect(dpi(4032, 3024)).toBeGreaterThan(345);
+    expect(Math.round(4032 / (297 / 25.4))).toBe(345);
+    expect(body).toContain('about 345 dpi');
+    expect(Math.round(dpi(1920, 1080))).toBe(164);
+    expect(Math.round(dpi(2000, 1414) / 10)).toBe(17);
+    expect(Math.round(4032 / (420 / 25.4))).toBe(244);
   });
 });
