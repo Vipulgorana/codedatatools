@@ -51,7 +51,7 @@ faq:
     answer: 'It is length multiplied by the base-2 logarithm of the set size. 16 characters from the full set of 88 give about 103 bits. Requiring each type lowers the true figure very slightly.'
   - question: Are old passwords kept anywhere?
     answer: 'No history is saved. If you leave the page before copying one, it is gone.'
-relatedGuideIds: [password-length]
+relatedGuideIds: [password-length, md5-sha1-sha256]
 review:
   status: approved
   reviewer: Founder

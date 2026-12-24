@@ -54,7 +54,7 @@ faq:
     answer: 'It is made for CSS. Syntax that only a preprocessor understands may be laid out wrongly, for example line comments that start with two slashes.'
   - question: Is sorting properties an option?
     answer: 'No. Reordering can change the result when shorthand and longhand properties overlap.'
-relatedGuideIds: [css-minify-gzip]
+relatedGuideIds: [css-minify-gzip, html-whitespace]
 review:
   status: approved
   reviewer: Founder

@@ -53,7 +53,7 @@ faq:
     answer: 'Up to 2,953 bytes at Low, or 7,089 characters if there are only digits. In practice, stay under about 300 characters or people will have to hold their phone very still.'
   - question: Is the Wi-Fi password hidden in the code?
     answer: 'No. Anyone who scans or photographs it can read the password as text, so use a guest network.'
-relatedGuideIds: []
+relatedGuideIds: [qr-code-logo-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

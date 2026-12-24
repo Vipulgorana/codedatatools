@@ -183,6 +183,7 @@ export function guideSeo(o: {
   env?: SiteEnv | undefined;
 }): PageSeo {
   const path = `/guides/${o.slug}`;
+  const image = guideSocialImage(o.slug, o.title);
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Guides', path: '/guides' },
@@ -193,7 +194,7 @@ export function guideSeo(o: {
     { title: o.title, description: o.description, path, ready: o.ready, env: o.env },
     {
       ogType: 'article',
-      image: guideSocialImage(o.slug, o.title),
+      image,
       breadcrumb: crumbs,
       jsonLd: [
         breadcrumbList(crumbs),
@@ -201,6 +202,7 @@ export function guideSeo(o: {
           headline: o.title,
           description: o.description,
           path,
+          image: image.url,
           datePublished: o.datePublished,
           dateModified: o.dateModified,
         }),

@@ -72,6 +72,7 @@ relatedGuideIds:
   - fix-invalid-json
   - large-numbers-in-json
   - json-lines
+  - jsonpath-differences
 review:
   status: approved
   reviewer: Founder

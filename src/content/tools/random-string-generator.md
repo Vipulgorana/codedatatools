@@ -44,7 +44,7 @@ faq:
     answer: 'At least 128 bits is a common target. The page shows a warning below that.'
   - question: Why is my repeated letter not more frequent?
     answer: 'Duplicates in a custom alphabet are removed before drawing, so each distinct character has the same chance.'
-relatedGuideIds: [password-length, uuid-v4-vs-v7]
+relatedGuideIds: [password-length, uuid-v4-vs-v7, md5-sha1-sha256]
 review:
   status: approved
   reviewer: Founder

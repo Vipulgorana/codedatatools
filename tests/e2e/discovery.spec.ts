@@ -130,9 +130,9 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('main h2')).toHaveText([
       'JSON, YAML and XML',
       'Text and characters',
-      'HTML, CSS and SQL',
+      'Web pages, code and SQL',
       'Encoding and security',
-      'Times, IDs and networks',
+      'Times, IDs and servers',
       'Images and colors',
     ]);
     const links = await page

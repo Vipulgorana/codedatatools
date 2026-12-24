@@ -40,7 +40,7 @@ faq:
     answer: 'By the browser rules for sentence breaks, so abbreviations such as "Dr." can add one. That''s why the figure is marked as approximate.'
   - question: What is a paragraph here?
     answer: 'A block of text separated from the next by at least one empty line.'
-relatedGuideIds: []
+relatedGuideIds: [character-count]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

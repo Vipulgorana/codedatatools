@@ -59,6 +59,7 @@ faq:
 relatedGuideIds:
   - large-numbers-in-json
   - cidr-subnet-sizes
+  - chmod-644-755
 review:
   status: approved
   reviewer: Founder
