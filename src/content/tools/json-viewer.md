@@ -23,17 +23,17 @@ examples:
     note: 'A key with a hyphen, a space or a digit at the start cannot follow a dot, so its path uses brackets and quotes.'
 errorReference:
   - code: INPUT_TOO_COMPLEX
-    description: 'Document exceeds the 500,000-node viewer limit.'
+    description: 'The document has more than 500,000 values.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting depth exceeds the 2,500-level viewer limit.'
+    description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB limit and was not processed.'
+    description: 'The input is larger than 10 MiB.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. The records are shown as the items of one array.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (tree still built). Repeated member names stay visible in original order and are badged as duplicates.'
+    description: 'Warning. A key repeats in one object. Both entries are shown and marked as duplicates.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains a broken (unpaired) UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Unexpected token or unsupported whitespace outside strings.'
   - code: JSON_UNEXPECTED_END
@@ -47,13 +47,13 @@ errorReference:
   - code: JSON_EXPECTED_KEY
     description: 'Object keys must use double quotes.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid RFC 8259 number literal.'
+    description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
     description: 'Invalid backslash escape sequence.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'Unescaped ASCII control character inside a string.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing quote on a string literal.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON forbids comments.'
   - code: JSON_TRAILING_CONTENT

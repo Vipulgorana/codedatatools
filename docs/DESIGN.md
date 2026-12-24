@@ -36,7 +36,7 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 | 12 | JSON Minifier — "Ad-Free State" (canvas label) / "Ad-Unavailable State" (HTML title) | `node_17140102490084504978` | 1280×2710 | ad slot state=unavailable — **a component state, not a route or plan** |
 
 ## 2. Design principles [R]
-"Less interface. More utility." Technical minimalism: 1px structural borders, neutral surfaces, monospace workspaces, restrained mint brand accent, blue for interaction. **Explicitly excluded:** gradients, glassmorphism/backdrop blur, decorative illustrations, oversized heroes, colourful per-tool icons, repetitive promotional messaging.
+Technical minimalism: 1px structural borders, neutral surfaces, monospace workspaces, restrained mint brand accent, blue for interaction. **Explicitly excluded:** gradients, glassmorphism/backdrop blur, decorative illustrations, oversized heroes, colourful per-tool icons, repetitive promotional messaging.
 
 ## 3. Tokens
 

@@ -48,19 +48,19 @@ errorReference:
   - code: DIFF_RIGHT_INVALID
     description: 'The right document is not valid JSON. The message gives the line and column.'
   - code: DIFF_OUTPUT_TRUNCATED
-    description: 'Warning (comparison still shown). There are more than 25,000 differences. All are counted and marked in the documents, but the list and the arrow buttons cover only the first 25,000.'
+    description: 'Warning. There are more than 25,000 differences. All are counted and marked in the documents, but the list and the arrow buttons cover only the first 25,000.'
   - code: PATCH_REPEATED_NAME
     description: 'Only for JSON Patch. An object uses the same name twice, and a patch cannot say which of the two it means.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (comparison still produced). Duplicate object keys are paired by occurrence order (for example, key vs key (2)) with an explicit warning.'
+    description: 'Warning. A key repeats in one object. The first is compared with the first, the second with the second, and so on. The second is shown as key (2).'
   - code: INPUT_TOO_COMPLEX
-    description: 'One side exceeds the 200,000-node AST cap.'
+    description: 'One side has more than 200,000 values.'
   - code: INPUT_TOO_DEEP
-    description: 'One side exceeds the 1,000-level nesting limit.'
+    description: 'One side is nested more than 1,000 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Combined inputs exceed the 10 MiB limit and were not compared.'
+    description: 'The two texts together are larger than 10 MiB, so they were not compared.'
   - code: INPUT_INVALID_UNICODE
-    description: 'One side contains a broken (unpaired) UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Unexpected character or unsupported space outside string quotes.'
   - code: JSON_UNEXPECTED_END
@@ -74,13 +74,13 @@ errorReference:
   - code: JSON_EXPECTED_KEY
     description: 'Object keys must use double quotes.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid RFC 8259 number literal.'
+    description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
     description: 'Invalid backslash escape sequence.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'Unescaped ASCII control character inside a string.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing quote on a string literal.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON forbids comments.'
   - code: JSON_TRAILING_CONTENT

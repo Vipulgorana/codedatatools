@@ -1,5 +1,13 @@
 ---
-definition: See and download the image inside a Base64 string. Base64 to Image accepts plain Base64, a data URI, an <img> tag or a CSS url() rule, works out the real format from the decoded bytes and saves the file with the matching extension.
+headings:
+  definition: What can you paste to get the image back?
+  steps: How to turn Base64 into an image
+  examples: A PNG icon and a spacer GIF
+  options: Showing the image as you paste
+definition: |-
+  Plain Base64, a data URI, a whole <img> tag or a CSS rule with url() in it. You don't have to cut the string out first.
+
+  The format comes from the decoded data and not from the label, so a PNG that claims to be a JPEG is still saved as .png.
 steps:
   - Paste the text into Input Base64 or data URI, upload a text file, or click Sample.
   - Click Convert to Image or press Ctrl/⌘+Enter.
@@ -54,28 +62,26 @@ faq:
 relatedGuideIds: []
 review:
   status: approved
-  reviewer: Founder
-  date: 2026-12-23
+  reviewer: Standing permission, text not read by the founder yet
+  date: 2026-12-24
 ---
 
-## Common use cases
+## If the text holds more than one image
 
-- Looking at an image from an API response, a log entry or a database field.
-- Getting an icon out of a stylesheet or a saved HTML page.
-- Checking whether a data URI is labelled with the correct type.
+Only the first one is converted. The page looks for the first `data:` address and reads up to the closing quote or bracket, so to get the third icon out of a stylesheet, paste that rule alone. If there is no `data:` address, the whole text is treated as Base64. Line breaks and spaces don't matter, and URL-safe Base64 works too.
 
-## What happens to the input
+## Base64 image troubleshooting
 
-The tool looks for the first `data:` address and reads up to the closing quote, bracket or angle bracket. If there is none, the whole text is treated as Base64. Line breaks and spaces are ignored, and both the standard and the URL-safe alphabet are accepted.
+**The data URI is not Base64.** An address such as `data:image/svg+xml,%3Csvg…` is percent-encoded. The [URL Decoder](/url-decoder) gives you the SVG code.
 
-## Common errors and troubleshooting
+**An invalid character is reported.** If you copied the text out of JSON, slashes may be written as `\/`. Remove the backslashes, or parse the JSON first.
 
-- **The data URI is not Base64:** Decode an address such as `data:image/svg+xml,%3Csvg…` with URL Decoder to get the SVG code.
-- **An invalid character is reported:** JSON may write a slash as `\/`. Remove the backslashes, or parse the JSON first.
-- **The data is not an image:** Text that starts with `JVBERi0` is a PDF, and `UEsDB` is a ZIP or Office file. Base64 Decoder can save both.
-- **The browser cannot show the image:** The first bytes are correct, but later data is damaged or missing.
+**The data is not an image.** Text that starts with `JVBERi0` is a PDF, and `UEsDB` is a ZIP or Office file. The [Base64 Decoder](/base64-decoder) can save both.
 
-## Limits and resource protection
+**The browser cannot show the image.** The first bytes are correct, but something later in the data is damaged or missing.
 
-- Up to `15 MiB` of text is accepted, which is an image of about `11 MiB`. Above `128 KiB` the work runs in a Web Worker with **Cancel** and a `30 s` timeout.
-- There is no preview above 50 million pixels, because a small file can claim a huge size and use up the memory of the browser. You can still download it.
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+You can paste up to `15 MiB` of text, which is an image of about `11 MiB`. Text above `128 KiB` is decoded in the background, where you can cancel it and where it stops after `30 s`.
+
+Images above 50 million pixels get no preview, because a tiny file can claim a huge size and use up your browser's memory. You can still download them. The image is not sent to our servers.

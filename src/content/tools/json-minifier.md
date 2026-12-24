@@ -32,7 +32,7 @@ examples:
     note: Both timeout entries are kept. Many parsers silently use the last one, so decide which value you want and delete the other.
 errorReference:
   - code: JSON_TRAILING_COMMA
-    description: 'Comma immediately before } or ]. Remove the trailing comma manually or use the undoable Remove trailing comma action in the error banner.'
+    description: 'A comma stands right before } or ]. Delete it yourself or select Remove trailing comma in the error message, which you can undo.'
   - code: JSON_MISSING_COMMA
     description: 'Missing , between array items or object members, or an unexpected token after a value.'
   - code: JSON_MISSING_COLON
@@ -50,23 +50,23 @@ errorReference:
   - code: JSON_UNEXPECTED_END
     description: 'Input ended before completing a value, object } or array ].'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'RFC 8259 JSON forbids // and /* ... */ comments. Remove comments from the input before minifying.'
+    description: 'JSON has no // or /* ... */ comments. Remove them before minifying.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Stray character or non-standard whitespace (such as NBSP U+00A0 or U+2028) outside string literals.'
+    description: 'There is an unexpected character or a special space (such as U+00A0 or U+2028) outside a string.'
   - code: JSON_TRAILING_CONTENT
     description: 'More than one root JSON value was supplied. Files with one value per line (JSON Lines, NDJSON) are accepted.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line (JSON Lines). Each record is minified and stays on its own line.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (output still produced). Two members in the same object decode to the same key name; both remain in original order.'
+    description: 'Warning. The same key appears twice in one object. Both entries are kept, in the same order.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Pasted text contains an unescaped, unpaired UTF-16 surrogate. Replace it with valid Unicode or an explicit \uXXXX escape.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode. Delete it, or write it as \uXXXX.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes (exact byte offset reported). Re-save or convert the file to valid UTF-8 before uploading.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the application-enforced 20 MiB input limit. Process smaller individual documents or split top-level records externally before loading.'
+    description: 'The input is larger than 20 MiB. Split it into smaller files first.'
   - code: INPUT_TOO_DEEP
-    description: 'Container nesting exceeds the 100,000-level limit. Reduce nesting depth at or below 100,000 containers.'
+    description: 'The input is nested more than 100,000 levels deep.'
 faq:
   - question: How much smaller does minified JSON get?
     answer: It depends on how much of the file is indentation. Deeply nested data with short values shrinks the most, and JSON that is already on one line barely changes. The status bar shows the saving for your own input, and the examples on this page show theirs.

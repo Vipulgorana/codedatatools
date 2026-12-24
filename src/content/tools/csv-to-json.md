@@ -68,7 +68,7 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The input contains an unpaired UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE

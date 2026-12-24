@@ -18,9 +18,11 @@ steps:
 examples:
   - title: Twenty characters from all four sets
     input: 'length=20 count=2 uppercase=true lowercase=true digits=true symbols=true'
+    shown: 'Length 20, two passwords, all four character sets on'
     note: 'These are samples built with this page. Never use a password that has been published anywhere.'
   - title: Easy to type from paper
     input: 'length=16 count=2 excludeAmbiguous=true'
+    shown: 'Length 16, two passwords, look-alike characters left out'
     note: 'Look-alike characters such as 0 and O or l and 1 are left out.'
 options:
   - name: Length and count

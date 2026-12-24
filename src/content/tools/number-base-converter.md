@@ -23,6 +23,7 @@ examples:
     note: 'This one ends in binary, because 0.625 is 1/2 + 1/8.'
   - title: A negative number in 8 bits
     input: 'value=-42 bits=8'
+    shown: '-42, shown in 8 bits'
     note: 'The first rows put a minus sign in front. The 8-bit rows show what a signed byte in memory contains.'
 options:
   - name: Input base

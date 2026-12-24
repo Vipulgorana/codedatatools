@@ -40,25 +40,25 @@ errorReference:
   - code: CSV_UNSUPPORTED_SHAPE
     description: 'Input was an empty array, top-level scalar, or array containing non-object items. Supply an array of objects or a single object.'
   - code: CSV_FORMULA_INJECTION
-    description: 'Warning (CSV still produced). A header or cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Review the cells or turn on Protect formulas.'
+    description: 'Warning. A header or cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Review the cells or turn on Protect formulas.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. Each record becomes a row.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (CSV still produced). Repeated keys in the same object are kept as distinct numbered columns (such as key (2)) instead of overwriting each other.'
+    description: 'Warning. A key repeats in one object. The second value gets its own column, such as key (2).'
   - code: OUTPUT_TOO_LARGE
-    description: 'Generated CSV exceeds the 20 MiB output limit or the 5,000-column cap.'
+    description: 'The CSV would be larger than 20 MiB or have more than 5,000 columns.'
   - code: INPUT_TOO_COMPLEX
-    description: 'JSON AST exceeds the 2,000,000-node limit.'
+    description: 'The input has more than 2,000,000 values.'
   - code: INPUT_TOO_DEEP
-    description: 'JSON nesting exceeds the 2,500-level converter limit.'
+    description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB limit and was not processed.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains a broken (unpaired) UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected token or non-standard outer space outside string literals.'
+    description: 'There is an unexpected character or a special space outside a string.'
   - code: JSON_UNEXPECTED_END
     description: 'Input ended before finishing a value, object, or array.'
   - code: JSON_TRAILING_COMMA
@@ -76,7 +76,7 @@ errorReference:
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'Unescaped ASCII control character inside quotes.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing quote on a string literal.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON does not allow // or /* ... */ comments.'
   - code: JSON_TRAILING_CONTENT

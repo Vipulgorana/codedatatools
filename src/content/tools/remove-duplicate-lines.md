@@ -6,9 +6,9 @@ headings:
   options: Which copies to keep, sorting and spaces
 showExampleSizes: false
 definition: |-
-  Every line that already appeared further up in the list. The other lines keep their order, so nothing moves unless you ask for a sorted result.
+  Every line that already appeared further up in the list. Nothing else moves unless you ask for a sorted result.
 
-  Lists of email addresses, URLs, log messages or product numbers often get the same entry twice when files are combined. You can also turn the question around and show only the entries that repeat.
+  It's made for the list you get after combining files, where the same email address, URL or product number shows up twice. You can also do the opposite and show only the entries that repeat.
 steps:
   - Paste the list into Your lines, with one entry per line, or upload a text file.
   - Leave Keep on First of each line, or choose another way.
@@ -63,18 +63,18 @@ faq:
 relatedGuideIds: []
 review:
   status: approved
-  reviewer: Founder
-  date: 2026-12-23
+  reviewer: Standing permission, text not read by the founder yet
+  date: 2026-12-24
 ---
 
 ## What counts as the same line
 
-Two lines are the same when every character matches. These differences are easy to miss:
+Two lines are the same only when every character matches. These differences are easy to miss:
 
 | Difference | What to do |
 | --- | --- |
 | Spaces or tabs at the start or end | Turn on Trim spaces |
-| Capital letters | Turn on Ignore case |
+| Uppercase and lowercase | Turn on Ignore case |
 | A comma after all entries but the last | Remove the commas first |
 | `http://` and `https://`, or a slash at the end of a URL | Correct them before you compare |
 
@@ -84,9 +84,9 @@ To see what changed between two versions of a list, use [Text Diff](/text-diff).
 
 **Nothing was removed.** Look for the note about spaces. Text copied from a web page or a spreadsheet often has spaces that you cannot see.
 
-**A sorted list has lost its empty lines.** They have no place in an alphabetical order. Sort each group separately if you need them.
+**A sorted list has lost its empty lines.** They can't be placed in alphabetical order. If they separate groups, sort each group on its own.
 
-**The order of names with accents looks odd.** Letters such as é are sorted next to e. Some languages place them elsewhere, and this page does not follow their rules.
+**The order of names with accents looks odd.** Letters such as é are sorted next to e. Some languages place them elsewhere, but this page doesn't follow their rules.
 
 ## Limits and data handling<span id="limits-and-resource-protection"></span>
 
@@ -97,4 +97,4 @@ To see what changed between two versions of a list, use [Text Diff](/text-diff).
 
 The kind of line break stays the same. If a text mixes several kinds, the first one is used for all lines.
 
-The list stays in your browser. It is not saved or sent to our servers.
+Your list is not saved or sent to our servers.

@@ -40,21 +40,21 @@ errorReference:
   - code: SQL_UNBALANCED_PARENS
     description: 'Unbalanced "(" or ")" parenthesis.'
   - code: SQL_TOKEN_MISMATCH_INTERNAL
-    description: 'Safety guard: minified output failed token parity check; rejected cleanly rather than altering SQL.'
+    description: 'The short query did not contain the same parts as yours, so it was thrown away. This is a fault in the tool. Please report it.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Unpaired UTF-16 surrogate in input text.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains malformed UTF-8 bytes.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB input limit.'
+    description: 'The query is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Parenthesis nesting exceeds 2,500 levels.'
+    description: 'Parentheses are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Token count exceeds 1,500,000 tokens.'
+    description: 'The input has more than 1,500,000 tokens (words, names, numbers and signs).'
   - code: OUTPUT_TOO_LARGE
-    description: 'Output exceeds the 20 MiB cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
-    description: 'Info notice: leading UTF-8 BOM stripped.'
+    description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
   - question: Does a shorter query run faster?
     answer: 'Not noticeably. The database parses it into the same plan. Minify for transport and storage, not for speed.'

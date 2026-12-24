@@ -34,7 +34,7 @@ options:
     description: Off by default. Puts the keys of every object in alphabetical order, capital letters first. Lists keep their order, because it can carry meaning.
 errorReference:
   - code: JSON_TRAILING_COMMA
-    description: 'Comma immediately before } or ]. Remove the trailing comma manually or use the undoable Remove trailing comma action in the error banner.'
+    description: 'There is a comma right before } or ]. Delete it, or use Remove trailing comma in the error message. You can undo that.'
   - code: JSON_MISSING_COMMA
     description: 'Missing , between array items or object entries, or unexpected text after a value.'
   - code: JSON_MISSING_COLON
@@ -60,19 +60,19 @@ errorReference:
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. Each record is formatted on its own. The result is easier to read, but is no longer JSON Lines.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (output still produced). Two entries in the same object decode to the same key name; both stay in their original order.'
+    description: 'Warning. Two entries in the same object have the same key. Both stay where they are.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Pasted text contains a broken (unpaired) UTF-16 character. Replace it with valid Unicode text or a \uXXXX escape.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes (exact byte offset reported). Convert the file to valid UTF-8 before uploading.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the application-enforced 10 MiB input limit. Split large documents externally before loading.'
+    description: 'The input is larger than 10 MiB. Split it into smaller files first.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting depth exceeds the application-enforced 2,500-level formatter limit.'
+    description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
     description: 'With Sort keys on, a document can have at most 2,000,000 values.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Formatted output would exceed the application-enforced 20 MiB output limit due to added indentation. Switch to Tab indentation or split the file externally.'
+    description: 'The result would be larger than 20 MiB. Tabs need less room than spaces, or you can split the file first.'
 faq:
   - question: Is formatting the same as validating?
     answer: 'Formatting includes a syntax check, because broken JSON cannot be indented reliably. If you only want to know whether a document is valid, the JSON Validator also counts the objects, keys and values in it.'

@@ -93,6 +93,42 @@ describe('writing and repetition', () => {
     expect((await page(id)).prose.match(BANNED)?.[0]).toBeUndefined();
   });
 
+  it('shows examples as a visitor would enter them, not as key=value settings', async () => {
+    const SETTINGS = /^[a-z]\w*=\S+( [a-z]\w*=\S+)*$/i;
+    const digits = (s: string) => s.match(/\d+/g) ?? [];
+    for (const e of await getCollection('tools')) {
+      const tool = tools.find((t) => t.id === e.id);
+      for (const x of e.data.examples) {
+        // Encoded query strings are what a visitor pastes into the URL tools.
+        if (SETTINGS.test(x.input) && !tool?.slug.startsWith('url-'))
+          expect(x.shown, `${e.id}: ${x.title}`).toBeDefined();
+        // Each number of the real input that the reader sees must be a real one.
+        if (x.shown && /\d{3}/.test(x.input))
+          expect(digits(x.input), `${e.id}: ${x.title}`).toEqual(
+            expect.arrayContaining(digits(x.shown).filter((n) => n.length > 2)),
+          );
+      }
+    }
+  });
+
+  it('shows no Markdown marks in fields that are plain text', async () => {
+    for (const e of await getCollection('tools')) {
+      const plain = [
+        e.data.definition,
+        ...e.data.steps,
+        ...e.data.options.map((o) => o.description),
+        ...e.data.errorReference.map((r) => r.description),
+        ...e.data.faq.map((f) => f.answer),
+      ];
+      // Markdown Viewer writes about these marks.
+      if (e.id !== 'markdown-viewer')
+        expect(
+          plain.filter((p) => /`[^`]+`|\*\*[^*]+\*\*/.test(p)),
+          e.id,
+        ).toEqual([]);
+    }
+  });
+
   it('repeats no FAQ question, opening or example input across pages', async () => {
     const seen = new Map<string, string>();
     const repeated: string[] = [];

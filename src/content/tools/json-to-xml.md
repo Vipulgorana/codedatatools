@@ -34,27 +34,27 @@ options:
     description: 'A key such as @id with a simple value becomes id="..." on its parent, and #text becomes the text of that element.'
 errorReference:
   - code: XML_UNSUPPORTED_CHARACTER
-    description: 'JSON string or key contains a control character (such as \u0000 or \u0007), U+FFFE/U+FFFF, or unpaired surrogate that is illegal in XML 1.0.'
+    description: 'A string or key contains a character that XML 1.0 forbids, such as \u0000, \u0007, U+FFFE or half of a surrogate pair.'
   - code: XML_KEY_SANITIZED
-    description: 'Info notice (XML still produced). One or more JSON keys contained invalid XML 1.0 name characters (or began with a digit/xml) and were deterministically prefixed/replaced with underscores (_).'
+    description: 'Info. A key was not a valid XML name, for example because it has a space or starts with a digit. Underscores (_) were used in the element name.'
   - code: XML_NAME_CHANGED
     description: 'Notice (XML still produced). The root or item name you typed is not a valid XML name, for example because it has a space, and was changed as shown.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (XML still produced). Repeated object keys become repeated sibling elements in original order.'
+    description: 'Warning. A key repeats in one object, so the element appears twice, in the same order.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Generated XML would exceed the 20 MiB output limit.'
+    description: 'The result would be larger than 20 MiB.'
   - code: INPUT_TOO_COMPLEX
-    description: 'JSON AST exceeds the 2,000,000-node limit.'
+    description: 'The input has more than 2,000,000 values.'
   - code: INPUT_TOO_DEEP
-    description: 'JSON nesting exceeds the 2,500-level converter limit.'
+    description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB limit and was not processed.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_INVALID_UNICODE
     description: 'Input contains a broken (unpaired) UTF-16 surrogate.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected token or unsupported whitespace outside string literals.'
+    description: 'There is an unexpected character or a special space outside a string.'
   - code: JSON_UNEXPECTED_END
     description: 'Input ended before completing a value, object, or array.'
   - code: JSON_TRAILING_COMMA
@@ -66,13 +66,13 @@ errorReference:
   - code: JSON_EXPECTED_KEY
     description: 'Object keys must use double quotes.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid RFC 8259 number literal.'
+    description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
     description: 'Invalid backslash escape sequence.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'Unescaped control character (U+0000–U+001F) inside quotes.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing quote on a string literal.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON forbids // and /* ... */ comments.'
   - code: JSON_TRAILING_CONTENT

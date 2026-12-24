@@ -51,7 +51,13 @@ const tools = defineCollection({
       examples: z
         .array(
           z
-            .object({ title: z.string().min(1), input: z.string(), note: z.string().optional() })
+            .object({
+              title: z.string().min(1),
+              input: z.string(),
+              /** The settings in words, for tools whose example input is `key=value` pairs. */
+              shown: z.string().min(1).optional(),
+              note: z.string().optional(),
+            })
             .strict(),
         )
         .min(1),

@@ -21,6 +21,9 @@ const OTHER_TOOL_CODES: Record<string, readonly string[]> = {
   ],
 };
 
+/** Small tools whose few problems are explained where they belong, without a section (ADR-075). */
+const NO_TROUBLESHOOTING_SECTION = ['case-converter', 'lorem-ipsum-generator', 'word-counter'];
+
 /** AEO.md §2 asks for 3–6 questions; the founder asked for 7–10 on these pages. */
 const MAX_FAQ: Record<string, number> = { 'yaml-formatter': 10 };
 
@@ -72,7 +75,8 @@ describe('Prompt 19 — documentation audit', () => {
     expect(entry.data.faq.length, 'faq').toBeLessThanOrEqual(MAX_FAQ[id] ?? 6);
     expect(tool.references.length, 'references').toBeGreaterThanOrEqual(1);
     expect(entry.body, 'limits section').toMatch(/^#{2,3} Limits/m);
-    expect(entry.body, 'troubleshooting section').toMatch(/^## .*troubleshooting/im);
+    if (!NO_TROUBLESHOOTING_SECTION.includes(id))
+      expect(entry.body, 'troubleshooting section').toMatch(/^## .*troubleshooting/im);
   });
 
   it.each(tools.map((t) => t.id))('%s documents every engine code', async (id) => {

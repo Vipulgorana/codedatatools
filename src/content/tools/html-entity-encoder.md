@@ -28,11 +28,11 @@ options:
     description: Decimal (&#233;) or hexadecimal (&#xe9;) for the numeric references.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains an unpaired UTF-16 surrogate code unit with no valid HTML scalar value.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 10 MiB limit.'
+    description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Escaped output exceeds the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
 faq:
   - question: Is this enough to stop cross-site scripting?
     answer: 'Only for text in an element body or inside a quoted attribute. Script blocks, style values, unquoted attributes and URLs need other escaping. A template engine that escapes by context is safer than pasting by hand.'

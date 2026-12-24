@@ -1,5 +1,13 @@
 ---
-definition: Read hexadecimal bytes as text, or write text as hex. Hex to Text accepts the formats that debuggers, packet captures and source code use, decodes them as UTF-8 and names the exact place of a wrong digit or byte.
+headings:
+  definition: What does a string of hex say?
+  steps: How to convert hex to text
+  examples: Bytes from a dump and from source code
+  options: Direction, separators and bad bytes
+definition: |-
+  Two hex digits make one byte, and for plain English one byte is one letter: 48 is H and 69 is i. Paste the bytes as your debugger, packet capture or source code shows them, and read the text.
+
+  The other direction works too. If a digit or byte is wrong, the message tells you exactly where.
 steps:
   - Paste hex into Input hex or text, upload a text file, or click Sample.
   - Keep Direction on Hex to text, or choose Text to hex for the reverse.
@@ -35,7 +43,7 @@ errorReference:
   - code: BYTES_REPLACED
     description: 'Warning. The result contains � where bytes were not valid UTF-8.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Text to hex only: the text contains an unpaired UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: OUTPUT_TOO_LARGE
     description: 'The hex result would be larger than 20 MiB.'
 faq:
@@ -50,28 +58,28 @@ faq:
 relatedGuideIds: []
 review:
   status: approved
-  reviewer: Founder
-  date: 2026-12-23
+  reviewer: Standing permission, text not read by the founder yet
+  date: 2026-12-24
 ---
 
-## Common use cases
+## Finding hidden characters
 
-- Reading a value from a packet capture, a debugger or a `BLOB` column.
-- Decoding `\x48\x69` escapes from a log file or script.
-- Finding hidden characters. A no-break space in UTF-8 is `c2 a0`, and a zero-width space is `e2 80 8b`.
+Two strings look the same but don't match? Convert both to hex. A no-break space shows up as `c2 a0` and a zero-width space as `e2 80 8b`, where an ordinary space is just `20`.
 
 ## Accepted ways to write hex
 
-Bytes can follow each other directly or be separated by spaces, line breaks, commas, colons, semicolons, hyphens, underscores or vertical bars. The prefixes `0x` and `\x` are skipped. Offsets and the text column of a hex dump are not removed, so copy only the hex part.
+`486921`, `48 69 21`, `48:69:21`, `0x48, 0x69` and `\x48\x69` all work, and so do most other separators. If you copy from a hex dump, take only the hex part. The offsets on the left and the text column on the right are not removed.
 
-## Common errors and troubleshooting
+## Hex decoding troubleshooting
 
-- **A group has 1 digit:** Some programs drop a leading zero. Write `0A` instead of `A`.
-- **The first byte is not valid UTF-8:** Data that starts with `89 50 4E 47` or `FF D8 FF` is an image, not text.
-- **Every second character is empty:** The data is probably UTF-16, which stores Latin letters with an extra `00` byte.
-- **`%48%69` is rejected:** That is percent-encoding. Use URL Decoder.
+**A group has 1 digit.** Some programs drop a leading zero. Write `0A` instead of `A`.
 
-## Limits and resource protection
+**The first byte is not valid UTF-8.** It may not be text. Data that starts with `89 50 4E 47` is a PNG image, and `FF D8 FF` is a JPEG.
 
-- Input is limited to `10 MiB`, and the result of Text to hex to `20 MiB`.
-- A Web Worker does the work above `128 KiB`. You can press **Cancel**, and it stops after `30 s`.
+**Every second character is empty.** The data is probably UTF-16, which stores Latin letters with an extra `00` byte.
+
+**`%48%69` is rejected.** That's percent-encoding, which the [URL Decoder](/url-decoder) reads.
+
+## Limits and data handling<span id="limits-and-resource-protection"></span>
+
+The input can be up to `10 MiB`, and the hex you get from a text up to `20 MiB`. Anything above `128 KiB` is converted in the background, where you can cancel it and where it stops after `30 s`. Nothing you paste is sent to our servers.

@@ -17,15 +17,19 @@ steps:
 examples:
   - title: Epoch seconds to a date
     input: 'value=1700000000 unit=auto timeZone=UTC'
+    shown: '1700000000, shown in UTC'
     note: 'A ten-digit value is read as seconds.'
   - title: Epoch milliseconds to a date in New York
     input: 'value=1772955000000 unit=auto timeZone=America/New_York'
+    shown: '1772955000000, shown in New York time'
     note: 'A thirteen-digit value is read as milliseconds, and New York time is shown with its offset on that date.'
   - title: Start of a day in New York
     input: 'value=2026-03-08 day=start timeZone=America/New_York'
+    shown: '2026-03-08, start of the day in New York'
     note: 'The day begins at midnight in New York, which is 05:00 UTC on this date.'
   - title: Auto-detected microseconds
     input: 'value=1700000000123456 unit=auto timeZone=UTC'
+    shown: '1700000000123456, shown in UTC'
     note: 'A sixteen-digit value is read as microseconds. All six decimals are kept in the ISO 8601 line.'
 options:
   - name: Input interpretation

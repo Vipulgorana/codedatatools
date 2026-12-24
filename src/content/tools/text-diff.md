@@ -33,13 +33,13 @@ options:
     description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare Text button.
 errorReference:
   - code: INPUT_TOO_LARGE
-    description: 'Combined left and right inputs exceed the 2 MiB Text Diff limit.'
+    description: 'The two texts together are larger than 2 MiB, so they were not compared.'
   - code: DIFF_INPUT_TOO_LARGE_FOR_GRANULARITY
     description: 'Token count exceeds the limit for the chosen granularity (25,000 lines/words or 12,000 graphemes per side).'
   - code: DIFF_EDIT_LIMIT_EXCEEDED
     description: 'Sequence differences exceed the 4,000-edit-step bound; compare smaller excerpts.'
   - code: DIFF_OUTPUT_TRUNCATED
-    description: 'Warning: output exceeds 30,000 diff hunks and was truncated to keep rendering fast.'
+    description: 'Warning. The diff has more than 30,000 entries, so it was cut off.'
 faq:
   - question: When is a line shown as changed, and when as removed and added?
     answer: 'Two lines at the same place count as one changed line when they share enough words, or when as many lines were removed there as were added. Otherwise the old line is shown as removed and the new one as added.'

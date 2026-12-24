@@ -12,15 +12,18 @@ Authoritative for: how the text of a tool page is researched, written and verifi
 - Explain a familiar tool to another developer. Use short, direct sentences and name the consequence.
 - Start with the task, not with "this tool is". Say what the reader sees, not how the code is built.
 - Interface labels must match the island exactly.
+- Write as people talk: contractions are fine, and sentences differ in length. A row of short, flat statements reads like a machine.
 - No stock phrases, enthusiasm, invented users, statistics, comparisons or credentials. Few em dashes and semicolons.
 - Use "always", "never", "all", "exactly", "safe" and "lossless" only when a test or specification supports them.
 - Do not repeat the tool name or "in your browser" in every section.
 
 ## 3. Page content
-- Required by the audits: definition, at least 3 steps, examples, 3 to 6 FAQs (YAML Formatter up to 10), an H2 containing "troubleshooting", an H2 or H3 starting "Limits and …", the full error reference and primary references.
+- Required by the audits: definition, at least 3 steps, examples, 3 to 6 FAQs (YAML Formatter up to 10), an H2 containing "troubleshooting" (small tools may leave it out, see `NO_TROUBLESHOOTING_SECTION` in the audit), an H2 or H3 starting "Limits and …", the full error reference and primary references.
 - Everything else depends on the tool. No word count. A small utility gets a short page.
 - Give sections headings that fit the tool through `headings`. The workspace links to `#limits-and-resource-protection`, so keep that id on the limits heading.
 - Set `showExampleSizes: false` unless size is the point of the tool.
+- If the example input is a list of settings (`image=4032x3024 width=1200`), say it in words in `shown`. The page shows `shown`, and the engine still gets `input`.
+- Image tools show real results in a `cdt-pictures` block. Make them with the tool itself, from a picture whose license allows it, and name the photographer.
 - Examples use realistic data and default options, because the build runs the engine without options. Do not reuse a data set on another page.
 - Troubleshooting starts from what the reader sees: the message or the symptom, the cause, then the fix. Codes stay in the reference.
 - FAQs answer in the first sentence and cover real doubts. Do not repeat the same privacy or price question on every page.

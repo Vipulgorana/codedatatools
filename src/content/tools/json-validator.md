@@ -22,19 +22,19 @@ examples:
     note: 'This is valid JSON, so it passes with a warning. Most parsers keep 9090 and drop 8080 without telling you, which is a common reason why a changed setting has no effect.'
 errorReference:
   - code: JSON_TRAILING_COMMA
-    description: 'Comma right before } or ]. Remove the comma or use the one-click undoable removal button in the banner.'
+    description: 'There is a comma right before } or ]. Delete it, or use the button in the error message. You can undo that.'
   - code: JSON_MISSING_COMMA
     description: 'Missing , between array items or object entries, or unexpected text after a value.'
   - code: JSON_MISSING_COLON
     description: 'Missing : between an object key string and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must be double-quoted strings. Single-quoted or unquoted names fail RFC 8259 syntax.'
+    description: 'A key needs double quotes. Single quotes or no quotes are not valid JSON.'
   - code: JSON_INVALID_NUMBER
     description: 'Invalid JSON number syntax, such as leading +, extra leading zeros (01), bare decimals (.5), hex numbers, NaN, or Infinity.'
   - code: JSON_INVALID_ESCAPE
     description: 'Unsupported backslash escape inside a string literal. Allowed escapes are \", \\, \/, \b, \f, \n, \r, \t, and \uXXXX.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped ASCII control character (U+0000–U+001F) inside quotes. Escape tabs, newlines, and control codes cleanly.'
+    description: 'A tab, line break or other control character stands inside quotes. Write it as an escape, such as \t or \n.'
   - code: JSON_UNTERMINATED_STRING
     description: 'String opened with " reached end of input without a closing quote.'
   - code: JSON_UNEXPECTED_END
@@ -42,19 +42,19 @@ errorReference:
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'Standard JSON forbids // and /* ... */ comments.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected token or non-standard outer space (such as NBSP U+00A0 or U+2028) outside string literals.'
+    description: 'There is an unexpected character or a special space (such as NBSP U+00A0 or U+2028) outside a string.'
   - code: JSON_TRAILING_CONTENT
     description: 'Extra values follow the first complete root JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted, and an error names the record.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (document remains syntactically valid). Two keys in the same object decode to the same string; the first repeated position is reported.'
+    description: 'Warning. The document is valid, but a key repeats in one object. The position is that of the first repeat.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Raw pasted text contains a broken (unpaired) UTF-16 surrogate that cannot be encoded as valid UTF-8.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Uploaded file contains invalid UTF-8 bytes at the reported byte offset.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting depth exceeds the 100,000-container validator limit.'
+    description: 'The input is nested more than 100,000 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 20 MiB application limit and was not processed.'
+    description: 'The input is larger than 20 MiB.'
 faq:
   - question: Does this validator check JSON Schema?
     answer: 'No. It checks syntax only. It cannot tell you that a required field is missing or that a price should be a number. For that, write a schema and use the JSON Schema Validator on this site.'

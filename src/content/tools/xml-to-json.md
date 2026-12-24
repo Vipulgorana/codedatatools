@@ -72,23 +72,23 @@ errorReference:
   - code: XML_UNEXPECTED_EOF
     description: 'Unexpected end of input.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Unpaired UTF-16 surrogate in input.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: INPUT_INVALID_UTF8
     description: 'Invalid UTF-8 bytes in uploaded file.'
   - code: INPUT_TOO_LARGE
-    description: 'Exceeds the 10 MiB input limit.'
+    description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting depth exceeds 2,500.'
+    description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Node count exceeds 500,000 or element attributes exceed 10,000.'
+    description: 'The file has more than 500,000 nodes, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Converted JSON exceeds the 20 MiB output cap.'
+    description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
-    description: 'Info notice: leading UTF-8 BOM stripped.'
+    description: 'Info. An invisible byte order mark was removed from the start.'
   - code: XML_JSON_LOSSY_CONVERSION
-    description: 'Warning (output still produced): XML comments, processing instructions, CDATA delimiters, mixed-content ordering, or interleaved sibling order cannot be preserved identically in JSON.'
+    description: 'Warning. JSON has no place for something in this file: a comment, a processing instruction, a CDATA mark, or the order of mixed text and elements.'
   - code: XML_JSON_KEY_RENAMED
-    description: 'Warning (output still produced): an attribute or text would have had the same key as another value, so it got the @ prefix or the #text key.'
+    description: 'Warning. An attribute or text would have had the same key as another value, so it got the @ prefix or the #text key.'
 faq:
   - question: Why is a list sometimes an object?
     answer: 'With one item element the converter sees no repetition and writes a single value. Choose Always arrays if your code expects a list in every case.'

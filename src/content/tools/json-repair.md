@@ -32,33 +32,33 @@ options:
     description: The layout of the result. Compact writes everything on one line. Valid input is laid out again as well, because the output always gets the chosen format.
 errorReference:
   - code: REPAIR_APPLIED
-    description: 'Warning (repaired output produced). Indicates heuristic changes ran; inspect the numbered Change log with line/column jumps before treating output as authoritative data.'
+    description: 'Warning. The text was changed. Go through the numbered Change log before you rely on the result.'
   - code: REPAIR_CHANGE
-    description: 'Info detail entry identifying one applied fix (comment, trailing comma, single-quoted string, unquoted key, Python literal, control char, or outer space) and its exact location (first 50 shown inline).'
+    description: 'Info. One fix and its position: a comment, trailing comma, single-quoted string, unquoted key, Python value, control character or space outside a string. The first 50 are shown.'
   - code: REPAIR_CHANGE_LIMIT
-    description: 'Info notice shown when more than 50 repairs occurred; the first 50 entries render inline while per-line metadata tracking caps at 10,000 entries.'
+    description: 'Info. There were more than 50 fixes, and only the first 50 are listed. Changed lines are marked for up to 10,000 fixes.'
   - code: REPAIR_NO_CHANGES
-    description: 'Info notice indicating the input was already valid RFC 8259 JSON with zero repairs needed.'
+    description: 'Info. The input was already valid JSON, so nothing was changed.'
   - code: REPAIR_AMBIGUOUS_SYNTAX
     description: 'Error (refused). Missing values, missing colons, missing commas, numbers starting with a dot or plus sign (.5, +1), or structural ambiguities where repairing would require guessing user intent.'
   - code: REPAIR_UNSUPPORTED_CONSTRUCT
-    description: 'Error (refused). Constructs such as NaN, Infinity, undefined, hex literals (0x10), and numbers with a leading zero (01) or a trailing dot (1.) cannot be converted cleanly without changing meaning.'
+    description: 'Refused. NaN, Infinity, undefined, hex numbers (0x10) and numbers such as 01 or 1. could mean different things, so you have to correct them yourself.'
   - code: JSON_DUPLICATE_KEY
-    description: 'Warning (repaired output still valid). Duplicate object keys stay in original order.'
+    description: 'Warning. A key repeats in one object. Both entries are kept, in the same order.'
   - code: OUTPUT_TOO_LARGE
-    description: 'Repaired output exceeds the 10 MiB cap.'
+    description: 'The result would be larger than 10 MiB.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 5 MiB limit and was not processed.'
+    description: 'The input is larger than 5 MiB.'
   - code: INPUT_TOO_DEEP
-    description: 'Container nesting exceeds the 2,500-level limit.'
+    description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_INVALID_UNICODE
-    description: 'String contains a broken (unpaired) UTF-16 surrogate.'
+    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Unexpected token.'
   - code: JSON_UNEXPECTED_END
     description: 'Missing closing quotes, braces, brackets, or value before EOF.'
   - code: JSON_TRAILING_COMMA
-    description: 'Trailing comma could not be resolved cleanly.'
+    description: 'There is an extra comma that could not be removed.'
   - code: JSON_MISSING_COMMA
     description: 'Ambiguous missing comma between items.'
   - code: JSON_MISSING_COLON
@@ -66,7 +66,7 @@ errorReference:
   - code: JSON_EXPECTED_KEY
     description: 'Unsupported key token that cannot be converted into a string key safely.'
   - code: JSON_INVALID_NUMBER
-    description: 'Non-RFC 8259 number literal.'
+    description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
     description: 'Unsupported escape sequence (such as \\xXX or \\a) where the intended Unicode value is ambiguous.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING

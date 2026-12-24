@@ -763,3 +763,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** `cron-parser` and `cronstrue`: two dependencies, and neither explains a rejected field as the page does. A shorter word list: 10 instead of 12.9 bits per word.
 
 **Consequences.** Renamed zones have to be added to `src/islands/workspace/timeZones.ts` by hand.
+
+## ADR-075 Tool pages differ in what they need — Accepted (founder, 2026-12-24)
+
+**Context.** All tool pages had the same sections in the same order, several showed example settings in the notation of the tests, and the footer had a slogan. The founder asked for pages that are less uniform, without losing search value.
+
+**Decision.**
+1. Addresses, titles, H1 and search descriptions of tool pages stay as they are.
+2. A small tool may leave out the troubleshooting section and explain its few problems where they belong. The audit lists these tools by name.
+3. An example whose input is a list of settings also has `shown`, the same settings in words.
+4. Image tools show real results of the tool as small WebP files in `public/examples/`.
+5. The error reference is written for the visitor and not in terms of the code.
+6. The footer has no slogan, and the line under the H1 of the home page names tasks.
+7. The texts are changed in batches. The first covers ten smaller pages and the four that still had the default headings. The most visited pages follow after a look at Search Console.
+
+**Consequences.** `shown` is written by hand; a test compares its numbers with the real input. Rewritten pages say that the founder has not read the text yet.

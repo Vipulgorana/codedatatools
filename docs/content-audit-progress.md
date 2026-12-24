@@ -96,7 +96,7 @@ Fixed in the engines after the editorial pass (2026-12-23), with tests. The page
 ## Notes
 
 - The YAML Formatter page is the benchmark. Its own pass ran in a separate thread (PR 37), so this one reviewed it and left it unchanged.
-- The image to Base64, Base64 to image, binary translator and hex to text pages already met the guidelines. Their text is kept and some claims are now tested.
+- The image to Base64, Base64 to image, binary translator and hex to text pages already met the guidelines. Their text was kept then, and rewritten on 2026-12-24 (ADR-075).
 - Final check of commit 7dea949 on the preview: all 46 pages (metadata, headings, structured data, links, FAQ, sample output, five widths in light and dark, console and failed requests), and one invalid input on each of 27 tools. No failures.
 - Firefox, WebKit and Lighthouse passed in CI on `main` after the merge (`c3eecbe`, 2026-12-23). Not done: a manual screen reader check.
 - `review.date` in the content files is unchanged. The founder approved the merge but has not signed off the new text.

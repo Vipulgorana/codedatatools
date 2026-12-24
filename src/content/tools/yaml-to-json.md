@@ -39,13 +39,13 @@ options:
     description: Array of documents (default), or First document only with a warning.
 errorReference:
   - code: YAML_NON_STRING_KEY
-    description: 'Warning: numeric, boolean, null, or collection keys in YAML mappings are converted to JSON string keys.'
+    description: 'Warning. Keys that are numbers, true, false, null or collections are converted to JSON string keys.'
   - code: YAML_NON_FINITE_NUMBER
-    description: 'Warning: YAML .inf, -.inf, or .nan values are serialized as JSON null because RFC 8259 forbids non-finite numbers.'
+    description: 'Warning. JSON has no .inf, -.inf or .nan, so the value became null.'
   - code: YAML_UNQUOTED_TEMPLATE
     description: 'Warning. An unquoted {{ … }} is read as nested inline mappings, not as text. Put quotes around the value.'
   - code: YAML_DUPLICATE_KEY
-    description: 'Warning: repeated mapping key detected (last value wins in JSON output).'
+    description: 'Warning. A key repeats. The JSON has its last value.'
   - code: YAML_ALIAS_LIMIT_EXCEEDED
     description: 'Alias expansion exceeds the 100-reference / 200,000-node safety bound.'
   - code: YAML_UNSUPPORTED_TAG
@@ -53,11 +53,11 @@ errorReference:
   - code: YAML_TAB_INDENT
     description: 'Tabs cannot be used for YAML block indentation.'
   - code: INPUT_TOO_LARGE
-    description: 'Input exceeds the 2 MiB YAML to JSON limit.'
+    description: 'The input is larger than 2 MiB.'
   - code: YAML_EMPTY_INPUT
     description: 'Input is empty or contains whitespace only.'
   - code: YAML_EXTRA_DOCUMENTS_IGNORED
-    description: 'Warning: First document only is selected and later documents were skipped.'
+    description: 'Warning. The file has several documents, and only the first was converted.'
   - code: YAML_BAD_INDENT
     description: 'Block indentation is inconsistent inside a mapping or sequence.'
   - code: YAML_UNCLOSED_STRING
@@ -71,7 +71,7 @@ errorReference:
   - code: YAML_UNKNOWN_ALIAS
     description: 'An alias refers to an anchor that was not defined.'
   - code: INPUT_TOO_DEEP
-    description: 'Nesting exceeds 250 levels.'
+    description: 'The input is nested more than 250 levels deep.'
   - code: YAML_SYNTAX_ERROR
     description: 'Structure is not valid YAML, for example a second ": " inside an unquoted value or text after a closing quote.'
   - code: YAML_INVALID_ANCHOR
@@ -83,7 +83,7 @@ errorReference:
   - code: YAML_EOF
     description: 'The document ended where a value was expected.'
   - code: INPUT_TOO_COMPLEX
-    description: 'Document exceeds 100,000 parsed nodes.'
+    description: 'The input has more than 100,000 values.'
 faq:
   - question: Why did my version number or ZIP code change?
     answer: 'Unquoted 012 is the number 12. Put quotes around anything that is a label rather than a quantity.'
