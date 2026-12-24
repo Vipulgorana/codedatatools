@@ -162,10 +162,17 @@ test.describe('mobile menu', () => {
     await page.goto('/tools');
     const jump = page.getByRole('navigation', { name: 'Jump to category' });
     await expect(jump).toBeVisible();
+    // The total is in the intro line only; the result count appears with a filter.
+    await expect(jump).not.toContainText(/\d/);
+    const count = page.locator('[data-dir-count]');
+    await expect(count).toBeHidden();
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('yaml');
     await expect(jump).toBeHidden();
+    await expect(count).toBeVisible();
+    await expect(count).toHaveText(/^Showing \d+ of \d+ tools$/);
     await page.getByRole('button', { name: 'Reset filters' }).click();
     await expect(jump).toBeVisible();
+    await expect(count).toBeHidden();
   });
 
   test('menu closes when the viewport grows to desktop', async ({ page }) => {
