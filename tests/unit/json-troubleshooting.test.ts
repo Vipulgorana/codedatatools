@@ -110,9 +110,11 @@ describe('JSON to CSV troubleshooting', () => {
   it.each([
     ['[1,2]', 'CSV_UNSUPPORTED_SHAPE'],
     ['[[1,2],[3,4]]', 'CSV_UNSUPPORTED_SHAPE'],
-    ['{"a":1}\n{"a":2}', 'JSON_TRAILING_CONTENT'],
   ])('refuses %j', (input, code) => {
     expect(error(toCsv(input, {}, ctx))?.code).toBe(code);
+  });
+  it('turns one object per line into rows', () => {
+    expect(output(toCsv('{"a":1}\n{"a":2}', {}, ctx))).toBe('a\n1\n2');
   });
   it('prefixes negative numbers only with formula protection, and keeps leading zeros', () => {
     expect(output(toCsv('[{"a":-5}]', { protectFormulas: true }, ctx))).toBe("a\n'-5");
@@ -166,8 +168,8 @@ describe('JSON to YAML troubleshooting', () => {
     expect(output(toYaml('{"m":"a\\r\\nb"}', {}, ctx))).toBe('m: "a\\r\\nb"');
     expect(output(toYaml('{"m":"a\\tb\\nc"}', {}, ctx))).toBe('m: "a\\tb\\nc"');
   });
-  it('refuses one object per line', () => {
-    expect(error(toYaml('{"a":1}\n{"a":2}', {}, ctx))?.code).toBe('JSON_TRAILING_CONTENT');
+  it('turns one object per line into a list', () => {
+    expect(output(toYaml('{"a":1}\n{"a":2}', {}, ctx))).toBe('- a: 1\n- a: 2');
   });
 });
 
@@ -194,9 +196,9 @@ describe('JSON Viewer troubleshooting', () => {
     expect(ids.map((id) => getPackedJson(r.tree, id))).toContain('{"x":1,"y":2}');
     expect(ids.filter((id) => getPackedPath(r.tree, id) === '$.a')).toHaveLength(2);
   });
-  it('refuses one value per line', () => {
+  it('shows one value per line as the items of an array', () => {
     const r = buildPackedViewerTree('{"a":1}\n{"a":2}');
-    expect(r.ok).toBe(false);
-    expect(r.diagnostics[0]?.code).toBe('JSON_TRAILING_CONTENT');
+    if (!r.ok) throw new Error('expected a tree');
+    expect(getPackedJson(r.tree, 0)).toBe('[{"a":1},{"a":2}]');
   });
 });

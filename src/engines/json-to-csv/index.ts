@@ -1,6 +1,7 @@
 import type { Diagnostic, Engine, EngineResult } from '../../workspace/contracts';
 import { formatBytes } from '../../workspace/format';
-import { parseJsonAst, serializeCompactJson, type JsonAstNode } from '../json-shared/ast';
+import { serializeCompactJson, type JsonAstNode } from '../json-shared/ast';
+import { JSON_LINES_CODE, parseDocuments } from '../json-shared/lines';
 import { textLocation } from '../json-shared/location';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
 import { utf8ByteLength } from '../../workspace/utf8';
@@ -29,7 +30,11 @@ export const JSON_TO_CSV_ERROR_CODES = [
   'OUTPUT_TOO_LARGE',
 ] as const;
 
-export const JSON_TO_CSV_WARNING_CODES = [...JSON_WARNING_CODES, 'CSV_FORMULA_INJECTION'] as const;
+export const JSON_TO_CSV_WARNING_CODES = [
+  ...JSON_WARNING_CODES,
+  JSON_LINES_CODE,
+  'CSV_FORMULA_INJECTION',
+] as const;
 
 const FORMULA_LEAD_RE = /^[=+\-@\t\r]/;
 
@@ -57,7 +62,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
   const eol = opts.lineEnding === 'crlf' ? '\r\n' : '\n';
   const protectFormulas = opts.protectFormulas === true;
 
-  const parsed = parseJsonAst(input, { maxDepth: CSV_MAX_DEPTH }, ctx);
+  const parsed = parseDocuments(input, { maxDepth: CSV_MAX_DEPTH }, ctx);
   if (!parsed.ok) return parsed;
 
   const fail = (code: string, message: string, offset: number): EngineResult => ({

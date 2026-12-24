@@ -704,6 +704,25 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** The patch is correct, but not always the shortest one: a moved item becomes a replacement or a removal and an addition.
 
+## ADR-070 Editors: find, replace and folding — Accepted (founder, 2026-12-24)
+
+**Context.** An editor draws only the visible lines, so the browser's own page search misses the rest of a long text. Long documents could not be collapsed.
+
+**Decision.**
+1. Add `@codemirror/search` 6.7.3 (exact pin). *Need:* search over the whole document, highlighted matches, and replacing as one undo step. *Size:* 138 KB unpacked, loaded only when the search is first opened. *License:* MIT, as is its one new dependency, `crelt`. It is by the same authors as the editor and adds no network access.
+2. The panel is our own (`editor-search.ts`): plain text only, no patterns, so a slow pattern cannot freeze the page. It counts up to 1,000 matches. Read-only editors have no replace row.
+3. Folding follows the indentation (`editor-folding.ts`) and uses `@codemirror/language`, which was already installed. Plain text has no folding. Copy and download always use the whole text.
+
+**Alternatives.** An own search would repeat match highlighting and the undo handling. Folding by syntax needs a full parser for each language and fails on invalid text.
+
+## ADR-071 Tools remember their settings, never text — Accepted (founder, 2026-12-24)
+
+**Context.** Every visit started with the default settings.
+
+**Decision.** `src/workspace/remembered-options.ts` stores choices that differ from the default under `cdt:opts:<toolId>`. Only menus, switches and whole numbers are stored. A setting with free text (an XML name, an ignored field) can hold private data and is never stored, by type and not by a list of exceptions. Stored values are checked against the current settings when they are read. **Reset options** removes the key. Password Generator and Random String Generator store nothing.
+
+**Consequences.** The Privacy page lists the key. R8 still holds, because no input, output or typed text is stored.
+
 ## ADR-072 Sitemap entries hold only the address, in groups — Accepted (founder, 2026-12-24)
 
 **Context.** The sitemap gave a `lastmod` for tools, guides and site pages but not for the home, directory and category pages, and `/guides` stood behind the tools. The founder asked for a clean and consistent file.

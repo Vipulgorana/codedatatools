@@ -44,7 +44,7 @@ errorReference:
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Unexpected token or non-standard outer space (such as NBSP U+00A0 or U+2028) outside string literals.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra values follow the first complete root JSON value. Multi-document NDJSON streams must be checked one line at a time.'
+    description: 'Extra values follow the first complete root JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted, and an error names the record.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (document remains syntactically valid). Two keys in the same object decode to the same string; the first repeated position is reported.'
   - code: INPUT_INVALID_UNICODE

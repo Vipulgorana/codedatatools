@@ -82,14 +82,14 @@ it('tracks line/column across CRLF and astral emoji and includes trailing-comma 
   });
 });
 
-it('handles leading BOM, NDJSON rejection and iterative 100k nesting without stack overflow', () => {
+it('handles leading BOM, values one after the other and iterative 100k nesting without stack overflow', () => {
   const bom = engine('\uFEFF{"ok":true}', undefined, { progress: () => undefined });
   expect(bom.ok).toBe(true);
   expect(bom.output).toContain('leading UTF-8 BOM ignored');
 
-  const ndjson = engine('{"a":1}\n{"b":2}', undefined, { progress: () => undefined });
-  expect(ndjson.ok).toBe(false);
-  expect(ndjson.diagnostics[0]?.code).toBe('JSON_TRAILING_CONTENT');
+  const several = engine('{\n"a":1}\n{"b":2}', undefined, { progress: () => undefined });
+  expect(several.ok).toBe(false);
+  expect(several.diagnostics[0]?.code).toBe('JSON_TRAILING_CONTENT');
 
   const atLimit = '['.repeat(VALIDATE_MAX_DEPTH) + ']'.repeat(VALIDATE_MAX_DEPTH);
   expect(engine(atLimit, undefined, { progress: () => undefined }).ok).toBe(true);

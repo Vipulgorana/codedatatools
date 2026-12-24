@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import textDiffTool from '../../registry/tools/text-diff';
 import {
   engine,
@@ -13,6 +14,7 @@ import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { formatBytes, formatDuration } from '../../workspace/format';
 import { shownText, type TextPart } from '../../workspace/mark-change';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
+import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CompareEditors } from './CompareEditors';
@@ -33,6 +35,17 @@ import {
 } from './parts';
 
 const AUTO_KEY = 'cdt:ws:text-diff';
+
+const REMEMBERED = [
+  {
+    id: 'granularity',
+    type: 'select',
+    default: 'line',
+    choices: [{ value: 'line' }, { value: 'word' }, { value: 'char' }],
+  },
+  { id: 'ignoreWhitespace', type: 'checkbox', default: false },
+  { id: 'ignoreCase', type: 'checkbox', default: false },
+] as const;
 
 const SAMPLE_LEFT = `name: CodeDataTools
 version: 1.0.0
@@ -66,9 +79,15 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   const leftFileRef = useRef<HTMLInputElement>(null);
   const rightFileRef = useRef<HTMLInputElement>(null);
 
-  const [granularity, setGranularity] = useState<DiffGranularity>('line');
-  const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
-  const [ignoreCase, setIgnoreCase] = useState(false);
+  const [first] = useState(() => recallOptions(textDiffTool.id, REMEMBERED));
+  const [granularity, setGranularity] = useState(first['granularity'] as DiffGranularity);
+  const [ignoreWhitespace, setIgnoreWhitespace] = useState(first['ignoreWhitespace'] === true);
+  const [ignoreCase, setIgnoreCase] = useState(first['ignoreCase'] === true);
+  useEffect(
+    () =>
+      rememberOptions(textDiffTool.id, REMEMBERED, { granularity, ignoreWhitespace, ignoreCase }),
+    [granularity, ignoreWhitespace, ignoreCase],
+  );
   const [showUnchanged, setShowUnchanged] = useState(true);
   const [wrap, setWrap] = useState(true);
   const [auto, setAuto] = useState<boolean>(() => {
@@ -332,9 +351,9 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   }
 
   function edit(side: 'left' | 'right') {
-    setEditing(true);
-    // The editor can take focus once it is visible again.
-    window.requestAnimationFrame(() => (side === 'left' ? leftRef : rightRef).current?.focus());
+    // Shows the editor at once, so that it has the focus before the next key press.
+    flushSync(() => setEditing(true));
+    (side === 'left' ? leftRef : rightRef).current?.focus();
   }
 
   const showEditors = editing || auto || !diffData;

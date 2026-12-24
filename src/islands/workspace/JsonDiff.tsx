@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import diffTool from '../../registry/tools/json-diff';
 import {
   engine,
@@ -14,6 +15,7 @@ import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
+import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
@@ -137,7 +139,9 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const leftFileRef = useRef<HTMLInputElement>(null);
   const rightFileRef = useRef<HTMLInputElement>(null);
 
-  const [options, setOptions] = useState<Record<string, OptionValue>>(DEFAULTS);
+  const [options, setOptions] = useState<Record<string, OptionValue>>(() =>
+    recallOptions(diffTool.id, OPTIONS),
+  );
   const [exportAs, setExportAs] = useState<'report' | 'patch'>('report');
   const [patch, setPatch] = useState<{ text: string } | { problem: string } | null>(null);
   const [exportNote, setExportNote] = useState<string | null>(null);
@@ -324,6 +328,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   function changeOption(id: string, value: OptionValue, isTyping = false) {
     const next = { ...options, [id]: value };
     setOptions(next);
+    rememberOptions(diffTool.id, OPTIONS, next);
     if (summary === null || (status !== 'success' && status !== 'processing')) return;
     window.clearTimeout(timerRef.current);
     if (isTyping || typeof DEFAULTS[id] === 'string')
@@ -491,9 +496,9 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   }
 
   function edit(side: 'left' | 'right') {
-    setEditing(true);
-    // The editor can take focus once it is visible again.
-    window.requestAnimationFrame(() => (side === 'left' ? leftRef : rightRef).current?.focus());
+    // Shows the editor at once, so that it has the focus before the next key press.
+    flushSync(() => setEditing(true));
+    (side === 'left' ? leftRef : rightRef).current?.focus();
   }
 
   const optionProps = {
@@ -606,6 +611,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             {...optionProps}
             onReset={() => {
               setOptions(DEFAULTS);
+              rememberOptions(diffTool.id, OPTIONS, DEFAULTS);
               if (status === 'success') runCompare(DEFAULTS);
             }}
           />

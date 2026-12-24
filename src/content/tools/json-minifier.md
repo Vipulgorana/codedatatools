@@ -54,7 +54,9 @@ errorReference:
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Stray character or non-standard whitespace (such as NBSP U+00A0 or U+2028) outside string literals.'
   - code: JSON_TRAILING_CONTENT
-    description: 'More than one root JSON value was supplied. NDJSON / JSON Lines is unsupported; minify one document at a time.'
+    description: 'More than one root JSON value was supplied. Files with one value per line (JSON Lines, NDJSON) are accepted.'
+  - code: JSON_LINES
+    description: 'Notice. The input has one JSON value per line (JSON Lines). Each record is minified and stays on its own line.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (output still produced). Two members in the same object decode to the same key name; both remain in original order.'
   - code: INPUT_INVALID_UNICODE
@@ -91,7 +93,7 @@ review:
 - **Environment variables and CI secrets.** A service account key or feature flag set is easier to store as a single line than as a block with line breaks.
 - **Test fixtures and API mocks.** Large recorded responses take less space in a repository, although diffs become harder to read.
 - **Request bodies in a shell.** `curl -d '{"qty":2}'` is easier to quote than a multi-line string.
-- **JSON Lines files.** Each record must fit on one line. Minify records one at a time, because this tool accepts one document per run.
+- **JSON Lines files.** Each record must fit on one line. Records that are spread over several lines have to be minified one at a time.
 
 Keep the formatted version if people edit the file. To get it back later, use the [JSON Formatter](/json-formatter).
 
@@ -133,7 +135,7 @@ Watch out for paths like `C:\temp`. `\t` is a valid escape for a tab, so that mi
 
 ### Several JSON values in one file
 
-Log exports often put one object on each line. The tool reads the first object and then reports "This looks like NDJSON (one JSON value per line)". Minify the records separately, or wrap them in `[` and `]` with commas in between.
+Log exports often put one object on each line. This format is called JSON Lines or NDJSON. Each record is minified and keeps its own line. To make one JSON document of them, wrap the records in `[` and `]` with commas in between.
 
 ### Python output instead of JSON
 

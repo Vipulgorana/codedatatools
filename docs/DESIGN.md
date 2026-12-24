@@ -196,6 +196,10 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - A line missing on one side leaves a striped gap (`bg-diff-gap`). From 1024 px two columns face each other. Below that there is one column, with the old line above the new one, marked `→`.
 - The current difference has a 2 px primary outline. An out-of-date result turns gray and shows the badge.
 
+### 5.6c Find and folding in editors [founder-approved 2026-12-24, ADR-070]
+- **Find** sits in the panel toolbar and opens a bar at the top of the editor. `Ctrl`/`⌘`+`F` does the same while the editor has focus, `Escape` closes it and returns the focus.
+- The fold column shows `▾` and `▸` next to the line numbers. A folded section shows `…`, which opens it again.
+
 ### 5.7 Tool workspace (mobile) [R screen 8]
 Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Download) → Input/Output tabs → Settings row (§5.6a) → editor with compact toolbar → stats → local note → ad (320×100 label) → related tools → full documentation (same as desktop, not shortened) → footer.
 Gaps vs. spec [I]: no line numbers, no error banner, no stale state, no processing state, menu button has no drawer, actions not pinned outside the virtual keyboard region (spec §8 requires pinning). [P] Use a sticky bottom action bar for Minify/Copy when an editor is focused; requires design confirmation.

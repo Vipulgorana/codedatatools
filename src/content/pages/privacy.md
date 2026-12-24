@@ -58,6 +58,7 @@ A few preferences are kept in your browser's local storage. They are not sent to
 | `cdt:directory` | Grid or list view on the [All Tools](/tools) page | `{"v":1,"view":"list"}` | Use the button below |
 | `cdt:consent` | Your answer about Google Analytics, if you gave one, and when | `{"v":1,"analytics":false,"t":1766400000000}` | Use the button below |
 | `cdt:ws:` and the tool ID, such as `json-diff` | Whether that tool processes input automatically | `true` | Use the button below |
+| `cdt:opts:` and the tool ID | Settings of that tool that differ from the default, such as the indentation. Text you type into a setting is not kept, and neither are the settings of Password Generator and Random String Generator | `{"indent":"4"}` | Reset the settings in the tool, or use the button below |
 
 </div>
 

@@ -1,5 +1,6 @@
 import type { Diagnostic, Engine, EngineContext } from '../../workspace/contracts';
-import { parseJsonAst, type JsonAstNode } from '../json-shared/ast';
+import { type JsonAstNode } from '../json-shared/ast';
+import { JSON_LINES_CODE, parseDocuments } from '../json-shared/lines';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
 
 export const VIEWER_MAX_DEPTH = 2_500;
@@ -11,7 +12,7 @@ export const JSON_VIEWER_ERROR_CODES = [
   'INPUT_TOO_COMPLEX',
 ] as const;
 
-export const JSON_VIEWER_WARNING_CODES = JSON_WARNING_CODES;
+export const JSON_VIEWER_WARNING_CODES = [...JSON_WARNING_CODES, JSON_LINES_CODE] as const;
 
 export type ViewerNodeKind = 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
 
@@ -172,7 +173,7 @@ function childJsonPath(parentPath: string, keyOrIndex: string | number): string 
  * child arrays, or eager JSONPath strings.
  */
 export function buildPackedViewerTree(input: string, ctx?: EngineContext): PackedViewerResult {
-  const parsed = parseJsonAst(
+  const parsed = parseDocuments(
     input,
     { maxDepth: VIEWER_MAX_DEPTH, maxNodes: VIEWER_MAX_NODES },
     ctx,

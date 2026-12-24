@@ -54,7 +54,9 @@ errorReference:
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Unexpected character or unsupported space character (such as NBSP U+00A0 or U+2028) outside string quotes.'
   - code: JSON_TRAILING_CONTENT
-    description: 'More than one top-level JSON value supplied. Multi-line JSON Lines / NDJSON streams are unsupported; format one value at a time.'
+    description: 'More than one top-level JSON value supplied. Files with one value per line (JSON Lines, NDJSON) are accepted.'
+  - code: JSON_LINES
+    description: 'Notice. The input has one JSON value per line. Each record is formatted on its own. The result is easier to read, but is no longer JSON Lines.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (output still produced). Two entries in the same object decode to the same key name; both stay in their original order.'
   - code: INPUT_INVALID_UNICODE

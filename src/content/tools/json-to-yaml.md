@@ -29,6 +29,8 @@ options:
 errorReference:
   - code: OUTPUT_TOO_LARGE
     description: 'Generated YAML would exceed the 20 MiB output limit.'
+  - code: JSON_LINES
+    description: 'Notice. The input has one JSON value per line. The records become the items of one YAML list.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (YAML still produced). Duplicate object keys are preserved in order; note that strict YAML 1.2 parsers forbid duplicate mapping keys and may reject or overwrite them.'
   - code: INPUT_TOO_COMPLEX

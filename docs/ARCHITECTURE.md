@@ -150,7 +150,7 @@ The runner creates a per-engine worker on demand. `exposeEngine` handles `run` r
 `src/workspace/limits.ts` owns the provisional defaults from ADR-036. The hard input limit is 20 MiB, automatic processing pauses above 1 MiB, the inline/worker threshold is 256 KiB and the worker timeout is 30 s. Debounce is 300 ms and syntax highlighting has a separate cap of 1,000,000 UTF-16 units. T2.4 benchmarks the first real engine before setting its limits.
 
 ### 5.5 Editors
-`CodeEditor.tsx` creates a CodeMirror 6 view inside an open shadow root so its styles use constructable stylesheets under `style-src 'self'` (ADR-036). It supports plain text or JSON, line numbers, wrap, selectable read-only output and diagnostic navigation. Tab moves focus between controls. `check:build` follows imports from discovery HTML to guard against editor code loading on those routes.
+`CodeEditor.tsx` creates a CodeMirror 6 view inside an open shadow root so its styles use constructable stylesheets under `style-src 'self'` (ADR-036). It supports plain text or JSON, line numbers, wrap, selectable read-only output and diagnostic navigation. Find and replace loads on first use, and sections fold by indentation (ADR-070). Tab moves focus between controls. `check:build` follows imports from discovery HTML to guard against editor code loading on those routes.
 
 ### 5.6 Minimum shared workspace (build only this for Prompt 10–11)
 Built now (needed by JSON Minifier and Wave 1 transform tools): controller (state machine, staleness, revisions), runner (main thread/worker, cancel), editor factory (CodeMirror view config), `transform` renderer (action bar, options from `OptionSpec`, input/output panels, status bar, diagnostics banner, mobile tabs), clipboard/download/upload helpers, live-region announcer.
@@ -166,7 +166,8 @@ Extension rule: specialised tools (JSON Diff, JSON Viewer, Regex Tester, generat
 | `cdt:recent` | `{"v":1,"items":[{ id, t }]}` (max 10, most recent first) | `t` = epoch ms of a real tool-page visit; "Clear history" removes key |
 | `cdt:directory` | `{"v":1,"view":"grid"\|"list"}` | /tools view preference |
 | `cdt:consent` | `{"v":1,"analytics":boolean,"t":ms}` | Answer to the analytics question; a yes is ignored after 180 days (`src/lib/consent.ts`, ADR-066) |
-| `cdt:ws:<toolId>` | `"true" \| "false"` | The **Auto-process on input** choice, written only when the user changes it. Options and wrap stay in memory. |
+| `cdt:ws:<toolId>` | `"true" \| "false"` | The **Auto-process on input** choice, written only when the user changes it. Wrap stays in memory. |
+| `cdt:opts:<toolId>` | JSON of the menu, switch and number settings that differ from the default | Never a setting with free text. Checked on read; **Reset options** removes it (`src/workspace/remembered-options.ts`, ADR-071) |
 
 `src/lib/prefs.ts` and `src/lib/theme.ts` validate stored preferences and handle unavailable storage. The workspace keeps input and output in memory.
 

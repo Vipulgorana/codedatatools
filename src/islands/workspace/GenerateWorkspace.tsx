@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { formatBytes } from '../../workspace/format';
+import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { useMediaQuery } from './hooks';
 import { Icon } from './Icon';
@@ -49,6 +50,11 @@ export interface GenerateWorkspaceConfig {
   separator?: string;
   /** Shows items as running text instead of code. */
   prose?: boolean;
+  /**
+   * Tool ID under which the browser keeps the settings. Left out for secrets, whose length and
+   * characters are better not written down.
+   */
+  rememberAs?: string;
   options: readonly GenerateOptionField[];
   generate: (values: GenerateOptionValues) => GenerateRunOutput | GenerateRunError;
 }
@@ -60,7 +66,9 @@ function buildDefaults(fields: readonly GenerateOptionField[]): GenerateOptionVa
 }
 
 export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig }) {
-  const [values, setValues] = useState<GenerateOptionValues>(() => buildDefaults(config.options));
+  const [values, setValues] = useState<GenerateOptionValues>(() =>
+    recallOptions(config.rememberAs, config.options),
+  );
   const [initialResult] = useState(() => config.generate(values));
   const [items, setItems] = useState<string[]>(() => (initialResult.ok ? initialResult.items : []));
   const [metrics, setMetrics] = useState<{ label: string; value: string }[]>(() =>
@@ -103,6 +111,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
   function updateField(id: string, value: GenerateOptionValue, regenerateNow = true) {
     const next = { ...values, [id]: value };
     setValues(next);
+    rememberOptions(config.rememberAs, config.options, next);
     if (regenerateNow) executeGenerate(next);
   }
 
@@ -141,6 +150,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
   const resetOptions = () => {
     const next = buildDefaults(config.options);
     setValues(next);
+    rememberOptions(config.rememberAs, config.options, next);
     executeGenerate(next);
   };
   const optionProps = { options: config.options, values, onChange: updateField };

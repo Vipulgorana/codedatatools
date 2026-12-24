@@ -29,6 +29,8 @@ options:
 errorReference:
   - code: TS_PRECISION_LOSS_WARNING
     description: 'Info notice (TypeScript still generated). Input contains an integer exceeding JavaScript Number.MAX_SAFE_INTEGER (±2^53−1). TypeScript types all JSON numbers as `number`, so runtime JSON.parse would lose low digits unless parsed via custom string/bigint handling.'
+  - code: JSON_LINES
+    description: 'Notice. The input has one JSON value per line. The records are read as one array, so the types describe all of them.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (TypeScript still generated). Duplicate keys inside the same object merge into the property type union cleanly.'
   - code: OUTPUT_TOO_LARGE

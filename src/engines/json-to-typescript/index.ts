@@ -1,6 +1,7 @@
 import type { Diagnostic, Engine } from '../../workspace/contracts';
 import { formatBytes } from '../../workspace/format';
-import { parseJsonAst, type JsonAstNode } from '../json-shared/ast';
+import { type JsonAstNode } from '../json-shared/ast';
+import { JSON_LINES_CODE, parseDocuments } from '../json-shared/lines';
 import { textLocation } from '../json-shared/location';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
 import { utf8ByteLength } from '../../workspace/utf8';
@@ -26,6 +27,7 @@ export const JSON_TO_TYPESCRIPT_ERROR_CODES = [
 
 export const JSON_TO_TYPESCRIPT_WARNING_CODES = [
   ...JSON_WARNING_CODES,
+  JSON_LINES_CODE,
   'TS_PRECISION_LOSS_WARNING',
 ] as const;
 
@@ -263,7 +265,7 @@ export const engine: Engine<JsonToTypeScriptOptions | undefined> = (input, optio
   const useReadonly = opts.useReadonly === true;
   const rootHint = toPascalCase(opts.rootName?.trim() || 'Root');
 
-  const parsed = parseJsonAst(input, { maxDepth: TS_MAX_DEPTH, maxNodes: TS_MAX_NODES }, ctx);
+  const parsed = parseDocuments(input, { maxDepth: TS_MAX_DEPTH, maxNodes: TS_MAX_NODES }, ctx);
   if (!parsed.ok) return parsed;
 
   const shapes = new Map<string, ObjectShape>();

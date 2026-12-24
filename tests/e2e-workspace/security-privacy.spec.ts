@@ -121,7 +121,11 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     });
     for (const [key, value] of Object.entries(stored.local)) {
       if (key === `cdt:ws:${id}`) expect(value).toMatch(/^(true|false)$/);
-      else {
+      else if (key === `cdt:opts:${id}`) {
+        // Choices only: a menu value, a switch or a whole number.
+        for (const choice of Object.values(JSON.parse(value) as Record<string, unknown>))
+          expect(String(choice)).toMatch(/^[\w./+-]{1,40}$/);
+      } else {
         expect(key).toBe('cdt:recent');
         const recent = JSON.parse(value) as { v: number; items: { id: string; t: number }[] };
         expect(recent.items.map((item) => Object.keys(item).sort())).toEqual([['id', 't']]);

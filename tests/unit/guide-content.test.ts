@@ -116,7 +116,7 @@ describe('fix-invalid-json', () => {
     ["Expected ',' or '}' after property value", '{"a": 1 "b": 2}'],
     ['Bad control character in string literal', '{"a": "one\ntwo"}'],
     ['Bad escaped character', '{"dir": "C:\\data"}'],
-    ['Unexpected non-whitespace character after JSON', '{"id":1}\n{"id":2}'],
+    ['Unexpected non-whitespace character after JSON', '{"id":1} {"id":2}'],
     ['"[object Object]" is not valid JSON', '[object Object]'],
     ['"undefined" is not valid JSON', 'undefined'],
   ])('%s is what V8 reports', async (message, text) => {
@@ -161,8 +161,8 @@ describe('open-json-file', () => {
   });
 
   it('is right about JSON Lines and saved web pages', () => {
-    for (const text of ['{"a":1}\n{"a":2}', '<!doctype html>'])
-      expect(validate(text, undefined, ctx).ok).toBe(false);
+    expect(view('{"a":1}\n{"a":2}', undefined, ctx).output).toContain('$[1].a');
+    expect(validate('<!doctype html>', undefined, ctx).ok).toBe(false);
   });
 });
 
