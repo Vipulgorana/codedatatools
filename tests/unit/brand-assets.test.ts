@@ -77,17 +77,31 @@ describe('brand assets', () => {
   });
 
   for (const [file, tile] of [
-    ['public/brand/logo-symbol-light.svg', '#111827'],
-    ['public/brand/logo-symbol-dark.svg', '#FFFFFF'],
+    ['public/brand/tab-icon-light.svg', '#111827'],
+    ['public/brand/tab-icon-dark.svg', '#FFFFFF'],
   ] as const) {
-    it(`${file}: the same symbol, mint centre, transparent`, () => {
+    it(`${file}: 4px squares and 1px gaps at 16px, mint centre, transparent`, () => {
       const svg = readFileSync(file, 'utf8');
-      expect(svg).toContain(`viewBox="${LOGO_VIEWBOX}"`);
-      expect(pathsOf(svg)).toEqual([
-        ...LOGO_TILE_PATHS.map((d) => ({ fill: tile, d })),
-        { fill: '#05FCC0', d: LOGO_CENTER_PATH },
-      ]);
+      const paths = pathsOf(svg);
+      expect(svg).toContain('viewBox="0 0 32 32"');
+      expect(paths.map((p) => p.fill)).toEqual([...Array<string>(6).fill(tile), '#05FCC0']);
       expect(svg).not.toMatch(/<rect|<metadata|<script|<image/i);
+      // Left, top, width and height in pixels of a 16px icon, in the order of the original's parts.
+      const expected = [
+        [1, 1, 4, 4],
+        [11, 1, 4, 4],
+        [1, 11, 4, 4],
+        [11, 11, 4, 4],
+        [6, 1, 9, 9],
+        [1, 6, 9, 9],
+        [6, 6, 4, 4],
+      ];
+      paths.forEach((p, i) => {
+        const { left, top, width, height } = box(p.d);
+        [left, top, width, height].forEach((value, side) => {
+          expect(Math.abs(value / 2 - (expected[i]?.[side] ?? NaN))).toBeLessThan(0.1);
+        });
+      });
     });
   }
 
