@@ -37,15 +37,21 @@ export function JsonToXml({ name, sample, slug }: { name: string; sample: string
         ],
       },
       {
-        type: 'select',
+        type: 'text',
         id: 'rootName',
         label: 'Root element',
         default: 'root',
-        choices: [
-          { value: 'root', label: '<root>' },
-          { value: 'data', label: '<data>' },
-          { value: 'document', label: '<document>' },
-        ],
+        placeholder: 'root',
+        short: true,
+      },
+      {
+        type: 'text',
+        id: 'itemName',
+        label: 'List items',
+        hint: 'Name of the element for each item of a list.',
+        default: 'item',
+        placeholder: 'item',
+        short: true,
       },
       {
         type: 'checkbox',

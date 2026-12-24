@@ -34,6 +34,14 @@ export function JsonToTypeScript({
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {
+        type: 'text',
+        id: 'rootName',
+        label: 'Root type',
+        default: 'Root',
+        placeholder: 'Root',
+        short: true,
+      },
+      {
         type: 'select',
         id: 'declarationKind',
         label: 'Output syntax',
@@ -44,6 +52,13 @@ export function JsonToTypeScript({
         ],
       },
       { type: 'checkbox', id: 'useReadonly', label: 'Add readonly modifiers', default: false },
+      {
+        type: 'checkbox',
+        id: 'literalUnions',
+        label: 'Unions for repeated words',
+        hint: 'Writes "open" | "closed" instead of string when a few words repeat in a list.',
+        default: false,
+      },
     ],
     autoPreferenceKey: 'cdt:ws:' + slug,
   };

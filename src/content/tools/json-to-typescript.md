@@ -11,9 +11,9 @@ definition: |-
   The result describes your sample, not the API. A field that happens to be filled in today gets no null, so compare the types with the documentation before you rely on them.
 steps:
   - Paste a representative response into Input JSON. Include more than one item in each list.
-  - Choose interface or type under Output syntax, and readonly if you want it.
+  - Name the main type under Root type, such as OrderResponse, and choose interface or type.
   - Select Generate TypeScript, or press Ctrl+Enter (⌘+Enter on a Mac).
-  - Copy the code or download it as a .ts file, then rename Root.
+  - Copy the code or download it as a .ts file.
 examples:
   - title: A list with fields that differ
     input: '{"first-name":"Ada","orders":[{"id":1,"total":9.5,"coupon":null},{"id":2,"total":12,"gift":true,"coupon":"SPRING"}],"tags":[]}'
@@ -22,10 +22,14 @@ examples:
     input: '{"date":{"year":2026},"owner":{"id":7},"editor":{"id":9}}'
     note: 'The nested date object is named DateType so that it does not hide Date. owner and editor get separate interfaces although their shape is the same.'
 options:
+  - name: Root type
+    description: The name of the main type, Root by default. Nested types are named after their keys.
   - name: Output syntax
     description: interface (default) or type alias.
   - name: Add readonly modifiers
     description: Marks each property and array as readonly, which suits data that your code should not change.
+  - name: Unions for repeated words
+    description: Off by default. A string in a list becomes a union such as "open" | "closed" when it has 2 to 10 different values in at least 4 samples, and each value appears twice on average.
 errorReference:
   - code: TS_PRECISION_LOSS_WARNING
     description: 'Info notice (TypeScript still generated). Input contains an integer exceeding JavaScript Number.MAX_SAFE_INTEGER (±2^53−1). TypeScript types all JSON numbers as `number`, so runtime JSON.parse would lose low digits unless parsed via custom string/bigint handling.'
@@ -73,7 +77,7 @@ faq:
   - question: Why is an ID typed as number when it is too large for one?
     answer: 'The JSON value is a number, so the type says number. JSON.parse rounds integers beyond 9007199254740991, and the tool warns you when the sample holds one. Ask for the ID as a string if you can.'
   - question: Will it make enums from repeated words?
-    answer: 'No. A status of "open" is typed as string. If you know all the values, write the union yourself.'
+    answer: 'Not enums, but unions if you turn on Unions for repeated words. It only knows the words in your sample, so add the values that the API can also send.'
   - question: Should I paste a full response or a small one?
     answer: 'A small one that still shows the variations: two or three list items, including one with a missing field and one with null.'
 relatedGuideIds:
@@ -87,7 +91,6 @@ review:
 
 ## Before you commit the types
 
-- Rename `Root` to what the data is, such as `OrderResponse`.
 - Add `| null` to fields that the API documents as nullable.
 - Replace `unknown[]` with the item type.
 - Where keys are data, such as dates, replace the many similar interfaces with a `Record`.

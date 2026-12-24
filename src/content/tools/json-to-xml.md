@@ -6,12 +6,12 @@ headings:
   options: XML output options
 showExampleSizes: false
 definition: |-
-  XML has no arrays and no number type, so a converter has to choose how to write them. Here the document goes inside one root element, each key becomes an element, and list items become item elements.
+  XML has no arrays and no number type, so a converter has to choose how to write them. Here the document goes inside one root element, each key becomes an element, and list items become item elements. You can choose other names for the root and the items.
 
   Another system may expect different names or attributes. Check its schema or a sample message before you send the result.
 steps:
   - Paste JSON into Input JSON, or upload a .json file.
-  - Pick the root element, the XML declaration and whether @ keys become attributes.
+  - Name the root element and the list items, and choose the XML declaration and whether @ keys become attributes.
   - Select Convert to XML, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read any notice about renamed keys, then copy or download the XML.
 examples:
@@ -25,7 +25,9 @@ options:
   - name: Indentation
     description: 2 spaces (default), 4 spaces or Compact, which writes the document on one line.
   - name: Root element
-    description: root (default), data or document.
+    description: The name of the element around everything, root by default.
+  - name: List items
+    description: The name of the element for each item of a list, item by default. It applies to every list in the document.
   - name: XML declaration
     description: On by default. Turn it off when you paste the result into a larger XML document.
   - name: '@ keys as attributes'
@@ -35,6 +37,8 @@ errorReference:
     description: 'JSON string or key contains a control character (such as \u0000 or \u0007), U+FFFE/U+FFFF, or unpaired surrogate that is illegal in XML 1.0.'
   - code: XML_KEY_SANITIZED
     description: 'Info notice (XML still produced). One or more JSON keys contained invalid XML 1.0 name characters (or began with a digit/xml) and were deterministically prefixed/replaced with underscores (_).'
+  - code: XML_NAME_CHANGED
+    description: 'Notice (XML still produced). The root or item name you typed is not a valid XML name, for example because it has a space, and was changed as shown.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning (XML still produced). Repeated object keys become repeated sibling elements in original order.'
   - code: OUTPUT_TOO_LARGE
@@ -77,7 +81,7 @@ faq:
   - question: Can I convert the XML back to the same JSON?
     answer: 'Not exactly. 42 and "42" are written the same way, and so are null and an empty string. A list with one item cannot be told apart from an object with a key named item without extra rules.'
   - question: Can I choose another name instead of item?
-    answer: 'No. List items are written as item. Rename them in the result, or with a transformation in your own code.'
+    answer: 'Yes. Type it under List items. One name applies to all lists, so orders and tags get the same item element.'
   - question: Does it write namespaces?
     answer: 'No. A colon in a key is replaced, so soap:Body becomes soap_Body. Add the namespace prefix and its declaration by hand.'
   - question: Is the result valid against my XSD?

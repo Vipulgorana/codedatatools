@@ -103,3 +103,36 @@ describe('json-to-typescript', () => {
     }
   });
 });
+
+describe('unions for repeated words', () => {
+  const types = (value: unknown, literalUnions = true): string => {
+    const out = engine(JSON.stringify(value), { literalUnions }, ctx).output ?? '';
+    assertCompilesStrictly(out);
+    return out;
+  };
+  const states = ['open', 'closed', 'open', 'closed'];
+
+  it('writes the words of a list, and stays off by default', () => {
+    const list = states.map((state) => ({ state }));
+    expect(types(list)).toContain('state: "open" | "closed";');
+    expect(types(list, false)).toContain('state: string;');
+  });
+  it('counts the words of every object, also inside lists and next to null', () => {
+    const list = [
+      { tags: ['a', 'b'], s: null },
+      { tags: ['b', 'c'], s: 'x' },
+      { tags: ['a', 'c'], s: 'y' },
+      { tags: [], s: 'x' },
+      { tags: ['b'], s: 'y' },
+    ];
+    const out = types(list);
+    expect(out).toContain('"a" | "b" | "c"');
+    expect(out).toContain('s: null | "x" | "y";');
+  });
+  it('keeps string where the words hardly repeat or are too many', () => {
+    expect(types(['Ada', 'Bob', 'Cleo', 'Ada'])).toContain('string[]');
+    const many = Array.from({ length: 11 }, (_, i) => `w${i}`);
+    expect(types([...many, ...many, ...many])).toContain('string[]');
+    expect(types(['a', 'a', 'a', 'a'])).toContain('string[]');
+  });
+});

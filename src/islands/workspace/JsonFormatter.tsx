@@ -43,6 +43,13 @@ export function JsonFormatter({
           { value: 'tab', label: 'Tab' },
         ],
       },
+      {
+        type: 'checkbox',
+        id: 'sortKeys',
+        label: 'Sort keys',
+        hint: 'Puts the keys of every object in alphabetical order. Lists keep their order.',
+        default: false,
+      },
     ],
     autoPreferenceKey: 'cdt:ws:' + slug,
   };

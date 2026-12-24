@@ -47,7 +47,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     'What does JSON Formatter do?',
     'How to format JSON',
     'From one line to readable JSON',
-    'Indentation',
+    'Indentation and key order',
     'Reading a large response',
     'What formatting does not change',
     'Troubleshooting: JSON that cannot be formatted',

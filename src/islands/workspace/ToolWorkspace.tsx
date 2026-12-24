@@ -48,9 +48,10 @@ import {
   type CheckboxOption,
   type OptionValue,
   type SelectOption,
+  type TextOption,
 } from './OptionsBar';
 
-export type OptionSpec = CheckboxOption | SelectOption;
+export type OptionSpec = CheckboxOption | SelectOption | TextOption;
 
 export interface WorkspaceConfig {
   toolName: string;
@@ -179,7 +180,7 @@ function defaultOptions(specs: readonly OptionSpec[]): Record<string, boolean | 
 
 /** The settings chosen on an earlier visit. */
 function firstOptions(config: WorkspaceConfig): Record<string, boolean | string> {
-  // Tools of this workspace have switches and lists of choices only.
+  // This workspace has no number settings.
   return recallOptions(toolIdOf(config), config.options) as Record<string, boolean | string>;
 }
 
@@ -839,7 +840,7 @@ export function ToolWorkspace<O>({
                     label={
                       <>
                         <Icon name="history" size={16} />
-                        <span className="lg:max-xl:sr-only lg:@max-[35rem]:sr-only">History</span>
+                        <span className="lg:max-xl:sr-only lg:@max-[40rem]:sr-only">History</span>
                       </>
                     }
                   >

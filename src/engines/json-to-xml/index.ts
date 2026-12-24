@@ -6,11 +6,13 @@ import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan
 import { utf8ByteLength } from '../../workspace/utf8';
 
 export type XmlIndent = '2' | '4' | 'compact';
-export type XmlRootChoice = 'root' | 'data' | 'document';
 
 export interface JsonToXmlOptions {
   indent?: XmlIndent;
-  rootName?: XmlRootChoice;
+  /** Name of the outer element. Empty means `root`. */
+  rootName?: string;
+  /** Name of the elements of a list. Empty means `item`. */
+  itemName?: string;
   includeDeclaration?: boolean;
   useAttributePrefix?: boolean;
 }
@@ -26,7 +28,11 @@ export const JSON_TO_XML_ERROR_CODES = [
   'OUTPUT_TOO_LARGE',
 ] as const;
 
-export const JSON_TO_XML_WARNING_CODES = [...JSON_WARNING_CODES, 'XML_KEY_SANITIZED'] as const;
+export const JSON_TO_XML_WARNING_CODES = [
+  ...JSON_WARNING_CODES,
+  'XML_KEY_SANITIZED',
+  'XML_NAME_CHANGED',
+] as const;
 
 const XML_NAME_START_RE =
   /^[A-Za-z_\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]$/;
@@ -99,7 +105,7 @@ function sanitizeXmlName(rawKey: string): { name: string; changed: boolean } {
 
 /**
  * Serializes a lossless JSON AST to well-formed XML 1.0 using documented conventions:
- * single `<root>`/`<data>`/`<document>` wrapper, `<item>` elements for array items, raw numeric text,
+ * one wrapper element (`<root>` by default), one element per array item (`<item>` by default), raw numeric text,
  * explicit `<tag />` for `null` / `""`, optional `@attr` attribute mapping, duplicate keys preserved as
  * sibling elements, invalid XML names deterministically sanitized with a warning, and strict
  * rejection of XML 1.0 forbidden control/non-character/unpaired-surrogate code points.
@@ -109,8 +115,15 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
   const indentMode: XmlIndent = opts.indent ?? '2';
   const indentUnit = indentMode === '4' ? '    ' : indentMode === '2' ? '  ' : '';
   const pretty = indentMode !== 'compact';
-  const rootName: XmlRootChoice =
-    opts.rootName === 'data' || opts.rootName === 'document' ? opts.rootName : 'root';
+  const changedNames: string[] = [];
+  const elementName = (wanted: string | undefined, fallback: string): string => {
+    const trimmed = wanted?.trim() || fallback;
+    const { name, changed } = sanitizeXmlName(trimmed);
+    if (changed) changedNames.push(`"${trimmed}" is written as <${name}>`);
+    return name;
+  };
+  const rootName = elementName(opts.rootName, 'root');
+  const itemName = elementName(opts.itemName, 'item');
   const includeDeclaration = opts.includeDeclaration !== false;
   const useAttributePrefix = opts.useAttributePrefix === true;
 
@@ -246,7 +259,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
         if (!item) continue;
         stack.push({
           kind: 'open',
-          tag: 'item',
+          tag: itemName,
           node: item,
           depth: depth + 1,
           keyOffset: item.offset,
@@ -365,6 +378,17 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       message:
         'One or more JSON keys contained characters not valid in XML 1.0 names and were prefixed or replaced with underscores (_).',
       ...textLocation(input, sanitizedOffset),
+    });
+  }
+
+  if (changedNames.length > 0) {
+    diagnostics.push({
+      severity: 'info',
+      code: 'XML_NAME_CHANGED',
+      message: `A name you chose is not a valid XML name: ${changedNames.join(', and ')}.`,
+      line: 1,
+      column: 1,
+      offset: 0,
     });
   }
 
