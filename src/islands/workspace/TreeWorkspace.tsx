@@ -13,7 +13,7 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
-import { useDarkMode, useMediaQuery } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import {
   Announcer,
@@ -169,6 +169,19 @@ export function TreeWorkspace<T extends PackedTree>({
     const id = window.setTimeout(() => setNotice(null), 5000);
     return () => window.clearTimeout(id);
   }, [notice]);
+
+  useHandover({
+    getTexts: () => [editorRef.current?.getText() ?? ''],
+    receive: ({ texts, from }) => {
+      if (!texts[0]) return;
+      editorRef.current?.setText(texts[0]);
+      if (from) setNotice(`Loaded the result of ${from}.`);
+    },
+    run: () => {
+      runParse(true);
+      focusMainAction();
+    },
+  });
 
   const stale =
     status !== 'empty' && status !== 'processing' && treeRev !== inputRev && tree !== null;

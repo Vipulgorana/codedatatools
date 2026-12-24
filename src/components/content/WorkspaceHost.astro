@@ -5,6 +5,7 @@
  * the matching tool island module at runtime.
  */
 import type { TemplateId } from '../../registry/types';
+import type { OpenTarget } from '../../workspace/handover';
 
 interface Props {
   id: string;
@@ -12,11 +13,20 @@ interface Props {
   slug: string;
   sample: string;
   template?: TemplateId;
+  /** Tools that can take over the result in place (ADR-073). */
+  openIn: readonly OpenTarget[];
 }
-const { id, name, slug, sample, template = 'transform' } = Astro.props;
+const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
 ---
 
-<div data-workspace-mount data-tool-id={id} data-name={name} data-slug={slug} data-sample={sample}>
+<div
+  data-workspace-mount
+  data-tool-id={id}
+  data-name={name}
+  data-slug={slug}
+  data-sample={sample}
+  data-open-in={openIn.length > 0 ? JSON.stringify(openIn) : undefined}
+>
   {template === 'generate' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
@@ -95,18 +105,6 @@ const { id, name, slug, sample, template = 'transform' } = Astro.props;
 </div>
 <noscript>Enable JavaScript to use the editors.</noscript>
 <script>
-  import { createElement } from 'react';
-  import { mountWorkspace } from '../../islands/workspace/mount';
-  import { workspaceLoaders } from '../../islands/workspace/registry';
-
-  const host = document.querySelector<HTMLElement>('[data-workspace-mount]');
-  if (host) {
-    const { toolId = '', name = '', slug = '', sample = '' } = host.dataset;
-    const load = workspaceLoaders[toolId];
-    if (load) {
-      void load().then((Component) =>
-        mountWorkspace(host, () => createElement(Component, { name, slug, sample })),
-      );
-    }
-  }
+  import { startWorkspace } from '../../client/tool-page';
+  startWorkspace();
 </script>

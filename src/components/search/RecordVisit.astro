@@ -12,12 +12,6 @@ const { toolId } = Astro.props;
 <span hidden data-record-visit={toolId}></span>
 
 <script>
-  import { recordVisit } from '../../lib/prefs';
-  import { notifyPrefsChanged, storage } from '../../client/dom';
-
-  const id = document.querySelector<HTMLElement>('[data-record-visit]')?.dataset['recordVisit'];
-  if (id) {
-    recordVisit(storage(), id, Date.now());
-    notifyPrefsChanged();
-  }
+  import { recordToolVisit } from '../../client/favorites';
+  recordToolVisit();
 </script>

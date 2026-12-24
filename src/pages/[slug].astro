@@ -8,6 +8,7 @@ import { getEntry } from 'astro:content';
 import { registry } from '../registry';
 import type { Registry } from '../registry/types';
 import { assertValidRegistry } from '../registry/project-env';
+import { openTargets } from '../registry/open-in';
 import { getRelatedTools } from '../registry/queries';
 import { buildSlugRoutes, type SlugPageData } from '../registry/routes';
 import { getActiveRegistry } from '../layout/dev-discovery';
@@ -141,6 +142,7 @@ const exampleOutput = exampleModule
           slug={page.tool.slug}
           sample={entry.data.examples[0]?.input ?? ''}
           template={page.tool.template}
+          openIn={openTargets(activeRegistry, page.tool)}
         />
       )}
     </Fragment>

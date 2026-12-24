@@ -2,7 +2,7 @@
  * Favorite toggle buttons ([data-favorite-toggle="<tool-id>"]) on cards and tool pages.
  * Buttons exist only next to published tools, so their IDs are valid by construction.
  */
-import { readFavorites, toggleFavorite } from '../lib/prefs';
+import { readFavorites, recordVisit, toggleFavorite } from '../lib/prefs';
 import { notifyPrefsChanged, onPrefsChanged, storage } from './dom';
 
 function sync(): void {
@@ -14,6 +14,14 @@ function sync(): void {
     const name = b.dataset['toolName'] ?? id;
     b.setAttribute('aria-label', on ? `Remove ${name} from favorites` : `Add ${name} to favorites`);
   }
+}
+
+/** Adds the tool page that is open to "Recently used". */
+export function recordToolVisit(): void {
+  const id = document.querySelector<HTMLElement>('[data-record-visit]')?.dataset['recordVisit'];
+  if (!id) return;
+  recordVisit(storage(), id, Date.now());
+  notifyPrefsChanged();
 }
 
 export function initFavoriteToggles(): void {

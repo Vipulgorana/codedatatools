@@ -87,6 +87,9 @@ async function askFirst(): Promise<boolean> {
   }
 }
 
+/** Sent on `window` when another tool took over the page without a page load (ADR-073). */
+export const TOOL_OPENED_EVENT = 'cdt-tool-opened';
+
 export function initAnalytics(): void {
   const config = document.querySelector<HTMLElement>('[data-analytics]');
   const choices = document.querySelector<HTMLButtonElement>('[data-privacy-choices]');
@@ -159,6 +162,15 @@ export function initAnalytics(): void {
     document.getElementById('main')?.before(banner);
     if (asked) banner.focus();
   };
+
+  window.addEventListener(TOOL_OPENED_EVENT, () => {
+    const next = config.dataset.canonical;
+    if (!loaded || !next || consent() !== true) return;
+    gtag('event', 'page_view', {
+      page_location: reportedLocation(next, ''),
+      page_title: document.title,
+    });
+  });
 
   choices.hidden = false;
   choices.addEventListener('click', () => open(true));

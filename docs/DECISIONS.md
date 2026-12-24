@@ -732,3 +732,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Keeping `lastmod`: Google uses it when it is reliably accurate, to decide when to crawl a page again. `priority` and `changefreq` were never sent, and Google ignores them.
 
 **Consequences.** Search engines no longer learn from the sitemap which pages changed. `lastMeaningfulModified` stays in the registry, and guides keep their dates on the page and in the structured data. Order has no effect on ranking. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
+
+## ADR-073 Open a result in another tool in place — Accepted (founder, 2026-12-24)
+
+**Context.** Going from JSON Formatter to JSON Diff meant copying, opening a page and pasting. The founder asked for the editor to change in place, without a page load.
+
+**Decision.**
+1. **Open in** in the output toolbar lists the tools that read the format of the result. The list comes from `io` in the registry (`src/registry/open-in.ts`), so new tools join by themselves.
+2. The next tool's own static page is fetched from our host. Its `<main>`, title, description, canonical link and structured data replace the current ones, and the address changes (`src/client/tool-page.ts`). What is on the screen is therefore always the page of the address, and every page stays a normal static page for search engines.
+3. The text is handed over in memory (`src/workspace/handover.ts`). It is never stored, sent, or put into the address or the history entry, which holds a counter only. **Back** and **Forward** bring earlier inputs back while the page stays open. After a reload they are gone (R8).
+4. The next tool runs at once. JSON Diff and Text Diff take the result on the left and wait for the right side.
+5. Pages with their own security policy in `public/_headers` can neither be entered nor left this way, because a policy belongs to a page load. These are HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator and Random String Generator.
+6. With analytics on, the change is reported as one page visit, as a page load would be.
+
+**Alternatives.** A client-side router for the whole site: much more code for the same result. Session storage and a normal page load: stores user text and shows a loading page.
+
+**Consequences.** Code that sets up something inside `<main>` must be called again in `show()`.

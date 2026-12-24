@@ -21,10 +21,11 @@ import { formatBytes, formatDuration, formatPercent } from '../../workspace/form
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { getTargets, openInTool, type OpenTarget } from '../../workspace/handover';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
-import { useDarkMode, useMediaQuery, useWorkspaceState } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
 import {
   Disclosure,
@@ -301,6 +302,28 @@ export function ToolWorkspace<O>({
   }
 
   const notify = (tone: Notice['tone'], text: string) => setNotice({ tone, text });
+
+  const [targets] = useState(getTargets);
+  useHandover({
+    getTexts: () => [editorIn.current?.getText() ?? ''],
+    receive: ({ texts, from }) => {
+      if (!texts[0]) return;
+      editorIn.current?.setText(texts[0]);
+      if (from) notify('info', `Loaded the result of ${from}.`);
+    },
+    run: () => {
+      runNow();
+      focusMainAction();
+    },
+  });
+
+  function openIn(target: OpenTarget) {
+    if (!copyable || state.output === null) return;
+    notify('info', `Opening ${target.name}…`);
+    openInTool(target.slug, { texts: [state.output], from: config.toolName }).catch(() =>
+      notify('error', `${target.name} could not be opened. Check your connection and try again.`),
+    );
+  }
 
   function clearBinaryFile() {
     if (binaryFile === null) return false;
@@ -941,7 +964,7 @@ export function ToolWorkspace<O>({
                         {config.outputLabel}
                       </span>
                       {!ownExport && (
-                        <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+                        <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted lg:@max-[46rem]:sr-only">
                           Read-only
                         </span>
                       )}
@@ -971,6 +994,41 @@ export function ToolWorkspace<O>({
                     </ToolbarButton>
                   </>
                 )}
+                {targets.length > 0 &&
+                  !ownExport &&
+                  (copyable ? (
+                    <Disclosure
+                      variant="secondary"
+                      panelClassName="right-0 flex max-h-80 w-56 flex-col overflow-y-auto p-xs"
+                      label={
+                        <>
+                          <Icon name="arrow_forward" size={16} />
+                          Open in
+                        </>
+                      }
+                    >
+                      {targets.map((target) => (
+                        <button
+                          key={target.slug}
+                          type="button"
+                          className={`${buttonClass('ghost', 'sm')} w-full justify-start`}
+                          onClick={() => openIn(target)}
+                        >
+                          {target.name}
+                        </button>
+                      ))}
+                    </Disclosure>
+                  ) : (
+                    <ToolbarButton
+                      icon="arrow_forward"
+                      variant="secondary"
+                      onClick={() => undefined}
+                      disabled
+                      reason={copyReason}
+                    >
+                      Open in
+                    </ToolbarButton>
+                  ))}
                 {config.outputMode !== 'report' &&
                   !isBinaryOutput &&
                   !view &&

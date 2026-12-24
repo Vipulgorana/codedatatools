@@ -155,6 +155,7 @@ The runner creates a per-engine worker on demand. `exposeEngine` handles `run` r
 ### 5.6 Minimum shared workspace (build only this for Prompt 10–11)
 Built now (needed by JSON Minifier and Wave 1 transform tools): controller (state machine, staleness, revisions), runner (main thread/worker, cancel), editor factory (CodeMirror view config), `transform` renderer (action bar, options from `OptionSpec`, input/output panels, status bar, diagnostics banner, mobile tabs), clipboard/download/upload helpers, live-region announcer.
 Not built until a second real tool needs it: `generate`, `compare`, `form-convert`, `regex`, tree viewer, multi-file input, drag-to-reorder, plugin hooks.
+Handover: `src/client/tool-page.ts` starts the workspace and swaps in another tool's page (ADR-073). A workspace that can start with a given text calls `useHandover`.
 Extension rule: specialised tools (JSON Diff, JSON Viewer, Regex Tester, generators) get their own renderer under `islands/templates/` that **reuses** the controller/runner/editor factory as needed or replaces them entirely; they never add flags to the `transform` renderer. A tool may also ship a fully custom island if no template fits; the page layout (header, docs, related tools, ad slot) is unchanged.
 
 ## 6. Client state

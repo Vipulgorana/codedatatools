@@ -608,3 +608,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Units:** `tests/unit/editor-folding.test.ts`, `tests/unit/remembered-options.test.ts` (free text is never stored, damaged values are dropped), `src/engines/json-shared/lines.test.ts`.
 - **Browser:** `tests/e2e-formatter/editor.spec.ts`: a match beyond the drawn lines, replace as one undo step, folding, settings after a reload and after a reset, JSON Lines, axe with the search open.
 - **Privacy:** `tests/e2e-workspace/security-privacy.spec.ts` allows `cdt:opts:` with option values only.
+
+## 57. Open a result in another tool (2026-12-24)
+
+- **Targets:** `tests/unit/open-in.test.ts`: fitting formats, order, and no crossing to pages with their own policy, compared with `public/_headers`.
+- **Browser:** `tests/e2e-workspace/open-in.spec.ts`: three tools in a row without a page load, Back and Forward with the inputs, no text in requests, storage or history, focus, axe, favorites, and a lost connection.

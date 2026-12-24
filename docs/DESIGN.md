@@ -200,6 +200,10 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Find** sits in the panel toolbar and opens a bar at the top of the editor. `Ctrl`/`⌘`+`F` does the same while the editor has focus, `Escape` closes it and returns the focus.
 - The fold column shows `▾` and `▸` next to the line numbers. A folded section shows `…`, which opens it again.
 
+### 5.6d Open in [founder-approved 2026-12-24, ADR-073]
+- **Open in** follows Copy and Download in the output toolbar: a menu with related tools first and Text Diff last. The editors keep their place on the screen while the tool changes.
+- The next tool says where the text came from. The main action has the focus, or the empty right editor in the diff tools.
+
 ### 5.7 Tool workspace (mobile) [R screen 8]
 Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Download) → Input/Output tabs → Settings row (§5.6a) → editor with compact toolbar → stats → local note → ad (320×100 label) → related tools → full documentation (same as desktop, not shortened) → footer.
 Gaps vs. spec [I]: no line numbers, no error banner, no stale state, no processing state, menu button has no drawer, actions not pinned outside the virtual keyboard region (spec §8 requires pinning). [P] Use a sticky bottom action bar for Minify/Copy when an editor is focused; requires design confirmation.

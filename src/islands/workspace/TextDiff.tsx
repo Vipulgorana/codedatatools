@@ -21,7 +21,7 @@ import { CompareEditors } from './CompareEditors';
 import type { EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, type DiffTone } from './DiffControls';
 import { DiffRows, MARK_CLASS, visibleRows, type DiffRowsHandle } from './DiffRows';
-import { useDarkMode, useMediaQuery } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import { BarSelect } from './OptionsBar';
 import {
@@ -114,6 +114,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
   /** Auto-compare is on, but the inputs are too large to compare on every pause in typing. */
   const [autoPaused, setAutoPaused] = useState(false);
+  /** The tool whose result is in the left editor. */
+  const [loadedFrom, setLoadedFrom] = useState<string>();
   const runIdRef = useRef(0);
   const timerRef = useRef<number | undefined>(undefined);
   const rowsRef = useRef<DiffRowsHandle>(null);
@@ -229,6 +231,19 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
       else runCompare();
     }, limits.debounceMs);
   }
+
+  useHandover({
+    getTexts: () => [leftRef.current?.getText() ?? '', rightRef.current?.getText() ?? ''],
+    receive: ({ texts, from }) => {
+      if (texts[0]) leftRef.current?.setText(texts[0]);
+      if (texts[1]) rightRef.current?.setText(texts[1]);
+      setLoadedFrom(from);
+    },
+    run: () => {
+      if (leftRef.current?.getText() && rightRef.current?.getText()) runCompare();
+      else rightRef.current?.focus();
+    },
+  });
 
   async function handleFileUpload(target: 'left' | 'right', file: File | undefined) {
     if (!file) return;
@@ -487,6 +502,11 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
         {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
         <StatusRegion>
+          {loadedFrom && editing && (
+            <Message tone="info" title={`The result of ${loadedFrom} is on the left`}>
+              Add the text to compare on the right.
+            </Message>
+          )}
           {autoPaused && (
             <Message tone="warning" title="Auto-compare is paused for these large inputs">
               Press “Compare Text” to compare them (Auto-compare pauses above{' '}
