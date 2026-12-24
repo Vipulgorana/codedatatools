@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { findZones, zoneChoices } from './timeZones';
+import { buildZones, findZones, zoneChoices } from './timeZones';
 
 const find = (query: string) => findZones(zoneChoices(), query).map((z) => z.value);
 
@@ -18,4 +18,13 @@ it('finds a zone by city, by region and by an older name', () => {
   expect(find('calcutta')).toContain('Asia/Kolkata');
   expect(find('gmt')).toEqual(['UTC']);
   expect(find('nowhere')).toEqual([]);
+});
+
+it('finds a zone by both names, whichever one the browser lists', () => {
+  for (const listed of [['Asia/Calcutta'], ['Asia/Kolkata'], ['Asia/Calcutta', 'Asia/Kolkata']]) {
+    const zones = buildZones(listed);
+    for (const query of ['calcutta', 'kolkata'])
+      expect(findZones(zones.slice(2), query).map((z) => z.value)).toEqual(['Asia/Kolkata']);
+  }
+  expect(buildZones(['Europe/Paris']).slice(2)).toHaveLength(1);
 });
