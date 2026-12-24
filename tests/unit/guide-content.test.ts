@@ -644,9 +644,9 @@ describe('cidr-subnet-sizes', () => {
 
   it('has the masks and counts of the calculator', async () => {
     const body = await guide('cidr-subnet-sizes');
-    const rows = [...body.matchAll(/^\| \/(\d+) \| ([\d.]+) \| ([\d,]+) \| ([\d,]+) \|$/gm)];
+    const rows = [...body.matchAll(/^\| \/(\d+) \| ([\d.]+) \| ([\d,]+) of ([\d,]+) \|$/gm)];
     expect(rows).toHaveLength(19);
-    for (const [, prefix, mask, total, usable] of rows)
+    for (const [, prefix, mask, usable, total] of rows)
       expect(subnet(`10.0.0.0/${prefix}`), prefix).toMatchObject({ mask, total, usable });
   });
 

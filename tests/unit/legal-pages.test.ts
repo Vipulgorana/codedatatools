@@ -12,13 +12,7 @@ import {
 import { engine as jwtDecode } from '../../src/engines/jwt-decode';
 import { engine as xmlFormat } from '../../src/engines/xml-format';
 import { yamlToJson } from '../../src/engines/yaml-to-json';
-import {
-  FAVORITES_LIMIT,
-  RECENT_LIMIT,
-  recordVisit,
-  toggleFavorite,
-  writeDirectoryView,
-} from '../../src/lib/prefs';
+import { FAVORITES_LIMIT, RECENT_LIMIT, recordVisit, toggleFavorite } from '../../src/lib/prefs';
 import { CONSENT_DAYS, writeConsent } from '../../src/lib/consent';
 import { NO_ANALYTICS_TOOL_IDS } from '../../src/analytics/config';
 import { writePref } from '../../src/lib/theme';
@@ -98,9 +92,8 @@ describe('Privacy: quoted values', () => {
     writePref(storage, 'dark');
     recordVisit(storage, 'json-diff', 1766400000000);
     toggleFavorite(storage, 'json-diff');
-    writeDirectoryView(storage, 'list');
     writeConsent(storage, false, 1766400000000);
-    expect(data.size).toBe(5);
+    expect(data.size).toBe(4);
     const rows = page('privacy').split('\n');
     for (const [key, value] of data) {
       const row = rows.find((line) => line.startsWith(`| \`${key}\` |`));

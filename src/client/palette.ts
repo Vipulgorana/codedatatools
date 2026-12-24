@@ -5,9 +5,9 @@
  * with aria-activedescendant; result counts are announced in a polite live region.
  */
 import { prepare, search } from '../lib/search';
-import { readFavorites, readRecent, relativeTime } from '../lib/prefs';
+import { clearFavorites, clearRecent, readFavorites, readRecent, relativeTime } from '../lib/prefs';
 import type { IndexCategory, IndexTool, SearchIndex } from '../search/index-data';
-import { el, highlighted, iconNode, storage } from './dom';
+import { el, highlighted, iconNode, notifyPrefsChanged, storage } from './dom';
 import { loadIndex } from './index-loader';
 
 export type PaletteMode = 'all' | 'favorites' | 'recent';
@@ -20,6 +20,8 @@ interface State {
   input: HTMLInputElement;
   list: HTMLElement;
   status: HTMLElement;
+  /** Buttons that empty the lists; outside the listbox, which may hold options only. */
+  clear: HTMLElement;
   index?: SearchIndex;
   prepared?: ReturnType<typeof prepare<IndexTool>>;
   preparedCats?: ReturnType<
@@ -111,11 +113,31 @@ function message(text: string): HTMLElement {
   );
 }
 
+function clearButton(label: string, clear: () => void): HTMLButtonElement {
+  const button = el(
+    'button',
+    {
+      type: 'button',
+      class:
+        'min-h-control rounded-sm text-label-md text-primary underline-offset-2 hover:underline',
+    },
+    label,
+  ) as HTMLButtonElement;
+  button.addEventListener('click', () => {
+    clear();
+    notifyPrefsChanged();
+    render();
+    state?.input.focus();
+  });
+  return button;
+}
+
 function render(): void {
   if (!state) return;
-  const { list, input, status, index, mode } = state;
+  const { list, input, status, clear, index, mode } = state;
   const query = input.value;
   list.replaceChildren();
+  clear.replaceChildren();
   const groups: HTMLElement[] = [];
 
   if (state.error) {
@@ -177,10 +199,14 @@ function render(): void {
       const t = byId.get(id);
       return t ? [toolOption(t, '', index)] : [];
     });
-    if (mode !== 'favorites' && recent.length)
+    if (mode !== 'favorites' && recent.length) {
       groups.push(group('Recently used', 'pal-g-recent', recent));
-    if (mode !== 'recent' && favorites.length)
+      clear.append(clearButton('Clear history', () => clearRecent(storage())));
+    }
+    if (mode !== 'recent' && favorites.length) {
       groups.push(group('Favorites', 'pal-g-favs', favorites));
+      clear.append(clearButton('Clear favorites', () => clearFavorites(storage())));
+    }
     if (!groups.length) {
       const empty =
         index.tools.length === 0
@@ -205,12 +231,14 @@ function setup(dialog: HTMLDialogElement): State {
   const input = dialog.querySelector<HTMLInputElement>('[data-palette-input]');
   const list = dialog.querySelector<HTMLElement>('[data-palette-results]');
   const status = dialog.querySelector<HTMLElement>('[data-palette-status]');
-  if (!input || !list || !status) throw new Error('palette markup missing');
+  const clear = dialog.querySelector<HTMLElement>('[data-palette-clear]');
+  if (!input || !list || !status || !clear) throw new Error('palette markup missing');
   const s: State = {
     dialog,
     input,
     list,
     status,
+    clear,
     mode: 'all',
     options: [],
     active: -1,

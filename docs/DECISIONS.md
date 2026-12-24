@@ -791,3 +791,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. Sharing images use the light theme and plain backgrounds. They have new addresses under `/brand/sharing/`, because the old ones are cached.
 
 **Consequences.** Every tool is one click from the homepage. Fifteen guides are now two clicks away instead of one. The `featured` flag is used by the footer only.
+
+## ADR-077 One page design: rows, one left edge, links beside the text — Accepted (founder, 2026-12-24)
+
+**Context.** The founder found the design inconsistent between pages and parts of it generic: card grids, counts, a Recently used panel on the homepage, controls that nobody needs. Page widths differed (896, 1200 and 1440 px), so the content jumped sideways between pages. About, Contact, Privacy and Terms are fine as they are.
+
+**Decision.**
+1. Every page uses the 1440 px container of the header. Running text is at most 896 px wide and left-aligned.
+2. Tools and guides are listed as rows with a line between them. `ToolCard` and `ToolGrid` are gone.
+3. `/tools` keeps a text filter and "Favorites only". Category select, sorting, grid and list view and the jump list are gone.
+4. The homepage no longer has the Recently used and Favorites panels. Both stay in the header, where "Clear history" and "Clear favorites" are now too.
+5. On tool pages and guides, related links stand beside the text. FAQ answers are always in view. Messages have readable names next to their codes in the HTML.
+6. The rules for new pages are in DESIGN.md §5.0.
+
+**Alternatives.** Restyling the cards: they would still repeat the same box dozens of times. Centred text pages: the left edge would differ from the workspace above.
+
+**Consequences.** Addresses, titles, H1s, descriptions and internal links do not change. The Privacy Policy still lists `cdt:directory`, which earlier visits may have stored; the row can go when the founder next edits that page.

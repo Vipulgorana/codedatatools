@@ -8,6 +8,7 @@ import { infoEntry, infoPage } from '../../seo/site-pages';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Card from '../ui/Card.astro';
 import Icon from '../ui/Icon.astro';
+import { longDate } from '../../lib/long-date';
 
 interface Props {
   id: 'about' | 'contact';
@@ -17,13 +18,13 @@ const { title, lead, highlights, dateModified } = entry.data;
 const { Content } = await render(entry);
 ---
 
-<BaseLayout seo={infoPage(entry)} width="article">
-  <article class="flex flex-col gap-xl">
+<BaseLayout seo={infoPage(entry)}>
+  <article class="flex max-w-article flex-col gap-xl">
     <header class="flex flex-col gap-sm">
       <h1 class="text-headline-lg-mobile md:text-headline-lg">{title}</h1>
       <p class="text-title-lg font-normal text-on-surface-secondary">{lead}</p>
       <p class="text-body-sm text-on-surface-muted">
-        Updated <time datetime={dateModified}>{dateModified}</time>
+        Updated <time datetime={dateModified}>{longDate(dateModified)}</time>
       </p>
     </header>
 

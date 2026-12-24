@@ -1,5 +1,5 @@
 ---
-/** Published technical guides as cards (homepage, category pages, guides index). */
+/** Published guides as rows, like the tools (ADR-077). */
 export interface GuideSummary {
   slug: string;
   title: string;
@@ -7,23 +7,22 @@ export interface GuideSummary {
   relatedToolIds: readonly string[];
 }
 interface Props {
-  guides: readonly GuideSummary[];
-  /** 3 columns on wide pages, 2 on article-width pages. */
-  columns?: 2 | 3;
+  guides: readonly Pick<GuideSummary, 'slug' | 'title' | 'description'>[];
 }
-const { guides, columns = 3 } = Astro.props;
+const { guides } = Astro.props;
 ---
 
-<ul class:list={['grid grid-cols-1 gap-md', columns === 2 ? 'sm:grid-cols-2' : 'md:grid-cols-3']}>
+<ul class="cdt-rows cdt-rows-wide">
   {guides.map((g) => (
     <li>
-      <a
-        href={`/guides/${g.slug}`}
-        class="flex h-full flex-col gap-xs rounded-md border border-border bg-surface p-md hover:border-border-strong hover:bg-surface-secondary"
-      >
-        <h3 class="text-title-md text-on-surface">{g.title}</h3>
-        <span class="text-body-sm text-on-surface-secondary">{g.description}</span>
-      </a>
+      <div class="min-w-0 flex-1">
+        <h3 class="text-title-md">
+          <a href={`/guides/${g.slug}`} class="cdt-row-link">
+            {g.title}
+          </a>
+        </h3>
+        <p class="text-body-sm text-on-surface-secondary">{g.description}</p>
+      </div>
     </li>
   ))}
 </ul>

@@ -21,56 +21,43 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
 
   test('/tools: every tool once, grouped by primary category, alphabetical', async ({ page }) => {
     await page.goto(PAGES.tools);
-    await expect(page.getByText('Browse all 64 tools across 11 categories.')).toBeVisible();
-    // The total is stated once; the controls and category links carry no numbers.
+    await expect(page.getByText('64 tools, all free and without an account.')).toBeVisible();
+    // The total is stated once; headings carry no numbers.
     expect((await page.locator('main').innerText()).match(/\b64\b/g)).toHaveLength(1);
-    await expect(page.locator('[data-dir-filter]')).toHaveAttribute('placeholder', 'Filter tools…');
-    const labels = await page
-      .locator('[data-dir-jump] a, [data-dir-category] option')
-      .allInnerTexts();
-    expect(labels.length).toBeGreaterThan(20);
-    expect(labels.filter((l) => /\d/.test(l))).toEqual([]);
     const ids = await page
-      .locator('[data-tool-card]')
-      .evaluateAll((els) => els.map((e) => e.getAttribute('data-tool-card')));
+      .locator('[data-tool-link]')
+      .evaluateAll((els) => els.map((e) => e.getAttribute('data-tool-link')));
     expect(ids).toHaveLength(64);
     expect(new Set(ids).size).toBe(64);
-    const jsonNames = await page.locator('#json-tools [data-tool-card] h3').allInnerTexts();
+    const jsonNames = await page.locator('#json-tools [data-tool-link] h3').allInnerTexts();
     expect(jsonNames).toEqual(
       [...jsonNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
     );
     expect(jsonNames).toHaveLength(14);
-    await page
-      .getByRole('link', { name: /Encoding Tools/ })
-      .first()
-      .click();
-    await expect(page).toHaveURL(/#encoding-tools$/);
+    await page.locator('main').getByRole('link', { name: 'Encoding Tools' }).click();
+    await expect(page).toHaveURL(/encoding-tools$/);
   });
 
-  test('category page: count badge, task groups, related categories', async ({ page }) => {
+  test('category page: task groups and links to related categories', async ({ page }) => {
     await page.goto(PAGES.json);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('JSON Tools');
-    await expect(page.getByText('16 tools')).toBeVisible();
     const groups = await page.locator('main h2:not(.sr-only)').allInnerTexts();
     expect(groups.slice(0, 5)).toEqual([
-      'Format and Optimize',
-      'Validate and Repair',
-      'View, Edit and Compare',
+      'Format and optimize',
+      'Validate and repair',
+      'View, edit and compare',
       'Convert JSON',
-      'Generate and Encode',
+      'Generate and encode',
     ]);
-    await expect(page.locator('[data-tool-card]')).toHaveCount(16);
-    const related = await page
-      .locator('section[aria-labelledby="related-categories"] a')
-      .allInnerTexts();
-    expect(related).toEqual(['XML Tools (6)', 'YAML Tools (3)']);
+    await expect(page.locator('[data-tool-link]')).toHaveCount(16);
+    const related = page.locator('main p', { hasText: 'See also' }).getByRole('link');
+    await expect(related).toHaveText(['XML Tools', 'YAML Tools']);
   });
 
   test('category without task groups lists tools with an accessible section heading', async ({
     page,
   }) => {
     await page.goto(PAGES.encoding);
-    await expect(page.getByText('9 tools')).toBeVisible();
     await expect(page.locator('main h2.sr-only')).toHaveText('Encoding Tools');
   });
 
@@ -107,7 +94,7 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
 
   test('keyboard: every card is reachable and shows a visible focus ring', async ({ page }) => {
     await page.goto(PAGES.json);
-    const first = page.locator('[data-tool-card]').first();
+    const first = page.locator('[data-tool-link]').first();
     await first.focus();
     const outline = await first.evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(outline).not.toBe('none');

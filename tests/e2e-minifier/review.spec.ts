@@ -42,13 +42,12 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
     'JSON minifier errors and troubleshooting',
     'Limits and privacy',
     'Frequently asked questions',
-    'Related tools',
-    'Technical references',
+    'References',
   ]);
-  const errorDetails = page.locator('[aria-label="Full error and warning code reference"] details');
+  const errorDetails = page.locator('details[data-messages]');
   await expect(errorDetails).not.toHaveAttribute('open', '');
-  await expect(errorDetails).toContainText('JSON_INVALID_NUMBER');
-  await expect(errorDetails).toContainText('INPUT_TOO_LARGE');
+  await expect(errorDetails.locator('[data-code=JSON_INVALID_NUMBER]')).toHaveCount(1);
+  await expect(errorDetails.locator('[data-code=INPUT_TOO_LARGE]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

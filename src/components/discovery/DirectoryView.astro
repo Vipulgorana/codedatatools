@@ -1,21 +1,16 @@
 ---
 /**
- * /tools body (Stitch screen 4). The complete published list is in the static HTML, grouped by
- * primary category (default view, founder decision) and alphabetical within groups, with a jump
- * list. With JavaScript: text filter, category filter, sort (grouped / A–Z / Z–A),
- * favorites-only and grid/list view (src/client/directory.ts). Filters never change the URL.
- * The total appears once, in the intro; the result count appears only while a filter is active.
+ * /tools: the complete published list in the static HTML, grouped by primary category and
+ * alphabetical within groups. With JavaScript: a text filter and "Favorites only"
+ * (src/client/directory.ts). Filters never change the URL. The total appears once, in the intro;
+ * the result count appears only while a filter is active.
  */
 import type { Registry } from '../../registry/types';
 import { directoryData } from '../../layout/discovery';
-import ToolGrid from './ToolGrid.astro';
+import ToolList from './ToolList.astro';
 import EmptyState from './EmptyState.astro';
-import TextLink from '../ui/TextLink.astro';
 import TextInput from '../ui/TextInput.astro';
-import Select from '../ui/Select.astro';
 import Checkbox from '../ui/Checkbox.astro';
-import Button from '../ui/Button.astro';
-import IconButton from '../ui/IconButton.astro';
 
 interface Props {
   registry: Registry;
@@ -23,24 +18,13 @@ interface Props {
 }
 const { registry, draftIds } = Astro.props;
 const data = directoryData(registry);
-const categoryOptions = [
-  { value: '', label: 'All categories' },
-  ...registry.categories
-    .filter((c) =>
-      data.groups
-        .flatMap((g) => g.tools)
-        .some((t) => t.primaryCategory === c.id || t.secondaryCategories.includes(c.id)),
-    )
-    .map((c) => ({ value: c.id, label: c.name })),
-];
 ---
 
 <div class="flex flex-col gap-xs">
   <h1 class="text-headline-lg-mobile md:text-headline-lg">All Developer Tools</h1>
   {data.total > 0 && (
     <p class="text-body-md text-on-surface-secondary">
-      Browse all {data.total} {data.total === 1 ? 'tool' : 'tools'} across {data.categoryCount}{' '}
-      {data.categoryCount === 1 ? 'category' : 'categories'}.
+      {data.total} {data.total === 1 ? 'tool' : 'tools'}, all free and without an account.
     </p>
   )}
 </div>
@@ -50,9 +34,9 @@ const categoryOptions = [
     <p>Tools appear here as soon as they are released.</p>
   </EmptyState>
 ) : (
-  <div class="flex flex-col gap-lg" data-directory data-view="grid">
+  <div class="flex flex-col gap-xl" data-directory>
     <div
-      class="cdt-js-only grid grid-cols-1 gap-md rounded-md border border-border bg-surface-secondary p-md sm:grid-cols-2 lg:flex lg:items-end"
+      class="cdt-js-only flex flex-wrap items-center gap-md"
       role="search"
       aria-label="Filter tools"
     >
@@ -61,104 +45,34 @@ const categoryOptions = [
         label="Filter tools"
         hideLabel
         search
-        placeholder="Filter tools…"
-        class="flex-1 sm:max-lg:col-span-2"
+        placeholder="Filter by name or task"
+        class="w-full sm:w-96"
         data-dir-filter
       />
-      <Select
-        id="dir-category"
-        label="Category"
-        hideLabel
-        options={categoryOptions}
-        data-dir-category
-      />
-      <Select
-        id="dir-sort"
-        label="Sort"
-        hideLabel
-        options={[
-          { value: 'grouped', label: 'Grouped by category' },
-          { value: 'az', label: 'Name (A–Z)' },
-          { value: 'za', label: 'Name (Z–A)' },
-        ]}
-        data-dir-sort
-      />
-      <div class="flex items-center gap-md sm:max-lg:col-span-2">
-        <Checkbox
-          id="dir-favorites"
-          label="Favorites only"
-          boxed
-          class="max-sm:flex-1"
-          data-dir-favorites
-        />
-        <div class="flex items-center gap-xs" role="group" aria-label="View">
-          <IconButton icon="grid_view" label="Grid view" aria-pressed="true" data-dir-view="grid" />
-          <IconButton
-            icon="view_list"
-            label="List view"
-            aria-pressed="false"
-            data-dir-view="list"
-          />
-        </div>
-      </div>
+      <Checkbox id="dir-favorites" label="Favorites only" data-dir-favorites />
+      <p class="text-body-sm text-on-surface-muted" aria-live="polite" data-dir-count></p>
     </div>
-    <p class="sr-only" aria-live="polite" data-dir-status></p>
-    <div class="flex min-h-control items-center justify-between gap-md" hidden data-dir-results>
-      <p class="font-mono text-mono-sm text-on-surface-muted" data-dir-count></p>
-      <Button size="sm" variant="ghost" data-dir-reset>
-        Reset filters
-      </Button>
-    </div>
-
-    <nav
-      aria-label="Jump to category"
-      data-dir-jump
-      class="rounded-md border border-border bg-surface-secondary p-md"
-    >
-      <ul class="flex flex-wrap gap-xs">
-        {data.groups.map((g) => (
-          <li>
-            <a
-              href={`#${g.category.id}`}
-              class="inline-flex min-h-control items-center rounded-sm border border-border bg-surface px-sm text-label-md text-on-surface hover:border-border-strong"
-            >
-              {g.category.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
 
     {data.groups.map((g) => (
       <section
-        class="flex scroll-mt-20 flex-col gap-md"
+        class="flex scroll-mt-20 flex-col gap-xs"
         id={g.category.id}
         aria-labelledby={`${g.category.id}-title`}
         data-dir-section
       >
-        <div class="flex items-baseline justify-between gap-md border-b border-border pb-xs">
-          <h2 id={`${g.category.id}-title`} class="text-title-lg text-on-surface">
+        <h2 id={`${g.category.id}-title`} class="text-headline-md">
+          <a
+            href={`/${g.category.id}`}
+            class="rounded-sm underline-offset-4 hover:text-primary hover:underline"
+          >
             {g.category.name}
-          </h2>
-          <TextLink href={`/${g.category.id}`} variant="action" class="text-label-md">
-            View category
-            <span class="sr-only">: {g.category.name}</span>
-          </TextLink>
-        </div>
-        <ToolGrid tools={g.tools} directory={registry} draftIds={draftIds} />
+          </a>
+        </h2>
+        <ToolList tools={g.tools} directory={registry} draftIds={draftIds} />
       </section>
     ))}
 
-    <ul
-      class="cdt-tool-grid grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3"
-      hidden
-      data-dir-flat
-    />
-    <div hidden data-dir-empty>
-      <EmptyState title="No tools match these filters">
-        <p>Try a different search term or reset the filters.</p>
-      </EmptyState>
-    </div>
+    <p class="text-body-md text-on-surface-secondary" hidden data-dir-empty></p>
   </div>
 )}
 

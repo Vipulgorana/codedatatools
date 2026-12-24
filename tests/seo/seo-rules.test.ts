@@ -357,7 +357,7 @@ describe('SEO rules (built-output checker)', () => {
 
   it('compares each tool page with its documentation source', () => {
     const body =
-      '<h1>JSON Minifier</h1><article data-doc="tool"><h2 id="doc-definition" class="x">What does it do?</h2> <p class="y">Removes whitespace.</p><h2>Limits &amp; “rules”</h2><h2>Frequently asked questions</h2><details><summary>Q?</summary><p>A</p></details></section><a href="/tools">T</a></article>';
+      '<h1>JSON Minifier</h1><article data-doc="tool"><h2 id="doc-definition" class="x">What does it do?</h2> <p class="y">Removes whitespace.</p><h2>Limits &amp; “rules”</h2><h2>Frequently asked questions</h2><h3 class="z" data-faq-question>Q?</h3><p>A</p></section><a href="/tools">T</a></article>';
     const doc = {
       name: 'JSON Minifier',
       headings: ['Limits & "rules"'],
@@ -372,7 +372,9 @@ describe('SEO rules (built-output checker)', () => {
     expect(check(body)).toBe('');
     expect(check(body.replace('Removes whitespace.', ''))).toMatch(/no definition paragraph/);
     expect(check(body.replace('Limits', 'Limit'))).toMatch(/missing documentation section/);
-    expect(check(body.replace('<summary>Q?</summary>', ''))).toMatch(/shows 0 of 1 FAQ/);
+    expect(check(body.replace('<h3 class="z" data-faq-question>Q?</h3>', ''))).toMatch(
+      /shows 0 of 1 FAQ/,
+    );
     expect(check(body.replace('<a href="/tools">T</a>', ''))).toMatch(
       /missing related link \/tools/,
     );
