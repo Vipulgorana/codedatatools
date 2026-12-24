@@ -6,6 +6,7 @@ import { buildSlugRoutes } from '../../src/registry/routes';
 import type { Registry } from '../../src/registry/types';
 import { toolSeo } from '../../src/seo/meta';
 import type { Engine } from '../../src/workspace/contracts';
+import { PUBLISHED_COUNT } from '../support/catalogue';
 
 const PROMPT_18_IDS = [
   'yaml-formatter',
@@ -94,18 +95,18 @@ describe('Prompt 18 — YAML & advanced developer utilities audit', () => {
     }
   });
 
-  it('isolated 63-tool fixture yields valid yaml-tools and developer-tools routing and leaves only html-minifier deferred', () => {
-    const published63: Registry = {
+  it('isolated fixture yields valid yaml-tools and developer-tools routing and leaves only html-minifier deferred', () => {
+    const publishedTools: Registry = {
       categories: registry.categories,
       tools: registry.tools.map((t) => (t.engine ? { ...t, status: 'published' as const } : t)),
     };
-    const routes = buildSlugRoutes(published63);
+    const routes = buildSlugRoutes(publishedTools);
     for (const id of PROMPT_18_IDS) {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'yaml-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'developer-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'html-minifier')).toBe(false);
-    expect(toSearchRecords(published63)).toHaveLength(63);
+    expect(toSearchRecords(publishedTools)).toHaveLength(PUBLISHED_COUNT);
   });
 });

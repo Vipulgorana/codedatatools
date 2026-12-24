@@ -10,6 +10,7 @@ import {
 import { buildSearchIndex } from '../../src/search/index-data';
 import { fixtureRegistry } from '../../src/dev/fixture-registry';
 import { registry } from '../../src/registry';
+import { PUBLISHED_COUNT, TOOL_COUNT } from '../support/catalogue';
 
 const rec = (name: string, o: Partial<SearchRecord> = {}): SearchRecord => ({
   id: name.toLowerCase().replace(/\W+/g, '-'),
@@ -110,7 +111,7 @@ describe('highlighting', () => {
 describe('search index payload', () => {
   it('production index includes only published tools and categories with published members', () => {
     const idx = buildSearchIndex(registry);
-    expect(idx.tools).toHaveLength(63);
+    expect(idx.tools).toHaveLength(PUBLISHED_COUNT);
     expect(idx.tools.some((t) => t.id === 'html-minifier')).toBe(false);
     expect(idx.categories.map((c) => c.id)).toEqual([
       'json-tools',
@@ -129,7 +130,7 @@ describe('search index payload', () => {
 
   it('fixture index has only metadata fields (no drafts, engines or docs)', () => {
     const idx = buildSearchIndex(fixtureRegistry());
-    expect(idx.tools).toHaveLength(64);
+    expect(idx.tools).toHaveLength(TOOL_COUNT);
     expect(Object.keys(idx.tools[0] ?? {}).sort()).toEqual(
       [
         'aliases',

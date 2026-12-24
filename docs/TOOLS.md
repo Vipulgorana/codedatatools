@@ -29,11 +29,11 @@ Validators use `transform` with output mode `report` (no output editor; diagnost
 
 **Adding a template:** new `TemplateId`, renderer under `islands/templates/`, controller reuse; existing templates and tools must not change. Document it here.
 
-## 3. Provisional catalogue (64 tools, 11 categories)
+## 3. Provisional catalogue
 
 Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (estimates assume the foundation exists; see final report for assumptions). All are built except HTML Minifier (ADR-042). "Candidate" dependencies below are the original ideas; DECISIONS.md records what was chosen.
 
-### JSON (`/json-tools`) — 15
+### JSON (`/json-tools`)
 | Tool | Template | Cx | Engine / candidate deps | Correctness & security notes |
 |---|---|---|---|---|
 | JSON Minifier | transform | (ref) | in-house scanner (§5) | Reference implementation |
@@ -52,7 +52,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
 | JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
 
-### XML (`/xml-tools`) — 5
+### XML (`/xml-tools`)
 Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).
 | Tool | Template | Cx |
 |---|---|---|
@@ -62,11 +62,11 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | XML to JSON | transform | M (document mapping conventions; same as JSON to XML inverse where possible) |
 | XML Viewer | tree | M (ADR-054; every copied XPath must select exactly its node) |
 
-### SQL (`/sql-tools`) — 2
+### SQL (`/sql-tools`)
 | SQL Formatter | transform | M | `sql-formatter` (candidate) | Dialect selector; unknown syntax must not silently corrupt |
 | SQL Minifier | transform | M | tokenizer (from same lib if exposed, else in-house) | Preserve string literals, quoted identifiers; comment removal rules (`--` needs newline, `/*+ hints */`) |
 
-### Encoding (`/encoding-tools`) — 9 (see ADR-016, ADR-051)
+### Encoding (`/encoding-tools`) (see ADR-016, ADR-051)
 | Base64 Encoder | transform | S | platform APIs | UTF-8 text vs file bytes; standard vs URL-safe (RFC 4648); line wrapping option |
 | Base64 Decoder | transform | S | platform | Invalid chars/padding diagnostics; binary output → download, not render |
 | URL Encoder | transform | S | platform | Component vs full-URL mode explained (RFC 3986) |
@@ -77,7 +77,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Binary Translator | transform | S | in-house (ADR-051) | UTF-8, not one character per byte; error positions |
 | Hex to Text | transform | S | in-house (ADR-051) | Accepts `0x`, `\x`, colons, commas and spaces |
 
-### HTML (`/html-tools`) — 8, of which 1 is a draft
+### HTML (`/html-tools`), of which 1 is a draft
 | HTML Formatter | transform | M | Prettier standalone HTML plugin (candidate; heavy → lazy) | Output never rendered as HTML (SECURITY.md) |
 | HTML Viewer | transform (own preview panel) | M | in-house (ADR-050) | Static preview in a locked frame; no scripts and no remote files |
 | Markdown Viewer | transform (Preview and HTML views) | L | in-house (ADR-055) | CommonMark and GFM rules; preview without parsing HTML; no remote images |
@@ -87,36 +87,36 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | HTML Entity Encoder | transform | S | in-house | Named vs numeric options |
 | HTML Entity Decoder | transform | S | in-house entity table (no `innerHTML` decoding) | Full HTML5 named-entity table adds size (~2k entries) |
 
-### CSS (`/css-tools`) — 3
+### CSS (`/css-tools`)
 | CSS Formatter | transform | M | Prettier standalone CSS (candidate) | |
 | CSS Minifier | transform | M | `csso` or Lightning CSS WASM (candidates) | Must not change cascade semantics; document what is removed |
 | Color Converter | form-convert | S | in-house (ADR-059) | HEX, RGB, HSL, OKLCH with alpha; WCAG 2 contrast ratio; colors outside sRGB lose chroma, with a note |
 
-### Images (`/image-tools`) — 5
+### Images (`/image-tools`)
 | Image Converter | image | M | browser canvas (ADR-062) | JPEG, PNG, WebP out; transparency, animation and metadata losses stated |
 | Image Compressor | image | M | browser canvas; in-house palette PNG in a worker | Quality search for a size limit; never returns a larger file |
 | Image Resizer | image | M | browser canvas | Halves large images step by step; fit, crop or stretch |
 | Image Color Picker | image | S | in-house, shared with Color Converter | Area average; works from the keyboard; main colors |
 | Images to PDF | image | M | in-house PDF writer (ADR-063) | JPEG data unchanged where possible; page size, margin, order |
 
-### Generators (`/generator-tools`) — 4
+### Generators (`/generator-tools`)
 | UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
 | Password Generator | generate | S | `crypto.getRandomValues` + rejection sampling | No modulo bias; entropy shown as computed bits; never `Math.random`; nothing stored |
 | Random String Generator | generate | S | shared with Password | Character set options |
 | Lorem Ipsum Generator | generate | S | in-house | Paragraphs, sentences or words; optional `<p>` tags; words of the traditional passage only |
 
-### Text (`/text-tools`) — 4
+### Text (`/text-tools`)
 | Case Converter | transform | S | in-house | Unicode-aware (`toLocaleUpperCase` locale choice documented) |
 | Word Counter | stats | S | `Intl.Segmenter` | Define "word" per Segmenter; counts for chars (graphemes), bytes, lines |
 | Text Diff | compare | M | `diff` (jsdiff, candidate) | Myers diff cost on large inputs → worker + limits |
 | Remove Duplicate Lines | transform | S | in-house | Keep first, last, single or repeated lines; sort, trim, ignore case, empty lines; one page for all options |
 
-### YAML (`/yaml-tools`) — 3
+### YAML (`/yaml-tools`)
 | YAML Formatter | transform | M | `yaml` (candidate) | Comment preservation, YAML 1.1 vs 1.2 booleans, alias-expansion limits |
 | YAML Validator | transform (report) | S | in-house, shared parser with `customTags` | Verdict with position; warns about repeated keys and YAML 1.1 readings; accepts custom tags |
 | YAML to JSON | transform | M | `yaml` | Multi-document handling; non-string keys; big ints; anchors/aliases bomb limit |
 
-### Developer utilities (`/developer-tools`) — 6
+### Developer utilities (`/developer-tools`)
 | Regex Tester | regex | M–L | platform `RegExp` in worker | **JavaScript flavour only** (state it); catastrophic backtracking → hard timeout + terminate; `v`/`u` flags support depends on browser |
 | Unix Timestamp Converter | form-convert | S–M | `Intl` | Seconds vs milliseconds detection rule stated; time zones via `Intl.DateTimeFormat`; 2038/negative values |
 | Cron Expression Parser | form-convert | M | candidate library or in-house | Dialect (5-field POSIX vs 6/7-field Quartz) must be explicit; next-run times in user TZ |
