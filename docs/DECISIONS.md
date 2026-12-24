@@ -636,7 +636,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision.**
 1. The symbol is the artwork of `logo-original.svg` with every square at 95% of its size, measured from its own centre. Positions, rounded corners, colours and overall size stay. The two joins stay attached and are a little thicker. The founder chose 95% from 95, 90 and 85%.
-2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons, the phone icon and the sharing images.
+2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons (until ADR-067), the phone icon and the sharing images.
 3. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
 4. `logo-original.svg` stays unchanged.
 
@@ -665,3 +665,13 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Asking everyone is stricter, but only people who tap Allow are counted; this was built first and the founder chose otherwise. Cloudflare Web Analytics sets no cookies and needs no banner, but has less detail and is not what the founder asked for. "Advanced" consent mode contacts Google before the answer. A certified platform now would load another company's script on every page before the answer, for ads that do not exist yet.
 
 **Consequences.** Google's script can technically read the pages it runs on. The Privacy Policy says so. Visits by people who decline are not counted, so the figures stay below the real traffic, most of all in Europe. `/cdn-cgi/trace` is a Cloudflare feature: if it disappears, everyone is asked. Sources: [consent mode](https://developers.google.com/tag-platform/security/concepts/consent-mode?hl=en), [policy hosts](https://developers.google.com/tag-platform/tag-manager/csp?hl=en), [opt-out](https://developers.google.com/tag-platform/security/guides/privacy?hl=en), checked 2026-12-24.
+
+## ADR-067 Tab icon with squares at 85% — Accepted (founder, 2026-12-24)
+
+**Context.** After the release of ADR-065 the founder found the header logo good and the tab icon still unclear. At 16 px the gaps of that symbol are about 0.7 px wide, so they turn grey.
+
+**Decision.**
+1. The favicons use the same artwork with every square at 85% of its original size. One square starts every 5 px at 16 px, so a square is 4 px and a gap 1 px. The icon is 14 px wide with a margin of 1 px.
+2. The files have new names, `tab-icon-light.svg` and `tab-icon-dark.svg`, so that no browser keeps an old icon from its cache.
+
+**Alternatives.** Icons redrawn with unequal squares showed the green centre better, but the founder wants the logo's own shape. Separate 16 px and 32 px PNG files do not help: Chrome takes the 32 px one and shrinks it.

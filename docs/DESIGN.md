@@ -16,7 +16,7 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 | Retrieved | 2026-12-15, read-only via Stitch MCP (`get_project`, `list_screens`, `list_design_systems`, `download_file`) |
 | Screenshots | Stitch MCP returns none. **Founder-exported PNGs of all 12 screens are in `design/mockups/`** (Prompt 04) and are the visual reference for fidelity checks. |
 | Logo source (squares at 95% in production, ADR-065) | **`design/brand-assets/logo-original.svg`** (founder-supplied, sha256 `73824f22…bff2`, never modified). 1536×768 lockup: path 0 = opaque white background, paths 1–7 = symbol (6 × `#111827` + 1 × `#05FCC0`), paths 8–28 = wordmark letters with counters drawn as **white-filled paths** (not cut-outs). Contains a C2PA metadata block. Symbol paths 1–7 are byte-identical to the logo embedded in Stitch HTML. |
-| Production brand assets | `public/brand/logo-symbol-light.svg`, `logo-symbol-dark.svg` (favicons), `apple-touch-icon.png` (180×180, white background), `src/brand/logo-paths.ts` (inline logo) — all drawn by `scripts/build-brand-assets.mjs`; verified by `tests/unit/brand-assets.test.ts`. Header and footer use the symbol and the lettering of the original, whose counters are holes (even-odd rule). |
+| Production brand assets | `public/brand/tab-icon-light.svg`, `tab-icon-dark.svg` (favicons), `apple-touch-icon.png` (180×180, white background), `src/brand/logo-paths.ts` (inline logo) — all drawn by `scripts/build-brand-assets.mjs`; verified by `tests/unit/brand-assets.test.ts`. Header and footer use the symbol and the lettering of the original, whose counters are holes (even-odd rule). |
 
 ### 1.1 Screen register
 
@@ -109,10 +109,10 @@ Flat: borders + tonal shift, no shadows on cards/editors/toolbars. Floating surf
 The founder supplied the logo and asked on 2026-12-24 for a clearer version, because its gaps were half a pixel wide in the header and blur (ADR-065).
 
 - Symbol: a 3×3 grid of rounded tiles with a mint centre. Two pairs are joined at a corner: left-middle with bottom-centre, and top-centre with right-middle.
-- The symbol is the original artwork with every square at 95% of its size, so the gaps are about 1.3 of 32 units. The same symbol is used everywhere: 32 px in the page, and in the favicons, the phone icon and the sharing images.
+- The symbol is the original artwork with every square at 95% of its size, so the gaps are about 1.3 of 32 units. It is 32 px in the page, and is also used in the phone icon and the sharing images.
 - Colours: outer tiles and lettering `#111827` in light mode and `#FFFFFF` in dark mode, centre `#05FCC0` in both. Transparent background.
 - Lockup (header and footer): symbol, 8 px gap, the lettering of the original file at 162×16 px (124 px wide below 360 px). The name is also there as hidden text. The header draws the lettering and the footer reuses it.
-- Favicons: symbol only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
+- Favicons: the same artwork with the squares at 85%, placed so that at 16 px a square is 4 px and a gap 1 px, on whole pixels (ADR-067). The whole icon is 14 of 16 px wide; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.
 - The centre `#05FCC0` is not the token `brand-mint #10B981` [R both]; RISKS.md D6.
 
 ### 3.8 Social sharing images [P]
