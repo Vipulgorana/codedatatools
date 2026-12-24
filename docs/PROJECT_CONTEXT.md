@@ -8,7 +8,7 @@ Build a fast, uncluttered collection of developer utilities for codedatatools.co
 
 - CodeBeautify's JSON Minifier was an early product reference. Use CodeDataTools' own design, words, code, sample data and assets. DevToolMint and ToolSyntax are abandoned names. Older mockups may use a prior name.
 - The founder wants direct, evidence-based critique, concise copyable prompts, little formatting, explicit changes to scope and no automatic agreement. State the weakest assumption, distinguish evidence from estimates and recommend one next action. Avoid recurring upsells and cosmetic review loops.
-- Keep the original logo and provenance intact. One source produced light/dark symbols. White replaces six dark tiles on dark surfaces, mint #05FCC0 remains. Header/footer use a symbol plus live text. Check D15/D16 and DERIVATIVES.md before changing wordmark paths, metadata or social assets.
+- Keep the original logo and provenance intact. One source produced light/dark symbols. White replaces six dark tiles on dark surfaces, mint #05FCC0 remains. Production uses the original artwork with the squares at 95% and the original lettering (ADR-065). Check D15/D16 and DERIVATIVES.md before changing wordmark paths, metadata or social assets.
 - Local design/mockups contains the design reference. Six workspace states cover desktop, mobile, dark, empty, invalid and ad-free. Other exports cover home, directory, category and global search. Preserve the actual app's approved refinements when an old mockup disagrees. No external Stitch edits implied.
 
 ## Architecture and reasons

@@ -629,3 +629,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 4. The browser bar color follows the site's theme. The tab icon still follows the device, because it sits on the browser's own tab bar.
 
 **Consequences.** Visitors with a dark device have to select the button once. Without JavaScript there is no dark theme.
+
+## ADR-065 Logo with smaller squares and the original lettering — Accepted (founder, 2026-12-24)
+
+**Context.** The founder said the header icon and the tab icon were not clear. In the original symbol the gaps are about 7 of 324 units, which is half a pixel at 24 px, so they blur. The founder wants the original artwork kept, and rejected versions that were redrawn on whole pixels.
+
+**Decision.**
+1. The symbol is the artwork of `logo-original.svg` with every square at 95% of its size, measured from its own centre. Positions, rounded corners, colours and overall size stay. The two joins stay attached and are a little thicker. The founder chose 95% from 95, 90 and 85%.
+2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons, the phone icon and the sharing images.
+3. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
+4. `logo-original.svg` stays unchanged.
+
+**Alternatives.** Symbols redrawn on whole pixels are sharper at 16 px but no longer look like the original. A separate file for the lettering would be one more request before the header is complete.
+
+**Consequences.** At 16 px on an ordinary screen the gaps are narrower than a pixel, so the tab icon stays a little soft there. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.

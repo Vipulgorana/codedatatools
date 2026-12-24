@@ -66,7 +66,7 @@ Without `corepack enable`, prefix commands with `corepack`, e.g. `corepack pnpm 
 | `pnpm lhci` | Lighthouse gate on a production build (`PUBLIC_SITE_ENV=production pnpm build` first) |
 | `pnpm bench:search` | Search performance measurements (synthetic 40/217/500 tools) |
 | `pnpm check:registry` | Validate the tool/category registry against the filesystem |
-| `pnpm brand:build` | Regenerate logo variants from `design/brand-assets/logo-original.svg` (add `--png <sharp entry>` for the apple-touch icon) |
+| `pnpm brand:build` | Write the logo files (add `--png <sharp entry>` for the apple-touch icon) |
 | `pnpm lint` / `pnpm format` | ESLint + Prettier check / write |
 | `pnpm test` | Vitest unit tests |
 | `pnpm cf:dev` / `pnpm cf:dry-run` | Serve `dist/` with Wrangler locally / validate deploy config (no deploy) |

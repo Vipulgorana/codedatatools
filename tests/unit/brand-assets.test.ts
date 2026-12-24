@@ -2,71 +2,105 @@ import { getCollection } from 'astro:content';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LOGO_CENTER_PATH, LOGO_TILE_PATHS, LOGO_VIEWBOX } from '../../src/brand/logo-paths';
+import {
+  LOGO_CENTER_PATH,
+  LOGO_TILE_PATHS,
+  LOGO_VIEWBOX,
+  WORDMARK_PATH,
+} from '../../src/brand/logo-paths';
 import { categories } from '../../src/registry/categories';
 import { SITE_URL, SOCIAL_IMAGE, categorySocialImage, guideSocialImage } from '../../src/seo/site';
 
-/**
- * Independent verification of generated brand assets against the untouched original
- * (does not reuse scripts/build-brand-assets.mjs logic).
- */
+// The founder's first logo stays in the repository unchanged, although ADR-065 made the squares of its symbol smaller.
 const ORIGINAL = 'design/brand-assets/logo-original.svg';
-// Recorded 2026-12-15 (Prompt 04). Update only with founder approval, then regenerate variants.
 const ORIGINAL_SHA256 = '73824f2209a99b2ad2c9fdd8ee4e73a1fbe7dea1dd168d2d419bb7610a42bff2';
-const TILE = '#111827';
-const MINT = '#05FCC0';
-const WHITE = '#FFFFFF';
-const VIEWBOX = '-4.5 222.3 324 324';
 
-type Path = { fill: string; d: string };
-const pathsOf = (svg: string): Path[] =>
+const pathsOf = (svg: string) =>
   [...svg.matchAll(/<path fill="([^"]+)" d="([^"]+)"\/>/g)].map((m) => ({
     fill: m[1] ?? '',
     d: m[2] ?? '',
   }));
 
-const original = readFileSync(ORIGINAL, 'utf8');
-// Original layout: [0] white background, [1..7] symbol (6 tiles + mint centre), [8..] wordmark.
-const symbol = pathsOf(original).slice(1, 8);
+/** Bounding box of the end points of a path with absolute commands. */
+function box(d: string) {
+  let [x, y] = [0, 0];
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const [, command = '', args = ''] of d.matchAll(/([MLHVC])([^MLHVCZ]+)/g)) {
+    const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    if (command === 'H') x = n.at(-1) ?? NaN;
+    else if (command === 'V') y = n.at(-1) ?? NaN;
+    else [x, y] = [n.at(-2) ?? NaN, n.at(-1) ?? NaN];
+    xs.push(x);
+    ys.push(y);
+  }
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+}
 
 describe('brand assets', () => {
   it('original logo file is unchanged', () => {
+    const original = readFileSync(ORIGINAL, 'utf8');
     expect(createHash('sha256').update(original).digest('hex')).toBe(ORIGINAL_SHA256);
   });
 
-  it('original symbol is six #111827 modules plus one mint centre', () => {
-    expect(symbol.map((p) => p.fill)).toEqual([TILE, TILE, TILE, TILE, TILE, TILE, MINT]);
-  });
-
-  it('symbol geometry fits inside the production viewBox', () => {
-    const nums = symbol.flatMap((p) => (p.d.match(/-?\d*\.?\d+/g) ?? []).map(Number));
-    const xs = nums.filter((_, i) => i % 2 === 0);
-    const ys = nums.filter((_, i) => i % 2 === 1);
-    const [vx = 0, vy = 0, vw = 0, vh = 0] = VIEWBOX.split(' ').map(Number);
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(vx);
-    expect(Math.max(...xs)).toBeLessThanOrEqual(vx + vw);
-    expect(Math.min(...ys)).toBeGreaterThanOrEqual(vy);
-    expect(Math.max(...ys)).toBeLessThanOrEqual(vy + vh);
+  it('symbol is the original with every square at 95% of its size, in the same place', () => {
+    expect(LOGO_VIEWBOX).toBe('0 0 32 32');
+    // Order in the original file: left pair, bottom left, top left, right pair, bottom right, top right, centre.
+    const source = pathsOf(readFileSync(ORIGINAL, 'utf8'))
+      .slice(1, 8)
+      .map((p) => box(p.d));
+    const original = [2, 5, 1, 4, 3, 0, 6].map((i) => source[i] as ReturnType<typeof box>);
+    const current = [...LOGO_TILE_PATHS, LOGO_CENTER_PATH].map(box);
+    expect(current).toHaveLength(7);
+    const middle = (b: ReturnType<typeof box>) => [b.left + b.width / 2, b.top + b.height / 2];
+    const [originalCentre, centre] = [original[6], current[6]].map((b) => middle(b as never));
+    // Distance between the top corner squares tells how many pixels one original unit is.
+    const span = (all: ReturnType<typeof box>[]) =>
+      (middle(all[1] as never)[0] ?? 0) - (middle(all[0] as never)[0] ?? 0);
+    const unit = span(current) / span(original);
+    current.forEach((b, i) => {
+      const o = original[i] as ReturnType<typeof box>;
+      for (const axis of [0, 1]) {
+        const offset = ((middle(o)[axis] ?? 0) - (originalCentre?.[axis] ?? 0)) * unit;
+        expect((middle(b)[axis] ?? 0) - (centre?.[axis] ?? 0)).toBeCloseTo(offset, 0);
+      }
+      const joined = i === 4 || i === 5;
+      if (joined) return;
+      expect(b.width / (o.width * unit)).toBeCloseTo(0.95, 2);
+      expect(b.height / (o.height * unit)).toBeCloseTo(0.95, 2);
+    });
+    // Neighbouring squares: at least one clear pixel between them at 32px.
+    const [topLeft, , , , topPair] = current;
+    const gap = (topPair?.left ?? 0) - (topLeft?.left ?? 0) - (topLeft?.width ?? 0);
+    expect(gap).toBeGreaterThan(1);
   });
 
   for (const [file, tile] of [
-    ['public/brand/logo-symbol-light.svg', TILE],
-    ['public/brand/logo-symbol-dark.svg', WHITE],
+    ['public/brand/logo-symbol-light.svg', '#111827'],
+    ['public/brand/logo-symbol-dark.svg', '#FFFFFF'],
   ] as const) {
-    it(`${file}: identical geometry, only tile fill changed, mint preserved`, () => {
+    it(`${file}: the same symbol, mint centre, transparent`, () => {
       const svg = readFileSync(file, 'utf8');
-      const paths = pathsOf(svg);
-      expect(paths.map((p) => p.d)).toEqual(symbol.map((p) => p.d));
-      expect(paths.map((p) => p.fill)).toEqual([tile, tile, tile, tile, tile, tile, MINT]);
-      expect(svg).toContain(`viewBox="${VIEWBOX}"`);
-      // Transparent and clean: no background, metadata, scripts or raster content.
-      expect(svg).not.toMatch(/fill="white"|<rect|<metadata|c2pa|<script|<image/i);
+      expect(svg).toContain(`viewBox="${LOGO_VIEWBOX}"`);
+      expect(pathsOf(svg)).toEqual([
+        ...LOGO_TILE_PATHS.map((d) => ({ fill: tile, d })),
+        { fill: '#05FCC0', d: LOGO_CENTER_PATH },
+      ]);
+      expect(svg).not.toMatch(/<rect|<metadata|<script|<image/i);
     });
   }
 
-  it('inline BrandLogo paths match the original verbatim', () => {
-    expect(LOGO_VIEWBOX).toBe(VIEWBOX);
-    expect([...LOGO_TILE_PATHS, LOGO_CENTER_PATH]).toEqual(symbol.map((p) => p.d));
+  it('lettering is the one of the original, to a tenth of a unit', () => {
+    const numbers = (d: string) => (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    const original = pathsOf(readFileSync(ORIGINAL, 'utf8')).slice(8);
+    const expected = original.flatMap((p) => numbers(p.d));
+    const actual = numbers(WORDMARK_PATH);
+    expect(expected.length).toBeGreaterThan(500);
+    expect(actual).toHaveLength(expected.length);
+    expect(Math.max(...actual.map((n, i) => Math.abs(n - (expected[i] ?? NaN))))).toBeLessThan(
+      0.051,
+    );
   });
 
   it('apple-touch-icon is a 180×180 PNG', () => {
