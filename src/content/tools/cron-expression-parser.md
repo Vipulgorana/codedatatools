@@ -45,11 +45,11 @@ errorReference:
   - code: CRON_INVALID_FIELD
     description: 'A field has a number out of range, a range that runs backwards or a wrong step. In Quartz, exactly one of the two day fields has to be ?.'
   - code: CRON_IMPOSSIBLE_SCHEDULE
-    description: 'Day-of-month never occurs in the selected months (for example February 31).'
+    description: 'The day does not exist in the months you chose, such as February 31.'
   - code: CRON_INVALID_TIMEZONE
-    description: 'Selected timezone is not a valid IANA identifier.'
+    description: 'The time zone name is unknown.'
   - code: INPUT_TOO_LARGE
-    description: 'Expression is longer than 256 characters.'
+    description: 'The expression is longer than 256 characters.'
 faq:
   - question: Does it read Quartz, Spring or AWS expressions?
     answer: 'Quartz, yes: choose it under Syntax. Spring and AWS EventBridge differ in details. Spring counts Sunday as 0 or 7, and AWS has no seconds field, so check such a line against its own documentation.'
@@ -122,6 +122,6 @@ Use `?` in the day field that you do not need. Quartz cannot combine a day of th
 
 **`@reboot` is rejected.** It has no clock time, so there is nothing to list.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The list holds up to `25` runs and looks up to 8 years ahead, or to 2099 for Quartz. It is calculated in your browser, and the expression is not sent to our servers.

@@ -96,7 +96,7 @@ export function scanDocuments(
           {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Formatted output would exceed the ${formatBytes(maxBytes)} limit. Split the file into smaller parts.`,
+            message: `The result would be larger than ${formatBytes(maxBytes)}. Split the file into smaller parts.`,
             line: line.number,
             column: 1,
             offset: line.start,

@@ -124,7 +124,7 @@ A drawing keeps its proportions. If it is square and you need 1200 × 630, chang
 
 **There is a message about `<foreignObject>`.** The SVG has HTML inside, and some browsers refuse to export such a picture. Use another browser, or replace the HTML with SVG `<text>`.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

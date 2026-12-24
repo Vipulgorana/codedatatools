@@ -64,7 +64,7 @@ function serializeJsonValue(
           diagnostic: {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Converted JSON exceeds the ${formatBytes(maxBytes)} output limit.`,
+            message: `The JSON would be larger than ${formatBytes(maxBytes)}.`,
             line: 1,
             column: 1,
             offset: 0,
@@ -82,7 +82,7 @@ function serializeJsonValue(
           diagnostic: {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Converted JSON exceeds the ${formatBytes(maxBytes)} output limit.`,
+            message: `The JSON would be larger than ${formatBytes(maxBytes)}.`,
             line: 1,
             column: 1,
             offset: 0,
@@ -98,7 +98,7 @@ function serializeJsonValue(
           diagnostic: {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Converted JSON exceeds the ${formatBytes(maxBytes)} output limit.`,
+            message: `The JSON would be larger than ${formatBytes(maxBytes)}.`,
             line: 1,
             column: 1,
             offset: 0,
@@ -115,7 +115,7 @@ function serializeJsonValue(
             diagnostic: {
               severity: 'error',
               code: 'OUTPUT_TOO_LARGE',
-              message: `Converted JSON exceeds the ${formatBytes(maxBytes)} output limit.`,
+              message: `The JSON would be larger than ${formatBytes(maxBytes)}.`,
               line: 1,
               column: 1,
               offset: 0,
@@ -147,7 +147,7 @@ function serializeJsonValue(
           diagnostic: {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Converted JSON exceeds the ${formatBytes(maxBytes)} output limit.`,
+            message: `The JSON would be larger than ${formatBytes(maxBytes)}.`,
             line: 1,
             column: 1,
             offset: 0,
@@ -232,12 +232,12 @@ export function engine(
       if (ch.kind === 'element') {
         childElements.push(ch);
       } else if (ch.kind === 'cdata') {
-        lossReasons.add('CDATA delimiters flattened to plain string');
+        lossReasons.add('CDATA marks (the text inside is kept)');
         textParts.push(ch.raw.slice(9, -3));
       } else if (ch.kind === 'text') {
         textParts.push(ch.value);
       } else {
-        lossReasons.add('XML comments or processing instructions');
+        lossReasons.add('comments and processing instructions');
       }
     }
 
@@ -321,7 +321,7 @@ export function engine(
     diagnostics.push({
       severity: 'warning',
       code: 'XML_JSON_LOSSY_CONVERSION',
-      message: `XML-to-JSON conversion simplified non-JSON XML semantics (${[...lossReasons].join(', ')}).`,
+      message: `JSON has no place for some parts of this XML, so they were left out: ${[...lossReasons].join(', ')}.`,
       line: 1,
       column: 1,
       offset: 0,

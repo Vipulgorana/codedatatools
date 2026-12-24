@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a representative response into Input JSON. Include more than one item in each list.
   - Name the main type under Root type, such as OrderResponse, and choose interface or type.
-  - Select Generate TypeScript, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The types appear on the right. For a sample above 512 KiB, select Generate TypeScript.
   - Copy the code or download it as a .ts file.
 examples:
   - title: A list with fields that differ
@@ -46,31 +46,31 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 5 MiB.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected token or non-standard outer whitespace outside strings.'
+    description: 'There is a character where a value should start, or a special space outside a string.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before completing a value, }, or ].'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_TRAILING_COMMA
-    description: 'Trailing comma directly before } or ].'
+    description: 'There is a comma right before } or ].'
   - code: JSON_MISSING_COMMA
-    description: 'Missing comma between array items or object entries.'
+    description: 'A comma is missing between two items or entries.'
   - code: JSON_MISSING_COLON
-    description: 'Missing colon after an object key.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must use double quotes.'
+    description: 'A key has no double quotes around it.'
   - code: JSON_INVALID_NUMBER
     description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Invalid backslash escape sequence.'
+    description: 'A backslash is followed by a character that JSON does not allow there.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped ASCII control character inside a string.'
+    description: 'A string contains a real line break or tab. Write \n or \t instead.'
   - code: JSON_UNTERMINATED_STRING
     description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON forbids comments.'
+    description: 'JSON has no comments. Remove them.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra content after the first complete JSON root value.'
+    description: 'There is more text after the end of the JSON value.'
 faq:
   - question: Does it check my data at run time?
     answer: 'No. TypeScript types are removed when the code is compiled. If the server can send something else, validate the response in your code as well.'
@@ -105,7 +105,7 @@ review:
 
 **The sample is rejected.** The input must be strict JSON. Comments and trailing commas are reported with a line and column, and [JSON Repair](/json-repair) can remove them.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

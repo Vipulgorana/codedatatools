@@ -22,7 +22,7 @@ The messages below are those of the [XML Validator](/xml-validator). Other progr
 <company>Tom & Jerry</company>
 ```
 
-`Unterminated entity reference missing ";".` An `&` always starts an entity in XML, so a plain one must be written as `&amp;`. This also applies to links: `?a=1&b=2` becomes `?a=1&amp;b=2`.
+`This & starts an entity that has no ; at the end.` An `&` always starts an entity in XML, so a plain one must be written as `&amp;`. This also applies to links: `?a=1&b=2` becomes `?a=1&amp;b=2`.
 
 A `<` in the text is written as `&lt;`. For longer pieces of code, wrap the text in a CDATA section:
 
@@ -36,17 +36,17 @@ A `<` in the text is written as `&lt;`. For longer pieces of code, wrap the text
 <order><item>Tea</order></item>
 ```
 
-`Closing tag </order> does not match open element <item>.` Close the tags in reverse order. If the order looks right, compare the spelling: XML is case-sensitive, so `<Item>` and `</item>` are two different names.
+`This is </order>, but <item> is the element that is open.` Close the tags in reverse order. If the order looks right, compare the spelling: XML is case-sensitive, so `<Item>` and `</item>` are two different names.
 
 HTML habits cause the same message. `<br>` and `<img …>` have no closing tag in HTML, but XML needs `<br/>`.
 
 ## An entity XML does not know
 
-`Unsupported or undeclared entity "&nbsp;".` XML itself knows five names: `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&apos;`. All the others come from HTML. Use the character itself or its number, which is `&#160;` for a non-breaking space.
+`XML does not know the entity "&nbsp;".` XML itself knows five names: `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&apos;`. All the others come from HTML. Use the character itself or its number, which is `&#160;` for a non-breaking space.
 
 ## Something before the declaration
 
-`XML declaration "<?xml ...?>" may only appear at byte 0 of the document.` The line `<?xml version="1.0"?>` must be the very first thing in the file. An empty line or a space before it is enough to break it. Often a script printed a line break or a warning before the XML, so look at the first bytes of the response.
+`The XML declaration must be the very first thing in the document`, before any space or line break. An empty line or a space before it is enough to break it. Often a script printed a line break or a warning before the XML, so look at the first bytes of the response.
 
 ## More than one root element
 
@@ -55,7 +55,7 @@ HTML habits cause the same message. `<br>` and `<img …>` have no closing tag i
 <item>Coffee</item>
 ```
 
-`Second root element <item> found.` A document has exactly one outer element. Wrap the list in one, such as `<items>`. If the file is a log with one document per line, split it and read each line separately.
+`<item> is a second root element.` A document has exactly one outer element. Wrap the list in one, such as `<items>`. If the file is a log with one document per line, split it and read each line separately.
 
 ## Attributes
 
@@ -67,7 +67,7 @@ HTML habits cause the same message. `<br>` and `<img …>` have no closing tag i
 
 ## A prefix without a namespace
 
-`Unbound namespace prefix "x" on element <x:a>.` You probably copied a part out of a larger document, and the line that explains the prefix stayed behind. Look for `xmlns:x="…"` near the top of the original and add it to your outer element.
+`The prefix "x" of <x:a> is not declared.` You probably copied a part out of a larger document, and the line that explains the prefix stayed behind. Look for `xmlns:x="…"` near the top of the original and add it to your outer element.
 
 ## Characters that are not allowed
 

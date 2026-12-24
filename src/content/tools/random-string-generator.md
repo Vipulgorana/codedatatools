@@ -30,11 +30,11 @@ options:
     description: 1 to 512 characters, and 1 to 1,000 strings.
 errorReference:
   - code: EMPTY_CHARSET
-    description: 'Custom character set cannot be empty.'
+    description: 'Enter the characters to choose from.'
   - code: RANDOM_STRING_INVALID_LENGTH
-    description: 'Length must be an integer between 1 and 512.'
+    description: 'The length is not a whole number from 1 to 512.'
   - code: RANDOM_STRING_INVALID_COUNT
-    description: 'Count must be an integer between 1 and 1,000.'
+    description: 'The count is not a whole number from 1 to 1,000.'
 faq:
   - question: Are these UUIDs?
     answer: 'No. A UUID has a fixed layout with version bits. Use the UUID Generator if a system expects one.'
@@ -68,6 +68,6 @@ For account passwords, use the [Password Generator](/password-generator), which 
 
 **Nothing appears with Custom alphabet.** The field is empty. Type at least one character.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Strings are `1` to `512` characters long, in batches of up to `1,000`. They come from `crypto.getRandomValues()` in your browser and are not stored by the page or sent to our servers.

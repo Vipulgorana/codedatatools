@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste text into Input text or file, or upload any file.
   - Pick the Algorithm that your checksum was published with.
-  - Select Generate hash, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The hash is there as soon as the text is. For a file above 512 KiB, select Generate hash.
   - Compare the result with the published value, or copy it.
 examples:
   - title: The text "abc"
@@ -38,7 +38,7 @@ errorReference:
   - code: HASH_INVALID_KEY
     description: 'The secret key does not fit the chosen format, such as an odd number of hex digits.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The text or file is larger than 10 MiB.'
 faq:
@@ -85,7 +85,7 @@ For a Subresource Integrity attribute, choose SHA-384 and Base64, then write `sh
 
 **Nothing matches at all.** Check the algorithm and the format before suspecting the file.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

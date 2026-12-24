@@ -10,7 +10,7 @@ definition: |-
   Select a row to see its XPath. You can copy that path, the value, or the piece of XML behind the row.
 steps:
   - Upload an .xml file or paste the document into Input XML.
-  - Select View XML tree, or press Ctrl+Enter (⌘+Enter on a Mac). The root element opens.
+  - The tree appears with the root element open. A file above 512 KiB is read when you select View XML tree.
   - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
   - Type in the filter box to keep only the rows whose name, value or path matches.
   - Select a row, then Copy XPath, Copy value or Copy XML.
@@ -30,55 +30,55 @@ examples:
     note: 'The xmlns attribute puts every element in a namespace, so /urlset/url would find nothing. The path compares local names instead.'
 errorReference:
   - code: XML_EMPTY_INPUT
-    description: 'Input is empty or whitespace only.'
+    description: 'There is no XML here.'
   - code: XML_INVALID_DECLARATION
-    description: 'Malformed XML declaration or declaration not starting at byte 0.'
+    description: 'The <?xml …?> line is not written correctly, or something stands before it.'
   - code: XML_INVALID_COMMENT
-    description: 'Unterminated comment, "--" inside comment body, or trailing "-" before "-->".'
+    description: 'A comment is not closed, or contains two hyphens in a row.'
   - code: XML_INVALID_PI
-    description: 'Invalid processing instruction name or missing closing "?>".'
+    description: 'An instruction such as <?name …?> has a wrong name or no end.'
   - code: XML_DTD_UNSUPPORTED
-    description: 'DOCTYPE declarations and DTD/ENTITY constructs are rejected locally for security.'
+    description: 'The document has a DOCTYPE. It could load other files, so this tool does not read it.'
   - code: XML_UNCLOSED_CDATA
-    description: 'CDATA section missing closing "]]>".'
+    description: 'A CDATA section has no ]]> at its end.'
   - code: XML_INVALID_CDATA_END
-    description: 'Literal "]]>" appears outside a CDATA block.'
+    description: 'The characters ]]> stand in normal text. Write ]]&gt; instead.'
   - code: XML_INVALID_NAME
-    description: 'Element or attribute name violates XML 1.0 QName rules.'
+    description: 'A name starts with a digit or has a character that XML names cannot have.'
   - code: XML_INVALID_ATTRIBUTE
-    description: 'Unquoted or malformed attribute, missing whitespace, or raw "<" inside attribute value.'
+    description: 'An attribute has no value, no quotes or no space before it, or its value contains a <.'
   - code: XML_DUPLICATE_ATTRIBUTE
-    description: 'Duplicate attribute or duplicate expanded namespace attribute.'
+    description: 'One element has the same attribute twice.'
   - code: XML_UNBOUND_NAMESPACE
-    description: 'Undeclared namespace prefix or invalid xml/xmlns binding.'
+    description: 'A prefix is used but never declared with xmlns.'
   - code: XML_UNKNOWN_ENTITY
-    description: 'Undeclared named entity without DTD support.'
+    description: 'XML does not know this name. It has only &amp;, &lt;, &gt;, &quot; and &apos;. For others such as &nbsp;, use the character or its number.'
   - code: XML_INVALID_ENTITY_REF
-    description: 'Invalid numeric character reference or disallowed XML 1.0 character.'
+    description: 'A reference such as &#0; is incomplete, or stands for a character XML does not allow.'
   - code: XML_INVALID_CHARACTER
-    description: 'Character disallowed in XML 1.0 (control characters, FFFE, FFFF).'
+    description: 'The text contains a control character that XML does not allow.'
   - code: XML_TAG_MISMATCH
-    description: 'Closing tag does not match the current open element.'
+    description: 'A closing tag does not fit the element that is open.'
   - code: XML_UNCLOSED_TAG
-    description: 'Opening tag unclosed at end of input.'
+    description: 'The document ends while an element is still open.'
   - code: XML_MULTIPLE_ROOTS
-    description: 'More than one top-level root element.'
+    description: 'There is a second root element. XML allows only one.'
   - code: XML_MISSING_ROOT
-    description: 'No root element present.'
+    description: 'There are only comments or instructions, and no element.'
   - code: XML_UNEXPECTED_CONTENT
-    description: 'Non-whitespace character data outside the root element.'
+    description: 'There is text before or after the root element.'
   - code: XML_UNEXPECTED_EOF
-    description: 'Unexpected end of document.'
+    description: 'The document stops in the middle of a tag.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Malformed UTF-8 bytes in uploaded file.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'More than 500,000 nodes, 10,000 attributes on one tag, or 500,000 rows in the tree.'
+    description: 'The file has more than 500,000 elements, texts and comments, one element has more than 10,000 attributes, or the tree has more than 500,000 rows.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -136,11 +136,11 @@ The numbers depend on the order of the document. For a script that has to surviv
 
 **The copied XML fails in another tool.** Its prefix may be declared on a parent that you did not copy. Add that `xmlns` declaration to the first tag.
 
-**"DOCTYPE declarations and DTD/ENTITY constructs are disabled for local security".** Remove the DOCTYPE line. If the file uses its own entities, replace them with their text.
+**"This tool does not read DOCTYPE declarations".** Remove the DOCTYPE line. If the file uses its own entities, replace them with their text.
 
 **The file does not open because of an error.** The message gives the line and column, with a button that takes you there. The [XML Validator](/xml-validator) explains the common errors. To get the whole document as indented text, use the [XML Formatter](/xml-formatter).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

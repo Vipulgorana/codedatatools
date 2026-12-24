@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste hex into Input hex or text, upload a text file, or click Sample.
   - Keep Direction on Hex to text, or choose Text to hex for the reverse.
-  - Click Convert or press Ctrl/⌘+Enter.
+  - Read the text next to the bytes. Input above 512 KiB waits for the Convert button.
   - Copy or download the result.
 examples:
   - title: Hex bytes separated by spaces
@@ -43,7 +43,7 @@ errorReference:
   - code: BYTES_REPLACED
     description: 'Warning. The result contains � where bytes were not valid UTF-8.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: OUTPUT_TOO_LARGE
     description: 'The hex result would be larger than 20 MiB.'
 faq:
@@ -80,6 +80,6 @@ Two strings look the same but don't match? Convert both to hex. A no-break space
 
 **`%48%69` is rejected.** That's percent-encoding, which the [URL Decoder](/url-decoder) reads.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The input can be up to `10 MiB`, and the hex you get from a text up to `20 MiB`. Anything above `128 KiB` is converted in the background, where you can cancel it and where it stops after `30 s`. Nothing you paste is sent to our servers.

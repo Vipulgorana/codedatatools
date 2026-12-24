@@ -109,7 +109,7 @@ export function compareTexts(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Combined input is ${combinedBytes.toLocaleString('en-US')} bytes; the limit is 2 MiB.`,
+          message: `The two texts together are larger than the 2 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -130,7 +130,7 @@ export function compareTexts(
         {
           severity: 'error',
           code: 'DIFF_INPUT_TOO_LARGE_FOR_GRANULARITY',
-          message: `${granularity === 'char' ? 'Character' : 'Line/Word'} diff allows up to ${tokenCap.toLocaleString('en-US')} tokens per side. Try Line mode or shorter excerpts.`,
+          message: `Each side can have ${tokenCap.toLocaleString('en-US')} ${granularity === 'char' ? 'characters' : 'lines or words'} at most. Compare by line, or use shorter parts.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -151,7 +151,7 @@ export function compareTexts(
         {
           severity: 'error',
           code: 'DIFF_EDIT_LIMIT_EXCEEDED',
-          message: `Differences exceed ${TEXT_DIFF_MAX_EDIT_D.toLocaleString('en-US')} Myers edit steps. Compare smaller sections cleanly.`,
+          message: `The texts have more than ${TEXT_DIFF_MAX_EDIT_D.toLocaleString('en-US')} differences. Compare smaller parts.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -228,7 +228,7 @@ export function compareTexts(
     diagnostics.push({
       severity: 'warning',
       code: 'DIFF_OUTPUT_TRUNCATED',
-      message: `Output truncated at ${TEXT_DIFF_MAX_OUTPUT_OPS.toLocaleString('en-US')} diff hunks to keep rendering responsive.`,
+      message: `Only the first ${TEXT_DIFF_MAX_OUTPUT_OPS.toLocaleString('en-US')} differences are shown.`,
       line: 1,
       column: 1,
       offset: 0,

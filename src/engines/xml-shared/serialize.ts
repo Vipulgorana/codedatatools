@@ -99,7 +99,7 @@ export function serializeXml(
       return {
         severity: 'error',
         code: 'OUTPUT_TOO_LARGE',
-        message: `Serialized XML exceeds the ${formatBytes(maxOutputBytes)} output limit.`,
+        message: `The XML would be larger than ${formatBytes(maxOutputBytes)}.`,
         line: 1,
         column: 1,
         offset: 0,

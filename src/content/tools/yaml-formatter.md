@@ -13,7 +13,7 @@ definition: |-
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
   - 'Pick 2 spaces or 4 spaces under Indent. Turn Preserve # comments off to remove the comments. On a phone, both are under Settings.'
-  - Select Format YAML, or press Ctrl+Enter on Windows and Linux or ⌘+Enter on a Mac.
+  - The formatted YAML appears on the right. A file above 256 KiB is formatted when you select Format YAML.
   - If there is an error, use the Jump to line button to go to it. Otherwise read any warnings, then select Copy or Download.
 showExampleSizes: false
 examples:
@@ -155,7 +155,7 @@ Keys in the same mapping must start in the same column. Here `host` already has 
   host: localhost
     port: 8080</code></pre>
 
-The message is "Unexpected indentation inside YAML mapping". Align both keys under `server`:
+The message is "This line is indented differently from the keys above it." Align both keys under `server`:
 
 <pre tabindex="0"><code>server:
   host: localhost

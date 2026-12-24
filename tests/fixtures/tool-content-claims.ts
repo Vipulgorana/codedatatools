@@ -33,7 +33,7 @@ export const claims: readonly Claim[] = [
     tool: 'json-minifier',
     input: '{"logDir": "C:\\data\\logs"}',
     code: 'JSON_INVALID_ESCAPE',
-    message: 'Invalid JSON escape.',
+    message: 'JSON does not know this escape',
   },
   {
     tool: 'json-minifier',
@@ -64,7 +64,7 @@ export const claims: readonly Claim[] = [
     input: '[1,2]',
     quoted: false,
     code: 'CSV_UNSUPPORTED_SHAPE',
-    message: 'Array item 0 is number; expected a JSON array of objects or a single object.',
+    message: 'Item 0 of the list is not an object but number.',
   },
   { tool: 'json-to-csv', input: '[{"value":1},{"value":2}]', contains: ['value\n1\n2'] },
   // base64-encoder
@@ -107,7 +107,7 @@ export const claims: readonly Claim[] = [
     tool: 'css-minifier',
     input: '@media print {\n  .sidebar { display: none;\n}',
     code: 'CSS_UNCLOSED_BRACE',
-    message: 'Unclosed "{" brace block in CSS.',
+    message: 'This { is never closed.',
     line: 1,
   },
   // uuid-generator
@@ -116,14 +116,14 @@ export const claims: readonly Claim[] = [
     input: 'count=0',
     quoted: false,
     code: 'UUID_INVALID_COUNT',
-    message: 'Count must be an integer between 1 and 1000.',
+    message: 'Enter a number of UUIDs from 1 to 1000.',
   },
   // json-formatter
   {
     tool: 'json-formatter',
     input: '{"size": "5" wide"}',
     code: 'JSON_MISSING_COMMA',
-    message: 'Expected a comma or the closing delimiter.',
+    message: 'Expected a comma or a closing bracket.',
   },
   { tool: 'json-formatter', input: '{"size": "5\\" wide"}', contains: ['5\\" wide'] },
   {
@@ -131,14 +131,14 @@ export const claims: readonly Claim[] = [
     input: '<!doctype html>',
     quoted: false,
     code: 'JSON_UNEXPECTED_CHARACTER',
-    message: 'Expected a JSON value.',
+    message: 'Expected a value.',
   },
   {
     tool: 'json-formatter',
     input: "{'a': 1}",
     quoted: false,
     code: 'JSON_EXPECTED_KEY',
-    message: 'Expected a double-quoted member name.',
+    message: 'Expected a key in double quotes.',
   },
   // json-validator
   {
@@ -156,14 +156,14 @@ export const claims: readonly Claim[] = [
     tool: 'json-validator',
     input: '{"zip": 01234}',
     code: 'JSON_INVALID_NUMBER',
-    message: 'Invalid number continuation.',
+    message: 'This number is followed by a character that does not belong to it.',
   },
   { tool: 'json-validator', input: '{"zip": "01234"}', contains: ['Valid JSON'] },
   {
     tool: 'json-validator',
     input: '{"due": 2024-01-05}',
     code: 'JSON_MISSING_COMMA',
-    message: 'Expected a comma or the closing delimiter.',
+    message: 'Expected a comma or a closing bracket.',
   },
   { tool: 'json-validator', input: '[1e400]', quoted: false, contains: ['Valid JSON'] },
   {
@@ -171,14 +171,14 @@ export const claims: readonly Claim[] = [
     input: '{"a": "x\ty"}',
     quoted: false,
     code: 'JSON_CONTROL_CHARACTER_IN_STRING',
-    message: 'Escape the control character.',
+    message: 'A string cannot contain a real line break, tab or other control character.',
   },
   {
     tool: 'json-validator',
     input: '{"a": [1',
     quoted: false,
     code: 'JSON_UNEXPECTED_END',
-    message: 'Expected a complete JSON value.',
+    message: 'The text ends before the JSON is complete.',
   },
   // json-viewer
   {
@@ -249,7 +249,7 @@ export const claims: readonly Claim[] = [
     input: JSON.stringify({ left: '{"a":', right: '{}' }),
     quoted: false,
     code: 'DIFF_LEFT_INVALID',
-    message: 'Expected a complete JSON value.',
+    message: 'The text ends before the JSON is complete.',
   },
   // json-escape
   {
@@ -397,7 +397,7 @@ export const claims: readonly Claim[] = [
     input: '<!DOCTYPE a><a/>',
     quoted: false,
     code: 'XML_DTD_UNSUPPORTED',
-    message: 'DOCTYPE declarations and DTD/ENTITY constructs are disabled for local security',
+    message: 'This tool does not read DOCTYPE declarations',
   },
   {
     tool: 'xml-viewer',
@@ -420,7 +420,7 @@ export const claims: readonly Claim[] = [
     input: "select 'it\\'s'",
     quoted: false,
     code: 'SQL_UNTERMINATED_STRING',
-    message: 'Unterminated single-quoted string literal.',
+    message: 'This string has no closing quote.',
   },
   {
     tool: 'sql-formatter',
@@ -912,7 +912,7 @@ export const claims: readonly Claim[] = [
     input: 'a: 1\nport:8080\nb: 2',
     quoted: false,
     code: 'YAML_SYNTAX_ERROR',
-    message: 'Expected "key: value" mapping entry',
+    message: 'Expected a key with a colon and a space after it',
   },
   {
     tool: 'yaml-validator',

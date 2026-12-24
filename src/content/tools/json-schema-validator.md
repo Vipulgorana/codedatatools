@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste or upload the schema on the left and the JSON on the right.
   - Leave Version on Auto, or choose the version your own validator uses.
-  - Select Validate, or press Ctrl+Enter (⌘+Enter on a Mac) in either editor.
+  - The errors are listed below while you edit either side. Above 1 MiB, select Validate.
   - Use the JSON line and Schema line buttons next to an error to jump to the value and to the rule.
 examples:
   - title: A signup request with three mistakes
@@ -65,7 +65,7 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The two documents together are larger than 10 MiB and were not checked.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Syntax: something stands where a JSON value should be.'
   - code: JSON_UNEXPECTED_END
@@ -142,7 +142,7 @@ If you only need to know whether the text is JSON at all, the [JSON Validator](/
 - The format `idn-hostname` and formats of your own are listed as not checked.
 - Custom vocabularies have no effect, because they need code that a schema cannot contain.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

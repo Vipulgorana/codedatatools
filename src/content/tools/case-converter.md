@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste names or text into Input text, or upload a file.
   - Pick a style under Case style. camelCase is selected first.
-  - Select Convert case, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Every name changes at once. For text above 512 KiB, select Convert case.
   - Check acronyms and names with digits, then copy the result.
 examples:
   - title: Mixed identifiers to camelCase
@@ -67,7 +67,7 @@ Acronyms lose their capitals in Title Case and Sentence case, because the rest o
 | kebab-case | URLs, CSS classes |
 | CONSTANT_CASE | Environment variables |
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

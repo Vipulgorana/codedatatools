@@ -97,7 +97,7 @@ These tags also work when they have no attributes: `br`, `kbd`, `sub`, `sup`, `m
 
 To see a finished HTML page with its own styles, use the [HTML Viewer](/html-viewer). To indent the markup, paste it into the [HTML Formatter](/html-formatter).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

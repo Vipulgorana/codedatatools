@@ -11,7 +11,7 @@ definition: |-
   An emoji counts as one character, even one like the family emoji that is really several joined together.
 steps:
   - Paste your text into Input text, or upload a .txt or .md file.
-  - Select Count words.
+  - Watch the numbers while you edit.
   - Read the figure that matches your limit, then copy the summary or download it as JSON.
 examples:
   - title: Emoji, accents and Japanese
@@ -65,7 +65,7 @@ If the character count seems too high, remember that it includes spaces and line
 
 The ten words you use most are listed below the figures, which makes it easy to spot one you repeat too often. Uppercase and lowercase count as the same word, but `test` and `tests` are listed separately. Numbers are left out.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

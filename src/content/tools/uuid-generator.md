@@ -34,7 +34,7 @@ options:
     description: Turn it off for the 32-character form that some databases and file names use.
 errorReference:
   - code: UUID_INVALID_COUNT
-    description: 'Count must be an integer between 1 and 1,000.'
+    description: 'The count is not a whole number from 1 to 1,000.'
 faq:
   - question: Should I use UUID v4 or v7 for a database key?
     answer: 'v7 is usually the better choice for a primary key. New values go to the end of the index instead of random places, which means less work on large tables. Use v4 if the creation time must not be visible, for example in a public URL.'
@@ -79,7 +79,7 @@ Store UUIDs in a `uuid` or 16-byte binary column where the database has one. As 
 
 ## Troubleshooting
 
-**"Count must be an integer between 1 and 1000."** The Count field is empty, has a decimal or is outside the range. For more than 1,000, generate several batches and combine the files.
+**"Enter a number of UUIDs from 1 to 1000."** The Count field is empty, has a decimal or is outside the range. For more than 1,000, generate several batches and combine the files.
 
 **A system rejects the UUID.** Many validators accept only the 36-character form, so turn **Include hyphens** on and **Uppercase hex** off. Some older libraries know only versions 1 to 5 and refuse v7.
 

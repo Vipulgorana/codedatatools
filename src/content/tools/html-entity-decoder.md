@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the text into Text with entities, or upload a file.
   - Turn on Attribute value rules if the text came from an attribute.
-  - Select Decode entities, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The readable text appears on the right. For more than 512 KiB, select Decode entities.
   - Read any notices, then copy or download the text.
 examples:
   - title: A feed description
@@ -75,7 +75,7 @@ To go the other way, use the [HTML Entity Encoder](/html-entity-encoder).
 
 **Some entities remain.** The text was escaped more than once.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

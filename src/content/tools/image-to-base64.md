@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Upload or drop an image, paste SVG code into Input image or SVG code, or click Sample.
   - Pick a format under Output as. Data URI is the default.
-  - Click Convert to Base64 or press Ctrl/⌘+Enter.
+  - The code appears next to the preview. An image above 512 KiB is converted when you select Convert to Base64.
   - Copy the result, or download it as a text file.
 examples:
   - title: A small SVG icon
@@ -29,7 +29,7 @@ errorReference:
   - code: IMAGE_NOT_RECOGNIZED
     description: 'The file is not a PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG image, or the pasted text is not SVG code.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The image is larger than 10 MiB.'
 faq:
@@ -64,6 +64,6 @@ For an API field, choose **Base64 only**. The other three formats add text aroun
 
 **The image does not show in an email.** Several email programs remove data URIs. Attach or host the image instead.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Images can be up to `10 MiB`. Above `128 KiB` the work runs in the background, where you can cancel it and where it stops after `30 s`. A result above `512 KiB` is too long to display, but you can still copy or download it, and images above 50 million pixels are converted without a preview. The image is not sent to our servers.

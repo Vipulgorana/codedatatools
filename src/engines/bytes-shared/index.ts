@@ -55,7 +55,7 @@ export function encodeDigits(
         lone,
         'error',
         'INPUT_INVALID_UNICODE',
-        'The text contains an unpaired UTF-16 surrogate, which has no UTF-8 bytes.',
+        'The text contains half of a character (an unpaired surrogate), which has no bytes in UTF-8.',
       ),
     );
   const bytes = new TextEncoder().encode(input);

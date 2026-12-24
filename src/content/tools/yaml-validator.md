@@ -10,8 +10,8 @@ definition: |-
   A file can be valid and still surprise you. The validator also warns about repeated keys, and about values such as no, 0644 or 3.10 that do not mean what they look like in every program.
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
-  - Select Validate YAML, or press Ctrl+Enter (⌘+Enter on a Mac).
-  - If the file is invalid, use the Jump to line button, correct it and validate again. Only the first error is shown.
+  - The verdict appears by itself. A file above 256 KiB is checked when you select Validate YAML.
+  - If the file is invalid, use the Jump to line button, and correct it. Only the first error is shown.
   - If it is valid, read the warnings. Each one links to its value.
 examples:
   - title: CI settings with values that change
@@ -129,13 +129,13 @@ The country code of Norway is the best known case: a list of countries with `no`
 
 **The error is on a line that looks right.** Look at the line before it. A missing quote or bracket is often noticed only later.
 
-**The message is `Expected "key: value" mapping entry`.** Usually a colon has no space after it, or a line has moved to the left. `port:8080` is one text, `port: 8080` is a key and a value.
+**The message is "Expected a key with a colon and a space after it".** Usually a colon has no space after it, or a line has moved to the left. `port:8080` is one text, `port: 8080` is a key and a value.
 
 **The file is valid, but a setting has no effect.** It may be under the wrong parent. Convert the file with [YAML to JSON](/yaml-to-json) to see where each value belongs, or indent it evenly with the [YAML Formatter](/yaml-formatter).
 
 **A value starts with `@`, `%`, a backtick or `*`.** These characters have a meaning in YAML or are reserved. Put the value in quotes, as in `schedule: "*/5 * * * *"`.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

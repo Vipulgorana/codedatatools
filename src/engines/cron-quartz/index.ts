@@ -82,7 +82,9 @@ function atom(text: string, spec: FieldSpec): number {
   const named = spec.names?.indexOf(text.toUpperCase()) ?? -1;
   const value = named >= 0 ? named + spec.min : /^\d{1,4}$/.test(text) ? Number(text) : NaN;
   if (!(value >= spec.min && value <= spec.max))
-    invalid(`Invalid value "${text}" in ${spec.name} field (expected ${spec.min}–${spec.max}).`);
+    invalid(
+      `"${text}" does not fit the ${spec.name} field, which goes from ${spec.min} to ${spec.max}.`,
+    );
   return value;
 }
 
@@ -93,13 +95,13 @@ function values(raw: string, spec: FieldSpec): number[] {
   for (const part of raw.split(',')) {
     const [base = '', stepText, ...rest] = part.split('/');
     if (rest.length > 0 || (stepText !== undefined && !/^[1-9]\d{0,3}$/.test(stepText)))
-      invalid(`Invalid step "${part}" in ${spec.name} field.`);
+      invalid(`"${part}" is not a step that the ${spec.name} field accepts.`);
     const step = Number(stepText ?? 1);
     let from = spec.min;
     let count = size;
     if (base !== '*' && !(base === '' && stepText !== undefined)) {
       const [first = '', last, ...more] = base.split('-');
-      if (more.length > 0) invalid(`Invalid range "${base}" in ${spec.name} field.`);
+      if (more.length > 0) invalid(`"${base}" is not a range that the ${spec.name} field accepts.`);
       from = atom(first, spec);
       if (last !== undefined) {
         const to = atom(last, spec);
@@ -269,12 +271,12 @@ function parse(input: string, options: QuartzOptions): EngineResult {
       'Enter a Quartz expression with 6 or 7 fields, such as "0 0/15 9-17 ? * MON-FRI".',
     );
   if (expression.length > 256)
-    throw new QuartzError('INPUT_TOO_LARGE', 'Cron expression must be 256 characters or fewer.');
+    throw new QuartzError('INPUT_TOO_LARGE', 'The expression is longer than 256 characters.');
   const raws = expression.split(/\s+/);
   if (raws.length !== 6 && raws.length !== 7)
     throw new QuartzError(
       'CRON_INVALID_FIELD_COUNT',
-      `Quartz needs 6 or 7 fields (second minute hour day-of-month month day-of-week, and optionally year), found ${raws.length}.` +
+      `Quartz needs 6 or 7 fields: second, minute, hour, day of the month, month, day of the week and, if you like, year. This has ${raws.length}.` +
         (raws.length === 5 ? ' For 5 fields, choose Standard cron.' : ''),
     );
   const [s = '', mi = '', h = '', dom = '', mo = '', dow = '', y = '*'] = raws;
@@ -294,7 +296,10 @@ function parse(input: string, options: QuartzOptions): EngineResult {
 
   const zone = openCronZone(options.timeZone, true);
   if ('unknown' in zone)
-    throw new QuartzError('CRON_INVALID_TIMEZONE', `Unknown IANA timezone "${zone.unknown}".`);
+    throw new QuartzError(
+      'CRON_INVALID_TIMEZONE',
+      `There is no time zone named "${zone.unknown}".`,
+    );
 
   const count = Math.min(25, Math.max(1, Math.trunc(options.count ?? 5)));
   const now = options.nowMs ?? Date.now();

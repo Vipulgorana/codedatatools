@@ -123,7 +123,7 @@ export function repairJsonDetailed(
     if (outBytes + len > REPAIR_MAX_OUTPUT_BYTES) {
       return fail(
         'OUTPUT_TOO_LARGE',
-        `Repaired output would exceed the ${formatBytes(REPAIR_MAX_OUTPUT_BYTES)} limit.`,
+        `The repaired JSON would be larger than ${formatBytes(REPAIR_MAX_OUTPUT_BYTES)}.`,
         offset,
       );
     }
@@ -241,7 +241,7 @@ export function repairJsonDetailed(
       if (c !== ':') {
         return fail(
           'REPAIR_AMBIGUOUS_SYNTAX',
-          "Missing ':' after object key — ambiguous structure.",
+          'A colon is missing after this key. What belongs to it would be a guess.',
         );
       }
       const err = emit(':', i);
@@ -294,7 +294,7 @@ export function repairJsonDetailed(
           }
           if (next === 'u') {
             if (!ESCAPE_HEX_RE.test(input.slice(i + 2, i + 6))) {
-              return fail('JSON_INVALID_ESCAPE', 'Invalid \\uXXXX escape inside string.', i);
+              return fail('JSON_INVALID_ESCAPE', 'Four hex digits must follow \\u.', i);
             }
             strChunks.push(input.slice(i, i + 6));
             i += 6;
@@ -314,7 +314,11 @@ export function repairJsonDetailed(
         if (code >= 0xd800 && code <= 0xdfff) {
           const low = input.charCodeAt(i + 1);
           if (code > 0xdbff || !(low >= 0xdc00 && low <= 0xdfff)) {
-            return fail('INPUT_INVALID_UNICODE', 'Unpaired UTF-16 surrogate in string.', i);
+            return fail(
+              'INPUT_INVALID_UNICODE',
+              'The string contains half of a character (an unpaired surrogate).',
+              i,
+            );
           }
           strChunks.push(input.slice(i, i + 2));
           i += 2;
@@ -325,7 +329,7 @@ export function repairJsonDetailed(
       }
 
       if (!closed) {
-        return fail('JSON_UNTERMINATED_STRING', `Missing closing ${quote} quote for string.`);
+        return fail('JSON_UNTERMINATED_STRING', `This string has no closing ${quote}.`);
       }
       strChunks.push('"');
       if (quote === "'") {
@@ -413,7 +417,7 @@ export function repairJsonDetailed(
       continue;
     }
     if (word === 'NaN' || word === 'Infinity' || word === 'undefined') {
-      return fail('REPAIR_UNSUPPORTED_CONSTRUCT', `Token '${word}' has no equivalent in JSON.`);
+      return fail('REPAIR_UNSUPPORTED_CONSTRUCT', `JSON has nothing that means '${word}'.`);
     }
 
     return fail('REPAIR_AMBIGUOUS_SYNTAX', 'Expected a value here.');

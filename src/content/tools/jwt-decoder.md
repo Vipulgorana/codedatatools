@@ -11,7 +11,7 @@ definition: |-
   JWT Decoder shows them as formatted JSON and turns the times into dates. It does not check the signature, so it cannot tell you that a token is genuine.
 steps:
   - Paste the token into Encoded JWT, without the word Bearer.
-  - Select Decode JWT, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The header and payload appear at once.
   - Check exp, iat and nbf, then the audience and issuer.
   - Verify the signature in your server code before you trust any claim.
 examples:
@@ -28,25 +28,25 @@ options:
     description: In the History menu. Removes the token, the result and the editor history.
 errorReference:
   - code: JWT_EMPTY_INPUT
-    description: 'Input is empty or contains whitespace only.'
+    description: 'There is nothing here except spaces or line breaks.'
   - code: JWT_BEARER_PREFIX
-    description: 'Token starts with "Bearer ". Remove the HTTP header scheme prefix and paste only header.payload.signature.'
+    description: 'The text starts with the word Bearer. Paste only the token after it.'
   - code: JWT_INVALID_SEGMENTS
-    description: 'Compact JWS requires exactly 3 dot-separated segments (or 5 for encrypted JWE tokens).'
+    description: 'A token has 3 parts with dots between them, or 5 if it is encrypted. This text has another number.'
   - code: JWT_INVALID_PADDING
-    description: 'Compact JWT segments must use unpadded Base64URL per RFC 7515 §2.'
+    description: 'A part of the token ends with an = sign, which tokens leave out.'
   - code: JWT_INVALID_BASE64URL
-    description: 'A token segment contains invalid Base64URL characters or malformed length.'
+    description: 'A part of the token has a character that is not allowed, or it was cut off.'
   - code: JWT_INVALID_UTF8
-    description: 'Decoded header or payload bytes are not valid UTF-8 JSON.'
+    description: 'A part of the token does not decode to text.'
   - code: JWT_INVALID_HEADER_JSON
-    description: 'Decoded JWT header is not valid RFC 8259 JSON.'
+    description: 'The header decodes to something that is not JSON.'
   - code: JWT_INVALID_HEADER_TYPE
-    description: 'Decoded JWT header must be a JSON object.'
+    description: 'The header is JSON, but not an object.'
   - code: JWT_INVALID_PAYLOAD_JSON
-    description: 'Decoded JWT payload is not valid RFC 8259 JSON.'
+    description: 'The payload decodes to something that is not JSON.'
   - code: JWT_SIGNATURE_NOT_VERIFIED
-    description: 'Warning. Always shown, because decoding a token does not verify cryptographic signatures.'
+    description: 'Warning. Always shown, because decoding does not check the signature.'
   - code: JWT_ALG_NONE
     description: 'Warning. The token has alg "none" and no signature, so anyone can change it.'
   - code: JWT_ENCRYPTED_JWE
@@ -94,11 +94,11 @@ To read a single Base64 value, use the [Base64 Decoder](/base64-decoder). To re-
 
 **"Input starts with Bearer".** Remove that word and the space after it.
 
-**"Expected 3 dot-separated JWS segments".** The token was cut off, or an opaque session ID was pasted. Not every token is a JWT.
+**"A token has 3 parts separated by dots."** The token was cut off, or an opaque session ID was pasted. Not every token is a JWT.
 
 **Padding is rejected.** The parts of a JWT are written without `=`. Something re-encoded the value.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

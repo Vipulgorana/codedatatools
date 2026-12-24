@@ -72,6 +72,6 @@ review:
 
 **A transparent logo is on white, or a GIF stands still.** That's how it comes out in a PDF made here. The pages are white paper, and they don't play animations.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One PDF can hold up to `100` images of `50 MB` and 50 million pixels each, though your device may run out of memory earlier with many large files. Nothing is sent to our servers. The PDF doesn't contain the camera details or GPS position of your photos, your name or the file names.

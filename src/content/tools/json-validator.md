@@ -10,9 +10,9 @@ definition: |-
   This validator reads your text without changing it. If there is a mistake, it shows the line and column. If there is none, you get a short report on what the document contains.
 steps:
   - Paste JSON into Input JSON, or upload a file.
-  - Select Validate JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The badge below the editor says Valid JSON or Invalid JSON while you type. For a file above 1 MiB, select Validate JSON.
   - If the badge says Invalid JSON, use the Jump to line button and correct the text there.
-  - Validate again. Only the first error is shown at a time, so a file can need more than one round.
+  - Go on until the badge changes. Only the first error is shown at a time, so a file can need more than one round.
 examples:
   - title: A valid webhook payload
     input: '{"event":"invoice.paid","livemode":false,"data":{"amount":4200,"currency":"usd","lines":["pro-plan"],"discount":null}}'
@@ -24,33 +24,33 @@ errorReference:
   - code: JSON_TRAILING_COMMA
     description: 'There is a comma right before } or ]. Delete it, or use the button in the error message. You can undo that.'
   - code: JSON_MISSING_COMMA
-    description: 'Missing , between array items or object entries, or unexpected text after a value.'
+    description: 'A comma is missing between two entries, or something else follows a value.'
   - code: JSON_MISSING_COLON
-    description: 'Missing : between an object key string and its value.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
     description: 'A key needs double quotes. Single quotes or no quotes are not valid JSON.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid JSON number syntax, such as leading +, extra leading zeros (01), bare decimals (.5), hex numbers, NaN, or Infinity.'
+    description: 'The number is written in a way JSON does not know, such as +1, 01, .5, a hex number, NaN or Infinity.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Unsupported backslash escape inside a string literal. Allowed escapes are \", \\, \/, \b, \f, \n, \r, \t, and \uXXXX.'
+    description: 'A backslash is followed by the wrong character. Allowed are \", \\, \/, \b, \f, \n, \r, \t and \uXXXX.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'A tab, line break or other control character stands inside quotes. Write it as an escape, such as \t or \n.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'String opened with " reached end of input without a closing quote.'
+    description: 'A string has no closing quote.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before a root value, array, or object was closed.'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON forbids // and /* ... */ comments.'
+    description: 'JSON has no comments. Remove them.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'There is an unexpected character or a special space (such as NBSP U+00A0 or U+2028) outside a string.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra values follow the first complete root JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted, and an error names the record.'
+    description: 'There is more than one JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted, and an error names the record.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. The document is valid, but a key repeats in one object. The position is that of the first repeat.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains invalid UTF-8 bytes at the reported byte offset.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 100,000 levels deep.'
   - code: INPUT_TOO_LARGE
@@ -83,12 +83,12 @@ The reported position is where the text stopped making sense. The mistake itself
 | Message | Look for |
 | --- | --- |
 | `Remove the trailing comma.` | A comma before `}` or `]` |
-| `Expected a comma or the closing delimiter.` | A missing comma on the line above, or an unescaped quote inside a string |
-| `Expected a double-quoted member name.` | Single quotes or no quotes around a key |
-| `Expected a JSON value.` | `True`, `None`, curly quotes, or text before the first bracket |
-| `Invalid number continuation.` | A number with a leading zero, such as `01234` |
-| `Escape the control character.` | A real line break or tab inside a string |
-| `Expected a complete JSON value.` | A bracket that is never closed, or a file that was cut off |
+| `Expected a comma or a closing bracket.` | A missing comma on the line above, or an unescaped quote inside a string |
+| `Expected a key in double quotes.` | Single quotes or no quotes around a key |
+| `Expected a value.` | `True`, `None`, curly quotes, or text before the first bracket |
+| `This number is followed by a character that does not belong to it.` | A number with a leading zero, such as `01234` |
+| `A string cannot contain a real line break, tab or other control character.` | A real line break or tab inside a string |
+| `The text ends before the JSON is complete.` | A bracket that is never closed, or a file that was cut off |
 
 ## Troubleshooting examples
 
@@ -126,7 +126,7 @@ If the file has many mistakes of the same kind, such as single quotes everywhere
 
 A document can be valid JSON and still be wrong for the program that reads it. The validator does not know which fields are required, which values are allowed or how large a number may be. It also accepts numbers that some languages cannot store, such as `1e400`.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

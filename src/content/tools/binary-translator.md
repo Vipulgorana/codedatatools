@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Type or paste text or binary into Input text or binary, or click Sample.
   - Keep Direction on Detect, or choose Binary to text or Text to binary.
-  - Click Translate or press Ctrl/⌘+Enter.
+  - Read the translation, which follows your typing. For very long input, select Translate.
   - Copy or download the translation.
 examples:
   - title: Binary code to text
@@ -43,7 +43,7 @@ errorReference:
   - code: BYTES_SEVEN_BIT_GROUPS
     description: 'Warning. All groups have 7 digits and were read as ASCII.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which has no UTF-8 form.'
+    description: 'The text contains half of a character, which has no bytes in UTF-8.'
   - code: OUTPUT_TOO_LARGE
     description: 'The binary result would be larger than 20 MiB.'
 faq:
@@ -76,6 +76,6 @@ Groups of 7 digits are read as 7-bit ASCII, which older material often uses. Gro
 
 **Binary was translated to more binary.** Another character is hidden in the input, so Detect took it for text. Choose **Binary to text** to see where it is.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The input can be up to `10 MiB`. Binary takes 9 times the space of the text, though, so plain English reaches the `20 MiB` output limit at about `2.2 MiB`. Input above `128 KiB` is translated in the background, where you can cancel it and where it stops after `30 s`. Your text is not sent to our servers.

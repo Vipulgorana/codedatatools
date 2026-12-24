@@ -98,7 +98,7 @@ function validateStrictBase64UrlSegment(
         segmentOffset,
         'error',
         'JWT_INVALID_SEGMENTS',
-        `JWT ${segmentName} segment is empty.`,
+        `The ${segmentName} is empty.`,
       ),
     };
   }
@@ -113,7 +113,7 @@ function validateStrictBase64UrlSegment(
           segmentOffset + i,
           'error',
           'JWT_INVALID_PADDING',
-          `JWT ${segmentName} must use unpadded Base64URL (RFC 7515 §2); "=" padding is not valid here.`,
+          `The ${segmentName} contains an = sign. A token leaves these out.`,
         ),
       };
     }
@@ -129,7 +129,7 @@ function validateStrictBase64UrlSegment(
           segmentOffset + i,
           'error',
           'JWT_INVALID_BASE64URL',
-          `Invalid Base64URL character ${JSON.stringify(segment[i])} in ${segmentName}.`,
+          `${JSON.stringify(segment[i])} cannot be part of a token. It is in the ${segmentName}.`,
         ),
       };
     }
@@ -163,7 +163,7 @@ function validateStrictBase64UrlSegment(
         segmentOffset,
         'error',
         'JWT_INVALID_UTF8',
-        `JWT ${segmentName} does not decode to valid RFC 3629 UTF-8 JSON.`,
+        `The ${segmentName} does not decode to text, so the token is damaged or incomplete.`,
       ),
     };
   }
@@ -452,7 +452,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
           headerOffset,
           'error',
           'JWT_INVALID_HEADER_JSON',
-          `Header is not valid JSON: ${hFormatted.diagnostics[0]?.message ?? 'parse error'}`,
+          `The header is not valid JSON: ${hFormatted.diagnostics[0]?.message ?? 'parse error'}`,
         ),
       ],
     };
@@ -468,7 +468,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
           headerOffset,
           'error',
           'JWT_INVALID_HEADER_TYPE',
-          'JWT header must decode to a JSON object.',
+          'The header is not a JSON object.',
         ),
       ],
     };
@@ -489,7 +489,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
           payloadOffset,
           'error',
           'JWT_INVALID_PAYLOAD_JSON',
-          `Payload is not valid JSON: ${pFormatted.diagnostics[0]?.message ?? 'parse error'}`,
+          `The payload is not valid JSON: ${pFormatted.diagnostics[0]?.message ?? 'parse error'}`,
         ),
       ],
     };
@@ -551,7 +551,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
         payloadOffset,
         'warning',
         'JWT_EXPIRED',
-        `Token expired (${expClaim.isoUtc}).`,
+        `This token expired on ${expClaim.isoUtc}.`,
       ),
     );
   }
@@ -562,7 +562,7 @@ export const engine: Engine<JwtDecodeOptions | undefined> = (input, options, ctx
         payloadOffset,
         'warning',
         'JWT_NOT_YET_VALID',
-        `Token nbf (${nbfClaim.isoUtc}) is in the future.`,
+        `This token is not valid before ${nbfClaim.isoUtc}.`,
       ),
     );
   }

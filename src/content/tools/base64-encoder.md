@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Type or paste into Input text or file. To encode a file of any type, use Upload or drop it on the editor.
   - Choose Standard or URL-safe next to Alphabet. Set the padding and line wrapping if you need them.
-  - Select Encode Base64, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Encode Base64 is only needed for text above 512 KiB. Everything smaller is encoded while you type.
   - Copy the Base64 text, or download it as a .txt file.
 examples:
   - title: Credentials for an HTTP Basic header
@@ -33,7 +33,7 @@ options:
     description: Encodes shortly after you stop typing, for text up to 512 KiB.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE

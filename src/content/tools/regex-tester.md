@@ -13,7 +13,7 @@ steps:
   - Type the pattern without slashes, and set the flags.
   - Paste or upload the text to search.
   - Turn on Replace preview if you want to try a replacement.
-  - Select Test regex, or press Ctrl+Enter (⌘+Enter on a Mac). Select a range in the list to jump to that match.
+  - The matches are marked in the text while you type. Select a range in the list to jump to that match.
 examples:
   - title: Named & numbered capture groups with replacement preview
     input: '{"pattern":"(?<year>\\d{4})-(\\d{2})-(\\d{2})","flags":"g","text":"2026-12-18 and 2027-01-05","replacement":"$2/$3/$<year>"}'
@@ -28,15 +28,15 @@ options:
     description: Shows what String.replace would return, with $1, $<name>, $& and $$.
 errorReference:
   - code: REGEX_EMPTY_PATTERN
-    description: 'Enter a regular expression pattern before running a test.'
+    description: 'The pattern is empty.'
   - code: REGEX_INVALID_PATTERN
-    description: 'ECMAScript RegExp syntax error reported directly from the browser runtime.'
+    description: 'The browser could not read the pattern. The message is the one your browser gives.'
   - code: REGEX_INVALID_FLAG
-    description: 'Flag is not in the supported ECMAScript set (g, i, m, s, u, v, y).'
+    description: 'The flag is not one of g, i, m, s, u, v and y.'
   - code: REGEX_FLAG_CONFLICT
-    description: 'Flags u and v cannot be active at the same time.'
+    description: 'The flags u and v cannot be used together.'
   - code: REGEX_MATCH_LIMIT
-    description: 'Truncated display after 1,000 matches to keep browser table rendering responsive.'
+    description: 'Only the first 1,000 matches are listed.'
   - code: REGEX_CAPTURE_LIMIT
     description: 'The captured text of all matches together exceeds 2 MiB, usually because a group repeats most of the text for every match. Later matches are left out.'
   - code: REGEX_OUTPUT_TOO_LARGE
@@ -44,7 +44,7 @@ errorReference:
   - code: REGEX_UNSUPPORTED_FLAG
     description: 'The current browser does not support a selected flag, such as v in older versions.'
   - code: INPUT_TOO_LARGE
-    description: 'Pattern exceeds 8,192 characters or test text exceeds 512 KiB.'
+    description: 'The pattern is longer than 8,192 characters, or the text is larger than 512 KiB.'
 faq:
   - question: Will my pattern work in Python, Go or PCRE?
     answer: 'Not necessarily. Possessive quantifiers and a leading (?i) are rejected here, and other features behave differently between languages.'
@@ -79,7 +79,7 @@ Open Syntax reference above the text. It lists the parts that patterns need most
 
 **`^` matches only at the very start.** Turn on `m` to make it match at each line.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

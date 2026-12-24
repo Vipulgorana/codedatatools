@@ -11,7 +11,7 @@ definition: |-
   JavaScript and many APIs count milliseconds instead. The converter works out which one you have, and you can override it.
 steps:
   - Enter a number or a date, or select Now. For several, put each on its own line.
-  - Leave Read the input as on Auto unless the guess is wrong.
+  - Leave Read the input as on Detect unless the guess is wrong.
   - Choose a time zone. To get the first or last moment of that day, change Time of day.
   - Copy the field you need, or all of them. With several lines you get a table, and each column has its own Copy button.
 examples:
@@ -40,13 +40,13 @@ options:
     description: As entered, Start of day or End of day. The day is the one in the target timezone.
 errorReference:
   - code: TIMESTAMP_EMPTY_INPUT
-    description: 'Enter a Unix timestamp or date string to convert.'
+    description: 'The field is empty.'
   - code: TIMESTAMP_INVALID_FORMAT
-    description: 'Input could not be parsed under the selected unit or standard date parser.'
+    description: 'The text is not a date or a number that fits the choice under Read the input as.'
   - code: TIMESTAMP_OUT_OF_RANGE
-    description: 'Value exceeds JavaScript Date range (±8,640,000,000,000,000 milliseconds around 1970).'
+    description: 'The date is more than 271,821 years from 1970, which is as far as JavaScript dates go.'
   - code: TIMESTAMP_INVALID_TIMEZONE
-    description: 'Selected timezone is not a recognized IANA identifier.'
+    description: 'The time zone name is unknown.'
   - code: TIMESTAMP_TOO_MANY_LINES
     description: 'More than 1,000 lines were entered. Convert them in parts.'
   - code: INPUT_TOO_LARGE
@@ -94,6 +94,6 @@ When the clocks change, a day has 23 or 25 hours. In New York, 8 March 2026 runs
 
 **Off by a few hours.** The input had no zone. Add `Z` or an offset.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can convert 1,000 lines at a time. Values can be up to `8.64e15` milliseconds either side of 1970, which is the range of JavaScript dates. Conversion happens in your browser with its own time zone data, and nothing is sent to our servers.

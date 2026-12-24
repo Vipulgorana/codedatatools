@@ -87,6 +87,6 @@ The **Type** row compares the network with the ranges that IANA has set aside. `
 
 To see the bits of one part of an address, enter it in the [Number Base Converter](/number-base-converter).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The page works out one network at a time and lists up to `256` parts. It doesn't contact the address or look up who owns it, and the address is not sent to our servers.

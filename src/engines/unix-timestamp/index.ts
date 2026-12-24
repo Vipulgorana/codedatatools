@@ -156,8 +156,7 @@ interface Failure {
 
 const OUT_OF_RANGE: Failure = {
   code: 'TIMESTAMP_OUT_OF_RANGE',
-  message:
-    'Timestamp exceeds JavaScript Date representable range (±8.64e15 ms; ±271,821 years around 1970).',
+  message: 'This is more than 271,821 years from 1970, which is as far as JavaScript dates go.',
 };
 
 function convertValue(
@@ -171,7 +170,7 @@ function convertValue(
     return {
       failure: {
         code: 'INPUT_TOO_LARGE',
-        message: `Timestamp/date input must be ${MAX_VALUE_LENGTH} characters or fewer.`,
+        message: `This is longer than ${MAX_VALUE_LENGTH} characters, so it is not one date.`,
       },
     };
   }
@@ -194,7 +193,7 @@ function convertValue(
     return {
       failure: {
         code: 'TIMESTAMP_INVALID_FORMAT',
-        message: `Expected numeric ${unitMode} value, got "${raw}". Switch Unit to Auto or Date string to parse dates.`,
+        message: `"${raw}" is not a number of ${unitMode}. Set "Read the input as" to Detect or Date for dates.`,
       },
     };
   } else {
@@ -204,7 +203,7 @@ function convertValue(
       return {
         failure: {
           code: 'TIMESTAMP_INVALID_FORMAT',
-          message: `Unrecognized date or timestamp "${raw}". Examples: 1700000000, 1700000000000, or 2026-12-18T12:00:00Z.`,
+          message: `"${raw}" is not a date or timestamp this tool can read. Write it like 1700000000 or 2026-12-18T12:00:00Z.`,
         },
       };
     }
@@ -273,14 +272,14 @@ function resolveZone(timeZone: string | undefined): { zone: Zone } | { failure: 
     : {
         failure: {
           code: 'TIMESTAMP_INVALID_TIMEZONE',
-          message: `Unknown IANA timezone "${name}".`,
+          message: `There is no time zone named "${name}".`,
         },
       };
 }
 
 const EMPTY_INPUT: Failure = {
   code: 'TIMESTAMP_EMPTY_INPUT',
-  message: 'Enter a Unix timestamp or an ISO 8601 date string.',
+  message: 'Enter a timestamp or a date.',
 };
 
 export function convertTimestamp(

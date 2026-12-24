@@ -108,11 +108,11 @@ describe('Quartz cron', () => {
   });
 
   it.each([
-    ['0 0 12 * *', 'CRON_INVALID_FIELD_COUNT', /found 5.*Standard cron/],
+    ['0 0 12 * *', 'CRON_INVALID_FIELD_COUNT', /has 5.*Standard cron/],
     ['0 0 12 * * *', 'CRON_INVALID_FIELD', /needs \?/],
     ['0 0 12 ? * ?', 'CRON_INVALID_FIELD', /Only one/],
-    ['0 0 24 * * ?', 'CRON_INVALID_FIELD', /hour field \(expected 0–23\)/],
-    ['0 0 12 ? * 0', 'CRON_INVALID_FIELD', /expected 1–7/],
+    ['0 0 24 * * ?', 'CRON_INVALID_FIELD', /hour field, which goes from 0 to 23/],
+    ['0 0 12 ? * 0', 'CRON_INVALID_FIELD', /from 1 to 7/],
     ['0 0 12 ? * 6#6', 'CRON_INVALID_FIELD', /1 to 5/],
     ['0 0 12 1,L * ?', 'CRON_INVALID_FIELD', /list or range/],
     ['0 0/0 12 * * ?', 'CRON_INVALID_FIELD', /step/],

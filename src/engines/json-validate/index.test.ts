@@ -60,7 +60,7 @@ it('reports duplicate-key warnings with location while keeping document valid', 
     {
       severity: 'warning',
       code: 'JSON_DUPLICATE_KEY',
-      message: 'Duplicate key detected. All occurrences are preserved.',
+      message: 'This key is used twice in the same object. Both are kept.',
       line: 3,
       column: 3,
       offset: 14,

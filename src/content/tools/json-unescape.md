@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the string into Escaped JSON string, with or without its outer quotes.
   - Leave Input handling on Auto unless you need to force one reading.
-  - Select Unescape JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The plain text appears on the right. For a string above 1 MiB, select Unescape JSON.
   - Copy the text, or download it.
 examples:
   - title: A message with lines, quotes and a path
@@ -28,19 +28,19 @@ options:
     description: Require the outer quotes, or treat the input as the part between them.
 errorReference:
   - code: JSON_INVALID_ESCAPE
-    description: 'Unsupported escape sequence (such as \x20, \'', short \u12, or a trailing backslash). Only RFC 8259 escapes are accepted.'
+    description: 'JSON does not know the escape. Examples are \x20, \'', a short \u12 and a backslash at the end.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'The string contains a real line break, tab or other control character instead of its escape.'
   - code: JSON_UNESCAPED_QUOTE
-    description: 'Literal " found inside an unquoted string body. Escape it as \" or switch to quoted input.'
+    description: 'There is a plain " in a string without outer quotes. Write \", or switch to quoted input.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Quoted input started with " but ended before a closing double quote.'
+    description: 'The string starts with a quote but has none at the end.'
   - code: JSON_EXPECTED_QUOTED_STRING
-    description: 'Quoted mode was selected, but the input does not begin with ".'
+    description: 'Quoted was chosen, but the input does not start with a quote.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra characters appear after the closing double quote of a quoted JSON string.'
+    description: 'There is more text after the closing quote.'
   - code: INPUT_UNPAIRED_SURROGATE
-    description: 'Warning. The string contains half of a surrogate pair (\uD800–\uDFFF), which can''t be saved as valid UTF-8.'
+    description: 'Warning. The string contains half of a character, which cannot be saved as UTF-8.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
 faq:
@@ -68,15 +68,15 @@ If the decoded text is JSON, paste it into the [JSON Formatter](/json-formatter)
 
 ## Decoding troubleshooting
 
-**"Invalid JSON escape sequence" on a Windows path.** `C:\new\Users` was never escaped: `\U` is not a JSON escape. Worse, `C:\new` alone decodes without an error and turns `\n` into a line break. Only decode paths that have two backslashes in each place.
+**"JSON has no escape" on a Windows path.** `C:\new\Users` was never escaped: `\U` is not a JSON escape. Worse, `C:\new` alone decodes without an error and turns `\n` into a line break. Only decode paths that have two backslashes in each place.
 
 **`JSON_UNESCAPED_QUOTE` at column 2.** Something, often a space, comes before the opening quote, so **Auto** read the input as a string body. Delete it.
 
 **`it\'s` is refused.** JSON does not escape single quotes. Remove that backslash.
 
-**"Unescaped control character".** The string was wrapped onto two lines, usually by a terminal. Join the lines and try again.
+**"The string contains a real line break or tab."** The string was wrapped onto two lines, usually by a terminal. Join the lines and try again.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

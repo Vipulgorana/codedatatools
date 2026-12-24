@@ -94,7 +94,7 @@ Email programs support less CSS than browsers, so test an email in real mail cli
 
 **A link does not open.** That is intended. Copy the address from the source if you trust it.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

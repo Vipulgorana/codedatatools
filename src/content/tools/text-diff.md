@@ -30,14 +30,14 @@ options:
   - name: Ignore whitespace and Ignore case
     description: Treats lines that differ only in spacing or capitals as equal. The text shown is still your own.
   - name: Compare as you type
-    description: Off on first visit. When it is on, the texts are compared again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare text button.
+    description: Compares the texts again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare text button.
 errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The two texts together are larger than 2 MiB, so they were not compared.'
   - code: DIFF_INPUT_TOO_LARGE_FOR_GRANULARITY
-    description: 'Token count exceeds the limit for the chosen granularity (25,000 lines/words or 12,000 graphemes per side).'
+    description: 'One side has more than 25,000 lines or words, or more than 12,000 characters when you compare by character.'
   - code: DIFF_EDIT_LIMIT_EXCEEDED
-    description: 'Sequence differences exceed the 4,000-edit-step bound; compare smaller excerpts.'
+    description: 'The texts have more than 4,000 differences. Compare smaller parts.'
   - code: DIFF_OUTPUT_TRUNCATED
     description: 'Warning. The diff has more than 30,000 entries, so it was cut off.'
 faq:
@@ -74,7 +74,7 @@ To compare data by structure, use [JSON Diff](/json-diff). Format minified code 
 
 **Compare as you type does nothing.** The two texts are above `256 KiB` together. Select **Compare text** instead.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
