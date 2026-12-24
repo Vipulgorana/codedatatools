@@ -1,4 +1,5 @@
 import { generateUuidBatch, type UuidVersion } from '../../engines/uuid-generate';
+import { UuidReader } from './UuidReader';
 import { GenerateWorkspace, type GenerateWorkspaceConfig } from './GenerateWorkspace';
 
 export function UuidGenerator({ name }: { name: string; sample: string; slug: string }) {
@@ -61,5 +62,10 @@ export function UuidGenerator({ name }: { name: string; sample: string; slug: st
     },
   };
 
-  return <GenerateWorkspace config={config} />;
+  return (
+    <div className="flex flex-col gap-lg">
+      <GenerateWorkspace config={config} />
+      <UuidReader />
+    </div>
+  );
 }

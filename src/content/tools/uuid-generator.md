@@ -12,6 +12,7 @@ steps:
   - Choose v4 or v7 under UUID version.
   - Set Count to a number from 1 to 1,000, and choose the letter case and hyphens.
   - Select Regenerate UUIDs for a new batch.
+  - To look inside a UUID you already have, paste it under Read a UUID.
   - Copy a single row, use Copy all, or download the list as uuids.txt with one UUID per line.
 examples:
   - title: Three random identifiers
@@ -62,7 +63,7 @@ Take `01a2a1ce-2642-70df-8ba6-f58cbd73d225`:
 | `8` | Variant, one of `8`, `9`, `a`, `b` | The same |
 | `ba6-f58cbd73d225` | Random | Random |
 
-To read the time, convert the first 12 digits from hexadecimal to decimal and paste the number into the [Unix Timestamp Converter](/unix-timestamp-converter).
+Paste any UUID under **Read a UUID**, below the generator, to see its version. For versions 1, 6 and 7 it also shows when the UUID was created. The time comes from the UUID itself, so it is only as right as the clock of the computer that made it.
 
 ## Creating UUIDs in your own code
 

@@ -85,6 +85,10 @@ export interface WorkspaceConfig {
     render: (data: unknown, uploadedName: string | undefined) => ReactNode;
     /** The view has its own export buttons, so the text output and its buttons are not offered. */
     ownExport?: boolean;
+    /** Offered only when the engine returned `data`. */
+    optional?: boolean;
+    /** Starts with the output text instead of this view. */
+    textFirst?: boolean;
   };
   /** File type of a binary result, when the engine knows it. */
   binaryFileType?: (data: unknown) => { extension: string; mime: string };
@@ -253,7 +257,7 @@ export function ToolWorkspace<O>({
   const [panelOpen, setPanelOpen] = useState(true);
   const [dragOver, setDragOver] = useState(false);
   const [switchAfterRun, setSwitchAfterRun] = useState(false);
-  const [showView, setShowView] = useState(true);
+  const [showView, setShowView] = useState(config.outputView?.textFirst !== true);
 
   const stale = isStale(state);
   const exportable = canExport(state);
@@ -265,8 +269,12 @@ export function ToolWorkspace<O>({
       ? (state.outputData as { bytes: Uint8Array }).bytes
       : null;
   const isBinaryOutput = binaryOutputData !== null;
-  const view = showView ? config.outputView : undefined;
-  const copyLabel = config.outputView ? `Copy ${config.outputView.textLabel}` : 'Copy';
+  const outputView =
+    config.outputView?.optional && (state.outputData ?? null) === null
+      ? undefined
+      : config.outputView;
+  const view = showView ? outputView : undefined;
+  const copyLabel = outputView && !outputView.optional ? `Copy ${outputView.textLabel}` : 'Copy';
   const copyable = exportable && !isBinaryOutput;
   const ownExport = config.outputView?.ownExport === true;
   const processing = state.status === 'processing';
@@ -945,7 +953,7 @@ export function ToolWorkspace<O>({
             >
               <div className={toolbar}>
                 <div className="flex flex-1 items-center gap-sm">
-                  {config.outputView && !ownExport ? (
+                  {outputView && !ownExport ? (
                     <div role="group" aria-label="Show the result as" className="flex gap-xs">
                       {[true, false].map((asView) => (
                         <button
@@ -955,7 +963,7 @@ export function ToolWorkspace<O>({
                           onClick={() => setShowView(asView)}
                           className={buttonClass(showView === asView ? 'secondary' : 'ghost', 'sm')}
                         >
-                          {asView ? config.outputView?.label : config.outputView?.textLabel}
+                          {asView ? outputView.label : outputView.textLabel}
                         </button>
                       ))}
                     </div>

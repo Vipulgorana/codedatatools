@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import hashGenerator from '../../registry/tools/hash-generator';
-import { engine } from '../../engines/hash-generate';
+import { engine, type HashRow } from '../../engines/hash-generate';
+import { PartsTable } from './PartsTable';
 import { ToolWorkspace, type WorkspaceConfig } from './ToolWorkspace';
 
 export function HashGenerator({
@@ -34,6 +35,13 @@ export function HashGenerator({
     inputPlaceholder: 'Paste text to hash, or upload/drop any file',
     outputPlaceholder: 'The hash will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
+    outputView: {
+      label: 'List',
+      textLabel: 'Text',
+      regionLabel: 'All hashes',
+      optional: true,
+      render: (data) => <PartsTable groups={[{ rows: data as HashRow[] }]} />,
+    },
     options: [
       {
         type: 'select',
@@ -46,6 +54,7 @@ export function HashGenerator({
           { value: 'sha512', label: 'SHA-512' },
           { value: 'sha1', label: 'SHA-1 (weak)' },
           { value: 'md5', label: 'MD5 (weak)' },
+          { value: 'all', label: 'All of them' },
         ],
       },
       {
@@ -56,6 +65,24 @@ export function HashGenerator({
         choices: [
           { value: 'hex', label: 'Hex, lowercase' },
           { value: 'hex-upper', label: 'Hex, uppercase' },
+          { value: 'base64', label: 'Base64' },
+        ],
+      },
+      {
+        type: 'text',
+        id: 'key',
+        label: 'Secret key (HMAC)',
+        hint: 'Leave it empty for a plain hash. The key is not saved.',
+        default: '',
+      },
+      {
+        type: 'select',
+        id: 'keyFormat',
+        label: 'Key is',
+        default: 'text',
+        choices: [
+          { value: 'text', label: 'Text' },
+          { value: 'hex', label: 'Hex' },
           { value: 'base64', label: 'Base64' },
         ],
       },

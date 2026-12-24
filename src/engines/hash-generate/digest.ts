@@ -1,7 +1,7 @@
 /**
  * MD5 (RFC 1321), SHA-1, SHA-256, SHA-384 and SHA-512 (FIPS 180-4) over raw bytes. Synchronous,
  * because engines are synchronous and Web Crypto is not (and offers no MD5) — ADR-049.
- * Not constant-time: use only for checksums and fingerprints, never on secret keys.
+ * Not constant-time: use only where nobody else can time it, as in the user's own browser.
  */
 import { MD5_K, SHA384_INIT, SHA512_INIT, SHA512_K } from './constants';
 
@@ -236,4 +236,18 @@ export function digest(algorithm: HashAlgorithm, bytes: Uint8Array): Uint8Array 
     case 'sha512':
       return sha512Core(bytes, SHA512_INIT, 16);
   }
+}
+
+/** HMAC (RFC 2104) with any of the hashes above. */
+export function hmac(algorithm: HashAlgorithm, key: Uint8Array, message: Uint8Array): Uint8Array {
+  const blockSize = algorithm === 'sha384' || algorithm === 'sha512' ? 128 : 64;
+  const block = new Uint8Array(blockSize);
+  block.set(key.length > blockSize ? digest(algorithm, key) : key);
+  const keyed = (pad: number, data: Uint8Array) => {
+    const joined = new Uint8Array(blockSize + data.length);
+    joined.set(block.map((byte) => byte ^ pad));
+    joined.set(data, blockSize);
+    return digest(algorithm, joined);
+  };
+  return keyed(0x5c, keyed(0x36, message));
 }

@@ -49,4 +49,19 @@ describe('Word Counter', () => {
     expect(over.ok).toBe(false);
     if (!over.ok) expect(over.diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');
   });
+
+  it('lists the most used words without regard to capitals', () => {
+    const m = computeWordStats('The cat and the dog. The CAT\u2019s dog, 2026 2026! cat');
+    expect(m.topWords.slice(0, 3)).toEqual([
+      { word: 'the', count: 3 },
+      { word: 'cat', count: 2 },
+      { word: 'dog', count: 2 },
+    ]);
+    expect(m.topWordsWithoutCommon.map((w) => w.word)).toEqual(['cat', 'dog', "cat's"]);
+    const many = computeWordStats(
+      Array.from({ length: 30 }, (_, i) => `w${'x'.repeat(i)}`).join(' '),
+    );
+    expect(many.topWords).toHaveLength(10);
+    expect(computeWordStats('').topWords).toEqual([]);
+  });
 });

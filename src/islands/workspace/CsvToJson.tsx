@@ -81,6 +81,13 @@ export function CsvToJson({ name, sample, slug }: { name: string; sample: string
         hint: 'An empty cell becomes null instead of an empty string.',
         default: false,
       },
+      {
+        type: 'checkbox',
+        id: 'nested',
+        label: 'Nest dotted names',
+        hint: 'A column user.city becomes city inside an object user.',
+        default: false,
+      },
     ],
     autoPreferenceKey: 'cdt:ws:' + slug,
   };

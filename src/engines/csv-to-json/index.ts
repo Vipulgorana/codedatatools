@@ -13,6 +13,8 @@ export interface CsvToJsonOptions {
   shape?: CsvJsonShape;
   detectTypes?: boolean;
   emptyAsNull?: boolean;
+  /** Turns the header `user.city` into a `city` inside an object `user`. */
+  nested?: boolean;
   indent?: CsvJsonIndent;
 }
 
@@ -38,6 +40,7 @@ export const CSV_TO_JSON_WARNING_CODES = [
   'CSV_ROW_LENGTH_MISMATCH',
   'CSV_QUOTE_IN_UNQUOTED_FIELD',
   'CSV_NO_DATA_ROWS',
+  'CSV_NESTED_CONFLICT',
 ] as const;
 
 const DELIMITERS = [',', ';', '\t', '|'] as const;
@@ -176,6 +179,66 @@ function cellToJson(cell: string, detectTypes: boolean, emptyAsNull: boolean): s
   return JSON.stringify(cell);
 }
 
+interface RowTemplate {
+  /** In the order they are written: the JSON text before the value, and the column it comes from. */
+  parts: { before: string; column: number }[];
+  after: string;
+  /** The first name with dots that had to stay one key. */
+  conflict: string | undefined;
+}
+
+type KeyTree = Map<string, KeyTree | number>;
+
+/** The fixed text around the values of a row, so that writing a row is only joining strings. */
+function rowTemplate(names: readonly string[], nested: boolean, unit: string): RowTemplate {
+  const root: KeyTree = new Map();
+  let conflict: string | undefined;
+  const paths = nested ? names.map((name) => name.split('.')) : [];
+  // Values first, so that `a` and `a.b` in either order keep `a` as the value.
+  const values = new Set(names);
+  names.forEach((name, column) => {
+    const path = paths[column] ?? [name];
+    const clashes =
+      path.includes('') || path.some((_, i) => i > 0 && values.has(path.slice(0, i).join('.')));
+    if (path.length === 1 || clashes) {
+      if (path.length > 1) conflict ??= name;
+      root.set(name, column);
+      return;
+    }
+    let node = root;
+    for (const key of path.slice(0, -1)) {
+      let child = node.get(key);
+      if (!(child instanceof Map)) {
+        child = new Map();
+        node.set(key, child);
+      }
+      node = child;
+    }
+    node.set(path.at(-1) ?? '', column);
+  });
+
+  const parts: RowTemplate['parts'] = [];
+  const line = (depth: number) => (unit ? `\n${unit.repeat(depth)}` : '');
+  let text = '';
+  const write = (node: KeyTree, depth: number) => {
+    let first = true;
+    for (const [key, value] of node) {
+      text += `${first ? '' : ','}${line(depth)}${JSON.stringify(key)}:${unit ? ' ' : ''}`;
+      first = false;
+      if (value instanceof Map) {
+        text += '{';
+        write(value, depth + 1);
+        text += `${line(depth)}}`;
+      } else {
+        parts.push({ before: text, column: value });
+        text = '';
+      }
+    }
+  };
+  write(root, 2);
+  return { parts, after: text, conflict };
+}
+
 /**
  * Converts RFC 4180 CSV (comma, semicolon, tab or pipe separated) to a JSON array. Writes JSON
  * text directly, so numbers are never rounded and "__proto__" headers stay ordinary keys.
@@ -186,6 +249,7 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
   const asArrays = opts.shape === 'arrays';
   const detectTypes = opts.detectTypes !== false;
   const emptyAsNull = opts.emptyAsNull === true;
+  const nested = opts.nested === true;
   const unit = opts.indent === 'compact' ? '' : opts.indent === '4' ? '    ' : '  ';
 
   const at = (
@@ -250,7 +314,7 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
       nextSuffix.set(name, n);
     }
     used.add(key);
-    keys.push(JSON.stringify(key) + (unit ? ': ' : ':'));
+    keys.push(key);
     return key === name;
   };
 
@@ -258,6 +322,9 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
   const rowOpen = `${newline}${unit}${asArrays ? '[' : '{'}`;
   const cellOpen = `${newline}${unit}${unit}`;
   const rowClose = `${newline}${unit}${asArrays ? ']' : '}'}`;
+
+  let template: RowTemplate | undefined;
+  let conflict: string | undefined;
 
   const chunks: string[] = [];
   let outputBytes = 2 + newline.length;
@@ -324,15 +391,20 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
 
       let row = chunks.length > 0 ? ',' : '';
       row += rowOpen;
-      const width = asArrays ? cells.length : Math.max(cells.length, headerWidth);
-      for (let c = 0; c < width; c++) {
-        if (c > 0) row += ',';
-        row += cellOpen;
-        if (!asArrays) {
-          if (c >= keys.length) addKey(`column_${c + 1}`);
-          row += keys[c] ?? '';
+      if (asArrays) {
+        cells.forEach((cell, c) => {
+          row += (c > 0 ? ',' : '') + cellOpen + cellToJson(cell, detectTypes, emptyAsNull);
+        });
+      } else {
+        const width = Math.max(cells.length, headerWidth);
+        if (template?.parts.length !== width) {
+          while (keys.length < width) addKey(`column_${keys.length + 1}`);
+          template = rowTemplate(keys.slice(0, width), nested, unit);
+          conflict ??= template.conflict;
         }
-        row += cellToJson(cells[c] ?? '', detectTypes, emptyAsNull);
+        for (const { before, column } of template.parts)
+          row += before + cellToJson(cells[column] ?? '', detectTypes, emptyAsNull);
+        row += template.after;
       }
       row += rowClose;
       outputBytes += utf8ByteLength(row);
@@ -352,6 +424,16 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
 
   if (recordCount === 0) {
     return fail('CSV_NO_RECORDS', 'Input has no CSV rows, only blank lines.', 0);
+  }
+  if (conflict !== undefined) {
+    diagnostics.push(
+      at(
+        'warning',
+        'CSV_NESTED_CONFLICT',
+        `Column "${conflict}" stays one key, because it has an empty part or another column already holds the value it would go into.`,
+        start,
+      ),
+    );
   }
   if (bareQuote >= 0) {
     diagnostics.push(

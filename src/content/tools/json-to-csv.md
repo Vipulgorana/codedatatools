@@ -91,7 +91,7 @@ faq:
   - question: Is it safe to open the CSV in a spreadsheet?
     answer: 'Check the warnings first. If a value starts with =, +, - or @, Excel and Google Sheets may treat it as a formula. That matters when the text came from your users. The apostrophe option makes such cells plain text.'
   - question: Can I convert the CSV back to the same JSON?
-    answer: 'Not always. The CSV no longer records which cells were numbers, which were null and which were missing. CSV to JSON gives you rows again, but it does not rebuild nested objects from names such as user.city.'
+    answer: 'Not always. The CSV no longer records which cells were numbers, which were null and which were missing. CSV to JSON gives you rows again, and its Nest dotted names option rebuilds objects from names such as user.city.'
 relatedGuideIds:
   - open-json-file
   - fix-invalid-json

@@ -26,6 +26,8 @@ examples:
 options:
   - name: Auto-count on input
     description: Off on first visit. Counts again after you stop typing.
+  - name: Leave out common English words
+    description: On by default. Hides words such as the, and or is from the list of most used words. The word count itself does not change.
 errorReference:
   - code: INPUT_TOO_LARGE
     description: 'Input exceeds the 10 MiB Word Counter limit.'
@@ -56,6 +58,10 @@ review:
 Social networks apply their own rules to links and emoji, so check in their editor before you publish.
 
 To change the capitalization of the text you counted, use the [Case Converter](/case-converter).
+
+## Most used words
+
+Below the figures is a list of the ten words you use most, with the number of times. It helps to spot a word that you repeat too often. Capital and small letters count as the same word, but `test` and `tests` are listed apart. Numbers are left out.
 
 ## Counting troubleshooting
 
