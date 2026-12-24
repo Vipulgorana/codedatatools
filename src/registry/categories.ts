@@ -24,7 +24,10 @@ export const categories = [
         heading: 'Validate and repair',
         toolIds: ['json-validator', 'json-schema-validator', 'json-repair'],
       },
-      { heading: 'View, edit and compare', toolIds: ['json-viewer', 'json-diff'] },
+      {
+        heading: 'View, edit and compare',
+        toolIds: ['json-viewer', 'jsonpath-tester', 'json-diff'],
+      },
       {
         heading: 'Convert JSON',
         toolIds: [
@@ -40,6 +43,19 @@ export const categories = [
       },
       { heading: 'Generate and encode', toolIds: ['json-escape', 'json-unescape'] },
     ],
+  },
+  {
+    id: 'csv-tools',
+    name: 'CSV and Excel Tools',
+    icon: 'csv',
+    intro:
+      'Move a table between CSV, Excel and JSON without losing a leading zero or the end of a long ID.',
+    shortDescription: 'Convert tables between CSV, Excel and JSON.',
+    seo: {
+      title: 'CSV and Excel Tools: Convert Tables',
+      description:
+        'Turn CSV into an Excel workbook, save a sheet as CSV, or convert rows to JSON and back. ZIP codes and long IDs keep every digit.',
+    },
   },
   {
     id: 'xml-tools',
@@ -137,12 +153,12 @@ export const categories = [
     name: 'Generators',
     icon: 'casino',
     intro:
-      "Random values for passwords, keys and test data, and placeholder text for an empty layout. The random numbers come from your browser's secure generator.",
-    shortDescription: 'Generate UUIDs, passwords, random strings and placeholder text.',
+      "QR codes, random values for passwords, keys and test data, and placeholder text for an empty layout. The random numbers come from your browser's secure generator.",
+    shortDescription: 'Generate QR codes, UUIDs, passwords, random strings and placeholder text.',
     seo: {
-      title: 'Generators: UUIDs, Passwords, Random Strings',
+      title: 'Generators: QR Codes, UUIDs, Passwords',
       description:
-        'Generate v4 and v7 UUIDs, passwords and random strings from your browser’s cryptographic random source, or fill a page with Lorem Ipsum text.',
+        'Make a QR code, generate v4 and v7 UUIDs, passwords and random strings from your browser’s random source, or fill a page with Lorem Ipsum text.',
     },
   },
   {
@@ -176,13 +192,13 @@ export const categories = [
     name: 'Developer Utilities',
     icon: 'terminal',
     intro:
-      "Try out a regular expression, read a cron line or a Unix timestamp, work out a subnet, or check a file's hash.",
+      "Try out a regular expression, read a cron line or a Unix timestamp, turn a curl command into code, work out a subnet, or check a file's hash.",
     shortDescription:
-      'Test regular expressions, convert timestamps and numbers, calculate subnets and hashes.',
+      'Test regular expressions, convert timestamps and curl commands, calculate subnets and hashes.',
     seo: {
       title: 'Developer Utilities: Regex, Cron, Epoch Time',
       description:
-        'Test a regular expression, convert Unix timestamps and number bases, read or build a cron schedule, and calculate a subnet or a file checksum.',
+        'Test a regular expression, convert Unix timestamps and number bases, turn curl into code, and work out a cron schedule, a subnet or a chmod number.',
     },
   },
 ] as const satisfies readonly CategoryDefinition[];

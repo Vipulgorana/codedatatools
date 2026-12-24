@@ -102,6 +102,8 @@ describe('Prompt 15 — Encoding & decoding category audit', () => {
       expect(routes.some((r) => r.params.slug === id)).toBe(true);
     }
     expect(routes.some((r) => r.params.slug === 'encoding-tools')).toBe(true);
-    expect(toSearchRecords(published31)).toHaveLength(31);
+    expect(toSearchRecords(published31).map((r) => r.id)).toEqual(
+      published31.tools.filter((t) => t.status === 'published').map((t) => t.id),
+    );
   });
 });

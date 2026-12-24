@@ -26,7 +26,9 @@ const EXPECTED: Record<string, string[]> = {
     'JSON to TypeScript',
     'JSON Escape',
     'JSON Unescape',
+    'JSONPath Tester',
   ],
+  'csv-tools': ['CSV to Excel', 'Excel to CSV'],
   'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
@@ -80,6 +82,7 @@ const EXPECTED: Record<string, string[]> = {
     'Password Generator',
     'Random String Generator',
     'Lorem Ipsum Generator',
+    'QR Code Generator',
   ],
   'text-tools': ['Remove Duplicate Lines', 'Case Converter', 'Word Counter', 'Text Diff'],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
@@ -90,6 +93,8 @@ const EXPECTED: Record<string, string[]> = {
     'Cron Expression Parser',
     'Hash Generator',
     'Number Base Converter',
+    'cURL Converter',
+    'Chmod Calculator',
   ],
 };
 
