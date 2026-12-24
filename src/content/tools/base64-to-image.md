@@ -59,7 +59,7 @@ faq:
     answer: The preview shows an SVG as a picture, and browsers do not run scripts or load other files in that mode. A downloaded SVG is different. If you open the file directly, its scripts can run.
   - question: Can I convert the image to another format?
     answer: No. You get the original bytes back, so nothing is lost or compressed again.
-relatedGuideIds: []
+relatedGuideIds: [inline-images-base64]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

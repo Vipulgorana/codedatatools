@@ -41,7 +41,7 @@ faq:
     answer: Leave out photos and any image that appears on several pages. An embedded image is downloaded again with every page that contains it, and the browser can't cache it separately.
   - question: Why does the HTML tag have an empty alt attribute?
     answer: An empty alt marks an image as decoration. If the image carries information, write a short description between the quotes.
-relatedGuideIds: [svg-not-showing]
+relatedGuideIds: [svg-not-showing, inline-images-base64]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

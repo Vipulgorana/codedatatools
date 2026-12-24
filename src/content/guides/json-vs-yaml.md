@@ -68,7 +68,7 @@ The fix is the same each time: put quotes around anything that is a label and no
 
 ## Indentation mistakes
 
-In JSON a missing bracket is an error. In YAML a line with the wrong indentation can still be valid and belong to a different parent. Use spaces, because tabs are not allowed for indentation. The [YAML Formatter](/yaml-formatter) finds syntax errors and makes the nesting consistent.
+In JSON a missing bracket is an error. In YAML a line with the wrong indentation can still be valid and belong to a different parent. Use spaces, because tabs are not allowed for indentation. The [YAML Formatter](/yaml-formatter) finds syntax errors and makes the nesting consistent. Long texts such as scripts have [their own signs, `|` and `>`](/guides/yaml-multiline-strings).
 
 ## Which one to choose
 

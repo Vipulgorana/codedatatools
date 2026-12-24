@@ -221,6 +221,13 @@ const GUIDE_CAPTURES = {
     result: 'Image Converter workspace',
     narrow: true,
   },
+  'inline-images-base64': {
+    tool: 'image-to-base64',
+    sample: true,
+    run: 'Convert to Base64',
+    result: 'Base64 output',
+    narrow: true,
+  },
   'invisible-characters': {
     tool: 'remove-duplicate-lines',
     // The third line ends with a zero-width space.

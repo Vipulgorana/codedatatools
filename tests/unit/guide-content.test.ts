@@ -1,5 +1,7 @@
 /** Statements in the guides that an engine can check. Each quoted text must still be in the guide. */
+import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
@@ -360,6 +362,16 @@ describe('fix-xml-errors', () => {
   ])('%s gives the quoted message', async (xml, message) => {
     expect(await guide('fix-xml-errors')).toContain(`\`${message}\``);
     expect(messages(xml)[0]).toContain(message);
+  });
+
+  it('links each cause in the message table to a section that exists', async () => {
+    const body = await guide('fix-xml-errors');
+    const ids = [...body.matchAll(/^## (.+)$/gm)].map((m) =>
+      (m[1] ?? '').toLowerCase().replaceAll(' ', '-'),
+    );
+    const links = [...body.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of links) expect(ids).toContain(link);
   });
 
   it('is right about names, numbers, attributes and control characters', () => {
@@ -764,6 +776,33 @@ describe('invisible-characters', () => {
     expect(hex('ada\u200b', { direction: 'to-hex', separator: 'space' }, ctx).output).toBe(
       '61 64 61 e2 80 8b',
     );
+  });
+});
+
+describe('inline-images-base64', () => {
+  // The photo sizes and loading times were measured by hand in Chromium 159.
+  it('gives the right sizes for the icon and the single photo', async () => {
+    const body = await guide('inline-images-base64');
+    const size = (data: string | Buffer) => gzipSync(data, { level: 9 }).length;
+    const svg = readFileSync('public/brand/tab-icon-light.svg');
+    const photo = readFileSync('public/examples/compress-original.webp');
+    const percent = svg.toString().replace(/[<>#%{}"]/g, encodeURIComponent);
+    const shown = (label: string) =>
+      Number(new RegExp(`${label} \\| ([\\d,]+) bytes`).exec(body)?.[1]?.replace(',', ''));
+    // Other zlib versions may differ by about 1%.
+    const near = (a: number, b: number) => expect(Math.abs(a / b - 1)).toBeLessThan(0.02);
+    near(size(svg), shown('in the HTML'));
+    near(size(percent), shown('Percent-encoded data URI'));
+    near(size(svg.toString('base64')), shown('Base64 data URI'));
+    expect(body).toContain(`${photo.length.toLocaleString('en')} byte WebP photo`);
+    near(size(photo.toString('base64')), 42_704);
+  });
+
+  it('shows a CSS rule whose data URI decodes to a valid SVG', async () => {
+    const uri = /url\("data:image\/svg\+xml,([^"]+)"\)/.exec(await guide('inline-images-base64'));
+    const svg = decodeURIComponent(uri?.[1] ?? '');
+    expect(svg).toContain("fill='#b45309'");
+    expect(validateXml(svg, undefined, ctx).ok).toBe(true);
   });
 });
 
