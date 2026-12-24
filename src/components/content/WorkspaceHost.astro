@@ -56,6 +56,17 @@ const { id, name, slug, sample, template = 'transform' } = Astro.props;
       <div class="min-h-[240px] rounded-md border border-border bg-surface-secondary p-md"></div>
       <div class="min-h-[20px]"></div>
     </div>
+  ) : template === 'image' ? (
+    <div class="flex flex-col gap-md" aria-hidden="true">
+      <div class="cdt-card">
+        <div class="flex min-h-[52px] items-center bg-surface-secondary p-sm">
+          <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+        </div>
+        <div class="h-[57px] bg-surface-secondary lg:hidden"></div>
+        <div class="min-h-80 bg-surface"></div>
+      </div>
+      <div class="min-h-[20px]"></div>
+    </div>
   ) : template === 'regex' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="min-h-[84px] rounded-md border border-border bg-surface-secondary p-md">

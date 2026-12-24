@@ -1,0 +1,423 @@
+/**
+ * Shared workspace for tools that turn image files into other image files (`template: 'image'`,
+ * ADR-062). Files are handled one after the other, and again when a setting changes. The original
+ * files stay in memory only.
+ */
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { buttonClass } from '../../components/ui/variants';
+import {
+  describeChange,
+  formatFileSize,
+  MAX_IMAGE_FILES,
+  uniqueNames,
+} from '../../engines/image-output';
+import { describeImage, type ImageInfo } from '../../engines/image-shared';
+import { buildZip } from '../../engines/zip-store';
+import type { IconName } from '../../icons/material-symbols';
+import { useMediaQuery } from './hooks';
+import { Icon } from './Icon';
+import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
+import { BlobPreview, loadRasterImage } from './ImagePreview';
+import {
+  OptionsBar,
+  OptionsPanel,
+  PANEL_MIN_OPTIONS,
+  ResetOptions,
+  SettingsSheet,
+  type OptionField,
+  type OptionValue,
+} from './OptionsBar';
+import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
+
+export type ImageValues = Record<string, OptionValue>;
+
+export interface ImageJob extends ReadImage {
+  name: string;
+  image: HTMLImageElement;
+  values: ImageValues;
+  signal: AbortSignal;
+}
+export interface MadeImage {
+  file: Blob;
+  name: string;
+  width: number;
+  height: number;
+  notes?: readonly string[];
+}
+
+export interface ImageBatchConfig {
+  toolName: string;
+  icon: IconName;
+  maxBytes: number;
+  /** Names the ZIP file, for example "converted-images". */
+  zipName: string;
+  /** May depend on the values, for example to hide a field that has no effect. */
+  options: (values: ImageValues) => readonly OptionField[];
+  process: (job: ImageJob) => Promise<MadeImage>;
+}
+
+interface Source {
+  id: number;
+  name: string;
+  size: number;
+  read?: ReadImage;
+  problem?: string;
+}
+type Result = { key: string } & ({ made: MadeImage } | { problem: string });
+
+const defaultsOf = (config: ImageBatchConfig): ImageValues => {
+  const values: ImageValues = {};
+  // Options can appear when others change, so their defaults are read twice.
+  for (let i = 0; i < 2; i++) for (const o of config.options(values)) values[o.id] ??= o.default;
+  return values;
+};
+
+const messageOf = (error: unknown) =>
+  error instanceof ImageProblem
+    ? error.message
+    : 'Your browser could not read this image. The file may be damaged.';
+
+export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
+  const [sources, setSources] = useState<Source[]>([]);
+  const [results, setResults] = useState<Readonly<Record<number, Result>>>({});
+  const [values, setValues] = useState<ImageValues>(() => defaultsOf(config));
+  const [selected, setSelected] = useState<number | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [said, setSaid] = useState('');
+  const nextId = useRef(1);
+  const choose = useRef<HTMLButtonElement>(null);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+
+  const options = config.options(values);
+  const key = JSON.stringify(options.map((o) => values[o.id] ?? o.default));
+  const readable = sources.filter((s) => s.read);
+  const pending = readable.filter((s) => results[s.id]?.key !== key);
+  const made = readable.flatMap((s) => {
+    const result = results[s.id];
+    return result && 'made' in result ? [{ id: s.id, ...result.made }] : [];
+  });
+  const status =
+    sources.length === 0
+      ? 'empty'
+      : pending.length > 0
+        ? 'running'
+        : made.length > 0
+          ? 'success'
+          : 'invalid';
+
+  const processNext = useEffectEvent(async (source: Source, signal: AbortSignal) => {
+    const read = source.read as ReadImage;
+    let result: Result;
+    try {
+      const image = await loadRasterImage(read.file);
+      const all = { ...Object.fromEntries(options.map((o) => [o.id, o.default])), ...values };
+      const file = await config.process({ ...read, name: source.name, image, values: all, signal });
+      result = { key, made: file };
+    } catch (error) {
+      result = { key, problem: messageOf(error) };
+    }
+    if (signal.aborted) return;
+    setResults((r) => ({ ...r, [source.id]: result }));
+    if (pending.length === 1)
+      setSaid(`${readable.length} ${readable.length === 1 ? 'image' : 'images'} ready`);
+  });
+
+  const next = pending[0];
+  const nextIdPending = next?.id;
+  useEffect(() => {
+    if (nextIdPending === undefined) return;
+    const stop = new AbortController();
+    const source = next as Source;
+    // A short pause, so that typing a number does not start a run for every digit.
+    const timer = window.setTimeout(() => void processNext(source, stop.signal), 200);
+    return () => {
+      stop.abort();
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `next` changes with every render
+  }, [nextIdPending, key]);
+
+  async function add(files: readonly File[]) {
+    setNotice('');
+    setSaid('');
+    const room = MAX_IMAGE_FILES - sources.length;
+    if (files.length > room)
+      setNotice(`Up to ${MAX_IMAGE_FILES} images fit in the list. The others were left out.`);
+    for (const file of files.slice(0, room)) {
+      const source: Source = {
+        id: nextId.current++,
+        name: file.name || 'pasted-image',
+        size: file.size,
+      };
+      try {
+        source.read = await readImage(file, config.maxBytes);
+      } catch (error) {
+        source.problem = messageOf(error);
+      }
+      setSources((s) => [...s, source]);
+      if (source.read) setSelected((id) => id ?? source.id);
+    }
+  }
+  function remove(id: number) {
+    const left = sources.filter((s) => s.id !== id);
+    setSources(left);
+    if (selected === id) setSelected(left.find((s) => s.read)?.id ?? null);
+    choose.current?.focus();
+  }
+  function clear() {
+    setSources([]);
+    setResults({});
+    setSelected(null);
+    setNotice('');
+    setSaid('');
+    choose.current?.focus();
+  }
+  async function downloadAll() {
+    const [only] = made;
+    if (!only) return;
+    if (made.length === 1) return saveBlob(only.file, only.name);
+    const names = uniqueNames(made.map((m) => m.name));
+    const entries = await Promise.all(
+      made.map(async (m, i) => ({
+        name: names[i] as string,
+        bytes: new Uint8Array(await m.file.arrayBuffer()),
+      })),
+    );
+    const parts = buildZip(entries, new Date()) as Uint8Array<ArrayBuffer>[];
+    saveBlob(new Blob(parts, { type: 'application/zip' }), `${config.zipName}.zip`);
+  }
+
+  const onChange = (id: string, value: OptionValue) => {
+    setSaid('');
+    setValues((v) => ({ ...v, [id]: value }));
+  };
+  const onReset = () => setValues(defaultsOf(config));
+  const optionProps = { options, values, onChange };
+  const hasPanel = isDesktop && options.length >= PANEL_MIN_OPTIONS;
+  const waiting = made.length === 0 ? 'no image yet' : 'the images are being made';
+  const shown = readable.find((s) => s.id === selected);
+
+  return (
+    <section
+      aria-label={`${config.toolName} workspace`}
+      className="flex flex-col gap-md"
+      data-workspace
+      data-status={status}
+    >
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Image actions"
+          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+        >
+          <ChooseButton
+            label="Choose images"
+            multiple
+            onFiles={(files) => void add(files)}
+            buttonRef={choose}
+          />
+          <ToolbarButton
+            variant="secondary"
+            iconOnPhone
+            icon="download"
+            disabled={status !== 'success'}
+            reason={waiting}
+            onClick={() => void downloadAll()}
+          >
+            {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
+          </ToolbarButton>
+          <ToolbarButton
+            iconOnPhone
+            icon="image"
+            onClick={() => void sampleImage().then((file) => add([file]))}
+          >
+            Sample
+          </ToolbarButton>
+          <ToolbarButton
+            iconOnPhone
+            icon="delete"
+            disabled={sources.length === 0}
+            reason="the list is empty"
+            onClick={clear}
+          >
+            Clear
+          </ToolbarButton>
+          {isDesktop && !hasPanel && (
+            <span className="ml-auto">
+              <ResetOptions options={options} values={values} onReset={onReset} />
+            </span>
+          )}
+        </div>
+        {!hasPanel && (
+          <div className="bg-surface-secondary">
+            {isDesktop ? (
+              <OptionsBar {...optionProps} />
+            ) : (
+              <SettingsSheet {...optionProps} onReset={onReset} />
+            )}
+          </div>
+        )}
+        <div className="flex">
+          <div className="cdt-stack">
+            {notice && <Message tone="warning" role="alert" title={notice} />}
+            <Announcer message={said} />
+            <DropArea onFiles={(files) => void add(files)}>
+              {sources.length === 0 ? (
+                <DropHint several />
+              ) : (
+                <>
+                  <ul
+                    aria-label="Images"
+                    className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto border-b border-border"
+                  >
+                    {sources.map((source) => (
+                      <Row
+                        key={source.id}
+                        source={source}
+                        result={results[source.id]}
+                        isPending={pending.includes(source)}
+                        isSelected={selected === source.id && readable.length > 1}
+                        canSelect={readable.length > 1}
+                        onSelect={() => setSelected(source.id)}
+                        onRemove={() => remove(source.id)}
+                      />
+                    ))}
+                  </ul>
+                  {shown?.read && (
+                    <Compare
+                      name={shown.name}
+                      original={shown.read}
+                      result={results[shown.id]}
+                      showOriginal={showOriginal}
+                      setShowOriginal={setShowOriginal}
+                    />
+                  )}
+                </>
+              )}
+            </DropArea>
+          </div>
+          {hasPanel && <OptionsPanel {...optionProps} onReset={onReset} />}
+        </div>
+      </div>
+      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
+    </section>
+  );
+}
+
+const pixels = (width: number, height: number) =>
+  `${width.toLocaleString('en-US')} × ${height.toLocaleString('en-US')} px`;
+
+function Row(props: {
+  source: Source;
+  result: Result | undefined;
+  isPending: boolean;
+  isSelected: boolean;
+  canSelect: boolean;
+  onSelect: () => void;
+  onRemove: () => void;
+}) {
+  const { source, result, isPending } = props;
+  const made = result && 'made' in result ? result.made : null;
+  const problem = source.problem ?? (result && 'problem' in result ? result.problem : null);
+  const info: ImageInfo | undefined = source.read?.info;
+  return (
+    <li
+      className={`flex flex-wrap items-center gap-x-md gap-y-xs px-md py-sm ${props.isSelected ? 'bg-surface-secondary' : ''}`}
+      data-image-row
+    >
+      <div className="flex min-w-[min(100%,14rem)] flex-1 flex-col">
+        <span className="text-label-lg wrap-anywhere text-on-surface">{source.name}</span>
+        <span className="text-body-sm text-on-surface-secondary">
+          {info && `${describeImage(info)}, `}
+          {formatFileSize(source.size)}
+        </span>
+        {problem && !isPending ? (
+          <span className="text-body-sm text-error-fg" role="alert">
+            {problem}
+          </span>
+        ) : (
+          <span className="text-body-sm text-on-surface" data-image-result>
+            {isPending || !made
+              ? 'Working…'
+              : `${made.name}: ${pixels(made.width, made.height)}, ${formatFileSize(made.file.size)} (${describeChange(source.size, made.file.size)})`}
+          </span>
+        )}
+        {!isPending &&
+          made?.notes?.map((note) => (
+            <span key={note} className="text-body-sm text-on-surface-secondary">
+              {note}
+            </span>
+          ))}
+      </div>
+      <div className="flex items-center gap-xs">
+        {source.read && props.canSelect && (
+          <button
+            type="button"
+            className={buttonClass('ghost', 'sm')}
+            aria-pressed={props.isSelected}
+            aria-label={`Show ${source.name}`}
+            onClick={props.onSelect}
+          >
+            Show
+          </button>
+        )}
+        {made && !isPending && (
+          <button
+            type="button"
+            className={buttonClass('ghost', 'sm')}
+            aria-label={`Download ${made.name}`}
+            onClick={() => saveBlob(made.file, made.name)}
+          >
+            <Icon name="download" size={16} />
+          </button>
+        )}
+        <button
+          type="button"
+          className={buttonClass('ghost', 'sm')}
+          aria-label={`Remove ${source.name}`}
+          onClick={props.onRemove}
+        >
+          <Icon name="close" size={16} />
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function Compare(props: {
+  name: string;
+  original: ReadImage;
+  result: Result | undefined;
+  showOriginal: boolean;
+  setShowOriginal: (on: boolean) => void;
+}) {
+  const { original, result, showOriginal, setShowOriginal } = props;
+  const made = result && 'made' in result ? result.made : null;
+  const isOriginal = showOriginal || !made;
+  const button = (label: string, on: boolean): ReactNode => (
+    <button
+      type="button"
+      className={buttonClass('ghost', 'sm')}
+      aria-pressed={showOriginal === on}
+      onClick={() => setShowOriginal(on)}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="flex flex-1 flex-col gap-sm p-md">
+      <div role="group" aria-label="Preview" className="flex flex-wrap items-center gap-xs">
+        {button('Result', false)}
+        {button('Original', true)}
+      </div>
+      <div className="flex h-64 sm:h-[min(56dvh,30rem)] items-center justify-center rounded-sm border border-border-input bg-image-checker p-sm">
+        <BlobPreview
+          file={isOriginal ? original.file : made.file}
+          alt={isOriginal ? `Original: ${props.name}` : `Result: ${made.name}`}
+        />
+      </div>
+    </div>
+  );
+}

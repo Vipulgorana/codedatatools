@@ -4,7 +4,7 @@
 
 CodeDataTools (`https://codedatatools.com`) is a static-first platform of free, browser-based developer utilities for code, text and data. The goal is to compete on correctness, speed, accessibility, privacy and genuinely useful technical documentation — not on catalogue size or promotional copy.
 
-**58 of 59 tools published in the registry (HTML Minifier deferred, ADR-042), plus twelve guides and the privacy, terms, about and contact pages.** Prompt 23 is in progress: a noindex preview runs on Cloudflare Workers, and the production site is not deployed yet. Current state and open items: [docs/TASKS.md](docs/TASKS.md).
+**62 of 63 tools published in the registry (HTML Minifier deferred, ADR-042), plus twelve guides and the privacy, terms, about and contact pages.** Prompt 23 is in progress: a noindex preview runs on Cloudflare Workers, and the production site is not deployed yet. Current state and open items: [docs/TASKS.md](docs/TASKS.md).
 
 ## Documentation map
 

@@ -10,7 +10,7 @@ export type ToolStatus = 'draft' | 'published';
 
 /** Workspace templates (docs/TOOLS.md §2). A template exists only once a real tool needs it. */
 export type TemplateId =
-  'transform' | 'generate' | 'compare' | 'form-convert' | 'regex' | 'stats' | 'tree';
+  'transform' | 'generate' | 'compare' | 'form-convert' | 'regex' | 'stats' | 'tree' | 'image';
 
 /** Data formats a tool reads or produces. `report` = diagnostics/metrics rather than a document. */
 export type DataFormat =

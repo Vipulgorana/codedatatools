@@ -1,0 +1,226 @@
+/** Drawing and writing images with the browser's own canvas (ADR-062). Nothing leaves the page. */
+import type { PaletteRequest, PaletteResponse } from '../../engines/png-palette/worker';
+import {
+  describeImage,
+  detectImage,
+  previewVerdict,
+  type ImageInfo,
+} from '../../engines/image-shared';
+import { OUTPUTS, type OutputFormat } from '../../engines/image-output';
+
+/** A problem that the visitor can read. */
+export class ImageProblem extends Error {}
+
+export const IMAGE_ACCEPT =
+  'image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,image/x-icon,.ico';
+
+const TOO_LARGE_TO_DRAW =
+  'This browser cannot draw an image this large. Choose a smaller size, or try a computer.';
+
+export interface ReadImage {
+  /** The file with the type that its bytes show. */
+  file: Blob;
+  info: ImageInfo;
+}
+
+export async function readImage(source: Blob, maxBytes: number): Promise<ReadImage> {
+  if (source.size > maxBytes)
+    throw new ImageProblem(`The file is larger than ${maxBytes / 1e6} MB.`);
+  const bytes = new Uint8Array(await source.arrayBuffer());
+  const info = detectImage(bytes);
+  if (!info) {
+    const heic = /^ftyp(?:hei|hev|mif1|msf1)/.test(String.fromCharCode(...bytes.subarray(4, 12)));
+    throw new ImageProblem(
+      heic
+        ? 'HEIC photos are not supported. On the iPhone, choose Settings, Camera, Formats, Most Compatible, or export the photo as JPEG.'
+        : 'This is not a PNG, JPEG, WebP, GIF, AVIF, BMP or ICO image.',
+    );
+  }
+  if (info.format === 'svg')
+    throw new ImageProblem('SVG files are drawings without a fixed size. Use SVG to PNG for them.');
+  const verdict = previewVerdict(info);
+  if (verdict === 'too-large')
+    throw new ImageProblem(`${describeImage(info)}: the limit is 50 million pixels.`);
+  if (verdict === 'unknown-size')
+    throw new ImageProblem('The image size could not be read. The file may be damaged or cut off.');
+  return { file: source.slice(0, source.size, info.mime), info };
+}
+
+let webp: boolean | undefined;
+/** Safari reads WebP but cannot write it: it returns a PNG instead. */
+export function canWriteWebp(): boolean {
+  if (webp === undefined) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    webp = canvas.toDataURL('image/webp').startsWith('data:image/webp');
+  }
+  return webp;
+}
+
+/** Safari keeps the memory of a canvas until its size is zero. */
+export function freeCanvas(canvas: HTMLCanvasElement): void {
+  canvas.width = canvas.height = 0;
+}
+
+function makeCanvas(width: number, height: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new ImageProblem(TOO_LARGE_TO_DRAW);
+  context.imageSmoothingQuality = 'high';
+  return { canvas, context };
+}
+
+/** Above its limit a browser gives a canvas that stays empty and reports no error. */
+function checkCanvas(context: CanvasRenderingContext2D, width: number, height: number): void {
+  context.fillRect(width - 1, height - 1, 1, 1);
+  if (context.getImageData(width - 1, height - 1, 1, 1).data[3] !== 255)
+    throw new ImageProblem(TOO_LARGE_TO_DRAW);
+  context.clearRect(width - 1, height - 1, 1, 1);
+}
+
+export interface DrawPlan {
+  width: number;
+  height: number;
+  crop?: { x: number; y: number; width: number; height: number };
+  /** Behind transparent parts; null keeps them transparent. */
+  fill?: string | null;
+}
+
+/** Draws at the new size. Halves large images step by step, because one big step skips pixels. */
+export function drawImage(
+  image: HTMLImageElement | HTMLCanvasElement,
+  { width, height, crop, fill }: DrawPlan,
+): HTMLCanvasElement {
+  const natural =
+    image instanceof HTMLImageElement
+      ? { width: image.naturalWidth, height: image.naturalHeight }
+      : { width: image.width, height: image.height };
+  let source: CanvasImageSource = image;
+  let part = crop ?? { x: 0, y: 0, ...natural };
+  let step: HTMLCanvasElement | null = null;
+  while (part.width >= width * 2 || part.height >= height * 2) {
+    const next = {
+      width: part.width >= width * 2 ? Math.ceil(part.width / 2) : Math.ceil(part.width),
+      height: part.height >= height * 2 ? Math.ceil(part.height / 2) : Math.ceil(part.height),
+    };
+    const { canvas, context } = makeCanvas(next.width, next.height);
+    checkCanvas(context, next.width, next.height);
+    context.drawImage(
+      source,
+      part.x,
+      part.y,
+      part.width,
+      part.height,
+      0,
+      0,
+      next.width,
+      next.height,
+    );
+    if (step) freeCanvas(step);
+    step = canvas;
+    source = canvas;
+    part = { x: 0, y: 0, ...next };
+  }
+  const { canvas, context } = makeCanvas(width, height);
+  checkCanvas(context, width, height);
+  if (fill) {
+    context.fillStyle = fill;
+    context.fillRect(0, 0, width, height);
+  }
+  context.drawImage(source, part.x, part.y, part.width, part.height, 0, 0, width, height);
+  if (step) freeCanvas(step);
+  return canvas;
+}
+
+export async function encodeCanvas(
+  canvas: HTMLCanvasElement,
+  format: OutputFormat,
+  quality: number,
+): Promise<Blob> {
+  const { mime, label } = OUTPUTS[format];
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, mime, quality);
+  });
+  if (!blob) throw new ImageProblem(TOO_LARGE_TO_DRAW);
+  if (blob.type !== mime) throw new ImageProblem(`This browser cannot write ${label} files.`);
+  return blob;
+}
+
+/** A PNG with at most `colors` colors, made in a worker. */
+export function encodePalette(
+  canvas: HTMLCanvasElement,
+  colors: number,
+  signal: AbortSignal,
+): Promise<Blob> {
+  const { width, height } = canvas;
+  const context = canvas.getContext('2d');
+  if (!context) return Promise.reject(new ImageProblem(TOO_LARGE_TO_DRAW));
+  const { data } = context.getImageData(0, 0, width, height);
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../../engines/png-palette/worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    const fail = () => {
+      worker.terminate();
+      reject(new ImageProblem('The PNG could not be made. Reload the page and try again.'));
+    };
+    signal.addEventListener('abort', fail, { once: true });
+    worker.onerror = fail;
+    worker.onmessage = ({ data: answer }: MessageEvent<PaletteResponse>) => {
+      if ('error' in answer) return fail();
+      signal.removeEventListener('abort', fail);
+      worker.terminate();
+      resolve(new Blob([answer.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
+    };
+    worker.postMessage({ data, width, height, colors } satisfies PaletteRequest, [data.buffer]);
+  });
+}
+
+/** A picture with smooth areas, sharp edges and a transparent corner, so that every setting shows. */
+export async function sampleImage(): Promise<File> {
+  const { canvas, context } = makeCanvas(1600, 1000);
+  const sky = context.createLinearGradient(0, 0, 0, 1000);
+  sky.addColorStop(0, '#1e3a8a');
+  sky.addColorStop(0.6, '#f59e0b');
+  sky.addColorStop(1, '#fde68a');
+  context.fillStyle = sky;
+  context.beginPath();
+  context.roundRect(0, 0, 1600, 1000, 90);
+  context.fill();
+  context.save();
+  context.clip();
+  context.fillStyle = '#fff7ed';
+  context.beginPath();
+  context.arc(1180, 470, 110, 0, Math.PI * 2);
+  context.fill();
+  for (const [color, base, height] of [
+    ['#475569', 640, 210],
+    ['#334155', 760, 160],
+    ['#0f172a', 890, 90],
+  ] as const) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(0, 1000);
+    for (let x = 0; x <= 1600; x += 20)
+      context.lineTo(x, base - height * Math.abs(Math.sin(x / 260 + base)) - 12 * Math.sin(x / 23));
+    context.lineTo(1600, 1000);
+    context.fill();
+  }
+  context.restore();
+  const blob = await encodeCanvas(canvas, 'png', 1);
+  freeCanvas(canvas);
+  return new File([blob], 'sample.png', { type: 'image/png' });
+}
+
+export function saveBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

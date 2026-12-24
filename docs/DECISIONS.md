@@ -134,6 +134,7 @@ The mockup shows 10 pages of tools. With ≤120 published tools, `/tools` render
 | Encoding Tools | /encoding-tools |
 | HTML Tools | /html-tools |
 | CSS Tools | /css-tools |
+| Image Tools (added 2026-12-24, ADR-062) | /image-tools |
 | Generators | /generator-tools |
 | Text Tools | /text-tools |
 | YAML Tools | /yaml-tools |
@@ -527,7 +528,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. The copy is shown by `SvgCanvas` in `ImagePreview.tsx`, through a `data:` address (`ADR-051` rule 3).
 4. Elements are counted with every `<use>` and `url(#…)` reference followed. Above 200,000 nothing is drawn. The number is chosen, not measured.
 5. Missing `xmlns` and `xmlns:xlink` are added to the output, with a warning. Nothing else in the user's code changes.
-6. SVG tools live under HTML Tools. An image category would need more members than these.
+6. SVG tools live under HTML Tools. An image category would need more members than these. (`ADR-062` added one; they are secondary members of it.)
 
 **Consequences.** A warning list is not a security scanner, and the page says so. Costly filters are not counted, so such a file can still be slow to draw.
 
@@ -582,3 +583,21 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. "Reset options" no longer touches the input. "Clear all and history" does that, in the History menu.
 
 **Consequences.** Several option labels are shorter; help texts and tests use the new names. Whether the panel is hidden is not stored, so it is back on the next visit. Layout: `docs/DESIGN.md §5.6a`.
+
+## ADR-062 Image tools: browser canvas, own category, own PNG writer — Proposed (founder approved the tools and the wider scope, 2026-12-24; Prompt 26)
+
+**Context.** The founder approved Image Converter, Image Compressor, Image Resizer and Image Color Picker. PRD §4.1 had excluded image tools.
+
+**Decision.**
+1. The browser reads and writes the images: `loadRasterImage` in `ImagePreview.tsx`, then a canvas. No library, no upload and no CSP change. Output is PNG, JPEG or WebP, because browsers write nothing else.
+2. The checks of `ADR-051` stay: type from the bytes, and at most 50 million pixels before anything is decoded. SVG is refused with a link to SVG to PNG. A canvas above the limit of a browser stays empty without an error, so one pixel is tested before each use.
+3. Safari writes a PNG when asked for WebP. The page tests this once and leaves WebP out there.
+4. Browsers write only full-color PNG. `png-palette` reduces a PNG to 256 colors or fewer (median cut, k-means, dithering) and writes it in a worker. `CompressionStream` compresses it.
+5. A size limit is met by a search over the quality, then over the number of pixels. The compressor never returns a file that is larger than the original in the same format.
+6. Several images are saved as a ZIP without compression (`zip-store`), at most 30 at a time.
+7. The tools share `ImageBatchWorkspace.tsx` and run when a file or a setting changes, so they have no start button. Files are handled one at a time to limit memory.
+8. New category `image-tools`. The SVG and Base64 image tools keep their primary category and also appear there.
+
+**Alternatives.** WebAssembly encoders (MozJPEG, OxiPNG, libavif) give smaller files, but each adds a dependency, hundreds of kilobytes and a CSP change. HEIC input needs a large LGPL library. Both can be decided later.
+
+**Consequences.** Files differ a little between browsers. Metadata, color profiles and animation are lost, and the pages say so. The limits of 30 files and 50 MB are chosen, not measured.

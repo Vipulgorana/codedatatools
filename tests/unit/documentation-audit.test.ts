@@ -59,8 +59,8 @@ async function exportedCodes(moduleName: string): Promise<string[] | null> {
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9']+/g) ?? [];
 
 describe('Prompt 19 — documentation audit', () => {
-  it('covers all 58 implemented tools', () => {
-    expect(tools).toHaveLength(58);
+  it('covers all 62 implemented tools', () => {
+    expect(tools).toHaveLength(62);
   });
 
   it.each(tools.map((t) => t.id))('%s has every required section', async (id) => {

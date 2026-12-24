@@ -79,6 +79,32 @@ export async function loadSvgImage(markup: string): Promise<HTMLImageElement> {
   return image;
 }
 
+/** Loads a raster image for drawing on a canvas (ADR-062). Check its size with `previewVerdict` first. */
+export async function loadRasterImage(file: Blob): Promise<HTMLImageElement> {
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+  try {
+    image.src = url;
+    await image.decode();
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Shows an image file that a tool has read or made. `alt` says which one. */
+export function BlobPreview({ file, alt }: { file: Blob; alt: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    if (ref.current) ref.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return (
+    <img ref={ref} alt={alt} className="max-h-full max-w-full object-contain" data-image-preview />
+  );
+}
+
 const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32];
 /** Longest side drawn while zooming, so that a large drawing cannot use up the memory. */
 const MAX_DRAWN_SIDE = 8_000;

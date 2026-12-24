@@ -9,7 +9,7 @@ Legacy phase names used in other docs: **Phase 0** = Prompts 00–02, **Phase 1*
 Effort unit: developer-days (d) of ~6 productive hours, one experienced developer with AI assistance. See §Estimates.
 
 ## Current state (2026-12-24)
-- **Done:** Prompts 00–19. The registry has 59 tools, 58 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
+- **Done:** Prompts 00–19. The registry has 63 tools, 62 published; `html-minifier` is deferred (ADR-042). Thirteen guides and four site pages are published. The site-wide content pass is merged (PR 38, `docs/content-audit-progress.md`).
 - **Audits 20–22:** done, except the checks listed in their rows below.
 - **Prompt 23:** the noindex preview is live. Production needs the domain, the open checks and the founder's approval.
 - **Prompts 24–25:** wait for production. **Prompt 26:** ongoing; the ranked build list is at the end of `docs/SEO_RESEARCH.md`.
@@ -117,7 +117,7 @@ Legal pages final content (RISKS.md Q5) must be complete before the production d
 
 **First preview deployed 2026-12-22, production not deployed.** Prepared: manual `deploy.yml`, preview Worker config, `check:live`, rollback steps (DEPLOYMENT.md §5, §7), legal page drafts (`docs/legal/`), ADR-048. The founder approved the preview deploy and confirmed that `security@` and `support@` receive mail. **Open, all with the founder:** domain and DNS (he will set this up later), Windows contrast check, whether to get a legal review, production approval.
 
-**Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`58` since 2026-12-23, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
+**Published 2026-12-22 (founder approval):** the 27 reviewed drafts and `/privacy`, `/terms`, `/about`, `/contact`. The registry then had `39` published tools in `10` categories (`62` since 2026-12-23, see Prompt 26); `html-minifier` stays a draft (ADR-042). Nothing is public until the production deploy.
 
 ## Prompt 24 — Analytics and search indexing
 Search Console (DNS verification, sitemap), Bing; analytics only per ADR-011. 0.5–1 d.
@@ -158,7 +158,7 @@ Ongoing.
 
 **Remove Duplicate Lines (same decision):** last of the ranked list. Built (TESTING.md §48) and published in the registry.
 
-**Seven more tools (founder, 2026-12-24, after new keyword figures):** Subnet Calculator, Lorem Ipsum Generator, Image Converter, Image Compressor, Image Resizer, Image Color Picker and Images to PDF. The decision allows image tools in the product scope. Subnet Calculator and Lorem Ipsum Generator are built (TESTING.md §49) and published in the registry; no page-by-page review is recorded.
+**Seven more tools (founder, 2026-12-24, after new keyword figures):** Subnet Calculator, Lorem Ipsum Generator, Image Converter, Image Compressor, Image Resizer, Image Color Picker and Images to PDF. The decision allows image tools in the product scope. Subnet Calculator and Lorem Ipsum Generator (TESTING.md §49) and the four image tools (ADR-062, TESTING.md §50) are built and published in the registry; no page-by-page review is recorded.
 
 **YAML Validator (same ask):** second of the list. Built (TESTING.md §44) and published in the registry. The "yaml validator" alias moved here from YAML Formatter.
 
