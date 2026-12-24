@@ -368,6 +368,24 @@ describe('md5-sha1-sha256', () => {
   });
 });
 
+describe('character-count', () => {
+  // MySQL, Python, Go, Java and a form field in Chromium 159 were tried by hand.
+  it('gives the right four lengths for both emoji', async () => {
+    const body = await guide('character-count');
+    const row = (label: string) =>
+      new RegExp(`^\\| ${label}\\s+\\| (\\d+)\\s+\\| (\\d+)`, 'm').exec(body)?.slice(1).map(Number);
+    const emoji = ['\u{1F44D}', '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'];
+    for (const e of emoji) expect(body).toContain(e);
+    const seen = (t: string) => [...new Intl.Segmenter('en').segment(t)].length;
+    expect(row('What you see')).toEqual(emoji.map(seen));
+    expect(row('Code points')).toEqual(emoji.map((t) => [...t].length));
+    expect(row('UTF-16 units')).toEqual(emoji.map((t) => t.length));
+    expect(row('UTF-8 bytes')).toEqual(emoji.map((t) => Buffer.byteLength(t)));
+    expect(seen('नमस्ते')).toBe(3);
+    expect([...'नमस्ते']).toHaveLength(6);
+  });
+});
+
 describe('escape-html', () => {
   it('lists the characters that our encoder escapes', async () => {
     const body = await guide('escape-html');

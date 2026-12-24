@@ -156,6 +156,13 @@ const GUIDE_CAPTURES = {
     run: 'Decode Base64',
     result: 'Decoded output',
   },
+  'character-count': {
+    tool: 'word-counter',
+    input: 'Naïve café 👍👨‍👩‍👧',
+    run: 'Count Words',
+    selector: '[data-panel=output]',
+    narrow: 520,
+  },
   'cidr-subnet-sizes': {
     tool: 'subnet-calculator',
     field: '10.0.2.0/22',
@@ -419,7 +426,7 @@ const guideText = (guide) =>
   `<p class="label">Guide</p><h1 class="guide">${escapeHtml(guide.title.replaceAll('-', '\u2011'))}</h1>`;
 
 async function capture(browser, site, spec) {
-  const { tool, input, field, run, result, list, narrow, parent, workspace } = spec;
+  const { tool, input, field, run, result, list, narrow, parent, workspace, selector } = spec;
   const page = await browser.newPage({
     viewport: { width: workspace ? 1180 : narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
     deviceScaleFactor: 3,
@@ -437,8 +444,9 @@ async function capture(browser, site, spec) {
     await page.getByRole('button', { name: /^sample/i }).click();
   }
   if (run) await page.getByRole('button', { name: run }).click();
-  let panel =
-    list || workspace
+  let panel = selector
+    ? page.locator(selector)
+    : list || workspace
       ? page.locator(workspace ? '[data-workspace]' : '[data-workspace] dl').first()
       : page.getByLabel(result, { exact: true }).first();
   if (parent || list) panel = panel.locator('..');
