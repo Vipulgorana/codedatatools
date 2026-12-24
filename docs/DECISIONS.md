@@ -675,3 +675,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The files have new names, `tab-icon-light.svg` and `tab-icon-dark.svg`, so that no browser keeps an old icon from its cache.
 
 **Alternatives.** Icons redrawn with unequal squares showed the green centre better, but the founder wants the logo's own shape. Separate 16 px and 32 px PNG files do not help: Chrome takes the 32 px one and shrinks it.
+
+## ADR-068 JSON Diff shows differences inside the documents — Accepted (founder, 2026-12-24)
+
+**Context.** The result was a list of paths below two editors. The founder wants the differences inside the two formatted documents, as other comparison tools show them.
+
+**Decision.**
+1. After a comparison the result takes the place of the editors, which stay mounted and keep text and undo history. **Edit** shows them again. With auto-compare on, both stay visible.
+2. The engine lays out both documents in the same walk that finds the differences, so list, counts and rows cannot disagree. Each row has a line on the left, on the right or on both. A missing line leaves a striped gap.
+3. While key order is ignored, the right side is shown in the order of the left. A field that is only on the right follows the shared field it follows there.
+4. Four kinds, each with a sign as well as a color: only in left, only in right, type changed, value changed. Each can be turned off.
+5. `DiffRows.tsx` keeps only the blocks near the visible part in the page. It measures blocks, because wrapped lines have no fixed height. It knows nothing about JSON, so Text Diff can use it.
+6. Every value is compared. The limit of 25,000 applies to listed differences only. Before, equal values counted too, and a difference behind them was missed with the text "No structural differences".
+
+**Alternatives.** Two read-only CodeMirror editors with line decorations: wrapped lines of different height would no longer face each other. `@codemirror/merge` compares text and not JSON structure.
+
+**Consequences.** The browser's own page search finds only text in the drawn blocks. Values above 2,000 characters are shortened in the result.

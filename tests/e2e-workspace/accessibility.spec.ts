@@ -101,6 +101,8 @@ for (const id of TOOLS) {
     expect(await violations(page)).toEqual([]);
 
     if (!FORM_ONLY.has(id)) {
+      // The compared documents take the place of the editors.
+      if (id === 'json-diff') await page.getByRole('button', { name: 'Edit left JSON' }).click();
       await workspace(page).locator('.cm-content').first().click();
       await page.keyboard.type('x');
       await expect(workspace(page)).toHaveAttribute('data-stale', 'true');
@@ -249,6 +251,9 @@ test('forced colors: selected and pressed states, focus and the error line stay 
     await background('[role="treeitem"][aria-selected="false"]'),
   );
   await runSample(page, 'json-diff');
+  await expect(page.locator('[data-active-row]')).toHaveCSS('outline-style', 'solid');
+  await expect(page.locator('mark').first()).toHaveCSS('text-decoration-line', 'underline');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
   expect(await background('[data-active-diff="true"]')).not.toBe(
     await background('[data-active-diff="false"]'),
   );

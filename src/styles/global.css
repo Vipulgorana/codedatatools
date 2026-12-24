@@ -1080,3 +1080,26 @@ html.js .cdt-mobile-nav:not([data-open]) {
   background-image: repeating-conic-gradient(#d0d0d0 0 25%, transparent 0 50%);
   background-size: 16px 16px;
 }
+
+/* Stripes where one document of a comparison has no matching line (ADR-068). */
+@utility bg-diff-gap {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--cdt-surface-muted) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+/* Colors of the editor for JSON shown outside it. */
+@utility text-json-key {
+  color: var(--cdt-hl-property);
+}
+@utility text-json-string {
+  color: var(--cdt-hl-string);
+}
+@utility text-json-number {
+  color: var(--cdt-hl-number);
+}
+@utility text-json-atom {
+  color: var(--cdt-hl-atom);
+}

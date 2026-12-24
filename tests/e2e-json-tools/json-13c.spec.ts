@@ -72,6 +72,7 @@ test('json-diff: two independent editors, structural comparison, step navigation
   await page.getByRole('button', { name: 'Sample pair' }).click();
   await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
   await expect(ws.locator('[data-diff-results]')).toContainText('+ Added');
   await expect(ws.locator('[data-diff-results]')).toContainText('~ Changed');
   await expect(ws.locator('[data-diff-results]')).toContainText('$.precision');
