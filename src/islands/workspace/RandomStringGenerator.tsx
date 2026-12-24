@@ -20,7 +20,7 @@ export function RandomStringGenerator({ name }: { name: string; sample: string; 
       {
         type: 'select',
         id: 'preset',
-        label: 'Character set preset',
+        label: 'Characters',
         default: 'alphanumeric',
         choices: [
           { value: 'alphanumeric', label: 'Alphanumeric (A–Z, a–z, 0–9)' },
@@ -29,7 +29,7 @@ export function RandomStringGenerator({ name }: { name: string; sample: string; 
           { value: 'hex-upper', label: 'Hexadecimal uppercase (0–9, A–F)' },
           { value: 'lowercase', label: 'Lowercase letters (a–z)' },
           { value: 'digits', label: 'Digits only (0–9)' },
-          { value: 'custom', label: 'Custom alphabet (below)' },
+          { value: 'custom', label: 'Custom alphabet' },
         ],
       },
       {
@@ -51,7 +51,8 @@ export function RandomStringGenerator({ name }: { name: string; sample: string; 
       {
         type: 'text',
         id: 'customCharset',
-        label: 'Custom alphabet (used when preset is Custom; duplicates removed automatically)',
+        label: 'Custom alphabet',
+        hint: 'Used when Characters is set to Custom alphabet. Duplicates are removed.',
         default: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
         placeholder: 'Enter unique characters…',
       },

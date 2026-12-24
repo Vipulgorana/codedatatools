@@ -123,119 +123,121 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      <div
-        role="group"
-        aria-label="Workspace actions"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          onClick={runPreview}
-          data-action="process"
-        >
-          <Icon name="web" size={18} />
-          Preview HTML
-        </button>
-        <p className="text-body-sm text-on-surface-secondary">
-          Scripts, forms and remote images, styles and fonts are blocked.
-        </p>
-      </div>
-
-      {error && <Message tone="error" role="alert" title={error} />}
-
-      <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
+      <div className="cdt-card">
         <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
-          data-panel="input"
+          role="group"
+          aria-label="Workspace actions"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <span className="mr-auto text-label-md text-on-surface">Input HTML</span>
-            <input
-              ref={fileRef}
-              type="file"
-              aria-label="Upload Input HTML file"
-              accept=".html,.htm,.txt,text/html,text/plain"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => {
-                void handleFile(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-            <ToolbarButton icon="content_paste" onClick={() => void handlePaste()}>
-              Paste
-            </ToolbarButton>
-            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-              Upload
-            </ToolbarButton>
-            <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
-              Sample
-            </ToolbarButton>
-            <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
-              Clear
-            </ToolbarButton>
-            <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
-              Wrap
-            </ToolbarButton>
-          </div>
-          <div className="h-[min(52dvh,460px)]">
-            <CodeEditor
-              ref={editorRef}
-              label="Input HTML"
-              language="html"
-              wrap={wrap}
-              dark={dark}
-              placeholder="Paste an HTML page or fragment…"
-              highlightMaxChars={PROVISIONAL_LIMITS.highlightMaxChars}
-              onChange={onEdit}
-              onSubmit={runPreview}
-            />
-          </div>
+          <button
+            type="button"
+            className={buttonClass('primary', 'md')}
+            onClick={runPreview}
+            data-action="process"
+          >
+            <Icon name="web" size={18} />
+            Preview HTML
+          </button>
+          <p className="text-body-sm text-on-surface-secondary">
+            Scripts, forms and remote images, styles and fonts are blocked.
+          </p>
         </div>
 
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-surface-secondary"
-          data-panel="output"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
-            <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md text-on-surface">
-              <span>
-                Preview<span className="max-sm:hidden"> of your HTML</span>
+        {error && <Message tone="error" role="alert" title={error} />}
+
+        <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
+          <div
+            className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+            data-panel="input"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
+              <span className="mr-auto text-label-md text-on-surface">Input HTML</span>
+              <input
+                ref={fileRef}
+                type="file"
+                aria-label="Upload Input HTML file"
+                accept=".html,.htm,.txt,text/html,text/plain"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  void handleFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <ToolbarButton icon="content_paste" onClick={() => void handlePaste()}>
+                Paste
+              </ToolbarButton>
+              <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+                Upload
+              </ToolbarButton>
+              <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
+                Sample
+              </ToolbarButton>
+              <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
+                Clear
+              </ToolbarButton>
+              <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
+                Wrap
+              </ToolbarButton>
+            </div>
+            <div className="h-[min(52dvh,460px)]">
+              <CodeEditor
+                ref={editorRef}
+                label="Input HTML"
+                language="html"
+                wrap={wrap}
+                dark={dark}
+                placeholder="Paste an HTML page or fragment…"
+                highlightMaxChars={PROVISIONAL_LIMITS.highlightMaxChars}
+                onChange={onEdit}
+                onSubmit={runPreview}
+              />
+            </div>
+          </div>
+
+          <div
+            className="flex min-w-0 flex-col rounded-md border border-border bg-surface-secondary"
+            data-panel="output"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
+              <span className="mr-auto flex flex-wrap items-center gap-sm text-label-md text-on-surface">
+                <span>
+                  Preview<span className="max-sm:hidden"> of your HTML</span>
+                </span>
+                {stale && <StaleBadge />}
               </span>
-              {stale && <StaleBadge />}
-            </span>
-            {widthButtons}
-            <ToolbarButton
-              icon="fullscreen"
-              disabled={!preview}
-              reason="Preview your HTML first."
-              onClick={() => setLarge(true)}
-            >
-              Large view
-            </ToolbarButton>
-          </div>
-          <div className="h-[min(52dvh,460px)] p-sm">
-            {!large && frame}
-            {!preview && (
-              <p className="p-sm text-body-sm text-on-surface-muted">
-                Paste HTML or load Sample, then click Preview HTML.
-              </p>
-            )}
+              {widthButtons}
+              <ToolbarButton
+                icon="fullscreen"
+                disabled={!preview}
+                reason="Preview your HTML first."
+                onClick={() => setLarge(true)}
+              >
+                Large view
+              </ToolbarButton>
+            </div>
+            <div className="h-[min(52dvh,460px)] p-sm">
+              {!large && frame}
+              {!preview && (
+                <p className="p-sm text-body-sm text-on-surface-muted">
+                  Paste HTML or load Sample, then click Preview HTML.
+                </p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
-        <span
-          role="status"
-          className={`rounded-sm border px-xs py-0.5 text-label-sm ${
-            status === 'success' ? badgeTones.success : badgeTones.neutral
-          }`}
-        >
-          {STATUS_TEXT[status]}
-        </span>
-        <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
+        <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
+          <span
+            role="status"
+            className={`rounded-sm border px-xs py-0.5 text-label-sm ${
+              status === 'success' ? badgeTones.success : badgeTones.neutral
+            }`}
+          >
+            {STATUS_TEXT[status]}
+          </span>
+          <span className="font-mono tabular-nums">Input: {formatBytes(inputBytes)}</span>
+        </div>
       </div>
 
       {/* ADR-050 rule 5: our title bar, border and margin stay visible around the pasted page. */}

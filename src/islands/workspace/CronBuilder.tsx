@@ -13,6 +13,7 @@ import {
   type CronSchedule,
   type RepeatUnit,
 } from '../../engines/cron-build';
+import { Select } from './OptionsBar';
 
 const two = (n: number) => String(n).padStart(2, '0');
 const range = (from: number, to: number) =>
@@ -57,14 +58,14 @@ function Field(props: {
       <label htmlFor={props.id} className="text-label-md text-on-surface-secondary">
         {props.label}
       </label>
-      <select
+      <Select
         id={props.id}
-        className="min-h-control-md w-full rounded-base border border-border-input bg-surface px-sm py-xs text-body-sm text-on-surface"
+        className="min-h-control-md w-full"
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
       >
         {props.children}
-      </select>
+      </Select>
     </div>
   );
 }

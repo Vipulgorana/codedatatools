@@ -44,7 +44,7 @@ examples:
 options:
   - name: HTML output
     description: Content only (default) gives the markup for the document. Full page adds the doctype, character set and a title taken from the first heading.
-  - name: HTML inside the Markdown
+  - name: Embedded HTML
     description: Show as text (default) makes tags visible instead of active. Keep in HTML output copies them, and every link address, unchanged. The preview is the same for both.
 errorReference:
   - code: INPUT_TOO_LARGE

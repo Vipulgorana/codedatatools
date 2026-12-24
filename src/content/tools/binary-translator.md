@@ -17,7 +17,7 @@ options:
     description: Detect reads the input as binary if it has at least 7 digits and contains only 0, 1 and separators. Anything else is translated to binary.
   - name: Between bytes
     description: Puts a space or nothing between the bytes when translating to binary.
-  - name: Bytes that are not UTF-8
+  - name: Invalid bytes
     description: Stops with an error, or shows the symbol � in place of each problem.
   - name: Auto-process on input
     description: Off on first visit. When it is on, the translation follows your typing up to 512 KiB.

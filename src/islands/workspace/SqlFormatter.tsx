@@ -38,7 +38,6 @@ export function SqlFormatter({
         id: 'dialect',
         label: 'Dialect',
         default: 'standard',
-        inlineOnDesktop: true,
         choices: [
           { value: 'standard', label: 'Standard SQL' },
           { value: 'postgresql', label: 'PostgreSQL' },

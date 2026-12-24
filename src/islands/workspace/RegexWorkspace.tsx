@@ -358,433 +358,451 @@ export function RegexWorkspace({
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      {/* Top regex pattern, flags & primary action bar */}
-      <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
-        <div className="flex flex-col gap-sm lg:flex-row lg:items-end">
-          <div className="flex min-w-0 flex-1 flex-col gap-xs">
-            <label htmlFor="cdt-regex-pattern" className="text-label-md text-on-surface-secondary">
-              Regular expression (JavaScript ECMAScript)
-            </label>
-            <div className="flex min-h-control-md min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:outline-2 focus-within:outline-primary">
-              <span
-                aria-hidden="true"
-                className="font-mono text-body-md text-on-surface-muted select-none"
+      <div className="cdt-card">
+        {/* Top regex pattern, flags & primary action bar */}
+        <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
+          <div className="flex flex-col gap-sm lg:flex-row lg:items-end">
+            <div className="flex min-w-0 flex-1 flex-col gap-xs">
+              <label
+                htmlFor="cdt-regex-pattern"
+                className="text-label-md text-on-surface-secondary"
               >
-                /
-              </span>
+                Regular expression (JavaScript ECMAScript)
+              </label>
+              <div className="flex min-h-control-md min-w-0 items-center rounded-base border border-border-input bg-surface px-sm py-xs focus-within:outline-2 focus-within:outline-primary">
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-body-md text-on-surface-muted select-none"
+                >
+                  /
+                </span>
+                <input
+                  id="cdt-regex-pattern"
+                  type="text"
+                  value={pattern}
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setPattern(v);
+                    scheduleAuto({ pattern: v });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
+                      e.preventDefault();
+                      void runTest();
+                    }
+                  }}
+                  placeholder="e.g. (?<year>\d{4})-(\d{2})-(\d{2})"
+                  className="min-h-6 min-w-0 flex-1 bg-transparent px-xs font-mono text-body-sm text-on-surface outline-none"
+                />
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-body-md text-on-surface-muted select-none"
+                >
+                  /{flags}
+                </span>
+              </div>
+            </div>
+
+            <fieldset className="flex flex-wrap items-center gap-xs">
+              <legend className="mb-xs block text-label-md text-on-surface-secondary">Flags</legend>
+              {FLAG_DEFS.map((f) => {
+                const active = flags.includes(f.flag);
+                const disabled = f.flag === 'v' && !supportsV;
+                return (
+                  <button
+                    key={f.flag}
+                    type="button"
+                    title={f.title}
+                    aria-pressed={active}
+                    disabled={disabled}
+                    onClick={() => toggleFlag(f.flag)}
+                    className={`inline-flex min-h-control-md min-w-9 items-center justify-center rounded-base border px-sm font-mono text-body-sm transition-colors ${
+                      active
+                        ? 'border-primary bg-primary-container font-semibold text-on-primary-container'
+                        : 'border-border-input bg-surface text-on-surface-secondary hover:text-on-surface'
+                    } disabled:opacity-40`}
+                  >
+                    {f.flag}
+                    <span className="sr-only"> ({f.title})</span>
+                  </button>
+                );
+              })}
+            </fieldset>
+
+            <div className="flex flex-wrap items-center gap-sm">
+              {status === 'processing' ? (
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'md')}
+                  data-action="cancel"
+                  onClick={() => {
+                    runIdRef.current += 1;
+                    runner.cancel();
+                    setStatus('cancelled');
+                    focusMainAction();
+                  }}
+                >
+                  <Icon name="close" size={18} />
+                  <span>Cancel</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={buttonClass('primary', 'md')}
+                  data-action="process"
+                  onClick={() => void runTest()}
+                >
+                  <Icon name="regular_expression" size={18} />
+                  <span>Test Regex</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                className={buttonClass('secondary', 'sm')}
+                onClick={handleReset}
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-sm border-t border-border pt-sm">
+            <div className="flex flex-wrap items-center gap-md">
+              <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
+                <input
+                  type="checkbox"
+                  checked={enableReplace}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setEnableReplace(checked);
+                    scheduleAuto({ enableReplace: checked });
+                  }}
+                  className="cdt-switch"
+                />
+                <span>Replace preview</span>
+              </label>
+
+              <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
+                <input
+                  type="checkbox"
+                  checked={auto}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setAuto(checked);
+                    try {
+                      localStorage.setItem(config.autoPreferenceKey, String(checked));
+                    } catch {
+                      /* ignore storage errors */
+                    }
+                    if (checked) {
+                      void runTest();
+                    }
+                  }}
+                  className="cdt-switch"
+                />
+                <span>Auto-test</span>
+              </label>
+            </div>
+
+            <span className="text-body-sm text-on-surface-secondary">
+              Runs in isolated Web Worker ({formatDuration(limits.timeoutMs)} timeout)
+            </span>
+          </div>
+
+          {enableReplace && (
+            <div className="flex flex-col gap-xs pt-xs">
+              <label
+                htmlFor="cdt-regex-replace"
+                className="text-label-md text-on-surface-secondary"
+              >
+                Replacement template (supports <code>$&amp;</code>, <code>$1</code>,{' '}
+                <code>$&lt;name&gt;</code>, <code>$$</code>)
+              </label>
               <input
-                id="cdt-regex-pattern"
+                id="cdt-regex-replace"
                 type="text"
-                value={pattern}
+                value={replacement}
                 spellCheck={false}
                 autoCapitalize="none"
                 autoComplete="off"
                 autoCorrect="off"
                 onChange={(e) => {
                   const v = e.target.value;
-                  setPattern(v);
-                  scheduleAuto({ pattern: v });
+                  setReplacement(v);
+                  scheduleAuto({ replacement: v });
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
-                    e.preventDefault();
-                    void runTest();
-                  }
-                }}
-                placeholder="e.g. (?<year>\d{4})-(\d{2})-(\d{2})"
-                className="min-h-6 min-w-0 flex-1 bg-transparent px-xs font-mono text-body-sm text-on-surface outline-none"
+                placeholder="e.g. $2/$3/$<year>"
+                className="min-h-control-md rounded-base border border-border-input bg-surface px-sm py-xs font-mono text-body-sm text-on-surface"
               />
-              <span
-                aria-hidden="true"
-                className="font-mono text-body-md text-on-surface-muted select-none"
-              >
-                /{flags}
+            </div>
+          )}
+        </div>
+
+        {errorMsg && (
+          <Message
+            tone="error"
+            role="alert"
+            title={status === 'failed' ? 'Evaluation stopped' : 'Invalid regular expression'}
+          >
+            {errorMsg}
+          </Message>
+        )}
+        <StatusRegion>
+          {warningMsg && (
+            <Message tone="warning" title="Output limit notice">
+              {warningMsg}
+            </Message>
+          )}
+        </StatusRegion>
+
+        {/* Main split workspace: Test text editor + Match inspection */}
+        <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
+          <div
+            className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+            data-panel="input"
+          >
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
+              <span className="text-label-md text-on-surface">Test text</span>
+              <span className="mr-auto font-mono text-body-sm text-on-surface-muted tabular-nums">
+                {formatBytes(inputBytes)}
               </span>
+              <input
+                ref={fileRef}
+                type="file"
+                accept={config.accept}
+                aria-label="Upload test text file"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  void handleFile(f);
+                }}
+              />
+              <ToolbarButton icon="content_paste" onClick={() => void handlePaste()}>
+                Paste
+              </ToolbarButton>
+              <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+                Upload
+              </ToolbarButton>
+              <ToolbarButton
+                icon="description"
+                onClick={() => {
+                  editorRef.current?.setText(config.sampleInput);
+                  setInputBytes(utf8ByteLength(config.sampleInput));
+                  scheduleAuto({ text: config.sampleInput });
+                }}
+              >
+                Sample
+              </ToolbarButton>
+              <ToolbarButton icon="delete" onClick={handleClear}>
+                Clear
+              </ToolbarButton>
+              <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
+                Wrap
+              </ToolbarButton>
+            </div>
+
+            <div className="h-[min(48dvh,360px)] min-w-0">
+              <CodeEditor
+                ref={editorRef}
+                label="Test text"
+                language="plain"
+                wrap={wrap}
+                dark={dark}
+                placeholder={config.inputPlaceholder}
+                highlightMaxChars={limits.highlightMaxChars}
+                onChange={() => {
+                  const txt = editorRef.current?.getText() ?? '';
+                  setInputBytes(utf8ByteLength(txt));
+                  scheduleAuto({ text: txt });
+                }}
+                onSubmit={() => void runTest()}
+              />
             </div>
           </div>
 
-          <fieldset className="flex flex-wrap items-center gap-xs">
-            <legend className="mb-xs block text-label-md text-on-surface-secondary">Flags</legend>
-            {FLAG_DEFS.map((f) => {
-              const active = flags.includes(f.flag);
-              const disabled = f.flag === 'v' && !supportsV;
-              return (
-                <button
-                  key={f.flag}
-                  type="button"
-                  title={f.title}
-                  aria-pressed={active}
-                  disabled={disabled}
-                  onClick={() => toggleFlag(f.flag)}
-                  className={`inline-flex min-h-control-md min-w-9 items-center justify-center rounded-base border px-sm font-mono text-body-sm transition-colors ${
-                    active
-                      ? 'border-primary bg-primary-container font-semibold text-on-primary-container'
-                      : 'border-border-input bg-surface text-on-surface-secondary hover:text-on-surface'
-                  } disabled:opacity-40`}
-                >
-                  {f.flag}
-                  <span className="sr-only"> ({f.title})</span>
-                </button>
-              );
-            })}
-          </fieldset>
-
-          <div className="flex flex-wrap items-center gap-sm">
-            {status === 'processing' ? (
-              <button
-                type="button"
-                className={buttonClass('secondary', 'md')}
-                data-action="cancel"
-                onClick={() => {
-                  runIdRef.current += 1;
-                  runner.cancel();
-                  setStatus('cancelled');
-                  focusMainAction();
-                }}
-              >
-                <Icon name="close" size={18} />
-                <span>Cancel</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={buttonClass('primary', 'md')}
-                data-action="process"
-                onClick={() => void runTest()}
-              >
-                <Icon name="regular_expression" size={18} />
-                <span>Test Regex</span>
-              </button>
-            )}
-
-            <button type="button" className={buttonClass('secondary', 'sm')} onClick={handleReset}>
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-sm border-t border-border pt-sm">
-          <div className="flex flex-wrap items-center gap-md">
-            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
-              <input
-                type="checkbox"
-                checked={enableReplace}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setEnableReplace(checked);
-                  scheduleAuto({ enableReplace: checked });
-                }}
-                className="size-4"
-              />
-              <span>Replace preview</span>
-            </label>
-
-            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-body-sm text-on-surface select-none">
-              <input
-                type="checkbox"
-                checked={auto}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setAuto(checked);
-                  try {
-                    localStorage.setItem(config.autoPreferenceKey, String(checked));
-                  } catch {
-                    /* ignore storage errors */
-                  }
-                  if (checked) {
-                    void runTest();
-                  }
-                }}
-                className="size-4"
-              />
-              <span>Auto-test</span>
-            </label>
-          </div>
-
-          <span className="text-body-sm text-on-surface-secondary">
-            Runs in isolated Web Worker ({formatDuration(limits.timeoutMs)} timeout)
-          </span>
-        </div>
-
-        {enableReplace && (
-          <div className="flex flex-col gap-xs pt-xs">
-            <label htmlFor="cdt-regex-replace" className="text-label-md text-on-surface-secondary">
-              Replacement template (supports <code>$&amp;</code>, <code>$1</code>,{' '}
-              <code>$&lt;name&gt;</code>, <code>$$</code>)
-            </label>
-            <input
-              id="cdt-regex-replace"
-              type="text"
-              value={replacement}
-              spellCheck={false}
-              autoCapitalize="none"
-              autoComplete="off"
-              autoCorrect="off"
-              onChange={(e) => {
-                const v = e.target.value;
-                setReplacement(v);
-                scheduleAuto({ replacement: v });
-              }}
-              placeholder="e.g. $2/$3/$<year>"
-              className="min-h-control-md rounded-base border border-border-input bg-surface px-sm py-xs font-mono text-body-sm text-on-surface"
-            />
-          </div>
-        )}
-      </div>
-
-      {errorMsg && (
-        <Message
-          tone="error"
-          role="alert"
-          title={status === 'failed' ? 'Evaluation stopped' : 'Invalid regular expression'}
-        >
-          {errorMsg}
-        </Message>
-      )}
-      <StatusRegion>
-        {warningMsg && (
-          <Message tone="warning" title="Output limit notice">
-            {warningMsg}
-          </Message>
-        )}
-      </StatusRegion>
-
-      {/* Main split workspace: Test text editor + Match inspection */}
-      <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
-          data-panel="input"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-            <span className="text-label-md text-on-surface">Test text</span>
-            <span className="mr-auto font-mono text-body-sm text-on-surface-muted tabular-nums">
-              {formatBytes(inputBytes)}
-            </span>
-            <input
-              ref={fileRef}
-              type="file"
-              accept={config.accept}
-              aria-label="Upload test text file"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                void handleFile(f);
-              }}
-            />
-            <ToolbarButton icon="content_paste" onClick={() => void handlePaste()}>
-              Paste
-            </ToolbarButton>
-            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-              Upload
-            </ToolbarButton>
-            <ToolbarButton
-              icon="description"
-              onClick={() => {
-                editorRef.current?.setText(config.sampleInput);
-                setInputBytes(utf8ByteLength(config.sampleInput));
-                scheduleAuto({ text: config.sampleInput });
-              }}
-            >
-              Sample
-            </ToolbarButton>
-            <ToolbarButton icon="delete" onClick={handleClear}>
-              Clear
-            </ToolbarButton>
-            <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>
-              Wrap
-            </ToolbarButton>
-          </div>
-
-          <div className="h-[min(48dvh,360px)] min-w-0">
-            <CodeEditor
-              ref={editorRef}
-              label="Test text"
-              language="plain"
-              wrap={wrap}
-              dark={dark}
-              placeholder={config.inputPlaceholder}
-              highlightMaxChars={limits.highlightMaxChars}
-              onChange={() => {
-                const txt = editorRef.current?.getText() ?? '';
-                setInputBytes(utf8ByteLength(txt));
-                scheduleAuto({ text: txt });
-              }}
-              onSubmit={() => void runTest()}
-            />
-          </div>
-        </div>
-
-        <div
-          className="flex min-w-0 flex-col rounded-md border border-border bg-surface-secondary"
-          data-panel="output"
-        >
-          <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
-            <span className="text-label-md text-on-surface">Matches &amp; capture groups</span>
-            <span
-              role="status"
-              data-stale-badge={stale ? true : undefined}
-              className={`inline-flex items-center rounded-full border px-sm py-0.5 font-mono text-[0.75rem] font-medium ${tone}`}
-            >
-              {status === 'processing'
-                ? 'Running in worker…'
-                : status === 'cancelled'
-                  ? 'Cancelled'
-                  : status === 'failed'
-                    ? 'Timed out / stopped'
-                    : status === 'invalid'
-                      ? 'Invalid regex'
-                      : status === 'dirty' && data
-                        ? 'Out of date'
-                        : data
-                          ? `${data.matchCount} ${data.matchCount === 1 ? 'match' : 'matches'}${data.truncated ? '+' : ''}`
-                          : 'Ready'}
-            </span>
-            {durationMs !== null && status === 'success' && (
-              <span className="font-mono text-body-sm text-on-surface-muted tabular-nums">
-                {formatDuration(durationMs)}
-              </span>
-            )}
-            <span role="status" className="mr-auto text-body-sm text-primary">
-              {copyNote ?? ''}
-            </span>
-
-            <ToolbarButton
-              icon="content_copy"
-              disabled={!data || data.matchCount === 0 || stale}
-              reason={stale ? exportReason : 'run a test with matches first'}
-              onClick={() => {
-                if (!data) return;
-                void copyText(data.matches.map((m) => m.match).join('\n'), 'Matches');
-              }}
-            >
-              Copy matches
-            </ToolbarButton>
-            <ToolbarButton
-              icon="download"
-              disabled={!data || stale}
-              reason={exportReason}
-              onClick={downloadJson}
-            >
-              Download JSON
-            </ToolbarButton>
-          </div>
-
           <div
-            role="region"
-            aria-label="Matches and capture groups"
-            // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
-            tabIndex={0} // scrollable, so it needs keyboard access
-            className={`h-[min(48dvh,360px)] overflow-auto bg-surface p-sm ${stale ? 'grayscale' : ''}`}
+            className="flex min-w-0 flex-col rounded-md border border-border bg-surface-secondary"
+            data-panel="output"
           >
-            {!data ? (
-              <p className="p-sm text-body-sm text-on-surface-secondary">
-                Enter a pattern and test text, then click <strong>Test Regex</strong> (or press{' '}
-                <kbd className="rounded border border-border px-1 font-mono">Ctrl</kbd>+
-                <kbd className="rounded border border-border px-1 font-mono">Enter</kbd>).
-              </p>
-            ) : data.matches.length === 0 ? (
-              <p className="p-sm text-body-sm text-on-surface-secondary">No matches found.</p>
-            ) : (
-              <table className="w-full border-collapse text-left text-body-sm">
-                <caption className="sr-only">Regular expression matches and capture groups</caption>
-                <thead>
-                  <tr className="border-b border-border text-on-surface-muted">
-                    <th scope="col" className="px-xs py-1 font-medium">
-                      #
-                    </th>
-                    <th scope="col" className="px-xs py-1 font-medium">
-                      Match
-                    </th>
-                    <th scope="col" className="px-xs py-1 font-medium">
-                      Range
-                    </th>
-                    <th scope="col" className="px-xs py-1 font-medium">
-                      Groups
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.matches.map((entry) => (
-                    <tr
-                      key={`${entry.index}-${entry.start}-${entry.end}`}
-                      className="border-b border-border align-top last:border-b-0"
-                    >
-                      <td className="px-xs py-1.5 font-mono text-on-surface-muted tabular-nums">
-                        {entry.index}
-                      </td>
-                      <td className="max-w-[14rem] px-xs py-1.5 font-mono break-all text-on-surface">
-                        {entry.match === '' ? (
-                          <span className="text-on-surface-muted italic">(empty match)</span>
-                        ) : (
-                          <code>{entry.match}</code>
-                        )}
-                      </td>
-                      <td className="px-xs py-1.5 font-mono whitespace-nowrap text-on-surface-muted tabular-nums">
-                        [{entry.start}..{entry.end}]
-                      </td>
-                      <td className="px-xs py-1.5 font-mono text-on-surface">
-                        {entry.groups.length === 0 && entry.namedGroups.length === 0 ? (
-                          <span className="text-on-surface-muted">—</span>
-                        ) : (
-                          <div className="flex flex-col gap-0.5">
-                            {entry.groups.map((g) => (
-                              <div key={`g-${g.index}`}>
-                                <span className="text-on-surface-muted">${g.index}:</span>{' '}
-                                {g.value === null ? (
-                                  <span className="text-on-surface-muted italic">(unmatched)</span>
-                                ) : (
-                                  <code>{g.value}</code>
-                                )}
-                              </div>
-                            ))}
-                            {entry.namedGroups.map((ng, ni) => (
-                              <div key={`ng-${ni}-${ng.name}`}>
-                                <span className="text-primary">${`{${ng.name}}`}:</span>{' '}
-                                {ng.value === null ? (
-                                  <span className="text-on-surface-muted italic">(unmatched)</span>
-                                ) : (
-                                  <code>{ng.value}</code>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </div>
-      </div>
+            <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border px-md py-xs">
+              <span className="text-label-md text-on-surface">Matches &amp; capture groups</span>
+              <span
+                role="status"
+                data-stale-badge={stale ? true : undefined}
+                className={`inline-flex items-center rounded-full border px-sm py-0.5 font-mono text-[0.75rem] font-medium ${tone}`}
+              >
+                {status === 'processing'
+                  ? 'Running in worker…'
+                  : status === 'cancelled'
+                    ? 'Cancelled'
+                    : status === 'failed'
+                      ? 'Timed out / stopped'
+                      : status === 'invalid'
+                        ? 'Invalid regex'
+                        : status === 'dirty' && data
+                          ? 'Out of date'
+                          : data
+                            ? `${data.matchCount} ${data.matchCount === 1 ? 'match' : 'matches'}${data.truncated ? '+' : ''}`
+                            : 'Ready'}
+              </span>
+              {durationMs !== null && status === 'success' && (
+                <span className="font-mono text-body-sm text-on-surface-muted tabular-nums">
+                  {formatDuration(durationMs)}
+                </span>
+              )}
+              <span role="status" className="mr-auto text-body-sm text-primary">
+                {copyNote ?? ''}
+              </span>
 
-      {enableReplace && data?.replacedText !== undefined && (
-        <div className="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md">
-          <div className="flex flex-wrap items-center justify-between gap-sm">
-            <span className="text-label-md text-on-surface">Replacement preview</span>
-            <ToolbarButton
-              icon="content_copy"
-              disabled={stale}
-              reason={exportReason}
-              onClick={() => void copyText(data.replacedText ?? '', 'Replaced text')}
+              <ToolbarButton
+                icon="content_copy"
+                disabled={!data || data.matchCount === 0 || stale}
+                reason={stale ? exportReason : 'run a test with matches first'}
+                onClick={() => {
+                  if (!data) return;
+                  void copyText(data.matches.map((m) => m.match).join('\n'), 'Matches');
+                }}
+              >
+                Copy matches
+              </ToolbarButton>
+              <ToolbarButton
+                icon="download"
+                disabled={!data || stale}
+                reason={exportReason}
+                onClick={downloadJson}
+              >
+                Download JSON
+              </ToolbarButton>
+            </div>
+
+            <div
+              role="region"
+              aria-label="Matches and capture groups"
+              // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+              tabIndex={0} // scrollable, so it needs keyboard access
+              className={`h-[min(48dvh,360px)] overflow-auto bg-surface p-sm ${stale ? 'grayscale' : ''}`}
             >
-              Copy replaced
-            </ToolbarButton>
+              {!data ? (
+                <p className="p-sm text-body-sm text-on-surface-secondary">
+                  Enter a pattern and test text, then click <strong>Test Regex</strong> (or press{' '}
+                  <kbd className="rounded border border-border px-1 font-mono">Ctrl</kbd>+
+                  <kbd className="rounded border border-border px-1 font-mono">Enter</kbd>).
+                </p>
+              ) : data.matches.length === 0 ? (
+                <p className="p-sm text-body-sm text-on-surface-secondary">No matches found.</p>
+              ) : (
+                <table className="w-full border-collapse text-left text-body-sm">
+                  <caption className="sr-only">
+                    Regular expression matches and capture groups
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-border text-on-surface-muted">
+                      <th scope="col" className="px-xs py-1 font-medium">
+                        #
+                      </th>
+                      <th scope="col" className="px-xs py-1 font-medium">
+                        Match
+                      </th>
+                      <th scope="col" className="px-xs py-1 font-medium">
+                        Range
+                      </th>
+                      <th scope="col" className="px-xs py-1 font-medium">
+                        Groups
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.matches.map((entry) => (
+                      <tr
+                        key={`${entry.index}-${entry.start}-${entry.end}`}
+                        className="border-b border-border align-top last:border-b-0"
+                      >
+                        <td className="px-xs py-1.5 font-mono text-on-surface-muted tabular-nums">
+                          {entry.index}
+                        </td>
+                        <td className="max-w-[14rem] px-xs py-1.5 font-mono break-all text-on-surface">
+                          {entry.match === '' ? (
+                            <span className="text-on-surface-muted italic">(empty match)</span>
+                          ) : (
+                            <code>{entry.match}</code>
+                          )}
+                        </td>
+                        <td className="px-xs py-1.5 font-mono whitespace-nowrap text-on-surface-muted tabular-nums">
+                          [{entry.start}..{entry.end}]
+                        </td>
+                        <td className="px-xs py-1.5 font-mono text-on-surface">
+                          {entry.groups.length === 0 && entry.namedGroups.length === 0 ? (
+                            <span className="text-on-surface-muted">—</span>
+                          ) : (
+                            <div className="flex flex-col gap-0.5">
+                              {entry.groups.map((g) => (
+                                <div key={`g-${g.index}`}>
+                                  <span className="text-on-surface-muted">${g.index}:</span>{' '}
+                                  {g.value === null ? (
+                                    <span className="text-on-surface-muted italic">
+                                      (unmatched)
+                                    </span>
+                                  ) : (
+                                    <code>{g.value}</code>
+                                  )}
+                                </div>
+                              ))}
+                              {entry.namedGroups.map((ng, ni) => (
+                                <div key={`ng-${ni}-${ng.name}`}>
+                                  <span className="text-primary">${`{${ng.name}}`}:</span>{' '}
+                                  {ng.value === null ? (
+                                    <span className="text-on-surface-muted italic">
+                                      (unmatched)
+                                    </span>
+                                  ) : (
+                                    <code>{ng.value}</code>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
           </div>
-          <pre
-            aria-label="Replacement preview"
-            role="region"
-            // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
-            tabIndex={0}
-            className={`max-h-60 overflow-auto rounded-base border border-border bg-surface p-sm font-mono text-body-sm whitespace-pre-wrap break-words text-on-surface ${stale ? 'grayscale' : ''}`}
-          >
-            {data.replacedText}
-          </pre>
         </div>
-      )}
+
+        {enableReplace && data?.replacedText !== undefined && (
+          <div className="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md">
+            <div className="flex flex-wrap items-center justify-between gap-sm">
+              <span className="text-label-md text-on-surface">Replacement preview</span>
+              <ToolbarButton
+                icon="content_copy"
+                disabled={stale}
+                reason={exportReason}
+                onClick={() => void copyText(data.replacedText ?? '', 'Replaced text')}
+              >
+                Copy replaced
+              </ToolbarButton>
+            </div>
+            <pre
+              aria-label="Replacement preview"
+              role="region"
+              // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+              tabIndex={0}
+              className={`max-h-60 overflow-auto rounded-base border border-border bg-surface p-sm font-mono text-body-sm whitespace-pre-wrap break-words text-on-surface ${stale ? 'grayscale' : ''}`}
+            >
+              {data.replacedText}
+            </pre>
+          </div>
+        )}
+      </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

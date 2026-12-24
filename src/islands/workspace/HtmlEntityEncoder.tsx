@@ -39,7 +39,6 @@ export function HtmlEntityEncoder({
         id: 'mode',
         label: 'Mode',
         default: 'minimal',
-        inlineOnDesktop: true,
         choices: [
           { value: 'minimal', label: 'Minimal (& < > " \')' },
           { value: 'non-ascii-numeric', label: 'All non-ASCII (numeric)' },

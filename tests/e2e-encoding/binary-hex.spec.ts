@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting } from '../support/settings';
 
 const TEXT = 'Zoë 日本 🚀 <img src=x onerror=window.__cdtXss=1>';
 
@@ -18,13 +19,7 @@ async function open(page: Page, id: string, h1: string) {
         mimeType: 'text/plain',
         buffer: Buffer.from(text),
       }),
-    choose: async (label: string, value: string) => {
-      const select = page.getByLabel(label);
-      if (!(await select.isVisible()))
-        await page.locator('summary', { hasText: 'Options' }).click();
-      await select.selectOption(value);
-      await page.keyboard.press('Escape');
-    },
+    choose: (label: string, value: string) => chooseSetting(page, label, value),
   };
 }
 
@@ -90,7 +85,7 @@ test('hex-to-text: both directions, options, exact error position', async ({ pag
   await t.load('48 ff 69');
   await t.run();
   await expect(page.getByRole('alert')).toContainText('Byte 2 (0xFF)');
-  await t.choose('Bytes that are not UTF-8', 'replace');
+  await t.choose('Invalid bytes', 'replace');
   await t.run();
   await expect(t.output).toHaveText('H\uFFFDi');
 

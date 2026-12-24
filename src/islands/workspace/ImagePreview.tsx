@@ -11,6 +11,7 @@ import {
   type ImageInfo,
 } from '../../engines/image-shared';
 import { ToolbarButton } from './parts';
+import { Select } from './OptionsBar';
 
 const REASONS = {
   'too-large': `No preview: the image has more than ${(MAX_PREVIEW_PIXELS / 1e6).toLocaleString('en-US')} million pixels.`,
@@ -142,17 +143,13 @@ export function SvgCanvas({
         </span>
         <label className="inline-flex min-h-control max-w-full flex-wrap items-center gap-xs text-label-md">
           <span>Background</span>
-          <select
-            className="min-h-control rounded-base border border-border-input bg-surface px-sm text-body-sm"
-            value={backdrop}
-            onChange={(e) => setBackdrop(e.target.value as Backdrop)}
-          >
+          <Select value={backdrop} onChange={(e) => setBackdrop(e.target.value as Backdrop)}>
             {Object.entries(BACKDROPS).map(([id, { label }]) => (
               <option key={id} value={id}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       {failed ? (

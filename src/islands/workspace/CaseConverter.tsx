@@ -38,7 +38,6 @@ export function CaseConverter({
         id: 'mode',
         label: 'Case style',
         default: 'camel',
-        inlineOnDesktop: true,
         choices: [
           { value: 'camel', label: 'camelCase' },
           { value: 'pascal', label: 'PascalCase' },

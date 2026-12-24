@@ -19,6 +19,7 @@ import { type EditorHandle } from './CodeEditor';
 import { CompareEditors } from './CompareEditors';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
+import { BarSelect } from './OptionsBar';
 import {
   Announcer,
   focusMainAction,
@@ -252,40 +253,39 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
       data-status={status}
       data-stale={stale ? 'true' : 'false'}
     >
-      <div
-        role="group"
-        aria-label="Validation controls"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          onClick={() => status !== 'processing' && run()}
-          aria-disabled={status === 'processing' ? 'true' : undefined}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Validation controls"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name="check_circle" size={18} />
-          {status === 'processing' ? 'Validating…' : 'Validate'}
-        </button>
-        {status === 'processing' && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
-            onClick={() => {
-              runner.cancel();
-              focusMainAction();
-            }}
+            className={buttonClass('primary', 'md')}
+            onClick={() => status !== 'processing' && run()}
+            aria-disabled={status === 'processing' ? 'true' : undefined}
+            data-action="process"
           >
-            Cancel
+            <Icon name="check_circle" size={18} />
+            {status === 'processing' ? 'Validating…' : 'Validate'}
           </button>
-        )}
-        <label className="inline-flex min-h-control max-w-full items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface">
-          <span className="text-on-surface-secondary">Version</span>
-          <select
-            className="min-w-0 self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface"
+          {status === 'processing' && (
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                runner.cancel();
+                focusMainAction();
+              }}
+            >
+              Cancel
+            </button>
+          )}
+          <BarSelect
+            label="Version"
             value={draft}
-            onChange={(e) => {
-              const next = e.target.value as 'auto' | Draft;
+            onChange={(picked) => {
+              const next = picked as 'auto' | Draft;
               setDraft(next);
               if (status === 'success' || status === 'invalid') run({ draft: next });
             }}
@@ -296,164 +296,164 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
                 {label}
               </option>
             ))}
-          </select>
-        </label>
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={formats}
-            onChange={(e) => {
-              setFormats(e.target.checked);
-              if (status === 'success') run({ formats: e.target.checked });
+          </BarSelect>
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={formats}
+              onChange={(e) => {
+                setFormats(e.target.checked);
+                if (status === 'success') run({ formats: e.target.checked });
+              }}
+            />
+            <span>Check formats</span>
+          </label>
+          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+            <input
+              type="checkbox"
+              className="cdt-switch"
+              checked={auto}
+              onChange={(e) => {
+                setAuto(e.target.checked);
+                try {
+                  localStorage.setItem(AUTO_KEY, String(e.target.checked));
+                } catch {
+                  /* ignore storage restrictions */
+                }
+              }}
+            />
+            <span>Auto-validate</span>
+          </label>
+          <button
+            type="button"
+            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            onClick={() => {
+              schemaRef.current?.setText(SAMPLE_SCHEMA);
+              dataRef.current?.setText(SAMPLE_DATA);
             }}
-          />
-          <span>Check formats</span>
-        </label>
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={auto}
-            onChange={(e) => {
-              setAuto(e.target.checked);
-              try {
-                localStorage.setItem(AUTO_KEY, String(e.target.checked));
-              } catch {
-                /* ignore storage restrictions */
-              }
+          >
+            Sample
+          </button>
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => {
+              window.clearTimeout(timerRef.current);
+              runner.cancel();
+              runIdRef.current++;
+              setReport(null);
+              setProblems([]);
+              setMessage(null);
+              setCopied(null);
+              setDraft('auto');
+              setFormats(true);
+              setStatus('empty');
+              setSession((s) => s + 1);
+              focusMainAction();
             }}
-          />
-          <span>Auto-validate</span>
-        </label>
-        <button
-          type="button"
-          className={`${buttonClass('secondary', 'sm')} ml-auto`}
-          onClick={() => {
-            schemaRef.current?.setText(SAMPLE_SCHEMA);
-            dataRef.current?.setText(SAMPLE_DATA);
-          }}
-        >
-          Sample
-        </button>
-        <button
-          type="button"
-          className={buttonClass('secondary', 'sm')}
-          onClick={() => {
-            window.clearTimeout(timerRef.current);
-            runner.cancel();
-            runIdRef.current++;
-            setReport(null);
-            setProblems([]);
-            setMessage(null);
-            setCopied(null);
-            setDraft('auto');
-            setFormats(true);
-            setStatus('empty');
-            setSession((s) => s + 1);
-            focusMainAction();
-          }}
-        >
-          Reset
-        </button>
-      </div>
-
-      <Announcer message={announcement} />
-
-      {message && (
-        <div
-          role="alert"
-          className={`rounded-md border px-md py-sm text-body-sm ${badgeTones.error}`}
-        >
-          {message}
+          >
+            Reset
+          </button>
         </div>
-      )}
-      {problems.length > 0 && (
-        <Message tone="error" role="alert" title="The check could not run">
-          <ProblemList problems={problems} onJump={jump} />
-        </Message>
-      )}
 
-      <CompareEditors
-        leftRef={schemaRef}
-        rightRef={dataRef}
-        leftFileRef={schemaFileRef}
-        rightFileRef={dataFileRef}
-        leftLabel="JSON Schema"
-        rightLabel="JSON to check"
-        leftName={schemaTool.inputNames.left}
-        rightName={schemaTool.inputNames.right}
-        leftUploadAriaLabel="Upload Schema file"
-        rightUploadAriaLabel="Upload JSON file"
-        leftPlaceholder="Paste a JSON Schema…"
-        rightPlaceholder="Paste the JSON to check…"
-        accept=".json,application/json,application/schema+json,text/plain"
-        language="json"
-        wrap={wrap}
-        dark={dark}
-        highlightMaxChars={limits.highlightMaxChars}
-        onToggleWrap={() => setWrap((w) => !w)}
-        onUpload={(target, file) => void onUpload(target, file)}
-        onChange={onEdit}
-        onSubmit={() => run()}
-      />
+        <Announcer message={announcement} />
 
-      {report && (
-        <div
-          className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
-          data-schema-report
-          data-valid={report.valid ? 'true' : 'false'}
-        >
-          <div className="flex flex-wrap items-center gap-md">
-            {stale && <StaleBadge />}
-            <span
-              className={`inline-flex items-center gap-xs rounded-sm border px-sm py-0.5 text-label-md ${badgeTones[report.valid ? 'success' : 'error']}`}
-            >
-              <Icon name={report.valid ? 'check_circle' : 'error'} size={16} />
-              {report.valid ? 'Valid' : `Not valid: ${countText}`}
-            </span>
-            <span className="text-body-sm text-on-surface-secondary">
-              Version {DRAFT_OPTIONS.find(([value]) => value === report.draft)?.[1].toLowerCase()} (
-              {DRAFT_SOURCE[report.draftSource]})
-              {durationMs !== null ? ` · ${formatDuration(durationMs)}` : ''}
-            </span>
-            <div className="ml-auto flex items-center gap-sm">
-              {copyText && (
-                <span className="text-body-sm text-on-surface-secondary">{copyText}</span>
-              )}
-              <ToolbarButton
-                icon="content_copy"
-                variant="secondary"
-                disabled={stale}
-                reason="the result is out of date"
-                onClick={() => void copyReport()}
-              >
-                Copy report
-              </ToolbarButton>
-            </div>
+        {message && (
+          <div
+            role="alert"
+            className={`rounded-md border px-md py-sm text-body-sm ${badgeTones.error}`}
+          >
+            {message}
           </div>
+        )}
+        {problems.length > 0 && (
+          <Message tone="error" role="alert" title="The check could not run">
+            <ProblemList problems={problems} onJump={jump} />
+          </Message>
+        )}
 
-          {report.valid ? (
-            <p className="text-body-md text-on-surface-secondary">The JSON matches the schema.</p>
-          ) : (
-            <ol
-              className={`flex max-h-[420px] flex-col gap-xs overflow-y-auto ${stale ? 'grayscale' : ''}`}
-              aria-label="Validation errors"
-            >
-              {report.errors.map((error, i) => (
-                <ErrorRow key={i} error={error} onJump={jump} />
-              ))}
-            </ol>
-          )}
+        <CompareEditors
+          leftRef={schemaRef}
+          rightRef={dataRef}
+          leftFileRef={schemaFileRef}
+          rightFileRef={dataFileRef}
+          leftLabel="JSON Schema"
+          rightLabel="JSON to check"
+          leftName={schemaTool.inputNames.left}
+          rightName={schemaTool.inputNames.right}
+          leftUploadAriaLabel="Upload Schema file"
+          rightUploadAriaLabel="Upload JSON file"
+          leftPlaceholder="Paste a JSON Schema…"
+          rightPlaceholder="Paste the JSON to check…"
+          accept=".json,application/json,application/schema+json,text/plain"
+          language="json"
+          wrap={wrap}
+          dark={dark}
+          highlightMaxChars={limits.highlightMaxChars}
+          onToggleWrap={() => setWrap((w) => !w)}
+          onUpload={(target, file) => void onUpload(target, file)}
+          onChange={onEdit}
+          onSubmit={() => run()}
+        />
 
-          {report.notes.length > 0 && (
-            <div className={`rounded-base border px-md py-sm ${badgeTones.warning}`}>
-              <p className="text-title-md">Notes</p>
-              <ProblemList problems={report.notes} onJump={jump} />
+        {report && (
+          <div
+            className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md"
+            data-schema-report
+            data-valid={report.valid ? 'true' : 'false'}
+          >
+            <div className="flex flex-wrap items-center gap-md">
+              {stale && <StaleBadge />}
+              <span
+                className={`inline-flex items-center gap-xs rounded-sm border px-sm py-0.5 text-label-md ${badgeTones[report.valid ? 'success' : 'error']}`}
+              >
+                <Icon name={report.valid ? 'check_circle' : 'error'} size={16} />
+                {report.valid ? 'Valid' : `Not valid: ${countText}`}
+              </span>
+              <span className="text-body-sm text-on-surface-secondary">
+                Version {DRAFT_OPTIONS.find(([value]) => value === report.draft)?.[1].toLowerCase()}{' '}
+                ({DRAFT_SOURCE[report.draftSource]})
+                {durationMs !== null ? ` · ${formatDuration(durationMs)}` : ''}
+              </span>
+              <div className="ml-auto flex items-center gap-sm">
+                {copyText && (
+                  <span className="text-body-sm text-on-surface-secondary">{copyText}</span>
+                )}
+                <ToolbarButton
+                  icon="content_copy"
+                  variant="secondary"
+                  disabled={stale}
+                  reason="the result is out of date"
+                  onClick={() => void copyReport()}
+                >
+                  Copy report
+                </ToolbarButton>
+              </div>
             </div>
-          )}
-        </div>
-      )}
+
+            {report.valid ? (
+              <p className="text-body-md text-on-surface-secondary">The JSON matches the schema.</p>
+            ) : (
+              <ol
+                className={`flex max-h-[420px] flex-col gap-xs overflow-y-auto ${stale ? 'grayscale' : ''}`}
+                aria-label="Validation errors"
+              >
+                {report.errors.map((error, i) => (
+                  <ErrorRow key={i} error={error} onJump={jump} />
+                ))}
+              </ol>
+            )}
+
+            {report.notes.length > 0 && (
+              <div className={`rounded-base border px-md py-sm ${badgeTones.warning}`}>
+                <p className="text-title-md">Notes</p>
+                <ProblemList problems={report.notes} onJump={jump} />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

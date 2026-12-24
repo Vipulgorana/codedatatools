@@ -12,6 +12,7 @@ import {
   showOutput,
   workspace,
 } from './helpers';
+import { switchSetting } from '../support/settings';
 
 test.describe('states and processing', () => {
   test('empty → success with real byte stats, in a worker, under the production CSP', async ({
@@ -40,7 +41,7 @@ test.describe('states and processing', () => {
 
   test('manual mode: dirty until Process, then success', async ({ page }) => {
     await open(page, '?debounce=50');
-    await page.getByLabel('Auto-process on input').uncheck();
+    await switchSetting(page, 'Auto-process on input', false);
     await setInput(page, 'a   b');
     await expect(workspace(page)).toHaveAttribute('data-status', 'dirty');
     await expect(badge(page)).toContainText(/Edited|Unprocessed|Ready/i);
@@ -135,7 +136,7 @@ test.describe('states and processing', () => {
   test('stale output cannot be copied or downloaded after an edit', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await open(page, '?debounce=50');
-    await page.getByLabel('Auto-process on input').uncheck();
+    await switchSetting(page, 'Auto-process on input', false);
     await setInput(page, 'one   two');
     await btn(page, /Process/).click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
@@ -158,9 +159,7 @@ test.describe('states and processing', () => {
     await open(page, '?debounce=50');
     await setInput(page, 'é');
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
-    await page.getByText('Options', { exact: true }).click();
-    await page.getByLabel('Escape non-ASCII characters').check();
-    await page.getByText('Options', { exact: true }).click(); // close the menu
+    await switchSetting(page, 'Escape non-ASCII characters');
     await expect.poll(() => outputText(page)).toBe('\\u00e9');
   });
 });

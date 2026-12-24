@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, test } from '../e2e/fixtures';
 import { IMAGES } from '../fixtures/images';
+import { chooseSetting } from '../support/settings';
 
 // While it records a trace, Playwright requests a replaced blob: image again from inside the page
 // (Network.loadNetworkResource). `connect-src 'self'` blocks that, and the guard fixture fails the test.
@@ -19,13 +20,6 @@ const naturalSize = (page: Page) =>
 
 async function upload(page: Page, name: string, mimeType: string, buffer: Buffer) {
   await workspace(page).locator('input[type=file]').setInputFiles({ name, mimeType, buffer });
-}
-
-async function choose(page: Page, label: string, value: string) {
-  const select = page.getByLabel(label);
-  if (!(await select.isVisible())) await page.locator('summary', { hasText: 'Options' }).click();
-  await select.selectOption(value);
-  await page.keyboard.press('Escape');
 }
 
 async function checkPage(page: Page) {
@@ -62,10 +56,10 @@ test('image-to-base64: preview, every output format, download, errors, 320 px an
   await process(page);
   await expect(output).toHaveText(`data:image/png;base64,${PNG}`);
 
-  await choose(page, 'Output as', 'html');
+  await chooseSetting(page, 'Output as', 'html');
   await process(page);
   await expect(output).toHaveText(`<img src="data:image/png;base64,${PNG}" alt="">`);
-  await choose(page, 'Output as', 'base64');
+  await chooseSetting(page, 'Output as', 'base64');
   await process(page);
   await expect(output).toHaveText(PNG);
   const [download] = await Promise.all([

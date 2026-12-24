@@ -222,7 +222,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
       code: 'CSV_FORMULA_INJECTION',
       message: protectFormulas
         ? "Formula-prefix character (=, +, -, @, tab, CR) detected; prefixed leading ' for spreadsheet safety."
-        : 'Cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Enable formula protection in Options before opening in Excel or Sheets.',
+        : 'Cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Turn on Protect formulas before opening in Excel or Sheets.',
       ...textLocation(input, formulaOffset),
     });
   }

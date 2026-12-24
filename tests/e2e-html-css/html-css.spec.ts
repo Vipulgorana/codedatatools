@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting, switchSetting } from '../support/settings';
 
 async function gotoTool(page: Page, path: string) {
   const res = await page.goto(path);
@@ -96,7 +97,7 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
     }
 
     // First-use auto-process defaults off
-    await expect(page.getByRole('checkbox', { name: /Auto-process/i })).not.toBeChecked();
+    await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
 
     await page.getByRole('button', { name: 'Sample', exact: true }).click();
     await page.getByRole('button', { name: tool.action, exact: true }).click();
@@ -176,46 +177,6 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
     ).toEqual([]);
   }
 
-  async function selectVisibleOption(page: Page, label: string | RegExp, value: string) {
-    const candidates = page.getByLabel(label);
-    const n = await candidates.count();
-    for (let i = 0; i < n; i++) {
-      if (await candidates.nth(i).isVisible()) {
-        await candidates.nth(i).selectOption(value);
-        return;
-      }
-    }
-    await page.locator('summary', { hasText: 'Options' }).click();
-    const nAfter = await candidates.count();
-    for (let i = 0; i < nAfter; i++) {
-      if (await candidates.nth(i).isVisible()) {
-        await candidates.nth(i).selectOption(value);
-        return;
-      }
-    }
-    throw new Error(`No visible control found for label ${String(label)}`);
-  }
-
-  async function checkVisibleOption(page: Page, label: RegExp) {
-    const candidates = page.getByLabel(label);
-    const n = await candidates.count();
-    for (let i = 0; i < n; i++) {
-      if (await candidates.nth(i).isVisible()) {
-        await candidates.nth(i).check();
-        return;
-      }
-    }
-    await page.locator('summary', { hasText: 'Options' }).click();
-    const nAfter = await candidates.count();
-    for (let i = 0; i < nAfter; i++) {
-      if (await candidates.nth(i).isVisible()) {
-        await candidates.nth(i).check();
-        return;
-      }
-    }
-    throw new Error(`No visible checkbox found for label ${String(label)}`);
-  }
-
   // Tool-specific behavioral verification:
   // 1) HTML Entity Encoder modes & Decoder legacy/Unicode entities
   await gotoTool(page, '/html-entity-encoder');
@@ -228,7 +189,7 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
   await expect(page.locator('[data-panel="output"]')).toContainText(
     '&lt;p&gt;Copyright © 🚀&lt;/p&gt;',
   );
-  await selectVisibleOption(page, 'Mode', 'named');
+  await chooseSetting(page, 'Mode', 'named');
   await page.getByRole('button', { name: 'Encode Entities', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText('&copy;');
 
@@ -259,7 +220,7 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
     mimeType: 'text/css',
     buffer: Buffer.from('body{color:red;margin:0}'),
   });
-  await selectVisibleOption(page, 'Indent', '4');
+  await chooseSetting(page, 'Indent', '4');
   await page.getByRole('button', { name: 'Format CSS', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText('    color: red;');
 
@@ -278,7 +239,7 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
   await expect(minOut).toContainText('.empty{}');
   await expect(minOut).toContainText('calc(100% - 1rem)');
   await expect(minOut).toContainText('@media screen and (min-width:768px)');
-  await checkVisibleOption(page, /Safe restructure cleanup/i);
+  await switchSetting(page, /Safe restructure cleanup/i);
   await page.getByRole('button', { name: 'Minify CSS', exact: true }).click();
   await expect(minOut).not.toContainText('.empty');
 

@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the list into Your lines, with one entry per line, or upload a text file.
   - Leave Keep on First of each line, or choose another way.
-  - Under Options, decide whether case and spaces count. Choose an order under Sort if you want one.
+  - Decide whether case and spaces count. Choose an order under Sort if you want one.
   - Select Clean up lines. The message above the list says how many lines were removed.
 examples:
   - title: Combined address lists
@@ -28,13 +28,13 @@ examples:
       Blue shirt
       blue shirt
       Blue shirt, size M
-    note: 'All three lines stay, because a capital letter makes a difference. With Ignore upper and lower case the second one is removed. The third has more text, so it is never a duplicate.'
+    note: 'All three lines stay, because a capital letter makes a difference. With Ignore case the second one is removed. The third has more text, so it is never a duplicate.'
 options:
   - name: Keep
     description: The first copy (default), the last copy, only lines that occur once, one copy of each line that repeats, or all lines. Use All lines when you only want to sort or trim.
   - name: Sort
     description: Original order (default), A to Z or Z to A. Whole numbers are compared by value, so item 2 comes before item 10. Minus signs and decimals are not, so 1.5 comes before 1.10. Empty lines are left out of a sorted list.
-  - name: Ignore upper and lower case
+  - name: Ignore case
     description: Off by default. Treats Blue and blue as the same line. The copy that stays keeps its own spelling.
   - name: Trim spaces
     description: Off by default. Removes spaces and tabs at the start and end of each line before lines are compared.
@@ -74,7 +74,7 @@ Two lines are the same when every character matches. These differences are easy 
 | Difference | What to do |
 | --- | --- |
 | Spaces or tabs at the start or end | Turn on Trim spaces |
-| Capital letters | Turn on Ignore upper and lower case |
+| Capital letters | Turn on Ignore case |
 | A comma after all entries but the last | Remove the commas first |
 | `http://` and `https://`, or a slash at the end of a URL | Correct them before you compare |
 

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting } from '../support/settings';
 
 async function gotoTool(page: Page, path: string) {
   const res = await page.goto(path);
@@ -106,7 +107,7 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
     }
 
     // First-use auto-process defaults off
-    await expect(page.getByRole('checkbox', { name: /Auto-process/i })).not.toBeChecked();
+    await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
 
     await page.getByRole('button', { name: 'Sample', exact: true }).click();
     await page.getByRole('button', { name: tool.action, exact: true }).click();
@@ -247,10 +248,7 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
   await expect(page.locator('[data-panel="output"]')).toContainText(
     'https%3A%2F%2Fexample.com%2Fa%20b%3Fq%3D1%262',
   );
-  if (!(await page.getByLabel('Mode').isVisible())) {
-    await page.locator('summary', { hasText: 'Options' }).click();
-  }
-  await page.getByLabel('Mode').selectOption('full');
+  await chooseSetting(page, 'Mode', 'full');
   await page.getByRole('button', { name: 'Encode URL', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText(
     'https://example.com/a%20b?q=1&2',

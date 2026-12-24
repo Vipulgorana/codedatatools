@@ -11,7 +11,7 @@ definition: |-
   If they are not, for example an image or a ZIP file, you get the byte count and a download instead of a screen of symbols.
 steps:
   - Paste the value into Input Base64, or upload a .b64 or .txt file.
-  - For a value wrapped over several lines, turn on Ignore whitespace under Options.
+  - For a value wrapped over several lines, turn on Ignore whitespace.
   - Select Decode Base64, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy the text, or download the bytes.
 examples:
@@ -22,7 +22,7 @@ examples:
     input: 'PDw_Pz8-Pg'
     note: 'The _ and - characters mark Base64URL. The missing = at the end is accepted while auto-detect is on.'
 options:
-  - name: Auto-detect URL-safe
+  - name: Detect URL-safe
     description: On by default. Accepts - and _ and a missing = at the end.
   - name: Ignore whitespace
     description: Off by default. Skips spaces and line breaks, such as in email attachments.
@@ -32,7 +32,7 @@ errorReference:
   - code: BASE64_EMPTY_INPUT
     description: 'Input is empty. Provide valid Base64 or Base64URL data.'
   - code: BASE64_WHITESPACE_NOT_ALLOWED
-    description: 'Whitespace was found while strict mode is active. Enable "Ignore whitespace" in Options for wrapped input.'
+    description: 'Whitespace was found while strict mode is active. Turn on Ignore whitespace for wrapped input.'
   - code: BASE64_INVALID_CHARACTER
     description: 'Input contains a character outside the active Base64 alphabet.'
   - code: BASE64_MIXED_ALPHABET

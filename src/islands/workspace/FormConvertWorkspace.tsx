@@ -9,6 +9,7 @@ import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { Select } from './OptionsBar';
 
 export type FormFieldSpec =
   | {
@@ -211,9 +212,9 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   className="flex flex-col gap-xs text-label-md text-on-surface"
                 >
                   <span className="text-on-surface-secondary">{field.label}</span>
-                  <select
+                  <Select
                     id={`fc-${field.id}`}
-                    className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+                    className="min-h-control-md w-full"
                     value={String(val)}
                     onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
                   >
@@ -222,7 +223,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                         {c.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               );
             }

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
+import { clearAll } from '../support/settings';
 
 test('draft candidate, strict CSP, local processing, errors, reset and preferences', async ({
   page,
@@ -204,8 +205,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
 
   // Auto-process preference persists only on explicit change; Reset clears session state
   await auto.check();
-  await page.getByText('Options', { exact: true }).first().click();
-  await page.getByRole('button', { name: 'Reset and discard undo history' }).click();
+  await clearAll(page);
   await expect(ws).toHaveAttribute('data-status', 'empty');
   await page.reload();
   await expect(auto).toBeChecked();

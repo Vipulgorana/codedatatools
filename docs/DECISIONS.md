@@ -569,3 +569,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. The nesting limit is 90, because the validator reads 200 levels and each object adds two.
 
 **Consequences.** Repeated structures are written out, not moved to `$defs`.
+
+## ADR-061 Tool options stay in view — Accepted (founder, 2026-12-24; Prompt 26)
+
+**Context.** Most tools kept their options in an "Options" menu. New users did not see that a tool had options at all.
+
+**Decision.**
+1. No tool hides its options behind a menu on a desktop. Three or more options go in a panel right of the editors, one or two in a row above them. Between 1024 and 1279 px every tool uses the row, because two editors and a panel do not fit.
+2. Phones show a Settings row with the current choices. It opens a sheet from the bottom.
+3. `OptionsBar.tsx` holds the panel, the row, the sheet and the dropdown. A tool only lists its options, with a short `label` and a `hint`; `PANEL_MIN_OPTIONS` sets the limit.
+4. The controls are native: a checkbox drawn as a switch, `<select>` and `<dialog>`. No new dependency.
+5. "Reset options" no longer touches the input. "Clear all and history" does that, in the History menu.
+
+**Consequences.** Several option labels are shorter; help texts and tests use the new names. Whether the panel is hidden is not stored, so it is back on the next visit. Layout: `docs/DESIGN.md §5.6a`.

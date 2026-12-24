@@ -30,11 +30,10 @@ export function JsonToXml({ name, sample, slug }: { name: string; sample: string
         id: 'indent',
         label: 'Indentation',
         default: '2',
-        inlineOnDesktop: true,
         choices: [
           { value: '2', label: '2 spaces' },
           { value: '4', label: '4 spaces' },
-          { value: 'compact', label: 'Compact (single line)' },
+          { value: 'compact', label: 'Compact' },
         ],
       },
       {
@@ -51,13 +50,15 @@ export function JsonToXml({ name, sample, slug }: { name: string; sample: string
       {
         type: 'checkbox',
         id: 'includeDeclaration',
-        label: 'Include XML declaration',
+        label: 'XML declaration',
+        hint: 'Starts the file with <?xml version="1.0"?>.',
         default: true,
       },
       {
         type: 'checkbox',
         id: 'useAttributePrefix',
-        label: 'Map @key fields to attributes',
+        label: '@ keys as attributes',
+        hint: 'A key such as @id becomes an attribute instead of an element.',
         default: false,
       },
     ],

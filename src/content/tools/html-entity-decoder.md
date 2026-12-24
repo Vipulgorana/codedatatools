@@ -11,7 +11,7 @@ definition: |-
   It uses the HTML standard's list of names and its rules for odd input, so the result matches what a browser would show. Nothing is rendered.
 steps:
   - Paste the text into HTML entities input, or upload a file.
-  - Turn on Attribute value rules under Options if the text came from an attribute.
+  - Turn on Attribute value rules if the text came from an attribute.
   - Select Decode Entities, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read any notices, then copy or download the text.
 examples:

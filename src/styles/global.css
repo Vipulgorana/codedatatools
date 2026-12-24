@@ -327,6 +327,252 @@
   }
 }
 
+/* ---------- Form controls (DESIGN.md §5.6a) ---------- */
+@layer components {
+  /* A native checkbox drawn as a switch, so keyboard, forms and screen readers work as usual. */
+  .cdt-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background-color: var(--cdt-border-input);
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-state);
+  }
+  .cdt-switch::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.3);
+    transition: translate 120ms var(--ease-state);
+  }
+  .cdt-switch:checked {
+    background-color: var(--cdt-primary);
+  }
+  .cdt-switch:checked::before {
+    translate: 14px 0;
+    background-color: var(--cdt-on-primary);
+  }
+  .cdt-switch:hover:not(:disabled) {
+    background-color: var(--cdt-on-surface-secondary);
+  }
+  .cdt-switch:checked:hover:not(:disabled) {
+    background-color: var(--cdt-primary-hover);
+  }
+  .cdt-switch:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Larger on touch screens (WCAG 2.5.8: at least 24px). */
+  @media (pointer: coarse) {
+    .cdt-switch {
+      width: 42px;
+      height: 24px;
+    }
+    .cdt-switch::before {
+      width: 18px;
+      height: 18px;
+    }
+    .cdt-switch:checked::before {
+      translate: 18px 0;
+    }
+  }
+
+  .cdt-field,
+  .cdt-select {
+    min-height: var(--cdt-control);
+    border: 1px solid var(--cdt-border-input);
+    border-radius: var(--radius-base);
+    background-color: var(--cdt-surface);
+    color: var(--cdt-on-surface);
+    font-size: var(--text-label-md);
+    font-weight: 500;
+    padding-inline: 10px;
+  }
+  .cdt-select {
+    appearance: none;
+    field-sizing: content; /* as wide as the chosen value; other browsers use the longest one */
+    min-width: 0;
+    max-width: 100%;
+    padding-right: 30px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .cdt-select:hover {
+    background-color: var(--cdt-surface-secondary);
+  }
+}
+/* The open list, where the browser lets a page style it. Phones keep their own picker. */
+@media (pointer: fine) {
+  @supports (appearance: base-select) {
+    .cdt-select,
+    .cdt-select::picker(select) {
+      appearance: base-select;
+    }
+    .cdt-select {
+      display: inline-block;
+      align-content: center;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .cdt-select::picker-icon {
+      display: none;
+    }
+    .cdt-select:open {
+      border-color: var(--cdt-primary);
+    }
+    .cdt-select::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      border: 1px solid var(--cdt-border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--cdt-surface);
+      color: var(--cdt-on-surface);
+      box-shadow: var(--cdt-shadow-overlay);
+    }
+    .cdt-select option {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 32px;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .cdt-select option:is(:hover, :focus-visible) {
+      background-color: var(--cdt-surface-muted);
+      outline: none;
+    }
+    .cdt-select option:checked {
+      font-weight: 500;
+      color: var(--cdt-primary);
+    }
+  }
+}
+
+/* ---------- Settings panel joined to the editors ---------- */
+.cdt-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 264px;
+  border-left: 1px solid var(--cdt-border);
+}
+.cdt-panel span:has(> .cdt-select) {
+  flex: 0 1 8.5rem;
+  min-width: 0;
+}
+.cdt-panel .flex-col > span:has(> .cdt-select) {
+  flex-basis: auto;
+}
+.cdt-panel :is(.cdt-select, .cdt-field[type='text']) {
+  width: 100%;
+}
+
+/* ---------- Settings sheet on phones ---------- */
+.cdt-sheet {
+  width: 100%;
+  max-width: 40rem;
+  margin: auto auto 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background-color: var(--cdt-surface);
+  color: var(--cdt-on-surface);
+  box-shadow: var(--cdt-shadow-overlay);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: translate 180ms var(--ease-enter);
+}
+.cdt-sheet::backdrop {
+  background-color: rgb(11 15 20 / 0.5);
+}
+@starting-style {
+  .cdt-sheet[open] {
+    translate: 0 100%;
+  }
+}
+body:has(.cdt-sheet[open]) {
+  overflow: hidden;
+}
+
+/* ---------- One card: actions, options, editors and status bar ---------- */
+.cdt-card {
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--cdt-surface);
+}
+.cdt-card > :not(.sr-only),
+.cdt-stack > :not(.sr-only),
+.cdt-card [data-panel] {
+  border-width: 0;
+  border-radius: 0;
+}
+.cdt-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+:is(.cdt-card, .cdt-stack) > :not(.sr-only, :empty) ~ :not(.sr-only, :empty) {
+  border-top: 1px solid var(--cdt-border);
+}
+.cdt-card > :first-child {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.cdt-card > :last-child {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.cdt-card > :last-child > .cdt-stack,
+.cdt-card .cdt-stack > [data-panel]:last-child {
+  border-bottom-left-radius: calc(var(--radius-lg) - 1px);
+}
+.cdt-card > :last-child > .cdt-stack:last-child,
+.cdt-card .cdt-stack:last-child > [data-panel]:last-child {
+  border-bottom-right-radius: calc(var(--radius-lg) - 1px);
+}
+.cdt-card [data-panel] > :is(:first-child, :last-child) {
+  border-radius: 0;
+}
+/* Two panels without a separator: a line between them, beside or below each other. */
+.cdt-card > .grid:not(:has([data-split-separator])) {
+  gap: 0;
+}
+.cdt-card > .grid:not(:has([data-split-separator])) > * + * {
+  border-width: 1px 0 0;
+}
+.cdt-card > .grid:not(:has([data-split-separator])) > * {
+  border-radius: 0;
+}
+@media (min-width: 1024px) {
+  .cdt-card > .grid:not(:has([data-split-separator])) > * + * {
+    border-width: 0 0 0 1px;
+  }
+}
+@media (min-width: 1024px) {
+  .cdt-card .grid:has(> [data-split-separator]) {
+    grid-template-columns: var(--cdt-split, 50%) 1px minmax(0, 1fr);
+  }
+}
+/* The hairline is the border between the panels; the grip in the middle shows that it moves. */
+.cdt-card [data-split-separator] {
+  margin-inline: -4px;
+  width: 9px;
+  z-index: 1;
+}
+
 /* ---------- Forced colors (Windows contrast themes) ----------
    The browser replaces author backgrounds, so states shown only by a background need system colours. */
 @media (forced-colors: active) {
@@ -345,6 +591,14 @@
   }
   :is([aria-pressed='true'], [aria-selected='true'], [data-active-diff='true']):focus-visible {
     outline-color: CanvasText;
+  }
+  .cdt-switch {
+    appearance: auto;
+    width: 16px;
+    height: 16px;
+  }
+  .cdt-switch::before {
+    display: none;
   }
   [data-workspace] button[data-action='process'] {
     border: 1px solid ButtonBorder;

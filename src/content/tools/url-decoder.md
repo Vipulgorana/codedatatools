@@ -11,7 +11,7 @@ definition: |-
   It does not visit the address.
 steps:
   - Paste the URL or query string into Encoded URL or query string.
-  - Turn on Treat "+" as space under Options for data sent by an HTML form.
+  - Turn on Treat "+" as space for data sent by an HTML form.
   - Select Decode URL, or press Ctrl+Enter (⌘+Enter on a Mac).
   - If an escape is broken, jump to the position shown.
 examples:

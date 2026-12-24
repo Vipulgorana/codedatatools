@@ -27,16 +27,24 @@ export function JsonEscape({ name, sample, slug }: { name: string; sample: strin
       {
         type: 'checkbox',
         id: 'wrapInQuotes',
-        label: 'Wrap output in double quotes',
+        label: 'Wrap in double quotes',
+        hint: 'Adds the opening and closing quote.',
         default: false,
       },
       {
         type: 'checkbox',
         id: 'escapeNonAscii',
-        label: 'Escape non-ASCII as \\uXXXX',
+        label: 'Escape non-ASCII',
+        hint: 'Writes characters such as é as codes.',
         default: false,
       },
-      { type: 'checkbox', id: 'escapeSlash', label: 'Escape forward slash (\\/)', default: false },
+      {
+        type: 'checkbox',
+        id: 'escapeSlash',
+        label: 'Escape forward slash',
+        hint: 'Writes / as \\/, which is safer inside an HTML page.',
+        default: false,
+      },
     ],
     autoPreferenceKey: 'cdt:ws:' + slug,
   };

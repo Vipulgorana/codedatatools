@@ -37,18 +37,18 @@ import {
   WorkspaceFooter,
   type PanelId,
 } from './parts';
+import {
+  OptionsBar,
+  OptionsPanel,
+  PANEL_MIN_OPTIONS,
+  ResetOptions,
+  SettingsSheet,
+  type CheckboxOption,
+  type OptionValue,
+  type SelectOption,
+} from './OptionsBar';
 
-export type OptionSpec =
-  | { type: 'checkbox'; id: string; label: string; default: boolean }
-  | {
-      type: 'select';
-      id: string;
-      label: string;
-      default: string;
-      choices: readonly { value: string; label: string }[];
-      /** When true, render the select directly in the desktop (>= 1024px) processing toolbar instead of Options. */
-      inlineOnDesktop?: boolean;
-    };
+export type OptionSpec = CheckboxOption | SelectOption;
 
 export interface WorkspaceConfig {
   toolName: string;
@@ -225,6 +225,8 @@ export function ToolWorkspace<O>({
   const state = useWorkspaceState(controller);
   const dark = useDarkMode();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  /** Room for a settings column beside two editors. */
+  const isWide = useMediaQuery('(min-width: 1280px)');
 
   const [optionValues, setOptionValues] = useState(() => defaultOptions(config.options));
   const [wrapInput, setWrapInput] = useState(config.wrapInput ?? false);
@@ -236,6 +238,7 @@ export function ToolWorkspace<O>({
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [notice, setNotice] = useState<Notice | null>(null);
   const [degraded, setDegraded] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
   const [dragOver, setDragOver] = useState(false);
   const [switchAfterRun, setSwitchAfterRun] = useState(false);
   const [showView, setShowView] = useState(true);
@@ -263,50 +266,13 @@ export function ToolWorkspace<O>({
   const copyReason = isBinaryOutput
     ? 'binary output cannot be copied as text; use Download'
     : exportReason;
-  const toolbarOptions = isDesktop
-    ? config.options.filter((o) => o.type === 'select' && o.inlineOnDesktop)
-    : [];
-  const popoverOptions = isDesktop
-    ? config.options.filter((o) => !(o.type === 'select' && o.inlineOnDesktop))
-    : config.options;
-  const renderOption = (o: OptionSpec, inline = false) =>
-    o.type === 'checkbox' ? (
-      <label key={o.id} className="flex min-h-control items-center gap-sm text-body-sm">
-        <input
-          type="checkbox"
-          className="size-4"
-          checked={optionValues[o.id] === true}
-          onChange={(e) => setOption(o.id, e.target.checked)}
-        />
-        {o.label}
-      </label>
-    ) : (
-      <label
-        key={o.id}
-        className={
-          inline
-            ? 'inline-flex min-h-control items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface'
-            : 'flex flex-col gap-xs text-label-md'
-        }
-      >
-        <span className={inline ? 'text-on-surface-secondary' : undefined}>{o.label}</span>
-        <select
-          className={
-            inline
-              ? 'self-stretch rounded-sm bg-surface py-xs text-label-md text-on-surface'
-              : 'w-full rounded-base border border-border-input bg-surface px-md py-sm text-body-sm'
-          }
-          value={String(optionValues[o.id])}
-          onChange={(e) => setOption(o.id, e.target.value)}
-        >
-          {o.choices.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
+  const hasOptions = config.options.length > 0;
+  const resetOptions = () => changeOptions(defaultOptions(config.options));
+  const optionProps = {
+    options: config.options,
+    values: optionValues,
+    onChange: (id: string, value: OptionValue) => setOption(id, value as boolean | string),
+  };
 
   useEffect(() => {
     gridRef.current?.style.setProperty('--cdt-split', `${split}%`); // CSSOM: allowed by CSP
@@ -454,8 +420,21 @@ export function ToolWorkspace<O>({
     notify('info', `Applied: ${d.fix.label}. Use Undo to revert.`);
   }
 
+  function setAuto(on: boolean) {
+    controller.setAuto(on);
+    if (!config.autoPreferenceKey) return;
+    try {
+      localStorage.setItem(config.autoPreferenceKey, String(on));
+    } catch {
+      /* The current session still uses the selected preference. */
+    }
+  }
+
   function setOption(id: string, value: boolean | string) {
-    const next = { ...optionValues, [id]: value };
+    changeOptions({ ...optionValues, [id]: value });
+  }
+
+  function changeOptions(next: Record<string, boolean | string>) {
     setOptionValues(next);
     controller.setOptions(next);
   }
@@ -465,7 +444,7 @@ export function ToolWorkspace<O>({
     : onReset
       ? 'h-[min(52dvh,460px)]'
       : 'h-[320px] lg:h-[420px]';
-  const panelBase = 'flex min-w-0 flex-col rounded-md border border-border bg-editor';
+  const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
   const omitLargePreview =
     config.autoPreferenceKey !== undefined && (state.stats?.outputBytes ?? 0) > limits.softBytes;
@@ -492,6 +471,8 @@ export function ToolWorkspace<O>({
       </ToolbarButton>
     </>
   );
+  const hasPanel = isWide && config.options.length >= PANEL_MIN_OPTIONS;
+  const hasBar = hasOptions && isDesktop && !hasPanel;
   const panelRole = isDesktop ? { role: 'group' as const } : { role: 'tabpanel' as const };
 
   return (
@@ -506,632 +487,652 @@ export function ToolWorkspace<O>({
         {config.toolName} workspace
       </h2>
 
-      <div
-        role="group"
-        aria-label="Processing"
-        className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
-      >
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          aria-keyshortcuts="Control+Enter Meta+Enter"
-          aria-disabled={(state.isEmpty && !binaryFile) || processing ? 'true' : undefined}
-          onClick={() => {
-            if ((!state.isEmpty || binaryFile) && !processing) runNow();
-          }}
-          data-action="process"
+      <div className="cdt-card">
+        <div
+          role="group"
+          aria-label="Processing"
+          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          <Icon name={config.processIcon ?? 'compress'} size={18} />
-          {processing ? 'Processing…' : config.processLabel}
-        </button>
-        {onReset && !isDesktop && !ownExport && (
-          <>
-            <ToolbarButton
-              icon="content_copy"
-              onClick={() => void copy()}
-              disabled={!copyable}
-              reason={copyReason}
-            >
-              {copyLabel}
-            </ToolbarButton>
-            <ToolbarButton
-              icon="download"
-              onClick={download}
-              disabled={!exportable}
-              reason={exportReason}
-            >
-              Download
-            </ToolbarButton>
-          </>
-        )}
-        {processing && (
           <button
             type="button"
-            className={buttonClass('secondary', 'md')}
+            className={`${buttonClass('primary', 'md')} max-sm:grow`}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            aria-disabled={(state.isEmpty && !binaryFile) || processing ? 'true' : undefined}
             onClick={() => {
-              controller.cancel();
-              focusMainAction();
+              if ((!state.isEmpty || binaryFile) && !processing) runNow();
             }}
-            data-action="cancel"
+            data-action="process"
           >
-            <Icon name="close" size={18} />
-            Cancel
+            <Icon name={config.processIcon ?? 'compress'} size={18} />
+            {processing ? 'Processing…' : config.processLabel}
           </button>
-        )}
-        {/* Narrow screens: Auto-process and Options share a row below the main actions. */}
-        {onReset && <span className="-mt-sm basis-full lg:hidden" />}
-        <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-          <input
-            type="checkbox"
-            className="size-4"
-            checked={state.auto}
-            onChange={(e) => {
-              controller.setAuto(e.target.checked);
-              if (config.autoPreferenceKey) {
-                try {
-                  localStorage.setItem(config.autoPreferenceKey, String(e.target.checked));
-                } catch {
-                  /* The current session still uses the selected preference. */
-                }
-              }
-            }}
-          />
-          <span>Auto-process on input</span>
-        </label>
-        {toolbarOptions.map((o) => renderOption(o, true))}
-        {(popoverOptions.length > 0 || onReset) && (
-          <Disclosure
-            variant="secondary"
-            className="ml-auto"
-            panelClassName="right-0 flex w-max max-w-[min(20rem,calc(100vw-2rem))] min-w-[260px] flex-col gap-sm p-md"
-            label={
-              <>
-                <Icon name="tune" size={16} />
-                Options
-                <Icon name="keyboard_arrow_down" size={16} />
-              </>
-            }
-          >
-            {popoverOptions.map((o) => renderOption(o, false))}
-            {onReset && (
-              <>
-                <p className="text-body-sm text-on-surface-secondary">
-                  Clears input, output and editor undo history for this session.
-                </p>
-                <button
-                  type="button"
-                  className={buttonClass('secondary', 'sm')}
-                  onClick={() => {
-                    onReset();
-                    focusMainAction();
-                  }}
-                >
-                  Reset and discard undo history
-                </button>
-              </>
-            )}
-          </Disclosure>
-        )}
-      </div>
-
-      <StatusRegion>
-        {state.autoSuspended && (
-          <Message tone="warning" title="Automatic processing is paused for this large input">
-            Press “{config.processLabel}” to process it (automatic processing pauses above{' '}
-            {formatBytes(limits.softBytes)}).
-          </Message>
-        )}
-        {degraded && (
-          <Message
-            tone="info"
-            title="Syntax highlighting and undo history are off for this large input"
-          />
-        )}
-
-        {state.status === 'cancelled' && (
-          <Message tone="warning" title="Processing was cancelled">
-            The output below (if any) is out of date.
-          </Message>
-        )}
-        {warnings.length > 0 && state.status === 'success' && (
-          <Message
-            tone="warning"
-            title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
-            actions={
-              config.acceptOutputLabel &&
-              exportable &&
-              state.output !== null &&
-              warnings.some((w) => w.code === 'REPAIR_APPLIED') ? (
-                <button
-                  type="button"
-                  className={buttonClass('secondary', 'sm')}
-                  data-action="accept-repaired"
-                  onClick={() => {
-                    const text = state.output;
-                    if (text === null) return;
-                    editorIn.current?.applyEdits([
-                      { from: 0, to: editorIn.current.getText().length, insert: text },
-                    ]);
-                    controller.process();
-                    editorIn.current?.focus();
-                    notify('info', 'Applied repaired JSON to input. Use Undo to revert.');
-                  }}
-                >
-                  {config.acceptOutputLabel}
-                </button>
-              ) : undefined
-            }
-          >
-            <ul className="list-disc pl-lg">
-              {warnings.map((w, i) => (
-                <li key={`${w.code}-${i}`}>
-                  {w.message}{' '}
-                  <button type="button" className="underline" onClick={() => jump(w)}>
-                    Line {w.line}, col {w.column}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Message>
-        )}
-        {infos.length > 0 && state.status === 'success' && (
-          <Message
-            tone="info"
-            title={`${infos.length} change${infos.length === 1 ? '' : 's'} / notice${infos.length === 1 ? '' : 's'}`}
-          >
-            <ul className="list-disc pl-lg">
-              {infos.map((info, i) => (
-                <li key={`${info.code}-${i}`}>
-                  {info.message}{' '}
-                  <button type="button" className="underline" onClick={() => jump(info)}>
-                    Line {info.line}, col {info.column}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Message>
-        )}
-      </StatusRegion>
-
-      {state.status === 'invalid' && firstError && (
-        <Message
-          tone="error"
-          role="alert"
-          title={`Error at line ${firstError.line}, column ${firstError.column}`}
-          actions={
+          {onReset && !isDesktop && !ownExport && (
             <>
+              <ToolbarButton
+                variant="secondary"
+                iconOnPhone
+                icon="content_copy"
+                onClick={() => void copy()}
+                disabled={!copyable}
+                reason={copyReason}
+              >
+                {copyLabel}
+              </ToolbarButton>
+              <ToolbarButton
+                variant="secondary"
+                iconOnPhone
+                icon="download"
+                onClick={download}
+                disabled={!exportable}
+                reason={exportReason}
+              >
+                Download
+              </ToolbarButton>
+            </>
+          )}
+          {processing && (
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                controller.cancel();
+                focusMainAction();
+              }}
+              data-action="cancel"
+            >
+              <Icon name="close" size={18} />
+              Cancel
+            </button>
+          )}
+          {(isDesktop || !hasOptions) && (
+            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+              <input
+                type="checkbox"
+                className="cdt-switch"
+                checked={state.auto}
+                onChange={(e) => setAuto(e.target.checked)}
+              />
+              <span>Auto-process on input</span>
+            </label>
+          )}
+          {hasPanel && (
+            <span className="ml-auto">
+              <ToolbarButton icon="tune" onClick={() => setPanelOpen((open) => !open)}>
+                {panelOpen ? 'Hide settings' : 'Show settings'}
+              </ToolbarButton>
+            </span>
+          )}
+          {hasBar && (
+            <span className="ml-auto">
+              <ResetOptions options={config.options} values={optionValues} onReset={resetOptions} />
+            </span>
+          )}
+        </div>
+        {hasBar && (
+          <div className="bg-surface-secondary">
+            <OptionsBar {...optionProps} />
+          </div>
+        )}
+
+        <StatusRegion>
+          {state.autoSuspended && (
+            <Message tone="warning" title="Automatic processing is paused for this large input">
+              Press “{config.processLabel}” to process it (automatic processing pauses above{' '}
+              {formatBytes(limits.softBytes)}).
+            </Message>
+          )}
+          {degraded && (
+            <Message
+              tone="info"
+              title="Syntax highlighting and undo history are off for this large input"
+            />
+          )}
+
+          {state.status === 'cancelled' && (
+            <Message tone="warning" title="Processing was cancelled">
+              The output below (if any) is out of date.
+            </Message>
+          )}
+          {warnings.length > 0 && state.status === 'success' && (
+            <Message
+              tone="warning"
+              title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
+              actions={
+                config.acceptOutputLabel &&
+                exportable &&
+                state.output !== null &&
+                warnings.some((w) => w.code === 'REPAIR_APPLIED') ? (
+                  <button
+                    type="button"
+                    className={buttonClass('secondary', 'sm')}
+                    data-action="accept-repaired"
+                    onClick={() => {
+                      const text = state.output;
+                      if (text === null) return;
+                      editorIn.current?.applyEdits([
+                        { from: 0, to: editorIn.current.getText().length, insert: text },
+                      ]);
+                      controller.process();
+                      editorIn.current?.focus();
+                      notify('info', 'Applied repaired JSON to input. Use Undo to revert.');
+                    }}
+                  >
+                    {config.acceptOutputLabel}
+                  </button>
+                ) : undefined
+              }
+            >
+              <ul className="list-disc pl-lg">
+                {warnings.map((w, i) => (
+                  <li key={`${w.code}-${i}`}>
+                    {w.message}{' '}
+                    <button type="button" className="underline" onClick={() => jump(w)}>
+                      Line {w.line}, col {w.column}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Message>
+          )}
+          {infos.length > 0 && state.status === 'success' && (
+            <Message
+              tone="info"
+              title={`${infos.length} change${infos.length === 1 ? '' : 's'} / notice${infos.length === 1 ? '' : 's'}`}
+            >
+              <ul className="list-disc pl-lg">
+                {infos.map((info, i) => (
+                  <li key={`${info.code}-${i}`}>
+                    {info.message}{' '}
+                    <button type="button" className="underline" onClick={() => jump(info)}>
+                      Line {info.line}, col {info.column}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Message>
+          )}
+        </StatusRegion>
+
+        {state.status === 'invalid' && firstError && (
+          <Message
+            tone="error"
+            role="alert"
+            title={`Error at line ${firstError.line}, column ${firstError.column}`}
+            actions={
+              <>
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  onClick={() => jump(firstError)}
+                >
+                  Jump to line {firstError.line}, col {firstError.column}
+                </button>
+                {firstError.fix && (
+                  <button
+                    type="button"
+                    className={buttonClass('secondary', 'sm')}
+                    onClick={() => applyFix(firstError)}
+                  >
+                    {firstError.fix.label} (undoable)
+                  </button>
+                )}
+              </>
+            }
+          >
+            {firstError.message}
+          </Message>
+        )}
+        {state.status === 'failed' && state.failure && (
+          <Message
+            tone="error"
+            role="alert"
+            title="Processing failed"
+            actions={
               <button
                 type="button"
                 className={buttonClass('secondary', 'sm')}
-                onClick={() => jump(firstError)}
-              >
-                Jump to line {firstError.line}, col {firstError.column}
-              </button>
-              {firstError.fix && (
-                <button
-                  type="button"
-                  className={buttonClass('secondary', 'sm')}
-                  onClick={() => applyFix(firstError)}
-                >
-                  {firstError.fix.label} (undoable)
-                </button>
-              )}
-            </>
-          }
-        >
-          {firstError.message}
-        </Message>
-      )}
-      {state.status === 'failed' && state.failure && (
-        <Message
-          tone="error"
-          role="alert"
-          title="Processing failed"
-          actions={
-            <button
-              type="button"
-              className={buttonClass('secondary', 'sm')}
-              onClick={() => {
-                runNow();
-                focusMainAction();
-              }}
-            >
-              Try again
-            </button>
-          }
-        >
-          {state.failure.message}
-        </Message>
-      )}
-      <div
-        role="status"
-        data-notice={notice?.tone}
-        className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
-      >
-        {notice?.text}
-      </div>
-
-      <PanelTabs
-        active={tab}
-        onChange={setTab}
-        inputLabel={config.inputLabel}
-        outputLabel={config.outputLabel}
-      />
-
-      <div
-        ref={gridRef}
-        className="grid grid-cols-1 gap-md lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)] lg:gap-0"
-        data-panels
-      >
-        <div
-          {...panelRole}
-          {...(isDesktop
-            ? { 'aria-label': config.inputLabel }
-            : { id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' })}
-          className={`${panelBase} ${hideInactive('input')} ${dragOver ? 'outline-2 outline-primary' : ''}`}
-          onDragOver={(e) => {
-            if (e.dataTransfer.types.includes('Files')) {
-              e.preventDefault();
-              setDragOver(true);
-            }
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDropCapture={(e) => {
-            const file = e.dataTransfer.files[0];
-            if (!file) return;
-            e.preventDefault();
-            e.stopPropagation(); // keep CodeMirror's own file-drop handler (no size check) out of it
-            setDragOver(false);
-            void readFile(file);
-          }}
-          data-panel="input"
-        >
-          <div className={toolbar}>
-            <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
-              {config.inputLabel}
-            </span>
-            <ToolbarButton icon="content_paste" onClick={() => void paste()}>
-              Paste
-            </ToolbarButton>
-            <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-              Upload
-            </ToolbarButton>
-            <ToolbarButton icon="description" onClick={() => loadText(config.sampleInput)}>
-              Sample
-            </ToolbarButton>
-            <ToolbarButton
-              compact
-              icon="delete"
-              onClick={() => {
-                const hadBinary = clearBinaryFile();
-                setUploadedName(undefined);
-                const wasEmptyText = (editorIn.current?.getText().length ?? 0) === 0;
-                editorIn.current?.setText('');
-                if (hadBinary && wasEmptyText) controller.edit({ length: 0 });
-                editorIn.current?.focus();
-              }}
-              disabled={state.isEmpty && !binaryFile}
-              reason="the input is already empty"
-            >
-              Clear
-            </ToolbarButton>
-            {onReset ? (
-              <Disclosure
-                variant="ghost"
-                panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
-                label={
-                  <>
-                    <Icon name="history" size={16} />
-                    <span className="lg:max-xl:sr-only">History</span>
-                  </>
-                }
-              >
-                {historyButtons}
-              </Disclosure>
-            ) : (
-              historyButtons
-            )}
-            <ToolbarButton
-              compact
-              icon="wrap_text"
-              pressed={wrapInput}
-              onClick={() => setWrapInput((w) => !w)}
-            >
-              Wrap
-            </ToolbarButton>
-            <input
-              ref={fileRef}
-              type="file"
-              accept={config.accept}
-              className="sr-only"
-              tabIndex={-1}
-              aria-label={`Upload a file into ${config.inputLabel}`}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = ''; // allow re-selecting the same file
-                if (file) void readFile(file);
-              }}
-            />
-          </div>
-          <div className={`relative overflow-hidden rounded-b-md ${editorHeight}`}>
-            {binaryFile && (
-              <div
-                role="region"
-                aria-label="Loaded binary file"
-                data-binary-input
-                className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
-              >
-                <p className="font-mono text-mono-sm text-on-surface">
-                  File loaded: <strong>{binaryFile.name}</strong> (
-                  {formatBytes(binaryFile.bytes.length)} ·{' '}
-                  {binaryFile.bytes.length.toLocaleString('en-US')} raw bytes)
-                </p>
-                {config.renderBinaryInput?.(binaryFile.bytes) ?? (
-                  <p className="text-body-sm text-on-surface-secondary">
-                    Encoding raw uploaded bytes verbatim without UTF-8 decoding, BOM stripping, or
-                    newline changes. Click Clear or Sample to return to text input.
-                  </p>
-                )}
-              </div>
-            )}
-            <div className={binaryFile ? 'hidden' : 'h-full'}>
-              <CodeEditor
-                ref={editorIn}
-                errorOffset={firstError?.offset}
-                label={config.inputLabel}
-                language={config.languageForOptions?.(optionValues) ?? config.language}
-                wrap={wrapInput}
-                dark={dark}
-                placeholder={config.inputPlaceholder}
-                highlightMaxChars={limits.highlightMaxChars}
-                onChange={(info) => {
-                  if (binaryFile === null) controller.edit(info);
+                onClick={() => {
+                  runNow();
+                  focusMainAction();
                 }}
-                onCursor={setCursor}
-                onHistory={setHistory}
-                onSubmit={runNow}
-                onDegraded={setDegraded}
-              />
-            </div>
-          </div>
+              >
+                Try again
+              </button>
+            }
+          >
+            {state.failure.message}
+          </Message>
+        )}
+        <div
+          role="status"
+          data-notice={notice?.tone}
+          className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
+        >
+          {notice?.text}
         </div>
 
-        <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+        <PanelTabs
+          active={tab}
+          onChange={setTab}
+          inputLabel={config.inputLabel}
+          outputLabel={config.outputLabel}
+        />
+        {hasOptions && !isDesktop && (
+          <div>
+            <SettingsSheet {...optionProps} onReset={resetOptions}>
+              <div className="flex items-center justify-between gap-md border-b border-border px-md py-sm">
+                <span className="flex min-w-0 flex-col text-label-lg text-on-surface">
+                  <label htmlFor="ws-auto">Auto-process on input</label>
+                  <span id="ws-auto-hint" className="text-body-sm text-on-surface-secondary">
+                    Runs shortly after you stop typing.
+                  </span>
+                </span>
+                <input
+                  id="ws-auto"
+                  type="checkbox"
+                  className="cdt-switch"
+                  aria-describedby="ws-auto-hint"
+                  checked={state.auto}
+                  onChange={(e) => setAuto(e.target.checked)}
+                />
+              </div>
+            </SettingsSheet>
+          </div>
+        )}
+
+        <div className="flex">
+          <div
+            ref={gridRef}
+            className="grid min-w-0 flex-1 grid-cols-1 gap-md lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)] lg:gap-0"
+            data-panels
+          >
+            <div
+              {...panelRole}
+              {...(isDesktop
+                ? { 'aria-label': config.inputLabel }
+                : { id: 'ws-panel-input', 'aria-labelledby': 'ws-tab-input' })}
+              className={`${panelBase} ${hideInactive('input')} ${dragOver ? 'outline-2 outline-primary' : ''}`}
+              onDragOver={(e) => {
+                if (e.dataTransfer.types.includes('Files')) {
+                  e.preventDefault();
+                  setDragOver(true);
+                }
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDropCapture={(e) => {
+                const file = e.dataTransfer.files[0];
+                if (!file) return;
+                e.preventDefault();
+                e.stopPropagation(); // keep CodeMirror's own file-drop handler (no size check) out of it
+                setDragOver(false);
+                void readFile(file);
+              }}
+              data-panel="input"
+            >
+              <div className={toolbar}>
+                <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
+                  {config.inputLabel}
+                </span>
+                <ToolbarButton icon="content_paste" onClick={() => void paste()}>
+                  Paste
+                </ToolbarButton>
+                <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
+                  Upload
+                </ToolbarButton>
+                <ToolbarButton icon="description" onClick={() => loadText(config.sampleInput)}>
+                  Sample
+                </ToolbarButton>
+                <ToolbarButton
+                  compact
+                  icon="delete"
+                  onClick={() => {
+                    const hadBinary = clearBinaryFile();
+                    setUploadedName(undefined);
+                    const wasEmptyText = (editorIn.current?.getText().length ?? 0) === 0;
+                    editorIn.current?.setText('');
+                    if (hadBinary && wasEmptyText) controller.edit({ length: 0 });
+                    editorIn.current?.focus();
+                  }}
+                  disabled={state.isEmpty && !binaryFile}
+                  reason="the input is already empty"
+                >
+                  Clear
+                </ToolbarButton>
+                {onReset ? (
+                  <Disclosure
+                    variant="ghost"
+                    panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
+                    label={
+                      <>
+                        <Icon name="history" size={16} />
+                        <span className="lg:max-xl:sr-only lg:@max-[35rem]:sr-only">History</span>
+                      </>
+                    }
+                  >
+                    {historyButtons}
+                    <ToolbarButton
+                      icon="delete"
+                      onClick={() => {
+                        onReset();
+                        focusMainAction();
+                      }}
+                    >
+                      Clear all and history
+                    </ToolbarButton>
+                  </Disclosure>
+                ) : (
+                  historyButtons
+                )}
+                <ToolbarButton
+                  compact
+                  icon="wrap_text"
+                  pressed={wrapInput}
+                  onClick={() => setWrapInput((w) => !w)}
+                >
+                  Wrap
+                </ToolbarButton>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept={config.accept}
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-label={`Upload a file into ${config.inputLabel}`}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = ''; // allow re-selecting the same file
+                    if (file) void readFile(file);
+                  }}
+                />
+              </div>
+              <div className={`relative overflow-hidden rounded-b-md ${editorHeight}`}>
+                {binaryFile && (
+                  <div
+                    role="region"
+                    aria-label="Loaded binary file"
+                    data-binary-input
+                    className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
+                  >
+                    <p className="font-mono text-mono-sm text-on-surface">
+                      File loaded: <strong>{binaryFile.name}</strong> (
+                      {formatBytes(binaryFile.bytes.length)} ·{' '}
+                      {binaryFile.bytes.length.toLocaleString('en-US')} raw bytes)
+                    </p>
+                    {config.renderBinaryInput?.(binaryFile.bytes) ?? (
+                      <p className="text-body-sm text-on-surface-secondary">
+                        Encoding raw uploaded bytes verbatim without UTF-8 decoding, BOM stripping,
+                        or newline changes. Click Clear or Sample to return to text input.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <div className={binaryFile ? 'hidden' : 'h-full'}>
+                  <CodeEditor
+                    ref={editorIn}
+                    errorOffset={firstError?.offset}
+                    label={config.inputLabel}
+                    language={config.languageForOptions?.(optionValues) ?? config.language}
+                    wrap={wrapInput}
+                    dark={dark}
+                    placeholder={config.inputPlaceholder}
+                    highlightMaxChars={limits.highlightMaxChars}
+                    onChange={(info) => {
+                      if (binaryFile === null) controller.edit(info);
+                    }}
+                    onCursor={setCursor}
+                    onHistory={setHistory}
+                    onSubmit={runNow}
+                    onDegraded={setDegraded}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+
+            <div
+              {...panelRole}
+              {...(isDesktop
+                ? { 'aria-label': config.outputLabel }
+                : { id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' })}
+              className={`${panelBase} ${hideInactive('output')}`}
+              data-panel="output"
+            >
+              <div className={toolbar}>
+                <div className="flex flex-1 items-center gap-sm">
+                  {config.outputView && !ownExport ? (
+                    <div role="group" aria-label="Show the result as" className="flex gap-xs">
+                      {[true, false].map((asView) => (
+                        <button
+                          key={String(asView)}
+                          type="button"
+                          aria-pressed={showView === asView}
+                          onClick={() => setShowView(asView)}
+                          className={buttonClass(showView === asView ? 'secondary' : 'ghost', 'sm')}
+                        >
+                          {asView ? config.outputView?.label : config.outputView?.textLabel}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
+                        {config.outputLabel}
+                      </span>
+                      {!ownExport && (
+                        <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
+                          Read-only
+                        </span>
+                      )}
+                    </>
+                  )}
+                  {stale && <StaleBadge />}
+                </div>
+                {(!onReset || isDesktop) && !ownExport && (
+                  <>
+                    <ToolbarButton
+                      icon="content_copy"
+                      variant="secondary"
+                      onClick={() => void copy()}
+                      disabled={!copyable}
+                      reason={copyReason}
+                    >
+                      {copyLabel}
+                    </ToolbarButton>
+                    <ToolbarButton
+                      icon="download"
+                      variant="secondary"
+                      onClick={download}
+                      disabled={!exportable}
+                      reason={exportReason}
+                    >
+                      Download
+                    </ToolbarButton>
+                  </>
+                )}
+                {config.outputMode !== 'report' && !isBinaryOutput && !view && (
+                  <ToolbarButton
+                    compact
+                    icon="wrap_text"
+                    pressed={wrapOutput}
+                    onClick={() => setWrapOutput((w) => !w)}
+                  >
+                    Wrap
+                  </ToolbarButton>
+                )}
+                <ToolbarButton
+                  compact
+                  icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
+                  pressed={expanded}
+                  onClick={() => setExpanded((x) => !x)}
+                >
+                  {expanded ? 'Collapse' : 'Expand'}
+                </ToolbarButton>
+              </div>
+              <div
+                className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
+                data-output-wrap
+              >
+                {binaryOutputData ? (
+                  <div
+                    role="region"
+                    aria-label={config.outputLabel}
+                    data-binary-output
+                    className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
+                  >
+                    <p className="font-mono text-mono-sm text-on-surface">
+                      Binary data ({formatBytes(binaryOutputData.length)} ·{' '}
+                      {binaryOutputData.length.toLocaleString('en-US')} bytes)
+                    </p>
+                    {config.renderBinaryOutput?.(state.outputData) ?? (
+                      <p className="text-body-sm text-on-surface-secondary">
+                        Decoded bytes are not valid UTF-8 text. Binary payloads and images are never
+                        rendered or previewed for security. Use Download to save the raw bytes as a
+                        file.
+                      </p>
+                    )}
+                  </div>
+                ) : omitLargePreview ? (
+                  <p className="p-md text-body-md">
+                    The output exceeds the preview limit. Copy or download the full result after
+                    processing.
+                  </p>
+                ) : view ? (
+                  <div
+                    role="region"
+                    // Scrolls when long, so it must be reachable by keyboard (Safari does not do this itself).
+                    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                    tabIndex={0}
+                    aria-label={view.regionLabel}
+                    data-output-view
+                    className="h-full overflow-auto bg-surface p-lg text-body-md text-on-surface"
+                  >
+                    {state.outputData === null ? (
+                      <p className="text-body-sm text-on-surface-muted">
+                        {config.outputPlaceholder}
+                      </p>
+                    ) : (
+                      view.render(state.outputData, uploadedName)
+                    )}
+                  </div>
+                ) : config.outputMode === 'report' ? (
+                  <div
+                    role="region"
+                    // Scrolls when long, so it must be reachable by keyboard (Safari does not do this itself).
+                    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                    tabIndex={0}
+                    aria-label={config.outputLabel}
+                    data-report-output
+                    className="h-full overflow-y-auto p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap text-on-editor"
+                  >
+                    {state.output ??
+                      (state.status === 'invalid'
+                        ? `Invalid input — see the error banner above for line, column, and location jump.${
+                            config.language === 'json'
+                              ? '\nNote: RFC 8259 syntax validation only (does not validate against JSON Schema).'
+                              : ''
+                          }`
+                        : config.outputPlaceholder)}
+                  </div>
+                ) : (
+                  <CodeEditor
+                    label={config.outputLabel}
+                    language={
+                      config.outputLanguage ??
+                      config.languageForOptions?.(optionValues) ??
+                      config.language
+                    }
+                    readOnly
+                    wrap={wrapOutput}
+                    dark={dark}
+                    placeholder={
+                      state.status === 'invalid'
+                        ? 'Fix the input error to generate output.'
+                        : config.outputPlaceholder
+                    }
+                    highlightMaxChars={limits.highlightMaxChars}
+                    value={state.output ?? ''}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+          {hasPanel && panelOpen && (
+            <OptionsPanel {...optionProps} onReset={resetOptions} fitEditors />
+          )}
+        </div>
 
         <div
-          {...panelRole}
-          {...(isDesktop
-            ? { 'aria-label': config.outputLabel }
-            : { id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' })}
-          className={`${panelBase} ${hideInactive('output')}`}
-          data-panel="output"
+          className="flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border bg-surface-secondary px-md py-sm"
+          data-status-bar
         >
-          <div className={toolbar}>
-            <div className="flex flex-1 items-center gap-sm">
-              {config.outputView && !ownExport ? (
-                <div role="group" aria-label="Show the result as" className="flex gap-xs">
-                  {[true, false].map((asView) => (
-                    <button
-                      key={String(asView)}
-                      type="button"
-                      aria-pressed={showView === asView}
-                      onClick={() => setShowView(asView)}
-                      className={buttonClass(showView === asView ? 'secondary' : 'ghost', 'sm')}
-                    >
-                      {asView ? config.outputView?.label : config.outputView?.textLabel}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <>
-                  <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
-                    {config.outputLabel}
-                  </span>
-                  {!ownExport && (
-                    <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
-                      Read-only
-                    </span>
-                  )}
-                </>
-              )}
-              {stale && <StaleBadge />}
-            </div>
-            {(!onReset || isDesktop) && !ownExport && (
-              <>
-                <ToolbarButton
-                  icon="content_copy"
-                  onClick={() => void copy()}
-                  disabled={!copyable}
-                  reason={copyReason}
-                >
-                  {copyLabel}
-                </ToolbarButton>
-                <ToolbarButton
-                  icon="download"
-                  onClick={download}
-                  disabled={!exportable}
-                  reason={exportReason}
-                >
-                  Download
-                </ToolbarButton>
-              </>
-            )}
-            {config.outputMode !== 'report' && !isBinaryOutput && !view && (
-              <ToolbarButton
-                compact
-                icon="wrap_text"
-                pressed={wrapOutput}
-                onClick={() => setWrapOutput((w) => !w)}
-              >
-                Wrap
-              </ToolbarButton>
-            )}
-            <ToolbarButton
-              compact
-              icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
-              pressed={expanded}
-              onClick={() => setExpanded((x) => !x)}
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <span
+              className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm ${badgeTones[badge.tone]}`}
+              data-badge
             >
-              {expanded ? 'Collapse' : 'Expand'}
-            </ToolbarButton>
+              <Icon name={badge.icon} size={14} />
+              {badge.text}
+            </span>
           </div>
-          <div
-            className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
-            data-output-wrap
+          {processing && state.progress && state.progress.total > 0 && (
+            <progress
+              aria-label="Processing progress"
+              className="h-2 w-32"
+              value={state.progress.done}
+              max={state.progress.total}
+            />
+          )}
+          <dl
+            className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${statsClass}`}
+            data-stats
           >
-            {binaryOutputData ? (
-              <div
-                role="region"
-                aria-label={config.outputLabel}
-                data-binary-output
-                className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
-              >
-                <p className="font-mono text-mono-sm text-on-surface">
-                  Binary data ({formatBytes(binaryOutputData.length)} ·{' '}
-                  {binaryOutputData.length.toLocaleString('en-US')} bytes)
-                </p>
-                {config.renderBinaryOutput?.(state.outputData) ?? (
-                  <p className="text-body-sm text-on-surface-secondary">
-                    Decoded bytes are not valid UTF-8 text. Binary payloads and images are never
-                    rendered or previewed for security. Use Download to save the raw bytes as a
-                    file.
-                  </p>
-                )}
-              </div>
-            ) : omitLargePreview ? (
-              <p className="p-md text-body-md">
-                The output exceeds the preview limit. Copy or download the full result after
-                processing.
-              </p>
-            ) : view ? (
-              <div
-                role="region"
-                // Scrolls when long, so it must be reachable by keyboard (Safari does not do this itself).
-                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
-                tabIndex={0}
-                aria-label={view.regionLabel}
-                data-output-view
-                className="h-full overflow-auto bg-surface p-lg text-body-md text-on-surface"
-              >
-                {state.outputData === null ? (
-                  <p className="text-body-sm text-on-surface-muted">{config.outputPlaceholder}</p>
-                ) : (
-                  view.render(state.outputData, uploadedName)
-                )}
-              </div>
-            ) : config.outputMode === 'report' ? (
-              <div
-                role="region"
-                // Scrolls when long, so it must be reachable by keyboard (Safari does not do this itself).
-                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
-                tabIndex={0}
-                aria-label={config.outputLabel}
-                data-report-output
-                className="h-full overflow-y-auto p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap text-on-editor"
-              >
-                {state.output ??
-                  (state.status === 'invalid'
-                    ? `Invalid input — see the error banner above for line, column, and location jump.${
-                        config.language === 'json'
-                          ? '\nNote: RFC 8259 syntax validation only (does not validate against JSON Schema).'
-                          : ''
-                      }`
-                    : config.outputPlaceholder)}
-              </div>
-            ) : (
-              <CodeEditor
-                label={config.outputLabel}
-                language={
-                  config.outputLanguage ??
-                  config.languageForOptions?.(optionValues) ??
-                  config.language
-                }
-                readOnly
-                wrap={wrapOutput}
-                dark={dark}
-                placeholder={
-                  state.status === 'invalid'
-                    ? 'Fix the input error to generate output.'
-                    : config.outputPlaceholder
-                }
-                highlightMaxChars={limits.highlightMaxChars}
-                value={state.output ?? ''}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border bg-surface-secondary px-md py-sm"
-        data-status-bar
-      >
-        <div role="status" aria-live="polite" aria-atomic="true">
-          <span
-            className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm ${badgeTones[badge.tone]}`}
-            data-badge
-          >
-            <Icon name={badge.icon} size={14} />
-            {badge.text}
-          </span>
-        </div>
-        {processing && state.progress && state.progress.total > 0 && (
-          <progress
-            aria-label="Processing progress"
-            className="h-2 w-32"
-            value={state.progress.done}
-            max={state.progress.total}
-          />
-        )}
-        <dl
-          className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${statsClass}`}
-          data-stats
-        >
-          <div className="flex gap-xs">
-            <dt>Input:</dt>
-            <dd>
-              {binaryFile
-                ? renderBytes(binaryFile.bytes.length)
-                : state.isEmpty
-                  ? '0 B'
-                  : state.stats
-                    ? renderBytes(state.stats.inputBytes)
-                    : '—'}
-            </dd>
-          </div>
-          {config.outputMode !== 'report' && !ownExport && (
-            <>
-              <div className="flex gap-xs">
-                <dt>Output:</dt>
-                <dd>
-                  {state.isEmpty
+            <div className="flex gap-xs">
+              <dt>Input:</dt>
+              <dd>
+                {binaryFile
+                  ? renderBytes(binaryFile.bytes.length)
+                  : state.isEmpty
                     ? '0 B'
-                    : state.stats?.outputBytes != null
-                      ? renderBytes(state.stats.outputBytes)
+                    : state.stats
+                      ? renderBytes(state.stats.inputBytes)
                       : '—'}
-                </dd>
-              </div>
-              {state.stats?.savedBytes != null && state.stats.savedPercent != null && (
+              </dd>
+            </div>
+            {config.outputMode !== 'report' && !ownExport && (
+              <>
                 <div className="flex gap-xs">
-                  <dt>{state.stats.savedBytes >= 0 ? 'Saved:' : 'Larger by:'}</dt>
+                  <dt>Output:</dt>
                   <dd>
-                    {renderBytes(Math.abs(state.stats.savedBytes))} (
-                    {formatPercent(Math.abs(state.stats.savedPercent))})
+                    {state.isEmpty
+                      ? '0 B'
+                      : state.stats?.outputBytes != null
+                        ? renderBytes(state.stats.outputBytes)
+                        : '—'}
                   </dd>
                 </div>
-              )}
-            </>
-          )}
-          {state.stats && (
-            <div className="flex gap-xs">
-              <dt>Time:</dt>
-              <dd>{formatDuration(state.stats.durationMs)}</dd>
-            </div>
-          )}
-        </dl>
-        <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
-          Ln {cursor.line}, Col {cursor.column}
-        </span>
+                {state.stats?.savedBytes != null && state.stats.savedPercent != null && (
+                  <div className="flex gap-xs">
+                    <dt>{state.stats.savedBytes >= 0 ? 'Saved:' : 'Larger by:'}</dt>
+                    <dd>
+                      {renderBytes(Math.abs(state.stats.savedBytes))} (
+                      {formatPercent(Math.abs(state.stats.savedPercent))})
+                    </dd>
+                  </div>
+                )}
+              </>
+            )}
+            {state.stats && (
+              <div className="flex gap-xs">
+                <dt>Time:</dt>
+                <dd>{formatDuration(state.stats.durationMs)}</dd>
+              </div>
+            )}
+          </dl>
+          <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
+            Ln {cursor.line}, Col {cursor.column}
+          </span>
+        </div>
       </div>
 
       <WorkspaceFooter dataHandlingHref={config.dataHandlingHref} />

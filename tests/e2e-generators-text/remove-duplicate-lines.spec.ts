@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting, switchSetting } from '../support/settings';
 
 test('remove-duplicate-lines: options, notes, download, 320 px and axe', async ({ page }) => {
   test.setTimeout(40_000);
@@ -32,11 +33,9 @@ test('remove-duplicate-lines: options, notes, download, 320 px and axe', async (
   await expect(ws).toContainText('1 line removed, 3 lines left.');
   expect(await violations()).toEqual([]);
 
-  await page.locator('summary', { hasText: 'Options' }).click();
-  await page.getByLabel('Ignore upper and lower case').check();
-  await page.getByLabel('Trim spaces').check();
-  // Desktop shows this choice in the toolbar, phones under Options.
-  await page.getByRole('combobox', { name: 'Sort' }).selectOption('asc');
+  await switchSetting(page, 'Ignore case');
+  await switchSetting(page, 'Trim spaces');
+  await chooseSetting(page, 'Sort', 'asc');
   expect(await run()).toBe('item 2\nitem 10\n');
 
   await page.setViewportSize({ width: 320, height: 700 });

@@ -1,4 +1,5 @@
 import { test, expect } from '../e2e/fixtures';
+import { clearAll } from '../support/settings';
 
 test('benchmark JSON Formatter across limits, nesting, output expansion and Unicode', async ({
   page,
@@ -62,8 +63,7 @@ test('benchmark JSON Formatter across limits, nesting, output expansion and Unic
       const res = await measureProcess();
       await expect(ws).toHaveAttribute('data-status', valid ? 'success' : 'invalid');
       const used = await heap();
-      await page.getByText('Options', { exact: true }).first().click();
-      await page.getByRole('button', { name: 'Reset and discard undo history' }).click();
+      await clearAll(page);
       await expect(ws).toHaveAttribute('data-status', 'empty');
       console.log(
         'FORMATTER_BENCH',

@@ -11,7 +11,7 @@ definition: |-
   It is cautious. A cell becomes a number only if JSON can hold the same digits, so 02139 and a 17-digit ID stay strings.
 steps:
   - Paste rows into Input CSV, or upload a .csv, .tsv or UTF-8 .txt file.
-  - Leave Delimiter on Detect automatically, or choose it yourself.
+  - Leave Delimiter on Auto-detect, or choose it yourself.
   - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read the warnings above the result, then copy or download the JSON.
 examples:
@@ -29,16 +29,16 @@ examples:
     note: 'The semicolon is detected from the first line. 3,5 stays a string because a JSON number needs a decimal point.'
 options:
   - name: Delimiter
-    description: Detect automatically looks at the first line. Choose comma, semicolon, tab or pipe if the result has a single column.
+    description: Auto-detect looks at the first line. Choose comma, semicolon, tab or pipe if the result has a single column.
   - name: Rows as
     description: Objects use the header names as keys. Arrays write each row, including the header, as a list.
   - name: Indentation
     description: 2 spaces, 4 spaces, or Compact for one line.
-  - name: First row is a header
+  - name: Header row
     description: On by default. When off, the keys are column_1, column_2 and so on.
-  - name: Detect numbers and booleans
+  - name: Detect types
     description: On by default. Turn it off to keep every cell as a string.
-  - name: Write empty cells as null
+  - name: Empty as null
     description: Off by default, which writes an empty string.
 errorReference:
   - code: CSV_UNTERMINATED_QUOTE
@@ -68,7 +68,7 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The JSON would be larger than 20 MiB. Header names repeat in every object, so try Compact or Arrays of values.'
+    description: 'The JSON would be larger than 20 MiB. Header names repeat in every object, so try Compact or Arrays.'
 faq:
   - question: Why did one of my numbers stay a string?
     answer: 'It has a leading zero or plus sign, more than 15 digits, an exponent such as 1e5, or a decimal comma. Spaces around a number also keep it a string.'
@@ -88,7 +88,7 @@ review:
 
 ## Check the types before you import
 
-Quotes in CSV do not mark a value as text: `"12"` and `12` both become a number. If a column such as an order number must always be a string, turn off **Detect numbers and booleans** and convert the other columns in your own code.
+Quotes in CSV do not mark a value as text: `"12"` and `12` both become a number. If a column such as an order number must always be a string, turn off **Detect types** and convert the other columns in your own code.
 
 A repeated header gets a number, as in `a (2)`, so that no column overwrites another.
 

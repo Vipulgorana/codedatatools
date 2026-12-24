@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting, fillSetting, switchSetting } from '../support/settings';
 
 const SHOTS = Boolean(process.env['CDT_SHOTS_17D']);
 
@@ -55,6 +56,8 @@ async function checkAccessibilityAndResponsive(
     await page.setViewportSize({ width: 1280, height: 900 });
   }
 
+  // From the top: halfway, the sticky header covers a link, which axe counts as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const axeRes = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -83,9 +86,9 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   await gotoAndAssertCsp(page, '/uuid-generator', 'UUID Generator');
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await expect(page.locator('[data-panel="output"] li')).toHaveCount(5);
-  await page.getByLabel('UUID version').selectOption('v7');
-  await page.getByLabel('Uppercase hex').check();
-  await page.getByLabel('Include hyphens').uncheck();
+  await chooseSetting(page, 'UUID version', 'v7');
+  await switchSetting(page, 'Uppercase hex');
+  await switchSetting(page, 'Include hyphens', false);
   await page.getByRole('button', { name: 'Regenerate UUIDs', exact: true }).click();
   const firstUuid = await page.locator('[data-panel="output"] li code').first().innerText();
   expect(firstUuid).toMatch(/^[0-9A-F]{12}7[0-9A-F]{3}[89AB][0-9A-F]{15}$/);
@@ -100,10 +103,10 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   const pwText = await page.locator('[data-panel="output"] li code').first().innerText();
   expect(pwText).toHaveLength(16);
   await checkAccessibilityAndResponsive(page, info.project.name, 'password-generator', pwDir);
-  await page.getByLabel(/Uppercase/).uncheck();
-  await page.getByLabel(/Lowercase/).uncheck();
-  await page.getByLabel(/Digits/).uncheck();
-  await page.getByLabel(/Symbols/).uncheck();
+  await switchSetting(page, /Uppercase/, false);
+  await switchSetting(page, /Lowercase/, false);
+  await switchSetting(page, /Digits/, false);
+  await switchSetting(page, /Symbols/, false);
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'invalid');
   await expect(page.getByRole('alert')).toBeVisible();
   if (SHOTS && info.project.name === 'chromium') {
@@ -114,8 +117,8 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   const rsDir = 'playwright-report/prompt-17/random-string-generator';
   if (SHOTS && info.project.name === 'chromium') mkdirSync(rsDir, { recursive: true });
   await gotoAndAssertCsp(page, '/random-string-generator', 'Random String Generator');
-  await page.getByLabel('Character set preset').selectOption('hex');
-  await page.getByLabel(/^Length/).fill('16');
+  await chooseSetting(page, 'Characters', 'hex');
+  await fillSetting(page, /^Length/, '16');
   await page.getByRole('button', { name: 'Regenerate Strings', exact: true }).click();
   const rsText = await page.locator('[data-panel="output"] li code').first().innerText();
   expect(rsText).toMatch(/^[0-9a-f]{16}$/);
@@ -130,7 +133,7 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   if (SHOTS && info.project.name === 'chromium') {
     await page.screenshot({ path: `${ccDir}/desktop-light-empty.png` });
   }
-  await expect(page.getByRole('checkbox', { name: /Auto-process/i })).not.toBeChecked();
+  await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
   await page.locator('input[type=file]').setInputFiles({
     name: 'ident.txt',
     mimeType: 'text/plain',

@@ -10,7 +10,7 @@ definition: |-
 
   How hard a string is to guess depends on both its length and the number of different characters.
 steps:
-  - Choose a preset, or Custom alphabet and type the characters.
+  - Choose a set under Characters, or Custom alphabet and type the characters.
   - Set Length and Count.
   - Select Regenerate Strings and read the entropy estimate.
   - Copy the list or download it as text.

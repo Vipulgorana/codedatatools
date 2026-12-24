@@ -31,7 +31,6 @@ export function UrlEncoder({ name, sample, slug }: { name: string; sample: strin
         id: 'mode',
         label: 'Mode',
         default: 'component',
-        inlineOnDesktop: true,
         choices: [
           { value: 'component', label: 'Component (encodeURIComponent)' },
           { value: 'full', label: 'Full URL (encodeURI)' },
@@ -40,7 +39,8 @@ export function UrlEncoder({ name, sample, slug }: { name: string; sample: strin
       {
         type: 'checkbox',
         id: 'plusForSpace',
-        label: 'Encode spaces as "+" (form query parameter style)',
+        label: 'Encode spaces as "+"',
+        hint: 'For receivers that expect form encoding.',
         default: false,
       },
     ],

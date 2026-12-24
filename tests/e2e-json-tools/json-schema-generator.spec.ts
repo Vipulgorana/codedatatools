@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { switchSetting } from '../support/settings';
 
 test('json-schema-generator: options, warnings, download, 320 px and axe', async ({ page }) => {
   test.setTimeout(40_000);
@@ -46,9 +47,8 @@ test('json-schema-generator: options, warnings, download, 320 px and axe', async
   });
   expect(await violations()).toEqual([]);
 
-  await page.locator('summary', { hasText: 'Options' }).click();
-  await page.getByLabel('Top-level list holds samples').check();
-  await page.getByLabel('Refuse unknown names').check();
+  await switchSetting(page, 'List holds samples');
+  await switchSetting(page, 'Refuse unknown names');
   await generate();
   expect((await save()).schema).toMatchObject({ type: 'object', additionalProperties: false });
 

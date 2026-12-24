@@ -1,6 +1,7 @@
 import { expect, test } from '../e2e/fixtures';
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { clearAll } from '../support/settings';
 
 /**
  * Reproducible 4x CPU-throttled Chromium benchmark suite for Prompt 14 (XML & SQL tools).
@@ -178,8 +179,7 @@ test('Prompt 14 reproducible 4x CPU-throttled XML & SQL benchmarks + bundle chec
       }, c.expected);
       walls.push(m.wallMs);
       drifts.push(m.maxDrift);
-      await page.getByText('Options', { exact: true }).first().click();
-      await page.getByRole('button', { name: 'Reset and discard undo history' }).click();
+      await clearAll(page);
       await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'empty');
     }
 

@@ -10,7 +10,7 @@ definition: |-
   Only the spacing changes. The tool does not sort keys, round long numbers or turn 1.00 into 1, which happens when you print JSON through JSON.parse and JSON.stringify in a browser console.
 steps:
   - Paste the JSON into Input JSON, or upload a .json file.
-  - Choose 2 spaces, 4 spaces or Tab. On a small screen this setting is under Options.
+  - Choose 2 spaces, 4 spaces or Tab. On a phone this is under Settings.
   - Select Format JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Copy the result, or download it. An uploaded user.json is saved as user.formatted.json.
 examples:

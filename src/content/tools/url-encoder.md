@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the value or address into Input text or URL.
   - Choose Component for one value, or Full URL for a whole address.
-  - Turn on the + option under Options if the receiver expects form encoding.
+  - Turn on Encode spaces as "+" if the receiver expects form encoding.
   - Select Encode URL, or press Ctrl+Enter (⌘+Enter on a Mac), and copy the result.
 examples:
   - title: A search term with symbols

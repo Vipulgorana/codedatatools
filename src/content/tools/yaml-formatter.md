@@ -12,7 +12,7 @@ definition: |-
   This formatter supports YAML 1.2 files with comments, anchors, aliases and multiple documents, but not custom tags such as !Ref. If it finds a syntax error, it shows the line and column. Correct the syntax error before formatting the file again.
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
-  - Pick 2 spaces or 4 spaces under Indent. The Preserve comments setting is in the Options menu, and on a small screen Indent is there too.
+  - 'Pick 2 spaces or 4 spaces under Indent. Turn Preserve # comments off to remove the comments. On a phone, both are under Settings.'
   - Select Format YAML, or press Ctrl+Enter on Windows and Linux or ⌘+Enter on a Mac.
   - If there is an error, use the Jump to line button to go to it. Otherwise read any warnings, then select Copy or Download.
 showExampleSizes: false

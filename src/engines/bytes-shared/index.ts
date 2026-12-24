@@ -242,7 +242,7 @@ export function decodeDigits(
           offset,
           'error',
           'BYTES_INVALID_UTF8',
-          `Byte ${(bad + 1).toLocaleString('en-US')} (${hex}) is not valid UTF-8 here, so the bytes are not UTF-8 text or some are missing. To see the rest, choose "Replace with �" in Options.`,
+          `Byte ${(bad + 1).toLocaleString('en-US')} (${hex}) is not valid UTF-8 here, so the bytes are not UTF-8 text or some are missing. To see the rest, choose "Replace with �" under Invalid bytes.`,
         ),
       );
     diagnostics.push(

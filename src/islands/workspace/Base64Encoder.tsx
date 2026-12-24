@@ -40,14 +40,19 @@ export function Base64Encoder({
         id: 'alphabet',
         label: 'Alphabet',
         default: 'standard',
-        inlineOnDesktop: true,
         choices: [
           { value: 'standard', label: 'Standard (+ /)' },
           { value: 'url-safe', label: 'URL-safe (- _)' },
         ],
       },
       { type: 'checkbox', id: 'padding', label: 'Include "=" padding', default: true },
-      { type: 'checkbox', id: 'lineWrap', label: 'Wrap at 76 characters (MIME)', default: false },
+      {
+        type: 'checkbox',
+        id: 'lineWrap',
+        label: 'Wrap at 76 characters',
+        hint: 'Adds line breaks, as email attachments (MIME) need.',
+        default: false,
+      },
     ],
     autoPreferenceKey: 'cdt:ws:' + slug,
   };

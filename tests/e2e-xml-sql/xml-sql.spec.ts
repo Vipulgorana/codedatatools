@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { chooseSetting } from '../support/settings';
 
 interface XmlSqlToolSpec {
   id: string;
@@ -223,11 +224,7 @@ test('SQL Server dialect formats and minifies a script with GO', async ({ page }
       mimeType: 'application/sql',
       buffer: Buffer.from(script),
     });
-    const dialect = ws.getByLabel('Dialect').first();
-    if (!(await dialect.isVisible())) {
-      await page.locator('summary', { hasText: 'Options' }).click();
-    }
-    await dialect.selectOption({ label: 'SQL Server' });
+    await chooseSetting(page, 'Dialect', { label: 'SQL Server' });
     await ws.getByRole('button', { name: action }).first().click();
     await expect(ws).toContainText(expected);
   }

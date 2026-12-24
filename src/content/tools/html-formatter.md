@@ -11,7 +11,7 @@ definition: |-
   The result is shown as text. Nothing in it is rendered or run.
 steps:
   - Paste markup into Input HTML, or upload an .html file.
-  - Choose the indentation, and set Attribute wrap width under Options if you want long tags split.
+  - Choose the indentation, and set Attribute wrap width if you want long tags split.
   - Select Format HTML, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Read any warnings about tags, then copy or download.
 examples:

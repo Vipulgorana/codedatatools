@@ -37,7 +37,8 @@ export function HtmlEntityDecoder({
       {
         type: 'checkbox',
         id: 'attributeContext',
-        label: 'Attribute value rules (preserve "&name=" without semicolon)',
+        label: 'Attribute value rules',
+        hint: 'Keeps &name= as written when the semicolon is missing.',
         default: false,
       },
     ],

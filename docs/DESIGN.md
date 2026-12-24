@@ -170,7 +170,7 @@ Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, 
 "Recent searches" stores **query strings typed into the palette** — these are user input; [P] do **not** persist them in v1 (privacy: queries could contain pasted data). Show recently used *tools* instead. Needs design confirmation (RISKS.md D7).
 
 ### 5.6 Tool workspace (desktop) [R screens 7, 9–12]
-Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Auto-process checkbox, Options disclosure) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
+Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Auto-process checkbox, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
 - Status bar [R]: badge (Waiting for input | Valid JSON | Invalid JSON (n errors)) · `Input: X B` · `Output: Y B` · `Saved: Z B (p%)` · cursor `Ln, Col`. Stitch dark screen shows "Time: 0.3 ms" — **[P] omit processing time in v1**, or show only a measured `performance.now()` value; never a fixed string (AGENTS R6).
 - Error banner [R screen 11]: `role="alert"`, error-container, "Syntax error at Line 6, Column 18 — Trailing comma", explanation, actions **Jump to Line 6, Col 18** and **Remove trailing comma (with undo)**.
 - Empty state [R screen 10]: "Waiting for input", 0 B stats, editor placeholder.
@@ -178,8 +178,18 @@ Order: breadcrumb → H1 + short description + Favorite + Share → action bar (
 
 Founder-approved D4 supersedes the options in the exports. Start with manual processing, input wrap off, output wrap on and line numbers on. Remember explicit auto-process changes only. Preserve Unicode and escapes exactly.
 
+### 5.6a Tool options and the joined card [founder-approved 2026-12-24, ADR-061]
+Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this.
+- **One card.** Action bar, options, messages, editors and status bar are one bordered card (`.cdt-card`) with hairlines between them. The editors meet at one line with a grip for resizing.
+- **Three or more options, wide screen (≥1280 px; generators ≥1024 px):** a 264 px panel right of the editors. Dropdowns and fields come first, then the switches, each with its explanation in view. "Hide settings" in the action bar gives the editors the full width; the same button brings the panel back and keeps focus.
+- **One or two options, or a screen of 1024–1279 px:** one row under the action bar. The explanation opens from an info button on hover, focus or tap, and closes with Escape.
+- **Below 1024 px:** a Settings row above the editor shows the current choices and opens a sheet from the bottom (native `<dialog>`). It holds the Auto-process switch, every option with its explanation, and Reset options.
+- **Controls.** Yes/no options are switches (a real checkbox, drawn by `.cdt-switch`). Dropdowns are native selects (`Select` in `OptionsBar.tsx`).
+- **Reset options** restores the defaults and keeps the input. Clearing the input together with its undo history is "Clear all and history" in the History menu.
+- **Labels** have three words or fewer where possible. The rest goes in `hint`, one sentence.
+
 ### 5.7 Tool workspace (mobile) [R screen 8]
-Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Download) → Auto-process + Options → Input/Output tabs → editor with compact toolbar → stats → local note → ad (320×100 label) → related tools → full documentation (same as desktop, not shortened) → footer.
+Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Download) → Input/Output tabs → Settings row (§5.6a) → editor with compact toolbar → stats → local note → ad (320×100 label) → related tools → full documentation (same as desktop, not shortened) → footer.
 Gaps vs. spec [I]: no line numbers, no error banner, no stale state, no processing state, menu button has no drawer, actions not pinned outside the virtual keyboard region (spec §8 requires pinning). [P] Use a sticky bottom action bar for Minify/Copy when an editor is focused; requires design confirmation.
 
 ### 5.8 Processing, stale, large-file states — **not designed** [missing]

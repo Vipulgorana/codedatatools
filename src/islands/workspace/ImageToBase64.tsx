@@ -51,7 +51,6 @@ export function ImageToBase64({
         id: 'format',
         label: 'Output as',
         default: 'data-uri',
-        inlineOnDesktop: true,
         choices: [
           { value: 'data-uri', label: 'Data URI' },
           { value: 'base64', label: 'Base64 only' },

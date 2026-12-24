@@ -37,7 +37,6 @@ export function JsonUnescape({
         id: 'inputMode',
         label: 'Input handling',
         default: 'auto',
-        inlineOnDesktop: true,
         choices: [
           { value: 'auto', label: 'Auto (quoted or body)' },
           { value: 'quoted', label: 'Quoted ("…")' },

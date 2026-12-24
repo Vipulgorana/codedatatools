@@ -28,6 +28,8 @@ export function ToolbarButton(props: {
   variant?: 'ghost' | 'secondary';
   /** Icon only at 1024–1279 px, where two panels leave no room for every label. */
   compact?: boolean;
+  /** Icon only below 640 px, where the main actions share one row. */
+  iconOnPhone?: boolean;
   /** Left out below 640 px, for actions that change nothing on a phone. */
   hideOnPhone?: boolean;
 }) {
@@ -38,13 +40,23 @@ export function ToolbarButton(props: {
       className={`${buttonClass(variant, 'sm')} ${props.hideOnPhone ? 'max-sm:hidden' : ''}`}
       aria-disabled={disabled ? 'true' : undefined}
       aria-pressed={pressed}
-      title={compact && typeof children === 'string' ? children : undefined}
+      title={(compact || props.iconOnPhone) && typeof children === 'string' ? children : undefined}
       onClick={() => {
         if (!disabled) onClick();
       }}
     >
       <Icon name={icon} size={16} />
-      <span className={compact ? 'lg:max-xl:sr-only' : undefined}>{children}</span>
+      <span
+        className={
+          compact
+            ? 'lg:max-xl:sr-only lg:@max-[35rem]:sr-only'
+            : props.iconOnPhone
+              ? 'max-sm:sr-only'
+              : undefined
+        }
+      >
+        {children}
+      </span>
       {disabled && reason && <span className="sr-only"> (unavailable: {reason})</span>}
     </button>
   );
@@ -253,7 +265,8 @@ export function SplitSeparator(props: {
       className="group relative hidden cursor-col-resize touch-none items-stretch justify-center before:absolute before:top-1/2 before:left-1/2 before:z-1 before:size-6 before:-translate-1/2 lg:flex"
       data-split-separator
     >
-      <span className="w-1 rounded-full bg-border-input group-hover:bg-primary group-focus-visible:bg-primary" />
+      <span className="w-px bg-border-strong group-hover:bg-primary group-focus-visible:bg-primary" />
+      <span className="absolute top-1/2 left-1/2 h-8 w-1.5 -translate-1/2 rounded-full bg-border-input group-hover:bg-primary group-focus-visible:bg-primary" />
     </div>
   );
 }
@@ -274,9 +287,9 @@ export function PanelTabs(props: {
     const i = order.indexOf(props.active);
     const next =
       e.key === 'ArrowRight'
-        ? order[(i + 1) % 2]
+        ? order[(i + 1) % order.length]
         : e.key === 'ArrowLeft'
-          ? order[(i + 1) % 2]
+          ? order[(i + order.length - 1) % order.length]
           : e.key === 'Home'
             ? 'input'
             : e.key === 'End'
@@ -317,6 +330,7 @@ export function PanelTabs(props: {
       className="flex rounded-md border border-border bg-surface-secondary p-xs lg:hidden"
     >
       {tab('input', props.inputLabel)}
+
       {tab('output', props.outputLabel)}
     </div>
   );
