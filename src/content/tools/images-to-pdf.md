@@ -49,7 +49,7 @@ faq:
     answer: Yes, in two steps. Make a PDF from the images here, then put both files together with Merge PDF.
   - question: Are my documents uploaded?
     answer: No, the PDF is put together in your browser. The file has no password. Before you email a scan of a passport, add one with Protect PDF.
-relatedGuideIds: [a4-size-in-pixels]
+relatedGuideIds: [a4-size-in-pixels, pdf-file-size, redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

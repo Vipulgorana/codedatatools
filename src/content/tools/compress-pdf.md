@@ -48,7 +48,7 @@ faq:
     answer: Yes, unless the pages were turned into pictures to meet a limit. A note under the file name tells you when that happened.
   - question: Will the print look worse?
     answer: Hardly with Light, slightly with Medium when you look closely. Don't send a PDF made with Strong to a print shop.
-relatedGuideIds: []
+relatedGuideIds: [pdf-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

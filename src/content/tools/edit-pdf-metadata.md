@@ -40,7 +40,7 @@ faq:
     answer: No, you can only keep or remove it.
   - question: Is the change visible to others?
     answer: They see the new details and nothing that says they were changed. The old ones aren't in the new file.
-relatedGuideIds: []
+relatedGuideIds: [redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

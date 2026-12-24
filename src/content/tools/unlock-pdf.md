@@ -43,7 +43,7 @@ faq:
     answer: For your own documents, usually yes. If the file belongs to someone else, their terms or the law where you live may forbid it, so ask them first.
   - question: Does the unlocked file look different?
     answer: No. Pages, text, links and form fields are the same. Only a digital signature is no longer valid, because the file has changed.
-relatedGuideIds: []
+relatedGuideIds: [pdf-password-security]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

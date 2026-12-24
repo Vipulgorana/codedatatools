@@ -358,6 +358,18 @@ const GUIDE_CAPTURES = {
     narrow: true,
     parent: true,
   },
+  'pdf-file-size': {
+    tool: 'compress-pdf',
+    sample: true,
+    selector: '[data-workspace]:has(canvas[aria-label="Page 1 of the result"])',
+    narrow: 460,
+  },
+  'pdf-password-security': {
+    tool: 'protect-pdf',
+    sample: true,
+    selector: '[data-workspace]:has(canvas[aria-label="Page 1 of the result"])',
+    narrow: 460,
+  },
   'qr-code-logo-size': {
     tool: 'qr-code-generator',
     selector: '[data-qr-code]',
@@ -369,6 +381,12 @@ const GUIDE_CAPTURES = {
     run: 'Explain Cron',
     list: true,
     narrow: 520,
+  },
+  'redact-pdf': {
+    tool: 'pdf-to-text',
+    sample: true,
+    selector: 'pre[aria-label="Text of the PDF"]',
+    narrow: 460,
   },
   'regex-different-languages': {
     tool: 'regex-tester',

@@ -391,6 +391,18 @@ describe('curl-mistakes', () => {
   });
 });
 
+describe('pdf-password-security', () => {
+  // The tries per second were measured with qpdf's library on one core.
+  it('counts the birth dates and the time for all of them rightly', async () => {
+    const body = await guide('pdf-password-security');
+    const dates = (Date.UTC(2027, 0, 1) - Date.UTC(1930, 0, 1)) / 86_400_000;
+    expect(body).toContain(`${dates.toLocaleString('en')} dates`);
+    expect(Math.round(dates / 7_200)).toBe(5);
+    expect(Math.round(dates / 240 / 6) / 10).toBeCloseTo(2.5, 1);
+    expect(Math.round(1e8 / 6_800 / 3_600)).toBe(4);
+  });
+});
+
 describe('chmod-644-755', () => {
   // What each mode allows was tried on Linux as a second user.
   it('gives letters in the namei listing that fit the modes', () => {
