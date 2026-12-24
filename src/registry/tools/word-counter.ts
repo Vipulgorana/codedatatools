@@ -12,7 +12,12 @@ export default {
   aliases: ['character counter', 'count words', 'grapheme counter'],
   template: 'stats',
   io: { input: ['text'], output: ['report'] },
-  relatedToolIds: ['case-converter', 'text-diff', 'remove-duplicate-lines'],
+  relatedToolIds: [
+    'case-converter',
+    'text-diff',
+    'remove-duplicate-lines',
+    'lorem-ipsum-generator',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

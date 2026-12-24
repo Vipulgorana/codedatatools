@@ -51,11 +51,17 @@ const EXPECTED: Record<string, string[]> = {
     'HTML Entity Decoder',
   ],
   'css-tools': ['Color Converter', 'CSS Formatter', 'CSS Minifier'],
-  'generator-tools': ['UUID Generator', 'Password Generator', 'Random String Generator'],
+  'generator-tools': [
+    'UUID Generator',
+    'Password Generator',
+    'Random String Generator',
+    'Lorem Ipsum Generator',
+  ],
   'text-tools': ['Remove Duplicate Lines', 'Case Converter', 'Word Counter', 'Text Diff'],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
     'Regex Tester',
+    'Subnet Calculator',
     'Unix Timestamp Converter',
     'Cron Expression Parser',
     'Hash Generator',
@@ -67,8 +73,8 @@ const EXPECTED: Record<string, string[]> = {
 const DRAFTS = ['html-minifier'];
 
 describe('real catalogue', () => {
-  it('contains exactly the 57 tools of docs/TOOLS.md with the right primary categories', () => {
-    expect(registry.tools).toHaveLength(57);
+  it('contains exactly the 59 tools of docs/TOOLS.md with the right primary categories', () => {
+    expect(registry.tools).toHaveLength(59);
     for (const [category, names] of Object.entries(EXPECTED)) {
       const actual = registry.tools
         .filter((t) => t.primaryCategory === category)
@@ -119,6 +125,7 @@ describe('real catalogue', () => {
       'json-validator',
       'json-viewer',
       'jwt-decoder',
+      'lorem-ipsum-generator',
       'markdown-viewer',
       'number-base-converter',
       'password-generator',
@@ -127,6 +134,7 @@ describe('real catalogue', () => {
       'remove-duplicate-lines',
       'sql-formatter',
       'sql-minifier',
+      'subnet-calculator',
       'svg-to-png',
       'svg-viewer',
       'text-diff',
@@ -148,10 +156,10 @@ describe('real catalogue', () => {
 
   it('drafts stay invisible in routes, counts and search', () => {
     const slugs = buildSlugRoutes(registry).map((r) => r.params.slug);
-    expect(slugs).toHaveLength(56 + 10);
+    expect(slugs).toHaveLength(58 + 10);
     for (const id of DRAFTS) expect(slugs).not.toContain(id);
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(EXPECTED)));
-    expect(getTotalCount(registry)).toBe(56);
+    expect(getTotalCount(registry)).toBe(58);
     // Published primary members, plus xml-to-json, yaml-to-json, json-to-xml and json-to-yaml.
     expect(Object.fromEntries(getCategoryCounts(registry))).toEqual({
       'json-tools': 17,
@@ -160,12 +168,12 @@ describe('real catalogue', () => {
       'encoding-tools': 9,
       'html-tools': 7,
       'css-tools': 3,
-      'generator-tools': 3,
-      'text-tools': 5,
+      'generator-tools': 4,
+      'text-tools': 6,
       'yaml-tools': 4,
-      'developer-tools': 5,
+      'developer-tools': 6,
     });
-    expect(toSearchRecords(registry)).toHaveLength(56);
+    expect(toSearchRecords(registry)).toHaveLength(58);
   });
 
   it('registry modules stay metadata-only (no engine, component or library imports)', () => {

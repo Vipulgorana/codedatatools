@@ -6,7 +6,7 @@ import { registry } from '../../src/registry';
 import { buildSearchIndex } from '../../src/search/index-data';
 
 describe('dev-only discovery promotion (13F.1)', () => {
-  it('identifies all 56 implemented tools (excluding only deferred html-minifier per ADR-042) as eligible', () => {
+  it('identifies all 58 implemented tools (excluding only deferred html-minifier per ADR-042) as eligible', () => {
     const eligible = registry.tools.filter((t) => {
       const hasEngine = Boolean(
         t.engine?.module && existsSync(`src/engines/${t.engine.module}/index.ts`),
@@ -16,7 +16,7 @@ describe('dev-only discovery promotion (13F.1)', () => {
       const hasContent = existsSync(docPath) && readFileSync(docPath, 'utf8').trim().length > 0;
       return isEligibleDevTool(t, { hasEngine, hasWorkspace, hasContent });
     });
-    expect(eligible.map((t) => t.id)).toHaveLength(56);
+    expect(eligible.map((t) => t.id)).toHaveLength(58);
     expect(
       eligible.every((t) =>
         [
@@ -62,12 +62,12 @@ describe('dev-only discovery promotion (13F.1)', () => {
 
   it('marks promoted drafts in search index only when draftIds are provided', () => {
     const prodIdx = buildSearchIndex(registry);
-    expect(prodIdx.tools).toHaveLength(56);
+    expect(prodIdx.tools).toHaveLength(58);
     expect(prodIdx.tools.every((t) => t.draft === undefined)).toBe(true);
 
     const draftIds = new Set(['json-formatter']);
     const devIdx = buildSearchIndex(registry, draftIds);
-    expect(devIdx.tools).toHaveLength(56);
+    expect(devIdx.tools).toHaveLength(58);
     expect(devIdx.tools.find((t) => t.id === 'json-minifier')?.draft).toBeUndefined();
     expect(devIdx.tools.find((t) => t.id === 'json-formatter')?.draft).toBe(true);
   });

@@ -1,6 +1,6 @@
 /**
  * Reusable form-input -> structured result table workspace (`template: 'form-convert'`).
- * Used by Unix Timestamp Converter, Cron Expression Parser and Number Base Converter.
+ * Used by Unix Timestamp Converter, Cron Expression Parser, Number Base Converter and others.
  * Evaluates live as inputs change with zero storage/network persistence of user input.
  */
 import { useState, type ReactNode } from 'react';
@@ -62,6 +62,8 @@ export interface FormConvertOutput {
   infoTone?: StatusTone;
   listTitle?: string;
   listItems?: string[];
+  /** Adds the list to "Copy all". */
+  copyList?: boolean;
   info?: string;
   jsonPayload: unknown;
 }
@@ -272,7 +274,12 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
               if (!output.ok) return;
               const summary = output.table
                 ? tableToTsv(output.table)
-                : output.rows.map((r) => `${r.label}: ${r.value}`).join('\n');
+                : [
+                    ...output.rows.map((r) => `${r.label}: ${r.value}`),
+                    ...(output.copyList && output.listItems?.length
+                      ? ['', ...output.listItems]
+                      : []),
+                  ].join('\n');
               void copyText(summary, '__all__', 'Copied all results');
             }}
           >

@@ -25,6 +25,7 @@ export default {
     'binary-translator',
     'unix-timestamp-converter',
     'color-converter',
+    'subnet-calculator',
   ],
   featured: false,
   status: 'published',

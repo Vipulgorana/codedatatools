@@ -270,7 +270,7 @@ This replaces the earlier proposed orders. It has two parts: changes to pages we
 
 **Needs the founder: HTML Minifier.** "html minifier" is 10K–100K worldwide and 1,300 US/mo. ADR-042 rejected an in-house version because it could silently change pages, and that risk is unchanged. A limited version that only removes comments and shortens whitespace, and leaves `pre`, `textarea`, scripts and styles alone, might avoid it, but it needs a new ADR that replaces ADR-042.
 
-**Hold, no demand visible:** JavaScript formatter or minifier (also needs a full parser), cURL converter, JSONPath tester, chmod calculator, subnet calculator, TOML converter, JSON to TOON (many launches, no measured searches). **Hold, large:** editing in JSON Viewer ("json editor online" 9,900 US/mo, KD 40, 10K–100K worldwide) is the best of these once 1 to 3 are done.
+**Hold, no demand visible:** JavaScript formatter or minifier (also needs a full parser), cURL converter, JSONPath tester, chmod calculator, subnet calculator (built 2026-12-24 after new figures), TOML converter, JSON to TOON (many launches, no measured searches). **Hold, large:** editing in JSON Viewer ("json editor online" 9,900 US/mo, KD 40, 10K–100K worldwide) is the best of these once 1 to 3 are done.
 
 **Do not build:** separate pages for "hex to decimal", "decimal to binary" and similar pairs. Number Base Converter already does them all, and near-identical pages for similar queries are what Google calls [doorway abuse](https://developers.google.com/search/docs/essentials/spam-policies).
 
