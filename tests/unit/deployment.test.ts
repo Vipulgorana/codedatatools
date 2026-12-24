@@ -15,6 +15,7 @@ interface HostOptions {
   missingStatus?: number;
   meta?: string;
   slashStatus?: number;
+  sitemapType?: string;
 }
 
 /** A small real HTTP host that behaves like the deployed site unless an option breaks it. */
@@ -26,7 +27,10 @@ async function host(o: HostOptions = {}): Promise<string> {
     if (req.url === '/tools/') {
       res.writeHead(o.slashStatus ?? 307, { Location: '/tools' }).end();
     } else if (req.url === '/robots.txt') res.end(o.robots ?? ROBOTS);
-    else if (req.url === '/no-such-page') {
+    else if (req.url === '/sitemap.xml') {
+      res.setHeader('Content-Type', o.sitemapType ?? 'application/xml; charset=utf-8');
+      res.end('<urlset></urlset>');
+    } else if (req.url === '/no-such-page') {
       res.writeHead(o.missingStatus ?? 404).end('<meta name="robots" content="noindex, nofollow">');
     } else res.end(o.meta ?? '<h1>Page</h1>');
   });
@@ -97,6 +101,12 @@ describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
     ['a missing CSP', 'production', { drop: 'content-security-policy' }, 'content-security-policy'],
     ['a soft 404', 'production', { missingStatus: 200 }, 'expected 404'],
     ['a rewritten robots.txt', 'production', { robots: 'Disallow: /' }, 'differs from the build'],
+    [
+      'a sitemap without a charset',
+      'production',
+      { sitemapType: 'application/xml' },
+      '/sitemap.xml: content-type',
+    ],
     ['a missing canonical redirect', 'production', { slashStatus: 200 }, 'expected http'],
   ])('reports %s', async (_, env, options, message) => {
     expect((await check(env, options)).join('\n')).toContain(message);

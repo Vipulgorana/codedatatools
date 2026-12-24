@@ -88,10 +88,7 @@ function validSite(): Map<string, string> {
     [
       'sitemap.xml',
       `<urlset>${['/', '/tools', '/json-tools', '/json-minifier']
-        .map(
-          (p) =>
-            `<url><loc>https://codedatatools.com${p === '/' ? '/' : p}</loc>${p === '/json-minifier' ? '<lastmod>2026-12-15</lastmod>' : ''}</url>`,
-        )
+        .map((p) => `<url><loc>https://codedatatools.com${p === '/' ? '/' : p}</loc></url>`)
         .join('')}</urlset>`,
     ],
     ['robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: https://codedatatools.com/sitemap.xml\n'],
@@ -212,9 +209,23 @@ describe('SEO rules (built-output checker)', () => {
         ),
       ),
     ).toMatch(/lists https:\/\/codedatatools.com\/tools, which is not an indexable/);
-    expect(run(mutate('sitemap.xml', (s) => s.replace('2026-12-15', 'Tue, 15 Dec')))).toMatch(
-      /invalid lastmod/,
-    );
+  });
+
+  it('allows only <loc> in a sitemap entry, once per page and in the documented order', () => {
+    const entry = (path: string) => `<url><loc>https://codedatatools.com${path}</loc></url>`;
+    const sitemap = (from: string, to: string) =>
+      run(mutate('sitemap.xml', (s) => s.replace(from, to)));
+    for (const tag of ['lastmod', 'changefreq', 'priority'])
+      expect(sitemap('</loc></url>', `</loc><${tag}>1</${tag}></url>`), tag).toMatch(
+        /entry holds more than its <loc>/,
+      );
+    expect(sitemap(entry('/tools'), entry('/tools') + entry('/tools'))).toMatch(/URL twice/);
+    expect(
+      sitemap(
+        entry('/json-tools') + entry('/json-minifier'),
+        entry('/json-minifier') + entry('/json-tools'),
+      ),
+    ).toMatch(/wrong order: \S+\/json-minifier where \S+\/json-tools belongs/);
   });
 
   it('rejects invalid or forbidden structured data', () => {
