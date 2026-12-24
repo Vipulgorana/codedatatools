@@ -105,8 +105,8 @@ describe('Privacy: quoted values', () => {
     }
     expect(page('privacy')).toContain(`Up to ${FAVORITES_LIMIT} tools`);
     expect(page('privacy')).toContain(`last ${RECENT_LIMIT} tools`);
-    writePref(storage, 'system');
-    expect(data.has('cdt:theme'), 'choosing System removes the key').toBe(false);
+    writePref(storage, 'light');
+    expect(data.has('cdt:theme'), 'choosing Light removes the key').toBe(false);
   });
 
   it('quotes directives that the served header contains', () => {

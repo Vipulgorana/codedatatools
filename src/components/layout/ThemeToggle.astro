@@ -1,7 +1,7 @@
 ---
 /**
- * Light → Dark → System toggle (ADR-013). Static HTML + a small bundled script (no hydration).
- * Hidden without JavaScript (the `js` class is set by /theme-init.js); system theme still works.
+ * Light ↔ Dark toggle (ADR-064). Static HTML + a small bundled script (no hydration).
+ * Hidden without JavaScript (the `js` class is set by /theme-init.js); the site is then light.
  * The visible icon follows html[data-theme-pref], which theme-init.js sets before first paint.
  */
 import Icon from '../ui/Icon.astro';
@@ -11,10 +11,9 @@ import { iconButtonClass } from '../ui/variants';
 <button
   type="button"
   data-theme-toggle
-  aria-label="Color theme: System. Switch to Light"
+  aria-label="Color theme: Light. Switch to Dark"
   class:list={[iconButtonClass, 'cdt-theme-toggle']}
 >
-  <Icon name="contrast" size={18} class="cdt-theme-icon-system" />
   <Icon name="light_mode" size={18} class="cdt-theme-icon-light" />
   <Icon name="dark_mode" size={18} class="cdt-theme-icon-dark" />
 </button>
@@ -39,10 +38,9 @@ import { iconButtonClass } from '../ui/variants';
   const root = document.documentElement;
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
-    let pref = readPref(storage);
-    button.setAttribute('aria-label', toggleLabel(pref));
+    button.setAttribute('aria-label', toggleLabel(readPref(storage)));
     button.addEventListener('click', () => {
-      pref = nextPref(pref);
+      const pref = nextPref(root.classList.contains('dark') ? 'dark' : 'light');
       applyPref(root, pref);
       applyThemeColor(document, pref);
       writePref(storage, pref);

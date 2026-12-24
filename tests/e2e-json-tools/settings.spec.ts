@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '../e2e/fixtures';
 import { switchSetting } from '../support/settings';
+import { startInTheme } from '../support/theme';
 
 /** Where a tool shows its options: ADR-061. CSV to JSON has six, JSON Formatter one. */
 
@@ -106,7 +107,7 @@ test('phone: the Settings row says what is set and opens a sheet', async ({ page
 
 for (const colorScheme of ['light', 'dark'] as const)
   test(`the panel has no accessibility problems and fits (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await startInTheme(page, colorScheme);
     await page.setViewportSize({ width: 1280, height: 800 });
     for (const slug of ['csv-to-json', 'password-generator', 'random-string-generator']) {
       await page.goto(`/${slug}`);

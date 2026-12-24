@@ -102,7 +102,7 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 2. *CSP.* Recommended: a small Worker that adds a nonce to pages with ads. It changes ADR-002 (no server code) and counts towards the Workers plan. The alternative, a permissive policy in `_headers`, removes most script-injection protection from pages that handle pasted data.
 3. *Ad label.* The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links".
 
-## ADR-013 Theme handling — Accepted
+## ADR-013 Theme handling — Accepted (default and choices superseded by ADR-064)
 **Decision.** `<html class="dark">` strategy. Preference `system | light | dark` in `localStorage` key `cdt:theme`; default `system`. A tiny inline head script (CSP-hashed) applies the class before first paint. Toggle cycles light/dark (system restored via a later settings control). Theme never changes URLs.
 
 ## ADR-014 Performance targets — Accepted
@@ -229,7 +229,7 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 - **No new dependencies:** Astro content collections + `astro/zod`; regex-based checker over our own HTML. YAML dates are normalised (unquoted dates parse as Date objects).
 - **Deferred:** OG image (D15), `/guides` and legal/about page designs, Search Console (Prompt 24), `llms.txt` (not required).
 
-## ADR-033 Global layout & theme (Prompt 07) — Accepted
+## ADR-033 Global layout & theme (Prompt 07) — Accepted ("System" theme superseded by ADR-064)
 - **Theme before first paint without weakening CSP:** `public/theme-init.js` (≈0.5 KB gzip) loaded synchronously from `<head>` (allowed by `script-src 'self'`; no hash, no `unsafe-inline`). "System" = no class; CSS `light-dark()` follows OS changes live without JS. Explicit choices add `.light`/`.dark`.
 - **No inlined scripts:** Vite `build.assetsInlineLimit: 0` — Astro otherwise inlined the small header scripts as `<script type="module">`, which violates CSP (caught by `check:build`).
 - **Progressive enhancement:** without JS the mobile nav is visible and the toggle/menu button are hidden (`html.js` set by theme-init).
@@ -617,3 +617,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** `pdf-lib` and jsPDF can do much more than this page needs, and each is a new dependency.
 
 **Consequences.** The tool cannot open, merge or edit PDF files. The limit of 100 images is chosen, not measured.
+
+## ADR-064 Light theme by default — Accepted (founder, 2026-12-24)
+
+**Context.** Since `ADR-013` a first visit followed the device setting, so many visitors saw the dark site first. The founder asked for the light version by default, with dark as the visitor's choice.
+
+**Decision.**
+1. Every first visit is light, whatever the device setting, also without JavaScript.
+2. The header button switches between Light and Dark. The "System" choice is gone: with a light default it would be a third state that few people need.
+3. `cdt:theme` holds `dark` after a switch to dark. Switching back to light removes it. A saved `dark` from before this change still counts.
+4. The browser bar color follows the site's theme. The tab icon still follows the device, because it sits on the browser's own tab bar.
+
+**Consequences.** Visitors with a dark device have to select the button once. Without JavaScript there is no dark theme.
