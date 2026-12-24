@@ -31,6 +31,14 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
   test('/tools: every tool once, grouped by primary category, alphabetical', async ({ page }) => {
     await page.goto(PAGES.tools);
     await expect(page.getByText('Browse all 64 tools across 11 categories.')).toBeVisible();
+    // The total is stated once; the controls and category links carry no numbers.
+    expect((await page.locator('main').innerText()).match(/\b64\b/g)).toHaveLength(1);
+    await expect(page.locator('[data-dir-filter]')).toHaveAttribute('placeholder', 'Filter tools…');
+    const labels = await page
+      .locator('[data-dir-jump] a, [data-dir-category] option')
+      .allInnerTexts();
+    expect(labels.length).toBeGreaterThan(20);
+    expect(labels.filter((l) => /\d/.test(l))).toEqual([]);
     const ids = await page
       .locator('[data-tool-card]')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-tool-card')));

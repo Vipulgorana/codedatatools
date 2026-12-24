@@ -162,9 +162,12 @@ test.describe('directory controls', () => {
     await page.goto(TOOLS);
     const visibleCards = page.locator('li[data-dir-tool]:visible');
     await expect(visibleCards).toHaveCount(64);
+    const count = page.locator('[data-dir-count]');
+    await expect(count).toBeHidden();
 
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('minif');
-    await expect(page.locator('[data-dir-count]')).toHaveText(/Showing (\d+) of 64 tools/);
+    await expect(count).toBeVisible();
+    await expect(count).toHaveText(/Showing (\d+) of 64 tools/);
     // Descriptions count too: "Indent minified CSS" is a match.
     const all = page.locator('li[data-dir-tool]');
     const texts = await all.evaluateAll((els) =>
@@ -186,8 +189,12 @@ test.describe('directory controls', () => {
 
     await page.getByRole('button', { name: 'Reset filters' }).click();
     await expect(visibleCards).toHaveCount(64);
+    await expect(count).toBeHidden();
+    await expect(page.locator('[data-dir-status]')).toHaveText('Showing all 64 tools');
 
     await page.getByRole('combobox', { name: 'Sort' }).selectOption('za');
+    await expect(count).toBeEmpty();
+    await expect(page.getByRole('button', { name: 'Reset filters' })).toBeVisible();
     const names = await visibleCards.locator('h3').allInnerTexts();
     expect(names).toEqual(
       [...names].sort((x, y) => y.localeCompare(x, 'en', { sensitivity: 'base' })),

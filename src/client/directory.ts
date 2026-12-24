@@ -25,13 +25,14 @@ export function initDirectory(root: HTMLElement): void {
   const sort = q<HTMLSelectElement>('[data-dir-sort]');
   const favOnly = q<HTMLInputElement>('[data-dir-favorites]');
   const status = q<HTMLElement>('[data-dir-status]');
+  const results = q<HTMLElement>('[data-dir-results]');
   const count = q<HTMLElement>('[data-dir-count]');
   const flat = q<HTMLUListElement>('[data-dir-flat]');
   const reset = q<HTMLButtonElement>('[data-dir-reset]');
   const empty = q<HTMLElement>('[data-dir-empty]');
   const jump = q<HTMLElement>('[data-dir-jump]');
-  if (!filter || !category || !sort || !favOnly || !status || !count || !flat || !reset || !empty)
-    return;
+  if (!filter || !category || !sort || !favOnly || !status || !results || !count) return;
+  if (!flat || !reset || !empty) return;
 
   const cards: Card[] = [...root.querySelectorAll<HTMLLIElement>('li[data-dir-tool]')].map(
     (li) => ({
@@ -83,11 +84,12 @@ export function initDirectory(root: HTMLElement): void {
       for (const s of sections) s.hidden = !s.querySelector('li[data-dir-tool]:not([hidden])');
 
     const filtered = !!query || !!category.value || favOnly.checked;
-    reset.hidden = !filtered && order === 'grouped';
+    results.hidden = !filtered && order === 'grouped';
     empty.hidden = matches.length > 0;
-    if (jump) jump.hidden = !reset.hidden; // its targets may be gone, and results come first
-    count.textContent = `Showing ${matches.length} of ${cards.length} tools`;
-    if (announce) status.textContent = count.textContent; // live region: changes only
+    if (jump) jump.hidden = !results.hidden; // its targets may be gone, and results come first
+    // The intro already gives the total, so the count is shown only when it says something new.
+    count.textContent = filtered ? `Showing ${matches.length} of ${cards.length} tools` : '';
+    if (announce) status.textContent = count.textContent || `Showing all ${cards.length} tools`; // changes only
   };
 
   filter.addEventListener('input', () => apply());

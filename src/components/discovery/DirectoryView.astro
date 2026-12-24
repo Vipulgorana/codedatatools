@@ -4,6 +4,7 @@
  * primary category (default view, founder decision) and alphabetical within groups, with a jump
  * list. With JavaScript: text filter, category filter, sort (grouped / A–Z / Z–A),
  * favorites-only and grid/list view (src/client/directory.ts). Filters never change the URL.
+ * The total appears once, in the intro; the result count appears only while a filter is active.
  */
 import type { Registry } from '../../registry/types';
 import { directoryData } from '../../layout/discovery';
@@ -23,16 +24,14 @@ interface Props {
 const { registry, draftIds } = Astro.props;
 const data = directoryData(registry);
 const categoryOptions = [
-  { value: '', label: `All categories (${data.total})` },
+  { value: '', label: 'All categories' },
   ...registry.categories
-    .map((c) => ({
-      c,
-      n: data.groups
+    .filter((c) =>
+      data.groups
         .flatMap((g) => g.tools)
-        .filter((t) => t.primaryCategory === c.id || t.secondaryCategories.includes(c.id)).length,
-    }))
-    .filter(({ n }) => n > 0)
-    .map(({ c, n }) => ({ value: c.id, label: `${c.name} (${n})` })),
+        .some((t) => t.primaryCategory === c.id || t.secondaryCategories.includes(c.id)),
+    )
+    .map((c) => ({ value: c.id, label: c.name })),
 ];
 ---
 
@@ -62,7 +61,7 @@ const categoryOptions = [
         label="Filter tools"
         hideLabel
         search
-        placeholder={`Filter ${data.total} tools…`}
+        placeholder="Filter tools…"
         class="flex-1 sm:max-lg:col-span-2"
         data-dir-filter
       />
@@ -103,12 +102,10 @@ const categoryOptions = [
         </div>
       </div>
     </div>
-    <div class="flex min-h-control items-center justify-between gap-md">
-      <p class="cdt-js-only font-mono text-mono-sm text-on-surface-muted" data-dir-count>
-        Showing {data.total} of {data.total} tools
-      </p>
-      <p class="sr-only" aria-live="polite" data-dir-status></p>
-      <Button size="sm" variant="ghost" hidden data-dir-reset>
+    <p class="sr-only" aria-live="polite" data-dir-status></p>
+    <div class="flex min-h-control items-center justify-between gap-md" hidden data-dir-results>
+      <p class="font-mono text-mono-sm text-on-surface-muted" data-dir-count></p>
+      <Button size="sm" variant="ghost" data-dir-reset>
         Reset filters
       </Button>
     </div>
@@ -123,10 +120,9 @@ const categoryOptions = [
           <li>
             <a
               href={`#${g.category.id}`}
-              class="inline-flex min-h-control items-center gap-xs rounded-sm border border-border bg-surface px-sm text-label-md text-on-surface hover:border-border-strong"
+              class="inline-flex min-h-control items-center rounded-sm border border-border bg-surface px-sm text-label-md text-on-surface hover:border-border-strong"
             >
               {g.category.name}
-              <span class="font-mono text-mono-sm text-on-surface-muted">{g.tools.length}</span>
             </a>
           </li>
         ))}
