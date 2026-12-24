@@ -18,6 +18,7 @@ test('security headers are served on every page type and data file', async ({ re
     'cross-origin-opener-policy',
     'permissions-policy',
     'referrer-policy',
+    'strict-transport-security',
     'x-content-type-options',
     'x-frame-options',
   ]);

@@ -45,7 +45,7 @@ const check = async (env: Env, o?: HostOptions) =>
 describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
   it('reads the expected headers and pages from the build inputs', () => {
     expect(headers.map(([name]) => name)).toContain('content-security-policy');
-    expect(headers).toHaveLength(6);
+    expect(headers).toHaveLength(7);
     expect(sitemapPaths('<loc>https://codedatatools.com/</loc><loc>https://x.y/a/b</loc>')).toEqual(
       ['/', '/a/b'],
     );
