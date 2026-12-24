@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { startInTheme } from '../support/theme';
+import { TOOL_COUNT } from '../support/catalogue';
 
 const HOME = '/dev/preview/home';
 const TOOLS = '/dev/preview/tools';
@@ -161,13 +162,13 @@ test.describe('directory controls', () => {
   test('filter, category, sort, favorites-only, reset and view toggle', async ({ page }) => {
     await page.goto(TOOLS);
     const visibleCards = page.locator('li[data-dir-tool]:visible');
-    await expect(visibleCards).toHaveCount(64);
+    await expect(visibleCards).toHaveCount(TOOL_COUNT);
     const count = page.locator('[data-dir-count]');
     await expect(count).toBeHidden();
 
     await page.getByRole('searchbox', { name: 'Filter tools' }).fill('minif');
     await expect(count).toBeVisible();
-    await expect(count).toHaveText(/Showing (\d+) of 64 tools/);
+    await expect(count).toHaveText(new RegExp(`Showing (\\d+) of ${TOOL_COUNT} tools`));
     // Descriptions count too: "Indent minified CSS" is a match.
     const all = page.locator('li[data-dir-tool]');
     const texts = await all.evaluateAll((els) =>
@@ -188,9 +189,9 @@ test.describe('directory controls', () => {
     await expect(visibleCards.locator('h3')).toHaveText(['JSON Minifier']);
 
     await page.getByRole('button', { name: 'Reset filters' }).click();
-    await expect(visibleCards).toHaveCount(64);
+    await expect(visibleCards).toHaveCount(TOOL_COUNT);
     await expect(count).toBeHidden();
-    await expect(page.locator('[data-dir-status]')).toHaveText('Showing all 64 tools');
+    await expect(page.locator('[data-dir-status]')).toHaveText(`Showing all ${TOOL_COUNT} tools`);
 
     await page.getByRole('combobox', { name: 'Sort' }).selectOption('za');
     await expect(count).toBeEmpty();

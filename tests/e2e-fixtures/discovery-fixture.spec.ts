@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { startInTheme } from '../support/theme';
+import { CATEGORY_COUNT, TOOL_COUNT } from '../support/catalogue';
 
 const PAGES = {
   home: '/dev/preview/home',
@@ -14,16 +15,20 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
     await page.goto(PAGES.home);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
     await expect(page.locator('nav[aria-label="Quick access"] a')).toHaveCount(6);
-    await expect(page.locator('[data-home-category]')).toHaveCount(11);
-    await expect(page.locator('[data-home-category] li a')).toHaveCount(64);
+    await expect(page.locator('[data-home-category]')).toHaveCount(CATEGORY_COUNT);
+    await expect(page.locator('[data-home-category] li a')).toHaveCount(TOOL_COUNT);
     await expect(page.getByText(/popular|217/i)).toHaveCount(0);
   });
 
   test('/tools: every tool once, grouped by primary category, alphabetical', async ({ page }) => {
     await page.goto(PAGES.tools);
-    await expect(page.getByText('Browse all 64 tools across 11 categories.')).toBeVisible();
+    await expect(
+      page.getByText(`Browse all ${TOOL_COUNT} tools across ${CATEGORY_COUNT} categories.`),
+    ).toBeVisible();
     // The total is stated once; the controls and category links carry no numbers.
-    expect((await page.locator('main').innerText()).match(/\b64\b/g)).toHaveLength(1);
+    expect(
+      (await page.locator('main').innerText()).match(new RegExp(`\\b${TOOL_COUNT}\\b`, 'g')),
+    ).toHaveLength(1);
     await expect(page.locator('[data-dir-filter]')).toHaveAttribute('placeholder', 'Filter tools…');
     const labels = await page
       .locator('[data-dir-jump] a, [data-dir-category] option')
@@ -33,8 +38,8 @@ test.describe('discovery layouts with the full fixture catalogue', () => {
     const ids = await page
       .locator('[data-tool-card]')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-tool-card')));
-    expect(ids).toHaveLength(64);
-    expect(new Set(ids).size).toBe(64);
+    expect(ids).toHaveLength(TOOL_COUNT);
+    expect(new Set(ids).size).toBe(TOOL_COUNT);
     const jsonNames = await page.locator('#json-tools [data-tool-card] h3').allInnerTexts();
     expect(jsonNames).toEqual(
       [...jsonNames].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),

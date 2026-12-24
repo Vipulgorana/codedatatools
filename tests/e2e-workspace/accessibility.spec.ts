@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../e2e/fixtures';
+import { PUBLISHED_COUNT } from '../support/catalogue';
 
 const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
   const src = readFileSync(`src/registry/tools/${f}`, 'utf8');
@@ -70,7 +71,7 @@ const unreachableScrollers = (page: Page) =>
   );
 
 test('the list covers every implemented tool', () => {
-  expect(TOOLS).toHaveLength(63);
+  expect(TOOLS).toHaveLength(PUBLISHED_COUNT);
 });
 
 for (const id of TOOLS) {

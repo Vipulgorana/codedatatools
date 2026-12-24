@@ -9,6 +9,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { classifyStatus, extractReferenceUrls } from '../../scripts/check-references.mjs';
 import { registry } from '../../src/registry';
+import { PUBLISHED_COUNT } from '../support/catalogue';
 
 const tools = registry.tools.filter((t) => t.engine);
 
@@ -62,8 +63,8 @@ async function exportedCodes(moduleName: string): Promise<string[] | null> {
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9']+/g) ?? [];
 
 describe('Prompt 19 — documentation audit', () => {
-  it('covers all 63 implemented tools', () => {
-    expect(tools).toHaveLength(63);
+  it('covers all implemented tools', () => {
+    expect(tools).toHaveLength(PUBLISHED_COUNT);
   });
 
   it.each(tools.map((t) => t.id))('%s has every required section', async (id) => {
