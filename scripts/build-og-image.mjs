@@ -34,7 +34,7 @@ const font = (file) =>
 const logoFill = theme === 'dark' ? '#FFFFFF' : '#111827';
 const logo = (height) =>
   `<svg viewBox="${brand.LOGO_VIEWBOX}" height="${height}"><path fill="${logoFill}" d="${brand.LOGO_TILE_PATHS.join('')}"/><path fill="#05FCC0" d="${brand.LOGO_CENTER_PATH}"/></svg>` +
-  `<svg viewBox="${brand.WORDMARK_VIEWBOX}" height="${(height * 16) / 28}"><path fill="${logoFill}" fill-rule="evenodd" d="${brand.WORDMARK_PATH}"/></svg>`;
+  `<svg viewBox="${brand.WORDMARK_VIEWBOX}" height="${(height * 16) / 32}"><path fill="${logoFill}" fill-rule="evenodd" d="${brand.WORDMARK_PATH}"/></svg>`;
 
 // Both panels show the same data, so the picture is a real result and not a drawing of one.
 const data = { id: 42, name: 'Ada', tags: ['code', 'data'], active: true };
@@ -75,7 +75,7 @@ i { font-style: normal }
 .number { color: ${token('hl-number')} }
 .atom { color: ${token('hl-atom')} }
 </style>
-<div class="brand">${logo(70)}</div>
+<div class="brand">${logo(76)}</div>
 <h1>Free online tools for code, text and data</h1>
 <div class="url">codedatatools.com</div>
 <div class="editor"><div class="input">${highlight(JSON.stringify(data))}</div><div class="output">${formatted
@@ -324,7 +324,7 @@ p { margin-top: 20px; font-size: 29px; line-height: 40px; text-wrap: balance;
 .tool img { display: block; width: ${shot.width}px }
 </style>
 <svg class="backdrop" viewBox="0 0 ${WIDTH} ${HEIGHT}"><linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#05fcc0"/><stop offset="1" stop-color="#05fcc0" stop-opacity=".12"/></linearGradient>${backdrop}</svg>
-<div class="brand">${logo(56)}</div>
+<div class="brand">${logo(60)}</div>
 <div class="text">${text}</div>
 <div class="url">codedatatools.com</div>
 <div class="tool"><img src="data:image/png;base64,${shot.png.toString('base64')}"></div>`;
@@ -339,8 +339,9 @@ async function capture(browser, site, spec) {
   const page = await browser.newPage({
     viewport: { width: narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
     deviceScaleFactor: 3,
-    colorScheme: 'dark',
   });
+  // The site is light unless the visitor has switched to dark (ADR-064).
+  await page.addInitScript(() => localStorage.setItem('cdt:theme', 'dark'));
   await page.goto(`${site}/${tool}`, { waitUntil: 'networkidle' });
   if (field) {
     await page.locator('#fc-expression, #fc-value, #fc-color').fill(field);

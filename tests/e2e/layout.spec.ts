@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, PAGES, test } from './fixtures';
+import { startInTheme } from '../support/theme';
 
 test.describe('layout & navigation', () => {
   test('landmarks, skip link and registry-driven navigation', async ({ page }) => {
@@ -111,7 +112,7 @@ test.describe('layout & navigation', () => {
 
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe: no WCAG 2.2 A/AA violations (${scheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await startInTheme(page, scheme);
       for (const path of PAGES) {
         await page.goto(path);
         const result = await new AxeBuilder({ page })

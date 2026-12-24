@@ -102,7 +102,7 @@ T2.1 evaluation: Microsoft jsonc-parser 3.3.1 and Momoa 3.3.16 both threw RangeE
 2. *CSP.* Recommended: a small Worker that adds a nonce to pages with ads. It changes ADR-002 (no server code) and counts towards the Workers plan. The alternative, a permissive policy in `_headers`, removes most script-injection protection from pages that handle pasted data.
 3. *Ad label.* The approved label is "Advertisement", but Google allows only "Advertisements" or "Sponsored Links".
 
-## ADR-013 Theme handling — Accepted
+## ADR-013 Theme handling — Accepted (default and choices superseded by ADR-064)
 **Decision.** `<html class="dark">` strategy. Preference `system | light | dark` in `localStorage` key `cdt:theme`; default `system`. A tiny inline head script (CSP-hashed) applies the class before first paint. Toggle cycles light/dark (system restored via a later settings control). Theme never changes URLs.
 
 ## ADR-014 Performance targets — Accepted
@@ -229,7 +229,7 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 - **No new dependencies:** Astro content collections + `astro/zod`; regex-based checker over our own HTML. YAML dates are normalised (unquoted dates parse as Date objects).
 - **Deferred:** OG image (D15), `/guides` and legal/about page designs, Search Console (Prompt 24), `llms.txt` (not required).
 
-## ADR-033 Global layout & theme (Prompt 07) — Accepted
+## ADR-033 Global layout & theme (Prompt 07) — Accepted ("System" theme superseded by ADR-064)
 - **Theme before first paint without weakening CSP:** `public/theme-init.js` (≈0.5 KB gzip) loaded synchronously from `<head>` (allowed by `script-src 'self'`; no hash, no `unsafe-inline`). "System" = no class; CSS `light-dark()` follows OS changes live without JS. Explicit choices add `.light`/`.dark`.
 - **No inlined scripts:** Vite `build.assetsInlineLimit: 0` — Astro otherwise inlined the small header scripts as `<script type="module">`, which violates CSP (caught by `check:build`).
 - **Progressive enhancement:** without JS the mobile nav is visible and the toggle/menu button are hidden (`html.js` set by theme-init).
@@ -618,15 +618,28 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** The tool cannot open, merge or edit PDF files. The limit of 100 images is chosen, not measured.
 
-## ADR-064 Logo redrawn on whole pixels, with the original lettering — Proposed (waiting for the founder, 2026-12-24)
+## ADR-064 Light theme by default — Accepted (founder, 2026-12-24)
 
-**Context.** The founder said the header icon was not clear. In the original symbol the gaps are about 7 of 324 units, which is half a pixel at 24 px, so they blur. The founder wants the original design kept, only clearer, and rejected a version with 3 px gaps.
+**Context.** Since `ADR-013` a first visit followed the device setting, so many visitors saw the dark site first. The founder asked for the light version by default, with dark as the visitor's choice.
 
 **Decision.**
-1. The symbol keeps the design of `logo-original.svg`: nine rounded tiles, two joined pairs, mint centre, same colours. The shapes are redrawn on whole pixels: tile 10 and gap 1 in the page (32 px instead of 24), and in the favicons (16 px) nine separate tiles, tile 4 and gap 2, because joins and round corners become grey pixels there.
-2. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
-3. `logo-original.svg` stays unchanged.
+1. Every first visit is light, whatever the device setting, also without JavaScript.
+2. The header button switches between Light and Dark. The "System" choice is gone: with a light default it would be a third state that few people need.
+3. `cdt:theme` holds `dark` after a switch to dark. Switching back to light removes it. A saved `dark` from before this change still counts.
+4. The browser bar color follows the site's theme. The tab icon still follows the device, because it sits on the browser's own tab bar.
 
-**Alternatives.** A bigger copy of the original stays blurred at 28 and 32 px. A separate file for the lettering would be one more request before the header is complete.
+**Consequences.** Visitors with a dark device have to select the button once. Without JavaScript there is no dark theme.
 
-**Consequences.** Each page grows by about 2 KB compressed. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.
+## ADR-065 Logo with smaller squares and the original lettering — Accepted (founder, 2026-12-24)
+
+**Context.** The founder said the header icon and the tab icon were not clear. In the original symbol the gaps are about 7 of 324 units, which is half a pixel at 24 px, so they blur. The founder wants the original artwork kept, and rejected versions that were redrawn on whole pixels.
+
+**Decision.**
+1. The symbol is the artwork of `logo-original.svg` with every square at 95% of its size, measured from its own centre. Positions, rounded corners, colours and overall size stay. The two joins stay attached and are a little thicker. The founder chose 95% from 95, 90 and 85%.
+2. The same symbol is used in the header (32 px instead of 24), the footer, the favicons, the phone icon and the sharing images.
+3. Header and footer show the lettering of the original file instead of Inter text. It is one inline path, drawn in the header and reused in the footer. The name stays in the page as hidden text.
+4. `logo-original.svg` stays unchanged.
+
+**Alternatives.** Symbols redrawn on whole pixels are sharper at 16 px but no longer look like the original. A separate file for the lettering would be one more request before the header is complete.
+
+**Consequences.** At 16 px on an ordinary screen the gaps are narrower than a pixel, so the tab icon stays a little soft there. All sharing images are drawn again. The files keep their names, so a browser that has seen the old icon can show it for up to 7 days.

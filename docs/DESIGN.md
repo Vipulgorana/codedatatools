@@ -15,7 +15,7 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 | Design system asset | "CodeDataTools — Design System", canvas node `node_16886172528096308947` |
 | Retrieved | 2026-12-15, read-only via Stitch MCP (`get_project`, `list_screens`, `list_design_systems`, `download_file`) |
 | Screenshots | Stitch MCP returns none. **Founder-exported PNGs of all 12 screens are in `design/mockups/`** (Prompt 04) and are the visual reference for fidelity checks. |
-| Logo source (redrawn on whole pixels in production, ADR-064) | **`design/brand-assets/logo-original.svg`** (founder-supplied, sha256 `73824f22…bff2`, never modified). 1536×768 lockup: path 0 = opaque white background, paths 1–7 = symbol (6 × `#111827` + 1 × `#05FCC0`), paths 8–28 = wordmark letters with counters drawn as **white-filled paths** (not cut-outs). Contains a C2PA metadata block. Symbol paths 1–7 are byte-identical to the logo embedded in Stitch HTML. |
+| Logo source (squares at 95% in production, ADR-065) | **`design/brand-assets/logo-original.svg`** (founder-supplied, sha256 `73824f22…bff2`, never modified). 1536×768 lockup: path 0 = opaque white background, paths 1–7 = symbol (6 × `#111827` + 1 × `#05FCC0`), paths 8–28 = wordmark letters with counters drawn as **white-filled paths** (not cut-outs). Contains a C2PA metadata block. Symbol paths 1–7 are byte-identical to the logo embedded in Stitch HTML. |
 | Production brand assets | `public/brand/logo-symbol-light.svg`, `logo-symbol-dark.svg` (favicons), `apple-touch-icon.png` (180×180, white background), `src/brand/logo-paths.ts` (inline logo) — all drawn by `scripts/build-brand-assets.mjs`; verified by `tests/unit/brand-assets.test.ts`. Header and footer use the symbol and the lettering of the original, whose counters are holes (even-odd rule). |
 
 ### 1.1 Screen register
@@ -41,7 +41,7 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 ## 3. Tokens
 
 ### 3.0 Implementation (Prompt 04)
-Single source: `src/styles/global.css`. Colour tokens are `--cdt-*` custom properties defined once with `light-dark(light, dark)` and exposed to Tailwind as `--color-*` (utilities `bg-surface`, `text-on-surface-secondary`, `border-border-input`, …). Theme follows `color-scheme`: system preference by default (no JavaScript), `.light`/`.dark` on `<html>` overrides (Prompt 07). **Do not use `dark:` variants in components.** Additional implementation tokens: `border-input`, `success-fg`/`error-fg`/`warning-fg` (status text/icons), `shadow-overlay`, `radius-base` (= Stitch DEFAULT 6px), containers `max-w-tool` 1440 / `max-w-content` 1200 / `max-w-article` 896. Primitives: `src/components/ui/` (Button, IconButton, TextLink, TextInput, Select, Checkbox, Badge, Card, Separator, Container, SectionHeading, StatusMessage, Icon, BrandLogo); class recipes in `variants.ts`.
+Single source: `src/styles/global.css`. Colour tokens are `--cdt-*` custom properties defined once with `light-dark(light, dark)` and exposed to Tailwind as `--color-*` (utilities `bg-surface`, `text-on-surface-secondary`, `border-border-input`, …). Theme follows `color-scheme`: light by default, `.dark` on `<html>` when the visitor switches (ADR-064). **Do not use `dark:` variants in components.** Additional implementation tokens: `border-input`, `success-fg`/`error-fg`/`warning-fg` (status text/icons), `shadow-overlay`, `radius-base` (= Stitch DEFAULT 6px), containers `max-w-tool` 1440 / `max-w-content` 1200 / `max-w-article` 896. Primitives: `src/components/ui/` (Button, IconButton, TextLink, TextInput, Select, Checkbox, Badge, Card, Separator, Container, SectionHeading, StatusMessage, Icon, BrandLogo); class recipes in `variants.ts`.
 
 ### 3.1 Colour [R]
 Production uses semantic CSS variables (see §3.0). Stitch class → production class: drop the `light-`/`dark-` prefix (`bg-light-surface dark:bg-dark-surface` → `bg-surface`). Values below are as retrieved; corrected values are listed in §6.1 "Prompt 04 corrections" and are what `global.css` uses.
@@ -106,10 +106,10 @@ Flat: borders + tonal shift, no shadows on cards/editors/toolbars. Floating surf
 `state-change` 100 ms ease-out; `surface-enter` 150 ms `cubic-bezier(0.2,0,0,1)`; `surface-exit` 120 ms `cubic-bezier(0.3,0,1,1)`. All motion disabled under `prefers-reduced-motion: reduce`.
 
 ### 3.7 Brand logo
-The founder supplied the logo and asked on 2026-12-24 for a clearer version, because its gaps were half a pixel wide in the header and blur (ADR-064).
+The founder supplied the logo and asked on 2026-12-24 for a clearer version, because its gaps were half a pixel wide in the header and blur (ADR-065).
 
 - Symbol: a 3×3 grid of rounded tiles with a mint centre. Two pairs are joined at a corner: left-middle with bottom-centre, and top-centre with right-middle.
-- In the page: 32 px, tile 10, gap 1. In the favicons: nine separate tiles on a 16 px grid, tile 4, gap 2, corner radius 0.5, no joins. Do not scale the symbol in a page to another size, because its edges then fall between pixels.
+- The symbol is the original artwork with every square at 95% of its size, so the gaps are about 1.3 of 32 units. The same symbol is used everywhere: 32 px in the page, and in the favicons, the phone icon and the sharing images.
 - Colours: outer tiles and lettering `#111827` in light mode and `#FFFFFF` in dark mode, centre `#05FCC0` in both. Transparent background.
 - Lockup (header and footer): symbol, 8 px gap, the lettering of the original file at 162×16 px (124 px wide below 360 px). The name is also there as hidden text. The header draws the lettering and the footer reuses it.
 - Favicons: symbol only; light/dark via `media="(prefers-color-scheme: …)"` [R]. Plus a 180 px `apple-touch-icon.png`. Sharing image: §3.8.

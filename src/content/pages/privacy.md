@@ -49,7 +49,7 @@ A few preferences are kept in your browser's local storage. They are not sent to
 
 | Key | Purpose | Example value | To remove it |
 |---|---|---|---|
-| `cdt:theme` | Your light or dark theme choice | `dark` | Set the theme to System |
+| `cdt:theme` | Your light or dark theme choice | `dark` | Set the theme to Light |
 | `cdt:favorites` | Up to 100 tools you marked as favorites | `{"v":1,"ids":["json-diff"]}` | Select **Clear favorites** on the [homepage](/) |
 | `cdt:recent` | The last 10 tools you opened, with the time of each visit | `{"v":1,"items":[{"id":"json-diff","t":1766400000000}]}` | Select **Clear history** on the [homepage](/) |
 | `cdt:directory` | Grid or list view on the [All Tools](/tools) page | `{"v":1,"view":"list"}` | Use the button below |

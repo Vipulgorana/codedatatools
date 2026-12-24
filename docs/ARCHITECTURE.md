@@ -161,7 +161,7 @@ Extension rule: specialised tools (JSON Diff, JSON Viewer, Regex Tester, generat
 
 | Key (`localStorage`) | Value | Notes |
 |---|---|---|
-| `cdt:theme` | `"system" \| "light" \| "dark"` | ADR-013 |
+| `cdt:theme` | `"dark"`, or no key for light | ADR-064 |
 | `cdt:favorites` | `{"v":1,"ids":ToolId[]}` (max 100) | Unknown/unpublished IDs dropped on read (implemented Prompt 09, `src/lib/prefs.ts`) |
 | `cdt:recent` | `{"v":1,"items":[{ id, t }]}` (max 10, most recent first) | `t` = epoch ms of a real tool-page visit; "Clear history" removes key |
 | `cdt:directory` | `{"v":1,"view":"grid"\|"list"}` | /tools view preference |

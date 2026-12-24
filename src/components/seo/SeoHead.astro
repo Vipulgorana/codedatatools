@@ -55,18 +55,8 @@ const icon = (file: string) => {
 <meta name="twitter:image" content={seo.image.url} />
 <meta name="twitter:image:alt" content={seo.image.alt} />
 
-<meta
-  name="theme-color"
-  content="#ffffff"
-  media="(prefers-color-scheme: light)"
-  data-scheme="light"
-/>
-<meta
-  name="theme-color"
-  content="#0b0f14"
-  media="(prefers-color-scheme: dark)"
-  data-scheme="dark"
-/>
+<meta name="theme-color" content="#ffffff" media="all" data-scheme="light" />
+<meta name="theme-color" content="#0b0f14" media="not all" data-scheme="dark" />
 <link
   rel="icon"
   type="image/svg+xml"

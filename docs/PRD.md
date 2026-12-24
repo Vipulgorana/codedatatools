@@ -47,7 +47,7 @@ Non-users for v1: teams needing accounts, saved history, APIs, or collaboration.
 | F3 | Category pages grouped by task | Screen 6 |
 | F4 | Global command palette (⌘K / Ctrl+K, header search) with alias matching | Screen 5, ADR-006 |
 | F5 | Favorites (star) and Recently used — local only, tool IDs only | Screens 1–2, 7 |
-| F6 | Light/dark/system theme | Screens 3, 9, ADR-013 |
+| F6 | Light theme by default, dark by choice | Screens 3, 9, ADR-064 |
 | F7 | Tool page: workspace + technical documentation + related tools | Screens 7–12 |
 | F8 | Guides (`/guides/<slug>`) — at least the 2 referenced by JSON Minifier at launch | Stitch spec |
 | F9 | Legal/editorial: about, contact, privacy, terms, cookies (if any cookies/ads), changelog | Stitch footer |

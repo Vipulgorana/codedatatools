@@ -11,7 +11,7 @@ import {
 import { categories } from '../../src/registry/categories';
 import { SITE_URL, SOCIAL_IMAGE, categorySocialImage, guideSocialImage } from '../../src/seo/site';
 
-// The founder's first logo stays in the repository unchanged, although ADR-064 redrew its symbol.
+// The founder's first logo stays in the repository unchanged, although ADR-065 made the squares of its symbol smaller.
 const ORIGINAL = 'design/brand-assets/logo-original.svg';
 const ORIGINAL_SHA256 = '73824f2209a99b2ad2c9fdd8ee4e73a1fbe7dea1dd168d2d419bb7610a42bff2';
 
@@ -21,44 +21,22 @@ const pathsOf = (svg: string) =>
     d: m[2] ?? '',
   }));
 
-/** Bounding box of the points that a path from the build script passes through. */
+/** Bounding box of the end points of a path with absolute commands. */
 function box(d: string) {
-  let x = 0;
-  let y = 0;
+  let [x, y] = [0, 0];
   const xs: number[] = [];
   const ys: number[] = [];
-  for (const [, command = '', args = ''] of d.matchAll(/([MHVACahv])([^MHVACahvz]+)/g)) {
+  for (const [, command = '', args = ''] of d.matchAll(/([MLHVC])([^MLHVCZ]+)/g)) {
     const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-    const relative = command === command.toLowerCase();
-    const [endX, endY] = [n.at(-2) ?? NaN, n.at(-1) ?? NaN];
-    if (command === 'H' || command === 'h') x = endY + (relative ? x : 0);
-    else if (command === 'V' || command === 'v') y = endY + (relative ? y : 0);
-    else {
-      x = endX + (relative ? x : 0);
-      y = endY + (relative ? y : 0);
-    }
+    if (command === 'H') x = n.at(-1) ?? NaN;
+    else if (command === 'V') y = n.at(-1) ?? NaN;
+    else [x, y] = [n.at(-2) ?? NaN, n.at(-1) ?? NaN];
     xs.push(x);
     ys.push(y);
   }
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(
-    (n) => Math.round(n * 100) / 100 || 0, // no -0
-  );
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
 }
-
-/** Boxes of a 3×3 grid with 1px gaps: four corner tiles, the two joined pairs, the centre. */
-const gridBoxes = (outer: number, middle: number) => {
-  const [a, b] = [outer + 1, outer + middle + 2];
-  const [aEnd, end] = [a + middle, b + outer];
-  return [
-    [0, 0, outer, outer],
-    [b, 0, end, outer],
-    [0, b, outer, end],
-    [b, b, end, end],
-    [a, 0, end, aEnd],
-    [0, a, aEnd, end],
-    [a, a, aEnd, aEnd],
-  ];
-};
 
 describe('brand assets', () => {
   it('original logo file is unchanged', () => {
@@ -66,25 +44,49 @@ describe('brand assets', () => {
     expect(createHash('sha256').update(original).digest('hex')).toBe(ORIGINAL_SHA256);
   });
 
-  it('header symbol has 10px tiles and 1px gaps on whole pixels, two pairs joined', () => {
+  it('symbol is the original with every square at 95% of its size, in the same place', () => {
     expect(LOGO_VIEWBOX).toBe('0 0 32 32');
-    expect([...LOGO_TILE_PATHS, LOGO_CENTER_PATH].map(box)).toEqual(gridBoxes(10, 10));
+    // Order in the original file: left pair, bottom left, top left, right pair, bottom right, top right, centre.
+    const source = pathsOf(readFileSync(ORIGINAL, 'utf8'))
+      .slice(1, 8)
+      .map((p) => box(p.d));
+    const original = [2, 5, 1, 4, 3, 0, 6].map((i) => source[i] as ReturnType<typeof box>);
+    const current = [...LOGO_TILE_PATHS, LOGO_CENTER_PATH].map(box);
+    expect(current).toHaveLength(7);
+    const middle = (b: ReturnType<typeof box>) => [b.left + b.width / 2, b.top + b.height / 2];
+    const [originalCentre, centre] = [original[6], current[6]].map((b) => middle(b as never));
+    // Distance between the top corner squares tells how many pixels one original unit is.
+    const span = (all: ReturnType<typeof box>[]) =>
+      (middle(all[1] as never)[0] ?? 0) - (middle(all[0] as never)[0] ?? 0);
+    const unit = span(current) / span(original);
+    current.forEach((b, i) => {
+      const o = original[i] as ReturnType<typeof box>;
+      for (const axis of [0, 1]) {
+        const offset = ((middle(o)[axis] ?? 0) - (originalCentre?.[axis] ?? 0)) * unit;
+        expect((middle(b)[axis] ?? 0) - (centre?.[axis] ?? 0)).toBeCloseTo(offset, 0);
+      }
+      const joined = i === 4 || i === 5;
+      if (joined) return;
+      expect(b.width / (o.width * unit)).toBeCloseTo(0.95, 2);
+      expect(b.height / (o.height * unit)).toBeCloseTo(0.95, 2);
+    });
+    // Neighbouring squares: at least one clear pixel between them at 32px.
+    const [topLeft, , , , topPair] = current;
+    const gap = (topPair?.left ?? 0) - (topLeft?.left ?? 0) - (topLeft?.width ?? 0);
+    expect(gap).toBeGreaterThan(1);
   });
 
   for (const [file, tile] of [
     ['public/brand/logo-symbol-light.svg', '#111827'],
     ['public/brand/logo-symbol-dark.svg', '#FFFFFF'],
   ] as const) {
-    it(`${file}: nine 4px tiles with 2px gaps on a 16px grid, mint centre, transparent`, () => {
+    it(`${file}: the same symbol, mint centre, transparent`, () => {
       const svg = readFileSync(file, 'utf8');
-      const paths = pathsOf(svg);
-      expect(svg).toContain('viewBox="0 0 16 16"');
-      const grid = [0, 6, 12].flatMap((y) => [0, 6, 12].map((x) => [x, y, x + 4, y + 4]));
-      const byPosition = (a: number[], b: number[]) =>
-        (a[1] ?? 0) - (b[1] ?? 0) || (a[0] ?? 0) - (b[0] ?? 0);
-      expect(paths.map((p) => box(p.d)).sort(byPosition)).toEqual(grid);
-      expect(box(paths.at(-1)?.d ?? '')).toEqual([6, 6, 10, 10]);
-      expect(paths.map((p) => p.fill)).toEqual([...Array<string>(8).fill(tile), '#05FCC0']);
+      expect(svg).toContain(`viewBox="${LOGO_VIEWBOX}"`);
+      expect(pathsOf(svg)).toEqual([
+        ...LOGO_TILE_PATHS.map((d) => ({ fill: tile, d })),
+        { fill: '#05FCC0', d: LOGO_CENTER_PATH },
+      ]);
       expect(svg).not.toMatch(/<rect|<metadata|<script|<image/i);
     });
   }

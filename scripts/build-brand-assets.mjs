@@ -1,6 +1,6 @@
-// Writes the logo files. See docs/DESIGN.md §3.7 and ADR-064.
-// The symbol follows design/brand-assets/logo-original.svg, but every edge is on a whole pixel,
-// because the original gaps were half a pixel wide in the header and blurred. The lettering is copied from the original.
+// Writes the logo files. See docs/DESIGN.md §3.7 and ADR-065.
+// Symbol and lettering come from design/brand-assets/logo-original.svg. The only change to the
+// symbol: every square is 95% of its original size, so the gaps and the two joins stay visible.
 //   node scripts/build-brand-assets.mjs            → writes SVGs + src/brand/logo-paths.ts
 //   node scripts/build-brand-assets.mjs --png <sharp-module-path>  → also apple-touch-icon.png
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -9,94 +9,133 @@ import { pathToFileURL } from 'node:url';
 const ORIGINAL = 'design/brand-assets/logo-original.svg';
 const MINT = '#05FCC0';
 const TILES = { light: '#111827', dark: '#FFFFFF' };
+const VIEWBOX = '0 0 32 32';
 
-const round = (n) => Number(n.toFixed(2));
-const path = (parts, ...values) =>
-  parts.reduce((text, part, i) => text + round(values[i - 1]) + part).replaceAll(' -', '-');
+/** Size of a square compared with the original. */
+const SCALE = 0.95;
+/** How much thicker the joins are than in the original, at their middle. */
+const JOIN = 0.35;
 
-/**
- * The symbol on whole pixels: 3×3 tiles, of which two pairs can be joined at a corner. `sizes` are the
- * widths of the three columns (and rows), `radius` rounds the tiles, and `join` is half the
- * thickness of the joins along one axis; without it all nine tiles are separate.
- */
-function symbol({ sizes, gap, radius: r, join }) {
-  const starts = [0, sizes[0] + gap, sizes[0] + sizes[1] + 2 * gap];
-  // Edges of the tile in a column and row: left, top, right, bottom.
-  const edges = (column, row) => [
-    starts[column],
-    starts[row],
-    starts[column] + sizes[column],
-    starts[row] + sizes[row],
-  ];
-  const single = (column, row) => {
-    const [x, y, right, bottom] = edges(column, row);
-    return (
-      path`M${x + r} ${y}H${right - r}A${r} ${r} 0 0 1 ${right} ${y + r}V${bottom - r}A${r} ${r} 0 0 1 ${right - r} ${bottom}` +
-      path`H${x + r}A${r} ${r} 0 0 1 ${x} ${bottom - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}z`
-    );
+// Path 0 is the white background, 1–7 the symbol, the rest letters.
+const original = [
+  ...readFileSync(ORIGINAL, 'utf8').matchAll(/<path fill="[^"]+" d="([^"]+)"\/>/g),
+].map((m) => m[1]);
+
+// Centres of the three columns and rows of squares, and half a square, in the original's units.
+const COLUMNS = [50.5, 157.65, 264.55];
+const ROWS = [274.5, 384.4, 494.5];
+const HALF = { x: 50.8, y: 51.5 };
+
+/** Path data as segments of absolute points; H and V become L. */
+function segments(d) {
+  let current = [0, 0];
+  return [...d.matchAll(/([MLHVCZ])([^MLHVCZ]*)/g)].flatMap(([, command, args]) => {
+    if (command === 'Z') return [{ command, points: [] }];
+    const n = args.trim().split(/[ ,]+/).map(Number);
+    if (command === 'H') n.push(current[1]);
+    if (command === 'V') n.unshift(current[0]);
+    const points = Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]);
+    current = points.at(-1);
+    return [{ command: command === 'H' || command === 'V' ? 'L' : command, points }];
+  });
+}
+
+const shrink = ([x, y], [cx, cy]) => [cx + (x - cx) * SCALE, cy + (y - cy) * SCALE];
+const nearest = (value, centres) =>
+  centres.reduce((best, c) => (Math.abs(c - value) < Math.abs(best - value) ? c : best));
+
+/** Shrinks a single square around its centre. */
+function single(path) {
+  const points = path.flatMap((s) => s.points);
+  const middle = (axis) => {
+    const values = points.map((p) => p[axis]);
+    return (Math.min(...values) + Math.max(...values)) / 2;
   };
-  // A tile and the one below and right of it. Two curves draw the join: `start` is where they leave
-  // the tile edge, `bend` how far they reach into the gap.
-  const start = r + 0.3 * (r / 3 + 0.7);
-  const bend = (start - 8 * join) / 3;
-  const pair = (column, row) => {
-    const [ax, ay, aRight, aBottom] = edges(column, row);
-    const [bx, by, bRight, bBottom] = edges(column + 1, row + 1);
-    return (
-      path`M${ax + r} ${ay}H${aRight - r}A${r} ${r} 0 0 1 ${aRight} ${ay + r}V${aBottom - start}` +
-      path`C${aRight} ${aBottom + bend} ${bx - bend} ${by} ${bx + start} ${by}` +
-      path`H${bRight - r}A${r} ${r} 0 0 1 ${bRight} ${by + r}V${bBottom - r}A${r} ${r} 0 0 1 ${bRight - r} ${bBottom}` +
-      path`H${bx + r}A${r} ${r} 0 0 1 ${bx} ${bBottom - r}V${by + start}` +
-      path`C${bx} ${by - bend} ${aRight + bend} ${aBottom} ${aRight - start} ${aBottom}` +
-      path`H${ax + r}A${r} ${r} 0 0 1 ${ax} ${aBottom - r}V${ay + r}A${r} ${r} 0 0 1 ${ax + r} ${ay}z`
-    );
-  };
-  return {
-    tiles: [
-      ...[single(0, 0), single(2, 0), single(0, 2), single(2, 2)],
-      ...(join
-        ? [pair(1, 0), pair(0, 1)]
-        : [single(1, 0), single(2, 1), single(0, 1), single(1, 2)]),
-    ],
-    center: single(1, 1),
+  const centre = [nearest(middle(0), COLUMNS), nearest(middle(1), ROWS)];
+  return (point) => shrink(point, centre);
+}
+
+/** Shrinks two joined squares around their own centres `a` and `b`; the join stretches between them. */
+function pair(a, b) {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const length = dx * dx + dy * dy;
+  return ([x, y]) => {
+    // Position along the line from a (0) to b (1), and beside it.
+    const along = ((x - a[0]) * dx + (y - a[1]) * dy) / length;
+    const beside = ((y - a[1]) * dx - (x - a[0]) * dy) / length;
+    const widen = Math.abs(beside) < 0.35 ? JOIN * Math.max(0, 1 - Math.abs(along - 0.5) / 0.2) : 0;
+    const point = [x - beside * dy * widen, y + beside * dx * widen];
+    const weight = Math.min(1, Math.max(0, (along - 0.42) / 0.16));
+    const [p, q] = [shrink(point, a), shrink(point, b)];
+    return [0, 1].map((axis) => p[axis] * (1 - weight) + q[axis] * weight);
   };
 }
 
-// 32px, for the page.
-const header = symbol({ sizes: [10, 10, 10], gap: 1, radius: 2.6, join: 0.8 });
-// 16px, for a browser tab: separate tiles, wide gaps and almost square corners, because joins and
-// round corners turn into grey pixels at this size.
-const icon = symbol({ sizes: [4, 4, 4], gap: 2, radius: 0.5 });
+// The symbol keeps its overall size: the smaller squares are fitted into the 32×32 box again.
+const width = COLUMNS[2] - COLUMNS[0] + 2 * HALF.x * SCALE;
+const height = ROWS[2] - ROWS[0] + 2 * HALF.y * SCALE;
+const fit = 32 / Math.max(width, height);
+const place = ([x, y]) => [
+  16 + (x - (COLUMNS[0] + COLUMNS[2]) / 2) * fit,
+  16 + (y - (ROWS[0] + ROWS[2]) / 2) * fit,
+];
 
-const svg = (mark, tileFill, viewBox) => {
+const [leftPair, bottomLeft, topLeft, rightPair, bottomRight, topRight, centre] = original
+  .slice(1, 8)
+  .map(segments);
+const draw = (path, move) =>
+  path
+    .map(
+      ({ command, points }) =>
+        command +
+        points
+          .map((p) =>
+            place(move(p))
+              .map((n) => Number(n.toFixed(2)))
+              .join(' '),
+          )
+          .join(' '),
+    )
+    .join('')
+    .replaceAll(' -', '-');
+const mark = {
+  tiles: [
+    ...[topLeft, topRight, bottomLeft, bottomRight].map((path) => draw(path, single(path))),
+    draw(rightPair, pair([COLUMNS[1], ROWS[0]], [COLUMNS[2], ROWS[1]])),
+    draw(leftPair, pair([COLUMNS[0], ROWS[1]], [COLUMNS[1], ROWS[2]])),
+  ],
+  center: draw(centre, single(centre)),
+};
+
+const svg = (tileFill) => {
   const body = [...mark.tiles.map((d) => [tileFill, d]), [MINT, mark.center]]
     .map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`)
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}">${body}</svg>\n`;
 };
 
-// Path 0 is the white background, 1–7 the symbol, the rest letters. The inner shapes of letters are
-// white paths there; joined into one path with the even-odd rule they become holes.
-const letters = [...readFileSync(ORIGINAL, 'utf8').matchAll(/<path fill="[^"]+" d="([^"]+)"\/>/g)]
+// The inner shapes of letters are white paths in the original; joined into one path with the
+// even-odd rule they become holes.
+const letters = original
   .slice(8)
-  .map((m) => m[1].replace(/-?\d*\.\d+/g, (n) => String(Number(Number(n).toFixed(1)))))
+  .map((d) => d.replace(/-?\d*\.\d+/g, (n) => String(Number(Number(n).toFixed(1)))))
   .join('');
 
 mkdirSync('public/brand', { recursive: true });
 mkdirSync('src/brand', { recursive: true });
-writeFileSync('public/brand/logo-symbol-light.svg', svg(icon, TILES.light, '0 0 16 16'));
-writeFileSync('public/brand/logo-symbol-dark.svg', svg(icon, TILES.dark, '0 0 16 16'));
+writeFileSync('public/brand/logo-symbol-light.svg', svg(TILES.light));
+writeFileSync('public/brand/logo-symbol-dark.svg', svg(TILES.dark));
 writeFileSync(
   'src/brand/logo-paths.ts',
   `// GENERATED by scripts/build-brand-assets.mjs — do not edit.
-export const LOGO_VIEWBOX = '0 0 32 32';
+export const LOGO_VIEWBOX = '${VIEWBOX}';
 /** Outer tiles: four single ones and two joined pairs. */
 export const LOGO_TILE_PATHS = [
-${header.tiles.map((d) => `  '${d}',`).join('\n')}
+${mark.tiles.map((d) => `  '${d}',`).join('\n')}
 ] as const;
 /** Mint centre tile. */
 export const LOGO_CENTER_PATH =
-  '${header.center}';
+  '${mark.center}';
 /** Lettering from ${ORIGINAL}; fill it with the even-odd rule. */
 export const WORDMARK_VIEWBOX = '371 340 1152 114';
 export const WORDMARK_PATH =
@@ -108,7 +147,7 @@ const pngFlag = process.argv.indexOf('--png');
 if (pngFlag !== -1) {
   const sharp = (await import(pathToFileURL(process.argv[pngFlag + 1]).href)).default;
   // 180×180 opaque PNG (iOS ignores transparency): symbol at 71% on white, centred.
-  const inner = await sharp(Buffer.from(svg(header, TILES.light, '0 0 32 32')), { density: 600 })
+  const inner = await sharp(Buffer.from(svg(TILES.light)), { density: 600 })
     .resize(128, 128)
     .png()
     .toBuffer();
