@@ -13,6 +13,12 @@ heading: Which image tool do you need?
 | Cut a portrait to a circle or soften corners | [Round Image Corners](/round-image-corners) |
 | Meet a print shop's demand for 300 DPI | [Change Image DPI](/change-image-dpi) |
 | Make a favicon | [PNG to ICO](/png-to-ico) |
+| Cut out part of a picture | [Crop Image](/crop-image) |
+| Hide a face, a name or a number | [Blur Image](/blur-image) |
+| See where a photo was taken, and remove it | [Image Metadata Remover](/remove-image-metadata) |
+| Put two screenshots in one picture | [Merge Images](/merge-images) |
+| Cut a picture into a grid | [Split Image](/split-image) |
+| Make an animation from pictures | [GIF Maker](/gif-maker) |
 | Send several photos or scans as one file | [Images to PDF](/images-to-pdf) |
 | Know the hex code of a color in a screenshot | [Image Color Picker](/image-color-picker) |
 | Turn a drawing into pixels | [SVG to PNG](/svg-to-png) |

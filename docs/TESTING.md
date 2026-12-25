@@ -674,3 +674,10 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Change Image DPI:** JFIF, EXIF and pHYs in both units, files cut off at every byte, and equal picture data before and after.
 - **Browser:** `tests/e2e-encoding/image-editing.spec.ts`, with 320 px and axe.
 - **Not covered:** Windows Explorer and print programs.
+
+## 66. Crop, blur, metadata, merge, split and GIF (2026-12-25)
+
+- **Engines:** frames of fixed shape in pixels, detail removed by both blurs, grid pieces that use every pixel once, joined sizes, and metadata of hand-made JPEG, PNG and WebP files cut off at every byte.
+- **GIF:** every code stream is read back by a second LZW reader, also when the code table fills up.
+- **Browser:** `tests/e2e-encoding/image-making.spec.ts` reads pixels and bytes of the saved files, with 320 px and axe.
+- **Not covered:** real phones, photos of many camera makers, GIF players outside the browser.

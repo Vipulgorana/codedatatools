@@ -258,13 +258,13 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
           >
             Clear
           </ToolbarButton>
-          {isDesktop && !hasPanel && (
+          {isDesktop && !hasPanel && options.length > 0 && (
             <span className="ml-auto">
               <ResetOptions options={options} values={values} onReset={onReset} />
             </span>
           )}
         </div>
-        {!hasPanel && (
+        {!hasPanel && options.length > 0 && (
           <div className="bg-surface-secondary">
             {isDesktop ? (
               <OptionsBar {...optionProps} />
