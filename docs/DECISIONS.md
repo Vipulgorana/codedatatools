@@ -905,3 +905,12 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
 
 **Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.
+
+## ADR-085 No analytics on JWT Encoder and Bcrypt Generator — Accepted (founder, 2026-12-25)
+
+**Context.** Both tools take a secret or a password, like the tools that ADR-066 keeps analytics off.
+
+**Decision.** `bcrypt-generator` and `jwt-encoder` are added to `NO_ANALYTICS_TOOL_IDS`, with the strict policy in `public/_headers`. The founder approved the change to the Privacy Policy, and the removal of its `cdt:directory` row.
+
+**Consequences.** These pages can neither be entered nor left in place with "Open in" (ADR-073). This closes the open point of ADR-081.
+
