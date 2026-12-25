@@ -23,6 +23,8 @@ export type FormFieldSpec =
       presets?: readonly { label: string; value: string | (() => string) }[];
       /** Takes several lines, and grows with them. */
       multiline?: boolean;
+      /** Hidden like a password until the visitor asks to see it. */
+      secret?: boolean;
     }
   | {
       type: 'select';
@@ -112,6 +114,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyNote, setCopyNote] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
   function evaluate(nextValues: FormValues) {
     setValues(nextValues);
@@ -187,12 +190,24 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     ) : (
                       <input
                         id={`fc-${field.id}`}
-                        type="text"
+                        type={field.secret && !revealed ? 'password' : 'text'}
+                        autoComplete={field.secret ? 'off' : undefined}
+                        spellCheck={field.secret ? false : undefined}
                         value={String(val)}
                         placeholder={field.placeholder}
                         className={controlClass}
                         onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
                       />
+                    )}
+                    {field.secret && (
+                      <button
+                        type="button"
+                        className={buttonClass('secondary', 'sm')}
+                        aria-pressed={revealed}
+                        onClick={() => setRevealed(!revealed)}
+                      >
+                        Show
+                      </button>
                     )}
                     {field.presets?.map((p) => (
                       <button
@@ -372,6 +387,10 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                       <span
                         className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
                           row.monospace ? 'font-mono [overflow-wrap:anywhere]' : 'break-words'
+                        } ${
+                          row.value.includes('\n')
+                            ? 'max-h-64 overflow-y-auto whitespace-pre-wrap'
+                            : ''
                         }`}
                       >
                         {row.value}

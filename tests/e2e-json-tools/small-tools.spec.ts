@@ -86,3 +86,26 @@ for (const [id, expected] of [
     await expect(workspace(page)).toContainText(expected);
     await accessible(page);
   });
+
+for (const [id, expected] of [
+  ['fancy-text-generator', 'Bold italic'],
+  ['text-repeater', 'Repeated text'],
+  ['caesar-cipher', 'Uryyb, Jbeyq!'],
+  ['color-palette-generator', 'Triadic'],
+  ['keyboard-tester', 'Keys tested'],
+] as const)
+  test(`${id}: shows its workspace`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    await expect(workspace(page)).toContainText(expected);
+    await accessible(page);
+  });
+
+test('keyboard-tester: marks a pressed key', async ({ page }) => {
+  await page.goto('/keyboard-tester');
+  await workspace(page).getByRole('application').focus();
+  await page.keyboard.press('a');
+  await expect(workspace(page).locator('[data-key="KeyA"]')).toHaveAttribute(
+    'data-state',
+    'tested',
+  );
+});

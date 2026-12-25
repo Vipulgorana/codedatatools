@@ -64,6 +64,8 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | Age Calculator, Date Calculator | form-convert | S | in-house | Calendar days without time zones; month ends are clamped |
 | Aspect Ratio Calculator, Hex and Binary Calculator | form-convert | S | in-house | BigInt expression reader with C precedence |
 | Time Zone Converter | form-convert | S | in-house | Zone rules from `Intl`; skipped and repeated times are reported |
+| Fancy Text Generator, Text Repeater, Caesar Cipher and ROT13 | form-convert | S | in-house | Unicode look-alike letters; repeats capped at 1,000,000 characters |
+| Keyboard Tester, Color Palette Generator | form-convert | S | in-house | Own islands; swatches are SVG because the policy forbids inline styles |
 | PX to REM Converter | form-convert | S | in-house | One size or a list; own root size |
 | Invisible Character, Invisible Character Detector | generate, transform | S | in-house | Joiners in emoji and in scripts that need them stay |
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
