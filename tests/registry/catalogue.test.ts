@@ -138,6 +138,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
+    'Password Strength Checker',
     'Keyboard Tester',
 
     'Age Calculator',

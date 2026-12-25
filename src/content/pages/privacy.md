@@ -40,7 +40,7 @@ Every page also comes with a Content Security Policy (CSP), a response header th
 Content-Security-Policy: script-src 'self' https://www.googletagmanager.com
 </pre>
 
-It tells the browser to run scripts only from this site and from Google's tag server. Another directive, `connect-src`, limits connections to this site and Google. On Bcrypt Generator, HTML Viewer, JWT Decoder, JWT Encoder, Markdown Viewer, Password Generator and Random String Generator, the policy leaves Google out as well, so the browser blocks its script there whatever you choose.
+It tells the browser to run scripts only from this site and from Google's tag server. Another directive, `connect-src`, limits connections to this site and Google. On Bcrypt Generator, HTML Viewer, JWT Decoder, JWT Encoder, Markdown Viewer, Password Generator, Password Strength Checker and Random String Generator, the policy leaves Google out as well, so the browser blocks its script there whatever you choose.
 
 The header doesn't restrict requests to this site, so it is not proof on its own that your input stays in the browser. That is what the Network panel is for.
 
@@ -107,7 +107,7 @@ Google Analytics sets two cookies, both for 180 days. `_ga` holds a random numbe
 
 Google keeps the data tied to those cookies for 2 months. Totals, such as the number of visits to a page, stay longer. Google may process the data in other countries, including the United States. Its page [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites) explains what it does with the data.
 
-Analytics never runs on Bcrypt Generator, HTML Viewer, JWT Decoder, JWT Encoder, Markdown Viewer, Password Generator or Random String Generator.
+Analytics never runs on Bcrypt Generator, HTML Viewer, JWT Decoder, JWT Encoder, Markdown Viewer, Password Generator, Password Strength Checker or Random String Generator.
 
 ## If you email us
 

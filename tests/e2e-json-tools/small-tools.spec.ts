@@ -93,6 +93,7 @@ for (const [id, expected] of [
   ['caesar-cipher', 'Uryyb, Jbeyq!'],
   ['color-palette-generator', 'Triadic'],
   ['keyboard-tester', 'Keys tested'],
+  ['password-strength-checker', 'Password'],
 ] as const)
   test(`${id}: shows its workspace`, async ({ page }) => {
     await page.goto(`/${id}`);

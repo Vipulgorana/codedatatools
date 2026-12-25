@@ -17,6 +17,7 @@ export const NO_ANALYTICS_TOOL_IDS: readonly string[] = [
   'jwt-encoder',
   'markdown-viewer',
   'password-generator',
+  'password-strength-checker',
   'random-string-generator',
 ];
 

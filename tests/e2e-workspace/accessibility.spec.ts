@@ -75,6 +75,7 @@ const FORM_ONLY = new Set([
   'caesar-cipher',
   'color-palette-generator',
   'keyboard-tester',
+  'password-strength-checker',
   'random-number-generator',
   'age-calculator',
   'date-calculator',
@@ -99,6 +100,9 @@ async function runSample(page: Page, id: string): Promise<void> {
   if (await sample.count()) await sample.first().click();
   // It has no example, because it would only teach a password.
   if (id === 'bcrypt-generator') await workspace(page).getByLabel('Password').first().fill('tide');
+  // It starts empty on purpose.
+  if (id === 'password-strength-checker')
+    await workspace(page).getByLabel('Password', { exact: true }).fill('qwerty2024');
   // The image tools start by themselves (ADR-062).
   if (await mainAction(page).count()) await mainAction(page).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
