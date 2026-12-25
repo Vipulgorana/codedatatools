@@ -4,14 +4,17 @@ import { engine, type QrReadData } from '../../engines/qr-read';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea } from './ImageInput';
+import { ImageProblem, readImage } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
 /** Longer sides than this are scaled down, which also helps to find a code in a large photo. */
 const SIZES = [1600, 1000, 600];
+const MAX_BYTES = 20_000_000;
 
 async function decode(file: File): Promise<string | null> {
-  const image = await loadRasterImage(file);
+  // Only files whose bytes are a picture are given to the browser to draw.
+  const image = await loadRasterImage((await readImage(file, MAX_BYTES)).file);
   for (const size of SIZES) {
     const scale = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
@@ -47,8 +50,12 @@ export function QrCodeScanner({ name }: { name: string; sample: string; slug: st
       if (!result.ok) return setError(result.diagnostics[0]?.message ?? 'The code is empty.');
       setData(result.data as QrReadData);
       setNote('QR code read');
-    } catch {
-      setError('This file could not be read as a picture.');
+    } catch (problem) {
+      setError(
+        problem instanceof ImageProblem
+          ? problem.message
+          : 'This file could not be read as a picture.',
+      );
     }
   }
 
