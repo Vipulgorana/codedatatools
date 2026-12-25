@@ -661,9 +661,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 ## 65. Twelve small tools (2026-12-25)
 
 - **Unit:** an `index.test.ts` beside each engine.
-- **Run once:** every Roman numeral from 1 to 3,999 both ways; SQLite ran the SQL written for it; openpyxl read the JSON workbook.
+- **Run once:** every Roman numeral from 1 to 3,999 both ways; openpyxl read the JSON workbook. The SQL of CSV to SQL ran on PostgreSQL 17, MySQL 8.4, MariaDB 11, SQL Server 2022 and SQLite, 65 inputs each with hostile names and values, and every row was read back equal. Tables too wide for MySQL or SQL Server get a warning.
 - **Browser:** `tests/e2e-json-tools/small-tools.spec.ts`, with 320 px and axe.
-- **Not covered:** the Morse sound by ear, the SQL on PostgreSQL, MySQL and SQL Server, and Discord itself.
+- **Not covered:** the Morse sound by ear, older database versions, and Discord itself.
 
 ## 64. Six more image tools (2026-12-25)
 
