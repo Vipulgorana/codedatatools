@@ -13,6 +13,7 @@ import { formatBytes, formatPercent } from '../../workspace/format';
 import { utf8ByteLength } from '../../workspace/utf8';
 import TextLink from '../ui/TextLink.astro';
 import SideLinks from './SideLinks.astro';
+import type { ExamplePicture } from '../../engines/svg-draw';
 import { messageName } from '../../content/message-name';
 
 interface GuideSummary {
@@ -21,9 +22,16 @@ interface GuideSummary {
   description: string;
 }
 
+interface ExampleResult {
+  text: string;
+  /** Tools that draw: the same picture that a visitor gets. */
+  picture?: ExamplePicture | undefined;
+}
+
 interface Props {
   tool: ToolDefinition;
-  exampleOutput?: ((input: string) => string) | undefined;
+  exampleOutput?:
+    ((input: string, settings?: Record<string, string | boolean>) => ExampleResult) | undefined;
   entry: CollectionEntry<'tools'>;
   related: RelatedTool[];
   guidesOverride?: readonly GuideSummary[] | undefined;
@@ -34,13 +42,22 @@ const { Content } = await render(entry);
 const d = entry.data;
 const showSizes = tool.io.input.length > 0 && d.showExampleSizes;
 const examples = d.examples.map((ex) => {
-  const output = exampleOutput?.(ex.input);
+  const result = exampleOutput?.(ex.input, ex.settings);
+  const output = result?.text;
   const inputBytes = utf8ByteLength(ex.input);
   const outputBytes = output !== undefined ? utf8ByteLength(output) : undefined;
   const savedBytes = outputBytes !== undefined ? inputBytes - outputBytes : undefined;
   const savedPercent =
     savedBytes !== undefined && inputBytes > 0 ? (savedBytes / inputBytes) * 100 : undefined;
-  return { ...ex, output, inputBytes, outputBytes, savedBytes, savedPercent };
+  return {
+    ...ex,
+    output,
+    picture: result?.picture,
+    inputBytes,
+    outputBytes,
+    savedBytes,
+    savedPercent,
+  };
 });
 /** Compare tools store both sides as one JSON payload; show the texts a visitor would paste. */
 const shownInput = (input: string) => {
@@ -104,7 +121,10 @@ const relatedGuides = d.relatedGuideIds
               )}
           </figcaption>
           <div
-            class:list={['grid grid-cols-1 gap-md', ex.output !== undefined && 'md:grid-cols-2']}
+            class:list={[
+              'grid grid-cols-1 gap-md',
+              ex.output !== undefined && !ex.picture && 'md:grid-cols-2',
+            ]}
           >
             <div class="flex min-w-0 flex-col gap-xs">
               <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
@@ -118,7 +138,19 @@ const relatedGuides = d.relatedGuideIds
                 class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
               >{ex.shown ?? shownInput(ex.input)}</pre>
             </div>
-            {ex.output !== undefined && ex.outputBytes !== undefined && (
+            {ex.picture && (
+              <img
+                src={ex.picture.src}
+                width={ex.picture.width}
+                height={ex.picture.height}
+                alt={ex.picture.alt}
+                loading="lazy"
+                decoding="async"
+                class="h-auto w-full rounded-base border border-border bg-white"
+                data-example-picture
+              />
+            )}
+            {!ex.picture && ex.output !== undefined && ex.outputBytes !== undefined && (
               <div class="flex min-w-0 flex-col gap-xs">
                 <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
                   <span>Output</span>

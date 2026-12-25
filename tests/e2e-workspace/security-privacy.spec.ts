@@ -67,6 +67,9 @@ const PDF_TOOLS = [
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 /** Excel allows 31 characters in the name of a sheet. */
 const SHEET = `<img src=x onerror=1>${CANARY}`;
+/** A table with the markup as a column name and as a label, both of which are drawn in the chart. */
+const QUOTED = `"${MARKUP.replaceAll('"', '""')}"`;
+const TABLE = `name,${QUOTED}\n${QUOTED},3\nother,2`;
 const PAYLOADS: Record<string, string | Uint8Array> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
   'jwt-decoder': `${encoded('{"alg":"none"}')}.${encoded(JSON.stringify({ sub: MARKUP }))}.`,
@@ -91,6 +94,10 @@ const PAYLOADS: Record<string, string | Uint8Array> = {
   'excel-to-csv': (
     csvToExcel(MARKUP, { sheetName: SHEET }, { progress: () => undefined }).data as CsvToXlsxData
   ).bytes,
+  'chart-maker': TABLE,
+  'pie-chart-maker': TABLE,
+  'bar-graph-maker': TABLE,
+  'line-graph-maker': TABLE,
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */

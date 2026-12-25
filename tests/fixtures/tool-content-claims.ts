@@ -1096,4 +1096,22 @@ export const claims: readonly Claim[] = [
     quoted: false,
     contains: ['## Hi'],
   },
+  {
+    tool: 'chart-maker',
+    input: 'a,b\nx,"$1,250.00"\ny,(300)\nz,45%',
+    quoted: false,
+    contains: ['x\t1,250', 'y\t−300', 'z\t45'],
+  },
+  {
+    tool: 'chart-maker',
+    input: 'a;b\nx;12,5\ny;1.250\nz;n/a',
+    quoted: false,
+    contains: ['x\t12.5', 'y\t1,250', 'z\t'],
+  },
+  {
+    tool: 'word-cloud-generator',
+    input: 'Berlin berlin BERLIN and rain',
+    quoted: false,
+    contains: ['3', 'rain\t1'],
+  },
 ];

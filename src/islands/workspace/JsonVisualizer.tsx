@@ -1,0 +1,206 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { engine, type GraphResult } from '../../engines/json-graph';
+import definition from '../../registry/tools/json-visualizer';
+import { FigureActions, FigureCanvas } from './FigureView';
+import { ToolbarButton } from './parts';
+import { ToolWorkspace, type ViewSettings, type WorkspaceConfig } from './ToolWorkspace';
+
+const STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+
+function GraphView({ data, settings }: { data: GraphResult; settings: ViewSettings }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  const toggled = (settings.values.toggled as readonly string[] | undefined) ?? [];
+  const width = Number(data.tree.attrs.width);
+  const height = Number(data.tree.attrs.height);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const dragged = useRef(false);
+  /** Where a pressed row was on the screen, so that it stays there when the drawing changes. */
+  const keep = useRef<{ path: string; top: number; left: number } | null>(null);
+
+  const rowOf = (path: string) =>
+    [...(frame.current?.querySelectorAll('[data-path]') ?? [])].find(
+      (el) => el.getAttribute('data-path') === path,
+    );
+
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const kept = keep.current;
+    keep.current = null;
+    if (!el || !kept) return;
+    const row = rowOf(kept.path);
+    if (!row) return;
+    const now = row.getBoundingClientRect();
+    el.scrollTop += now.top - kept.top;
+    el.scrollLeft += now.left - kept.left;
+    if (row instanceof SVGElement) row.focus({ preventScroll: true });
+  }, [data]);
+
+  const fit = () => {
+    const el = frame.current;
+    if (el)
+      setZoom(
+        Math.max(0.05, Math.min(1, (el.clientWidth - 4) / width, (el.clientHeight - 4) / height)),
+      );
+  };
+  const press = (path: string) => {
+    if (dragged.current) return; // the mouse was let go after moving the drawing
+    const row = rowOf(path)?.getBoundingClientRect();
+    if (row) keep.current = { path, top: row.top, left: row.left };
+    settings.change({
+      toggled: toggled.includes(path) ? toggled.filter((p) => p !== path) : [...toggled, path],
+    });
+  };
+
+  return (
+    <div className="flex h-full min-h-[26rem] flex-col gap-md">
+      <FigureActions figure={data} ready={!settings.stale} />
+      <div className="flex flex-wrap items-center gap-xs" role="group" aria-label="View">
+        <ToolbarButton
+          icon="zoom_out"
+          variant="secondary"
+          onClick={() => setZoom(STEPS.findLast((z) => z < zoom * 0.99) ?? zoom)}
+        >
+          Smaller
+        </ToolbarButton>
+        <ToolbarButton
+          icon="zoom_in"
+          variant="secondary"
+          onClick={() => setZoom(STEPS.find((z) => z > zoom * 1.01) ?? zoom)}
+        >
+          Larger
+        </ToolbarButton>
+        <ToolbarButton icon="fit_screen" variant="secondary" onClick={fit}>
+          Fit
+        </ToolbarButton>
+        <span className="sr-only" role="status">
+          {zoom !== 1 && `Zoom ${String(Math.round(zoom * 100))}%`}
+        </span>
+        <span className="font-mono text-mono-sm tabular-nums">{Math.round(zoom * 100)}%</span>
+        {toggled.length > 0 && (
+          <ToolbarButton icon="restart_alt" onClick={() => settings.change({ toggled: [] })}>
+            Reset boxes
+          </ToolbarButton>
+        )}
+        <span className="ml-auto text-body-sm text-on-surface-secondary" data-graph-info>
+          {data.boxes.toLocaleString('en-US')} of {data.total.toLocaleString('en-US')} boxes open
+        </span>
+      </div>
+      {/* Dragging with a mouse only adds to scrolling, which works with keys, wheel and fingers. */}
+      <div
+        ref={frame}
+        role="region"
+        aria-label="Diagram"
+        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+        tabIndex={0}
+        className="relative min-h-0 flex-1 cursor-grab overflow-auto rounded-sm border border-border bg-surface-muted active:cursor-grabbing"
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          const el = e.currentTarget;
+          dragged.current = false;
+          drag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop };
+        }}
+        onPointerMove={(e) => {
+          const from = drag.current;
+          if (!from) return;
+          if (e.buttons === 0) {
+            drag.current = null;
+            return;
+          }
+          if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > 4) dragged.current = true;
+          e.currentTarget.scrollLeft = from.left - (e.clientX - from.x);
+          e.currentTarget.scrollTop = from.top - (e.clientY - from.y);
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+        }}
+        data-graph
+      >
+        <FigureCanvas
+          figure={data}
+          zoom={zoom}
+          onPress={press}
+          label="JSON as boxes and lines. The buttons open and close a box."
+        />
+      </div>
+    </div>
+  );
+}
+
+export function JsonVisualizer({ name, sample }: { name: string; sample: string }) {
+  const [session, setSession] = useState(0);
+  const config: WorkspaceConfig = {
+    toolName: name,
+    limits: definition.limits,
+    sampleInput: sample,
+    dataHandlingHref: '#limits-and-resource-protection',
+    autoPreferenceKey: 'cdt:ws:json-visualizer',
+    inputLabel: 'JSON',
+    outputLabel: 'Diagram',
+    language: 'json',
+    split: 34,
+    tall: true,
+    outputView: {
+      label: 'Diagram',
+      textLabel: 'Summary',
+      regionLabel: 'Diagram and downloads',
+      ownExport: true,
+      render: (data, _, settings) => <GraphView data={data as GraphResult} settings={settings} />,
+    },
+    processLabel: 'Draw diagram',
+    processIcon: 'schema',
+    validLabel: 'Diagram drawn',
+    invalidLabel: 'Not drawn',
+    downloadName: 'json-diagram.txt',
+    downloadMime: 'text/plain;charset=utf-8',
+    accept: '.json,.jsonl,.ndjson,.txt,application/json',
+    inputPlaceholder: 'Paste JSON here, or drop a .json file',
+    outputPlaceholder: 'The diagram will appear here.',
+    options: [
+      {
+        type: 'select',
+        id: 'levels',
+        label: 'Open levels',
+        default: 'all',
+        choices: [
+          { value: 'all', label: 'All' },
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+          { value: '4', label: '4' },
+        ],
+      },
+      {
+        type: 'select',
+        id: 'rows',
+        label: 'Rows per box',
+        default: '25',
+        choices: ['10', '25', '50', '100', '500'].map((value) => ({ value, label: value })),
+      },
+      {
+        type: 'select',
+        id: 'background',
+        label: 'Background',
+        default: 'white',
+        choices: [
+          { value: 'white', label: 'White' },
+          { value: 'transparent', label: 'Transparent' },
+          { value: 'dark', label: 'Dark' },
+        ],
+      },
+    ],
+  };
+  return (
+    <ToolWorkspace
+      key={session}
+      config={config}
+      inlineEngine={engine}
+      createWorker={() =>
+        new Worker(new URL('../../engines/json-graph/worker.ts', import.meta.url), {
+          type: 'module',
+        })
+      }
+      onReset={() => setSession((s) => s + 1)}
+    />
+  );
+}

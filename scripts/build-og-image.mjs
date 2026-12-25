@@ -94,6 +94,14 @@ const CAPTURES = {
     run: 'Convert to Excel',
     result: 'Excel file',
   },
+  'chart-tools': {
+    tool: 'bar-graph-maker',
+    input:
+      'Month,Online,Shop\nJan,1200,2400\nFeb,1850,2100\nMar,2400,1950\nApr,2900,2300\nMay,3650,2250',
+    run: 'Draw chart',
+    result: 'Chart',
+    narrow: 600,
+  },
   'xml-tools': { tool: 'xml-formatter', run: 'Format XML', result: 'Formatted output' },
   'sql-tools': {
     tool: 'sql-formatter',

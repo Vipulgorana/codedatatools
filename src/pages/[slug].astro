@@ -21,6 +21,7 @@ import WorkspaceHost from '../components/content/WorkspaceHost.astro';
 import { absoluteUrl } from '../seo/site';
 import { loadEngine } from '../registry/engines';
 import type { Engine } from '../workspace/contracts';
+import { pictureOf } from '../engines/svg-draw';
 import CategoryView from '../components/discovery/CategoryView.astro';
 
 export async function getStaticPaths() {
@@ -99,11 +100,11 @@ const exampleModule =
     ? ((await loadEngine(page.tool.engine.module)) as { engine: Engine })
     : undefined;
 const exampleOutput = exampleModule
-  ? (input: string) => {
-      const result = exampleModule.engine(input, undefined, { progress: () => undefined });
+  ? (input: string, settings?: Record<string, string | boolean>) => {
+      const result = exampleModule.engine(input, settings, { progress: () => undefined });
       if (!result.ok || result.output === undefined)
         throw new Error(`Invalid documentation example for ${exampleToolId}.`);
-      return result.output;
+      return { text: result.output, picture: pictureOf(result.data) };
     }
   : undefined;
 ---

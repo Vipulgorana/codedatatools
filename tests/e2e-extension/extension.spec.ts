@@ -206,13 +206,15 @@ test('the popup searches, opens tools in a tab and shows the stars of the site',
   expect((await new AxeBuilder({ page: popup }).analyze()).violations).toEqual([]);
 
   const opened = context.waitForEvent('page');
-  await popup.keyboard.press('Enter');
+  // The popup closes itself, sometimes before the key press is reported back.
+  await popup.keyboard.press('Enter').catch(() => undefined);
   const tool = await opened;
   await expect(tool).toHaveURL(`${SITE}/jwt-decoder`);
+  const favorites = async () => (await stored(worker, 'local'))?.['cdt:favorites'];
+  // The page sends its list, still empty, right after it starts to listen for clicks on stars.
+  await expect.poll(favorites).toBeDefined();
   await tool.locator('[data-favorite-toggle="jwt-decoder"]').first().click();
-  await expect
-    .poll(async () => JSON.stringify(await stored(worker, 'local')))
-    .toContain('cdt:favorites');
+  await expect.poll(favorites).toContain('jwt-decoder');
 
   const again = await context.newPage();
   await again.goto(`chrome-extension://${id}/popup.html`);

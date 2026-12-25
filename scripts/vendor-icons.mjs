@@ -103,6 +103,11 @@ const ICONS = [
   'gradient',
   'stop_circle',
   'volume_up',
+  'bar_chart',
+  'pie_chart',
+  'show_chart',
+  'join_inner',
+  'cloud',
 ];
 
 const pkgDir = process.argv[2];

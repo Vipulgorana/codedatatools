@@ -974,6 +974,38 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Injected style rules would be possible on this one page if Mermaid's sanitising failed. It is a large download.
 
+## ADR-095 Charts drawn in-house as SVG, and a category for them — Proposed (2026-12-25)
+
+**Context.** The founder chose seven data visualization tools. Compressed, Chart.js is 72 KB and ECharts 203 KB. Canvas libraries give no SVG file and no text that a screen reader or a search can reach. Vega builds code from strings, which the Content Security Policy forbids.
+
+**Decision.**
+
+1. `src/engines/svg-draw` holds a small tree of SVG elements. The same tree becomes a file (`svgText`, which escapes everything) and React elements on the page (`FigureView.tsx`), so text of the visitor is never joined into markup by hand.
+2. `src/engines/chart-shared` reads the table, chooses labels and values, and draws. Chart Maker, Pie Chart, Bar Graph and Line Graph Maker are the same engine with other defaults and other settings.
+3. Text widths come from the published widths of Helvetica, which Arial shares, because an engine has no canvas to measure with.
+4. The eight colors are a fixed order that was checked for color blindness. A color belongs to a column and stays when others are switched off. There is no ninth color and no second value axis.
+5. `ToolWorkspace` views can offer settings that come from the data, such as the names of columns (`ViewSettings`). They go to the engine and are never stored, because they are the visitor's content.
+6. A new category, `/chart-tools`, holds the chart tools, the Venn diagram and the word cloud.
+7. An example on a tool page may have `settings`. Tools that draw show the real picture there, made at build time.
+
+**Consequences.** No new package. A new kind of chart is one more branch in `draw.ts`. Dates other than ISO 8601 are labels, since 03/04 can mean two days.
+
+## ADR-096 Venn diagram and word cloud layout — Proposed (2026-12-25)
+
+**Decision.**
+
+1. Circles of a Venn diagram always have one size. The parts of the text are placed by the free width of each part at each height, in one type size for the whole picture. Four circles are not offered.
+2. The word cloud places boxes along a spiral from the middle, largest first, and makes everything smaller until all words fit. The start value is fixed, so the same text gives the same picture. `textLength` keeps every word in its box when a device has another font.
+3. Common words are skipped in English, German, Spanish and French from a list in the repository.
+
+**Consequences.** Areas in a Venn diagram do not show amounts, and the page says so.
+
+## ADR-097 JSON as a diagram — Proposed (2026-12-25)
+
+**Decision.** JSON Visualizer has its own page beside JSON Viewer: one shows structure and gives a picture, the other is for reading and searching. Boxes are made level by level up to 400, so a limit cuts the deepest ones. Rows that hold a box are buttons in the drawing, reachable with Tab.
+
+**Consequences.** Large documents start partly closed, with a note.
+
 ## ADR-100 Browser extension for Chrome and Edge — Accepted (founder approved the mockups and the build, 2026-12-25)
 
 **Context.** The founder asked for a small extension: right-click actions for selected text, and the tool search in a popup. The site promises that input is not uploaded and never enters an address (AGENTS R8), so the usual `?input=` link is out.
