@@ -27,7 +27,7 @@ export function ChooseButton({
       <button
         ref={buttonRef}
         type="button"
-        className={`${buttonClass('primary', 'md')} max-sm:grow`}
+        className={`${buttonClass('primary', 'md')} max-sm:grow max-[22.5rem]:px-sm`}
         onClick={() => field.current?.click()}
         data-action="choose"
       >

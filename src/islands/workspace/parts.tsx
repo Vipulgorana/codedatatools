@@ -85,7 +85,7 @@ export function Message(props: {
       className={`flex flex-wrap items-start gap-md rounded-md border border-border px-md py-sm ${box}`}
     >
       <Icon name={icon} size={20} className="mt-0.5 shrink-0" />
-      <div className="flex min-w-[min(100%,18rem)] flex-1 flex-col gap-xs">
+      <div className="flex min-w-[min(100%,18rem)] flex-1 flex-col gap-xs wrap-anywhere">
         {props.title && <p className="text-title-md">{props.title}</p>}
         {props.children && <div className="text-body-sm">{props.children}</div>}
       </div>

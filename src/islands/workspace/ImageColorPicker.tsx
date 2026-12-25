@@ -146,6 +146,7 @@ export function ImageColorPicker({ name }: { name: string }) {
             Sample
           </ToolbarButton>
           <ToolbarButton
+            iconOnPhone
             icon="delete"
             disabled={!picture && !problem}
             reason="no image is open"
