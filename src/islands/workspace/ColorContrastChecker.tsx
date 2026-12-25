@@ -8,7 +8,7 @@ import {
 import { ColorPicker } from './ColorPicker';
 import { Icon } from './Icon';
 
-const DEFAULTS = { text: '#777777', background: '#ffffff' };
+const DEFAULTS = { text: '#767676', background: '#ffffff' };
 const read = (values: FormValues) =>
   checkContrast(String(values['text'] ?? ''), String(values['background'] ?? ''));
 
@@ -90,7 +90,7 @@ export function ColorContrastChecker({ name }: { name: string; sample: string; s
         id: 'text',
         label: 'Text color',
         default: DEFAULTS.text,
-        placeholder: '#777777, gray or rgb(119 119 119)',
+        placeholder: '#767676, gray or rgb(118 118 118)',
         monospace: true,
       },
       {

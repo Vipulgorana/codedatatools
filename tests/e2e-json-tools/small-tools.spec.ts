@@ -41,7 +41,7 @@ for (const [id, field, input, expected] of [
 ] as const)
   test(`${id}: converts while typing`, async ({ page }) => {
     await page.goto(`/${id}`);
-    await workspace(page).getByRole('textbox', { name: field }).fill(input);
+    await workspace(page).getByRole('textbox', { name: field, exact: true }).fill(input);
     await expect(workspace(page)).toContainText(expected);
     await accessible(page);
   });

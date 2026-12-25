@@ -215,7 +215,7 @@ export function CssGradientGenerator({ name }: { name: string; sample: string; s
             <ResetButton onClick={() => setGradient(START)} />
           </div>
           <pre
-            className="overflow-x-auto border-t border-border bg-editor p-md font-mono text-mono-sm whitespace-pre-wrap text-on-editor"
+            className="border-t border-border bg-editor p-md font-mono text-mono-sm break-words whitespace-pre-wrap text-on-editor"
             data-css
           >
             {css}
