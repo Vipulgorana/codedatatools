@@ -46,7 +46,7 @@ faq:
     answer: Yes. Add the protected file here, type the old password to open it, and set a new one.
   - question: Can anyone see the title of the PDF without the password?
     answer: Only the file name, the size and the number of pages may be visible. Title, author, text and images are encrypted.
-relatedGuideIds: [pdf-password-security]
+relatedGuideIds: [pdf-password-security, signature-on-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
