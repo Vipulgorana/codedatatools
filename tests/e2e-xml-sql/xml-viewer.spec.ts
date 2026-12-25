@@ -63,7 +63,7 @@ test('xml-viewer: open, filter, copy, errors, keyboard, 320 px and axe', async (
       mimeType: 'application/xml',
       buffer: Buffer.from(text),
     });
-  const view = () => page.getByRole('button', { name: 'View XML Tree', exact: true }).click();
+  const view = () => page.getByRole('button', { name: 'View XML tree', exact: true }).click();
 
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
   await view();
@@ -120,7 +120,7 @@ test('xml-viewer: open, filter, copy, errors, keyboard, 320 px and axe', async (
   if (size) await page.setViewportSize(size);
 
   // Files over the threshold go through the worker.
-  await page.getByRole('button', { name: 'Reset session' }).click();
+  await page.getByRole('button', { name: 'Reset' }).click();
   await upload(`<list>${'<item>value</item>'.repeat(10_000)}</list>`);
   await view();
   await expect(ws).toHaveAttribute('data-status', 'success');

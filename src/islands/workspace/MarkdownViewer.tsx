@@ -21,7 +21,7 @@ export function MarkdownViewer({ name, sample }: { name: string; sample: string 
       render: (data) => <MarkdownPreview data={data as MarkdownData} />,
     },
     sampleInput: sample,
-    processLabel: 'Update Preview',
+    processLabel: 'Update preview',
     processIcon: 'description',
     validLabel: 'Preview updated',
     invalidLabel: 'No preview',
@@ -47,11 +47,11 @@ export function MarkdownViewer({ name, sample }: { name: string; sample: string 
       {
         type: 'select',
         id: 'html',
-        label: 'Embedded HTML',
+        label: 'HTML in the text',
         hint: 'What happens to HTML tags inside the Markdown.',
         default: 'text',
         choices: [
-          { value: 'text', label: 'Show as text (safe)' },
+          { value: 'text', label: 'Show as text' },
           { value: 'raw', label: 'Keep in HTML output (trusted text only)' },
         ],
       },

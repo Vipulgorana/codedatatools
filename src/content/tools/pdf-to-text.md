@@ -64,6 +64,6 @@ review:
 
 **Headers and page numbers are in the way.** They're part of each page. Remove them in your editor with find and replace. The [Word Counter](/word-counter) counts them too.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `20` files of `100 MB` each. The text is read on your device and is not sent to our servers. Text that can't be seen on the page, for example white on white or behind an image, is part of the result as well.

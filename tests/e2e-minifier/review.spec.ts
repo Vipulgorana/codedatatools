@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
-import { clearAll } from '../support/settings';
+import { clearAll, switchSetting } from '../support/settings';
 import { switchTheme } from '../support/theme';
 
 test('draft candidate, strict CSP, local processing, errors, reset and preferences', async ({
@@ -63,14 +63,15 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
     'data-share',
     'https://codedatatools.com/json-minifier',
   );
-  await expect(page.getByRole('link', { name: 'Data handling' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Limits and privacy' })).toHaveAttribute(
     'href',
     '#validation-and-file-handling',
   );
 
-  const auto = page.getByLabel('Auto-process on input');
-  await expect(auto).not.toBeChecked();
+  const auto = page.getByLabel('Update as you type');
+  await expect(auto).toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem('cdt:ws:json-minifier'))).toBeNull();
+  await switchSetting(page, 'Update as you type', false);
 
   const ws = page.locator('[data-workspace]');
   await expect(ws).toHaveAttribute('data-status', 'empty');
@@ -103,7 +104,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   await page.getByRole('button', { name: 'Minify JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   if (isNarrow) {
-    await expect(page.getByRole('tab', { name: 'Minified output' })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: /^Minified (JSON|XML|CSS|SQL)$/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -163,9 +164,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   });
   await page.getByRole('button', { name: 'Minify JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await expect(
-    ws.getByText(/Duplicate key detected\. All occurrences are preserved\./),
-  ).toBeVisible();
+  await expect(ws.getByText(/This key is used twice in the same object\./)).toBeVisible();
   await expect(page.locator('[data-panel=output] .cm-content')).toContainText(
     '{"a":1,"\\u0061":2}',
   );
@@ -184,10 +183,10 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   await shot('invalid');
 
   await page.getByRole('button', { name: /Jump to line 1, col 300009/ }).click();
-  await page.getByRole('button', { name: 'Remove trailing comma (undoable)' }).click();
+  await page.getByRole('button', { name: 'Remove trailing comma' }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   await showTab('Input JSON');
-  await page.getByText('History', { exact: true }).click();
+  await page.locator('summary', { hasText: 'History' }).click();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(ws).toHaveAttribute('data-status', 'dirty');
   await expect(ws).toHaveAttribute('data-stale', 'true');

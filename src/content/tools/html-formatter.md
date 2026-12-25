@@ -11,8 +11,8 @@ definition: |-
   The result is shown as text. Nothing in it is rendered or run.
 steps:
   - Paste markup into Input HTML, or upload an .html file.
-  - Choose the indentation, and set Attribute wrap width if you want long tags split.
-  - Select Format HTML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Choose the indentation, and set Wrap attributes at if you want long tags split.
+  - Look at the indented markup. A page above 512 KiB is formatted when you select Format HTML.
   - Read any warnings about tags, then copy or download.
 examples:
   - title: A navigation list
@@ -26,11 +26,11 @@ examples:
 options:
   - name: Indentation
     description: 2 spaces (default), 4 spaces or a tab.
-  - name: Attribute wrap width
+  - name: Wrap attributes at
     description: A tag longer than 80, 100 or 120 characters gets one attribute per line. Single line turns this off.
 errorReference:
   - code: HTML_EMPTY_INPUT
-    description: 'Input is empty or contains whitespace only.'
+    description: 'There is nothing here except spaces or line breaks.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
@@ -42,7 +42,7 @@ errorReference:
   - code: HTML_UNCLOSED_COMMENT
     description: 'Warning. An HTML comment is missing its closing "-->".'
   - code: HTML_UNCLOSED_RAW_ELEMENT
-    description: 'Warning: <pre>, <textarea>, <script>, or <style> is missing its closing tag.'
+    description: 'Warning. A pre, textarea, script or style element has no closing tag.'
   - code: HTML_UNCLOSED_TAG
     description: 'Warning. An element was opened and never closed.'
   - code: HTML_UNEXPECTED_CLOSING_TAG
@@ -79,12 +79,12 @@ To see the result as a page, open it in the [HTML Viewer](/html-viewer).
 
 **Template syntax looks odd.** Placeholders such as `{{ name }}` are treated as ordinary text. Tags produced by template logic may not pair up.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `1,000` levels |
 | Nodes | `500,000` |

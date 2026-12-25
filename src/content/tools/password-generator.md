@@ -13,7 +13,7 @@ steps:
   - Choose Characters for a password, or Words for a passphrase.
   - Set the length and how many you want.
   - For a password, choose uppercase, lowercase, digits and symbols.
-  - Select Regenerate Passwords to draw new ones.
+  - Select New passwords to draw new ones.
   - Copy one into your password manager straight away.
 examples:
   - title: Twenty characters from all four sets
@@ -35,13 +35,13 @@ options:
     description: 3 to 12 random words with a hyphen, space, dot or underscore between them. You can add capital first letters and one digit.
 errorReference:
   - code: EMPTY_CHARSET
-    description: 'Enable at least one character class before generating passwords.'
+    description: 'All four kinds of characters are switched off.'
   - code: PASSWORD_INVALID_LENGTH
-    description: 'Length must be an integer between 8 and 128.'
+    description: 'The length is not a whole number from 8 to 128.'
   - code: PASSWORD_INVALID_COUNT
-    description: 'Count must be an integer between 1 and 1,000.'
+    description: 'The count is not a whole number from 1 to 1,000.'
   - code: PASSPHRASE_INVALID_WORDS
-    description: 'Words must be an integer between 3 and 12.'
+    description: 'The number of words is not a whole number from 3 to 12.'
 faq:
   - question: How long should a password be?
     answer: 'For an account that a password manager fills in, 16 characters or more is comfortable. For something you have to type or remember, choose Words and take six or more.'
@@ -76,6 +76,6 @@ For test data and identifiers rather than passwords, the [Random String Generato
 
 **Nothing is generated.** At least one character type has to be selected.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Lengths run from `8` to `128` characters and batches from `1` to `1,000`. Generation uses `crypto.getRandomValues()` in your browser. The page does not put passwords in browser storage, cookies or the address bar, and does not send them to our servers.

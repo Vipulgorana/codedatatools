@@ -39,7 +39,7 @@ export const engine: Engine<ImageEncodeOptions | undefined> = (input, options, c
     if (lone >= 0)
       return fail(
         'INPUT_INVALID_UNICODE',
-        'The SVG code contains an unpaired UTF-16 surrogate, which has no UTF-8 form.',
+        'The SVG code contains half of a character (an unpaired surrogate).',
         lone,
       );
   }

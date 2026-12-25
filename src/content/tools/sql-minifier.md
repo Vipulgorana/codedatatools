@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the query into Input SQL, or upload a .sql file.
   - Choose the Dialect, and decide whether Remove comments stays on.
-  - Select Minify SQL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The query on one line appears on the right. For more than 512 KiB, select Minify SQL.
   - Copy the line or download it.
 examples:
   - title: A script with comments and a hint
@@ -28,29 +28,29 @@ options:
     description: On by default. Optimizer hints and MySQL /*! */ comments are kept either way.
 errorReference:
   - code: SQL_EMPTY_INPUT
-    description: 'Input contains no SQL statements.'
+    description: 'There is no SQL in the input.'
   - code: SQL_UNTERMINATED_STRING
-    description: 'Single-quoted literal missing closing quote.'
+    description: 'A string has no closing quote.'
   - code: SQL_UNTERMINATED_DOLLAR_QUOTE
-    description: 'PostgreSQL dollar-quoted body ($tag$...$tag$) is unclosed.'
+    description: 'A PostgreSQL string that starts with $tag$ has no second $tag$.'
   - code: SQL_UNTERMINATED_IDENTIFIER
-    description: 'Quoted identifier missing closing quote, backtick or square bracket.'
+    description: 'A quoted name has no closing quote, backtick or square bracket.'
   - code: SQL_UNTERMINATED_COMMENT
-    description: 'Block comment /* ... */ is unclosed.'
+    description: 'A comment starts with /* and never ends.'
   - code: SQL_UNBALANCED_PARENS
-    description: 'Unbalanced "(" or ")" parenthesis.'
+    description: 'A round bracket has no partner.'
   - code: SQL_TOKEN_MISMATCH_INTERNAL
     description: 'The short query did not contain the same parts as yours, so it was thrown away. This is a fault in the tool. Please report it.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains malformed UTF-8 bytes.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
     description: 'The query is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
     description: 'Parentheses are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 tokens (words, names, numbers and signs).'
+    description: 'The input has more than 1,500,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
     description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
@@ -83,18 +83,18 @@ To make a minified query readable again, use the [SQL Formatter](/sql-formatter)
 
 ## SQL minifier troubleshooting
 
-**Unterminated string or comment.** Check the dialect first, because `\'` and nested block comments are not read the same way by every database.
+**A string or comment never ends.** Check the dialect first, because `\'` and nested block comments are not read the same way by every database.
 
 **`--x` turned into `- -x` under MySQL.** MySQL needs a space after `--` for a comment, so without it the text means minus minus. Add the space if you meant a comment.
 
 **A comment you need disappeared.** Turn off **Remove comments** and minify again.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Parenthesis depth | `2,500` |
 | Generated SQL | `20 MiB` |

@@ -10,14 +10,14 @@ export function engine(input: string, _options?: unknown, ctx?: EngineContext): 
   if (!parsed.ok) return parsed;
   const { document: doc, diagnostics } = parsed;
   const lines = [
-    'Well-formed XML 1.0 (syntax and namespace check only; DTD/XSD schema rules are not validated).',
+    'This XML is well formed. It was not checked against a DTD or XSD schema.',
     `Root element: <${doc.root.name}>`,
     `Elements: ${doc.elementCount.toLocaleString('en-US')}`,
     `Attributes: ${doc.attributeCount.toLocaleString('en-US')}`,
-    `Maximum element depth: ${doc.maxDepthSeen.toLocaleString('en-US')}`,
+    `Deepest nesting: ${doc.maxDepthSeen.toLocaleString('en-US')}`,
   ];
   if (doc.declaration) {
-    lines.push(`XML declaration: version ${doc.declaration.version}`);
+    lines.push(`XML version: ${doc.declaration.version}`);
   }
   return { ok: true, output: lines.join('\n'), diagnostics };
 }

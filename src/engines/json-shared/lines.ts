@@ -96,7 +96,7 @@ export function scanDocuments(
           {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Formatted output would exceed the ${formatBytes(maxBytes)} limit. Split the file into smaller parts.`,
+            message: `The result would be larger than ${formatBytes(maxBytes)}. Split the file into smaller parts.`,
             line: line.number,
             column: 1,
             offset: line.start,
@@ -110,10 +110,9 @@ export function scanDocuments(
     return {
       ok: true,
       output: [
-        'Valid JSON Lines (one JSON value per line)',
+        'Every line is valid JSON',
         `Records: ${lines.length.toLocaleString('en-US')}`,
-        'Each record is valid JSON (RFC 8259). The file as a whole is not one JSON document.',
-        'Scope: syntax check only — does not validate against JSON Schema.',
+        'The file as a whole is JSON Lines, not one JSON document.',
       ].join('\n'),
       diagnostics: warnings,
     };

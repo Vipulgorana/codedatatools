@@ -224,7 +224,7 @@ export function buildXmlTree(input: string, ctx?: EngineContext): PackedXmlResul
         {
           severity: 'error',
           code: 'INPUT_TOO_COMPLEX',
-          message: `Elements, attributes and other nodes together exceed the ${XML_VIEWER_MAX_ROWS.toLocaleString('en-US')}-row viewer limit.`,
+          message: `The tree would have more than ${XML_VIEWER_MAX_ROWS.toLocaleString('en-US')} rows, which is too much to show.`,
           line: 1,
           column: 1,
           offset: 0,

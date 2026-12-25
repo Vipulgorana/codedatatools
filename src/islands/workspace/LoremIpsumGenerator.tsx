@@ -5,7 +5,7 @@ export function LoremIpsumGenerator({ name }: { name: string; sample: string; sl
   const config: GenerateWorkspaceConfig = {
     toolName: name,
     rememberAs: 'lorem-ipsum-generator',
-    processLabel: 'New Text',
+    processLabel: 'New text',
     processIcon: 'notes',
     outputLabel: 'Placeholder text',
     downloadName: 'lorem-ipsum.txt',

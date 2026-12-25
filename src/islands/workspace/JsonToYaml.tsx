@@ -9,7 +9,7 @@ export function JsonToYaml({ name, sample, slug }: { name: string; sample: strin
     toolName: name,
     limits: yamlTool.limits,
     inputLabel: 'Input JSON',
-    outputLabel: 'YAML output',
+    outputLabel: 'YAML',
     language: 'json',
     outputLanguage: 'plain',
     sampleInput: sample,
@@ -21,8 +21,8 @@ export function JsonToYaml({ name, sample, slug }: { name: string; sample: strin
     downloadUploadedSuffix: '.yaml',
     downloadMime: 'text/yaml;charset=utf-8',
     accept: '.json,application/json,text/plain',
-    inputPlaceholder: 'Paste JSON to convert to YAML 1.2, or drop a .json file',
-    outputPlaceholder: 'YAML output will appear here.',
+    inputPlaceholder: 'Paste JSON, or drop a .json file',
+    outputPlaceholder: 'YAML will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

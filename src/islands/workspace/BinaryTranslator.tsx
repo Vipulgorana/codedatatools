@@ -19,7 +19,7 @@ export function BinaryTranslator({
     sampleInput: sample,
     dataHandlingHref: '#limits-and-resource-protection',
     autoPreferenceKey: 'cdt:ws:' + slug,
-    inputLabel: 'Input text or binary',
+    inputLabel: 'Text or binary',
     outputLabel: 'Translation',
     language: 'plain',
     allowWhitespaceOnly: true,

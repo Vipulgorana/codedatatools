@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
+import { startManual } from '../support/settings';
 
 test('json-viewer: accessible tree navigation, search, path copy, CSP, screenshots and axe', async ({
   page,
@@ -18,10 +19,10 @@ test('json-viewer: accessible tree navigation, search, path copy, CSP, screensho
 
   const ws = page.locator('[data-workspace]');
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
-  await page.getByRole('button', { name: 'View JSON Tree', exact: true }).click();
+  await page.getByRole('button', { name: 'View JSON tree', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await page.getByRole('button', { name: 'Expand level' }).click();
-  await page.getByRole('button', { name: 'Expand level' }).click();
+  await page.getByRole('button', { name: 'Open one level' }).click();
+  await page.getByRole('button', { name: 'Open one level' }).click();
   await expect(ws.locator('[data-tree]')).toContainText('90071992547409931234');
 
   // Filter + Copy path
@@ -69,7 +70,7 @@ test('json-diff: two independent editors, structural comparison, step navigation
   await expect(page.locator('h1')).toHaveText('JSON Diff');
 
   const ws = page.locator('[data-workspace]');
-  await page.getByRole('button', { name: 'Sample pair' }).click();
+  await page.getByRole('button', { name: 'Sample' }).click();
   await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   await page.getByRole('button', { name: 'List', exact: true }).click();
@@ -99,17 +100,18 @@ test('json-diff: two independent editors, structural comparison, step navigation
   ).toEqual([]);
 });
 
-test('json-diff: Auto-compare pauses above the soft limit', async ({ page }) => {
+test('json-diff: Compare as you type pauses above the soft limit', async ({ page }) => {
+  await startManual(page);
   await page.goto('/json-diff');
   await expect(page.locator('[data-panel="right"] .cm-content')).toBeAttached();
-  await page.getByLabel('Auto-compare').check();
+  await page.getByLabel('Compare as you type').check();
   const json = JSON.stringify({ text: 'x'.repeat(300 * 1024) });
   for (const side of ['left', 'right']) {
     await page
       .locator(`[data-panel="${side}"] input[type=file]`)
       .setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(json) });
   }
-  const paused = page.getByText('Auto-compare is paused for these large inputs');
+  const paused = page.getByText('Compare as you type is paused for these large inputs');
   await expect(paused).toBeVisible();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'dirty');
   await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();

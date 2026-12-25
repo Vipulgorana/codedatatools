@@ -12,7 +12,6 @@ definition: |-
 steps:
   - Paste the rows, or upload a .csv, .tsv or UTF-8 .txt file.
   - Leave Delimiter on Auto-detect unless everything lands in one column.
-  - Select Convert to Excel, or press Ctrl+Enter (⌘+Enter on a Mac).
   - Check the preview. Numbers and dates stand on the right, text on the left.
   - Select Download to get the .xlsx file.
 examples:
@@ -98,12 +97,12 @@ To calculate with a column that stayed text, select it in Excel and use **Data >
 
 The way back is [Excel to CSV](/excel-to-csv), and [CSV to JSON](/csv-to-json) uses the same rules for zeros and long IDs.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Rows | `1,048,576` |
 | Columns | `16,384` |

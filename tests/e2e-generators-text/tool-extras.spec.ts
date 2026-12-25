@@ -90,7 +90,7 @@ test('Password Generator makes passphrases', async ({ page, isMobile }) => {
     await page.getByLabel('Between words').selectOption('.');
   });
   await expect(output(page).locator('li code').first()).toHaveText(/^[a-z-]+(\.[a-z-]+){5}$/);
-  await expect(page.locator('[data-generate-metric="Entropy"]')).toContainText('77.5 bits');
+  await expect(page.locator('[data-generate-metric="Strength"]')).toContainText('77.5 bits');
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('words');
   await expectAccessible(page);
 });

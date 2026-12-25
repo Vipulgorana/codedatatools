@@ -521,15 +521,18 @@ describe('fix-xml-errors', () => {
   });
 
   it.each([
-    ['<company>Tom & Jerry</company>', 'Unterminated entity reference missing ";".'],
-    ['<order><item>Tea</order></item>', 'Closing tag </order> does not match open element <item>.'],
-    ['<p>&nbsp;</p>', 'Unsupported or undeclared entity "&nbsp;".'],
+    ['<company>Tom & Jerry</company>', 'This & starts an entity that has no ; at the end.'],
+    [
+      '<order><item>Tea</order></item>',
+      'This is </order>, but <item> is the element that is open.',
+    ],
+    ['<p>&nbsp;</p>', 'XML does not know the entity "&nbsp;".'],
     [
       '\n<?xml version="1.0"?><a/>',
-      'XML declaration "<?xml ...?>" may only appear at byte 0 of the document.',
+      'The XML declaration must be the very first thing in the document',
     ],
-    ['<item>Tea</item>\n<item>Coffee</item>', 'Second root element <item> found.'],
-    ['<x:a/>', 'Unbound namespace prefix "x" on element <x:a>.'],
+    ['<item>Tea</item>\n<item>Coffee</item>', '<item> is a second root element.'],
+    ['<x:a/>', 'The prefix "x" of <x:a> is not declared.'],
   ])('%s gives the quoted message', async (xml, message) => {
     expect(await guide('fix-xml-errors')).toContain(`\`${message}\``);
     expect(messages(xml)[0]).toContain(message);
@@ -548,7 +551,7 @@ describe('fix-xml-errors', () => {
   it('is right about names, numbers, attributes and control characters', () => {
     const ok = (xml: string) => validateXml(xml, undefined, ctx).ok;
     expect(ok('<Item>x</item>')).toBe(false);
-    expect(messages('<p>a<br>b</p>')[0]).toMatch(/^Closing tag <\/p> does not match/);
+    expect(messages('<p>a<br>b</p>')[0]).toMatch(/^This is <\/p>, but <br> is the element/);
     expect(ok('<a>&amp;&lt;&gt;&quot;&apos;&#160;</a>')).toBe(true);
     for (const bad of ['<a id=5/>', '<input disabled/>', '<a id="1" id="2"/>', '<a>&#1;</a>'])
       expect(ok(bad), bad).toBe(false);

@@ -63,6 +63,6 @@ A black box that you drew over a text in an office program doesn't remove the te
 
 **XMP is always removed, why?** It's a second copy of the same details. Readers prefer it, so an old copy would hide your changes. A PDF/A archive file needs it, and is an ordinary PDF afterwards.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One file at a time, up to `100 MB`. The details are read and written on your device. Neither the file nor what you type is sent to our servers.

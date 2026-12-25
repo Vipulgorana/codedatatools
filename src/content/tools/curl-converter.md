@@ -84,12 +84,12 @@ The result copies the request faithfully, including things that are fine in a te
 
 If the body is hard to read, lay it out with the [JSON Formatter](/json-formatter) first. The [URL Decoder](/url-decoder) shows what a long query string says.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `1 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The command stays in your browser and is not sent to our servers or to the API. One command is converted at a time.

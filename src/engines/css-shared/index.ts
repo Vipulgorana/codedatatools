@@ -128,7 +128,7 @@ export function tokenizeCss(
             input,
             i,
             'INPUT_TOO_COMPLEX',
-            `CSS token count exceeds the ${CSS_MAX_TOKENS.toLocaleString('en-US')} token limit.`,
+            `The stylesheet has more than ${CSS_MAX_TOKENS.toLocaleString('en-US')} words, numbers and signs, which is too much for one run.`,
           ),
         ],
       };
@@ -149,7 +149,7 @@ export function tokenizeCss(
         return {
           ok: false,
           diagnostics: [
-            errAt(input, i, 'CSS_UNCLOSED_COMMENT', 'Unterminated CSS comment "/* ... */".'),
+            errAt(input, i, 'CSS_UNCLOSED_COMMENT', 'This comment starts with /* and never ends.'),
           ],
         };
       }
@@ -189,7 +189,7 @@ export function tokenizeCss(
                 input,
                 start,
                 'CSS_UNCLOSED_STRING',
-                'Unescaped newline before closing string quote in CSS.',
+                'The line ends before the closing quote of this string.',
               ),
             ],
           };
@@ -204,7 +204,7 @@ export function tokenizeCss(
         return {
           ok: false,
           diagnostics: [
-            errAt(input, start, 'CSS_UNCLOSED_STRING', 'Unterminated CSS string literal.'),
+            errAt(input, start, 'CSS_UNCLOSED_STRING', 'This string has no closing quote.'),
           ],
         };
       }
@@ -222,7 +222,7 @@ export function tokenizeCss(
               input,
               i,
               'INPUT_TOO_DEEP',
-              `CSS nesting depth exceeds the ${CSS_MAX_DEPTH.toLocaleString('en-US')}-level limit.`,
+              `Blocks are nested more than ${CSS_MAX_DEPTH.toLocaleString('en-US')} levels deep.`,
             ),
           ],
         };
@@ -237,9 +237,7 @@ export function tokenizeCss(
       if (braceOffsets.length === 0) {
         return {
           ok: false,
-          diagnostics: [
-            errAt(input, i, 'CSS_UNEXPECTED_CLOSE_BRACE', 'Unexpected "}" with no matching "{".'),
-          ],
+          diagnostics: [errAt(input, i, 'CSS_UNEXPECTED_CLOSE_BRACE', 'This } has no matching {.')],
         };
       }
       braceOffsets.pop();
@@ -260,9 +258,7 @@ export function tokenizeCss(
       if (!top || top.ch !== '(') {
         return {
           ok: false,
-          diagnostics: [
-            errAt(input, i, 'CSS_UNCLOSED_PAREN', 'Unexpected ")" with no matching "(".'),
-          ],
+          diagnostics: [errAt(input, i, 'CSS_UNCLOSED_PAREN', 'This ) has no matching (.')],
         };
       }
       parenStack.pop();
@@ -281,9 +277,7 @@ export function tokenizeCss(
       if (!top || top.ch !== '[') {
         return {
           ok: false,
-          diagnostics: [
-            errAt(input, i, 'CSS_UNCLOSED_PAREN', 'Unexpected "]" with no matching "[".'),
-          ],
+          diagnostics: [errAt(input, i, 'CSS_UNCLOSED_PAREN', 'This ] has no matching [.')],
         };
       }
       parenStack.pop();
@@ -406,9 +400,7 @@ export function tokenizeCss(
     const unclosedOffset = braceOffsets[braceOffsets.length - 1] ?? 0;
     return {
       ok: false,
-      diagnostics: [
-        errAt(input, unclosedOffset, 'CSS_UNCLOSED_BRACE', 'Unclosed "{" brace block in CSS.'),
-      ],
+      diagnostics: [errAt(input, unclosedOffset, 'CSS_UNCLOSED_BRACE', 'This { is never closed.')],
     };
   }
   if (parenStack.length > 0) {
@@ -420,7 +412,7 @@ export function tokenizeCss(
           input,
           unclosed?.offset ?? 0,
           'CSS_UNCLOSED_PAREN',
-          `Unclosed "${unclosed?.ch ?? '('}" in CSS.`,
+          `This ${unclosed?.ch ?? '('} is never closed.`,
         ),
       ],
     };
@@ -480,7 +472,7 @@ export function formatCss(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${inputBytes.toLocaleString('en-US')} bytes; the limit is ${CSS_HARD_BYTES.toLocaleString('en-US')} bytes (10 MiB).`,
+          message: `The stylesheet is larger than the 10 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -492,7 +484,7 @@ export function formatCss(
     return {
       ok: false,
       diagnostics: [
-        errAt(input, 0, 'CSS_EMPTY_INPUT', 'Input is empty or contains whitespace only.'),
+        errAt(input, 0, 'CSS_EMPTY_INPUT', 'There is nothing here except spaces or line breaks.'),
       ],
     };
   }
@@ -680,12 +672,7 @@ export function formatCss(
       return {
         ok: false,
         diagnostics: [
-          errAt(
-            input,
-            0,
-            'OUTPUT_TOO_LARGE',
-            `Formatted CSS output exceeds the ${CSS_MAX_OUTPUT_BYTES.toLocaleString('en-US')} byte limit.`,
-          ),
+          errAt(input, 0, 'OUTPUT_TOO_LARGE', `The result would be larger than 20 MiB.`),
         ],
       };
     }
@@ -712,7 +699,7 @@ export function minifyCss(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${inputBytes.toLocaleString('en-US')} bytes; the limit is ${CSS_HARD_BYTES.toLocaleString('en-US')} bytes (10 MiB).`,
+          message: `The stylesheet is larger than the 10 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -724,7 +711,7 @@ export function minifyCss(
     return {
       ok: false,
       diagnostics: [
-        errAt(input, 0, 'CSS_EMPTY_INPUT', 'Input is empty or contains whitespace only.'),
+        errAt(input, 0, 'CSS_EMPTY_INPUT', 'There is nothing here except spaces or line breaks.'),
       ],
     };
   }

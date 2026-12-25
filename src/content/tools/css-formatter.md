@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste CSS into Input CSS, or upload a .css file.
   - Choose 2 spaces, 4 spaces or Tab under Indentation.
-  - Select Format CSS, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read the indented rules on the right. A stylesheet above 512 KiB is formatted when you select Format CSS.
   - Copy or download the formatted stylesheet.
 examples:
   - title: A button with a media query
@@ -26,23 +26,23 @@ options:
     description: 2 spaces (default), 4 spaces or a tab for each level.
 errorReference:
   - code: CSS_EMPTY_INPUT
-    description: 'Input is empty or contains whitespace only.'
+    description: 'There is nothing here except spaces or line breaks.'
   - code: CSS_UNCLOSED_COMMENT
-    description: 'A /* ... */ comment was opened without a matching closing */.'
+    description: 'A comment starts with /* and never ends.'
   - code: CSS_UNCLOSED_STRING
     description: 'A quoted string has no closing quote.'
   - code: CSS_UNCLOSED_BRACE
-    description: 'One or more opening { braces have no matching closing }.'
+    description: 'A { is never closed.'
   - code: CSS_UNEXPECTED_CLOSE_BRACE
-    description: 'Found a closing } brace with no matching opening {.'
+    description: 'A } has no matching {.'
   - code: CSS_UNCLOSED_PAREN
-    description: 'Unbalanced () or [] bracket inside selectors, functions, or at-rules.'
+    description: 'A round or square bracket is not closed, or closed without being opened.'
   - code: INPUT_TOO_LARGE
     description: 'The stylesheet is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
     description: 'Blocks are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 tokens (words, names, numbers and signs).'
+    description: 'The input has more than 1,500,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
     description: 'The result would be larger than 20 MiB.'
 faq:
@@ -71,16 +71,16 @@ To make the file small again, use the [CSS Minifier](/css-minifier).
 
 **Unclosed brace.** The position is the `{` that was never closed, which can be far above the end of the file.
 
-**Unterminated string.** Look for a missing quote in a `content` or `url()` value.
+**A string has no closing quote.** Look for a missing quote in a `content` or `url()` value.
 
 **A stray `;` on its own line.** The source has two semicolons in a row. It does no harm and can be deleted.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Generated CSS | `20 MiB` |

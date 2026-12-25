@@ -11,7 +11,7 @@ export function HexToText({ name, sample, slug }: { name: string; sample: string
     sampleInput: sample,
     dataHandlingHref: '#limits-and-resource-protection',
     autoPreferenceKey: 'cdt:ws:' + slug,
-    inputLabel: 'Input hex or text',
+    inputLabel: 'Hex or text',
     outputLabel: 'Result',
     language: 'plain',
     allowWhitespaceOnly: true,

@@ -118,7 +118,7 @@ export function lookProblem({ dark, light, margin }: Omit<QrLook, 'size'>): stri
   if ((background + 0.05) / (foreground + 0.05) < 4)
     return 'The two colors are close in brightness, so a camera may not read the code. Choose a darker code or a lighter background.';
   if (margin < 4)
-    return 'The QR standard asks for an empty margin of 4 modules. With less, keep the area around the code empty yourself.';
+    return 'The QR standard asks for an empty margin of 4 squares. With less, keep the area around the code empty yourself.';
   return null;
 }
 
@@ -154,7 +154,7 @@ export const engine: Engine<QrOptions | undefined> = (input, options): EngineRes
   const data: QrData = { ...matrix, text: input, level, bytes };
   return {
     ok: true,
-    output: `${matrix.size} × ${matrix.size} modules (version ${matrix.version}), error correction ${level}`,
+    output: `${matrix.size} × ${matrix.size} squares (version ${matrix.version}), error correction ${level}`,
     data,
     diagnostics:
       matrix.version > LARGE_VERSION
@@ -162,7 +162,7 @@ export const engine: Engine<QrOptions | undefined> = (input, options): EngineRes
             {
               severity: 'info',
               code: 'QR_LARGE_SYMBOL',
-              message: `The code has ${matrix.size} modules on each side. Print it large, or put the text behind a link.`,
+              message: `The code has ${matrix.size} squares on each side. Print it large, or put the text behind a link.`,
               line: 1,
               column: 1,
               offset: 0,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readAuto } from '../../workspace/auto-preference';
 import { flushSync } from 'react-dom';
 import textDiffTool from '../../registry/tools/text-diff';
 import {
@@ -28,6 +29,7 @@ import {
   Announcer,
   focusMainAction,
   Message,
+  ResetButton,
   StaleBadge,
   StatusRegion,
   ToolbarButton,
@@ -47,20 +49,22 @@ const REMEMBERED = [
   { id: 'ignoreCase', type: 'checkbox', default: false },
 ] as const;
 
-const SAMPLE_LEFT = `name: CodeDataTools
-version: 1.0.0
-features:
-  - json-minifier
-  - xml-formatter
-note: Runs strictly in your browser.`;
+const SAMPLE_LEFT = `Packing list, weekend in Porto
 
-const SAMPLE_RIGHT = `name: CodeDataTools
-version: 1.2.0
-features:
-  - json-minifier
-  - xml-formatter
-  - text-diff
-note: Runs strictly in your browser without uploads.`;
+2 shirts
+1 pair of walking shoes
+phone charger
+raincoat
+Train leaves at 9:10 from platform 4.`;
+
+const SAMPLE_RIGHT = `Packing list, weekend in Porto
+
+3 shirts
+1 pair of walking shoes
+phone charger
+sunscreen
+raincoat
+Train leaves at 9:40 from platform 2.`;
 
 const TONES = { equal: 'same', removed: 'removed', added: 'added', changed: 'value' } as const;
 const NAMES = { equal: '', removed: 'Removed', added: 'Added', changed: 'Changed' } as const;
@@ -90,13 +94,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   );
   const [showUnchanged, setShowUnchanged] = useState(true);
   const [wrap, setWrap] = useState(true);
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(AUTO_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(AUTO_KEY, false));
 
   const [status, setStatus] = useState<
     'empty' | 'dirty' | 'processing' | 'success' | 'invalid' | 'cancelled' | 'failed'
@@ -112,7 +110,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   const [hidden, setHidden] = useState<ReadonlySet<DiffTone>>(new Set());
   const [copyNote, setCopyNote] = useState<string | null>(null);
 
-  /** Auto-compare is on, but the inputs are too large to compare on every pause in typing. */
+  /** Compare as you type is on, but the inputs are too large to compare on every pause in typing. */
   const [autoPaused, setAutoPaused] = useState(false);
   /** The tool whose result is in the left editor. */
   const [loadedFrom, setLoadedFrom] = useState<string>();
@@ -396,7 +394,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             data-action="process"
           >
             <Icon name="difference" size={18} />
-            {status === 'processing' ? 'Comparing…' : 'Compare Text'}
+            {status === 'processing' ? 'Comparing…' : 'Compare text'}
           </button>
 
           {status === 'processing' && (
@@ -413,7 +411,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           )}
 
           <BarSelect
-            label="Granularity"
+            label="Compare by"
             value={granularity}
             onChange={(picked) => {
               const g = picked as DiffGranularity;
@@ -467,7 +465,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                 }
               }}
             />
-            <span>Auto-compare</span>
+            <span>Compare as you type</span>
           </label>
 
           <button
@@ -478,12 +476,10 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
               rightRef.current?.setText(SAMPLE_RIGHT);
             }}
           >
-            Sample pair
+            Sample
           </button>
 
-          <button
-            type="button"
-            className={buttonClass('secondary', 'sm')}
+          <ResetButton
             onClick={() => {
               runner.cancel();
               clearResult();
@@ -495,9 +491,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
               setSession((s) => s + 1);
               focusMainAction();
             }}
-          >
-            Reset
-          </button>
+          />
         </div>
 
         {errorMsg && <Message tone="error" role="alert" title={errorMsg} />}
@@ -508,8 +502,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             </Message>
           )}
           {autoPaused && (
-            <Message tone="warning" title="Auto-compare is paused for these large inputs">
-              Press “Compare Text” to compare them (Auto-compare pauses above{' '}
+            <Message tone="warning" title="Compare as you type is paused for these large inputs">
+              Press “Compare text” to compare them (Compare as you type pauses above{' '}
               {formatBytes(limits.softBytes)} for both together).
             </Message>
           )}

@@ -137,12 +137,12 @@ If a program or website does not accept SVG, make an image with [SVG to PNG](/sv
 
 **A picture inside the drawing is missing.** It is linked, not embedded. Export the file again with embedded images.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 
 Larger files appear after you select **Show SVG**. A DOCTYPE is not used, except for simple text entities, which some older Illustrator files need. Zoom stops when the longer side reaches 8,000 pixels.
 

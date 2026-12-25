@@ -69,6 +69,6 @@ Some scanners read all the front sides first and then all the back sides in reve
 
 **The new PDF lost its signature.** A digital signature is only valid for the unchanged file.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Files can have up to `100 MB`, and one grid holds up to `1,000` pages. Nothing is sent to our servers, and nothing is saved until you download. If you close the tab before that, your changes are lost.

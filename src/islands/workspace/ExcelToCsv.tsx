@@ -11,7 +11,7 @@ export function ExcelToCsv({ name, sample, slug }: { name: string; sample: strin
     sampleInput: sample,
     dataHandlingHref: '#limits-and-resource-protection',
     autoPreferenceKey: 'cdt:ws:' + slug,
-    inputLabel: 'Excel file or cells',
+    inputLabel: 'Excel or cells',
     outputLabel: 'CSV',
     language: 'plain',
     binaryUpload: true,

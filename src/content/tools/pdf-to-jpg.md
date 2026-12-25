@@ -67,6 +67,6 @@ review:
 
 **Filled form fields are empty.** The program that filled the form didn't store how the fields look. Print the form to a new PDF there and convert that one.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `20` files of `100 MB` each can be in the list. Your browser draws the pages, with the same reader that Firefox uses for PDFs, and nothing is sent to our servers. Scripts inside a PDF aren't run. A long PDF at 300 dpi needs a lot of memory, so convert it in parts on a phone.

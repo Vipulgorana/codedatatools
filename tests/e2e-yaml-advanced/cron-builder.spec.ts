@@ -3,7 +3,7 @@ import { expect, test } from '../e2e/fixtures';
 
 test('builds a cron schedule, follows typed expressions and stays accessible', async ({ page }) => {
   await page.goto('/cron-expression-parser');
-  const expression = page.getByLabel('5-field POSIX cron expression');
+  const expression = page.getByLabel(/^Cron expression/);
   const builder = page.locator('[data-cron-builder]');
   const day = (name: string) => builder.getByRole('checkbox', { name });
   const runs = page.locator('[data-panel="output"] ol li');
@@ -33,7 +33,7 @@ test('builds a cron schedule, follows typed expressions and stays accessible', a
   await expect(builder.getByLabel('Day of the month')).toHaveValue('31');
   await expect(builder).toContainText('Months without a day 31 are skipped.');
   await expression.fill('0 8,20 * * *');
-  await expect(builder).toContainText('a form the builder does not cover');
+  await expect(builder).toContainText('says more than these choices can show');
   await expect(builder.getByLabel('Common schedules')).toHaveValue('0 8,20 * * *');
 
   await builder.getByLabel('Common schedules').selectOption({ label: 'Every Monday at 09:00' });
@@ -71,7 +71,7 @@ test('reads Quartz and finds a time zone by typing', async ({ page }) => {
   await expect(page.locator('[data-cron-builder]')).toHaveCount(0);
   await expect(runs.first()).toContainText(':00');
   await page.getByLabel('Syntax').selectOption('standard');
-  await expect(page.getByLabel('5-field POSIX cron expression')).toHaveValue('*/15 9-17 * * 1-5');
+  await expect(page.getByLabel(/^Cron expression/)).toHaveValue('*/15 9-17 * * 1-5');
 
   await page.getByLabel('Syntax').selectOption('quartz');
   await quartz.fill('0 15 10 ? * 6L');
@@ -80,8 +80,8 @@ test('reads Quartz and finds a time zone by typing', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('needs ?');
   await quartz.fill('0 15 10 L * ?');
 
-  const zone = page.getByRole('combobox', { name: 'Timezone' });
-  const list = page.getByRole('listbox', { name: 'Timezone' });
+  const zone = page.getByRole('combobox', { name: 'Time zone' });
+  const list = page.getByRole('listbox', { name: 'Time zone' });
   await zone.click();
   await expect(list.getByRole('option', { selected: true })).toHaveText('UTC');
   await zone.fill('no such place');

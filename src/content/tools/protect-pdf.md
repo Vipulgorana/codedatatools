@@ -65,6 +65,6 @@ Four or five words that have nothing to do with each other are easy to read out 
 
 **A PDF/A file is no longer PDF/A.** Archive files must open without a password, so a protected one can't follow that standard.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can protect up to `20` files of `100 MB` with the same password. The files are encrypted on your device. Neither they nor the password are sent to our servers, and the password isn't kept for your next visit.

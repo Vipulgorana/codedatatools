@@ -555,7 +555,7 @@ export const engine: Engine<
           {
             severity: 'error',
             code: 'DIFF_LEFT_INVALID',
-            message: 'Expected a {"left": "...", "right": "..."} comparison payload.',
+            message: 'Two documents are needed for a comparison.',
             line: 1,
             column: 1,
             offset: 0,
@@ -570,7 +570,7 @@ export const engine: Engine<
         {
           severity: 'error',
           code: 'DIFF_LEFT_INVALID',
-          message: 'Comparison envelope must be valid JSON.',
+          message: 'The two documents could not be read.',
           line: 1,
           column: 1,
           offset: 0,

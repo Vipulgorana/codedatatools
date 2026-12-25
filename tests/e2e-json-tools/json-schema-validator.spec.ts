@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../e2e/fixtures';
+import { startManual } from '../support/settings';
 
 async function open(page: Page) {
   expect((await page.goto('/json-schema-validator'))?.status()).toBe(200);
@@ -19,7 +20,7 @@ async function open(page: Page) {
     errors: ws.getByRole('list', { name: 'Validation errors' }).locator(':scope > li'),
     run: () => ws.getByRole('button', { name: 'Validate', exact: true }).click(),
     load: async (schema: unknown, data: unknown) => {
-      await upload('Upload Schema file', schema);
+      await upload('Upload schema file', schema);
       await upload('Upload JSON file', data);
     },
   };
@@ -28,6 +29,7 @@ async function open(page: Page) {
 test('json-schema-validator: errors, jumps, options, stale state, mobile width and axe', async ({
   page,
 }, info) => {
+  await startManual(page);
   test.setTimeout(90_000);
   const t = await open(page);
   await t.ws.getByRole('button', { name: 'Sample', exact: true }).click();

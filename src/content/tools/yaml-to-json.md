@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste YAML into Input YAML, or upload a .yaml or .yml file.
   - Choose the JSON indentation and what to do with several documents.
-  - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The JSON appears on the right. A file above 256 KiB is converted when you select Convert to JSON.
   - Read the warnings, then copy or download the JSON.
 examples:
   - title: YAML 1.2 Core booleans, octal/hex ints, aliases, and YAML 1.1 yes/no string preservation
@@ -35,7 +35,7 @@ examples:
 options:
   - name: JSON indentation
     description: 2 spaces (default), 4 spaces or Compact.
-  - name: Multi-document stream
+  - name: Several documents
     description: Array of documents (default), or First document only with a warning.
 errorReference:
   - code: YAML_NON_STRING_KEY
@@ -47,19 +47,19 @@ errorReference:
   - code: YAML_DUPLICATE_KEY
     description: 'Warning. A key repeats. The JSON has its last value.'
   - code: YAML_ALIAS_LIMIT_EXCEEDED
-    description: 'Alias expansion exceeds the 100-reference / 200,000-node safety bound.'
+    description: 'The document follows more than 100 aliases, or has more than 200,000 values once they are written out.'
   - code: YAML_UNSUPPORTED_TAG
-    description: 'Custom or non-Core Schema YAML tags are disallowed.'
+    description: 'The tag is not one of the standard YAML tags.'
   - code: YAML_TAB_INDENT
-    description: 'Tabs cannot be used for YAML block indentation.'
+    description: 'A line is indented with a tab. Use spaces.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 2 MiB.'
   - code: YAML_EMPTY_INPUT
-    description: 'Input is empty or contains whitespace only.'
+    description: 'There is nothing here except spaces or line breaks.'
   - code: YAML_EXTRA_DOCUMENTS_IGNORED
     description: 'Warning. The file has several documents, and only the first was converted.'
   - code: YAML_BAD_INDENT
-    description: 'Block indentation is inconsistent inside a mapping or sequence.'
+    description: 'A line is indented differently from the entries around it.'
   - code: YAML_UNCLOSED_STRING
     description: 'A quoted string has no closing quote.'
   - code: YAML_UNCLOSED_FLOW
@@ -73,13 +73,13 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 250 levels deep.'
   - code: YAML_SYNTAX_ERROR
-    description: 'Structure is not valid YAML, for example a second ": " inside an unquoted value or text after a closing quote.'
+    description: 'The structure is not valid, for example a second colon with a space in a value without quotes, or text after a closing quote.'
   - code: YAML_INVALID_ANCHOR
     description: 'An & marker is not followed by a valid anchor name.'
   - code: YAML_INVALID_ALIAS
     description: 'An * marker is not followed by a valid alias name.'
   - code: YAML_INVALID_TAG
-    description: 'A ! tag is malformed.'
+    description: 'A tag that starts with ! is not written correctly.'
   - code: YAML_EOF
     description: 'The document ended where a value was expected.'
   - code: INPUT_TOO_COMPLEX
@@ -124,12 +124,12 @@ To tidy the file without converting it, use the [YAML Formatter](/yaml-formatter
 
 **Indentation errors.** Use spaces, not tabs.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic processing | Up to `256 KiB` |
+| Updates as you type | Up to `256 KiB` |
 | Output preview | Up to `256 KiB` |
 | Nesting | `250` levels |
 

@@ -50,7 +50,7 @@ export function encodeUrlText(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${inputBytes.toLocaleString('en-US')} bytes; the URL Encoder limit is ${URL_ENCODE_HARD_BYTES.toLocaleString('en-US')} bytes (5 MiB) to bound 3x percent expansion.`,
+          message: `The input is larger than the 5 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -69,7 +69,7 @@ export function encodeUrlText(
           lone,
           'error',
           'INPUT_INVALID_UNICODE',
-          'Input contains an unpaired UTF-16 surrogate code unit, which cannot be percent-encoded as valid UTF-8.',
+          'The text contains half of a character (an unpaired surrogate), which cannot be encoded.',
         ),
       ],
     };
@@ -91,7 +91,7 @@ export function encodeUrlText(
         severity: 'info',
         code: 'URL_FORM_SPACE_COMPONENT_ONLY',
         message:
-          'Encoding spaces as "+" applies only in Component mode (application/x-www-form-urlencoded). Full URL mode keeps spaces as %20.',
+          'A plus sign for a space works only in Component mode. In a full URL, spaces become %20.',
         line: 1,
         column: 1,
         offset: 0,
@@ -110,7 +110,7 @@ export function encodeUrlText(
           0,
           'error',
           'OUTPUT_TOO_LARGE',
-          `Encoded output (${output.length.toLocaleString('en-US')} bytes) exceeds the ${URL_MAX_OUTPUT_BYTES.toLocaleString('en-US')} byte limit.`,
+          `The result would be larger than ${URL_MAX_OUTPUT_BYTES / 2 ** 20} MiB.`,
         ),
       ],
     };
@@ -136,7 +136,7 @@ export function decodeUrlText(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${inputBytes.toLocaleString('en-US')} bytes; the URL Decoder limit is ${URL_DECODE_HARD_BYTES.toLocaleString('en-US')} bytes (20 MiB).`,
+          message: `The input is larger than the 20 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -173,7 +173,7 @@ export function decodeUrlText(
             i,
             'error',
             'INPUT_INVALID_UNICODE',
-            'Input contains an unpaired high UTF-16 surrogate code unit.',
+            'The text contains half of a character (an unpaired surrogate).',
           ),
         ],
       };
@@ -187,7 +187,7 @@ export function decodeUrlText(
             i,
             'error',
             'INPUT_INVALID_UNICODE',
-            'Input contains an unpaired low UTF-16 surrogate code unit.',
+            'The text contains half of a character (an unpaired surrogate).',
           ),
         ],
       };
@@ -216,7 +216,7 @@ export function decodeUrlText(
                 i,
                 'error',
                 'URL_INVALID_PERCENT',
-                'Incomplete percent-escape sequence: expected two hexadecimal digits after "%".',
+                'Two hex digits must follow a % sign. For a real percent sign, write %25.',
               ),
             ],
           };
@@ -232,7 +232,7 @@ export function decodeUrlText(
                 i,
                 'error',
                 'URL_INVALID_PERCENT',
-                `Invalid percent-escape sequence ${JSON.stringify(input.slice(i, i + 3))}: expected hexadecimal digits 0-9 or A-F.`,
+                `${JSON.stringify(input.slice(i, i + 3))} is not an escape. Two hex digits must follow a % sign; for a real percent sign, write %25.`,
               ),
             ],
           };
@@ -255,7 +255,7 @@ export function decodeUrlText(
               badOffset,
               'error',
               'URL_INVALID_UTF8',
-              'Percent-encoded bytes do not form valid RFC 3629 UTF-8 text.',
+              'These escapes do not decode to UTF-8 text. The URL may use an older encoding, or a part is missing.',
             ),
           ],
         };
@@ -278,7 +278,7 @@ export function decodeUrlText(
     diagnostics.push({
       severity: 'info',
       code: 'URL_DOUBLE_ENCODING_HINT',
-      message: `Decoded output still contains percent-encoded sequences (such as "${doubleMatch[0]}"). Your input may be double-encoded; decode a second time if intended.`,
+      message: `The result still contains escapes such as "${doubleMatch[0]}". The input may have been encoded twice. If so, decode the result once more.`,
       line: 1,
       column: 1,
       offset: 0,

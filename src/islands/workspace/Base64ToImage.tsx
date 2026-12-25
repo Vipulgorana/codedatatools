@@ -29,7 +29,7 @@ export function Base64ToImage({
       return <ImagePreview bytes={bytes} info={image} />;
     },
     binaryFileType: (data) => (data as Base64ImagePayload).image,
-    processLabel: 'Convert to Image',
+    processLabel: 'Convert to image',
     processIcon: 'swap_horiz',
     validLabel: 'Image decoded',
     invalidLabel: 'No image',

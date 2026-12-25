@@ -22,7 +22,7 @@ export function ImageToBase64({
     dataHandlingHref: '#limits-and-resource-protection',
     autoPreferenceKey: 'cdt:ws:' + slug,
     inputLabel: 'Input image or SVG code',
-    outputLabel: 'Base64 output',
+    outputLabel: 'Base64',
     language: 'plain',
     binaryUpload: true,
     renderBinaryInput: (bytes) => {

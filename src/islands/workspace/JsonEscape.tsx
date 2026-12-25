@@ -8,8 +8,8 @@ export function JsonEscape({ name, sample, slug }: { name: string; sample: strin
   const config: WorkspaceConfig = {
     toolName: name,
     limits: escapeTool.limits,
-    inputLabel: 'Plain text input',
-    outputLabel: 'Escaped JSON string',
+    inputLabel: 'Text',
+    outputLabel: 'Escaped text',
     language: 'plain',
     sampleInput: sample,
     processLabel: 'Escape JSON',
@@ -20,8 +20,8 @@ export function JsonEscape({ name, sample, slug }: { name: string; sample: strin
     downloadUploadedSuffix: '.escaped.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.txt,.json,text/plain,application/json',
-    inputPlaceholder: 'Paste text to escape as a JSON string literal, or drop a UTF-8 file',
-    outputPlaceholder: 'Escaped JSON string output will appear here.',
+    inputPlaceholder: 'Paste text, or drop a text file',
+    outputPlaceholder: 'The escaped string will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

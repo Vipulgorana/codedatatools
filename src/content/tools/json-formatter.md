@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste the JSON into Input JSON, or upload a .json file.
   - Choose 2 spaces, 4 spaces or Tab. On a phone this is under Settings.
-  - Select Format JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The indented JSON appears on the right. A file above 512 KiB is formatted when you select Format JSON.
   - Copy the result, or download it. An uploaded user.json is saved as user.formatted.json.
 examples:
   - title: Read an API error response
@@ -36,35 +36,35 @@ errorReference:
   - code: JSON_TRAILING_COMMA
     description: 'There is a comma right before } or ]. Delete it, or use Remove trailing comma in the error message. You can undo that.'
   - code: JSON_MISSING_COMMA
-    description: 'Missing , between array items or object entries, or unexpected text after a value.'
+    description: 'A comma is missing between two entries, or something else follows a value.'
   - code: JSON_MISSING_COLON
-    description: 'Missing : between an object key and its value.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must be double-quoted strings ("key"). Replace unquoted or single-quoted keys with double quotes.'
+    description: 'A key has single quotes or none. JSON needs double quotes.'
   - code: JSON_INVALID_NUMBER
-    description: 'Number breaks RFC 8259 rules. Remove leading + (use 1 instead of +1) or extra leading zeros (01), add 0 before bare decimals (0.5), convert hex values to decimal or strings, and replace NaN or Infinity.'
+    description: 'The number is written in a way JSON does not know. Write 1 instead of +1 or 01, and 0.5 instead of .5. Hex numbers, NaN and Infinity need another form, such as a string.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Unsupported backslash sequence in a string. Escape backslashes as \\ and limit escapes to \", \\, \/, \b, \f, \n, \r, \t or \uXXXX.'
+    description: 'A backslash is followed by the wrong character. Allowed are \", \\, \/, \b, \f, \n, \r, \t and \uXXXX. A plain backslash is written \\.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped control character (U+0000–U+001F) inside a string. Encode newlines, tabs, and control characters with \n, \t, or \u00XX.'
+    description: 'A string contains a real line break, tab or other control character. Write it as \n, \t or \u00XX.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing " before the end of input.'
+    description: 'A string has no closing quote.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before finishing a root value, }, or ].'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON does not allow // or /* ... */ comments. Remove comments before formatting.'
+    description: 'JSON has no comments. Remove them first.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected character or unsupported space character (such as NBSP U+00A0 or U+2028) outside string quotes.'
+    description: 'There is a character where a value should start, or a special space from a word processor.'
   - code: JSON_TRAILING_CONTENT
-    description: 'More than one top-level JSON value supplied. Files with one value per line (JSON Lines, NDJSON) are accepted.'
+    description: 'There is more than one JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. Each record is formatted on its own. The result is easier to read, but is no longer JSON Lines.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. Two entries in the same object have the same key. Both stay where they are.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains invalid UTF-8 bytes (exact byte offset reported). Convert the file to valid UTF-8 before uploading.'
+    description: 'The file is not UTF-8 text. The message names the first wrong byte. Save the file as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB. Split it into smaller files first.'
   - code: INPUT_TOO_DEEP
@@ -116,7 +116,7 @@ Outside strings, all spacing is replaced. If you format the result again with th
 
 ## Troubleshooting: JSON that cannot be formatted
 
-**"Expected a comma or the closing delimiter."** A comma is missing, or a string ended early at an unescaped quote. The position is where the parser noticed, which is often just after the mistake:
+**"Expected a comma or a closing bracket."** A comma is missing, or a string ended early at an unescaped quote. The position is where the parser noticed, which is often just after the mistake:
 
 <pre tabindex="0"><code>{"size": "5" wide"}</code></pre>
 
@@ -124,18 +124,18 @@ Here the string ends after `5`. Write the inner quote as `\"`:
 
 <pre tabindex="0"><code>{"size": "5\" wide"}</code></pre>
 
-**"Expected a JSON value." at the first character.** The response is probably not JSON. An HTML error page starts with `<`, and some APIs put `)]}'` in front of the data to stop other sites from reading it. Look at the start of the raw response.
+**"Expected a value." at the first character.** The response is probably not JSON. An HTML error page starts with `<`, and some APIs put `)]}'` in front of the data to stop other sites from reading it. Look at the start of the raw response.
 
-**"Expected a double-quoted member name."** The keys have single quotes or none, which is normal in JavaScript source and invalid in JSON.
+**"Expected a key in double quotes."** The keys have single quotes or none, which is normal in JavaScript source and invalid in JSON.
 
 **The output limit is reached.** Indentation can make deeply nested data several times larger. Choose Tab, or format one part of the document.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 | Formatted size | `20 MiB` |
 | Nesting | `2,500` levels |

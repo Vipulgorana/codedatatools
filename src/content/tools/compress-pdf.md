@@ -71,6 +71,6 @@ review:
 
 **It takes long.** Every image is opened and saved again, and with a size limit up to five times. A few hundred scanned pages can need several minutes.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can add up to `20` files of `100 MB` each. They're compressed on your device and are not sent to our servers. Small images, images with special masks and formats that a browser can't read stay as they are. A PDF that had a password comes out without one.

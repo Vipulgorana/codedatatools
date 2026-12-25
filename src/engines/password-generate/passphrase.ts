@@ -26,13 +26,13 @@ export function generatePassphrases(
     return {
       ok: false,
       code: 'PASSPHRASE_INVALID_WORDS',
-      message: `Words must be an integer between ${PASSPHRASE_MIN_WORDS} and ${PASSPHRASE_MAX_WORDS}.`,
+      message: `Enter ${PASSPHRASE_MIN_WORDS} to ${PASSPHRASE_MAX_WORDS} words.`,
     };
   if (!Number.isInteger(count) || count < 1 || count > PASSPHRASE_MAX_COUNT)
     return {
       ok: false,
       code: 'PASSWORD_INVALID_COUNT',
-      message: `Count must be an integer between 1 and ${PASSPHRASE_MAX_COUNT}.`,
+      message: `Enter a number of passphrases from 1 to ${PASSPHRASE_MAX_COUNT}.`,
     };
 
   const items = Array.from({ length: count }, () => {
