@@ -11,8 +11,7 @@ export default function fixtureRoutes() {
         const enabled = command === 'dev' || process.env.PUBLIC_CDT_FIXTURES === '1';
         if (!enabled) return;
         injectRoute({ pattern: '/dev/workspace', entrypoint: './src/dev/pages/workspace.astro' });
-        injectRoute({ pattern: '/dev/fit', entrypoint: './src/dev/pages/fit.astro' });
-        logger.info('fixture routes enabled: /dev/workspace, /dev/fit');
+        logger.info('fixture routes enabled: /dev/workspace');
       },
     },
   };

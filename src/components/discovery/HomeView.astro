@@ -10,6 +10,8 @@ import GuideList, { type GuideSummary } from './GuideList.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import TextLink from '../ui/TextLink.astro';
 import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+import { fittingTools } from '../../registry/fitting';
 
 interface Props {
   registry: Registry;
@@ -48,20 +50,38 @@ const linkClass =
     browser.
   </p>
   {data.total > 0 && (
-    <a
-      href="/tools"
-      data-search-open="all"
-      class="flex min-h-12 max-w-[672px] items-center gap-md rounded-md border border-border-input bg-surface px-md text-body-md text-on-surface-muted hover:border-on-surface-muted"
+    <div
+      class="relative flex min-h-12 max-w-[672px] items-center gap-sm rounded-md border border-border-input bg-surface px-md text-body-md text-on-surface-muted hover:border-on-surface-muted data-over:border-primary data-over:bg-primary-container"
+      data-fit
+      data-fitting={JSON.stringify(fittingTools(registry))}
     >
-      <Icon name="search" size={20} />
-      <span class="flex-1">Search tools by name or task…</span>
+      <a
+        href="/tools"
+        data-search-open="all"
+        class="flex min-w-0 flex-1 items-center gap-md rounded-md after:absolute after:inset-0 after:rounded-md"
+      >
+        <Icon name="search" size={20} />
+        <span class="html-js:hidden">Search tools by name or task…</span>
+        <span class="hidden truncate html-js:max-sm:inline">Search, paste or add a file…</span>
+        <span class="hidden html-js:sm:inline">Search tools, paste text or drop a file…</span>
+      </a>
+      <Button
+        size="sm"
+        icon="upload"
+        class="cdt-js-only relative z-1"
+        aria-label="Choose a file"
+        data-fit-choose
+      >
+        <span class="max-sm:hidden">File</span>
+      </Button>
+      <input type="file" multiple hidden />
       <kbd
         class="hidden rounded-sm border border-border bg-surface-secondary px-xs font-mono text-mono-sm md:pointer-fine:inline"
         data-shortcut-hint
       >
         ⌘K
       </kbd>
-    </a>
+    </div>
   )}
   {data.quickLinks.length > 0 && (
     <nav aria-label="Quick access" class="flex flex-wrap items-center gap-xs">
@@ -134,3 +154,9 @@ const linkClass =
     <GuideList guides={chosenGuides} />
   </section>
 )}
+
+<script>
+  import { initFit } from '../../client/fit';
+  const root = document.querySelector<HTMLElement>('[data-fit]');
+  if (root) initFit(root);
+</script>

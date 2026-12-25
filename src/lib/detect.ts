@@ -1,5 +1,5 @@
 /**
- * Says what a pasted text or a dropped file probably is, for the box on the homepage (ADR-103).
+ * Says what a pasted text or a dropped file probably is, for the search field of the homepage (ADR-103).
  * Pure functions without a DOM. A guess only decides which tools are offered, never how they work.
  */
 export const KINDS = [

@@ -12,6 +12,17 @@ import { loadIndex } from './index-loader';
 
 export type PaletteMode = 'all' | 'favorites' | 'recent';
 
+/** Tools for a file or a text that somebody added to the search field of the homepage (ADR-103). */
+export interface PaletteOffer {
+  /** Stands in the field, such as the name of the file. */
+  label: string;
+  /** What it looks like, or why no tool fits. */
+  title: string;
+  tools: readonly { slug: string; note?: string }[];
+  /** Opens a tool with the content. Tools with a note are plain links. */
+  open: (slug: string) => Promise<void>;
+}
+
 const TOOL_LIMIT = 8;
 const CATEGORY_LIMIT = 3;
 
@@ -28,6 +39,8 @@ interface State {
     typeof prepare<IndexCategory & { aliases: string[]; categories: string[] }>
   >;
   mode: PaletteMode;
+  given: HTMLElement;
+  offer: PaletteOffer | undefined;
   options: HTMLAnchorElement[];
   active: number;
   opener: Element | null;
@@ -132,12 +145,68 @@ function clearButton(label: string, clear: () => void): HTMLButtonElement {
   return button;
 }
 
+function dropOffer(): void {
+  if (!state?.offer) return;
+  state.offer = undefined;
+  render();
+  state.input.focus();
+}
+
+/** The added file or text, shown in the field with a cross to take it out again. */
+function givenChip(label: string): HTMLButtonElement {
+  const chip = el(
+    'button',
+    {
+      type: 'button',
+      class:
+        'inline-flex min-h-control min-w-0 items-center gap-sm rounded-sm border border-border-strong bg-primary-container px-sm text-label-md text-on-primary-container',
+      'aria-label': `Remove ${label}`,
+    },
+    el('span', { class: 'truncate' }, label),
+    el('span', { 'aria-hidden': 'true' }, '×'),
+  );
+  chip.addEventListener('click', dropOffer);
+  return chip;
+}
+
+function offerGroup(offer: PaletteOffer, index: SearchIndex): HTMLElement {
+  const options = offer.tools.flatMap(({ slug, note }) => {
+    const tool = index.tools.find((t) => t.path === `/${slug}`);
+    if (!tool) return [];
+    const option = toolOption(note ? { ...tool, description: note } : tool, '', index);
+    if (!note)
+      option.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // a new tab cannot get the content
+        e.preventDefault();
+        offer.open(slug).then(
+          () => {
+            if (!state) return;
+            state.opener = null; // it was on the page that is gone
+            state.dialog.close();
+            document.getElementById('main')?.focus({ preventScroll: true });
+          },
+          () => {
+            if (!state || state.offer !== offer) return;
+            const text = `${tool.name} could not be opened. Check your connection and try again.`;
+            state.list.querySelector('[data-palette-message]')?.remove();
+            state.list.prepend(message(text));
+            state.status.textContent = text;
+          },
+        );
+      });
+    return [option];
+  });
+  return group(offer.title, 'pal-g-offer', options);
+}
+
 function render(): void {
   if (!state) return;
-  const { list, input, status, clear, index, mode } = state;
+  const { list, input, status, clear, index, mode, given, offer } = state;
   const query = input.value;
   list.replaceChildren();
   clear.replaceChildren();
+  given.replaceChildren(...(offer ? [givenChip(offer.label)] : []));
+  input.placeholder = offer ? '' : 'Search tools by name or task…';
   const groups: HTMLElement[] = [];
 
   if (state.error) {
@@ -154,7 +223,14 @@ function render(): void {
   const valid = new Set(index.tools.map((t) => t.id));
   const byId = new Map(index.tools.map((t) => [t.id, t]));
 
-  if (query.trim()) {
+  if (offer) {
+    if (offer.tools.length) groups.push(offerGroup(offer, index));
+    else list.append(message(offer.title));
+    const count = offer.tools.length;
+    status.textContent = count
+      ? `${offer.title} ${count} ${count === 1 ? 'tool' : 'tools'}`
+      : offer.title;
+  } else if (query.trim()) {
     const tools = search(state.prepared, query, TOOL_LIMIT);
     const guessed = tools[0]?.loose === true;
     // A guessed category beside tools that match exactly would only be noise.
@@ -236,7 +312,8 @@ function setup(dialog: HTMLDialogElement): State {
   const list = dialog.querySelector<HTMLElement>('[data-palette-results]');
   const status = dialog.querySelector<HTMLElement>('[data-palette-status]');
   const clear = dialog.querySelector<HTMLElement>('[data-palette-clear]');
-  if (!input || !list || !status || !clear) throw new Error('palette markup missing');
+  const given = dialog.querySelector<HTMLElement>('[data-palette-given]');
+  if (!input || !list || !status || !clear || !given) throw new Error('palette markup missing');
   const s: State = {
     dialog,
     input,
@@ -244,13 +321,18 @@ function setup(dialog: HTMLDialogElement): State {
     status,
     clear,
     mode: 'all',
+    given,
+    offer: undefined,
     options: [],
     active: -1,
     opener: null,
     error: false,
   };
 
-  input.addEventListener('input', render);
+  input.addEventListener('input', () => {
+    s.offer = undefined; // typing starts a normal search
+    render();
+  });
   input.addEventListener('keydown', (e) => {
     if (e.isComposing) return; // never hijack IME composition
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -258,11 +340,13 @@ function setup(dialog: HTMLDialogElement): State {
       setActive(s.active + (e.key === 'ArrowDown' ? 1 : -1));
     } else if (e.key === 'Home' && e.ctrlKey) {
       setActive(0);
+    } else if (e.key === 'Backspace' && input.value === '') {
+      dropOffer();
     } else if (e.key === 'Enter') {
       const target = s.options[s.active];
       if (target) {
         e.preventDefault();
-        window.location.assign(target.href);
+        target.click();
       }
     }
   });
@@ -275,6 +359,7 @@ function setup(dialog: HTMLDialogElement): State {
   });
   dialog.querySelector('[data-palette-close]')?.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    s.offer = undefined; // the content goes with the dialog
     if (s.opener instanceof HTMLElement && s.opener.isConnected) s.opener.focus();
   });
   return s;
@@ -284,10 +369,12 @@ export async function openPalette(
   dialog: HTMLDialogElement,
   mode: PaletteMode,
   opener: Element | null,
+  offer?: PaletteOffer,
 ): Promise<void> {
   state ??= setup(dialog);
   state.mode = mode;
-  state.opener = opener;
+  state.offer = offer;
+  if (!dialog.open) state.opener = opener;
   state.input.value = '';
   if (!dialog.open) dialog.showModal();
   state.input.focus();

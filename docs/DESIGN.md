@@ -189,6 +189,8 @@ Dialog max-width 672 px (`max-w-2xl`), top offset 64 px, `rounded-lg`, border-st
 Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, `aria-controls`, `aria-activedescendant`), focus trapped in dialog, returns focus to trigger on close, `aria-live` result count. Stitch HTML's `role="option"` on `<a>` without combobox wiring is not used as-is.
 "Recent searches" stores **query strings typed into the palette** — these are user input; [P] do **not** persist them in v1 (privacy: queries could contain pasted data). Show recently used *tools* instead. Needs design confirmation (RISKS.md D7).
 
+The homepage field also takes files and text [founder choice 2026-12-25, ADR-103]: a small "File" button stands inside it (only the icon below 640 px), and the field turns `primary-container` while a file is dragged over the page. In the dialog, the file name or "Pasted text" is a chip with a cross, followed by the usual rows.
+
 ### 5.6 Tool workspace (desktop) [R screens 7, 9–12]
 Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Update as you type switch, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
 - Status bar (ADR-080): badge (Ready, or the state in words) · `Input` and `Output` size · cursor `Ln, Col`. A value appears when it says something: no zeros, `Saved` only in the minifiers, the measured time only from one second.
