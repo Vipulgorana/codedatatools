@@ -874,14 +874,6 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Open.** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.
 
-## ADR-084 Twelve small tools without new packages — Proposed (2026-12-25)
-
-**Context.** The founder asked for more niche tools.
-
-**Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
-
-**Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.
-
 ## ADR-082 JSON Repair mends punctuation and never makes up a value — Accepted (delegated by the founder, 2026-12-25)
 
 **Context.** JSON Repair refused a missing comma, a missing bracket and a text that was cut off. Those are the reasons why most people look for such a tool, together with answers of a chatbot that have a sentence or a Markdown fence around the JSON.
@@ -891,3 +883,25 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Rejected.** Turning `NaN` into `null` and an unknown word into text, as `jsonrepair` does: both change data in a way that is easy to miss.
 
 **Consequences.** A comma is added only where the next entry clearly starts (a key with its colon, or white space between two items), so `'can't'` is refused and not split.
+
+## ADR-083 Six image tools on one batch workspace — Proposed (2026-12-25)
+
+**Context.** Turning, graying, marking, rounding, icons and DPI are asked for as separate tasks. All of them take several images and give one new file for each.
+
+**Decision.**
+
+1. The six tools are configurations of `ImageBatchWorkspace`. `imageSaving.ts` holds the shared format setting. No new package.
+2. Geometry and color math live in pure engines (`src/engines/image-*`), which the examples of the pages use too.
+3. Change Image DPI edits the bytes of the note in JPEG and PNG and never decodes the image. It is the one image tool that keeps camera details, and its page says so.
+4. ICO files hold bitmaps up to 128 px, for old programs, and a PNG for 256 px.
+5. `settings-shared` takes the readers of example settings out of `pdf-shared`, since image tools use them now.
+
+**Consequences.** Crop, blur and an EXIF viewer need a different screen and are not part of this step.
+
+## ADR-084 Twelve small tools without new packages — Proposed (2026-12-25)
+
+**Context.** The founder asked for more niche tools.
+
+**Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
+
+**Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.

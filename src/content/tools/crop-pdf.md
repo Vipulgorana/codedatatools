@@ -49,7 +49,7 @@ faq:
     answer: No, the hidden part is still in it.
   - question: Can I give every page its own frame?
     answer: Crop one page, download, open the result and go on with the next.
-relatedGuideIds: []
+relatedGuideIds: [redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

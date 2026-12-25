@@ -22,6 +22,12 @@ const IMAGE_TOOLS = [
   'image-compressor',
   'image-resizer',
   'image-color-picker',
+  'rotate-image',
+  'black-and-white-image',
+  'watermark-image',
+  'round-image-corners',
+  'png-to-ico',
+  'change-image-dpi',
   'images-to-pdf',
 ];
 const PDF_TOOLS = [

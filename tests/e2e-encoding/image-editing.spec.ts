@@ -347,3 +347,138 @@ test('image-color-picker: click, keyboard, area, main colors, copy, paste', asyn
   }
   await checkPage(page);
 });
+
+test('rotate-image: quarter turn, mirror and a straightened photo', async ({ page }) => {
+  await open(page, 'rotate-image');
+  const wide = await draw(page, { width: 400, height: 200, left: '#ff0000', right: '#0000ff' });
+  await add(page, file('wide.png', wide));
+  let saved = await save(page);
+  expect(saved.name).toBe('wide-rotated.png');
+  expect(detectImage(saved.bytes)).toMatchObject({ width: 200, height: 400 });
+  expect(await pixel(page, saved.bytes, 100, 10)).toEqual([255, 0, 0, 255]);
+  expect(await pixel(page, saved.bytes, 100, 390)).toEqual([0, 0, 255, 255]);
+
+  await chooseSetting(page, 'Mirror', { label: 'Left to right' });
+  saved = await save(page);
+  expect(await pixel(page, saved.bytes, 100, 10)).toEqual([0, 0, 255, 255]);
+
+  await chooseSetting(page, 'Mirror', { label: 'No' });
+  await chooseSetting(page, 'Turn', { label: 'Another angle' });
+  await fillSetting(page, 'Degrees', '10');
+  saved = await save(page);
+  const cut = detectImage(saved.bytes);
+  expect(cut?.width).toBeLessThan(400);
+  // No empty corner is left.
+  expect((await pixel(page, saved.bytes, 0, 0))[3]).toBe(255);
+  await chooseSetting(page, 'Corners', { label: 'Transparent' });
+  saved = await save(page);
+  expect(detectImage(saved.bytes)?.width).toBeGreaterThan(400);
+  expect((await pixel(page, saved.bytes, 0, 0))[3]).toBe(0);
+  await checkPage(page);
+});
+
+test('black-and-white-image: gray, black and white, inverted', async ({ page }) => {
+  await open(page, 'black-and-white-image');
+  const wide = await draw(page, { width: 40, height: 20, left: '#c81e1e', right: '#e0e0d0' });
+  await add(page, file('wide.png', wide));
+  let saved = await save(page);
+  const [r, g, b] = await pixel(page, saved.bytes, 5, 5);
+  expect([g, b]).toEqual([r, r]);
+  await chooseSetting(page, 'Look', { label: 'Only black and white' });
+  saved = await save(page);
+  expect(saved.name).toBe('wide-black-white.png');
+  expect(await pixel(page, saved.bytes, 5, 5)).toEqual([0, 0, 0, 255]);
+  expect(await pixel(page, saved.bytes, 35, 5)).toEqual([255, 255, 255, 255]);
+  await chooseSetting(page, 'Look', { label: 'Inverted colors' });
+  saved = await save(page);
+  expect(await pixel(page, saved.bytes, 5, 5)).toEqual([55, 225, 225, 255]);
+  await checkPage(page);
+});
+
+test('watermark-image: the text is in its corner, repeated, and required', async ({ page }) => {
+  await open(page, 'watermark-image');
+  const plain = await draw(page, { width: 600, height: 400, left: '#336699', right: '#336699' });
+  await add(page, file('plain.png', plain));
+  /** How many of the pixels in each quarter were changed. */
+  const changed = (bytes: Buffer) =>
+    page.evaluate(async (base64) => {
+      const image = new Image();
+      image.src = `data:;base64,${base64}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 400;
+      const context = canvas.getContext('2d');
+      context?.drawImage(image, 0, 0);
+      return [0, 1, 2, 3].map((i) => {
+        const part = context?.getImageData((i % 2) * 300, i > 1 ? 200 : 0, 300, 200).data ?? [];
+        let count = 0;
+        for (let at = 0; at < part.length; at += 4) if (part[at] !== 0x33) count++;
+        return count;
+      });
+    }, bytes.toString('base64'));
+  await fillSetting(page, 'Text', 'Ana');
+  await fillSetting(page, 'Size (%)', '10');
+  let counts = await changed((await save(page)).bytes);
+  expect(counts.slice(0, 3)).toEqual([0, 0, 0]);
+  expect(counts[3]).toBeGreaterThan(200);
+  await chooseSetting(page, 'Position', { label: 'Repeated' });
+  counts = await changed((await save(page)).bytes);
+  expect(Math.min(...counts)).toBeGreaterThan(200);
+  await fillSetting(page, 'Text', ' ');
+  await expect(rows(page).getByRole('alert')).toContainText('Type the text');
+  await checkPage(page);
+});
+
+test('round-image-corners: transparent corners, circle, white outside', async ({ page }) => {
+  await open(page, 'round-image-corners');
+  const wide = await draw(page, { width: 400, height: 200, left: '#ff0000', right: '#0000ff' });
+  await add(page, file('wide.png', wide));
+  let saved = await save(page);
+  expect(await pixel(page, saved.bytes, 0, 0)).toEqual([0, 0, 0, 0]);
+  expect(await pixel(page, saved.bytes, 20, 0)).toEqual([255, 0, 0, 255]);
+  await chooseSetting(page, 'Shape', { label: 'Circle' });
+  await chooseSetting(page, 'Outside', { label: 'White' });
+  saved = await save(page);
+  expect(saved.name).toBe('wide-circle.png');
+  expect(detectImage(saved.bytes)).toMatchObject({ width: 200, height: 200 });
+  expect(await pixel(page, saved.bytes, 10, 10)).toEqual([255, 255, 255, 255]);
+  expect(await pixel(page, saved.bytes, 50, 100)).toEqual([255, 0, 0, 255]);
+  await checkPage(page);
+});
+
+test('png-to-ico: three sizes the browser can read', async ({ page, browserName }) => {
+  await open(page, 'png-to-ico');
+  const wide = await draw(page, { width: 400, height: 200, left: '#ff0000', right: '#0000ff' });
+  await add(page, file('logo.png', wide));
+  await expect(rows(page)).toContainText('16, 32, 48 px');
+  let saved = await save(page, browserName === 'firefox');
+  expect(saved.name).toBe('favicon.ico');
+  expect([...saved.bytes.subarray(0, 7)]).toEqual([0, 0, 1, 0, 3, 0, 16]);
+  expect(detectImage(saved.bytes)).toMatchObject({ format: 'ico' });
+  await chooseSetting(page, 'Sizes', { label: 'Only 48 × 48' });
+  saved = await save(page, browserName === 'firefox');
+  expect(await pixel(page, saved.bytes, 10, 24)).toEqual([255, 0, 0, 255]);
+  expect((await pixel(page, saved.bytes, 10, 2))[3]).toBe(0);
+  await checkPage(page);
+});
+
+test('change-image-dpi: only the note changes', async ({ page }) => {
+  await open(page, 'change-image-dpi');
+  const photo = await draw(page, {
+    width: 300,
+    height: 200,
+    left: '#ff0000',
+    right: '#0000ff',
+    mime: 'image/jpeg',
+  });
+  await add(page, file('photo.jpg', photo));
+  await expect(rows(page)).toContainText('300 dpi: 25 × 17 mm');
+  const saved = await save(page);
+  expect(saved.name).toBe('photo-300dpi.jpg');
+  expect(saved.bytes.readUInt16BE(14)).toBe(300);
+  // From the first table on, both files are the same.
+  const pixels = (bytes: Buffer) => bytes.subarray(bytes.indexOf(Buffer.from([0xff, 0xdb])));
+  expect(pixels(saved.bytes).equals(pixels(photo))).toBe(true);
+  await checkPage(page);
+});

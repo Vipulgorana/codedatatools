@@ -7,6 +7,12 @@ heading: Which image tool do you need?
 | Open a WebP or AVIF file in a program that refuses it | [Image Converter](/image-converter) |
 | Get a photo under a limit such as 200 KB | [Image Compressor](/image-compressor) |
 | Get an exact width and height | [Image Resizer](/image-resizer) |
+| Turn a photo or straighten a horizon | [Rotate Image](/rotate-image) |
+| Make a photo gray or a scan pure black and white | [Black and White Image](/black-and-white-image) |
+| Write your name on photos | [Watermark Image](/watermark-image) |
+| Cut a portrait to a circle or soften corners | [Round Image Corners](/round-image-corners) |
+| Meet a print shop's demand for 300 DPI | [Change Image DPI](/change-image-dpi) |
+| Make a favicon | [PNG to ICO](/png-to-ico) |
 | Send several photos or scans as one file | [Images to PDF](/images-to-pdf) |
 | Know the hex code of a color in a screenshot | [Image Color Picker](/image-color-picker) |
 | Turn a drawing into pixels | [SVG to PNG](/svg-to-png) |

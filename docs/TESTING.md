@@ -664,3 +664,13 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Run once:** every Roman numeral from 1 to 3,999 both ways; SQLite ran the SQL written for it; openpyxl read the JSON workbook.
 - **Browser:** `tests/e2e-json-tools/small-tools.spec.ts`, with 320 px and axe.
 - **Not covered:** the Morse sound by ear, the SQL on PostgreSQL, MySQL and SQL Server, and Discord itself.
+
+## 64. Six more image tools (2026-12-25)
+
+- **Rotate Image:** corners after quarter turns and mirroring, and for seven angles the cut lies inside the turned image. The browser test reads pixels of the saved files.
+- **Black and White Image:** weights of the colors, contrast, and a threshold between two groups of brightness.
+- **Watermark Image:** every position stays inside the image; repeated text reaches all four quarters.
+- **PNG to ICO:** directory, order of rows, mask and the PNG part are checked byte by byte, and the browser opens the file.
+- **Change Image DPI:** JFIF, EXIF and pHYs in both units, files cut off at every byte, and equal picture data before and after.
+- **Browser:** `tests/e2e-encoding/image-editing.spec.ts`, with 320 px and axe.
+- **Not covered:** Windows Explorer and print programs.
