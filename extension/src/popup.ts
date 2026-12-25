@@ -13,6 +13,10 @@ import { SITE } from './site';
 const TOOL_LIMIT = 8;
 const CATEGORY_LIMIT = 3;
 const RECENT_SHOWN = 5;
+/** The first view is topped up with the site's featured tools to this many rows. */
+const START_ROWS = 6;
+/** The index is alphabetical, so without a limit JSON tools would fill the view. */
+const PER_CATEGORY = 2;
 
 function find<T extends Element>(selector: string, type: new () => T): T {
   const node = document.querySelector(selector);
@@ -90,14 +94,25 @@ function textButton(label: string, run: () => void): HTMLButtonElement {
 
 function showStart(): HTMLElement[] {
   const now = Date.now();
-  const recent = readRecent(prefs, known)
-    .slice(0, RECENT_SHOWN)
-    .flatMap(({ id, t }) => {
-      const tool = byId.get(id);
-      const age = relativeTime(t, now);
-      return tool ? [toolOption(tool, '', age === 'now' ? age : `${age} ago`)] : [];
-    });
-  const favorites = readFavorites(prefs, known).flatMap((id) => {
+  const recentTools = readRecent(prefs, known).slice(0, RECENT_SHOWN);
+  const starred = readFavorites(prefs, known);
+  const listed = new Set([...recentTools.map(({ id }) => id), ...starred]);
+  const perCategory = new Map<string, number>();
+  const featured = index.tools
+    .filter((tool) => tool.featured && !listed.has(tool.id))
+    .filter(({ categoryLabel }) => {
+      const count = (perCategory.get(categoryLabel) ?? 0) + 1;
+      perCategory.set(categoryLabel, count);
+      return count <= PER_CATEGORY;
+    })
+    .slice(0, Math.max(0, START_ROWS - recentTools.length - starred.length))
+    .map((tool) => toolOption(tool, '', tool.categoryLabel));
+  const recent = recentTools.flatMap(({ id, t }) => {
+    const tool = byId.get(id);
+    const age = relativeTime(t, now);
+    return tool ? [toolOption(tool, '', age === 'now' ? age : `${age} ago`)] : [];
+  });
+  const favorites = starred.flatMap((id) => {
     const tool = byId.get(id);
     return tool ? [toolOption(tool, '', tool.categoryLabel)] : [];
   });
@@ -111,13 +126,11 @@ function showStart(): HTMLElement[] {
       }),
     );
   if (!recent.length && !favorites.length)
-    extra.append(
-      el('p', {}, `Type to search ${index.tools.length} tools.`),
-      el('p', {}, 'You can also select text on any page and right-click it.'),
-    );
+    extra.append(el('p', {}, 'You can also select text on any page and right-click it.'));
   return [
     ...(recent.length ? [group('Recently used', 'g-recent', recent)] : []),
     ...(favorites.length ? [group('Favorites', 'g-favorites', favorites)] : []),
+    ...(featured.length ? [group('Featured tools', 'g-featured', featured)] : []),
   ];
 }
 
@@ -200,5 +213,6 @@ settings.addEventListener('click', () => {
   void chrome.runtime.openOptionsPage().then(() => window.close());
 });
 
+input.placeholder = `Search ${index.tools.length} tools by name or task…`;
 render();
 input.focus();

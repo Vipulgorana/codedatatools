@@ -225,7 +225,7 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - The homepage box (ADR-103) stands under the quick links, as wide as the search, with a dashed border like the drop areas of the tools and two secondary buttons. The search keeps the visual weight.
 
 ### 5.6e Browser extension [founder-approved mockups 2026-12-25, ADR-100]
-- **Popup**, 480×560 px: the search of §5.5 with a 52 px search row and a 44 px footer with the settings button. Settings are a page of at most 640 px, with lines between the sections. Both use the site's colours and are light by default.
+- **Popup**, 480×560 px: the search of §5.5 with a 52 px search row and a 44 px footer with the settings button. Before anything is typed it shows recently used tools and favorites, topped up with featured tools to six rows. Settings are a page of at most 640 px, with lines between the sections. Both use the site's colours and are light by default.
 - **On the tool page**, one line above the editors says "Filled in from the text you selected." with Clear, or, with a warning icon, that the text could not be read. No box, because JWT Decoder already has one.
 
 ### 5.7 Tool workspace (mobile) [R screen 8]
