@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useGivenText } from './hooks';
 import { engine, type MarkdownData } from '../../engines/markdown-render';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
@@ -11,6 +12,7 @@ const SAMPLE =
 
 export function MarkdownToPdf({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState(SAMPLE);
+  useGivenText(text, setText);
   const source = useDeferredValue(text);
   const result = useMemo(() => engine(source, {}, { progress: () => undefined }), [source]);
   const data = result.ok ? (result.data as MarkdownData) : undefined;

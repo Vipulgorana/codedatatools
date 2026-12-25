@@ -1043,3 +1043,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. On phones, Sample goes away once there is a file, which keeps the buttons in one row.
 
 **Consequences.** Files of earlier steps stay in memory until the page is left.
+
+## ADR-103 The homepage offers tools for a file or a text — Accepted (founder, 2026-12-25)
+
+**Context.** With 159 tools, a visitor who has a file or a copied text must first know the name of the tool that fits.
+
+**Decision.**
+
+1. A box under the homepage search takes a chosen, dropped or pasted file or text, says what it looks like and offers up to seven tools. The search stays the main element.
+2. `src/lib/detect.ts` decides from the first bytes, the ending of the name and the shape of the text. `src/registry/fitting.ts` lists the tools for each kind, the best one first. A wrong guess only offers other tools.
+3. A click opens the tool in place through ADR-073 and ADR-102, so the content stays in memory. Nothing is stored, sent, counted or put into the address, and the box writes no history entry.
+4. Tools with a security policy of their own (JWT Decoder, HTML Viewer, Markdown Viewer) cannot be entered in place. They are links, and a line says that they open empty.
+5. Several files work for images, HEIC photos and PDFs of one kind; two texts go to the tools that compare.
+6. The box needs JavaScript and is hidden without it.
+
+**Consequences.** A new tool that should appear here is added to `FITTING`. Texts above 10 MB are opened in the tool itself.

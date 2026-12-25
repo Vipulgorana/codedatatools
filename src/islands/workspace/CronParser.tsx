@@ -20,6 +20,7 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
     processIcon: 'schedule',
     resultHeading: 'What the expression means',
     downloadName: 'cron-schedule.json',
+    selectionField: 'expression',
     fields: [
       {
         type: 'text',

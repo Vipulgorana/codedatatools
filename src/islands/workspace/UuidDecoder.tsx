@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useGivenText } from './hooks';
 import { readId } from '../../engines/uuid-decode';
 import { PartsTable } from './PartsTable';
 import { Message, WorkspaceFooter } from './parts';
@@ -7,6 +8,7 @@ const SAMPLE = '017f22e2-79b0-7cc3-98c4-dc0c0c07398f';
 
 export function UuidDecoder({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState(SAMPLE);
+  useGivenText(text, setText);
   const reading = readId(text);
   const isWrong = text.trim() !== '' && !reading;
   return (

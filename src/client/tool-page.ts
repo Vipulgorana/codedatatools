@@ -11,6 +11,7 @@ import { initShareButton } from '../lib/share';
 import {
   currentInput,
   offer,
+  openInTool,
   setOpener,
   setTargets,
   type Handover,
@@ -89,15 +90,13 @@ async function show(
   return true;
 }
 
-export function startWorkspace(): void {
-  const host = document.querySelector<HTMLElement>(HOST);
-  if (!host) return;
+let isReady = false;
+/** Lets the page change in place, and brings earlier tools back with the buttons of the browser. */
+function follow(): void {
+  if (isReady) return;
+  isReady = true;
   shownPath = window.location.pathname;
   step = stepOf(window.history.state);
-  void Promise.all([prepare(host), takeSelection()]).then(([start, given]) => {
-    offer(given);
-    start();
-  });
 
   setOpener(async (slug, given) => {
     const path = `/${slug}`;
@@ -118,4 +117,22 @@ export function startWorkspace(): void {
       step = target;
     }).catch(() => window.location.reload());
   });
+}
+
+export function startWorkspace(): void {
+  const host = document.querySelector<HTMLElement>(HOST);
+  if (!host) return;
+  follow();
+  void Promise.all([prepare(host), takeSelection()]).then(([start, given]) => {
+    offer(given);
+    start();
+  });
+}
+
+/** Opens a tool from a page without one, such as the homepage. Back loads that page again. */
+export async function openFromHere(slug: string, given: Handover): Promise<void> {
+  follow();
+  await openInTool(slug, given);
+  window.scrollTo(0, 0);
+  document.getElementById('main')?.focus({ preventScroll: true });
 }

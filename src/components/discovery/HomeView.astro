@@ -5,6 +5,7 @@
  */
 import type { Registry } from '../../registry/types';
 import { homeData } from '../../layout/discovery';
+import FitBox from './FitBox.astro';
 import EmptyState from './EmptyState.astro';
 import GuideList, { type GuideSummary } from './GuideList.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -81,6 +82,7 @@ const linkClass =
       ))}
     </nav>
   )}
+  {data.total > 0 && <FitBox registry={registry} />}
 </section>
 
 {data.total === 0 ? (

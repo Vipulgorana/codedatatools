@@ -332,14 +332,15 @@ export function ToolWorkspace<O>({
   const [selection, setSelection] = useState<Handover['selection']>();
   useHandover({
     getTexts: () => [editorIn.current?.getText() ?? ''],
-    receive: ({ texts, from, selection: origin }) => {
+    receive: ({ texts, files, from, selection: origin }) => {
       setSelection(origin);
+      if (files?.[0]) void readFile(files[0]);
       if (!texts[0]) return;
       editorIn.current?.setText(texts[0]);
       if (from) notify('info', `Loaded the result of ${from}.`);
     },
-    run: ({ selection: origin }) => {
-      runNow();
+    run: ({ selection: origin, files }) => {
+      if (!files) runNow(); // a file runs once it is read
       if (origin === 'unread') editorIn.current?.focus();
       else focusMainAction();
     },

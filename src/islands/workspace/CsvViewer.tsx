@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { useGivenText } from './hooks';
 import { compareCells, engine, type CsvViewData } from '../../engines/csv-view';
 import { buttonClass } from '../../components/ui/variants';
 import { ChooseButton } from './ImageInput';
@@ -11,6 +12,7 @@ const SAMPLE =
 
 export function CsvViewer({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState(SAMPLE);
+  useGivenText(text, setText);
   const [header, setHeader] = useState(true);
   const [filter, setFilter] = useState('');
   const [sort, setSort] = useState<{ column: number; down: boolean }>();

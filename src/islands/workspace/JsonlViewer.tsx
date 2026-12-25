@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { useGivenText } from './hooks';
 import { cell, engine, type JsonlData } from '../../engines/jsonl-view';
 import { buttonClass } from '../../components/ui/variants';
 import { ChooseButton } from './ImageInput';
@@ -11,6 +12,7 @@ const SAMPLE =
 
 export function JsonlViewer({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState(SAMPLE);
+  useGivenText(text, setText);
   const [filter, setFilter] = useState('');
   const [onlyBad, setOnlyBad] = useState(false);
   const [page, setPage] = useState(0);
