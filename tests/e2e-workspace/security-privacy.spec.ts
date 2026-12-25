@@ -179,20 +179,37 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     expect(await elements()).toBe(before + (DRAWS_IMAGE.has(id) ? 1 : 0));
     expect(await page.locator('[onerror]').count()).toBe(0);
 
-    const stored = await page.evaluate(async () => ({
-      local: { ...localStorage } as Record<string, string>,
-      session: sessionStorage.length,
-      cookie: document.cookie,
-      databases: ((await indexedDB.databases?.()) ?? []).length,
-      caches: 'caches' in window ? (await caches.keys()).length : 0,
-      history: JSON.stringify(history.state),
-    }));
+    const stored = await page.evaluate(
+      async (canary) => ({
+        local: { ...localStorage } as Record<string, string>,
+        session: sessionStorage.length,
+        cookie: document.cookie,
+        databases: ((await indexedDB.databases?.()) ?? []).length,
+        // The site's own files are kept for offline use (ADR-104), but never input.
+        keptInput: (
+          await Promise.all(
+            (await caches.keys()).map(async (name) => {
+              const cache = await caches.open(name);
+              const files = await Promise.all(
+                (await cache.keys()).map(async (key) => {
+                  const text = (await (await cache.match(key))?.text()) ?? '';
+                  return key.url.includes('?') || `${key.url}${text}`.includes(canary);
+                }),
+              );
+              return files.filter(Boolean).length;
+            }),
+          )
+        ).filter((count) => count > 0),
+        history: JSON.stringify(history.state),
+      }),
+      CANARY,
+    );
     expect({ ...stored, local: null }).toEqual({
       local: null,
       session: 0,
       cookie: '',
       databases: 0,
-      caches: 0,
+      keptInput: [],
       history: 'null',
     });
     for (const [key, value] of Object.entries(stored.local)) {
