@@ -56,7 +56,7 @@ SHA-256 was almost twice as fast as MD5. Many current processors have instructio
 
 For a file, a fast hash is good. For a password it helps the thief. We took the SHA-256 of a six-digit code and let a simple Python script try all codes from 000000 on. It found the code after 0.35 seconds, on one processor core.
 
-The same code hashed with bcrypt at cost 12 needs 0.24 seconds for every single guess. The search then takes up to 66 hours in place of a third of a second, and each user needs a new search, because bcrypt mixes in a random salt.
+The same code hashed with [bcrypt at cost 12](/guides/bcrypt-72-bytes) needs 0.24 seconds for every single guess. The search then takes up to 66 hours in place of a third of a second, and each user needs a new search, because bcrypt mixes in a random salt.
 
 The same is true for anything with few possible values. A hashed phone number or date of birth is not anonymous, because all of them can be tried. With names or email addresses, somebody can hash a list and compare. If you need such a value as a key, use HMAC with a secret key that is stored somewhere else.
 

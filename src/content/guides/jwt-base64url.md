@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Founder
   date: 2026-12-23
-relatedToolIds: [jwt-decoder, base64-decoder, base64-encoder]
+relatedToolIds: [jwt-decoder, jwt-encoder, base64-decoder, base64-encoder]
 ---
 
 A JWT has to fit into an HTTP header or a web address without being changed on the way. Plain Base64 uses `+`, `/` and `=`, which have a meaning of their own in a URL. Base64URL replaces the first two and drops the third.

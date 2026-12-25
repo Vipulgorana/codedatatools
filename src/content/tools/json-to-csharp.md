@@ -90,7 +90,7 @@ faq:
     answer: 'Classes need C# 8 for the ? on reference types, and records need C# 9, which came with .NET 5. In an older project, delete the ? after string and the class names.'
   - question: 'What happens to a number with 30 digits?'
     answer: 'It doesn''t fit in a long. For Newtonsoft.Json the type is BigInteger, and for System.Text.Json it is JsonElement, which keeps the digits as text.'
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

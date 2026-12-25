@@ -376,6 +376,11 @@ const GUIDE_CAPTURES = {
     selector: '[data-workspace]',
     narrow: 460,
   },
+  'bcrypt-72-bytes': {
+    tool: 'bcrypt-generator',
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
   'pdf-file-size': {
     tool: 'compress-pdf',
     sample: true,

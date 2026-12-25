@@ -13,6 +13,9 @@ relatedToolIds:
   - json-formatter
   - json-diff
   - json-to-typescript
+  - json-to-java
+  - json-to-csharp
+  - json-to-go
   - json-schema-validator
   - csv-to-json
   - json-minifier
@@ -120,7 +123,7 @@ A changed `12.50` also matters when you sign or hash JSON. The value is the same
 
 ## What our tools do
 
-[JSON Formatter](/json-formatter), [JSON Viewer](/json-viewer), [JSON Minifier](/json-minifier) and [JSON to CSV](/json-to-csv) copy the digits from your input, so you can use them to see what the server really sent. [JSON to TypeScript](/json-to-typescript) shows a notice when a sample contains an integer above the safe limit.
+[JSON Formatter](/json-formatter), [JSON Viewer](/json-viewer), [JSON Minifier](/json-minifier) and [JSON to CSV](/json-to-csv) copy the digits from your input, so you can use them to see what the server really sent. [JSON to TypeScript](/json-to-typescript) shows a notice when a sample contains an integer above the safe limit. [JSON to Java](/json-to-java), [JSON to C#](/json-to-csharp) and [JSON to Go](/json-to-go) choose a wider type as soon as one number in the sample needs it.
 
 The digits also survive a conversion with [JSON to YAML](/json-to-yaml) or [YAML to JSON](/yaml-to-json). The program that reads the new file can still round them. [JSON vs YAML](/guides/json-vs-yaml) lists other values that can change between the two formats.
 

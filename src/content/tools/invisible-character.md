@@ -40,7 +40,7 @@ faq:
     answer: 'That can happen when a font lacks the character. Old phones and some games show a small box.'
   - question: 'Can a blank name get me into trouble?'
     answer: 'Some games and communities forbid names that can''t be read or reported. Check the rules if the account matters to you.'
-relatedGuideIds: []
+relatedGuideIds: [invisible-characters]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

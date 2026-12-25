@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [hex-to-text, text-diff, remove-duplicate-lines, regex-tester]
+relatedToolIds: [invisible-character-detector, invisible-character, hex-to-text, text-diff, remove-duplicate-lines, regex-tester]
 ---
 
 Text copied from a web page, a PDF, a chat or a word processor can carry characters that you can't see. They make two equal names differ, stop a command or turn a number into an error. To see them, convert the text to hex: an ordinary space is `20`, and anything else in its place is the culprit.
@@ -42,6 +42,8 @@ We put one hidden character into a few ordinary lines:
 - **MySQL 8.0.** A query with a no-break space after `SELECT` is a syntax error. When comparing text, the default collation ignores a zero-width space, so `'a'` and `'a'` with one behind it are equal in the database, but not in your program.
 
 ## Find them
+
+**A whole text.** The [Invisible Character Detector](/invisible-character-detector) lists every hidden character with its place and gives you a clean copy. If you need one on purpose, for a test or an empty name, [Invisible Character](/invisible-character) has them to copy.
 
 **One word or line.** Paste it into the [Hex to Text Converter](/hex-to-text) and choose **Text to hex**. `61 64 61` is the word ada. `61 64 61 e2 80 8b` has something behind it.
 
