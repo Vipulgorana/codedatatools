@@ -1,5 +1,5 @@
 ---
-title: 'Get a photo, signature or PDF under a form’s limit'
+title: 'Photo, signature or PDF size limits in forms'
 description: 'A form wants a 20 to 50 KB photo and a signature above 10 KB. We resized both as asked, and both came out too small. Settings that work, with our file sizes.'
 topic: images
 datePublished: 2026-12-25
