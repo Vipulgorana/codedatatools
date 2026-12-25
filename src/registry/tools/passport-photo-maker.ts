@@ -38,7 +38,7 @@ export default {
   references: [
     {
       title: 'ICAO Doc 9303: travel documents',
-      url: 'https://www.icao.int/publications/pages/publication.aspx?docnum=9303',
+      url: 'https://www.icao.int/publications/doc-series/doc-9303',
     },
     { title: 'HTML Standard: Canvas', url: 'https://html.spec.whatwg.org/multipage/canvas.html' },
   ],
