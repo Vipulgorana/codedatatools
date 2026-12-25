@@ -717,4 +717,5 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 ## 79. Offline use (2026-12-25)
 
 - `tests/e2e-workspace/offline.spec.ts` uses tools, cuts the connection and uses them again after a reload. It also covers a page never opened, that input and the part after "?" are not kept, "Clear stored data", and the manifest.
-- **Not covered:** installing the site, Safari on a real iPhone, and a browser that is out of space.
+- The suites on `https://localhost` block the worker, because browsers start none behind a test certificate.
+- **Not covered:** the worker in Firefox and Safari, installing the site, Safari on a real iPhone, and a browser that is out of space.
