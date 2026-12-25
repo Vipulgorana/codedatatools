@@ -105,6 +105,43 @@ describe('ranking', () => {
   });
 });
 
+describe('wider steps when nothing matches (ADR-101)', () => {
+  const real = prepare(buildSearchIndex(registry).tools);
+  const first = (q: string) => search(real, q)[0];
+
+  it.each([
+    ['format json online', 'json-formatter'],
+    ['compare two json files', 'json-diff'],
+    ['image compressor 50kb', 'image-compressor'],
+  ])('ignores filler words: %s', (query, id) => {
+    expect(first(query)?.record.id).toBe(id);
+    expect(first(query)?.loose).toBeUndefined();
+  });
+
+  it.each([
+    ['jason formatter', 'json-formatter'],
+    ['json formater', 'json-formatter'],
+    ['josn formatter', 'json-formatter'], // two letters swapped
+    ['pasword generator', 'password-generator'],
+    ['base 64 decode', 'base64-decoder'],
+    ['urlencode', 'url-encoder'],
+    ['colour picker', 'image-color-picker'],
+  ])('forgives misspellings and misplaced spaces: %s', (query, id) => {
+    expect(first(query)).toMatchObject({ loose: true, record: { id } });
+  });
+
+  it('does not guess for words of three letters or for something the site has no tool for', () => {
+    expect(search(real, 'bmi')).toEqual([]);
+    expect(search(real, 'remove background')).toEqual([]);
+    expect(search(real, 'percentage calculator')).toEqual([]);
+  });
+
+  it('never mixes guesses into real matches', () => {
+    for (const q of ['json', 'json formatter', 'merge pdf', 'qr code'])
+      expect(search(real, q).some((h) => h.loose)).toBe(false);
+  });
+});
+
 describe('highlighting', () => {
   it('returns ranges of word prefixes in the ORIGINAL text', () => {
     expect(highlightRanges('JSON Minifier', 'json min')).toEqual([

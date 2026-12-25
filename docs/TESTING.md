@@ -697,3 +697,7 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `pnpm test:e2e:extension` installs the extension in the full Chromium next to the fixture build. The headless shell cannot run extensions; `E2E_CHROMIUM` names another Chromium.
 - **Covered:** all five actions, line breaks, "Bearer" in front of a token, a selection that cannot be read, no trace of the text in requests, storage or history, an empty page after a reload, the popup, favorites from the site, the settings, and axe on the popup, the settings and the new line on tool pages.
 - **Not covered:** the real right-click menu and the toolbar popup window, which belong to the browser. The test sends the event that the menu would send, and its build may read `localhost`, because only a real click grants `activeTab`. Try both by hand in Chrome and Edge before publishing.
+
+## 76. Search that forgives misspellings (2026-12-25)
+
+- `tests/unit/search.test.ts` checks filler words, misspellings, swapped letters and misplaced spaces against the real registry, that three-letter words and missing tools give no guess, and that guesses never appear beside real matches. `tests/e2e/search.spec.ts` checks the "Closest matches" heading in the search window.

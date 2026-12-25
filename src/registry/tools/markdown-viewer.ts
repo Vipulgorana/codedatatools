@@ -16,6 +16,7 @@ export default {
     'readme preview',
     'markdown converter',
     'open md file',
+    'markdown editor',
   ],
   template: 'transform',
   io: { input: ['markdown'], output: ['html'] },

@@ -43,6 +43,15 @@ test.describe('command palette — production catalogue', () => {
     await expect(page.locator('[data-palette-message]')).toContainText('No tools match');
   });
 
+  test('a misspelled name lists the closest matches', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search tools' });
+    await page.getByRole('combobox', { name: 'Search tools' }).fill('jason formater');
+    await expect(dialog.getByText('Closest matches')).toBeVisible();
+    await expect(dialog.locator('[role="option"]').first()).toContainText('JSON Formatter');
+  });
+
   test('without JavaScript the search entry links to the directory', async ({ browser }) => {
     const ctx = await browser.newContext({
       javaScriptEnabled: false,
