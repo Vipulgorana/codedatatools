@@ -43,7 +43,7 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 | Twitter | `twitter:card=summary_large_image`, and `twitter:image` with `:alt`, which repeat `og:image` (checked by `check:seo`). Title and description come from the OG tags |
 | `html lang` | `en` |
 | Theme colour | `meta name=theme-color` one tag per theme; light is active by default and the theme toggle switches them |
-| Favicons | SVG light/dark with `media`, `apple-touch-icon` 180×180 (DESIGN.md §3.7) |
+| Favicons | SVG light/dark with `media` for browsers; a 192×192 PNG without `media` and `/favicon.ico` for search engines, which do not read SVG (ADR-088); `apple-touch-icon` 180×180 (DESIGN.md §3.7) |
 | Keywords meta | Not used |
 
 ## 4. Structured data (JSON-LD, only for visible content)
