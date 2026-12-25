@@ -27,6 +27,8 @@ export const CSV_TO_SQL_CODES = [
   'CSV_DELIMITER_DETECTED',
   'SQL_UNEVEN_ROW',
   'SQL_COLUMN_RENAMED',
+  'SQL_NUL_REMOVED',
+  'SQL_TABLE_TOO_WIDE',
   'INPUT_TOO_LARGE',
   'OUTPUT_TOO_LARGE',
 ] as const;
@@ -34,6 +36,32 @@ const HARD_BYTES = 10 * 1024 * 1024;
 const MAX_OUTPUT = 40 * 1024 * 1024;
 /** SQL Server takes at most 1,000 rows in one INSERT. */
 const ROWS_PER_INSERT = 500;
+/** The longest name a database keeps. PostgreSQL counts bytes and cuts silently. */
+const NAME_LIMIT: Record<SqlDialect, { length: number; bytes?: true }> = {
+  postgresql: { length: 63, bytes: true },
+  mysql: { length: 64 },
+  sqlite: { length: Infinity },
+  sqlserver: { length: 128 },
+};
+/** MySQL and SQL Server keep one row in about 8 KB of a page, and MySQL declares at most 65,535. */
+const PAGE_ROW_BYTES = 8000;
+const MYSQL_DECLARED_BYTES = 65_535;
+const VARCHAR_SIZES = [50, 100, 255, 1000, 4000];
+/** SQLite keeps a decimal number as a float, which is exact up to 15 digits. */
+const SQLITE_DIGITS = 15;
+
+function shorten(name: string, dialect: SqlDialect, room = 0): string {
+  const limit = NAME_LIMIT[dialect];
+  let out = '';
+  let size = room;
+  // MariaDB refuses emoji and other characters outside the basic plane in names.
+  for (const char of dialect === 'mysql' ? name.replace(/[\u{10000}-\u{10ffff}]/gu, '_') : name) {
+    size += limit.bytes ? utf8ByteLength(char) : char.length;
+    if (size > limit.length) break;
+    out += char;
+  }
+  return out.trimEnd();
+}
 
 type Kind = 'integer' | 'bigint' | 'decimal' | 'boolean' | 'date' | 'timestamp' | 'text';
 const TYPES: Record<SqlDialect, Record<Kind, string>> = {
@@ -121,11 +149,20 @@ function literal(text: string, kind: Kind, dialect: SqlDialect): string {
         ? '1'
         : '0';
   }
+  if (kind === 'timestamp' && dialect !== 'sqlite') {
+    // One spelling with seconds, which every server reads whatever its language is.
+    const whole = /T\d\d:\d\d$| \d\d:\d\d$/.test(text) ? `${text}:00` : text;
+    return `'${dialect === 'sqlserver' ? whole.replace(' ', 'T') : whole.replace('T', ' ')}'`;
+  }
   // MySQL reads a backslash as the start of an escape, the others as a character.
-  const escaped = (dialect === 'mysql' ? text.replaceAll('\\', '\\\\') : text).replaceAll(
-    "'",
-    "''",
-  );
+  const slashed =
+    dialect === 'mysql'
+      ? text.replaceAll('\\', '\\\\')
+      : // SQL Server drops a backslash and the line break after it, so both are written twice.
+        dialect === 'sqlserver'
+        ? text.replace(/\\(\r?\n)/g, '\\\\$1$1')
+        : text;
+  const escaped = slashed.replaceAll("'", "''");
   return `${dialect === 'sqlserver' && kind === 'text' ? 'N' : ''}'${escaped}'`;
 }
 
@@ -152,6 +189,19 @@ export const engine: Engine<CsvToSqlOptions | undefined> = (input, options, ctx)
     return fail('INPUT_TOO_LARGE', `The CSV is larger than ${formatBytes(HARD_BYTES)}.`);
 
   const start = input.charCodeAt(0) === 0xfeff ? 1 : 0;
+  // No database but MySQL can hold the zero character in a text, and SQL text cannot carry it.
+  const nul = input.indexOf('\0');
+  if (nul >= 0) {
+    diagnostics.push(
+      at(
+        'warning',
+        'SQL_NUL_REMOVED',
+        'Zero characters were removed, because SQL cannot hold them.',
+        nul,
+      ),
+    );
+    input = input.replaceAll('\0', '');
+  }
   const chosen = options?.delimiter ?? 'auto';
   const separator =
     chosen === 'auto' ? detectDelimiter(input, start) : chosen === 'tab' ? '\t' : chosen;
@@ -187,11 +237,15 @@ export const engine: Engine<CsvToSqlOptions | undefined> = (input, options, ctx)
   let renamed = '';
   const names = Array.from({ length: width }, (_, i) => {
     const wanted = header?.cells[i]?.trim() || `column_${i + 1}`;
-    let name = wanted;
+    const short = shorten(wanted, dialect);
+    let name = short;
     // Databases do not tell NAME from name inside one table.
-    for (let n = 2; used.has(name.toLowerCase()); n++) name = `${wanted}_${n}`;
-    if (name !== wanted)
-      renamed ||= `"${wanted}" occurs twice, so the second one is called "${name}".`;
+    for (let n = 2; used.has(name.toLowerCase()); n++)
+      name = `${shorten(wanted, dialect, `_${n}`.length)}_${n}`;
+    if (name !== short)
+      renamed ||= `"${short}" occurs twice, so the second one is called "${name}".`;
+    else if (short !== wanted)
+      renamed ||= `A column name is longer than this database allows and was cut to "${short}".`;
     used.add(name.toLowerCase());
     return name;
   });
@@ -202,6 +256,7 @@ export const engine: Engine<CsvToSqlOptions | undefined> = (input, options, ctx)
     chars: 0,
     whole: 1,
     decimals: 0,
+    fraction: 0,
     empty: false,
   }));
   for (const { cells } of rows)
@@ -217,19 +272,62 @@ export const engine: Engine<CsvToSqlOptions | undefined> = (input, options, ctx)
           const [whole = '', decimals = ''] = text.replace('-', '').split('.');
           size.whole = Math.max(size.whole, whole.length);
           size.decimals = Math.max(size.decimals, decimals.length);
+        } else if (kind === 'timestamp') {
+          size.fraction = Math.max(size.fraction, /\.(\d+)$/.exec(text)?.[1]?.length ?? 0);
         }
       }
     }
+
+  if (dialect === 'sqlite')
+    for (const [i, size] of sizes.entries())
+      if (kinds[i] === 'decimal' && size.whole + size.decimals > SQLITE_DIGITS) kinds[i] = 'text';
+  const widths = sizes.map((size, i) =>
+    (kinds[i] ?? 'text') === 'text' ? VARCHAR_SIZES.find((n) => n >= size.chars) : undefined,
+  );
+  // A column of up to 255 bytes stays in the row; a longer one can leave a pointer there.
+  const inRow = (i: number, bytes: number) =>
+    (kinds[i] ?? 'text') !== 'text' ? 8 : bytes <= 255 ? bytes + 1 : 41;
+  const mysqlText =
+    dialect === 'mysql' &&
+    (widths.reduce<number>((sum, w) => sum + (w ?? 0) * 4 + 2, 0) > MYSQL_DECLARED_BYTES ||
+      widths.reduce<number>((sum, w, i) => sum + inRow(i, (w ?? 16_000) * 4), 0) > PAGE_ROW_BYTES);
+  const tooWide =
+    (dialect === 'mysql' &&
+      widths.reduce<number>(
+        (sum, w, i) => sum + inRow(i, mysqlText ? 1000 : (w ?? 16_000) * 4),
+        0,
+      ) > PAGE_ROW_BYTES) ||
+    (dialect === 'sqlserver' &&
+      rows[0] !== undefined &&
+      rows.some(
+        (row) =>
+          row.cells.reduce(
+            (sum, c, i) => sum + Math.min(c.length * 2, inRow(i, 1000) === 41 ? 24 : 8),
+            0,
+          ) > PAGE_ROW_BYTES,
+      ));
+  if (tooWide)
+    diagnostics.push(
+      at(
+        'warning',
+        'SQL_TABLE_TOO_WIDE',
+        'This table may be wider than the database can hold in one row. If the import fails, split the columns over two tables.',
+      ),
+    );
 
   const typeOf = (i: number): string => {
     const kind = kinds[i] ?? 'text';
     const size = sizes[i];
     const name = TYPES[dialect][kind];
     if (!size) return name;
+    // Without the number of places, MySQL rounds a fraction of a second away.
+    if (kind === 'timestamp' && dialect === 'mysql' && size.fraction > 0)
+      return `${name}(${size.fraction})`;
     if (kind === 'decimal' && (dialect === 'mysql' || dialect === 'sqlserver'))
       return `${name}(${size.whole + size.decimals + 2}, ${size.decimals})`;
     if (kind === 'text' && (dialect === 'mysql' || dialect === 'sqlserver')) {
-      const room = [50, 100, 255, 1000, 4000].find((n) => n >= size.chars);
+      if (mysqlText) return size.chars > 16_000 ? 'LONGTEXT' : 'TEXT';
+      const room = widths[i];
       if (room) return `${name}(${room})`;
       return dialect === 'mysql' ? 'LONGTEXT' : 'NVARCHAR(MAX)';
     }
@@ -238,7 +336,7 @@ export const engine: Engine<CsvToSqlOptions | undefined> = (input, options, ctx)
 
   const table = (options?.tableName?.trim() || 'my_table')
     .split('.')
-    .map((part) => quoteName(part, dialect))
+    .map((part) => quoteName(shorten(part, dialect), dialect))
     .join('.');
   const columns = names.map((name) => quoteName(name, dialect));
   const chunks: string[] = [];

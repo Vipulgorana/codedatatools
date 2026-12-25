@@ -2,7 +2,7 @@
 title: Terms of Use
 description: 'The terms for using CodeDataTools at home or at work: what you can do with the tools, where their results need checking, and our liability.'
 lead: You can use CodeDataTools for free, for personal or commercial work. These terms cover what we ask of you, what the tools can get wrong, and what we are and aren't responsible for.
-dateModified: 2026-12-24
+dateModified: 2026-12-25
 review:
   status: approved
   reviewer: Founder

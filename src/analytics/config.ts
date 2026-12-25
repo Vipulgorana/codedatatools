@@ -11,8 +11,10 @@ export const GA_MEASUREMENT_ID: string = 'G-R97GMV93F2';
  * credentials.
  */
 export const NO_ANALYTICS_TOOL_IDS: readonly string[] = [
+  'bcrypt-generator',
   'html-viewer',
   'jwt-decoder',
+  'jwt-encoder',
   'markdown-viewer',
   'password-generator',
   'random-string-generator',
