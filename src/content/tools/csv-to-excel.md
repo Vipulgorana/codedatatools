@@ -69,7 +69,7 @@ faq:
     answer: 'No. A cell that starts with an equals sign is stored as text. That also protects you from exports with a harmful formula in them.'
   - question: Does the file open in Google Sheets and LibreOffice?
     answer: 'Yes, both open .xlsx files. We checked the result with LibreOffice, including the dates, the frozen header and the filter.'
-relatedGuideIds: []
+relatedGuideIds: [csv-excel-leading-zeros]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

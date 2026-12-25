@@ -62,7 +62,7 @@ faq:
     answer: 'Excel shows a rounded number and stores the full one. The CSV gets the stored value, so 12.35 on the screen can be 12.3456 in the file.'
   - question: How do I export all sheets?
     answer: 'One after the other. A CSV file can hold a single table, so each sheet needs its own file.'
-relatedGuideIds: []
+relatedGuideIds: [csv-excel-leading-zeros]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

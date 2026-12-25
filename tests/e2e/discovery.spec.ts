@@ -134,6 +134,7 @@ test.describe('discovery pages — published catalogue', () => {
       'Encoding and security',
       'Times, IDs and servers',
       'Images and colors',
+      'PDF files',
     ]);
     const links = await page
       .locator('main section a[href^="/guides/"]')

@@ -164,7 +164,7 @@ const GUIDE_CAPTURES = {
       'DB_HOST=db.internal\nDB_USER=reports\nDB_PASSWORD=Winter-2026\nAPI_KEY=example-key-42\n',
     ).toString('base64'),
     run: 'Decode Base64',
-    result: 'Decoded output',
+    result: 'Decoded text',
   },
   'character-count': {
     tool: 'word-counter',
@@ -202,7 +202,14 @@ const GUIDE_CAPTURES = {
     tool: 'csv-to-json',
     input: 'zip,order_id,sku\n01234,7203685477580712345,3E10\n00501,7203685477580712346,A-17\n',
     run: 'Convert to JSON',
-    result: 'JSON output',
+    result: 'JSON',
+  },
+  'curl-mistakes': {
+    tool: 'curl-converter',
+    input: 'curl https://api.example.com/orders \\\n  --json \'{"sku": "A-204", "quantity": 3}\'',
+    run: /^Convert$/,
+    selector: '[data-panel=output]',
+    narrow: true,
   },
   'date-off-by-one-day': {
     tool: 'unix-timestamp-converter',
@@ -255,7 +262,7 @@ const GUIDE_CAPTURES = {
     tool: 'image-to-base64',
     sample: true,
     run: 'Convert to Base64',
-    result: 'Base64 output',
+    result: 'Base64',
     narrow: true,
   },
   'invisible-characters': {
@@ -280,13 +287,13 @@ const GUIDE_CAPTURES = {
     input:
       '{\n  "id": 7203685477580712345,\n  "price": 12.50,\n  "tags": ["new", "sale"],\n  "stock": { "berlin": 4, "pune": 11 },\n  "active": true\n}',
     run: 'Minify JSON',
-    result: 'Minified output',
+    result: 'Minified JSON',
   },
   'json-vs-yaml': {
     tool: 'json-to-yaml',
     input: '{"service":"billing","version":"1.10","replicas":2,"ports":[8080,9090],"debug":false}',
     run: 'Convert to YAML',
-    result: 'YAML output',
+    result: 'YAML',
   },
   'jsonpath-differences': {
     tool: 'jsonpath-tester',
@@ -299,14 +306,14 @@ const GUIDE_CAPTURES = {
     tool: 'jwt-decoder',
     input: jwt({ alg: 'HS256', typ: 'JWT' }, { name: 'Zoë', role: 'editor' }),
     run: 'Decode JWT',
-    result: 'Decoded Token',
+    result: 'Decoded token',
   },
   'large-numbers-in-json': {
     tool: 'json-formatter',
     input:
       '{"id":7203685477580712345,"max_safe":9007199254740991,"id_str":"7203685477580712345","price":12.50}',
     run: 'Format JSON',
-    result: 'Formatted output',
+    result: 'Formatted JSON',
   },
   'line-endings-crlf-lf': {
     tool: 'hex-to-text',
@@ -351,6 +358,18 @@ const GUIDE_CAPTURES = {
     narrow: true,
     parent: true,
   },
+  'pdf-file-size': {
+    tool: 'compress-pdf',
+    sample: true,
+    selector: '[data-workspace]:has(canvas[aria-label="Page 1 of the result"])',
+    narrow: 460,
+  },
+  'pdf-password-security': {
+    tool: 'protect-pdf',
+    sample: true,
+    selector: '[data-workspace]:has(canvas[aria-label="Page 1 of the result"])',
+    narrow: 460,
+  },
   'qr-code-logo-size': {
     tool: 'qr-code-generator',
     selector: '[data-qr-code]',
@@ -362,6 +381,12 @@ const GUIDE_CAPTURES = {
     run: 'Explain cron',
     list: true,
     narrow: 520,
+  },
+  'redact-pdf': {
+    tool: 'pdf-to-text',
+    sample: true,
+    selector: 'pre[aria-label="Text of the PDF"]',
+    narrow: 460,
   },
   'regex-different-languages': {
     tool: 'regex-tester',
@@ -402,7 +427,7 @@ const GUIDE_CAPTURES = {
     input:
       '{"filter": {"country": ["IN", "DE"], "price": {"min": 10, "max": 50}}, "sort": "-date"}',
     run: 'Encode URL',
-    result: 'Percent-encoded output',
+    result: 'Encoded text',
     narrow: true,
   },
   'uuid-v4-vs-v7': {
@@ -423,7 +448,7 @@ const GUIDE_CAPTURES = {
     input:
       'pipe: |\n  npm ci\n  npm test\nfolded: >\n  npm ci\n  npm test\nno_break_at_end: |-\n  npm ci\n  npm test\n',
     run: 'Convert to JSON',
-    result: 'Output JSON',
+    result: 'JSON',
   },
 };
 

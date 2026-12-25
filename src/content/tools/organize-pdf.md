@@ -48,7 +48,7 @@ faq:
     answer: Yes. Choose Select all, then Turn left or Turn right.
   - question: Can I insert an empty page?
     answer: Not yet. As a workaround, add a PDF with one blank page and move that page to its place.
-relatedGuideIds: []
+relatedGuideIds: [pdf-file-size, redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
