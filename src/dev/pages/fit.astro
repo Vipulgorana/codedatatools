@@ -1,0 +1,22 @@
+---
+/**
+ * DEV-ONLY page for the box that offers fitting tools (ADR-103). Like /dev/workspace, it does not
+ * exist in the production build.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FitBox from '../../components/discovery/FitBox.astro';
+import { registry } from '../../registry';
+import { infoSeo } from '../../seo/meta';
+
+const seo = infoSeo({
+  title: 'Fitting tools fixture',
+  description: 'Development-only fixture for the box that offers fitting tools.',
+  path: '/dev/fit',
+  ready: false,
+});
+---
+
+<BaseLayout seo={seo} breadcrumb={false}>
+  <h1 class="text-headline-lg">Fitting tools fixture</h1>
+  <FitBox registry={registry} />
+</BaseLayout>

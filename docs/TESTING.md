@@ -708,7 +708,7 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `tests/unit/open-in.test.ts` checks the lists and that `FILE_TOOLS` is complete.
 - **Not covered:** the menus of HEIC to JPG, Signature Maker and Video to GIF in a browser.
 
-## 78. The box on the homepage (2026-12-25)
+## 78. The box that offers fitting tools (2026-12-25, not on the site)
 
 - `tests/unit/detect.test.ts` checks text and files of every kind, plain sentences that look a little like data, and that every kind leads to published tools.
 - `tests/e2e-workspace/fit.spec.ts` opens every offered tool with a text or file of that kind and looks for it there. It also checks that nothing is sent or stored, Back, dropping, two texts, several PDFs, a lost connection, axe and the width on a phone.

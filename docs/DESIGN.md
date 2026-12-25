@@ -222,7 +222,6 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Open in** follows Copy and Download in the output toolbar: a menu with related tools first and Text Diff last. The editors keep their place on the screen while the tool changes.
 - Image and PDF tools show the same menu after Download once there is a file (ADR-102). On phones, Sample then makes room for it.
 - The next tool says where the text came from. The main action has the focus, or the empty right editor in the diff tools.
-- The homepage box (ADR-103) stands under the quick links, as wide as the search, with a dashed border like the drop areas of the tools and two secondary buttons. The search keeps the visual weight.
 
 ### 5.6e Browser extension [founder-approved mockups 2026-12-25, ADR-100]
 - **Popup**, 480×560 px: the search of §5.5 with a 52 px search row and a 44 px footer with the settings button. Before anything is typed it shows recently used tools and favorites, topped up with featured tools to six rows. Settings are a page of at most 640 px, with lines between the sections. Both use the site's colours and are light by default.

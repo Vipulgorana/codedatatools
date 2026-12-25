@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { canvasBlob } from '../../lib/canvas-blob';
 import { engine, type BarcodeData, type BarcodeFormat } from '../../engines/barcode';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
@@ -65,11 +66,11 @@ export function BarcodeGenerator({ name }: { name: string; sample: string; slug:
     context.font = '18px monospace';
     context.textAlign = 'center';
     context.fillText(d.text, width / 2, HEIGHT + 20);
-    canvas.toBlob((blob) => {
+    void canvasBlob(canvas).then((blob) => {
       if (!blob) return;
       save(blob, 'barcode.png');
       setNote('Downloaded barcode.png.');
-    }, 'image/png');
+    });
   }
 
   return (

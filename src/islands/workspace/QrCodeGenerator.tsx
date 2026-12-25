@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { canvasBlob } from '../../lib/canvas-blob';
 import { buttonClass, fieldClass } from '../../components/ui/variants';
 import {
   contactText,
@@ -135,7 +136,7 @@ export function QrCodeGenerator({ name }: { name: string; sample: string; slug: 
         if (on) context.fillRect((x + margin) * scale, (y + margin) * scale, scale, scale);
       }),
     );
-    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    return canvasBlob(canvas);
   };
   const savePng = async () => {
     const blob = await drawPng();

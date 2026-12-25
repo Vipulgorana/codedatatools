@@ -53,7 +53,7 @@ test('a page that was never opened names the tools that were', async ({ page, co
 
 test('keeps no input and no search part of an address', async ({ page }) => {
   await visit(page, '/json-formatter?quokka=1');
-  await visit(page, '/');
+  await visit(page, '/dev/fit');
   await page.reload();
   await page
     .locator('[data-fit] input[type=file]')

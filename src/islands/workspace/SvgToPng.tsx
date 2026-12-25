@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { canvasBlob } from '../../lib/canvas-blob';
 import { buttonClass } from '../../components/ui/variants';
 import {
   engine,
@@ -46,9 +47,9 @@ async function drawPng(
     context.fillRect(0, 0, width, height);
   }
   context.drawImage(image, 0, 0, width, height);
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no PNG'))), 'image/png');
-  });
+  const blob = await canvasBlob(canvas);
+  if (!blob) throw new Error('no PNG');
+  return blob;
 }
 
 function PngResult(props: {

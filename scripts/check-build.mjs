@@ -93,10 +93,7 @@ for (const [r, text] of jsText) {
 const editorChunks = new Set(
   [...jsText].filter(([, t]) => /\bcm-editor\b|\bcm-content\b/.test(t)).map(([r]) => r),
 );
-// The homepage opens a tool in place after a click (ADR-103), so there the tool page code may be an
-// `import()`, and only that one. A static import of it still counts.
-const TOOL_PAGE = /(^|\/)tool-page\.[^/]+\.js$/;
-function reachable(entries, skipLazyToolPage = false) {
+function reachable(entries) {
   const seen = new Set();
   const queue = [...entries];
   while (queue.length) {
@@ -111,10 +108,7 @@ function reachable(entries, skipLazyToolPage = false) {
         if (p === '..') out.pop();
         else if (p !== '.') out.push(p);
       }
-      const next = out.join('/');
-      const isLazy = /import\(\s*$/.test(jsText.get(r).slice(0, m.index));
-      if (skipLazyToolPage && TOOL_PAGE.test(next) && isLazy) continue;
-      queue.push(next);
+      queue.push(out.join('/'));
     }
   }
   return seen;
@@ -125,7 +119,7 @@ for (const f of files.filter((p) => p.endsWith('.html'))) {
   if (publishedSlugs.includes(slug)) continue;
   const html = readFileSync(f, 'utf8');
   const entries = [...html.matchAll(/(?:src|href)="\/(_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
-  const bad = [...reachable(entries, r === 'index.html')].filter((c) => editorChunks.has(c));
+  const bad = [...reachable(entries)].filter((c) => editorChunks.has(c));
   if (bad.length)
     errors.push(`${r}: reaches editor bundle ${bad.join(', ')} (only published tool pages may)`);
 }

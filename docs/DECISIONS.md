@@ -1044,7 +1044,9 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Files of earlier steps stay in memory until the page is left.
 
-## ADR-103 The homepage offers tools for a file or a text — Accepted (founder, 2026-12-25)
+## ADR-103 The homepage offers tools for a file or a text — On hold (founder, 2026-12-25)
+
+**Status.** The founder tried the box on the preview and took it off the homepage. The code stays and is tested on `/dev/fit`, which no build of the site contains, until the founder decides whether the search field takes over its job.
 
 **Context.** With 159 tools, a visitor who has a file or a copied text must first know the name of the tool that fits.
 
