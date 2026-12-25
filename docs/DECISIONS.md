@@ -858,3 +858,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Hiding the switch: some visitors want a stable result while they edit. Updating in the diff tools too: the editor would disappear while typing.
 
 **Consequences.** Browser tests that need an outdated result start with the switch off (`startManual` in `tests/support/settings.ts`).
+
+## ADR-083 Six image tools on one batch workspace — Proposed (2026-12-25)
+
+**Context.** Turning, graying, marking, rounding, icons and DPI are asked for as separate tasks. All of them take several images and give one new file for each.
+
+**Decision.**
+
+1. The six tools are configurations of `ImageBatchWorkspace`. `imageSaving.ts` holds the shared format setting. No new package.
+2. Geometry and color math live in pure engines (`src/engines/image-*`), which the examples of the pages use too.
+3. Change Image DPI edits the bytes of the note in JPEG and PNG and never decodes the image. It is the one image tool that keeps camera details, and its page says so.
+4. ICO files hold bitmaps up to 128 px, for old programs, and a PNG for 256 px.
+5. `settings-shared` takes the readers of example settings out of `pdf-shared`, since image tools use them now.
+
+**Consequences.** Crop, blur and an EXIF viewer need a different screen and are not part of this step.
