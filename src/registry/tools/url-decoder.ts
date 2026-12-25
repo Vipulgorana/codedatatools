@@ -32,11 +32,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax',
+      title: 'RFC 3986, Uniform Resource Identifier (URI): Generic Syntax',
       url: 'https://www.rfc-editor.org/rfc/rfc3986',
     },
     {
-      title: 'WHATWG URL Standard — application/x-www-form-urlencoded',
+      title: 'WHATWG URL Standard, application/x-www-form-urlencoded',
       url: 'https://url.spec.whatwg.org/#application/x-www-form-urlencoded',
     },
   ],

@@ -37,11 +37,11 @@ export default {
   },
   references: [
     {
-      title: 'WHATWG HTML Living Standard — Parsing & elements',
+      title: 'WHATWG HTML Living Standard, Parsing & elements',
       url: 'https://html.spec.whatwg.org/multipage/syntax.html',
     },
     {
-      title: 'MDN — Void elements and whitespace handling in HTML',
+      title: 'MDN, Void elements and whitespace handling in HTML',
       url: 'https://developer.mozilla.org/en-US/docs/Glossary/Void_element',
     },
   ],

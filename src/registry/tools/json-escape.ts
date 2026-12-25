@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 8259 §7 — Strings in JSON',
+      title: 'RFC 8259 §7, Strings in JSON',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259#section-7',
     },
     {
-      title: 'ECMA-404 — String syntax specification',
+      title: 'ECMA-404, String syntax specification',
       url: 'https://ecma-international.org/publications-and-standards/standards/ecma-404/',
     },
   ],

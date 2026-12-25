@@ -38,15 +38,15 @@ export default {
   },
   references: [
     {
-      title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
+      title: 'RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://www.rfc-editor.org/rfc/rfc8259',
     },
     {
-      title: 'ECMA-404 — The JSON Data Interchange Syntax',
+      title: 'ECMA-404, The JSON Data Interchange Syntax',
       url: 'https://ecma-international.org/publications-and-standards/standards/ecma-404/',
     },
     {
-      title: 'RFC 3629 — UTF-8, a transformation format of ISO 10646',
+      title: 'RFC 3629, UTF-8, a transformation format of ISO 10646',
       url: 'https://www.rfc-editor.org/rfc/rfc3629',
     },
   ],

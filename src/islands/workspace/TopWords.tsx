@@ -9,7 +9,7 @@ export function TopWords({ metrics }: { metrics: WordCountMetrics }) {
   return (
     <div className="flex flex-col gap-xs" data-top-words>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <h3 className="text-label-md text-on-surface">Most used words</h3>
+        <p className="text-label-md text-on-surface">Most used words</p>
         <label className="inline-flex min-h-control cursor-pointer items-center gap-sm text-label-md text-on-surface select-none">
           <input
             type="checkbox"

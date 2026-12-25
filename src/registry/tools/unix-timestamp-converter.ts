@@ -32,11 +32,11 @@ export default {
   },
   references: [
     {
-      title: 'MDN — Date & JavaScript Epoch Time Range (±8.64e15 ms)',
+      title: 'MDN, Date & JavaScript Epoch Time Range (±8.64e15 ms)',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date',
     },
     {
-      title: 'POSIX.1-2024 — Seconds Since the Epoch',
+      title: 'POSIX.1-2024, Seconds Since the Epoch',
       url: 'https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html',
     },
   ],

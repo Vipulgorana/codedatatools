@@ -41,7 +41,7 @@ export default {
   },
   references: [
     {
-      title: 'PDF Association — ISO 32000-2 (PDF 2.0)',
+      title: 'PDF Association, ISO 32000-2 (PDF 2.0)',
       url: 'https://pdfa.org/resource/iso-32000-2/',
     },
     { title: 'ISO 16684-1: XMP', url: 'https://www.iso.org/standard/75163.html' },

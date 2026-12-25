@@ -38,15 +38,15 @@ export default {
   },
   references: [
     {
-      title: 'JSON Schema 2020-12 — Core',
+      title: 'JSON Schema 2020-12, Core',
       url: 'https://json-schema.org/draft/2020-12/json-schema-core',
     },
     {
-      title: 'JSON Schema 2020-12 — Validation',
+      title: 'JSON Schema 2020-12, Validation',
       url: 'https://json-schema.org/draft/2020-12/json-schema-validation',
     },
     {
-      title: 'JSON Schema — Specification and earlier drafts',
+      title: 'JSON Schema, Specification and earlier drafts',
       url: 'https://json-schema.org/specification',
     },
   ],

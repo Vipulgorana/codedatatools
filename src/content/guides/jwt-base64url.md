@@ -18,7 +18,7 @@ Most trouble comes from giving a token to a decoder made for plain Base64. It wo
 
 ## Base64 and Base64URL compared
 
-| | Base64 | Base64URL in a JWT |
+| Detail | Base64 | Base64URL in a JWT |
 | --- | --- | --- |
 | Character 62 | `+` | `-` |
 | Character 63 | `/` | `_` |

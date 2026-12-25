@@ -31,15 +31,15 @@ export default {
   },
   references: [
     {
-      title: 'ECMA-376 — Office Open XML file formats',
+      title: 'ECMA-376, Office Open XML file formats',
       url: 'https://ecma-international.org/publications-and-standards/standards/ecma-376/',
     },
     {
-      title: 'Microsoft — Excel specifications and limits',
+      title: 'Microsoft, Excel specifications and limits',
       url: 'https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3',
     },
     {
-      title: 'RFC 4180 — Common Format and MIME Type for Comma-Separated Values (CSV) Files',
+      title: 'RFC 4180, Common Format and MIME Type for Comma-Separated Values (CSV) Files',
       url: 'https://datatracker.ietf.org/doc/html/rfc4180',
     },
   ],

@@ -146,6 +146,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
           />
           <ToolbarButton
             variant="secondary"
+            iconOnPhone
             icon="download"
             disabled={!isOn || busy}
             reason={busy ? 'the PDF is being made' : 'no file yet'}

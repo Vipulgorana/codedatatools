@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 7519 — JSON Web Token (JWT)',
+      title: 'RFC 7519, JSON Web Token (JWT)',
       url: 'https://www.rfc-editor.org/rfc/rfc7519',
     },
     {
-      title: 'RFC 7515 — JSON Web Signature (JWS)',
+      title: 'RFC 7515, JSON Web Signature (JWS)',
       url: 'https://www.rfc-editor.org/rfc/rfc7515',
     },
   ],

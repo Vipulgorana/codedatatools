@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'Eugene W. Myers — An O(ND) Difference Algorithm and Its Variations (1986)',
+      title: 'Eugene W. Myers, An O(ND) Difference Algorithm and Its Variations (1986)',
       url: 'https://doi.org/10.1007/BF01840446',
     },
     {
-      title: 'MDN — Web Workers API',
+      title: 'MDN, Web Workers API',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API',
     },
   ],

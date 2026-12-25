@@ -343,8 +343,9 @@ export function OptionsList({ options, values, onChange }: OptionsProps) {
             />
           </div>
         ) : (
-          <div key={o.id} className={`${row} ${o.type === 'text' ? 'flex-wrap' : ''}`}>
-            <span className={text}>
+          // A control too wide to sit beside its name moves below it instead of covering it.
+          <div key={o.id} className={`${row} flex-wrap`}>
+            <span className={`${text} flex-1 basis-28`}>
               <label htmlFor={uid + o.id}>{o.label}</label>
               {hint}
             </span>
@@ -391,7 +392,8 @@ export function ResetOptions({
 function summaryOf(o: OptionField, value: OptionValue): string | undefined {
   if (o.type === 'checkbox') return value === true ? o.label : undefined;
   if (o.type === 'select') return o.choices.find((c) => c.value === value)?.label;
-  if (o.type === 'text' && !value) return undefined;
+  // In the number fields, 0 means "no limit" or "follows the other side", and reads like a mistake.
+  if (!value || value === '0') return undefined;
   return `${o.label} ${value}`;
 }
 

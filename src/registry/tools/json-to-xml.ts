@@ -35,7 +35,7 @@ export default {
       url: 'https://www.w3.org/TR/xml/',
     },
     {
-      title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
+      title: 'RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259',
     },
   ],

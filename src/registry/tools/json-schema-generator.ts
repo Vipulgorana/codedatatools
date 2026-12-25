@@ -36,11 +36,11 @@ export default {
   },
   references: [
     {
-      title: 'Understanding JSON Schema — reference by keyword',
+      title: 'Understanding JSON Schema, reference by keyword',
       url: 'https://json-schema.org/understanding-json-schema/reference',
     },
     {
-      title: 'JSON Schema 2020-12 — Validation keywords and formats',
+      title: 'JSON Schema 2020-12, Validation keywords and formats',
       url: 'https://json-schema.org/draft/2020-12/json-schema-validation',
     },
   ],

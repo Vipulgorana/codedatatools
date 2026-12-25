@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'IETF RFC 9562 — Universally Unique IDentifiers (UUIDs)',
+      title: 'IETF RFC 9562, Universally Unique IDentifiers (UUIDs)',
       url: 'https://datatracker.ietf.org/doc/html/rfc9562',
     },
     {
-      title: 'MDN — Crypto.randomUUID()',
+      title: 'MDN, Crypto.randomUUID()',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID',
     },
   ],

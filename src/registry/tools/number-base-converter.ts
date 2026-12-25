@@ -45,15 +45,15 @@ export default {
   },
   references: [
     {
-      title: 'ECMAScript — BigInt.prototype.toString',
+      title: 'ECMAScript, BigInt.prototype.toString',
       url: 'https://tc39.es/ecma262/#sec-bigint.prototype.tostring',
     },
     {
-      title: 'MDN — Number.MAX_SAFE_INTEGER',
+      title: 'MDN, Number.MAX_SAFE_INTEGER',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER',
     },
     {
-      title: 'MDN — BigInt.asIntN (two’s complement at a fixed width)',
+      title: 'MDN, BigInt.asIntN (two’s complement at a fixed width)',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt/asIntN',
     },
   ],

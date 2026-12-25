@@ -36,7 +36,7 @@ export default {
       'Paste SVG code or open an .svg file to see the drawing. Zoom in, change the background, read its size and viewBox, and find scripts or missing files.',
   },
   references: [
-    { title: 'W3C — Scalable Vector Graphics (SVG) 2', url: 'https://www.w3.org/TR/SVG2/' },
+    { title: 'W3C, Scalable Vector Graphics (SVG) 2', url: 'https://www.w3.org/TR/SVG2/' },
     {
       title: 'SVG as an image (MDN Web Docs)',
       url: 'https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_as_an_Image',

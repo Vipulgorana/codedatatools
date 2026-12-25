@@ -38,7 +38,7 @@ export default {
   },
   references: [
     {
-      title: 'MDN — Intl.Collator (how lines are sorted)',
+      title: 'MDN, Intl.Collator (how lines are sorted)',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator',
     },
   ],

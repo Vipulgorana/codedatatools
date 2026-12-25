@@ -39,11 +39,11 @@ export default {
   },
   references: [
     {
-      title: 'W3C — Graphics Interchange Format, version 89a',
+      title: 'W3C, Graphics Interchange Format, version 89a',
       url: 'https://www.w3.org/Graphics/GIF/spec-gif89a.txt',
     },
     {
-      title: 'HTML Standard — Drawing images to the canvas',
+      title: 'HTML Standard, Drawing images to the canvas',
       url: 'https://html.spec.whatwg.org/multipage/canvas.html#drawing-images',
     },
   ],

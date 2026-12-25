@@ -220,6 +220,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           />
           <ToolbarButton
             variant="secondary"
+            iconOnPhone
             icon="download"
             disabled={!made}
             reason={enough ? 'it is being made' : 'not enough images yet'}

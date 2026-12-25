@@ -32,11 +32,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 3629 — UTF-8, a transformation format of ISO 10646',
+      title: 'RFC 3629, UTF-8, a transformation format of ISO 10646',
       url: 'https://www.rfc-editor.org/rfc/rfc3629',
     },
     {
-      title: 'RFC 20 — ASCII format for Network Interchange',
+      title: 'RFC 20, ASCII format for Network Interchange',
       url: 'https://www.rfc-editor.org/rfc/rfc20',
     },
   ],

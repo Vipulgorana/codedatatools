@@ -132,6 +132,7 @@ export function PictureEditorShell(props: {
           />
           <ToolbarButton
             variant="secondary"
+            iconOnPhone
             icon="download"
             disabled={!picture || !!waitsFor || editor.isBusy}
             reason={waitsFor ?? 'no image yet'}

@@ -36,11 +36,11 @@ export default {
   },
   references: [
     {
-      title: 'MDN — Intl.Segmenter',
+      title: 'MDN, Intl.Segmenter',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter',
     },
     {
-      title: 'Unicode UAX #29 — Grapheme Cluster & Word Boundaries',
+      title: 'Unicode UAX #29, Grapheme Cluster & Word Boundaries',
       url: 'https://unicode.org/reports/tr29/',
     },
   ],

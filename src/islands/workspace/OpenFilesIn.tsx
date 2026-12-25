@@ -49,7 +49,7 @@ export function OpenFilesIn(props: Props) {
         disabled
         reason={props.reason ?? 'no result yet'}
       >
-        Open in
+        <span className="max-[22.5rem]:sr-only">Open in</span>
       </ToolbarButton>
     );
   return (
@@ -60,7 +60,7 @@ export function OpenFilesIn(props: Props) {
         label={
           <>
             <Icon name="arrow_forward" size={16} />
-            Open in
+            <span className="max-[22.5rem]:sr-only">Open in</span>
           </>
         }
       >

@@ -38,11 +38,11 @@ export default {
   },
   references: [
     {
-      title: 'Linux manual page — chmod(1)',
+      title: 'Linux manual page, chmod(1)',
       url: 'https://man7.org/linux/man-pages/man1/chmod.1.html',
     },
     {
-      title: 'POSIX.1-2024 — chmod',
+      title: 'POSIX.1-2024, chmod',
       url: 'https://pubs.opengroup.org/onlinepubs/9799919799/utilities/chmod.html',
     },
   ],

@@ -16,7 +16,7 @@ Use v7 for primary keys in a database. Use v4 when an ID must not tell anyone wh
 
 ## What is inside
 
-| | v4 | v7 |
+| Property | v4 | v7 |
 | --- | --- | --- |
 | Content | Random | Time in milliseconds, then random |
 | Random bits | 122 | Up to 74 |
@@ -31,7 +31,7 @@ A primary key is usually kept in a sorted index. Random v4 values go to random p
 
 We tried it with one million rows in PostgreSQL 16, loaded into an empty table with a `uuid` primary key:
 
-| | v4 | v7 |
+| Property | v4 | v7 |
 | --- | --- | --- |
 | Loading the rows | 2.6 to 3.3 s | 1.3 to 1.4 s |
 | Size of the index | 39.1 MB | 31.6 MB |

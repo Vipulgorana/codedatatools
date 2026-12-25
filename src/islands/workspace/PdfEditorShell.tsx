@@ -143,6 +143,7 @@ export function PdfEditorShell(props: {
           />
           <ToolbarButton
             variant="secondary"
+            iconOnPhone
             icon="download"
             disabled={!view || !!busy || waitsFor !== null}
             reason={busy ? 'still working' : (waitsFor ?? 'no file yet')}

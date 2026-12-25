@@ -32,11 +32,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 4648 — The Base16, Base32, and Base64 Data Encodings',
+      title: 'RFC 4648, The Base16, Base32, and Base64 Data Encodings',
       url: 'https://www.rfc-editor.org/rfc/rfc4648',
     },
     {
-      title: 'RFC 3629 — UTF-8, a transformation format of ISO 10646',
+      title: 'RFC 3629, UTF-8, a transformation format of ISO 10646',
       url: 'https://www.rfc-editor.org/rfc/rfc3629',
     },
   ],

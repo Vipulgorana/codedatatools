@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'WHATWG HTML Living Standard — Character reference state',
+      title: 'WHATWG HTML Living Standard, Character reference state',
       url: 'https://html.spec.whatwg.org/multipage/parsing.html#character-reference-state',
     },
     {
-      title: 'WHATWG HTML Living Standard — Named character references',
+      title: 'WHATWG HTML Living Standard, Named character references',
       url: 'https://html.spec.whatwg.org/multipage/named-characters.html',
     },
   ],

@@ -38,12 +38,12 @@ export default {
   },
   references: [
     {
-      title: 'MDN — Image file type and format guide',
+      title: 'MDN, Image file type and format guide',
       url: 'https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types',
     },
-    { title: 'W3C — PNG Specification (Third Edition)', url: 'https://www.w3.org/TR/png-3/' },
+    { title: 'W3C, PNG Specification (Third Edition)', url: 'https://www.w3.org/TR/png-3/' },
     {
-      title: 'HTML Standard — canvas.toBlob()',
+      title: 'HTML Standard, canvas.toBlob()',
       url: 'https://html.spec.whatwg.org/multipage/canvas.html#dom-canvas-toblob-dev',
     },
   ],

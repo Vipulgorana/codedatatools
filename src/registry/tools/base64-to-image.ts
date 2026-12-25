@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 2397 — The "data" URL scheme',
+      title: 'RFC 2397, The "data" URL scheme',
       url: 'https://www.rfc-editor.org/rfc/rfc2397',
     },
     {
-      title: 'RFC 4648 — The Base16, Base32, and Base64 Data Encodings',
+      title: 'RFC 4648, The Base16, Base32, and Base64 Data Encodings',
       url: 'https://www.rfc-editor.org/rfc/rfc4648',
     },
     {

@@ -36,7 +36,7 @@ export default {
       url: 'https://yaml.org/spec/1.2.2/#103-core-schema',
     },
     {
-      title: 'RFC 9512 — YAML Media Type (§4.2 Resource Exhaustion)',
+      title: 'RFC 9512, YAML Media Type (§4.2 Resource Exhaustion)',
       url: 'https://www.rfc-editor.org/rfc/rfc9512',
     },
   ],

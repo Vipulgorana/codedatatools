@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
+      title: 'RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259',
     },
     {
-      title: 'RFC 9535 — JSONPath: Query Expressions for JSON',
+      title: 'RFC 9535, JSONPath: Query Expressions for JSON',
       url: 'https://datatracker.ietf.org/doc/html/rfc9535',
     },
   ],

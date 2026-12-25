@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'MDN — Crypto.getRandomValues()',
+      title: 'MDN, Crypto.getRandomValues()',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues',
     },
     {
-      title: 'IETF RFC 4648 — Base64url Alphabet Reference',
+      title: 'IETF RFC 4648, Base64url Alphabet Reference',
       url: 'https://datatracker.ietf.org/doc/html/rfc4648#section-5',
     },
   ],

@@ -36,7 +36,7 @@ export default {
       url: 'https://www.w3.org/TR/css-syntax-3/',
     },
     {
-      title: 'W3C CSS Values and Units Level 3 — calc() whitespace rules',
+      title: 'W3C CSS Values and Units Level 3, calc() whitespace rules',
       url: 'https://www.w3.org/TR/css-values-3/#calc-syntax',
     },
   ],

@@ -20,7 +20,7 @@ That depends on how deeply the data is nested, and on whether your server compre
 
 The `package-lock.json` of npm 12.2.3:
 
-| | Indented | Minified | Saved |
+| Sent as | Indented | Minified | Saved |
 | --- | --- | --- | --- |
 | Plain | 437,638 | 315,349 | 28% |
 | With gzip | 68,217 | 64,701 | 5% |
@@ -28,7 +28,7 @@ The `package-lock.json` of npm 12.2.3:
 
 A map of the US states in GeoJSON, indented with 2 spaces. Each coordinate has its own line, so there is a lot of white space:
 
-| | Indented | Minified | Saved |
+| Sent as | Indented | Minified | Saved |
 | --- | --- | --- | --- |
 | Plain | 305,129 | 87,637 | 71% |
 | With gzip | 34,587 | 28,122 | 19% |

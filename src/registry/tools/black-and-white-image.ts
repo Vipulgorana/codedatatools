@@ -39,11 +39,11 @@ export default {
   },
   references: [
     {
-      title: 'ITU-R BT.709 — Luma coefficients for red, green and blue',
+      title: 'ITU-R BT.709, Luma coefficients for red, green and blue',
       url: 'https://www.itu.int/rec/R-REC-BT.709',
     },
     {
-      title: 'HTML Standard — Drawing images to the canvas',
+      title: 'HTML Standard, Drawing images to the canvas',
       url: 'https://html.spec.whatwg.org/multipage/canvas.html#drawing-images',
     },
   ],

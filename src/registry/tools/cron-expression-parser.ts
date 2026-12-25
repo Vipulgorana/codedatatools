@@ -39,15 +39,15 @@ export default {
   },
   references: [
     {
-      title: 'Quartz Scheduler — Cron Trigger Tutorial',
+      title: 'Quartz Scheduler, Cron Trigger Tutorial',
       url: 'https://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html',
     },
     {
-      title: 'POSIX.1-2024 — crontab File Format',
+      title: 'POSIX.1-2024, crontab File Format',
       url: 'https://pubs.opengroup.org/onlinepubs/9799919799/utilities/crontab.html',
     },
     {
-      title: 'MDN — Intl.DateTimeFormat',
+      title: 'MDN, Intl.DateTimeFormat',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat',
     },
   ],

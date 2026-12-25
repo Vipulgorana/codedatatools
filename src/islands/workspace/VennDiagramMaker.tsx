@@ -43,10 +43,10 @@ function RegionList({ region }: { region: Region }) {
   return (
     <li className="flex min-w-0 flex-col gap-xs rounded-sm border border-border p-sm" data-region>
       <div className="flex items-start justify-between gap-sm">
-        <h3 className="min-w-0 text-label-md wrap-anywhere">
+        <p className="min-w-0 text-label-md wrap-anywhere">
           {region.label}:{' '}
           <span className="tabular-nums">{region.count.toLocaleString('en-US')}</span>
-        </h3>
+        </p>
         {region.items.length > 0 && (
           <button
             type="button"

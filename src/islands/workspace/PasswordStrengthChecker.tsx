@@ -12,7 +12,11 @@ export function PasswordStrengthChecker({ name }: { name: string; sample: string
     convert: (values) => {
       const result = engine(String(values['password']), undefined, { progress: () => undefined });
       if (!result.ok)
-        return { ok: false, message: result.diagnostics[0]?.message ?? 'Check the values.' };
+        return {
+          ok: false,
+          message: result.diagnostics[0]?.message ?? 'Check the values.',
+          quiet: values['password'] === '',
+        };
       const data = result.data as StrengthData;
       return {
         ok: true,

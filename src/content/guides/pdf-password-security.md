@@ -18,7 +18,7 @@ The other kind of protection, a ban on printing or copying, is only a request.
 
 ## Two locks that look the same
 
-| | Password to open | Ban on printing or copying |
+| Question | Password to open | Ban on printing or copying |
 | --- | --- | --- |
 | What you notice | The file asks for a password | It opens, but buttons are gray |
 | Without the password | The content can't be read | The content is there for everyone |

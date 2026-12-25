@@ -37,7 +37,7 @@ The standard for Base64, RFC 4648, warns about this mix-up. It says that the enc
 
 ## Encoding, encryption and hashing
 
-| | Needs a key | Can be reversed | Use it to |
+| Method | Needs a key | Can be reversed | Use it to |
 | --- | --- | --- | --- |
 | Encoding, such as Base64 | No | Yes, by anyone | Fit data into a text format |
 | Encryption, such as AES-GCM | Yes | Only with the key | Keep data secret |

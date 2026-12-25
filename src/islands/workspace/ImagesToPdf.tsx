@@ -254,6 +254,7 @@ export function ImagesToPdf({ name }: { name: string }) {
           />
           <ToolbarButton
             variant="secondary"
+            iconOnPhone
             icon="download"
             disabled={pages.length === 0 || busy}
             reason={busy ? 'the PDF is being made' : 'no image yet'}

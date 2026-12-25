@@ -23,8 +23,8 @@ export function TimeZoneConverter({ name }: { name: string; sample: string; slug
       { type: 'text', id: 'time', label: 'Time (24-hour)', default: now.time },
       { type: 'zone', id: 'from', label: 'From', default: 'local' },
       { type: 'zone', id: 'to1', label: 'To', default: 'UTC' },
-      { type: 'zone', id: 'to2', label: 'And', default: 'America/New_York' },
-      { type: 'zone', id: 'to3', label: 'And', default: 'Asia/Tokyo' },
+      { type: 'zone', id: 'to2', label: 'Also to', default: 'America/New_York' },
+      { type: 'zone', id: 'to3', label: 'And to', default: 'Asia/Tokyo' },
     ],
     convert: (values) => {
       const zone = (id: string) =>

@@ -38,15 +38,15 @@ export default {
   },
   references: [
     {
-      title: 'curl — Manual page of the command',
+      title: 'curl, Manual page of the command',
       url: 'https://curl.se/docs/manpage.html',
     },
     {
-      title: 'Everything curl — Copy as curl',
+      title: 'Everything curl, Copy as curl',
       url: 'https://everything.curl.dev/cmdline/copyas.html',
     },
     {
-      title: 'MDN — Using the Fetch API',
+      title: 'MDN, Using the Fetch API',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch',
     },
   ],
