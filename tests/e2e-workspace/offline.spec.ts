@@ -53,12 +53,12 @@ test('a page that was never opened names the tools that were', async ({ page, co
 
 test('keeps no input and no search part of an address', async ({ page }) => {
   await visit(page, '/json-formatter?quokka=1');
-  await visit(page, '/dev/fit');
+  await visit(page, '/');
   await page.reload();
   await page
     .locator('[data-fit] input[type=file]')
     .setInputFiles({ name: 'a.json', mimeType: '', buffer: Buffer.from('{"quokka": 7}') });
-  await page.locator('[data-fit-answer]').getByRole('button', { name: 'JSON Formatter' }).click();
+  await page.locator('#cdt-search').getByRole('option', { name: 'JSON Formatter' }).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   const paths = await keptPaths(page);
   expect(paths.filter((p) => p.includes('?'))).toEqual([]);

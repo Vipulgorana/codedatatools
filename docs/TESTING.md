@@ -708,11 +708,11 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `tests/unit/open-in.test.ts` checks the lists and that `FILE_TOOLS` is complete.
 - **Not covered:** the menus of HEIC to JPG, Signature Maker and Video to GIF in a browser.
 
-## 78. The box that offers fitting tools (2026-12-25, not on the site)
+## 78. A file or a text in the homepage search (2026-12-25)
 
 - `tests/unit/detect.test.ts` checks text and files of every kind, plain sentences that look a little like data, and that every kind leads to published tools.
-- `tests/e2e-workspace/fit.spec.ts` opens every offered tool with a text or file of that kind and looks for it there. It also checks that nothing is sent or stored, Back, dropping, two texts, several PDFs, a lost connection, axe and the width on a phone.
-- **Not covered:** the "Paste text" button with a real clipboard, and dropping from a real desktop.
+- `tests/e2e-workspace/fit.spec.ts` opens every offered tool with a text or file of that kind and looks for it there. It also checks that nothing is sent or stored, Back, dropping, two texts, several PDFs, a lost connection, the keyboard, axe and the width on a phone, and that pasted words stay a search.
+- **Not covered:** a real clipboard, and dropping from a real desktop.
 
 ## 79. Offline use (2026-12-25)
 

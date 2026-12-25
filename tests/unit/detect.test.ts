@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { detectFile, detectText, detectTextFile, KINDS, type Kind } from '../../src/lib/detect';
 import { FITTING, fittingTools } from '../../src/registry/fitting';
 import { registry } from '../../src/registry';
-import { toolsFor } from '../../src/client/fit';
+import { isSearch, toolsFor } from '../../src/client/fit';
 
 const TEXTS: [Kind, string][] = [
   ['json', '{"a": 1}'],
@@ -124,4 +124,14 @@ describe('fitting tools', () => {
     ]);
     expect(toolsFor({ kind: 'text', given }, fitting).map((t) => t.slug)).toEqual(['text-diff']);
   });
+});
+
+describe('a paste into the search field', () => {
+  it.each(['json formatter', 'base64', 'UUID', 'compress pdf to 100 KB'])('%s is a search', (t) =>
+    expect(isSearch(t)).toBe(true),
+  );
+  it.each(['{"a":1}', 'https://example.com/a', '1700000000', 'one\ntwo', 'word '.repeat(30)])(
+    '%s is content',
+    (t) => expect(isSearch(t)).toBe(false),
+  );
 });
