@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { registry } from '../../src/registry';
-import { openTargets, OWN_POLICY } from '../../src/registry/open-in';
-import { offer, take } from '../../src/workspace/handover';
+import { FILE_TOOLS, openTargets, OWN_POLICY } from '../../src/registry/open-in';
+import { offer, take, takeFiles } from '../../src/workspace/handover';
 
 const targetsOf = (id: string): string[] => {
   const tool = registry.tools.find((t) => t.id === id);
@@ -45,5 +45,32 @@ describe('open a result in another tool (ADR-073)', () => {
     offer({ texts: ['a'], from: 'X' });
     expect(take()).toEqual({ texts: ['a'], from: 'X' });
     expect(take()).toBeUndefined();
+  });
+
+  it('sends images to image tools and PDFs to PDF tools, related ones first (ADR-102)', () => {
+    const resizer = targetsOf('image-resizer');
+    expect(resizer.slice(0, 2)).toEqual(['image-compressor', 'image-converter']);
+    expect(resizer).toContain('images-to-pdf');
+    expect(resizer).not.toContain('compress-pdf');
+    expect(resizer).not.toContain('image-resizer');
+    expect(targetsOf('images-to-pdf')).toEqual(expect.arrayContaining(['merge-pdf', 'sign-pdf']));
+    expect(targetsOf('pdf-to-jpg')).toContain('image-compressor');
+    expect(targetsOf('video-to-gif')).toEqual(['gif-compressor']);
+    for (const id of ['protect-pdf', 'png-to-ico']) expect(targetsOf(id), id).toEqual([]);
+  });
+
+  it('knows every tool that takes or makes image and PDF files', () => {
+    const files = registry.tools.filter((t) => t.template === 'image').map((t) => t.id);
+    expect(Object.keys(FILE_TOOLS).sort()).toEqual(files.sort());
+  });
+
+  it('gives files only to a workspace that takes files', () => {
+    const file = new File(['x'], 'x.png');
+    offer({ texts: ['a'] });
+    expect(takeFiles()).toBeUndefined();
+    expect(take()).toEqual({ texts: ['a'] });
+    offer({ texts: [], files: [file], from: 'X' });
+    expect(takeFiles()).toEqual({ files: [file], from: 'X' });
+    expect(takeFiles()).toBeUndefined();
   });
 });

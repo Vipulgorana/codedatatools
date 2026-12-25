@@ -9,11 +9,12 @@ import { describeChange, formatFileSize, uniqueNames } from '../../engines/image
 import { MAX_PDF_BYTES } from '../../engines/pdf-shared';
 import { buildZip } from '../../engines/zip-store';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { useMediaQuery } from './hooks';
+import { useMediaQuery, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { saveBlob } from './imageCanvas';
 import { ChooseButton, DropArea } from './ImageInput';
 import { BlobPreview } from './ImagePreview';
+import { OpenFilesIn } from './OpenFilesIn';
 import {
   OptionsBar,
   OptionsPanel,
@@ -34,6 +35,7 @@ import {
   PasswordForm,
   PdfHint,
   readSource,
+  sourceFile,
   useClosing,
   type OpenPdf,
   type PdfSource,
@@ -122,6 +124,7 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
   const choose = useRef<HTMLButtonElement>(null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   useClosing(sources);
+  useProvidedFiles(() => sources.map(sourceFile));
 
   const options = config.options(values);
   const key = JSON.stringify(options.map((o) => values[o.id] ?? o.default));
@@ -264,19 +267,30 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
           >
             {files.length > 1 ? 'Download all (ZIP)' : 'Download'}
           </ToolbarButton>
-          <ToolbarButton
-            iconOnPhone
-            icon="description"
-            onClick={() => {
-              if (config.sampleValues) change({ ...values, ...config.sampleValues });
-              setReading((n) => n + 1);
-              void samplePdf({ password: config.samplePassword, form: config.sampleHasForm })
-                .then((file) => add([file], config.samplePassword))
-                .finally(() => setReading((n) => n - 1));
-            }}
-          >
-            Sample
-          </ToolbarButton>
+          {open.length > 0 && (
+            <OpenFilesIn
+              toolName={config.toolName}
+              files={files}
+              disabled={status !== 'success'}
+              reason={made.length === 0 ? 'no file yet' : 'the files are being made'}
+            />
+          )}
+          {/* On a phone it makes room for Open in. */}
+          {(isDesktop || sources.length === 0) && (
+            <ToolbarButton
+              iconOnPhone
+              icon="description"
+              onClick={() => {
+                if (config.sampleValues) change({ ...values, ...config.sampleValues });
+                setReading((n) => n + 1);
+                void samplePdf({ password: config.samplePassword, form: config.sampleHasForm })
+                  .then((file) => add([file], config.samplePassword))
+                  .finally(() => setReading((n) => n - 1));
+              }}
+            >
+              Sample
+            </ToolbarButton>
+          )}
           <ToolbarButton
             iconOnPhone
             icon="delete"

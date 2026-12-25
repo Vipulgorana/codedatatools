@@ -7,6 +7,7 @@ import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea } from './ImageInput';
 import { makeCanvas, saveBlob } from './imageCanvas';
+import { OpenFilesIn } from './OpenFilesIn';
 import { BlobPreview } from './ImagePreview';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
@@ -199,6 +200,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
             <Icon name="download" size={18} />
             Download GIF
           </button>
+          <OpenFilesIn toolName={name} files={[{ blob: made.file, name: made.name }]} />
         </div>
       )}
       <Announcer message={made ? `GIF ready, ${formatFileSize(made.file.size)}` : ''} />

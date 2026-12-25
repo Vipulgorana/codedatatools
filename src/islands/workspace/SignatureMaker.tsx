@@ -3,6 +3,7 @@ import { printedWidth } from '../../engines/signature';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
 import { saveBlob } from './imageCanvas';
+import { OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 import { type Signature, SignaturePad, SignaturePicture } from './SignaturePad';
 
@@ -65,6 +66,15 @@ export function SignatureMaker({ name }: { name: string }) {
               <Icon name="download" size={18} />
               Download PNG
             </button>
+            <OpenFilesIn
+              toolName={name}
+              files={[
+                {
+                  blob: new Blob([signature.png as Uint8Array<ArrayBuffer>], { type: 'image/png' }),
+                  name: 'signature.png',
+                },
+              ]}
+            />
             <button
               type="button"
               className={buttonClass('secondary', 'md')}

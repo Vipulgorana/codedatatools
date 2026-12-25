@@ -14,6 +14,7 @@ import { type Box, contentBox, joinBoxes } from '../../workspace/boxes';
 import { BoxStage, StageHint } from './BoxStage';
 import { BarSelect } from './OptionsBar';
 import { ToolbarButton } from './parts';
+import type { Deliver } from './OpenFilesIn';
 import { type PageSize, PdfEditorShell, usePdfEditor } from './PdfEditorShell';
 import { drawPage } from './pdfFiles';
 import { PageCanvas } from './PdfParts';
@@ -67,17 +68,18 @@ export function PdfCropper({ name }: { name: string }) {
     const next = boxOf({ ...old, [side]: Number(text) }, width, height);
     if (next) change(next);
   }
-  const save = () =>
+  const save = (deliver?: Deliver) =>
     editor.save(
       () => Promise.resolve({ task: 'crop', box, pages }),
       `${baseName(source?.name ?? '')}-cropped.pdf`,
+      deliver,
     );
   return (
     <PdfEditorShell
       name={name}
       editor={editor}
       waitsFor={pages.length === 0 ? 'there is no such page' : null}
-      onSave={() => void save()}
+      onSave={(deliver) => void save(deliver)}
       controls={
         <>
           <BarSelect

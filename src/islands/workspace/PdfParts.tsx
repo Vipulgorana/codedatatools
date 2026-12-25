@@ -42,6 +42,9 @@ export async function openSource(source: PdfSource, password?: string): Promise<
   }
 }
 
+export const sourceFile = ({ bytes, name }: PdfSource): File =>
+  new File([bytes], name, { type: 'application/pdf' });
+
 /** Closes the documents of files that are gone, and all of them when the page goes. */
 export function useClosing(sources: readonly PdfSource[]): void {
   const known = useRef<readonly PdfSource[]>([]);

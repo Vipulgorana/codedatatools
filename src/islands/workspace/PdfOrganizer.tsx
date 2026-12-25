@@ -11,7 +11,9 @@ import {
   parsePages,
   plural,
 } from '../../engines/pdf-shared';
+import { useProvidedFiles } from './hooks';
 import { saveBlob } from './imageCanvas';
+import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { ChooseButton, DropArea } from './ImageInput';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf } from './pdfFiles';
@@ -22,6 +24,7 @@ import {
   PasswordForm,
   PdfHint,
   readSource,
+  sourceFile,
   useClosing,
   type PdfSource,
 } from './PdfParts';
@@ -51,6 +54,7 @@ export function PdfOrganizer({ name }: { name: string }) {
   const choose = useRef<HTMLButtonElement>(null);
   const run = useRef<AbortController | null>(null);
   useClosing(sources);
+  useProvidedFiles(() => sources.map(sourceFile));
   useEffect(() => () => run.current?.abort(), []);
 
   const selected = new Set(pages.filter((p) => chosen.has(p.id)));
@@ -166,7 +170,7 @@ export function PdfOrganizer({ name }: { name: string }) {
     setRange('');
   }
 
-  async function save() {
+  async function save(deliver: Deliver = saveBlob) {
     const used = sources.filter((s) => pages.some((p) => p.source === s.id));
     const stop = new AbortController();
     run.current = stop;
@@ -187,7 +191,8 @@ export function PdfOrganizer({ name }: { name: string }) {
         stop.signal,
       );
       const blob = pdfBlob(files[0] as Uint8Array<ArrayBuffer>);
-      saveBlob(blob, `${baseName(used[0]?.name ?? '')}-organized.pdf`);
+      deliver(blob, `${baseName(used[0]?.name ?? '')}-organized.pdf`);
+      if (!isDownload(deliver)) return;
       setSaid(
         `Downloaded a PDF with ${plural(pages.length, 'page')}, ${formatFileSize(blob.size)}.${
           info.isSigned ? ' The digital signature of the old file is no longer valid in it.' : ''
@@ -248,6 +253,14 @@ export function PdfOrganizer({ name }: { name: string }) {
           >
             Download PDF
           </ToolbarButton>
+          {pages.length > 0 && (
+            <OpenFilesIn
+              toolName={name}
+              make={(deliver) => void save(deliver)}
+              disabled={busy}
+              reason={'the PDF is being made'}
+            />
+          )}
           {sources.length === 0 ? (
             <ToolbarButton
               iconOnPhone

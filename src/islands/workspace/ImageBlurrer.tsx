@@ -6,6 +6,7 @@ import { BarSelect } from './OptionsBar';
 import { ToolbarButton } from './parts';
 import { hideParts, PictureCanvas } from './PictureCanvas';
 import { drawWhole, PictureEditorShell, usePictureEditor } from './PictureEditor';
+import type { Deliver } from './OpenFilesIn';
 
 interface Item {
   id: number;
@@ -36,12 +37,16 @@ export function ImageBlurrer({ name }: { name: string }) {
     setSelected(null);
   }
   const boxes = items.map((i) => i.box);
-  const save = () =>
-    void editor.save((picture) => {
-      const canvas = drawWhole(picture);
-      hideParts(canvas, boxes, way, strength);
-      return canvas;
-    }, '-blurred');
+  const save = (deliver?: Deliver) =>
+    void editor.save(
+      (picture) => {
+        const canvas = drawWhole(picture);
+        hideParts(canvas, boxes, way, strength);
+        return canvas;
+      },
+      '-blurred',
+      deliver,
+    );
 
   return (
     <PictureEditorShell

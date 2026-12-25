@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Controller, WorkspaceState } from '../../workspace/controller';
-import { provideTexts, take, type Handover } from '../../workspace/handover';
+import { provideInput, take, type Handover } from '../../workspace/handover';
 
 export function useWorkspaceState(controller: Controller): WorkspaceState {
   return useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
@@ -49,7 +49,7 @@ export function useHandover(workspace: {
     latest.current = workspace;
   });
   useEffect(() => {
-    const stopProviding = provideTexts(() => latest.current.getTexts());
+    const stopProviding = provideInput(() => ({ texts: latest.current.getTexts() }));
     const given = take();
     if (!given) return stopProviding;
     latest.current.receive(given);
@@ -60,4 +60,13 @@ export function useHandover(workspace: {
   useEffect(() => {
     if (received) latest.current.run(received);
   }, [received]);
+}
+
+/** Tells the way back which files the tool holds, so that Back brings them again (ADR-102). */
+export function useProvidedFiles(getFiles: () => readonly File[]): void {
+  const latest = useRef(getFiles);
+  useEffect(() => {
+    latest.current = getFiles;
+  });
+  useEffect(() => provideInput(() => ({ texts: [], files: latest.current() })), []);
 }

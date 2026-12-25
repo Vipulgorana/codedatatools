@@ -2,6 +2,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
+import { takeFiles } from '../../workspace/handover';
 import { Icon } from './Icon';
 import { IMAGE_ACCEPT } from './imageCanvas';
 
@@ -51,7 +52,10 @@ export function ChooseButton({
   );
 }
 
-/** Takes files that are dropped on its content, or pasted anywhere outside a field. */
+/**
+ * Takes files that are dropped on its content, pasted anywhere outside a field, or handed over by
+ * another tool.
+ */
 export function DropArea({
   onFiles,
   children,
@@ -69,6 +73,19 @@ export function DropArea({
     e.preventDefault();
     onFiles(files);
   });
+  const area = useRef<HTMLDivElement>(null);
+  const receive = useEffectEvent(() => {
+    const given = takeFiles();
+    if (!given) return;
+    onFiles([...given.files]);
+    // The button that was pressed is gone with the last tool.
+    if (given.from)
+      area.current
+        ?.closest('[data-workspace]')
+        ?.querySelector<HTMLElement>('[data-action="choose"]')
+        ?.focus({ preventScroll: true });
+  });
+  useEffect(() => receive(), []);
   useEffect(() => {
     const listener = (e: ClipboardEvent) => paste(e);
     document.addEventListener('paste', listener);
@@ -77,6 +94,7 @@ export function DropArea({
   return (
     // Dropping is an extra for the mouse. The button does the same from the keyboard.
     <div
+      ref={area}
       className={compact ? 'relative flex flex-col' : 'relative flex min-h-80 flex-1 flex-col'}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return;

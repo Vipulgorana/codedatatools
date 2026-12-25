@@ -701,3 +701,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 ## 76. Search that forgives misspellings (2026-12-25)
 
 - `tests/unit/search.test.ts` checks filler words, misspellings, swapped letters and misplaced spaces against the real registry, that three-letter words and missing tools give no guess, and that guesses never appear beside real matches. `tests/e2e/search.spec.ts` checks the "Closest matches" heading in the search window.
+
+## 77. Open a finished file in another tool (2026-12-25)
+
+- `tests/e2e-workspace/open-files.spec.ts` moves two images through three tools into a PDF and back, checks that nothing is downloaded or sent, and opens every tool in the lists of Rotate Image and Rotate PDF. It also covers a lost connection and axe on the open menu.
+- `tests/unit/open-in.test.ts` checks the lists and that `FILE_TOOLS` is complete.
+- **Not covered:** the menus of HEIC to JPG, Signature Maker and Video to GIF in a browser.

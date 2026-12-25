@@ -9,6 +9,7 @@ import { buttonClass } from '../../components/ui/variants';
 import { BoxStage, StageHint } from './BoxStage';
 import { encodeCanvas, freeCanvas } from './imageCanvas';
 import { ToolbarButton } from './parts';
+import type { Deliver } from './OpenFilesIn';
 import { PdfEditorShell, usePdfEditor } from './PdfEditorShell';
 import { drawPage } from './pdfFiles';
 import { PageCanvas } from './PdfParts';
@@ -126,7 +127,7 @@ export function PdfRedactor({ name }: { name: string }) {
       if (!places.has(page)) editor.setPage(found[0]?.page ?? page);
       return `Covered ${plural(found.length, 'place')} on ${plural(places.size, 'page')}. Look through the pages before you save.`;
     });
-  const save = () =>
+  const save = (deliver?: Deliver) =>
     editor.save(
       async ({ view: open }, signal) => {
         const pictures: PagePicture[] = [];
@@ -137,6 +138,7 @@ export function PdfRedactor({ name }: { name: string }) {
         return { task: 'redact', pictures };
       },
       `${baseName(source?.name ?? '')}-redacted.pdf`,
+      deliver,
     );
 
   return (
@@ -144,7 +146,7 @@ export function PdfRedactor({ name }: { name: string }) {
       name={name}
       editor={editor}
       waitsFor={marks.length === 0 ? 'nothing is covered yet' : null}
-      onSave={() => void save()}
+      onSave={(deliver) => void save(deliver)}
       controls={
         <>
           <ToolbarButton
