@@ -1198,3 +1198,31 @@ html.js .cdt-mobile-nav:not([data-open]) {
 @utility text-json-atom {
   color: var(--cdt-hl-atom);
 }
+
+/* Markdown to PDF: only the preview goes to the printer, black on white. */
+@media print {
+  body.cdt-printable {
+    background: #fff !important;
+  }
+  body.cdt-printable
+    *:not(:has([data-print-area])):not([data-print-area]):not([data-print-area] *) {
+    display: none !important;
+  }
+  body.cdt-printable *:has([data-print-area]) {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  body.cdt-printable [data-print-area] {
+    border: 0;
+    padding: 0;
+  }
+  body.cdt-printable [data-print-area] * {
+    color: #000 !important;
+    background: transparent !important;
+  }
+}

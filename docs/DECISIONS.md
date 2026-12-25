@@ -926,3 +926,14 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 4. Blur replaces pixels with large squares before smoothing.
 
 **Consequences.** No HEIC, no face detection, no video input. GIF frames are stored whole, so files are larger than those of optimizing programs.
+
+## ADR-087 QR reading with jsQR; barcodes, text and Markdown to PDF — Proposed (founder chose the tools, 2026-12-25)
+
+**Context.** The founder asked for a QR code scanner among 26 new tools. `BarcodeDetector` is missing in Firefox and Safari.
+
+**Decision.**
+1. `jsqr` 1.4.0 (Apache-2.0, no dependencies, about 280 kB unpacked) reads QR codes, loaded only on the scanner page. It has had no release since 2021; it only reads pixels that the browser decoded.
+2. Barcodes are written in-house. The output of all five types was read back with ZXing on 2026-12-25.
+3. Text to PDF uses the built-in fonts through `@cantoo/pdf-lib`. Markdown to PDF uses the print function of the browser, so every script prints and no library is added.
+
+**Consequences.** No camera scanning, so `Permissions-Policy` stays as it is.

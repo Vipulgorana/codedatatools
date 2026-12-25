@@ -110,3 +110,46 @@ test('keyboard-tester: marks a pressed key', async ({ page }) => {
     'tested',
   );
 });
+
+test('qr-code-scanner: reads a picture', async ({ page }) => {
+  await page.goto('/qr-code-scanner');
+  await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/qr-code.png');
+  await expect(workspace(page).locator('[data-result-row="host"]')).toContainText('example.org');
+  await accessible(page);
+});
+
+test('csv-viewer: sorts and filters', async ({ page }) => {
+  await page.goto('/csv-viewer');
+  await workspace(page).getByRole('button', { name: 'total' }).click();
+  await expect(workspace(page).locator('tbody tr').first()).toContainText('Grace');
+  await workspace(page).getByLabel('Filter rows').fill('london');
+  await expect(workspace(page).locator('tbody tr')).toHaveCount(1);
+  await accessible(page);
+});
+
+for (const [id, button, file] of [
+  ['barcode-generator', 'Download SVG', 'barcode.svg'],
+  ['barcode-generator', 'Download PNG', 'barcode.png'],
+  ['base64-to-pdf', 'Download PDF', 'document.pdf'],
+  ['text-to-pdf', 'Download PDF', 'text.pdf'],
+] as const)
+  test(`${id}: ${button}`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    if (id === 'base64-to-pdf')
+      await workspace(page).getByLabel('Base64 text').fill('JVBERi0xLjcKJSVFT0Y=');
+    if (id === 'text-to-pdf') await workspace(page).getByLabel('Your text').fill('Hello');
+    const download = page.waitForEvent('download');
+    await workspace(page).getByRole('button', { name: button }).click();
+    expect((await download).suggestedFilename()).toBe(file);
+    await accessible(page);
+  });
+
+test('markdown-to-pdf: prints only the preview', async ({ page }) => {
+  await page.goto('/markdown-to-pdf');
+  await expect(workspace(page).locator('[data-print-area]')).toContainText('Meeting notes');
+  await accessible(page);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('[data-print-area]')).toBeVisible();
+  await expect(page.locator('header').first()).toBeHidden();
+  await expect(workspace(page).locator('textarea')).toBeHidden();
+});
