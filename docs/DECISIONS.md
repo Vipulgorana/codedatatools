@@ -951,6 +951,29 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Google does not promise to show an icon. Browsers that cannot use an SVG icon now show this one.
 
+## ADR-089 HEIC decoding with heic-to (LGPL-3.0) — Proposed (founder approved the tool and the licence note, 2026-12-25)
+
+**Context.** Chrome, Firefox and Edge cannot decode HEIC, the format of iPhone photos.
+
+**Decision.** `heic-to` 1.6.7 (libheif compiled to JavaScript, LGPL-3.0), its `csp` build, which needs neither WebAssembly nor `eval`. About 785 kB compressed, loaded only after a photo is chosen. It starts a worker from a `blob:` address, which `worker-src` already allows. The tool page names the library, the licence and the source code; there is no `/licenses` page (founder, PR 54). The library file is shipped unchanged as its own chunk, so it can be replaced.
+
+**Consequences.** HEVC is covered by patents. The founder was told before approving. Camera data is not carried over.
+
+## ADR-090 Video, GIF and audio tools on browser media features — Proposed (founder chose the tools, 2026-12-25)
+
+**Decision.**
+1. The CSP gains `media-src 'self' blob:`, so that a video the visitor chose can play from memory. It opens no network source.
+2. Video to GIF takes frames with `<video>` and a canvas and reuses the in-house GIF writer. GIF Compressor has its own small GIF reader, because `ImageDecoder` is missing in Safari.
+3. Audio Cutter decodes with the Web Audio API and writes WAV. MP3 output would need an encoder library and is not included.
+
+## ADR-091 Mermaid Editor, with inline styles on its page only — Proposed (founder chose the tool, 2026-12-25)
+
+**Context.** Mermaid places `<style>` elements and style attributes while it lays a diagram out. `style-src 'self'` blocks them.
+
+**Decision.** `mermaid` 12.4.1 (MIT), loaded only on `/mermaid-editor`. That page's CSP adds `style-src 'unsafe-inline'`, as ADR-050 does for HTML Viewer; scripts and network hosts stay as everywhere. Mermaid runs with `securityLevel: 'strict'`, and the diagram is shown as an image, which runs no script and loads nothing. 13.0.0 was nine days old, so the version before it is pinned.
+
+**Consequences.** Injected style rules would be possible on this one page if Mermaid's sanitising failed. It is a large download.
+
 ## ADR-095 Charts drawn in-house as SVG, and a category for them — Proposed (2026-12-25)
 
 **Context.** The founder chose seven data visualization tools. Compressed, Chart.js is 72 KB and ECharts 203 KB. Canvas libraries give no SVG file and no text that a screen reader or a search can reach. Vega builds code from strings, which the Content Security Policy forbids.

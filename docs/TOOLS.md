@@ -71,6 +71,11 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | Barcode Generator, QR Code Scanner | form-convert | M | in-house writer; jsQR (ADR-087) | Output checked with a separate decoder; the scanner reads pictures only |
 | CSV Viewer, Base64 to PDF | form-convert | S | in-house | Reuses the CSV reader |
 | Text to PDF, Markdown to PDF | form-convert | S | pdf-lib; browser print | Built-in PDF fonts are Latin only; Markdown prints any script |
+| HEIC to JPG | image | M | heic-to (ADR-089) | LGPL-3.0 note on the page |
+| Signature, Passport Photo and Collage Maker | image | S | browser canvas | Reuse the signature pad, crop frame and image list |
+| Video to GIF, GIF Compressor, Audio Cutter | image, form-convert | M | browser media features (ADR-090) | WAV output only |
+| UUID and ULID Decoder, JSONL Viewer | form-convert | S | in-house | The UUID guide embeds the UUID reader |
+| Mermaid Editor | form-convert | M | mermaid (ADR-091) | Inline styles allowed on this page only |
 | PX to REM Converter | form-convert | S | in-house | One size or a list; own root size |
 | Invisible Character, Invisible Character Detector | generate, transform | S | in-house | Joiners in emoji and in scripts that need them stay |
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |

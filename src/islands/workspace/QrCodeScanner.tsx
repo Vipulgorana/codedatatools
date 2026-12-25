@@ -66,7 +66,7 @@ export function QrCodeScanner({ name }: { name: string; sample: string; slug: st
       data-workspace
       data-status={error ? 'invalid' : data ? 'success' : 'empty'}
     >
-      <DropArea onFiles={(files) => void open(files)}>
+      <DropArea compact onFiles={(files) => void open(files)}>
         <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
           <ChooseButton label="Choose picture" multiple={false} onFiles={(f) => void open(f)} />
           <p className="text-body-sm text-on-surface-secondary">

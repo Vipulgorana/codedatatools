@@ -89,6 +89,16 @@ const FORM_ONLY = new Set([
   'base64-to-pdf',
   'text-to-pdf',
   'markdown-to-pdf',
+  'heic-to-jpg',
+  'signature-maker',
+  'passport-photo-maker',
+  'collage-maker',
+  'video-to-gif',
+  'gif-compressor',
+  'audio-cutter',
+  'uuid-decoder',
+  'jsonl-viewer',
+  'mermaid-editor',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -115,9 +125,29 @@ async function runSample(page: Page, id: string): Promise<void> {
   if (id === 'text-to-pdf') await workspace(page).getByLabel('Your text').fill('Hello');
   if (id === 'qr-code-scanner')
     await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/qr-code.png');
+  if (id === 'heic-to-jpg')
+    await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/sample.heic');
+  if (id === 'signature-maker') await sign(page);
+  const file = (path: string) => workspace(page).locator('input[type="file"]').setInputFiles(path);
+  if (id === 'gif-compressor') await file('tests/fixtures/moving.gif');
+  if (id === 'audio-cutter') await file('tests/fixtures/tone.wav');
+  if (id === 'video-to-gif') {
+    await file('tests/fixtures/clip.webm');
+    await workspace(page).getByRole('button', { name: 'Make GIF' }).click();
+  }
   // The image tools start by themselves (ADR-062).
   if (await mainAction(page).count()) await mainAction(page).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+}
+
+async function sign(page: Page) {
+  const box = await workspace(page).getByRole('img', { name: /Field/ }).boundingBox();
+  if (!box) throw new Error('no signature field');
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 140, box.y + 60, { steps: 8 });
+  await page.mouse.up();
+  await workspace(page).getByRole('button', { name: 'Use signature' }).click();
 }
 
 async function violations(page: Page): Promise<string[]> {

@@ -40,6 +40,9 @@ const IMAGE_TOOLS = [
   'signature-maker',
   'passport-photo-maker',
   'collage-maker',
+  'video-to-gif',
+  'gif-compressor',
+  'audio-cutter',
 ];
 const PDF_TOOLS = [
   'merge-pdf',
@@ -64,6 +67,9 @@ const PDF_TOOLS = [
 const encoded = (s: string) => Buffer.from(s).toString('base64url');
 /** Excel allows 31 characters in the name of a sheet. */
 const SHEET = `<img src=x onerror=1>${CANARY}`;
+/** A table with the markup as a column name and as a label, both of which are drawn in the chart. */
+const QUOTED = `"${MARKUP.replaceAll('"', '""')}"`;
+const TABLE = `name,${QUOTED}\n${QUOTED},3\nother,2`;
 const PAYLOADS: Record<string, string | Uint8Array> = {
   'base64-decoder': Buffer.from(MARKUP).toString('base64'),
   'jwt-decoder': `${encoded('{"alg":"none"}')}.${encoded(JSON.stringify({ sub: MARKUP }))}.`,
@@ -88,6 +94,10 @@ const PAYLOADS: Record<string, string | Uint8Array> = {
   'excel-to-csv': (
     csvToExcel(MARKUP, { sheetName: SHEET }, { progress: () => undefined }).data as CsvToXlsxData
   ).bytes,
+  'chart-maker': TABLE,
+  'pie-chart-maker': TABLE,
+  'bar-graph-maker': TABLE,
+  'line-graph-maker': TABLE,
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
@@ -126,6 +136,8 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     // Locators reach into the editors' shadow roots; CodeMirror adds and removes its own empty <img>.
     const elements = () =>
       page.locator('img:not(.cm-widgetBuffer), script, iframe, object, embed').count();
+    // It draws its example on arrival, so that picture is counted as well.
+    if (id === 'mermaid-editor') await expect(ws).toHaveAttribute('data-status', 'success');
     const before = await elements();
 
     // Turn on the one workspace setting that is stored, then supply input every way the tool takes it.
@@ -144,6 +156,11 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(FIELDS[id] ?? MARKUP);
     // It takes text only in a large field.
     if (id === 'base64-to-pdf') await ws.locator('textarea').fill(MARKUP);
+    // A hostile label: it is drawn as text in a picture that runs nothing.
+    if (id === 'mermaid-editor') {
+      await ws.locator('textarea').fill(`flowchart TD\n  A["${MARKUP.replaceAll('"', "'")}"]`);
+      await page.waitForTimeout(1000); // drawing starts after a pause in typing
+    }
     await page.keyboard.press('Escape'); // closes a list of suggestions over the button
 
     const run = ws.locator('[data-action="process"]:visible').first();

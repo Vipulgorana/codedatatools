@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NO_ANALYTICS_TOOL_IDS } from '../../src/analytics/config';
 import { registry } from '../../src/registry';
-import { openTargets } from '../../src/registry/open-in';
+import { openTargets, OWN_POLICY } from '../../src/registry/open-in';
 import { offer, take } from '../../src/workspace/handover';
 
 const targetsOf = (id: string): string[] => {
@@ -34,7 +33,7 @@ describe('open a result in another tool (ADR-073)', () => {
     const own = [...headers.matchAll(/^\/([\w-]+)\n\s+! Content-Security-Policy/gm)].map(
       (m) => m[1],
     );
-    expect(own.sort()).toEqual([...NO_ANALYTICS_TOOL_IDS].sort());
+    expect(own.sort()).toEqual([...OWN_POLICY].sort());
     for (const tool of registry.tools) {
       const slugs = openTargets(registry, tool).map((t) => t.slug);
       expect(slugs.filter((s) => own.includes(s))).toEqual([]);

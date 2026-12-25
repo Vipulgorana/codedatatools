@@ -153,3 +153,100 @@ test('markdown-to-pdf: prints only the preview', async ({ page }) => {
   await expect(page.locator('header').first()).toBeHidden();
   await expect(workspace(page).locator('textarea')).toBeHidden();
 });
+
+test('heic-to-jpg: converts under the site security policy', async ({ page }) => {
+  await page.goto('/heic-to-jpg');
+  await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/sample.heic');
+  const download = page.waitForEvent('download');
+  await workspace(page).getByRole('button', { name: 'Download sample.jpg' }).click();
+  expect((await download).suggestedFilename()).toBe('sample.jpg');
+  await accessible(page);
+});
+
+test('passport-photo-maker: photo and print sheet', async ({ page }) => {
+  await page.goto('/passport-photo-maker');
+  await workspace(page).getByRole('button', { name: 'Sample' }).click();
+  for (const [button, file] of [
+    ['Download', 'photo-35x45.jpg'],
+    ['Download print sheet', 'photo-sheet-35x45.jpg'],
+  ] as const) {
+    const download = page.waitForEvent('download');
+    await workspace(page).getByRole('button', { name: button, exact: true }).click();
+    expect((await download).suggestedFilename()).toBe(file);
+  }
+  await accessible(page);
+});
+
+test('collage-maker: makes a picture from the sample images', async ({ page }) => {
+  await page.goto('/collage-maker');
+  await workspace(page)
+    .getByRole('button', { name: /^Sample/ })
+    .click();
+  await expect(workspace(page)).toContainText('One picture of 2000 × 2000 px');
+  await accessible(page);
+});
+
+test('signature-maker: draws and downloads', async ({ page }) => {
+  await page.goto('/signature-maker');
+  const box = await workspace(page).getByRole('img', { name: /Field/ }).boundingBox();
+  if (!box) throw new Error('no signature field');
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 140, box.y + 60, { steps: 8 });
+  await page.mouse.up();
+  await workspace(page).getByRole('button', { name: 'Use signature' }).click();
+  const download = page.waitForEvent('download');
+  await workspace(page).getByRole('button', { name: 'Download PNG' }).click();
+  expect((await download).suggestedFilename()).toBe('signature.png');
+  await accessible(page);
+});
+
+for (const [id, fixture, button, file] of [
+  ['video-to-gif', 'clip.webm', 'Download GIF', 'clip.gif'],
+  ['gif-compressor', 'moving.gif', 'Download GIF', 'moving-small.gif'],
+  ['audio-cutter', 'tone.wav', 'Download WAV', 'tone-cut.wav'],
+] as const)
+  test(`${id}: makes a file under the site security policy`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    await workspace(page).locator('input[type="file"]').setInputFiles(`tests/fixtures/${fixture}`);
+    if (id === 'video-to-gif')
+      await workspace(page).getByRole('button', { name: 'Make GIF' }).click();
+    const download = page.waitForEvent('download');
+    await workspace(page).getByRole('button', { name: button }).click();
+    expect((await download).suggestedFilename()).toBe(file);
+    await accessible(page);
+  });
+
+test('jsonl-viewer: names the broken line', async ({ page }) => {
+  await page.goto('/jsonl-viewer');
+  await workspace(page).getByLabel('JSON Lines text').fill('{"id":1}\n{"id":2,}');
+  await expect(workspace(page).locator('[data-summary]')).toHaveText('2 records, 1 invalid');
+  await accessible(page);
+});
+
+test('the UUID guide reads an ID in the page', async ({ page }) => {
+  await page.goto('/guides/uuid-v4-vs-v7');
+  await page.getByLabel('UUID to read').fill('017f22e2-79b0-7cc3-98c4-dc0c0c07398f');
+  await expect(page.locator('[data-uuid-reader]')).toContainText('2022-02-22T19:22:22.000Z');
+});
+
+test('mermaid-editor: draws every example and saves it', async ({ page }) => {
+  await page.goto('/mermaid-editor');
+  const preview = workspace(page).getByRole('img', { name: 'Preview of the diagram' });
+  for (const value of ['sequence', 'class', 'state', 'er', 'gantt', 'flowchart']) {
+    await workspace(page).getByLabel('Example').selectOption(value);
+    await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+    await expect(preview).toBeVisible();
+  }
+  for (const [button, file] of [
+    ['Download PNG', 'diagram.png'],
+    ['Download SVG', 'diagram.svg'],
+  ] as const) {
+    const download = page.waitForEvent('download');
+    await workspace(page).getByRole('button', { name: button }).click();
+    expect((await download).suggestedFilename()).toBe(file);
+  }
+  await accessible(page);
+  await workspace(page).getByLabel('Diagram text').fill('flowchart TD\n  A -->');
+  await expect(workspace(page).getByRole('alert')).toBeVisible();
+});

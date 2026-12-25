@@ -1,0 +1,210 @@
+import { useEffect, useState } from 'react';
+import { engine } from '../../engines/mermaid-source';
+import { buttonClass } from '../../components/ui/variants';
+import { Icon } from './Icon';
+import { saveBlob } from './imageCanvas';
+import { BlobPreview, loadRasterImage } from './ImagePreview';
+import { BarSelect } from './OptionsBar';
+import { Announcer, Message, WorkspaceFooter } from './parts';
+
+const SAMPLES = {
+  flowchart: {
+    label: 'Flowchart',
+    text: 'flowchart TD\n  A[Start] --> B{Signed in?}\n  B -- Yes --> C[Show dashboard]\n  B -- No --> D[Show sign-in page]\n  D --> B',
+  },
+  sequence: {
+    label: 'Sequence',
+    text: 'sequenceDiagram\n  Browser->>Server: GET /orders\n  Server->>Database: SELECT\n  Database-->>Server: rows\n  Server-->>Browser: 200 OK',
+  },
+  class: {
+    label: 'Class',
+    text: 'classDiagram\n  class Order {\n    +int id\n    +total() float\n  }\n  Customer "1" --> "*" Order',
+  },
+  state: {
+    label: 'State',
+    text: 'stateDiagram-v2\n  [*] --> Draft\n  Draft --> Sent\n  Sent --> Paid\n  Paid --> [*]',
+  },
+  er: {
+    label: 'Entity relationship',
+    text: 'erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE : contains',
+  },
+  gantt: {
+    label: 'Gantt',
+    text: 'gantt\n  dateFormat YYYY-MM-DD\n  title Release plan\n  section Build\n  Design :done, a1, 2026-03-02, 5d\n  Code :a2, after a1, 10d',
+  },
+} as const;
+
+interface Drawing {
+  svg: Blob;
+  width: number;
+  height: number;
+}
+
+let count = 0;
+
+async function draw(text: string, theme: 'default' | 'neutral' | 'dark'): Promise<Drawing> {
+  // The library is very large, so it loads only on this page.
+  const { default: mermaid } = await import('mermaid');
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme,
+    // Text as SVG text, so that the picture also works as an image and as a PNG.
+    htmlLabels: false,
+    flowchart: { htmlLabels: false },
+    fontFamily: 'Arial, sans-serif',
+  });
+  const { svg } = await mermaid.render(`cdt-mermaid-${++count}`, text);
+  const root = new DOMParser().parseFromString(svg, 'text/html').querySelector('svg');
+  if (!root) throw new Error('no drawing');
+  const [, , width = 800, height = 600] = (root.getAttribute('viewBox') ?? '')
+    .split(/\s+/)
+    .map(Number);
+  root.setAttribute('width', String(Math.ceil(width)));
+  root.setAttribute('height', String(Math.ceil(height)));
+  root.removeAttribute('style');
+  const markup = new XMLSerializer().serializeToString(root);
+  return {
+    svg: new Blob([markup], { type: 'image/svg+xml' }),
+    width: Math.ceil(width),
+    height: Math.ceil(height),
+  };
+}
+
+export function MermaidEditor({ name }: { name: string; sample: string; slug: string }) {
+  const [text, setText] = useState<string>(SAMPLES.flowchart.text);
+  const [theme, setTheme] = useState<'default' | 'neutral' | 'dark'>('default');
+  const [result, setResult] = useState<{ drawing?: Drawing; error?: string }>({});
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    // Waits for a pause in typing.
+    const timer = window.setTimeout(() => {
+      const checked = engine(text, undefined, { progress: () => undefined });
+      if (!checked.ok) return setResult({ error: checked.diagnostics[0]?.message ?? '' });
+      draw(text, theme).then(
+        (drawing) => current && setResult({ drawing }),
+        (error: unknown) => {
+          // Mermaid leaves its work area behind when it fails.
+          document.getElementById(`dcdt-mermaid-${count}`)?.remove();
+          const message = error instanceof Error ? error.message : '';
+          if (current) setResult({ error: message.slice(0, 400) || 'The diagram has an error.' });
+        },
+      );
+    }, 400);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [text, theme]);
+
+  const { drawing, error } = result;
+
+  async function png({ svg, width, height }: Drawing) {
+    try {
+      const image = await loadRasterImage(svg);
+      const scale = Math.min(2, 8000 / Math.max(width, height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      context.fillStyle = theme === 'dark' ? '#1f2020' : '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        saveBlob(blob, 'diagram.png');
+        setNote('Downloaded diagram.png.');
+      }, 'image/png');
+    } catch {
+      setNote('Your browser could not make a PNG. Download the SVG instead.');
+    }
+  }
+
+  return (
+    <section
+      aria-label={`${name} workspace`}
+      className="flex flex-col gap-md"
+      data-workspace
+      data-status={drawing ? 'success' : error ? 'invalid' : 'running'}
+    >
+      <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary p-md">
+        <BarSelect
+          label="Example"
+          value=""
+          onChange={(value) => {
+            const sample = SAMPLES[value as keyof typeof SAMPLES];
+            if (sample) setText(sample.text);
+          }}
+        >
+          <option value="">Choose…</option>
+          {Object.entries(SAMPLES).map(([value, { label }]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </BarSelect>
+        <BarSelect
+          label="Theme"
+          value={theme}
+          onChange={(value) => setTheme(value as typeof theme)}
+        >
+          <option value="default">Default</option>
+          <option value="neutral">Black and white</option>
+          <option value="dark">Dark</option>
+        </BarSelect>
+      </div>
+      <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
+        Diagram text
+        <textarea
+          value={text}
+          rows={10}
+          spellCheck={false}
+          className="resize-y rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
+          onChange={(e) => {
+            setText(e.target.value);
+            setNote('');
+          }}
+        />
+      </label>
+      {error && (
+        <Message tone="error" role="alert" title="The diagram could not be drawn.">
+          <pre className="font-mono text-mono-sm whitespace-pre-wrap">{error}</pre>
+        </Message>
+      )}
+      {drawing && (
+        <>
+          <div className="flex justify-center overflow-hidden rounded-md border border-border bg-white p-md">
+            <BlobPreview file={drawing.svg} alt="Preview of the diagram" />
+          </div>
+          <div className="flex flex-wrap gap-sm">
+            <button
+              type="button"
+              className={buttonClass('primary', 'md')}
+              onClick={() => void png(drawing)}
+            >
+              <Icon name="download" size={18} />
+              Download PNG
+            </button>
+            <button
+              type="button"
+              className={buttonClass('secondary', 'md')}
+              onClick={() => {
+                saveBlob(drawing.svg, 'diagram.svg');
+                setNote('Downloaded diagram.svg.');
+              }}
+            >
+              <Icon name="download" size={18} />
+              Download SVG
+            </button>
+          </div>
+        </>
+      )}
+      <p className="text-label-sm text-primary">{note}</p>
+      <Announcer message={note} />
+      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
+    </section>
+  );
+}
