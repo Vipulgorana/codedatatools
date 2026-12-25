@@ -46,10 +46,13 @@ const pixel = (page: Page, bytes: Buffer, x: number, y: number) =>
     { base64: bytes.toString('base64'), x, y },
   );
 
-async function open(page: Page, id: string, ...files: ReturnType<typeof file>[]) {
-  await page.goto(`/${id}`);
+/**
+ * Each test loads its page once. A second `goto` would stop scripts that are still loading, which
+ * Firefox and Safari report as errors.
+ */
+async function add(page: Page, ...files: ReturnType<typeof file>[]) {
   await expect(workspace(page)).toBeVisible();
-  if (files.length) await workspace(page).locator('input[type=file]').setInputFiles(files);
+  await workspace(page).locator('input[type=file]').setInputFiles(files);
 }
 
 async function save(page: Page, isOpened = false) {
@@ -76,7 +79,7 @@ async function checkPage(page: Page) {
 test('crop-image: a square by shape and a size in pixels', async ({ page }) => {
   await page.goto('/crop-image');
   const wide = await draw(page, 400, 200, '#ff0000', '#0000ff');
-  await open(page, 'crop-image', file('wide.png', wide));
+  await add(page, file('wide.png', wide));
   await workspace(page).getByLabel('Shape').selectOption({ label: 'Square (1:1)' });
   let saved = await save(page);
   expect(saved.name).toBe('wide-cropped.png');
@@ -95,7 +98,7 @@ test('crop-image: a square by shape and a size in pixels', async ({ page }) => {
 test('blur-image: only the boxed part changes', async ({ page }) => {
   await page.goto('/blur-image');
   const wide = await draw(page, 400, 200, '#ff0000', '#0000ff');
-  await open(page, 'blur-image', file('wide.png', wide));
+  await add(page, file('wide.png', wide));
   await workspace(page).getByRole('button', { name: 'Add box' }).click();
   await workspace(page).getByLabel('Hide with').selectOption({ label: 'Black box' });
   const saved = await save(page);
@@ -115,7 +118,7 @@ test('remove-image-metadata: finds and removes a comment', async ({ page }) => {
     Buffer.alloc(4),
   ]);
   const tagged = Buffer.concat([png.subarray(0, -12), note, png.subarray(-12)]);
-  await open(page, 'remove-image-metadata', file('photo.png', tagged));
+  await add(page, file('photo.png', tagged));
   await expect(page.locator('[data-image-row]')).toContainText('Text: Author');
   const saved = await save(page);
   expect(saved.name).toBe('photo-clean.png');
@@ -128,7 +131,7 @@ test('merge-images: stacked, then side by side', async ({ page }) => {
   await page.goto('/merge-images');
   const red = await draw(page, 100, 50, '#ff0000', '#ff0000');
   const blue = await draw(page, 200, 100, '#0000ff', '#0000ff');
-  await open(page, 'merge-images', file('red.png', red), file('blue.png', blue));
+  await add(page, file('red.png', red), file('blue.png', blue));
   let saved = await save(page);
   expect(detectImage(saved.bytes)).toMatchObject({ width: 100, height: 100 });
   expect(await pixel(page, saved.bytes, 50, 25)).toEqual([255, 0, 0, 255]);
@@ -144,7 +147,7 @@ test('merge-images: stacked, then side by side', async ({ page }) => {
 test('split-image: pieces in one ZIP file', async ({ page }) => {
   await page.goto('/split-image');
   const wide = await draw(page, 400, 200, '#ff0000', '#0000ff');
-  await open(page, 'split-image', file('wide.png', wide));
+  await add(page, file('wide.png', wide));
   await fillSetting(page, 'Columns', '2');
   await expect(workspace(page).locator('[data-made-note]')).toContainText('2 pieces');
   const saved = await save(page);
@@ -158,7 +161,7 @@ test('gif-maker: an animation that the browser can play', async ({ page, browser
   await page.goto('/gif-maker');
   const red = await draw(page, 60, 40, '#ff0000', '#ff0000');
   const blue = await draw(page, 60, 40, '#0000ff', '#0000ff');
-  await open(page, 'gif-maker', file('a.png', red), file('b.png', blue));
+  await add(page, file('a.png', red), file('b.png', blue));
   await expect(workspace(page).locator('[data-made-note]')).toContainText('2 frames of 480 × 320');
   await fillSetting(page, 'Width (px)', '60');
   await expect(workspace(page).locator('[data-made-note]')).toContainText('2 frames of 60 × 40');
