@@ -1,5 +1,5 @@
 /** Page lists such as "1-3, 5, 8-", shared by the PDF tools. No PDF library here, so pages stay small. */
-import type { EngineResult } from '../../workspace/contracts';
+export { answer, plural, problem as pdfProblem, readSettings } from '../settings-shared';
 
 export const MAX_PDF_BYTES = 100_000_000;
 /** More pages than this in one grid would make most phones run out of memory. */
@@ -47,29 +47,5 @@ export function describePages(pages: readonly number[]): string {
   return parts.join(', ');
 }
 
-export const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
-
 /** The name of the source without its ending, for the names of new files. */
 export const baseName = (name: string) => name.replace(/\.pdf$/i, '') || 'document';
-
-export const pdfProblem = (code: string, message: string): EngineResult => ({
-  ok: false,
-  diagnostics: [{ severity: 'error', code, message, line: 1, column: 1, offset: 0 }],
-});
-export const answer = (...lines: string[]): EngineResult => ({
-  ok: true,
-  output: lines.join('\n'),
-  diagnostics: [],
-});
-
-/** Settings in the examples: one `name=value` per line, because values can hold spaces. */
-export function readSettings(input: string): Record<string, string> {
-  return Object.fromEntries(
-    input
-      .split('\n')
-      .map((line) => line.split('='))
-      .filter((pair) => pair.length > 1)
-      .map(([name = '', ...value]) => [name.trim(), value.join('=').trim()]),
-  );
-}

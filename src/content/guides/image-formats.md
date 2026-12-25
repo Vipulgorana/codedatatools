@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [image-converter, image-compressor, image-resizer, svg-to-png]
+relatedToolIds: [image-converter, image-compressor, image-resizer, svg-to-png, png-to-ico]
 ---
 
 On a website, use WebP or AVIF for photos and SVG for logos and icons. If the file has to open everywhere, such as in an email or an old program, use JPEG for photos and PNG for everything with text or sharp edges.

@@ -1,0 +1,98 @@
+/** Changes the colors of pixels: gray, black and white, sepia, inverted. */
+import type { Engine } from '../../workspace/contracts';
+import { answer, problem, readSettings } from '../settings-shared';
+
+export const TONE_CODES = ['TONE_NOT_A_COLOR'] as const;
+
+export const TONES = {
+  gray: 'Shades of gray',
+  bw: 'Only black and white',
+  sepia: 'Sepia',
+  invert: 'Inverted colors',
+} as const;
+export type Tone = keyof typeof TONES;
+export interface ToneOptions {
+  tone: Tone;
+  /** From -100 to 100. */
+  brightness: number;
+  contrast: number;
+  /** From 0 to 255: from which brightness on a pixel becomes white. */
+  threshold: number;
+}
+
+/** How bright a color looks (Rec. 709). Green counts most. */
+const light = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+/** Changes `data`, four values for each pixel. The transparency stays. */
+export function changeTone(
+  data: Uint8ClampedArray,
+  { tone, brightness, contrast, threshold }: ToneOptions,
+): void {
+  const factor = contrast >= 0 ? 1 + (contrast / 100) * 2 : 1 + contrast / 100;
+  const shift = brightness * 1.28;
+  const level = new Uint8ClampedArray(256).map((_, v) => (v - 128) * factor + 128 + shift);
+  const at = (value: number) => level[value] as number;
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = [at(data[i] as number), at(data[i + 1] as number), at(data[i + 2] as number)];
+    if (tone === 'invert') {
+      data[i] = 255 - r;
+      data[i + 1] = 255 - g;
+      data[i + 2] = 255 - b;
+      continue;
+    }
+    if (tone === 'sepia') {
+      data[i] = 0.393 * r + 0.769 * g + 0.189 * b;
+      data[i + 1] = 0.349 * r + 0.686 * g + 0.168 * b;
+      data[i + 2] = 0.272 * r + 0.534 * g + 0.131 * b;
+      continue;
+    }
+    const value = light(r, g, b);
+    data[i] = data[i + 1] = data[i + 2] = tone === 'gray' ? value : value >= threshold ? 255 : 0;
+  }
+}
+
+/** The brightness that separates dark and light pixels best (Otsu's method). */
+export function findThreshold(data: Uint8ClampedArray): number {
+  const counts = new Float64Array(256);
+  for (let i = 0; i < data.length; i += 4) {
+    const value = Math.round(
+      light(data[i] as number, data[i + 1] as number, data[i + 2] as number),
+    );
+    counts[value] = (counts[value] as number) + 1;
+  }
+  const total = data.length / 4;
+  const sum = counts.reduce((all, count, value) => all + count * value, 0);
+  let [dark, darkSum, best] = [0, 0, -1];
+  let [first, last] = [128, 128];
+  for (let value = 0; value < 256; value++) {
+    dark += counts[value] as number;
+    darkSum += (counts[value] as number) * value;
+    const bright = total - dark;
+    if (dark === 0 || bright === 0) continue;
+    const gap = darkSum / dark - (sum - darkSum) / bright;
+    const spread = dark * bright * gap * gap;
+    if (spread > best * 1.000001) [best, first, last] = [spread, value, value];
+    else if (spread >= best * 0.999999) last = value;
+  }
+  // In the middle of an empty range between the two groups.
+  return Math.round((first + last) / 2) + 1;
+}
+
+/** `color=#c8102e`, `tone=gray`. */
+export const engine: Engine<unknown> = (input) => {
+  const o = readSettings(input);
+  const match = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(o['color'] ?? '');
+  if (!match) return problem('TONE_NOT_A_COLOR', 'Write the color as six digits, like #c8102e.');
+  const data = new Uint8ClampedArray([
+    ...match.slice(1).map((part) => Number.parseInt(part, 16)),
+    255,
+  ]);
+  changeTone(data, {
+    tone: (o['tone'] ?? 'gray') as Tone,
+    brightness: Number(o['brightness'] ?? 0),
+    contrast: Number(o['contrast'] ?? 0),
+    threshold: Number(o['threshold'] ?? 128),
+  });
+  const hex = [...data.subarray(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  return answer(`Becomes: #${hex}`);
+};
