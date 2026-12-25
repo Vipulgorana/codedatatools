@@ -35,6 +35,11 @@ const IMAGE_TOOLS = [
   'png-to-ico',
   'change-image-dpi',
   'images-to-pdf',
+  'qr-code-scanner',
+  'heic-to-jpg',
+  'signature-maker',
+  'passport-photo-maker',
+  'collage-maker',
 ];
 const PDF_TOOLS = [
   'merge-pdf',
@@ -137,6 +142,8 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     const fields = ws.locator('input[type=text]:visible');
     const fieldCount = await fields.count();
     for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(FIELDS[id] ?? MARKUP);
+    // It takes text only in a large field.
+    if (id === 'base64-to-pdf') await ws.locator('textarea').fill(MARKUP);
     await page.keyboard.press('Escape'); // closes a list of suggestions over the button
 
     const run = ws.locator('[data-action="process"]:visible').first();
