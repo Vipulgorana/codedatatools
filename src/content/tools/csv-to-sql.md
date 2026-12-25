@@ -52,7 +52,11 @@ errorReference:
   - code: SQL_UNEVEN_ROW
     description: 'A row has more or fewer values than the first.'
   - code: SQL_COLUMN_RENAMED
-    description: 'Warning. Two columns had the same name.'
+    description: 'Warning. A column name was changed, because it occurred twice or was too long.'
+  - code: SQL_NUL_REMOVED
+    description: 'Warning. Zero characters were taken out, because SQL text cannot carry them.'
+  - code: SQL_TABLE_TOO_WIDE
+    description: 'Warning. The columns may not fit into one row of the database.'
   - code: INPUT_TOO_LARGE
     description: 'The CSV is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
@@ -62,6 +66,8 @@ faq:
     answer: 'They fit the rows you pasted. Look at the CREATE TABLE before you rely on it, for example if later data holds longer text.'
   - question: 'Is the SQL safe to run?'
     answer: 'Values are quoted and escaped for the chosen database. Still read a script before running it on real data.'
+  - question: 'Which versions was it run on?'
+    answer: 'PostgreSQL 17, MySQL 8.4, MariaDB 11, SQL Server 2022 and SQLite.'
   - question: 'How large can the file be?'
     answer: '10 MiB. For more, the import command of the database is faster.'
 relatedGuideIds: []
