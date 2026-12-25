@@ -44,6 +44,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON Escape | transform | S | in-house | Define: text → JSON string literal content; document quoting option |
 | JSON Unescape | transform | S | in-house | Inverse; invalid escapes → diagnostics |
 | JSON Viewer | transform(tree) | M | scanner → lossless token tree | Tree must show raw number text; large docs need virtualisation |
+| JSON Visualizer | transform | M | in-house layout (ADR-097) | Boxes by level, 400 at most; rows with a box are buttons; numbers keep their digits |
 | JSON to CSV | transform | M | in-house flattener; RFC 4180 output | Nested objects/arrays flattening rules must be documented; CSV-injection warning (`=`, `+`, `-`, `@` prefixes) on download |
 | CSV to JSON | transform | M | in-house RFC 4180 parser (ADR-049) | Type detection must not change values: leading zeros and long numbers stay strings |
 | JSON to YAML | transform | M | `yaml` (candidate) | Big ints/precision through parse; YAML 1.2 output; quoting of `no`/`yes`-like strings |
@@ -78,6 +79,17 @@ CSV to JSON and JSON to CSV are listed here too.
 |---|---|---|---|---|
 | CSV to Excel | transform | M | in-house writer (ADR-078) | Values that would lose digits stay text; ISO dates only; formulas are written as text |
 | Excel to CSV | transform | M | in-house reader (ADR-078) | One sheet at a time; stored values, dates as ISO 8601; no .xls, no passwords |
+
+### Charts (`/chart-tools`)
+All drawings are in-house SVG (ADR-095, ADR-096). Each picture has its values as text beside it.
+| Tool | Template | Cx | Engine | Notes |
+|---|---|---|---|---|
+| Chart Maker | transform | L | `chart-shared` | Columns, bars, line, area, pie, scatter; CSV, TSV, JSON, .xlsx; the only chart tool in "Open in" |
+| Pie Chart Maker | transform | S | `chart-shared` | Shares by the largest remainder add up to 100; eight slices at most, the rest is "Other" |
+| Bar Graph Maker | transform | S | `chart-shared` | Always from zero; 200 rows at most |
+| Line Graph Maker | transform | S | `chart-shared` | Time axis for ISO dates only; long series keep their extremes |
+| Venn Diagram Maker | generate | M | `venn-diagram` | Two or three circles of one size; lists or numbers |
+| Word Cloud Generator | transform | M | `word-cloud` | Same text, same picture; words found with `Intl.Segmenter` |
 
 ### XML (`/xml-tools`)
 Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-xml-parser`) because `DOMParser` is unavailable in workers. Validator = **well-formedness only** (no DTD/XSD validation) — must be stated. Entity-expansion (billion laughs) limits and no external entity/DTD fetching must be tested (SECURITY.md §3).

@@ -31,7 +31,7 @@ export default {
   },
   engine: { module: 'bar-chart', worker: 'threshold' },
   seo: {
-    title: 'Bar Graph Maker – Grouped, Stacked and Sideways Bars',
+    title: 'Bar Graph Maker – Grouped, Stacked, Sideways',
     description:
       'Make a bar graph from pasted cells, CSV, JSON or an Excel file. Group or stack the columns, sort the bars, show the values and save as PNG or SVG.',
   },

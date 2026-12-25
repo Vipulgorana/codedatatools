@@ -66,6 +66,7 @@ test.describe('command palette — production catalogue', () => {
     expect(data.categories.map((c: { id: string }) => c.id)).toEqual([
       'json-tools',
       'csv-tools',
+      'chart-tools',
       'xml-tools',
       'sql-tools',
       'encoding-tools',

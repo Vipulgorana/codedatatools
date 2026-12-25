@@ -61,7 +61,9 @@ export interface ChartResult {
   table: { head: string[]; rows: string[][]; total: number };
 }
 
-export function chartEngine(defaults: ChartOptions & { type: ChartType }): Engine<ChartOptions> {
+export function chartEngine(
+  defaults: ChartOptions & { type: ChartType },
+): Engine<ChartOptions | undefined> {
   return (input, given, ctx) => {
     const options = { ...defaults, ...given };
     const diagnostics: Diagnostic[] = [];

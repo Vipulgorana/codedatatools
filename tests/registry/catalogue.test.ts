@@ -25,6 +25,7 @@ const EXPECTED: Record<string, string[]> = {
     'JSON Minifier',
     'JSON Validator',
     'JSON Viewer',
+    'JSON Visualizer',
     'JSON Repair',
     'JSON Schema Validator',
     'JSON Diff',
@@ -38,6 +39,14 @@ const EXPECTED: Record<string, string[]> = {
     'JSONPath Tester',
   ],
   'csv-tools': ['CSV to SQL Converter', 'CSV to Markdown Table', 'CSV to Excel', 'Excel to CSV'],
+  'chart-tools': [
+    'Chart Maker',
+    'Pie Chart Maker',
+    'Bar Graph Maker',
+    'Line Graph Maker',
+    'Venn Diagram Maker',
+    'Word Cloud Generator',
+  ],
   'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [

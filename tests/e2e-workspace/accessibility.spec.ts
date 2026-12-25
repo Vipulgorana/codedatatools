@@ -22,6 +22,7 @@ const FORM_ONLY = new Set([
   'cron-expression-parser',
   'number-base-converter',
   'subnet-calculator',
+  'venn-diagram-maker',
   'lorem-ipsum-generator',
   'image-converter',
   'image-compressor',

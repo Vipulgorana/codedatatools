@@ -136,7 +136,7 @@ function ChartView({
   ].join('. ');
   return (
     <div className="flex flex-col gap-md">
-      <FigureActions figure={data} ready />
+      <FigureActions figure={data} ready={!settings.stale} />
       <div
         role="region"
         aria-label="Chart"
@@ -152,7 +152,14 @@ function ChartView({
         <summary className="min-h-control cursor-pointer px-md py-sm text-label-md">
           Show the values as a table
         </summary>
-        <div className="overflow-x-auto border-t border-border">
+        <div
+          className="overflow-x-auto border-t border-border"
+          // A table that scrolls sideways has to be reachable with the keyboard.
+          // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="Values of the chart"
+        >
           <table className="w-full text-left text-body-sm tabular-nums">
             <thead className="bg-surface-secondary">
               <tr>
@@ -279,8 +286,8 @@ export const arrangeOption: OptionSpec = {
 export function ChartWorkspace(props: {
   name: string;
   sample: string;
-  tool: ToolDefinition;
-  engine: Engine<ChartOptions>;
+  tool: ToolDefinition & Required<Pick<ToolDefinition, 'limits'>>;
+  engine: Engine<ChartOptions | undefined>;
   createWorker: () => Worker;
   options: readonly OptionSpec[];
   /** Used when the visitor cannot choose the kind of chart. */

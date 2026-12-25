@@ -31,7 +31,7 @@ export default {
   },
   engine: { module: 'pie-chart', worker: 'threshold' },
   seo: {
-    title: 'Pie Chart Maker – Pie and Donut Charts With Percent',
+    title: 'Pie Chart Maker – Pie and Donut With Percent',
     description:
       'Paste names and numbers and get a pie or donut chart. Percentages are calculated for you and add up to 100. Choose colors and save as PNG or SVG.',
   },

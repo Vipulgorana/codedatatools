@@ -164,5 +164,8 @@ export const workspaceLoaders: Record<
   'pie-chart-maker': () => import('./PieChartMaker').then((m) => m.PieChartMaker),
   'bar-graph-maker': () => import('./BarGraphMaker').then((m) => m.BarGraphMaker),
   'line-graph-maker': () => import('./LineGraphMaker').then((m) => m.LineGraphMaker),
+  'venn-diagram-maker': () => import('./VennDiagramMaker').then((m) => m.VennDiagramMaker),
+  'word-cloud-generator': () => import('./WordCloudGenerator').then((m) => m.WordCloudGenerator),
+  'json-visualizer': () => import('./JsonVisualizer').then((m) => m.JsonVisualizer),
   'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),
 };

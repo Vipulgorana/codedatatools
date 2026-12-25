@@ -62,6 +62,8 @@ export type OptionSpec = CheckboxOption | SelectOption | TextOption;
 export interface ViewSettings {
   values: Readonly<Record<string, unknown>>;
   change: (values: Record<string, unknown>) => void;
+  /** The view shows an older result. */
+  stale: boolean;
 }
 
 export interface WorkspaceConfig {
@@ -1119,6 +1121,7 @@ export function ToolWorkspace<O>({
                       view.render(state.outputData, uploadedName, {
                         values: viewValues,
                         change: changeViewValues,
+                        stale,
                       })
                     )}
                   </div>

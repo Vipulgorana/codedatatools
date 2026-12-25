@@ -64,27 +64,34 @@ export function figure(
   );
 }
 
-const widthOf = (char: string): number => {
-  const code = char.codePointAt(0) ?? 0;
+/** Widths of the characters from space to ~ in thousandths of the size. Arial and Helvetica share them. */
+const widthsOf = (list: string) => list.split(' ').map((n) => Number(n) / 1000);
+const REGULAR = widthsOf(
+  '278 278 355 556 556 889 667 222 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 222 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584',
+);
+const BOLD = widthsOf(
+  '278 333 474 556 556 889 722 278 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 278 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584',
+);
+
+const widthOf = (char: string, widths: readonly number[]): number => {
+  let code = char.codePointAt(0) ?? 0;
   if (code >= 0x0300 && code <= 0x036f) return 0;
-  if (code >= 0x1100) {
-    // Punctuation and arrows are narrow; East Asian characters and emoji fill a square.
-    return code >= 0x2000 && code < 0x2e80 ? 0.6 : 1;
-  }
-  if (/[ijltfrI.,:;|!'()[\]\s/\\-]/.test(char)) return 0.31;
-  if (/[mwMW@%]/.test(char)) return 0.87;
-  if (/[A-Z&]/.test(char)) return 0.69;
-  return 0.556;
+  if (code > 0x7e) code = char.normalize('NFD').codePointAt(0) ?? code; // é is as wide as e
+  const known = widths[code - 32];
+  if (known !== undefined) return known;
+  // East Asian characters and emoji fill a square; other scripts and signs are narrower.
+  return code >= 0x1100 && (code < 0x2000 || code >= 0x2e80) ? 1 : 0.64;
 };
 
 /**
- * Width of a text in Arial, a little generous. Engines have no canvas to measure with, and the
+ * Width of a text in Arial. Engines have no canvas to measure with, and the
  * reader's device can use another font.
  */
 export function textWidth(text: string, size: number, bold = false): number {
+  const widths = bold ? BOLD : REGULAR;
   let sum = 0;
-  for (const char of text) sum += widthOf(char);
-  return sum * size * (bold ? 1.07 : 1);
+  for (const char of text) sum += widthOf(char, widths);
+  return sum * size;
 }
 
 const graphemes = new Intl.Segmenter('und', { granularity: 'grapheme' });

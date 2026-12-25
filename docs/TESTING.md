@@ -681,3 +681,12 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **GIF:** every code stream is read back by a second LZW reader, also when the code table fills up.
 - **Browser:** `tests/e2e-encoding/image-making.spec.ts` reads pixels and bytes of the saved files, with 320 px and axe.
 - **Not covered:** real phones, photos of many camera makers, GIF players outside the browser.
+
+## 70. Seven data visualization tools (2026-12-25)
+
+- **Charts:** numbers in several styles, dates, header detection, every input format, a workbook, all message codes, no `NaN` in any type of chart, gaps, true distances of dates, peaks of 50,000 points, and percentages that add up to 100.
+- **Venn:** every number of three circles lies inside its own part.
+- **Word cloud:** no two boxes overlap and none leaves the picture, for 100 and 250 words.
+- **JSON Visualizer:** no two boxes overlap; opening, closing and both limits.
+- **Browser:** `tests/e2e-json-tools/charts.spec.ts` reads the size and pixels of saved PNG files, with 320 px and axe.
+- **Not covered:** Illustrator, Figma and PowerPoint, and how a screen reader reads the pictures.

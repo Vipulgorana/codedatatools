@@ -9,6 +9,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
@@ -46,26 +48,57 @@ const Marks = memo(function Marks({ tree }: { tree: SvgNode }) {
     .map((c, i) => toElement(c, i));
 });
 
-const HitAreas = memo(function HitAreas({ hits }: { hits: SvgNode[] }) {
-  return hits.map(({ tag, attrs }, i) =>
-    toElement({ tag, attrs: { ...attrs, 'data-hit': i }, children: [] }, i),
-  );
-});
-
 const hitText = (hit: SvgNode | undefined): string => {
   const title = hit?.children.find((c) => typeof c !== 'string' && c.tag === 'title');
   return typeof title === 'object' ? title.children.join('') : '';
 };
+
+const HitAreas = memo(function HitAreas({
+  hits,
+  pressable,
+}: {
+  hits: SvgNode[];
+  pressable: boolean;
+}) {
+  return hits.map((hit, i) => {
+    const { tag, attrs } = hit;
+    const button = pressable && attrs['data-path'] !== undefined;
+    return toElement(
+      {
+        tag,
+        attrs: {
+          ...attrs,
+          'data-hit': i,
+          ...(button && {
+            role: 'button',
+            tabIndex: 0,
+            className: 'cursor-pointer',
+            'aria-expanded': attrs['data-open'],
+            'aria-label': hitText(hit),
+          }),
+        },
+        children: [],
+      },
+      i,
+    );
+  });
+});
 
 /** The drawing itself, with the values under the pointer or finger. */
 export function FigureCanvas({
   figure,
   label,
   zoom,
+  fluid,
+  onPress,
 }: {
   figure: Figure;
   label: string;
   zoom?: number;
+  /** Readable in any width, so it needs no scrolling on phones. */
+  fluid?: boolean;
+  /** For areas with `data-path`: they become buttons. */
+  onPress?: (path: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<{
@@ -95,21 +128,35 @@ export function FigureCanvas({
     });
   }
 
+  function press(target: EventTarget): boolean {
+    const path = target instanceof Element ? target.getAttribute('data-path') : null;
+    if (path === null) return false;
+    onPress?.(path);
+    return true;
+  }
+
   return (
     <div
       ref={box}
-      className={`relative ${zoom ? 'w-max' : 'min-w-[34rem]'}`}
+      className={`relative ${zoom ? 'w-max' : fluid ? '' : 'min-w-[34rem]'}`}
       onPointerLeave={() => setOver(null)}
     >
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        role="img"
+        role={onPress ? 'group' : 'img'}
         aria-label={label}
         fontFamily="Arial, Helvetica, sans-serif"
         className={zoom ? 'block max-w-none' : 'block h-auto w-full'}
         {...(zoom && { width: width * zoom, height: height * zoom })}
         onPointerMove={follow}
         onPointerDown={follow}
+        {...(onPress && {
+          onClick: (e: MouseEvent) => press(e.target),
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            if (press(e.target)) e.preventDefault();
+          },
+        })}
         data-figure
       >
         <Marks tree={tree} />
@@ -123,7 +170,7 @@ export function FigureCanvas({
             strokeDasharray="3 3"
           />
         )}
-        <HitAreas hits={hits} />
+        <HitAreas hits={hits} pressable={onPress !== undefined} />
       </svg>
       {over && text && (
         <div

@@ -4,6 +4,7 @@ import { zipDeflated } from '../xlsx-shared';
 import { CHART_MAKER_CODES } from '../chart-maker';
 import { svgText, type SvgNode } from '../svg-draw';
 import { chartEngine, type ChartOptions, type ChartResult } from './index';
+import type { Combine } from './data';
 import { numberStyle, readDate, readNumber, showTick, showValue } from './numbers';
 import { shares } from './pie';
 import { linearAxis, logAxis, timeAxis } from './scale';
@@ -190,7 +191,7 @@ describe('reading data', () => {
   });
   it('adds up, averages, counts or keeps rows with the same label', () => {
     const input = 'k,n\na,1\nb,5\na,3';
-    const cells = (combine: ChartOptions['combine']) =>
+    const cells = (combine: Combine) =>
       run(input, { combine }).chart.table.rows.map((r) => r.join('='));
     expect(cells('sum')).toEqual(['a=4', 'b=5']);
     expect(cells('average')).toEqual(['a=2', 'b=5']);

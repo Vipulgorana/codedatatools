@@ -33,7 +33,7 @@ export default {
   },
   engine: { module: 'chart-maker', worker: 'threshold' },
   seo: {
-    title: 'Chart Maker – Make a Graph From CSV, Excel or JSON',
+    title: 'Chart Maker – Make a Graph From CSV or Excel',
     description:
       'Paste cells, CSV or JSON, or drop an Excel file, and get a bar, line, area, pie or scatter chart. Save it as PNG or SVG. Your data is not uploaded.',
   },

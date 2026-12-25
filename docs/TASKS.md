@@ -287,4 +287,5 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Crop, blur, metadata, merge, split, GIF (Done, 2026-12-25):** ADR-086, `docs/TESTING.md §66`.
 - **Six more image tools (Done, 2026-12-25):** Rotate, Black and White, Watermark, Round Corners, PNG to ICO, Change DPI. ADR-083, `docs/TESTING.md §64`.
 - **Eight more PDF tools (Done, 2026-12-24):** Add Page Numbers, Watermark, Rotate, Flatten, Pages per Sheet, Edit Metadata, Extract Images, PDF to Text. Same ADR and section.
+- **Seven data visualization tools (Done, 2026-12-25):** Chart Maker, Pie Chart, Bar Graph and Line Graph Maker, Venn Diagram Maker, Word Cloud Generator, JSON Visualizer. New category `/chart-tools`. ADR-095 to ADR-097, `docs/TESTING.md §70`.
 - **Crop, Sign and Redact PDF (Done, 2026-12-25):** `BoxStage.tsx` draws, moves and resizes boxes with mouse, touch and keyboard.

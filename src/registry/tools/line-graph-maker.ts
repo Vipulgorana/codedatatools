@@ -31,7 +31,7 @@ export default {
   },
   engine: { module: 'line-chart', worker: 'threshold' },
   seo: {
-    title: 'Line Graph Maker – Dates, Several Lines, Log Scale',
+    title: 'Line Graph Maker – Dates, Many Lines, Log Scale',
     description:
       'Make a line graph from CSV, Excel or JSON. Dates get their true distance, missing values stay gaps, and long series keep their peaks. PNG and SVG.',
   },
