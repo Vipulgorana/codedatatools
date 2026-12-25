@@ -14,6 +14,8 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'password-strength-checker': () =>
+    import('./PasswordStrengthChecker').then((m) => m.PasswordStrengthChecker),
   'color-palette-generator': () =>
     import('./ColorPaletteGenerator').then((m) => m.ColorPaletteGenerator),
   'keyboard-tester': () => import('./KeyboardTester').then((m) => m.KeyboardTester),
