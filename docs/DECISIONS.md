@@ -1044,20 +1044,20 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Files of earlier steps stay in memory until the page is left.
 
-## ADR-103 The homepage offers tools for a file or a text — On hold (founder, 2026-12-25)
+## ADR-103 The homepage search takes a file or a text — Accepted (founder, 2026-12-25)
 
-**Status.** The founder tried the box on the preview and took it off the homepage. The code stays and is tested on `/dev/fit`, which no build of the site contains, until the founder decides whether the search field takes over its job.
-
-**Context.** With 159 tools, a visitor who has a file or a copied text must first know the name of the tool that fits.
+**Context.** With 159 tools, a visitor who has a file or a copied text must first know the name of the tool that fits. A separate box under the search was tried on the preview; the founder rejected it and chose the search field instead.
 
 **Decision.**
 
-1. A box under the homepage search takes a chosen, dropped or pasted file or text, says what it looks like and offers up to seven tools. The search stays the main element.
-2. `src/lib/detect.ts` decides from the first bytes, the ending of the name and the shape of the text. `src/registry/fitting.ts` lists the tools for each kind, the best one first. A wrong guess only offers other tools.
-3. A click opens the tool in place through ADR-073 and ADR-102, so the content stays in memory. Nothing is stored, sent, counted or put into the address, and the box writes no history entry.
-4. Tools with a security policy of their own (JWT Decoder, HTML Viewer, Markdown Viewer) cannot be entered in place. They are links, and a line says that they open empty.
-5. Several files work for images, HEIC photos and PDFs of one kind; two texts go to the tools that compare.
-6. The box needs JavaScript and is hidden without it.
+1. The search field of the homepage also takes a chosen, dropped or pasted file or text. The usual results list then says what it looks like and offers up to seven tools. There is no second box.
+2. A few pasted words stay a search: one line of at most 80 characters in which nothing but plain text is recognised. Everything else counts as content, and typing always searches.
+3. `src/lib/detect.ts` decides from the first bytes, the ending of the name and the shape of the text. `src/registry/fitting.ts` lists the tools for each kind, the best one first. A wrong guess only offers other tools.
+4. Choosing a tool opens it in place through ADR-073 and ADR-102, so the content stays in memory. Nothing is stored, sent, counted or put into the address.
+5. Tools with a security policy of their own (JWT Decoder, HTML Viewer, Markdown Viewer) cannot be entered in place. They are links, and their line says that they open empty.
+6. Several files work for images, HEIC photos and PDFs of one kind; two texts go to the tools that compare.
+7. Only the homepage does this. On other pages the search takes words, and without JavaScript the field links to the list of tools.
+8. The code of the tool pages, with the editor, loads only when a tool is chosen. `check:build` allows the homepage that one `import()`.
 
 **Consequences.** A new tool that should appear here is added to `FITTING`. Texts above 10 MB are opened in the tool itself.
 

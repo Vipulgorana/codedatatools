@@ -2,10 +2,20 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/** The box that offers the tools that fit a file or a text (ADR-103). It is not on the site now. */
-const BOX = '/dev/fit';
+/** The search field of the homepage offers the tools that fit a file or a text (ADR-103). */
+const HOME = '/';
 const fit = (page: Page) => page.locator('[data-fit]');
-const answer = (page: Page) => page.locator('[data-fit-answer]');
+const answer = (page: Page) => page.locator('#cdt-search [data-palette-results]');
+const search = (page: Page) => page.getByRole('combobox', { name: 'Search tools' });
+/** Tools that take the content; the others are links that say they open empty. */
+const offered = (page: Page) =>
+  answer(page).getByRole('option').filter({ hasNotText: 'Opens empty' });
+const option = (page: Page, name: string) =>
+  offered(page).filter({ has: page.locator('.text-title-md').getByText(name, { exact: true }) });
+const names = async (page: Page) => {
+  await expect(offered(page).first()).toBeVisible();
+  return offered(page).locator('.text-title-md').allTextContents();
+};
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 const fixture = (name: string) => readFileSync(`tests/fixtures/${name}`);
@@ -96,18 +106,18 @@ for (const [kind, [text, mark]] of Object.entries(TEXTS)) {
     page.on('request', (r) => {
       if (r.method() !== 'GET' || decodeURIComponent(r.url()).includes(mark)) sent.push(r.url());
     });
-    await page.goto(BOX);
+    await page.goto(HOME);
     await paste(page, text);
     await expect(answer(page)).toContainText('looks like');
-    const names = await answer(page).getByRole('button').allTextContents();
-    for (const name of names) {
-      if (new URL(page.url()).pathname !== BOX) await page.goto(BOX);
+    const tools = await names(page);
+    for (const name of tools) {
+      if (new URL(page.url()).pathname !== HOME) await page.goto(HOME);
       await paste(page, text);
-      await answer(page).getByRole('button', { name, exact: true }).click();
+      await option(page, name).click();
       await expect(heading(page, name)).toBeVisible();
       await expect.poll(() => shown(page), name).toContain(mark);
     }
-    expect(names.length + (await page.locator('[data-fit-answer] a').count())).toBeGreaterThan(0);
+    expect(tools.length).toBeGreaterThan(0);
     expect(sent).toEqual([]);
   });
 }
@@ -116,14 +126,14 @@ for (const [kind, path] of Object.entries(FILES)) {
   test(`every tool offered for ${kind} files opens with the file`, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'The same code runs on phones.');
     const name = path.split('/').at(-1) ?? '';
-    await page.goto(BOX);
+    await page.goto(HOME);
     await choose(page, [name, fixture(path)]);
-    const tools = await answer(page).getByRole('button').allTextContents();
+    const tools = await names(page);
     expect(tools.length).toBeGreaterThan(0);
     for (const tool of tools) {
-      await page.goto(BOX);
+      await page.goto(HOME);
       await choose(page, [name, fixture(path)]);
-      await answer(page).getByRole('button', { name: tool, exact: true }).click();
+      await option(page, tool).click();
       await expect(heading(page, tool)).toBeVisible();
       const stem = name.replace(/\.\w+$/, '');
       await hasFile(page, stem, tool);
@@ -143,21 +153,21 @@ test('a PDF opens in each of its tools, several go to Merge PDF', async ({ page 
     .click();
   const pdf = readFileSync(await (await download).path());
 
-  await page.goto(BOX);
+  await page.goto(HOME);
   await choose(page, ['quokka.pdf', pdf]);
-  const names = await answer(page).getByRole('button').allTextContents();
-  expect(names.length).toBeGreaterThan(5);
-  for (const name of names) {
-    await page.goto(BOX);
+  const tools = await names(page);
+  expect(tools.length).toBeGreaterThan(5);
+  for (const name of tools) {
+    await page.goto(HOME);
     await choose(page, ['quokka.pdf', pdf]);
-    await answer(page).getByRole('button', { name, exact: true }).click();
+    await option(page, name).click();
     await expect(heading(page, name)).toBeVisible();
     await hasFile(page, 'quokka', name);
   }
-  await page.goto(BOX);
+  await page.goto(HOME);
   await choose(page, ['a.pdf', pdf], ['b.pdf', pdf]);
   await expect(answer(page)).toContainText('2 PDFs');
-  await answer(page).getByRole('button').first().click();
+  await answer(page).getByRole('option').first().click();
   await expect(heading(page, 'Merge PDF')).toBeVisible();
   await expect(page.locator('[data-pdf-row]')).toHaveCount(2);
 });
@@ -167,13 +177,13 @@ test('opens without a page load, keeps nothing, and Back returns home', async ({
   page.on('request', (r) => {
     if (/tool-page|CodeEditor/.test(r.url())) scripts.push(r.url());
   });
-  await page.goto(BOX);
+  await page.goto(HOME);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => Object.assign(window, { samePage: true }));
   await paste(page, '{"quokka": 7}');
   await expect(answer(page)).toContainText('JSON');
   expect(scripts).toEqual([]); // the page stays light until a tool is chosen
-  await answer(page).getByRole('button', { name: 'JSON Formatter' }).click();
+  await option(page, 'JSON Formatter').click();
   await expect(heading(page, 'JSON Formatter')).toBeVisible();
   expect(scripts).not.toEqual([]);
   await expect(page).toHaveURL(/\/json-formatter$/);
@@ -186,26 +196,28 @@ test('opens without a page load, keeps nothing, and Back returns home', async ({
   expect(kept).not.toContain('quokka');
   await page.goBack();
   await expect(fit(page)).toBeVisible();
-  await expect(answer(page)).toBeEmpty();
+  await expect(answer(page)).toBeHidden();
   await paste(page, 'a: 1\nb: 2');
   await expect(answer(page)).toContainText('YAML');
 });
 
 test('two texts are compared', async ({ page }) => {
-  await page.goto(BOX);
+  await page.goto(HOME);
   await choose(
     page,
     ['a.json', Buffer.from('{"quokka":1}')],
     ['b.json', Buffer.from('{"wombat":2}')],
   );
   await expect(answer(page)).toContainText('Compare a.json with b.json?');
-  await answer(page).getByRole('button', { name: 'JSON Diff' }).click();
+  await option(page, 'JSON Diff').click();
   await expect.poll(() => shown(page)).toContain('quokka');
   await expect.poll(() => shown(page)).toContain('wombat');
 });
 
-test('a dropped file works anywhere on the page, and the box is accessible', async ({ page }) => {
-  await page.goto(BOX);
+test('a dropped file works anywhere on the page, and the results are accessible', async ({
+  page,
+}) => {
+  await page.goto(HOME);
   const drop = (type: string) =>
     page.evaluate((name) => {
       const data = new DataTransfer();
@@ -228,7 +240,7 @@ test('a dropped file works anywhere on the page, and the box is accessible', asy
 });
 
 test('says why nothing fits', async ({ page }) => {
-  await page.goto(BOX);
+  await page.goto(HOME);
   await choose(page, ['program.exe', Buffer.from('MZ\0\0')]);
   await expect(answer(page)).toHaveText('No tool here opens program.exe.');
   await choose(page, ['empty.txt', Buffer.alloc(0)]);
@@ -238,24 +250,71 @@ test('says why nothing fits', async ({ page }) => {
 });
 
 test('a tool with stricter security is a link that says it opens empty', async ({ page }) => {
-  await page.goto(BOX);
+  await page.goto(HOME);
   await paste(page, 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln');
-  await expect(answer(page)).toContainText('JWT Decoder opens empty for your security.');
-  await expect(answer(page).getByRole('link', { name: 'JWT Decoder' })).toHaveAttribute(
+  await expect(answer(page)).toContainText('Opens empty for your security.');
+  await expect(answer(page).getByRole('option', { name: 'JWT Decoder' })).toHaveAttribute(
     'href',
     '/jwt-decoder',
   );
 });
 
-test('typing in the search is left alone, and a lost connection is explained', async ({
-  page,
-  context,
-}) => {
-  await page.goto(BOX);
+test('a lost connection is explained', async ({ page, context }) => {
+  await page.goto(HOME);
   await paste(page, 'hello there');
   await expect(answer(page)).toContainText('plain text');
   await page.waitForLoadState('networkidle');
   await context.setOffline(true);
-  await answer(page).getByRole('button', { name: 'Word Counter' }).click();
+  await option(page, 'Word Counter').click();
   await expect(answer(page)).toContainText('Word Counter could not be opened.');
+});
+
+test('the search field takes a pasted text, and words stay a search', async ({ page }) => {
+  await page.goto(HOME);
+  await fit(page).getByRole('link').click();
+  const into = (text: string) =>
+    search(page).evaluate((field, value) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', value);
+      return field.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+      );
+    }, text);
+  expect(await into('json formatter')).toBe(true); // the browser puts it into the field
+  await expect(page.getByRole('button', { name: 'Remove Pasted text' })).toHaveCount(0);
+
+  expect(await into('{"quokka": 7}')).toBe(false);
+  await expect(page.getByRole('button', { name: 'Remove Pasted text' })).toBeVisible();
+  await expect(answer(page)).toContainText('This looks like JSON.');
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.press('Backspace');
+  await expect(page.getByRole('button', { name: 'Remove Pasted text' })).toHaveCount(0);
+
+  await into('{"quokka": 7}');
+  await page.keyboard.type('xml');
+  await expect(answer(page).getByRole('option').first()).toContainText('XML');
+
+  await into('{"quokka": 7}');
+  await expect(answer(page)).toContainText('This looks like JSON.');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(heading(page, 'JSON Viewer')).toBeVisible();
+  await expect(search(page)).toBeHidden();
+  await expect.poll(() => shown(page)).toContain('quokka');
+  // The search of the tool page is the usual one.
+  await page.keyboard.press('Control+k');
+  await expect(answer(page)).toContainText('Recently used');
+});
+
+test('the button in the field chooses a file', async ({ page }) => {
+  await page.goto(HOME);
+  const chooser = page.waitForEvent('filechooser');
+  await fit(page).getByRole('button', { name: 'Choose a file' }).click();
+  await (
+    await chooser
+  ).setFiles({ name: 'people.csv', mimeType: '', buffer: Buffer.from('id,name\n1,Ana') });
+  await page.getByRole('button', { name: 'Remove people.csv' }).click();
+  await expect(search(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(fit(page).getByRole('button', { name: 'Choose a file' })).toBeFocused();
 });
