@@ -324,7 +324,8 @@ test('crop-pdf: by mouse, by number and by itself', async ({ page, browserName }
   await box(page).press('ArrowRight');
   await expect(left).toHaveValue(/^2[67]/); // no room on the right
   await left.fill('20');
-  for (const side of ['Top', 'Right', 'Bottom']) await page.getByLabel(side, { exact: true }).fill('0');
+  for (const side of ['Top', 'Right', 'Bottom'])
+    await page.getByLabel(side, { exact: true }).fill('0');
   await expect(page.locator('[data-crop-size]')).toHaveText('New page: 86 × 141 mm');
   await page.getByRole('combobox', { name: 'Crop' }).selectOption('this');
   const one = await save(page, browserName, 'Download PDF');

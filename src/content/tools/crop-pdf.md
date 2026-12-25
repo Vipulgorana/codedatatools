@@ -66,6 +66,6 @@ review:
 
 **Text is still found by search although it's cut off.** That's the hidden part. It goes away only when you print the pages or [turn them into images](/pdf-to-jpg).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One PDF at a time, up to `100 MB`. It's opened, cropped and saved on your device and is not sent to our servers.

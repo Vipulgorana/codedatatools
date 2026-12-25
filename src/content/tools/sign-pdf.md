@@ -69,6 +69,6 @@ Sign with a dark pen on white paper without lines. Hold the phone straight above
 
 **An older digital signature is reported as broken.** Any change breaks it. In that case, sign with the program that made the first one.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One PDF at a time, up to `100 MB`. The file, the photo and what you draw stay in your browser and are not sent to our servers. Boxes can still be moved in the result with a PDF editor. If that matters, protect the file with a password for changes.

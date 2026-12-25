@@ -65,6 +65,6 @@ review:
 
 **The file is much larger now.** Images need more space than text. Try [Compress PDF](/compress-pdf) afterwards.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One PDF at a time, up to `100 MB`. Redacted pages are saved with 200 dpi. The file and the words you search for stay on your device and are not sent to our servers. Your own copy isn't changed, so don't mix up the two when you send one.
