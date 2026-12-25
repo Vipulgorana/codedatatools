@@ -370,6 +370,12 @@ const GUIDE_CAPTURES = {
     selector: '[data-workspace]',
     narrow: 460,
   },
+  'signature-on-pdf': {
+    tool: 'sign-pdf',
+    sample: true,
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
   'pdf-file-size': {
     tool: 'compress-pdf',
     sample: true,

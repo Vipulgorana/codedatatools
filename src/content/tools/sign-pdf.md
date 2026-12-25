@@ -48,7 +48,7 @@ faq:
     answer: Yes, as they could from a scan. Send signed files only to people who need them.
   - question: Can several people sign?
     answer: One after the other. Send the signed PDF on, and the next person opens it here.
-relatedGuideIds: []
+relatedGuideIds: [signature-on-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

@@ -76,6 +76,12 @@ const EXPECTED: Record<string, string[]> = {
     'Image Compressor',
     'Image Resizer',
     'Image Color Picker',
+    'Rotate Image',
+    'Black and White Image',
+    'Watermark Image',
+    'Round Image Corners',
+    'PNG to ICO',
+    'Change Image DPI',
     'Images to PDF',
   ],
   'pdf-tools': [

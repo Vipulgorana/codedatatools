@@ -43,7 +43,7 @@ faq:
     answer: They can repeat what you've covered, for example a name in a bookmark. The title, author and the text for screen readers are removed for the same reason.
   - question: Does the search find names in a scan?
     answer: No, a scan has no text. Draw the boxes by hand.
-relatedGuideIds: []
+relatedGuideIds: [redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

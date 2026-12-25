@@ -117,6 +117,12 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Image Compressor | image | M | browser canvas; in-house palette PNG in a worker | Quality search for a size limit; never returns a larger file |
 | Image Resizer | image | M | browser canvas | Halves large images step by step; fit, crop or stretch |
 | Image Color Picker | image | S | in-house, shared with Color Converter | Area average; works from the keyboard; main colors |
+| Rotate Image | image | S | browser canvas | Any angle, straight cut without empty corners, mirror |
+| Black and White Image | image | S | browser canvas | Gray, pure black and white with a threshold found by itself, sepia, inverted |
+| Watermark Image | image | S | browser canvas | Text in a corner, the center or repeated; size follows each image |
+| Round Image Corners | image | S | browser canvas | Rounded, circle or oval with a transparent outside |
+| PNG to ICO | image | S | in-house ICO writer | Several sizes in one file; bitmaps up to 128 px, PNG for 256 px |
+| Change Image DPI | image | S | in-house | Changes JFIF, EXIF and pHYs only; pixels stay byte for byte |
 | Images to PDF | image | M | in-house PDF writer (ADR-063) | JPEG data unchanged where possible; page size, margin, order |
 
 ### PDF (`/pdf-tools`)
@@ -398,6 +404,9 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Password Generator** — Out: passwords. Opt: length (8–128), character classes, exclude ambiguous, require each selected class, count. How: `crypto.getRandomValues` + rejection sampling. Sec: never `Math.random`; not stored; no network. Tests: distribution sanity (statistical, seeded where possible), class requirements, no modulo bias (unit on sampler). Docs: entropy estimate formula shown (computed). **Added 2026-12-24:** passphrases of 3 to 12 words from the EFF large word list.
 **Image Converter, Compressor, Resizer** (`image`) — In: up to 30 PNG, JPEG, WebP, GIF, AVIF, BMP or ICO files of 50 MB and 50 million pixels. Out: PNG, JPEG or WebP, singly or as ZIP. Edge: browsers without WebP output (Safari), canvas limits of phones, rotation notes, animation, names that repeat, files that would grow. Tests: engines for sizes, names, ZIP, palette PNG and the size search; browser tests read the saved files. Docs: what is lost.
 **Image Color Picker** (`image`) — In: one image. Out: HEX, RGB, HSL, OKLCH of a pixel or an average; six main colors; a list of picked colors. Keyboard: arrows, Shift, Enter.
+**Rotate, Black and White, Watermark, Round Corners** (`image`) — In: as Image Converter. Out: the same format where the browser can write it, otherwise PNG; PNG or WebP with transparency. Edge: rotation notes are applied first, empty corners, long watermark texts, images of different sizes in one batch. Tests: geometry and colors in the engines, pixels of saved files in the browser.
+**PNG to ICO** (`image`) — Out: one ICO file per image with 16, 32 and 48 px, seven Windows sizes or one size. Edge: images that are not square or too small. Docs: where the file goes on a website.
+**Change Image DPI** (`image`) — Out: the same JPEG or PNG with another number in JFIF, EXIF or pHYs; other formats become PNG. The rest of the file, camera details included, stays. Edge: files without the note, cut off files, units per centimeter.
 **Images to PDF** (`image`) — In: up to 100 images, as above. Out: one PDF, one image per page. Opt: page size, orientation, margin, full quality or smaller file. Edge: JPEG with rotation note, CMYK, other color profile or data after its end; transparency. Tests: offsets and lengths of the PDF, PNG filters, JPEG parser; browser test saves and checks a PDF. Docs: no OCR, no opening of PDF files.
 **QR Code Generator** (`generate`) — In: text, Wi-Fi details (ZXing format) or a contact (vCard 3.0). Out: QR code as PNG or SVG. Opt: error correction, colors, no background, margin, size. Edge: whole pixels per module; WPA password under 8 characters; up to version 40. Tests: reference symbols from segno, capacities of ISO/IEC 18004.
 **Lorem Ipsum Generator** (`generate`) — Out: sentences built at random from the passage's words. Opt: unit (100 paragraphs, 500 sentences, 10,000 words), familiar start, `<p>` tags. Tests: exact counts, no word twice in a row. Docs: when real text is better.

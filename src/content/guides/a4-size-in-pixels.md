@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [images-to-pdf, image-resizer, image-compressor]
+relatedToolIds: [images-to-pdf, image-resizer, image-compressor, change-image-dpi]
 ---
 
 For a good print, an A4 page needs 2480 × 3508 pixels, which is 300 dpi. For reading on a screen, 1240 × 1754 pixels (150 dpi) will do. In CSS, where one inch is 96 pixels, A4 is about 794 × 1123.
