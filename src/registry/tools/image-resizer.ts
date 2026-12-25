@@ -14,7 +14,6 @@ export default {
     'photo resizer',
     'change image size',
     'resize image in pixels',
-    'crop image',
     'image size changer',
   ],
   template: 'image',

@@ -141,8 +141,8 @@ export const categories = [
     name: 'Image Tools',
     icon: 'image',
     intro:
-      'Convert, shrink, resize and turn pictures, write a name on them, make icons, or pick a color out of one. Your pictures stay on your device.',
-    shortDescription: 'Convert, compress, resize, turn and mark images, and make icons.',
+      'Convert, shrink, crop and turn pictures, hide parts, join or split them, make GIFs and icons. Your pictures stay on your device.',
+    shortDescription: 'Convert, compress, crop, blur, join and mark images, and make GIFs.',
     seo: {
       title: 'Image Tools: Convert, Compress, Resize',
       description:

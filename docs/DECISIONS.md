@@ -905,3 +905,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
 
 **Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.
+
+## ADR-086 Six more image tools, without new packages — Proposed (2026-12-25)
+
+**Context.** Cropping and hiding need boxes on a picture. Joining, splitting and animating need an ordered list. Removing metadata must not recompress the photo.
+
+**Decision.**
+
+1. Crop and Blur use `BoxStage` on one image (`PictureEditor.tsx`). Merge, Split and GIF Maker share `ImageListWorkspace.tsx`.
+2. Metadata is removed from the file bytes of JPEG, PNG and WebP; the picture data is not decoded. The orientation note stays when it is needed.
+3. The GIF writer is in-house and reuses the palette code of the PNG compressor. A LZW reader written for the test checks it.
+4. Blur replaces pixels with large squares before smoothing.
+
+**Consequences.** No HEIC, no face detection, no video input. GIF frames are stored whole, so files are larger than those of optimizing programs.

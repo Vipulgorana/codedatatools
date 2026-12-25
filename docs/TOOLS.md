@@ -117,6 +117,12 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 | Image Compressor | image | M | browser canvas; in-house palette PNG in a worker | Quality search for a size limit; never returns a larger file |
 | Image Resizer | image | M | browser canvas | Halves large images step by step; fit, crop or stretch |
 | Image Color Picker | image | S | in-house, shared with Color Converter | Area average; works from the keyboard; main colors |
+| Crop Image | image | S | browser canvas, `BoxStage` | Free or fixed shape, exact pixels |
+| Blur Image | image | S | in-house | Blur, large squares or black box; the pixels are replaced |
+| Image Metadata Remover | image | M | in-house | EXIF, GPS, XMP, IPTC and text parts; picture data copied byte for byte |
+| Merge Images | image | S | browser canvas | Column, row or grid, matched sizes, gap |
+| Split Image | image | S | browser canvas | Grid of up to 100 pieces, every pixel once |
+| GIF Maker | image | M | in-house GIF writer in a worker | 256 colors per frame |
 | Rotate Image | image | S | browser canvas | Any angle, straight cut without empty corners, mirror |
 | Black and White Image | image | S | browser canvas | Gray, pure black and white with a threshold found by itself, sepia, inverted |
 | Watermark Image | image | S | browser canvas | Text in a corner, the center or repeated; size follows each image |
@@ -407,6 +413,9 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **Rotate, Black and White, Watermark, Round Corners** (`image`) — In: as Image Converter. Out: the same format where the browser can write it, otherwise PNG; PNG or WebP with transparency. Edge: rotation notes are applied first, empty corners, long watermark texts, images of different sizes in one batch. Tests: geometry and colors in the engines, pixels of saved files in the browser.
 **PNG to ICO** (`image`) — Out: one ICO file per image with 16, 32 and 48 px, seven Windows sizes or one size. Edge: images that are not square or too small. Docs: where the file goes on a website.
 **Change Image DPI** (`image`) — Out: the same JPEG or PNG with another number in JFIF, EXIF or pHYs; other formats become PNG. The rest of the file, camera details included, stays. Edge: files without the note, cut off files, units per centimeter.
+**Crop, Blur** (`image`) — In: one image. Out: the format of the original, or PNG. Edge: fixed shapes stay exact to the pixel; a blur starts from large squares so that it cannot be sharpened back easily.
+**Image Metadata Remover** (`image`) — In: JPEG, PNG or WebP. Out: the same file without EXIF, XMP, IPTC, comments, text parts and appended data; the color profile and the turning note stay.
+**Merge, Split, GIF Maker** (`image`) — Lists of images with order; one result or a ZIP. Edge: size limits of browsers and phones are refused with a message.
 **Images to PDF** (`image`) — In: up to 100 images, as above. Out: one PDF, one image per page. Opt: page size, orientation, margin, full quality or smaller file. Edge: JPEG with rotation note, CMYK, other color profile or data after its end; transparency. Tests: offsets and lengths of the PDF, PNG filters, JPEG parser; browser test saves and checks a PDF. Docs: no OCR, no opening of PDF files.
 **QR Code Generator** (`generate`) — In: text, Wi-Fi details (ZXing format) or a contact (vCard 3.0). Out: QR code as PNG or SVG. Opt: error correction, colors, no background, margin, size. Edge: whole pixels per module; WPA password under 8 characters; up to version 40. Tests: reference symbols from segno, capacities of ISO/IEC 18004.
 **Lorem Ipsum Generator** (`generate`) — Out: sentences built at random from the passage's words. Opt: unit (100 paragraphs, 500 sentences, 10,000 words), familiar start, `<p>` tags. Tests: exact counts, no word twice in a row. Docs: when real text is better.
