@@ -10,7 +10,8 @@ import type { DataFormat, Registry, ToolDefinition } from './types';
  * Tools whose page has its own security policy in public/_headers. A policy belongs to a page load,
  * so these pages can neither be entered nor left in place.
  */
-const OWN_POLICY = NO_ANALYTICS_TOOL_IDS;
+/** Every page with a policy of its own in public/_headers. Mermaid Editor is ADR-091. */
+export const OWN_POLICY: readonly string[] = [...NO_ANALYTICS_TOOL_IDS, 'mermaid-editor'];
 
 /** Templates whose workspace can start with a given text. */
 const TEMPLATES: readonly string[] = ['transform', 'tree', 'stats', 'compare'];

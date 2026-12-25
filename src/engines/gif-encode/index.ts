@@ -10,6 +10,8 @@ export const GIF_CODES = ['GIF_NO_FRAMES'] as const;
 export interface Frame {
   /** RGBA, all frames at the size of the file. */
   data: Uint8ClampedArray;
+  /** In place of the delay of the file, in milliseconds. */
+  delay?: number;
 }
 export interface GifOptions {
   width: number;
@@ -18,6 +20,10 @@ export interface GifOptions {
   delay: number;
   /** 0 repeats without end, a smaller number plays once. */
   repeat: number;
+  /** Colors per frame, 2 to 256. */
+  colors?: number;
+  /** Holes show the frame before, in place of the background. */
+  keep?: boolean;
 }
 
 /** Fewer than 2 hundredths is slowed down by browsers. */
@@ -72,7 +78,7 @@ export function lzw(indices: Uint8Array, minSize: number): number[] {
 
 export function encodeGif(
   frames: readonly Frame[],
-  { width, height, delay, repeat }: GifOptions,
+  { width, height, delay, repeat, colors: most = 256, keep = false }: GifOptions,
 ): Uint8Array<ArrayBuffer> {
   const out: number[] = [];
   const text = (value: string) => out.push(...[...value].map((c) => c.charCodeAt(0)));
@@ -95,14 +101,14 @@ export function encodeGif(
       if ((data[i] as number) >= 128) data[i] = 255;
       else data.fill(0, i - 3, i + 1);
     }
-    const { indices, palette } = quantize(data, width, 256);
+    const { indices, palette } = quantize(data, width, most);
     const colors = palette.length / 4;
     let clear = -1;
     for (let i = 0; i < colors; i++) if (palette[i * 4 + 3] === 0) clear = i;
     const depth = Math.max(1, Math.ceil(Math.log2(colors)));
     // Restore to the background before the next frame, where this one has holes.
-    out.push(0x21, 0xf9, 4, (2 << 2) | (clear >= 0 ? 1 : 0));
-    word(hundredths(delay));
+    out.push(0x21, 0xf9, 4, ((keep ? 1 : 2) << 2) | (clear >= 0 ? 1 : 0));
+    word(hundredths(frame.delay ?? delay));
     out.push(Math.max(0, clear), 0);
     out.push(0x2c);
     word(0);

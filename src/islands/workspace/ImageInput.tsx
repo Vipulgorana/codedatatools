@@ -55,9 +55,12 @@ export function ChooseButton({
 export function DropArea({
   onFiles,
   children,
+  compact = false,
 }: {
   onFiles: (files: File[]) => void;
   children: ReactNode;
+  /** Only as tall as what it holds, for a chooser above the result. */
+  compact?: boolean;
 }) {
   const [over, setOver] = useState(false);
   const paste = useEffectEvent((e: ClipboardEvent) => {
@@ -74,7 +77,7 @@ export function DropArea({
   return (
     // Dropping is an extra for the mouse. The button does the same from the keyboard.
     <div
-      className="relative flex min-h-80 flex-1 flex-col"
+      className={compact ? 'relative flex flex-col' : 'relative flex min-h-80 flex-1 flex-col'}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return;
         e.preventDefault();

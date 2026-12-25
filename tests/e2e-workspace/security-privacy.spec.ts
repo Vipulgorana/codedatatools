@@ -40,6 +40,9 @@ const IMAGE_TOOLS = [
   'signature-maker',
   'passport-photo-maker',
   'collage-maker',
+  'video-to-gif',
+  'gif-compressor',
+  'audio-cutter',
 ];
 const PDF_TOOLS = [
   'merge-pdf',
@@ -126,6 +129,8 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     // Locators reach into the editors' shadow roots; CodeMirror adds and removes its own empty <img>.
     const elements = () =>
       page.locator('img:not(.cm-widgetBuffer), script, iframe, object, embed').count();
+    // It draws its example on arrival, so that picture is counted as well.
+    if (id === 'mermaid-editor') await expect(ws).toHaveAttribute('data-status', 'success');
     const before = await elements();
 
     // Turn on the one workspace setting that is stored, then supply input every way the tool takes it.
@@ -144,6 +149,11 @@ for (const id of TOOLS.filter((t) => t !== 'html-viewer')) {
     for (let i = 0; i < fieldCount; i++) await fields.nth(i).fill(FIELDS[id] ?? MARKUP);
     // It takes text only in a large field.
     if (id === 'base64-to-pdf') await ws.locator('textarea').fill(MARKUP);
+    // A hostile label: it is drawn as text in a picture that runs nothing.
+    if (id === 'mermaid-editor') {
+      await ws.locator('textarea').fill(`flowchart TD\n  A["${MARKUP.replaceAll('"', "'")}"]`);
+      await page.waitForTimeout(1000); // drawing starts after a pause in typing
+    }
     await page.keyboard.press('Escape'); // closes a list of suggestions over the button
 
     const run = ws.locator('[data-action="process"]:visible').first();

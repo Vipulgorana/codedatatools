@@ -291,7 +291,14 @@ describe('Prompt 20 — headers and supply chain', () => {
 
   it('keeps other hosts out of five tools; HTML Viewer: inline styles in, own-host images out (ADR-050)', () => {
     const policies = [...headers.matchAll(/^\s*Content-Security-Policy: (.+)$/gm)];
-    const [, viewer = [], ...strict] = policies.map((m) => m[1]?.trim().split('; ') ?? []);
+    const [site0 = [], viewer = [], ...rest] = policies.map((m) => m[1]?.trim().split('; ') ?? []);
+    // ADR-091: the last block is Mermaid Editor, which adds inline styles and nothing else.
+    const mermaid = rest.pop() ?? [];
+    expect(mermaid).toEqual(
+      site0.map((d) => (d === "style-src 'self'" ? "style-src 'self' 'unsafe-inline'" : d)),
+    );
+    expect(headers).toMatch(/^\/mermaid-editor\n {2}! Content-Security-Policy\n/m);
+    const strict = rest;
     const site = strict[0] ?? [];
     // ADR-066: the other tools without analytics share one policy that names no other host.
     expect(strict).toHaveLength(NO_ANALYTICS_TOOL_IDS.length - 1);

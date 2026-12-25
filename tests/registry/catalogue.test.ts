@@ -11,6 +11,7 @@ import { projectEnv } from '../../src/registry/project-env';
 
 const EXPECTED: Record<string, string[]> = {
   'json-tools': [
+    'JSONL Viewer',
     'JSON to Excel',
     'JSON to C#',
     'JSON to Java',
@@ -83,6 +84,12 @@ const EXPECTED: Record<string, string[]> = {
     'CSS Minifier',
   ],
   'image-tools': [
+    'Video to GIF',
+    'GIF Compressor',
+    'HEIC to JPG',
+    'Signature Maker',
+    'Passport Photo Maker',
+    'Collage Maker',
     'Image Converter',
     'Image Compressor',
     'Image Resizer',
@@ -124,6 +131,7 @@ const EXPECTED: Record<string, string[]> = {
     'Redact PDF',
   ],
   'generator-tools': [
+    'Audio Cutter',
     'Barcode Generator',
     'Random Number Generator',
     'Discord Timestamp Generator',
@@ -148,6 +156,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
+    'Mermaid Editor',
+    'UUID and ULID Decoder',
     'QR Code Scanner',
     'Password Strength Checker',
     'Keyboard Tester',

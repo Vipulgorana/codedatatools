@@ -14,6 +14,16 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'mermaid-editor': () => import('./MermaidEditor').then((m) => m.MermaidEditor),
+  'jsonl-viewer': () => import('./JsonlViewer').then((m) => m.JsonlViewer),
+  'uuid-decoder': () => import('./UuidDecoder').then((m) => m.UuidDecoder),
+  'audio-cutter': () => import('./AudioCutter').then((m) => m.AudioCutter),
+  'gif-compressor': () => import('./GifCompressor').then((m) => m.GifCompressor),
+  'video-to-gif': () => import('./VideoToGif').then((m) => m.VideoToGif),
+  'collage-maker': () => import('./CollageMaker').then((m) => m.CollageMaker),
+  'passport-photo-maker': () => import('./PassportPhotoMaker').then((m) => m.PassportPhotoMaker),
+  'signature-maker': () => import('./SignatureMaker').then((m) => m.SignatureMaker),
+  'heic-to-jpg': () => import('./HeicToJpg').then((m) => m.HeicToJpg),
   'markdown-to-pdf': () => import('./MarkdownToPdf').then((m) => m.MarkdownToPdf),
   'text-to-pdf': () => import('./TextToPdf').then((m) => m.TextToPdf),
   'base64-to-pdf': () => import('./Base64ToPdf').then((m) => m.Base64ToPdf),
