@@ -129,6 +129,7 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
         'jsonpath-tester',
         'json-to-csharp',
         'json-to-dart',
+        'json-to-excel',
         'json-to-go',
         'json-to-java',
         'json-to-kotlin',

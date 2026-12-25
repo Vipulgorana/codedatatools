@@ -64,6 +64,21 @@ export const workspaceLoaders: Record<
   'css-formatter': () => import('./CssFormatter').then((m) => m.CssFormatter),
   'css-minifier': () => import('./CssMinifier').then((m) => m.CssMinifier),
   'color-converter': () => import('./ColorConverter').then((m) => m.ColorConverter),
+  'discord-timestamp': () => import('./DiscordTimestamp').then((m) => m.DiscordTimestamp),
+  'morse-code-translator': () => import('./MorseCodeTranslator').then((m) => m.MorseCodeTranslator),
+  'roman-numeral-converter': () =>
+    import('./RomanNumeralConverter').then((m) => m.RomanNumeralConverter),
+  'data-size-converter': () => import('./DataSizeConverter').then((m) => m.DataSizeConverter),
+  'color-contrast-checker': () =>
+    import('./ColorContrastChecker').then((m) => m.ColorContrastChecker),
+  'ascii-table': () => import('./AsciiTable').then((m) => m.AsciiTable),
+  'http-status-codes': () => import('./HttpStatusCodes').then((m) => m.HttpStatusCodes),
+  'css-gradient-generator': () =>
+    import('./CssGradientGenerator').then((m) => m.CssGradientGenerator),
+  'csv-to-sql': () => import('./CsvToSql').then((m) => m.CsvToSql),
+  'csv-to-markdown': () => import('./CsvToMarkdown').then((m) => m.CsvToMarkdown),
+  'json-to-excel': () => import('./JsonToExcel').then((m) => m.JsonToExcel),
+  'html-to-markdown': () => import('./HtmlToMarkdown').then((m) => m.HtmlToMarkdown),
   'px-to-rem': () => import('./PxToRem').then((m) => m.PxToRem),
   'uuid-generator': () => import('./UuidGenerator').then((m) => m.UuidGenerator),
   'bcrypt-generator': () => import('./BcryptGenerator').then((m) => m.BcryptGenerator),

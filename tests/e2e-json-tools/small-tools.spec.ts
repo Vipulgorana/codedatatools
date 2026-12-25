@@ -1,0 +1,74 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from '../e2e/fixtures';
+import { enterText } from '../support/editor';
+
+const workspace = (page: Page) => page.locator('[data-workspace]');
+
+async function accessible(page: Page) {
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+}
+
+for (const [id, input, expected] of [
+  ['csv-to-sql', 'id,zip\n1,02139', "(1, '02139')"],
+  ['csv-to-markdown', 'a,b\n1,2', '|   1 |   2 |'],
+  ['html-to-markdown', '<h2>Hi</h2>', '## Hi'],
+  ['json-to-excel', '[{"id":"00712"}]', '00712'],
+  ['morse-code-translator', 'SOS', '... --- ...'],
+] as const)
+  test(`${id}: converts`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    await enterText(page, input);
+    await workspace(page).locator('[data-action="process"]').click();
+    await expect(workspace(page)).toContainText(expected);
+    await accessible(page);
+  });
+
+for (const [id, field, input, expected] of [
+  ['roman-numeral-converter', 'Number or Roman numeral', '2024', 'MMXXIV'],
+  ['data-size-converter', 'Size', '2', '2,000,000,000,000 B'],
+  ['color-contrast-checker', 'Text color', '#000000', '21:1'],
+] as const)
+  test(`${id}: converts while typing`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    await workspace(page).getByRole('textbox', { name: field }).fill(input);
+    await expect(workspace(page)).toContainText(expected);
+    await accessible(page);
+  });
+
+for (const [id, query, row] of [
+  ['ascii-table', '0x41', '65'],
+  ['http-status-codes', 'bad gateway', '502'],
+] as const)
+  test(`${id}: searches`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    await workspace(page).getByRole('searchbox').fill(query);
+    await expect(workspace(page).locator(`[data-row="${row}"]`)).toBeVisible();
+    await accessible(page);
+  });
+
+test('discord-timestamp: a date in a zone', async ({ page }) => {
+  await page.goto('/discord-timestamp');
+  await workspace(page).getByLabel('Date and time', { exact: true }).fill('2026-01-16T20:00');
+  await expect(workspace(page).locator('[data-style="F"]')).toContainText(/<t:\d{10}:F>/);
+  await accessible(page);
+});
+
+test('css-gradient-generator: add a color and keep the middle colorful', async ({ page }) => {
+  await page.goto('/css-gradient-generator');
+  await workspace(page).getByRole('button', { name: 'Add color' }).click();
+  await expect(workspace(page).locator('[data-stop]')).toHaveCount(3);
+  await workspace(page).getByLabel('Keep the middle colorful').check();
+  await expect(workspace(page).locator('[data-css]')).toContainText('in oklch');
+  await accessible(page);
+});

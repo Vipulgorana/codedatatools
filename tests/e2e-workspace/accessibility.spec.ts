@@ -49,6 +49,13 @@ const FORM_ONLY = new Set([
   'crop-pdf',
   'sign-pdf',
   'redact-pdf',
+  'discord-timestamp',
+  'roman-numeral-converter',
+  'data-size-converter',
+  'color-contrast-checker',
+  'ascii-table',
+  'http-status-codes',
+  'css-gradient-generator',
   'qr-code-generator',
   'chmod-calculator',
 ]);

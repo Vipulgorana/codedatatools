@@ -873,3 +873,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Consequences.** No new package. A new language needs a writer and a compiler run. bcrypt above cost 15 is refused, because it would take longer than a visitor waits.
 
 **Open.** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.
+
+## ADR-084 Twelve small tools without new packages — Proposed (2026-12-25)
+
+**Context.** The founder asked for more niche tools.
+
+**Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
+
+**Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.
