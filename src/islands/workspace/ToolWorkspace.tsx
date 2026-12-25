@@ -55,6 +55,17 @@ import {
 
 export type OptionSpec = CheckboxOption | SelectOption | TextOption;
 
+/**
+ * Settings that a view offers itself because they come from the visitor's data, such as the names of
+ * columns. The engine gets them with the other options. They are never stored.
+ */
+export interface ViewSettings {
+  values: Readonly<Record<string, unknown>>;
+  change: (values: Record<string, unknown>) => void;
+  /** The view shows an older result. */
+  stale: boolean;
+}
+
 export interface WorkspaceConfig {
   toolName: string;
   inputLabel: string;
@@ -84,7 +95,7 @@ export interface WorkspaceConfig {
     label: string;
     textLabel: string;
     regionLabel: string;
-    render: (data: unknown, uploadedName: string | undefined) => ReactNode;
+    render: (data: unknown, uploadedName: string | undefined, settings: ViewSettings) => ReactNode;
     /** The view has its own export buttons, so the text output and its buttons are not offered. */
     ownExport?: boolean;
     /** Offered only when the engine returned `data`. */
@@ -109,6 +120,10 @@ export interface WorkspaceConfig {
   downloadMime: string;
   accept: string;
   inputPlaceholder: string;
+  /** More height for results that are pictures. */
+  tall?: boolean;
+  /** Width of the input at the start, in percent. */
+  split?: number;
   /** Wrap long input lines from the start; for prose. Off by default. */
   wrapInput?: boolean;
   outputPlaceholder: string;
@@ -244,10 +259,11 @@ export function ToolWorkspace<O>({
   const isWide = useMediaQuery('(min-width: 1280px)');
 
   const [optionValues, setOptionValues] = useState(() => firstOptions(config));
+  const [viewValues, setViewValues] = useState<Readonly<Record<string, unknown>>>({});
   const [wrapInput, setWrapInput] = useState(config.wrapInput ?? false);
   const [wrapOutput, setWrapOutput] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const [split, setSplit] = useState(50);
+  const [split, setSplit] = useState(config.split ?? 50);
   const [tab, setTab] = useState<PanelId>('input');
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -477,15 +493,23 @@ export function ToolWorkspace<O>({
 
   function changeOptions(next: Record<string, boolean | string>) {
     setOptionValues(next);
-    controller.setOptions(next);
+    controller.setOptions({ ...next, ...viewValues });
     rememberOptions(toolIdOf(config), config.options, next);
+  }
+
+  function changeViewValues(changed: Record<string, unknown>) {
+    const next = { ...viewValues, ...changed };
+    setViewValues(next);
+    controller.setOptions({ ...optionValues, ...next });
   }
 
   const editorHeight = expanded
     ? 'h-[min(85dvh,1000px)]'
-    : onReset
-      ? 'h-[min(52dvh,460px)]'
-      : 'h-[320px] lg:h-[420px]';
+    : config.tall
+      ? 'h-[min(70dvh,560px)] lg:h-[620px]'
+      : onReset
+        ? 'h-[min(52dvh,460px)]'
+        : 'h-[320px] lg:h-[420px]';
   const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
   const omitLargePreview =
@@ -1094,7 +1118,11 @@ export function ToolWorkspace<O>({
                         {config.outputPlaceholder}
                       </p>
                     ) : (
-                      view.render(state.outputData, uploadedName)
+                      view.render(state.outputData, uploadedName, {
+                        values: viewValues,
+                        change: changeViewValues,
+                        stale,
+                      })
                     )}
                   </div>
                 ) : config.outputMode === 'report' ? (

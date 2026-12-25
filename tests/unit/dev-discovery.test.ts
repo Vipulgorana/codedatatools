@@ -23,6 +23,7 @@ describe('dev-only discovery promotion (13F.1)', () => {
         [
           'json-tools',
           'csv-tools',
+          'chart-tools',
           'xml-tools',
           'sql-tools',
           'encoding-tools',

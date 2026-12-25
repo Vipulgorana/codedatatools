@@ -124,6 +124,7 @@ describe('search index payload', () => {
     expect(idx.categories.map((c) => c.id)).toEqual([
       'json-tools',
       'csv-tools',
+      'chart-tools',
       'xml-tools',
       'sql-tools',
       'encoding-tools',

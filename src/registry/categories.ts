@@ -26,7 +26,7 @@ export const categories = [
       },
       {
         heading: 'View, edit and compare',
-        toolIds: ['json-viewer', 'jsonl-viewer', 'jsonpath-tester', 'json-diff'],
+        toolIds: ['json-viewer', 'json-visualizer', 'jsonl-viewer', 'jsonpath-tester', 'json-diff'],
       },
       {
         heading: 'Convert JSON',
@@ -69,6 +69,19 @@ export const categories = [
       title: 'CSV and Excel Tools: Convert Tables',
       description:
         'Turn CSV into an Excel workbook, save a sheet as CSV, or convert rows to JSON and back. ZIP codes and long IDs keep every digit.',
+    },
+  },
+  {
+    id: 'chart-tools',
+    name: 'Chart Tools',
+    icon: 'bar_chart',
+    intro:
+      'Paste a table and get a chart you can put into a report, a slide or a web page. Every picture can be saved as PNG or SVG.',
+    shortDescription: 'Make charts, Venn diagrams and word clouds from your own data.',
+    seo: {
+      title: 'Chart Tools: Make Charts and Diagrams',
+      description:
+        'Turn CSV, Excel, JSON or pasted cells into bar, line, pie and scatter charts, draw Venn diagrams and word clouds, and save them as PNG or SVG.',
     },
   },
   {
