@@ -3,7 +3,7 @@
 // symbol: every square is 95% of its original size (85% in the tab icon), so the gaps and the two
 // joins stay visible.
 //   node scripts/build-brand-assets.mjs            → writes SVGs + src/brand/logo-paths.ts
-//   node scripts/build-brand-assets.mjs --png <sharp-module-path>  → also apple-touch-icon.png
+//   node scripts/build-brand-assets.mjs --png <sharp-module-path>  → also the PNG and ICO files
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -163,17 +163,45 @@ export const WORDMARK_PATH =
 `,
 );
 
+/** An ICO file that holds one PNG per size. */
+function ico(sizes, images) {
+  const head = Buffer.alloc(6 + 16 * sizes.length);
+  head.writeUInt16LE(1, 2); // an icon, not a pointer
+  head.writeUInt16LE(sizes.length, 4);
+  let offset = head.length;
+  images.forEach((image, i) => {
+    const at = 6 + 16 * i;
+    head.writeUInt8(sizes[i], at);
+    head.writeUInt8(sizes[i], at + 1);
+    head.writeUInt16LE(1, at + 4);
+    head.writeUInt16LE(32, at + 6);
+    head.writeUInt32LE(image.length, at + 8);
+    head.writeUInt32LE(offset, at + 12);
+    offset += image.length;
+  });
+  return Buffer.concat([head, ...images]);
+}
+
 const pngFlag = process.argv.indexOf('--png');
 if (pngFlag !== -1) {
   const sharp = (await import(pathToFileURL(process.argv[pngFlag + 1]).href)).default;
+  const onWhite = async (drawing, inner, size) => {
+    const input = await sharp(Buffer.from(svg(drawing, TILES.light)), { density: 600 })
+      .resize(inner, inner)
+      .png()
+      .toBuffer();
+    return sharp({ create: { width: size, height: size, channels: 4, background: '#FFFFFF' } })
+      .composite([{ input, gravity: 'center' }])
+      .png()
+      .toBuffer();
+  };
   // 180×180 opaque PNG (iOS ignores transparency): symbol at 71% on white, centred.
-  const inner = await sharp(Buffer.from(svg(logo, TILES.light)), { density: 600 })
-    .resize(128, 128)
-    .png()
-    .toBuffer();
-  await sharp({ create: { width: 180, height: 180, channels: 4, background: '#FFFFFF' } })
-    .composite([{ input: inner, gravity: 'center' }])
-    .png()
-    .toFile('public/brand/apple-touch-icon.png');
+  writeFileSync('public/brand/apple-touch-icon.png', await onWhite(logo, 128, 180));
+  // The tab icon for search engines, which do not read SVG and show one icon on light and dark
+  // pages (ADR-088). Every size is a multiple of 16, so the squares stay on whole pixels.
+  writeFileSync('public/brand/search-icon.png', await onWhite(tabIcon, 192, 192));
+  const sizes = [16, 32, 48];
+  const images = await Promise.all(sizes.map((size) => onWhite(tabIcon, size, size)));
+  writeFileSync('public/favicon.ico', ico(sizes, images));
 }
 console.log('Brand assets written');

@@ -926,3 +926,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 4. Blur replaces pixels with large squares before smoothing.
 
 **Consequences.** No HEIC, no face detection, no video input. GIF frames are stored whole, so files are larger than those of optimizing programs.
+
+## ADR-088 A PNG and favicon.ico for search engines — Proposed (2026-12-25)
+
+**Context.** Google showed a globe instead of the site's icon. The site was one day old, and Google says that a new icon can take several days to several weeks. But its [list of formats](https://developers.google.com/search/docs/appearance/favicon-in-search) (checked 2026-12-25) has no SVG, and both `rel="icon"` files were SVG. `/favicon.ico` did not exist.
+
+**Decision.**
+
+1. The pages also link `/brand/search-icon.png`, 192×192, without `media`, and `/favicon.ico` exists with 16, 32 and 48 px. Both are the light tab icon of ADR-067 on opaque white, because search engines use one icon on light and dark pages.
+2. The link stands before the SVG links. Chrome then still takes the SVG files and does not download the PNG.
+3. HTML Viewer leaves the link out, because its policy allows no image files (ADR-050). Google reads the icon from the home page.
+4. The addresses stay the same from now on, as Google asks.
+
+**Consequences.** Google does not promise to show an icon. Browsers that cannot use an SVG icon now show this one.

@@ -124,6 +124,22 @@ describe('brand assets', () => {
     expect(png.readUInt32BE(20)).toBe(180);
   });
 
+  it('search engines get a square PNG and a favicon.ico (ADR-088)', () => {
+    const sizeOf = (png: Buffer) => {
+      expect(png.subarray(1, 4).toString()).toBe('PNG');
+      return [png.readUInt32BE(16), png.readUInt32BE(20)];
+    };
+    expect(sizeOf(readFileSync('public/brand/search-icon.png'))).toEqual([192, 192]);
+    const ico = readFileSync('public/favicon.ico');
+    expect([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)]).toEqual([0, 1, 3]);
+    [16, 32, 48].forEach((size, i) => {
+      const at = 6 + 16 * i;
+      expect([ico[at], ico[at + 1]]).toEqual([size, size]);
+      const [length, offset] = [ico.readUInt32LE(at + 8), ico.readUInt32LE(at + 12)];
+      expect(sizeOf(ico.subarray(offset, offset + length))).toEqual([size, size]);
+    });
+  });
+
   it('social cards are PNGs with the size the page metadata declares, one per category and guide', async () => {
     const guides = await getCollection('guides');
     expect(guides.length).toBeGreaterThan(0);
