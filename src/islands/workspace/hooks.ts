@@ -70,3 +70,14 @@ export function useProvidedFiles(getFiles: () => readonly File[]): void {
   });
   useEffect(() => provideInput(() => ({ texts: [], files: latest.current() })), []);
 }
+
+/** For tools with one text in their state: starts with a text that was handed over (ADR-103). */
+export function useGivenText(text: string, setText: (text: string) => void): void {
+  useHandover({
+    getTexts: () => [text],
+    receive: ({ texts }) => {
+      if (texts[0]) setText(texts[0]);
+    },
+    run: () => undefined,
+  });
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useGivenText } from './hooks';
 import { engine, type TextPdfOptions } from '../../engines/text-pdf';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
@@ -8,6 +9,7 @@ import { Announcer, Message, WorkspaceFooter } from './parts';
 
 export function TextToPdf({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState('');
+  useGivenText(text, setText);
   const [options, setOptions] = useState<Required<TextPdfOptions>>({
     page: 'a4',
     font: 'sans',

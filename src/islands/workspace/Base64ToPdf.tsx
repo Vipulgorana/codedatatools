@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useGivenText } from './hooks';
 import { engine, type Base64PdfData } from '../../engines/base64-pdf';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
@@ -6,6 +7,7 @@ import { Announcer, Message, WorkspaceFooter } from './parts';
 
 export function Base64ToPdf({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState('');
+  useGivenText(text, setText);
   const [note, setNote] = useState('');
   const result = useMemo(() => engine(text, undefined, { progress: () => undefined }), [text]);
   const data = result.ok ? (result.data as Base64PdfData) : undefined;

@@ -96,7 +96,7 @@ export interface FormConvertConfig {
   resultHeading: string;
   downloadName: string;
   fields: readonly FormFieldSpec[];
-  /** The field that takes a text selected on another page (ADR-100). */
+  /** The field that takes a text selected on another page (ADR-100) or given on the homepage. */
   selectionField?: string;
   convert: (values: FormValues) => FormConvertOutput | FormConvertError;
   /** Extra controls between the fields and the buttons. `set` changes fields like typing does. */
@@ -134,7 +134,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   useHandover({
     getTexts: () => [],
     receive: ({ texts, selection: origin }) => {
-      if (!selectionField || !origin) return;
+      if (!selectionField || (!origin && !texts[0])) return;
       evaluate({ ...values, [selectionField]: texts[0] ?? '' });
       setSelection(origin);
     },

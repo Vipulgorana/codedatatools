@@ -61,6 +61,7 @@ export function ColorConverter({ name }: { name: string; sample: string; slug: s
     processIcon: 'colorize',
     resultHeading: 'The same color in each format',
     downloadName: 'color.json',
+    selectionField: 'color',
     fields: [
       {
         type: 'text',
