@@ -283,3 +283,4 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Approved (2026-12-24):** the founder asked for many more tools and leaves the choice, new packages and preview releases to Claude. Production needs the founder.
 - **First seven PDF tools (Done, 2026-12-24):** Merge, Split, Organize, Compress, PDF to JPG, Protect, Unlock. ADR-079, `docs/TESTING.md §60`.
 - **Eight more PDF tools (Done, 2026-12-24):** Add Page Numbers, Watermark, Rotate, Flatten, Pages per Sheet, Edit Metadata, Extract Images, PDF to Text. Same ADR and section.
+- **Crop, Sign and Redact PDF (Done, 2026-12-25):** `BoxStage.tsx` draws, moves and resizes boxes with mouse, touch and keyboard.

@@ -50,7 +50,7 @@ faq:
     answer: No, it's white like paper.
   - question: How do I put the images back into a PDF?
     answer: Use Images to PDF. The new PDF holds pictures, though, so its text can't be searched.
-relatedGuideIds: []
+relatedGuideIds: [redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

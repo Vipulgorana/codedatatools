@@ -56,7 +56,7 @@ faq:
     answer: 'Yes. With -d alone, curl says that the body is a form, and the code does the same. Add the header application/json to the command.'
   - question: Which options are supported?
     answer: 'Method, headers, all kinds of data and form fields, files, user and password, cookies as text, user agent, referer, redirects, compression, time limits and -k. Options that only change what curl prints, such as -v, are left out without a note.'
-relatedGuideIds: []
+relatedGuideIds: [curl-mistakes]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

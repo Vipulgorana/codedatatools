@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [csv-to-json, json-to-csv]
+relatedToolIds: [csv-to-excel, excel-to-csv, csv-to-json, json-to-csv]
 ---
 
 Don't open the file with a double-click. In an empty workbook choose **Data → From Text/CSV**, and set the columns with codes to **Text**. The CSV file itself still has every digit, as long as nobody has saved it from Excel.
@@ -59,7 +59,7 @@ If you find these, go back to the original export. The digits can't be calculate
 
 People will open your file with a double-click, whatever you tell them. A few things help:
 
-- **Offer an .xlsx file for people and a CSV file for programs.** An Excel file can say that a column is text.
+- **Offer an .xlsx file for people and a CSV file for programs.** An Excel file can say that a column is text. [CSV to Excel](/csv-to-excel) makes one and keeps leading zeros and long IDs.
 - **Don't write `="01234"`.** Excel then keeps the zero, but every other program gets the equals sign and the quotes as part of the value.
 - **Give IDs a letter**, such as `C-01234`, if you can still decide. No program takes that for a number.
 - **Quotes don't help.** In `"01234"` they only mark where the field begins and ends. We tried it, and the zero was gone.

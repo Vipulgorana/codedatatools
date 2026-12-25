@@ -91,6 +91,7 @@ relatedGuideIds:
   - large-numbers-in-json
   - json-minification
   - json-vs-yaml
+  - curl-mistakes
 review:
   status: approved
   reviewer: Founder
