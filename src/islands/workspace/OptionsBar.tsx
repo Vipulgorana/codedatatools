@@ -343,8 +343,9 @@ export function OptionsList({ options, values, onChange }: OptionsProps) {
             />
           </div>
         ) : (
-          <div key={o.id} className={`${row} ${o.type === 'text' ? 'flex-wrap' : ''}`}>
-            <span className={text}>
+          // A control too wide to sit beside its name moves below it instead of covering it.
+          <div key={o.id} className={`${row} flex-wrap`}>
+            <span className={`${text} flex-1 basis-28`}>
               <label htmlFor={uid + o.id}>{o.label}</label>
               {hint}
             </span>
