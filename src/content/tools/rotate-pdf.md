@@ -43,7 +43,7 @@ faq:
     answer: No, only by quarters. For a crooked scan, scan it again or straighten it in the scanner app.
   - question: What if only one page is wrong?
     answer: Choose Only some pages and type its number, or click it in Organize PDF.
-relatedGuideIds: []
+relatedGuideIds: [pdf-sideways]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

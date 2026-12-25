@@ -49,7 +49,7 @@ faq:
     answer: Not with this page. Your own file isn't changed, so keep it and make a new version from it.
   - question: Will the numbers cover my text?
     answer: They stand 10 mm from the edge of the paper. If there is something already, choose another position or a smaller size.
-relatedGuideIds: []
+relatedGuideIds: [print-pdf-booklet]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
