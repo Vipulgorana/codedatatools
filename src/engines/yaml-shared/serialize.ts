@@ -254,7 +254,7 @@ export function verifyYamlAliasSafety(docs: readonly YamlDocument[]): Diagnostic
         return {
           severity: 'error',
           code: 'YAML_ALIAS_LIMIT_EXCEEDED',
-          message: `Expanded YAML graph exceeds ${YAML_MAX_EXPANDED_NODES.toLocaleString('en-US')} nodes (alias bomb containment).`,
+          message: `With all aliases written out, the document has more than ${YAML_MAX_EXPANDED_NODES.toLocaleString('en-US')} values.`,
           line: node.pos.line,
           column: node.pos.column,
           offset: node.pos.offset,
@@ -269,7 +269,7 @@ export function verifyYamlAliasSafety(docs: readonly YamlDocument[]): Diagnostic
           return {
             severity: 'error',
             code: 'YAML_ALIAS_LIMIT_EXCEEDED',
-            message: `YAML alias expansion count exceeds ${YAML_MAX_ALIAS_EXPANSIONS} references.`,
+            message: `The document uses aliases more than ${YAML_MAX_ALIAS_EXPANSIONS} times.`,
             line: node.pos.line,
             column: node.pos.column,
             offset: node.pos.offset,
@@ -279,7 +279,7 @@ export function verifyYamlAliasSafety(docs: readonly YamlDocument[]): Diagnostic
           return {
             severity: 'error',
             code: 'YAML_CIRCULAR_ALIAS',
-            message: `Circular YAML alias reference "*${node.name}".`,
+            message: `The alias "*${node.name}" contains itself.`,
             line: node.pos.line,
             column: node.pos.column,
             offset: node.pos.offset,
@@ -290,7 +290,7 @@ export function verifyYamlAliasSafety(docs: readonly YamlDocument[]): Diagnostic
           return {
             severity: 'error',
             code: 'YAML_UNKNOWN_ALIAS',
-            message: `Undefined YAML alias "*${node.name}".`,
+            message: `The alias "*${node.name}" has no matching "&${node.name}" before it.`,
             line: node.pos.line,
             column: node.pos.column,
             offset: node.pos.offset,
@@ -395,7 +395,7 @@ export function convertYamlDocsToJson(
         throw {
           pos: node.pos,
           code: 'YAML_ALIAS_LIMIT_EXCEEDED',
-          message: `Expanded YAML output exceeds ${YAML_MAX_EXPANDED_NODES.toLocaleString('en-US')} nodes (possible alias bomb).`,
+          message: `With all aliases written out, the document has more than ${YAML_MAX_EXPANDED_NODES.toLocaleString('en-US')} values.`,
         };
       }
 
@@ -409,14 +409,14 @@ export function convertYamlDocsToJson(
           throw {
             pos: node.pos,
             code: 'YAML_ALIAS_LIMIT_EXCEEDED',
-            message: `YAML alias expansion count exceeds ${YAML_MAX_ALIAS_EXPANSIONS} references (alias bomb containment).`,
+            message: `The document uses aliases more than ${YAML_MAX_ALIAS_EXPANSIONS} times.`,
           };
         }
         if (activeAliases.has(node.name)) {
           throw {
             pos: node.pos,
             code: 'YAML_CIRCULAR_ALIAS',
-            message: `Circular YAML alias reference "*${node.name}" cannot be serialized to JSON.`,
+            message: `The alias "*${node.name}" contains itself, so it would never end in JSON.`,
           };
         }
         const target = anchors.get(node.name);
@@ -424,7 +424,7 @@ export function convertYamlDocsToJson(
           throw {
             pos: node.pos,
             code: 'YAML_UNKNOWN_ALIAS',
-            message: `Undefined YAML alias "*${node.name}".`,
+            message: `The alias "*${node.name}" has no matching "&${node.name}" before it.`,
           };
         }
         activeAliases.add(node.name);
@@ -456,7 +456,7 @@ export function convertYamlDocsToJson(
               diagnostics.push({
                 severity: 'warning',
                 code: 'YAML_NON_FINITE_NUMBER',
-                message: `YAML special float "${node.value}" converted to JSON null (RFC 8259 disallows Infinity/NaN).`,
+                message: `JSON has no "${node.value}", so it became null.`,
                 line: node.pos.line,
                 column: node.pos.column,
                 offset: node.pos.offset,
@@ -516,7 +516,7 @@ export function convertYamlDocsToJson(
           diagnostics.push({
             severity: 'warning',
             code: 'YAML_NON_STRING_KEY',
-            message: `Non-string YAML key coerced to JSON string "${keyStr}".`,
+            message: `The key ${keyStr} is not text in YAML. JSON allows only text, so it became "${keyStr}".`,
             line: entry.pos.line,
             column: entry.pos.column,
             offset: entry.pos.offset,
@@ -572,7 +572,7 @@ export function convertYamlDocsToJson(
       diagnostics.push({
         severity: 'warning',
         code: 'YAML_EXTRA_DOCUMENTS_IGNORED',
-        message: `Input contains ${docs.length} YAML documents; converting the first document only.`,
+        message: `The input has ${docs.length} documents. Only the first one was converted.`,
         line: 1,
         column: 1,
         offset: 0,

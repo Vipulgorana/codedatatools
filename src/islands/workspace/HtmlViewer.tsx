@@ -19,7 +19,7 @@ import { Message, StaleBadge, ToolbarButton, WorkspaceFooter } from './parts';
 type Status = 'empty' | 'dirty' | 'success' | 'invalid' | 'failed';
 
 const STATUS_TEXT: Record<Status, string> = {
-  empty: 'Waiting for input',
+  empty: 'Ready',
   dirty: 'Edited, preview not updated',
   success: 'Preview updated',
   invalid: 'No preview',

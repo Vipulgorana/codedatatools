@@ -198,7 +198,7 @@ export function convertCase(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${bytes.toLocaleString('en-US')} bytes; the limit is 10 MiB.`,
+          message: `The input is larger than the 10 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,

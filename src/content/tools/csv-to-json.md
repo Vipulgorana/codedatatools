@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste rows into Input CSV, or upload a .csv, .tsv or UTF-8 .txt file.
   - Leave Delimiter on Auto-detect, or choose it yourself.
-  - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Check the first objects on the right. A file above 512 KiB is converted when you select Convert to JSON.
   - Read the warnings above the result, then copy or download the JSON.
 examples:
   - title: A customer export
@@ -46,7 +46,7 @@ errorReference:
   - code: CSV_UNTERMINATED_QUOTE
     description: 'A field starts with a quote that is never closed.'
   - code: CSV_TEXT_AFTER_QUOTE
-    description: 'Text follows a closing quote before the next delimiter. Quotes inside a quoted field must be doubled.'
+    description: 'There is text after a closing quote. Write a quote inside a quoted field twice.'
   - code: CSV_NO_RECORDS
     description: 'The input has only blank lines.'
   - code: CSV_TOO_MANY_COLUMNS
@@ -68,7 +68,7 @@ errorReference:
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
@@ -110,12 +110,12 @@ The reverse direction is [JSON to CSV](/json-to-csv).
 
 **Accented letters are wrong or the upload is refused.** The file is not UTF-8. Export it again as CSV UTF-8.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Columns | `5,000` |
 | Generated JSON | `20 MiB` |

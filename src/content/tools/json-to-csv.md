@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a JSON array of objects into Input JSON, or upload a .json file. A single object works too and gives one row.
   - Choose a delimiter and the other settings.
-  - Select Convert to CSV, or press Ctrl+Enter (⌘+Enter on a Mac), and read any warnings above the result.
+  - The table appears on the right, with any warnings above it. A file above 512 KiB is converted when you select Convert to CSV.
   - Copy the text or download it. An uploaded orders.json is saved as orders.csv.
 examples:
   - title: Orders with a nested user
@@ -34,13 +34,13 @@ options:
     description: Turn it off when you append rows to a file that already has a header.
   - name: Protect formulas (off by default)
     description: 'Adds an apostrophe in front of cells that start with =, +, - or @, which a spreadsheet could run as a formula. Negative numbers are changed as well, so use it for files that people will open, not for imports.'
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Converts shortly after you stop typing, for input up to 512 KiB.
 errorReference:
   - code: CSV_UNSUPPORTED_SHAPE
-    description: 'Input was an empty array, top-level scalar, or array containing non-object items. Supply an array of objects or a single object.'
+    description: 'The input is an empty list, a single value, or a list with something other than objects in it.'
   - code: CSV_FORMULA_INJECTION
-    description: 'Warning. A header or cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Review the cells or turn on Protect formulas.'
+    description: 'Warning. A header or cell starts with =, +, - or @, which a spreadsheet may run as a formula. Check the cells or turn on Protect formulas.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. Each record becomes a row.'
   - code: JSON_DUPLICATE_KEY
@@ -54,33 +54,33 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains invalid UTF-8 bytes.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'There is an unexpected character or a special space outside a string.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before finishing a value, object, or array.'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_TRAILING_COMMA
-    description: 'Comma directly before } or ].'
+    description: 'There is a comma right before } or ].'
   - code: JSON_MISSING_COMMA
-    description: 'Missing , between array items or object entries.'
+    description: 'A comma is missing between two items or entries.'
   - code: JSON_MISSING_COLON
-    description: 'Missing : between an object key and its value.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must use double quotes.'
+    description: 'A key has no double quotes around it.'
   - code: JSON_INVALID_NUMBER
-    description: 'Invalid JSON number syntax.'
+    description: 'The number is written in a way JSON does not know, such as +1 or .5.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Invalid backslash escape sequence inside a string.'
+    description: 'A backslash is followed by a character that JSON does not allow there.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped ASCII control character inside quotes.'
+    description: 'A string contains a real line break or tab. Write \n or \t instead.'
   - code: JSON_UNTERMINATED_STRING
     description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON does not allow // or /* ... */ comments.'
+    description: 'JSON has no comments. Remove them.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra data after the first complete JSON root value.'
+    description: 'There is more text after the end of the JSON value.'
 faq:
   - question: What JSON structure can I convert to CSV?
     answer: 'An array of objects, or one object. A list of plain values such as [1, 2] has no field names, so it is refused. If the records sit inside a wrapper such as {"data": [...]}, copy only the array.'
@@ -128,7 +128,7 @@ The formula is now harmless, and the number is now text.
 
 **Everything ended up in one cell.** The top level is an object with the list inside it. `{"items":[{"id":1}]}` is one record with one field. Paste only the part from `[` to `]`.
 
-**"Array item 0 is number; expected a JSON array of objects or a single object."** The list holds plain values. Give each one a name, for example `[{"value":1},{"value":2}]`.
+**"Item 0 of the list is not an object but number."** The list holds plain values. Give each one a name, for example `[{"value":1},{"value":2}]`.
 
 **The file has one JSON object per line.** This is called JSON Lines or NDJSON. Paste it as it is: each record becomes a row.
 
@@ -143,7 +143,7 @@ If the JSON itself has a syntax error, the message gives the line and column. Th
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 | CSV size | `20 MiB` |
 | Columns | `5,000` |

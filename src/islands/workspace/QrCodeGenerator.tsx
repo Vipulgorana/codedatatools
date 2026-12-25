@@ -341,7 +341,7 @@ export function QrCodeGenerator({ name }: { name: string; sample: string; slug: 
             {data ? (
               <svg
                 role="img"
-                aria-label={`QR code with ${data.size} modules on each side`}
+                aria-label={`QR code with ${data.size} squares on each side`}
                 viewBox={`0 0 ${side} ${side}`}
                 shapeRendering="crispEdges"
                 className="size-full"
@@ -386,7 +386,7 @@ export function QrCodeGenerator({ name }: { name: string; sample: string; slug: 
           {data && (
             <p className="text-body-sm text-on-surface-secondary" data-qr-info>
               PNG: {pixels.toLocaleString('en-US')} × {pixels.toLocaleString('en-US')} px. The code
-              has {data.size} modules on each side.
+              has {data.size} squares on each side.
             </p>
           )}
           {note && <p className="text-body-sm">{note}</p>}

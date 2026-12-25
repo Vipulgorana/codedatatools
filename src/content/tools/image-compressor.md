@@ -93,6 +93,6 @@ If an image takes up many megabytes, check the format first. It's often a photo 
 
 **A PNG takes long.** Counting and choosing colors is slower than writing a JPEG, and a 12-megapixel photo can take several seconds.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can add up to `30` images of `50 MB` and 50 million pixels each. They're compressed in your browser and are not sent to our servers. The compressed file has no camera details, date or GPS position, but if you get your original back, it still has them.

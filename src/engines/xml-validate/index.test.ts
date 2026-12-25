@@ -21,7 +21,7 @@ describe('xml-validate', () => {
       '\uFEFF<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="urn:x" x:id="1"><g/><?pi ok?></svg>';
     const res = engine(valid, undefined, ctx);
     expect(res.ok).toBe(true);
-    expect(res.output).toContain('DTD/XSD schema rules are not validated');
+    expect(res.output).toContain('not checked against a DTD or XSD schema');
     expect(res.diagnostics[0]?.code).toBe('INPUT_BOM_STRIPPED');
     expect(saxValidates(valid.slice(1))).toBe(true);
   });

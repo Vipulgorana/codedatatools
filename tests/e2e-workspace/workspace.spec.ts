@@ -29,8 +29,8 @@ test.describe('states and processing', () => {
     const stats = page.locator('[data-stats]');
     await expect(stats).toContainText('Input:15 B'.replace('15', '14'));
     await expect(stats).toContainText('Output:12 B');
-    await expect(stats).toContainText('Saved:2 B (14.3%)');
-    await expect(stats).toContainText('Time:');
+    // Savings are for minifiers, and the time only appears when it is long enough to notice.
+    await expect(stats).not.toContainText(/Saved|Time/);
     expect(
       await page.evaluate(
         () =>
@@ -42,7 +42,7 @@ test.describe('states and processing', () => {
 
   test('manual mode: dirty until Process, then success', async ({ page }) => {
     await open(page, '?debounce=50');
-    await switchSetting(page, 'Auto-process on input', false);
+    await switchSetting(page, 'Update as you type', false);
     await setInput(page, 'a   b');
     await expect(workspace(page)).toHaveAttribute('data-status', 'dirty');
     await expect(badge(page)).toContainText(/Edited|Unprocessed|Ready/i);
@@ -137,7 +137,7 @@ test.describe('states and processing', () => {
   test('stale output cannot be copied or downloaded after an edit', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await open(page, '?debounce=50');
-    await switchSetting(page, 'Auto-process on input', false);
+    await switchSetting(page, 'Update as you type', false);
     await setInput(page, 'one   two');
     await btn(page, /Process/).click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
@@ -254,9 +254,9 @@ test.describe('input handling', () => {
     await wrap.click();
     await expect(wrap).toHaveAttribute('aria-pressed', 'true');
     await showOutput(page);
-    const expand = btn(page, 'Expand');
+    const expand = btn(page, 'Enlarge');
     await expand.click();
-    await expect(btn(page, 'Collapse')).toHaveAttribute('aria-pressed', 'true');
+    await expect(btn(page, 'Shrink')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('oversized input above the soft limit pauses auto-processing until Process is pressed', async ({
@@ -264,7 +264,7 @@ test.describe('input handling', () => {
   }) => {
     await open(page, '?debounce=50&soft=40');
     await setInput(page, 'x'.repeat(100));
-    await expect(page.getByText(/Automatic processing is paused/)).toBeVisible();
+    await expect(page.getByText(/too large to update as you type/)).toBeVisible();
     await btn(page, /Process/).click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   });

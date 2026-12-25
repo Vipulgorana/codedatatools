@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste JSON into Input JSON, or upload a .json file.
   - Name the root element and the list items, and choose the XML declaration and whether @ keys become attributes.
-  - Select Convert to XML, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The XML appears on the right. A document above 512 KiB is converted when you select Convert to XML.
   - Read any notice about renamed keys, then copy or download the XML.
 examples:
   - title: Text that needs escaping, and a list
@@ -50,33 +50,33 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: INPUT_INVALID_UNICODE
-    description: 'Input contains a broken (unpaired) UTF-16 surrogate.'
+    description: 'The text contains half of a character (an unpaired surrogate).'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains invalid UTF-8 bytes.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'There is an unexpected character or a special space outside a string.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before completing a value, object, or array.'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_TRAILING_COMMA
-    description: 'Trailing comma directly before } or ].'
+    description: 'There is a comma right before } or ].'
   - code: JSON_MISSING_COMMA
-    description: 'Missing comma between array items or object entries.'
+    description: 'A comma is missing between two items or entries.'
   - code: JSON_MISSING_COLON
-    description: 'Missing colon after an object key.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must use double quotes.'
+    description: 'A key has no double quotes around it.'
   - code: JSON_INVALID_NUMBER
     description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Invalid backslash escape sequence.'
+    description: 'A backslash is followed by a character that JSON does not allow there.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped control character (U+0000–U+001F) inside quotes.'
+    description: 'A string contains a real line break or tab. Write \n or \t instead.'
   - code: JSON_UNTERMINATED_STRING
     description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON forbids // and /* ... */ comments.'
+    description: 'JSON has no comments. Remove them.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra content after the first complete JSON root value.'
+    description: 'There is more text after the end of the JSON value.'
 faq:
   - question: Can I convert the XML back to the same JSON?
     answer: 'Not exactly. 42 and "42" are written the same way, and so are null and an empty string. A list with one item cannot be told apart from an object with a key named item without extra rules.'
@@ -113,12 +113,12 @@ To check a finished document, use the [XML Validator](/xml-validator). For the o
 
 **An `@` key stayed an element.** Its value is an object or a list, and an attribute can only hold simple text.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Generated XML | `20 MiB` |

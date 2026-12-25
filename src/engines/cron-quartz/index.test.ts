@@ -93,7 +93,7 @@ describe('Quartz cron', () => {
 
   it.each([
     ['0 0 12 * * ?', 'At 12:00'],
-    ['0 0/5 14,18 * * ?', 'Every 5 minutes during hour(s) 14,18'],
+    ['0 0/5 14,18 * * ?', 'Every 5 minutes, from 14:00 to 14:59 and 18:00 to 18:59'],
     ['0 15 10 L * ?', 'At 10:15, on the last day of the month'],
     ['0 15 10 LW * ?', 'At 10:15, on the last weekday (Mon–Fri) of the month'],
     ['0 15 10 ? * 6#3', 'At 10:15, on the third Friday of the month'],
@@ -102,17 +102,17 @@ describe('Quartz cron', () => {
       'At 08:00 and 20:00, on Monday, Tuesday, Wednesday, Thursday and Friday',
     ],
     ['* * * ? JAN *', 'Every second, in Jan'],
-    ['0 0 0 1 1 ? 2030-2032', 'At 00:00, on day 1 of the month, in Jan, in the year(s) 2030-2032'],
+    ['0 0 0 1 1 ? 2030-2032', 'At 00:00, on day 1 of the month, in Jan, in 2030-2032'],
   ])('describes %s', (expression, text) => {
     expect(read(expression).description).toBe(text);
   });
 
   it.each([
-    ['0 0 12 * *', 'CRON_INVALID_FIELD_COUNT', /found 5.*Standard cron/],
+    ['0 0 12 * *', 'CRON_INVALID_FIELD_COUNT', /has 5.*Standard cron/],
     ['0 0 12 * * *', 'CRON_INVALID_FIELD', /needs \?/],
     ['0 0 12 ? * ?', 'CRON_INVALID_FIELD', /Only one/],
-    ['0 0 24 * * ?', 'CRON_INVALID_FIELD', /hour field \(expected 0–23\)/],
-    ['0 0 12 ? * 0', 'CRON_INVALID_FIELD', /expected 1–7/],
+    ['0 0 24 * * ?', 'CRON_INVALID_FIELD', /hour field, which goes from 0 to 23/],
+    ['0 0 12 ? * 0', 'CRON_INVALID_FIELD', /from 1 to 7/],
     ['0 0 12 ? * 6#6', 'CRON_INVALID_FIELD', /1 to 5/],
     ['0 0 12 1,L * ?', 'CRON_INVALID_FIELD', /list or range/],
     ['0 0/0 12 * * ?', 'CRON_INVALID_FIELD', /step/],

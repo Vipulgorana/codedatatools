@@ -48,14 +48,14 @@ export function generateRandomStrings(
     return {
       ok: false,
       code: 'RANDOM_STRING_INVALID_LENGTH',
-      message: `Length must be an integer between ${RANDOM_STRING_MIN_LENGTH} and ${RANDOM_STRING_MAX_LENGTH}.`,
+      message: `Enter a length from ${RANDOM_STRING_MIN_LENGTH} to ${RANDOM_STRING_MAX_LENGTH}.`,
     };
   }
   if (!Number.isInteger(count) || count < 1 || count > RANDOM_STRING_MAX_COUNT) {
     return {
       ok: false,
       code: 'RANDOM_STRING_INVALID_COUNT',
-      message: `Count must be an integer between 1 and ${RANDOM_STRING_MAX_COUNT}.`,
+      message: `Enter a number of strings from 1 to ${RANDOM_STRING_MAX_COUNT}.`,
     };
   }
 
@@ -69,7 +69,7 @@ export function generateRandomStrings(
     return {
       ok: false,
       code: 'EMPTY_CHARSET',
-      message: 'Custom character set cannot be empty.',
+      message: 'Enter the characters to choose from.',
     };
   }
 

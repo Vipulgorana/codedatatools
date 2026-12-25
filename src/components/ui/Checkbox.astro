@@ -8,7 +8,7 @@ import type { HTMLAttributes } from 'astro/types';
 type Props = {
   id: string;
   label: string;
-  /** "boxed" matches the Stitch "Auto-process on input" control. */
+  /** "boxed" matches the Stitch "Update as you type" control. */
   boxed?: boolean;
   class?: string;
 } & Omit<HTMLAttributes<'input'>, 'id' | 'class' | 'type'>;

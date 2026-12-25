@@ -9,7 +9,7 @@ export function JsonToXml({ name, sample, slug }: { name: string; sample: string
     toolName: name,
     limits: xmlTool.limits,
     inputLabel: 'Input JSON',
-    outputLabel: 'XML output',
+    outputLabel: 'XML',
     language: 'json',
     outputLanguage: 'plain',
     sampleInput: sample,
@@ -21,8 +21,8 @@ export function JsonToXml({ name, sample, slug }: { name: string; sample: string
     downloadUploadedSuffix: '.xml',
     downloadMime: 'application/xml;charset=utf-8',
     accept: '.json,application/json,text/plain',
-    inputPlaceholder: 'Paste JSON to convert to XML 1.0, or drop a .json file',
-    outputPlaceholder: 'XML output will appear here.',
+    inputPlaceholder: 'Paste JSON, or drop a .json file',
+    outputPlaceholder: 'XML will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

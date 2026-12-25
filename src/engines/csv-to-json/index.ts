@@ -132,7 +132,7 @@ export function* readRecords(
           if (next !== sepCode && next !== 10 && next !== 13) {
             throw new CsvSyntaxError(
               'CSV_TEXT_AFTER_QUOTE',
-              'Unexpected text after a closing quote. Double any quote inside a quoted field ("").',
+              'There is text after a closing quote. Write a quote inside a quoted field twice ("").',
               i,
             );
           }
@@ -266,13 +266,17 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
   if (utf8ByteLength(input) > CSV_INPUT_HARD_BYTES) {
     return fail(
       'INPUT_TOO_LARGE',
-      `Input exceeds the ${formatBytes(CSV_INPUT_HARD_BYTES)} limit.`,
+      `The file is larger than the ${formatBytes(CSV_INPUT_HARD_BYTES)} limit.`,
       0,
     );
   }
   const lone = firstLoneSurrogateOffset(input);
   if (lone >= 0) {
-    return fail('INPUT_INVALID_UNICODE', 'Input contains an unpaired UTF-16 surrogate.', lone);
+    return fail(
+      'INPUT_INVALID_UNICODE',
+      'The text contains half of a character (an unpaired surrogate).',
+      lone,
+    );
   }
 
   const diagnostics: Diagnostic[] = [];
@@ -290,7 +294,7 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
       at(
         'info',
         'CSV_DELIMITER_DETECTED',
-        `Read the input as ${DELIMITER_NAMES[sep] ?? sep}-separated. Choose another Delimiter if that is wrong.`,
+        `This was read as ${DELIMITER_NAMES[sep] ?? sep}-separated text. If that is wrong, choose another delimiter.`,
         start,
       ),
     );
@@ -411,7 +415,7 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
       if (outputBytes > CSV_JSON_MAX_OUTPUT_BYTES) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `JSON output exceeds the ${formatBytes(CSV_JSON_MAX_OUTPUT_BYTES)} limit.`,
+          `The JSON would be larger than ${formatBytes(CSV_JSON_MAX_OUTPUT_BYTES)}.`,
           offset,
         );
       }
@@ -423,7 +427,7 @@ export const engine: Engine<CsvToJsonOptions | undefined> = (input, options, ctx
   }
 
   if (recordCount === 0) {
-    return fail('CSV_NO_RECORDS', 'Input has no CSV rows, only blank lines.', 0);
+    return fail('CSV_NO_RECORDS', 'There are only blank lines here.', 0);
   }
   if (conflict !== undefined) {
     diagnostics.push(

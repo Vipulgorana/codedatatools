@@ -11,7 +11,7 @@ definition: |-
   JavaScript and many APIs count milliseconds instead. The converter works out which one you have, and you can override it.
 steps:
   - Enter a number or a date, or select Now. For several, put each on its own line.
-  - Leave Input interpretation on Auto unless the guess is wrong.
+  - Leave Read the input as on Detect unless the guess is wrong.
   - Choose a time zone. To get the first or last moment of that day, change Time of day.
   - Copy the field you need, or all of them. With several lines you get a table, and each column has its own Copy button.
 examples:
@@ -32,21 +32,21 @@ examples:
     shown: '1700000000123456, shown in UTC'
     note: 'A sixteen-digit value is read as microseconds. All six decimals are kept in the ISO 8601 line.'
 options:
-  - name: Input interpretation
+  - name: Read the input as
     description: Auto, Seconds, Milliseconds, Microseconds or Date. Auto treats numbers of at least 100,000,000,000 as milliseconds and numbers of at least 100,000,000,000,000 as microseconds. It decides for each line separately.
-  - name: Target timezone
+  - name: Time zone
     description: UTC, your local zone or any other zone that your browser knows. Type a city or region to find it.
   - name: Time of day
     description: As entered, Start of day or End of day. The day is the one in the target timezone.
 errorReference:
   - code: TIMESTAMP_EMPTY_INPUT
-    description: 'Enter a Unix timestamp or date string to convert.'
+    description: 'The field is empty.'
   - code: TIMESTAMP_INVALID_FORMAT
-    description: 'Input could not be parsed under the selected unit or standard date parser.'
+    description: 'The text is not a date or a number that fits the choice under Read the input as.'
   - code: TIMESTAMP_OUT_OF_RANGE
-    description: 'Value exceeds JavaScript Date range (±8,640,000,000,000,000 milliseconds around 1970).'
+    description: 'The date is more than 271,821 years from 1970, which is as far as JavaScript dates go.'
   - code: TIMESTAMP_INVALID_TIMEZONE
-    description: 'Selected timezone is not a recognized IANA identifier.'
+    description: 'The time zone name is unknown.'
   - code: TIMESTAMP_TOO_MANY_LINES
     description: 'More than 1,000 lines were entered. Convert them in parts.'
   - code: INPUT_TOO_LARGE
@@ -83,7 +83,7 @@ To see the times inside a token, use the [JWT Decoder](/jwt-decoder). For schedu
 
 ## Start and end of day
 
-A day starts at a different moment in each zone, so set **Target timezone** first. A date without a time, such as `2026-03-08`, means that day in the target zone. Anything else is a moment, and the converter uses the day it falls on there.
+A day starts at a different moment in each zone, so set **Time zone** first. A date without a time, such as `2026-03-08`, means that day in the target zone. Anything else is a moment, and the converter uses the day it falls on there.
 
 When the clocks change, a day has 23 or 25 hours. In New York, 8 March 2026 runs from `1772946000` to `1773028799`, which is 23 hours. Adding 86,400 seconds to the start would land an hour into the next day.
 
@@ -95,6 +95,6 @@ When the clocks change, a day has 23 or 25 hours. In New York, 8 March 2026 runs
 
 **Off by a few hours.** The input had no zone. Add `Z` or an offset.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can convert 1,000 lines at a time. Values can be up to `8.64e15` milliseconds either side of 1970, which is the range of JavaScript dates. Conversion happens in your browser with its own time zone data, and nothing is sent to our servers.

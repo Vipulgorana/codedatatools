@@ -56,6 +56,6 @@ review:
 
 **A scan gives one image for each page.** That's correct. The whole page is a photo.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can add up to `20` PDFs of `100 MB` each. An image that is used on several pages is saved once. The files are opened on your device and are not sent to our servers. Photos may still contain a GPS position or the name of the camera.

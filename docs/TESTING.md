@@ -644,3 +644,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Browser:** `tests/e2e-encoding/pdf-tools.spec.ts` uses all eighteen tools under the production headers and reads the saved files; axe in both themes.
 - **By hand:** 162 PDF files from public packages were tried. 143 were rebuilt, reordered and merged, then drawn with PDFium before and after: no difference on the pages compared. Five damaged files were refused. The same files were numbered, marked, flattened and put on sheets. Flattened files looked like the originals except for the arrows of dropdown lists, and one form in which a white field box covers a text that PDFium shows.
 - **Not covered:** Adobe Acrobat, real phones, files signed with a certificate, and files near the size limit.
+
+## 61. Tools that update as you type (2026-12-24)
+
+- **Default:** `formatter.spec.ts`, `review.spec.ts` and the suites of the other tools check that the switch is on at the first visit and that nothing is stored before it is changed.
+- **Outdated results:** the accessibility tests and the tests of outdated output turn the switch off first (`startManual`). They still check that an outdated result cannot be copied or downloaded.

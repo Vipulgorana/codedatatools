@@ -98,6 +98,6 @@ For an app icon, start from an SVG if you have one. [SVG to PNG](/svg-to-png) ca
 
 **A photo that was on its side now stands upright, or the other way round.** Phones store the rotation as a note in the file. The page applies it, and the new file no longer needs the note.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can add up to `30` images of `50 MB` and 50 million pixels each. A result can have the same number of pixels, with sides of up to 16,384. Everything happens in your browser, so the images are not sent to our servers. The new files don't contain the camera details or GPS position of the original.

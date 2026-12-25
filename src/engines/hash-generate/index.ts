@@ -82,7 +82,7 @@ export const engine: Engine<HashOptions | undefined> = (input, options) => {
             severity: 'error',
             code: 'INPUT_INVALID_UNICODE',
             message:
-              'Input contains an unpaired UTF-16 surrogate, which has no UTF-8 bytes to hash.',
+              'The text contains half of a character (an unpaired surrogate), so it cannot be hashed.',
             ...textLocation(input, lone),
           },
         ],
@@ -97,7 +97,7 @@ export const engine: Engine<HashOptions | undefined> = (input, options) => {
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input exceeds the ${formatBytes(HASH_HARD_BYTES)} limit.`,
+          message: `The input is larger than the ${formatBytes(HASH_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

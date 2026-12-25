@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the value into Input Base64, or upload a .b64 or .txt file.
   - For a value wrapped over several lines, turn on Ignore whitespace.
-  - Select Decode Base64, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Read the text as it appears. Input above 512 KiB waits until you select Decode Base64.
   - Copy the text, or download the bytes.
 examples:
   - title: A small JSON value
@@ -26,23 +26,23 @@ options:
     description: On by default. Accepts - and _ and a missing = at the end.
   - name: Ignore whitespace
     description: Off by default. Skips spaces and line breaks, such as in email attachments.
-  - name: Auto-process on input
-    description: Off on first visit. Decodes shortly after you stop typing.
+  - name: Update as you type
+    description: Decodes shortly after you stop typing.
 errorReference:
   - code: BASE64_EMPTY_INPUT
-    description: 'Input is empty. Provide valid Base64 or Base64URL data.'
+    description: 'There is nothing to decode.'
   - code: BASE64_WHITESPACE_NOT_ALLOWED
-    description: 'Whitespace was found while strict mode is active. Turn on Ignore whitespace for wrapped input.'
+    description: 'There is a space or line break in the text. Turn on Ignore whitespace.'
   - code: BASE64_INVALID_CHARACTER
-    description: 'Input contains a character outside the active Base64 alphabet.'
+    description: 'A character is not part of Base64. The message shows which one.'
   - code: BASE64_MIXED_ALPHABET
-    description: 'Payload mixes standard (+, /) and URL-safe (-, _) characters.'
+    description: 'The text uses both + or / and - or _. One value has only one of these pairs.'
   - code: BASE64_INVALID_PADDING
-    description: 'Padding "=" appears mid-stream, exceeds two characters, or mismatches data length.'
+    description: 'There are too many = signs, or they stand in the wrong place.'
   - code: BASE64_MISSING_PADDING
-    description: 'Standard Base64 payload is missing required trailing "=" padding.'
+    description: 'The = signs at the end are missing. With Detect URL-safe on, that is accepted.'
   - code: BASE64_INVALID_LENGTH
-    description: 'Trailing block length leaves 6 bits (1 Base64 character), which cannot encode a full byte.'
+    description: 'One character is left over at the end, so part of the text is missing.'
   - code: BASE64_NON_CANONICAL_PADDING
     description: 'Warning. The last character contains extra bits that carry no data. They were ignored.'
   - code: BASE64_BINARY_OUTPUT
@@ -80,18 +80,18 @@ For a three-part token, use the [JWT Decoder](/jwt-decoder). To make Base64 from
 
 ## Decoding troubleshooting
 
-**"Whitespace is not allowed".** Turn on **Ignore whitespace** for wrapped values. If you pasted `Basic dXNl…`, remove the word `Basic` first.
+**"There is a space or line break in the Base64."** Turn on **Ignore whitespace** for wrapped values. If you pasted `Basic dXNl…`, remove the word `Basic` first.
 
-**"Incorrect padding" or "Invalid Base64 length".** Characters were lost in copying. `Zg=` should be `Zg==`.
+**"One character is left over at the end."** Characters were lost in copying. `Zg=` should be `Zg==`, and `Z` alone is not a value at all.
 
 **Mixed alphabets.** A value uses either `+ /` or `- _`. Both together usually means two values were joined.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The value is decoded in your browser and is not sent to our servers. Decoded bytes are never run or shown as a page.

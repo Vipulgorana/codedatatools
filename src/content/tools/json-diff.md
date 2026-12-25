@@ -38,7 +38,7 @@ options:
     description: 'Names or paths, separated by commas. updatedAt leaves out every field with that name. $.meta.id leaves out one field, and $.users[*].token that field in every item. Ignored fields stay visible in gray.'
   - name: Ignore key order (on by default)
     description: 'Turn it off to have moved keys reported as removed and added. JSON itself gives key order no meaning, but a signature or a snapshot test may depend on it.'
-  - name: Auto-compare (off by default)
+  - name: Compare as you type (off by default)
     description: Compares again shortly after you stop typing, and keeps the editors above the result. Above 512 KiB for both documents together it waits for the Compare JSON button.
   - name: Swap sides
     description: Puts the left document on the right and the right one on the left.
@@ -60,31 +60,31 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The two texts together are larger than 10 MiB, so they were not compared.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected character or unsupported space outside string quotes.'
+    description: 'There is a character where a value should start, or a special space from a word processor.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before completing a value, object, or array.'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_TRAILING_COMMA
-    description: 'Trailing comma directly before } or ].'
+    description: 'There is a comma right before } or ].'
   - code: JSON_MISSING_COMMA
-    description: 'Missing comma between array items or object entries.'
+    description: 'A comma is missing between two items or entries.'
   - code: JSON_MISSING_COLON
-    description: 'Missing colon between an object key and its value.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must use double quotes.'
+    description: 'A key has no double quotes around it.'
   - code: JSON_INVALID_NUMBER
     description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Invalid backslash escape sequence.'
+    description: 'A backslash is followed by a character that JSON does not allow there.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped ASCII control character inside a string.'
+    description: 'A string contains a real line break or tab. Write \n or \t instead.'
   - code: JSON_UNTERMINATED_STRING
     description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON forbids comments.'
+    description: 'JSON has no comments. Remove them.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra content after the first complete JSON root value.'
+    description: 'There is more text after the end of the JSON value.'
 faq:
   - question: Is a missing field the same as null?
     answer: 'No. If the field is null on one side and missing on the other, it is listed as added or removed. Many APIs treat the two differently, for example "clear this value" and "leave it alone" in a PATCH request.'
@@ -136,18 +136,18 @@ If a key occurs twice in one object, the second one is compared separately and a
 
 **Nearly every array item is marked as changed.** An item was added or removed near the start, and all later positions moved. Set **Lists** to **By a field** or **In any order**.
 
-**"Expected a complete JSON value."** One side ends too early, often because the copy was cut off. The title of the message names the side, line and column, and a button takes you there. For common mistakes such as trailing commas, try [JSON Repair](/json-repair).
+**"The text ends before the JSON is complete."** One side ends too early, often because the copy was cut off. The title of the message names the side, line and column, and a button takes you there. For common mistakes such as trailing commas, try [JSON Repair](/json-repair).
 
 **Numbers look equal but are listed.** One side has `10.0` and the other `10`. Switch Numbers to **Numeric value**.
 
 **No differences, although the files are not identical.** The files differ only in spacing, key order or escapes such as `\u00e9` for `é`. The data is the same.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` for both documents together |
-| Automatic processing | Up to `512 KiB` for both together |
+| Updates as you type | Up to `512 KiB` for both together |
 | Values per document | `200,000` |
 | Nesting | `1,000` levels |
 | List of differences | The first `25,000`, with a warning. The counts are complete |

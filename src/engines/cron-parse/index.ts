@@ -114,7 +114,7 @@ function parseCronField(
     return {
       ok: false,
       code: 'CRON_UNSUPPORTED_DIALECT',
-      message: `Unsupported Quartz token in ${label} field ("${raw}"). Standard cron has no ?, L, W or #. Choose Quartz under Syntax for these.`,
+      message: `"${raw}" in the ${label} field: standard cron has no ?, L, W or #. Choose Quartz under Syntax for these.`,
     };
   }
 
@@ -126,7 +126,7 @@ function parseCronField(
       return {
         ok: false,
         code: 'CRON_INVALID_FIELD',
-        message: `Empty list item in ${label} field ("${raw}").`,
+        message: `The list "${raw}" in the ${label} field has a comma with nothing next to it.`,
       };
     }
 
@@ -135,7 +135,7 @@ function parseCronField(
       return {
         ok: false,
         code: 'CRON_INVALID_FIELD',
-        message: `Multiple "/" step separators in ${label} field ("${part}").`,
+        message: `"${part}" in the ${label} field has more than one /.`,
       };
     }
     const base = slashParts[0] ?? '';
@@ -146,7 +146,7 @@ function parseCronField(
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
-          message: `Invalid step "${stepStr}" in ${label} field.`,
+          message: `"${stepStr}" is not a step for the ${label} field. Put a whole number after the /.`,
         };
       }
       step = Number.parseInt(stepStr, 10);
@@ -154,7 +154,7 @@ function parseCronField(
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
-          message: `Step in ${label} field must be >= 1.`,
+          message: `The step in the ${label} field must be 1 or more.`,
         };
       }
     }
@@ -170,7 +170,7 @@ function parseCronField(
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
-          message: `Invalid range "${base}" in ${label} field.`,
+          message: `"${base}" is not a range that the ${label} field accepts.`,
         };
       }
       let a = parseFieldAtom(bounds[0], min, max, names, isDow);
@@ -179,7 +179,7 @@ function parseCronField(
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
-          message: `Value out of range [${min}..${max}] in ${label} field ("${base}").`,
+          message: `"${base}" does not fit the ${label} field, which goes from ${min} to ${max}.`,
         };
       }
       // Sunday may end a range as 7 (5-7) or by name (FRI-SUN); 0-7 is the whole week.
@@ -191,7 +191,7 @@ function parseCronField(
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
-          message: `Descending or wrap-around range "${base}" in ${label} field is invalid.`,
+          message: `The range "${base}" in the ${label} field runs backwards. Write it as two parts with a comma.`,
         };
       }
       rangeStart = a;
@@ -202,7 +202,7 @@ function parseCronField(
         return {
           ok: false,
           code: 'CRON_INVALID_FIELD',
-          message: `Invalid value "${base}" in ${label} field (expected ${min}–${max}).`,
+          message: `"${base}" does not fit the ${label} field, which goes from ${min} to ${max}.`,
         };
       }
       rangeStart = single;
@@ -215,6 +215,37 @@ function parseCronField(
   }
 
   return { ok: true, values: [...set].sort((a, b) => a - b), wildcard };
+}
+
+const clock = (hour: number, minute: number) =>
+  `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+function listInWords(items: readonly (string | number)[]): string {
+  return items.length < 2
+    ? String(items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+/** "from 09:00 to 17:59", "from 09:00 to 09:59 and 14:00 to 14:59" or a list of hours. */
+export function hoursInWords(hours: readonly number[]): string {
+  const ranges: [number, number][] = [];
+  for (const hour of hours) {
+    const last = ranges.at(-1);
+    if (last && hour === last[1] + 1) last[1] = hour;
+    else ranges.push([hour, hour]);
+  }
+  if (ranges.length > 2) return `in the hours ${listInWords(hours)}`;
+  return `from ${ranges.map(([from, to]) => `${clock(from, 0)} to ${clock(to, 59)}`).join(' and ')}`;
+}
+
+export function minutesInWords(minutes: readonly number[]): string {
+  return `minute${minutes.length === 1 ? '' : 's'} ${listInWords(minutes)}`;
+}
+
+/** "day 1", "days 1 and 15" or "days 1, 3, 5, 7, …". */
+function daysInWords(days: readonly number[]): string {
+  if (days.length > 6) return `days ${days.slice(0, 4).join(', ')}, …`;
+  return `day${days.length === 1 ? '' : 's'} ${listInWords(days)}`;
 }
 
 function describeSchedule(fields: readonly CronFieldBreakdown[], posixOr: boolean): string {
@@ -243,28 +274,28 @@ function describeSchedule(fields: readonly CronFieldBreakdown[], posixOr: boolea
     if (minF.raw.startsWith('*/')) {
       return hourF.wildcard
         ? `Every ${minF.raw.slice(2)} minutes`
-        : `Every ${minF.raw.slice(2)} minutes during hour(s) ${hourF.raw}`;
+        : `Every ${minF.raw.slice(2)} minutes, ${hoursInWords(hourF.values)}`;
     }
     if (minF.values.length === 1 && hourF.wildcard) {
-      return `At minute :${String(minF.values[0]).padStart(2, '0')} of every hour`;
+      return `At ${minutesInWords(minF.values)} of every hour`;
     }
     if (minF.values.length === 1 && hourF.values.length === 1) {
       return `At ${String(hourF.values[0]).padStart(2, '0')}:${String(minF.values[0]).padStart(2, '0')}`;
     }
-    return `At minute(s) ${minF.raw} during hour(s) ${hourF.raw}`;
+    return `At ${minutesInWords(minF.values)}, ${hoursInWords(hourF.values)}`;
   })();
 
   const dayStr = (() => {
     if (domF.wildcard && dowF.wildcard) return '';
-    if (!domF.wildcard && dowF.wildcard) return `on day ${domF.raw} of month`;
+    if (!domF.wildcard && dowF.wildcard) return `on ${daysInWords(domF.values)} of the month`;
     if (domF.wildcard && !dowF.wildcard) {
       const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
       return `on ${label}`;
     }
     const label = dowF.values.map((d) => dowNames[d] ?? String(d)).join(', ');
     return posixOr
-      ? `on day ${domF.raw} of month OR on ${label} (POSIX union)`
-      : `on day ${domF.raw} of month AND on ${label} (both must match)`;
+      ? `on ${daysInWords(domF.values)} of the month and also on ${label}`
+      : `on ${daysInWords(domF.values)} of the month if it is ${label}`;
   })();
 
   const monthStr = monF.wildcard
@@ -377,7 +408,8 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'CRON_EMPTY_INPUT',
-          message: 'Enter a 5-field POSIX cron expression (e.g. "*/15 9-17 * * 1-5" or "@daily").',
+          message:
+            'Enter a cron expression with 5 fields, such as "*/15 9-17 * * 1-5", or a shortcut such as "@daily".',
           line: 1,
           column: 1,
           offset: 0,
@@ -392,7 +424,7 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: 'Cron expression must be 256 characters or fewer.',
+          message: 'The expression is longer than 256 characters.',
           line: 1,
           column: 1,
           offset: 0,
@@ -409,7 +441,7 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'CRON_UNSUPPORTED_DIALECT',
-          message: `Unsupported cron shortcut "${raw}". Supported shortcuts: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly.`,
+          message: `"${raw}" is not a known shortcut. Use @yearly, @annually, @monthly, @weekly, @daily, @midnight or @hourly.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -426,7 +458,7 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'CRON_UNSUPPORTED_DIALECT',
-          message: `Found ${parts.length} fields (Quartz/AWS style with seconds or year). Choose Quartz under Syntax for these. Standard cron has 5 fields (minute hour day-of-month month day-of-week).`,
+          message: `This has ${parts.length} fields, so it probably has seconds or a year. Choose Quartz under Syntax for these. Standard cron has 5: minute, hour, day of the month, month, day of the week.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -441,7 +473,7 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'CRON_INVALID_FIELD_COUNT',
-          message: `Expected 5 space-separated fields (minute hour day-of-month month day-of-week), found ${parts.length}.`,
+          message: `Standard cron needs 5 fields with spaces between them: minute, hour, day of the month, month, day of the week. This has ${parts.length}.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -548,7 +580,7 @@ export function parseCronExpression(
           {
             severity: 'error',
             code: 'CRON_IMPOSSIBLE_SCHEDULE',
-            message: `Day-of-month ${domRaw} never exists in month(s) ${monRaw}.`,
+            message: `There is no day ${domRaw} in month ${monRaw}, so this never runs.`,
             line: 1,
             column: 1,
             offset: 0,
@@ -567,7 +599,7 @@ export function parseCronExpression(
         {
           severity: 'error',
           code: 'CRON_INVALID_TIMEZONE',
-          message: `Unknown IANA timezone "${zone.unknown}".`,
+          message: `There is no time zone named "${zone.unknown}".`,
           line: 1,
           column: 1,
           offset: 0,
@@ -594,7 +626,7 @@ export function parseCronExpression(
     { id: 'hour', label: 'Hour (0–23)', raw: hRaw, values: fHour.values, wildcard: fHour.wildcard },
     {
       id: 'dayOfMonth',
-      label: 'Day of Month (1–31)',
+      label: 'Day of month (1–31)',
       raw: domRaw,
       values: fDom.values,
       wildcard: fDom.wildcard,
@@ -608,7 +640,7 @@ export function parseCronExpression(
     },
     {
       id: 'dayOfWeek',
-      label: 'Day of Week (0–6, Sun=0)',
+      label: 'Day of week (0–6, Sunday is 0)',
       raw: dowRaw,
       values: fDow.values,
       wildcard: fDow.wildcard,
@@ -655,9 +687,9 @@ export function parseCronExpression(
   const description = describeSchedule(fields, posixOr);
   const note =
     nextRuns.length < count
-      ? `Found ${nextRuns.length} run(s) within the 8-year lookahead window.`
+      ? `Only ${nextRuns.length} ${nextRuns.length === 1 ? 'run' : 'runs'} in the next 8 years.`
       : posixOr
-        ? 'POSIX union active: triggers when day-of-month OR day-of-week matches.'
+        ? 'It runs when either the day of the month or the day of the week matches, not only when both do.'
         : !fDom.wildcard && !fDow.wildcard
           ? 'Both day fields must match, because one of them starts with *. Some schedulers, such as Kubernetes, run on either.'
           : undefined;

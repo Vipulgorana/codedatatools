@@ -68,7 +68,7 @@ const TOOLS: readonly XmlSqlToolSpec[] = [
 
 const SHOTS = Boolean(process.env['CDT_SHOTS_14D']);
 
-test('all six XML and SQL tools work under strict CSP with Data handling anchors, privacy, and XSS inertness', async ({
+test('all six XML and SQL tools work under strict CSP with Limits and privacy anchors, privacy, and XSS inertness', async ({
   page,
 }, info) => {
   test.setTimeout(120_000);
@@ -96,12 +96,12 @@ test('all six XML and SQL tools work under strict CSP with Data handling anchors
       await page.screenshot({ path: `${shotDir}/desktop-light-empty.png` });
     }
 
-    // Valid sample + Data handling target
+    // Valid sample + Limits and privacy target
     await page.getByRole('button', { name: 'Sample', exact: true }).click();
     await page.getByRole('button', { name: tool.action, exact: true }).click();
     await expect(ws).toHaveAttribute('data-status', 'success');
 
-    const dhLink = ws.getByRole('link', { name: 'Data handling', exact: true });
+    const dhLink = ws.getByRole('link', { name: 'Limits and privacy', exact: true });
     await expect(dhLink).toBeVisible();
     const href = await dhLink.getAttribute('href');
     expect(href).toBe('#limits-and-resource-protection');
@@ -135,7 +135,7 @@ test('all six XML and SQL tools work under strict CSP with Data handling anchors
       });
       await page.getByRole('button', { name: tool.action, exact: true }).click();
       await expect(ws).toHaveAttribute('data-status', 'success');
-      await expect(ws).toContainText('simplified');
+      await expect(ws).toContainText('JSON has no place for');
       if (SHOTS && info.project.name === 'chromium') {
         await page.screenshot({ path: `${shotDir}/desktop-light-warning.png` });
       }

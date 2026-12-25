@@ -65,6 +65,6 @@ For a palette, pick the main tone, one light color and one dark color from the s
 
 **The mark is hard to place with a finger.** Tap near the place, connect a keyboard for single steps, or enlarge the picture in your photo app and paste a screenshot.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The page opens one image at a time, up to `50 MB` and 50 million pixels. It keeps your last `24` picked colors until you clear them or leave. The picture is not sent to our servers.

@@ -10,9 +10,9 @@ definition: |-
 
   By default the result has no surrounding quotes, ready to paste between quotes that are already in your file.
 steps:
-  - Paste your text into Plain text input, or upload a .txt file.
+  - Paste your text into Text, or upload a .txt file.
   - Turn on Wrap in double quotes if you need a complete string value.
-  - Select Escape JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The escaped text appears as you type. For more than 512 KiB, select Escape JSON.
   - Copy the result and paste it into your JSON.
 examples:
   - title: Quotes and a Windows path
@@ -35,7 +35,7 @@ options:
     description: Writes / as \/. JSON does not require it, but it stops the text </script> from ending a script block in an HTML page.
 errorReference:
   - code: INPUT_UNPAIRED_SURROGATE
-    description: 'Warning. The text contains half of a surrogate pair. It was written as \uXXXX, but other programs may refuse it.'
+    description: 'Warning. The text contains half of a character. It was written as \uXXXX, but other programs may refuse it.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 5 MiB. Escaping can make a text up to 6 times longer.'
 faq:
@@ -77,12 +77,12 @@ Escaping does not make text safe to run. A query that is escaped for JSON can st
 
 To go the other way, use [JSON Unescape](/json-unescape).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 Text above `128 KiB` is escaped in a background thread that you can cancel. A result too large to preview can still be copied or downloaded.

@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the query into Input SQL, or upload a .sql file.
   - Choose Standard SQL, PostgreSQL, MySQL or SQL Server under Dialect.
-  - Select Format SQL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The formatted query appears on the right. A file above 512 KiB is formatted when you select Format SQL.
   - Copy or download the result.
 examples:
   - title: A report query with a join
@@ -30,29 +30,29 @@ options:
     description: UPPERCASE, lowercase or Preserve case. Table names, column names and strings keep their case.
 errorReference:
   - code: SQL_EMPTY_INPUT
-    description: 'Input is empty or contains whitespace only.'
+    description: 'There is nothing here except spaces or line breaks.'
   - code: SQL_UNTERMINATED_STRING
-    description: 'Single-quoted string literal is missing a closing quote.'
+    description: 'A string has no closing quote.'
   - code: SQL_UNTERMINATED_DOLLAR_QUOTE
-    description: 'PostgreSQL dollar-quoted literal ($tag$...$tag$) has no closing tag.'
+    description: 'A PostgreSQL string that starts with $tag$ has no second $tag$.'
   - code: SQL_UNTERMINATED_IDENTIFIER
     description: 'A quoted name has no closing quote, backtick or square bracket.'
   - code: SQL_UNTERMINATED_COMMENT
-    description: 'Block comment /* ... */ is missing closing */ (PostgreSQL and SQL Server allow nested /* ... */).'
+    description: 'A comment starts with /* and never ends. PostgreSQL and SQL Server allow a comment inside a comment, and each needs its own end.'
   - code: SQL_UNBALANCED_PARENS
-    description: 'Unmatched "(" or ")" parenthesis detected.'
+    description: 'A round bracket has no partner.'
   - code: SQL_TOKEN_MISMATCH_INTERNAL
     description: 'The formatted query did not contain the same parts as yours, so it was thrown away. This is a fault in the tool. Please report it.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains invalid UTF-8 bytes.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
     description: 'The query is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
     description: 'Parentheses are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 tokens (words, names, numbers and signs).'
+    description: 'The input has more than 1,500,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
     description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
@@ -101,18 +101,18 @@ To put a formatted query back on one line, use the [SQL Minifier](/sql-minifier)
 
 ## Formatting troubleshooting
 
-**"Unterminated single-quoted string literal."** In standard SQL a quote inside a string is doubled, as in `'it''s'`. If your script uses `\'`, choose MySQL.
+**"This string has no closing quote."** In standard SQL a quote inside a string is doubled, as in `'it''s'`. If your script uses `\'`, choose MySQL.
 
-**Unclosed parenthesis.** The column shown is the opening parenthesis without a partner.
+**A round bracket is never closed.** The column shown is the opening parenthesis without a partner.
 
 **Comments or strings look broken.** The dialect does not match the script. `#` comments and backtick names belong to MySQL, square brackets to SQL Server.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Parenthesis depth | `2,500` |
 | Generated SQL | `20 MiB` |

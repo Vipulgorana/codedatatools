@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../e2e/fixtures';
 import { PUBLISHED_COUNT } from '../support/catalogue';
+import { startManual } from '../support/settings';
 
 const TOOLS = readdirSync('src/registry/tools').flatMap((f) => {
   const src = readFileSync(`src/registry/tools/${f}`, 'utf8');
@@ -51,6 +52,9 @@ const FORM_ONLY = new Set([
 
 // Axe must measure settled colours, not a theme transition in progress.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+// Edits after a run must leave the result out of date instead of updating it.
+test.beforeEach(({ page }) => startManual(page));
 
 const workspace = (page: Page) => page.locator('[data-workspace]');
 const mainAction = (page: Page) => workspace(page).locator('[data-action="process"]');
@@ -232,7 +236,9 @@ test('JSON Viewer: nesting is visible and the tree stays reachable while filtere
   await expect(page.locator('[role="treeitem"][tabindex="0"]')).toHaveCount(1);
 
   await page.getByLabel('Filter JSON tree').fill('no such key');
-  await expect(page.getByRole('status').filter({ hasText: 'No match' })).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Nothing matches the filter' }),
+  ).toBeVisible();
 });
 
 test('results that are out of date cannot be exported', async ({ page }) => {
@@ -255,7 +261,7 @@ test('results that are out of date cannot be exported', async ({ page }) => {
 
 test('text diff does not show insertions by colour alone', async ({ page }) => {
   await runSample(page, 'text-diff');
-  await page.getByLabel('Granularity', { exact: true }).selectOption('word');
+  await page.getByLabel('Compare by', { exact: true }).selectOption('word');
   await expect(page.locator('ins').first()).toHaveCSS('text-decoration-line', 'underline');
   await expect(page.locator('del').first()).toHaveCSS('text-decoration-line', 'line-through');
 });
@@ -286,8 +292,8 @@ test('forced colors: selected and pressed states, focus and the error line stay 
   expect(await background('[aria-pressed="true"]')).not.toBe(
     await background('[aria-pressed="false"]'),
   );
-  await page.getByLabel(/^Replacement template/).focus();
-  await expect(page.getByLabel(/^Replacement template/)).toHaveCSS('outline-style', 'solid');
+  await page.getByLabel(/^Replace with/).focus();
+  await expect(page.getByLabel(/^Replace with/)).toHaveCSS('outline-style', 'solid');
   await page.locator('#cdt-regex-pattern').focus();
   await expect(page.locator('div:has(> #cdt-regex-pattern)')).toHaveCSS('outline-style', 'solid');
 

@@ -8,7 +8,7 @@ definition: |-
   This tool copies every key, string and number as you typed it. It does not rebuild the document with JSON.parse and JSON.stringify, so a long ID such as 90071992547409931 is not rounded and 49.90 does not turn into 49.9.
 steps:
   - Paste your JSON into Input JSON, drop a file on the editor, or choose Upload for a .json file.
-  - Select Minify JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The result appears by itself. Only above 1 MiB do you have to select Minify JSON.
   - If there is an error, use the Jump to line button to go to it. A valid document shows the bytes saved in the status bar.
   - Select Copy, or Download to save the result as minified.json.
 examples:
@@ -34,35 +34,35 @@ errorReference:
   - code: JSON_TRAILING_COMMA
     description: 'A comma stands right before } or ]. Delete it yourself or select Remove trailing comma in the error message, which you can undo.'
   - code: JSON_MISSING_COMMA
-    description: 'Missing , between array items or object members, or an unexpected token after a value.'
+    description: 'A comma is missing between two entries, or something else follows a value.'
   - code: JSON_MISSING_COLON
-    description: 'Missing : between an object member name and its value.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must be double-quoted strings ("key"). Wrap unquoted or single-quoted keys in double quotes.'
+    description: 'A key has single quotes or none. JSON needs double quotes.'
   - code: JSON_INVALID_NUMBER
-    description: 'Non-RFC 8259 number syntax. Remove leading + (use 1 instead of +1) or redundant leading zeros (use 1 instead of 01), add a leading zero to bare decimals (use 0.5 instead of .5), convert hex numbers like 0x10 to decimal (16) or strings, and replace NaN/Infinity with null or quoted strings depending on your schema.'
+    description: 'The number is written in a way JSON does not know. Write 1 instead of +1 or 01, and 0.5 instead of .5. Turn 0x10 into 16, and NaN or Infinity into null or a string, whichever your program expects.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Unsupported backslash sequence in a string. Escape literal backslashes as \\ and limit escapes to \", \\, \/, \b, \f, \n, \r, \t or \uXXXX (four hex digits).'
+    description: 'A backslash is followed by the wrong character. Allowed are \", \\, \/, \b, \f, \n, \r, \t and \uXXXX with four hex digits. A plain backslash is written \\.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped U+0000–U+001F control character inside a string. Replace raw newlines, tabs or control bytes with \n, \t or \u00XX.'
+    description: 'A string contains a real line break, tab or other control character. Write it as \n, \t or \u00XX.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'Missing closing " before the end of input.'
+    description: 'A string has no closing quote.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before completing a value, object } or array ].'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'JSON has no // or /* ... */ comments. Remove them before minifying.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'There is an unexpected character or a special space (such as U+00A0 or U+2028) outside a string.'
   - code: JSON_TRAILING_CONTENT
-    description: 'More than one root JSON value was supplied. Files with one value per line (JSON Lines, NDJSON) are accepted.'
+    description: 'There is more than one JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line (JSON Lines). Each record is minified and stays on its own line.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. The same key appears twice in one object. Both entries are kept, in the same order.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode. Delete it, or write it as \uXXXX.'
+    description: 'The text contains half of a character. Delete it, or write it as \uXXXX.'
   - code: INPUT_INVALID_UTF8
-    description: 'Uploaded file contains invalid UTF-8 bytes (exact byte offset reported). Re-save or convert the file to valid UTF-8 before uploading.'
+    description: 'The file is not UTF-8 text. The message names the first wrong byte. Save the file as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 20 MiB. Split it into smaller files first.'
   - code: INPUT_TOO_DEEP
@@ -128,7 +128,7 @@ This gives "Remove the trailing comma." at line 3. JavaScript allows that comma 
 
 <pre tabindex="0"><code>{"logDir": "C:\data\logs"}</code></pre>
 
-The message is "Invalid JSON escape.", because `\d` is not one of the escapes JSON defines. Double each backslash:
+The message starts with "JSON does not know this escape", because `\d` is not one of the escapes JSON defines. Double each backslash:
 
 <pre tabindex="0"><code>{"logDir": "C:\\data\\logs"}</code></pre>
 
@@ -147,10 +147,10 @@ Log exports often put one object on each line. This format is called JSON Lines 
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Output preview | Up to `1 MiB`. Copy and Download still give you everything |
 | Nesting | `100,000` levels |
 
 Input above `256 KiB` is handled in a background thread that you can cancel, with a limit of `30 s`. Above one million characters, syntax colors and undo are switched off to save memory.
 
-Minifying happens in your browser, and your JSON is not sent to our servers or saved by the site. The page does remember whether you switched on **Auto-process on input**. The [Privacy Policy](/privacy) covers the rest.
+Minifying happens in your browser, and your JSON is not sent to our servers or saved by the site. The page does remember whether you switched on **Update as you type**. The [Privacy Policy](/privacy) covers the rest.

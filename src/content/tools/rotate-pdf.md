@@ -60,6 +60,6 @@ review:
 
 **A signed file lost its signature.** Turning a page changes the file, and the signature no longer fits it.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `20` files of `100 MB` each. They're turned in your browser and are not sent to our servers. A locked PDF asks for its password first and is saved without it.

@@ -4,11 +4,9 @@
  * individual row + bulk copy/download, and accessible status/error announcements.
  */
 import { useState } from 'react';
-import { badgeTones, buttonClass } from '../../components/ui/variants';
+import { buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
-import { formatBytes } from '../../workspace/format';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { utf8ByteLength } from '../../workspace/utf8';
 import { useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import {
@@ -124,7 +122,9 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
       setCopiedRow(rowIdx);
       setCopyFeedback(label);
     } catch {
-      setCopyFeedback('Clipboard unavailable in this browser context.');
+      setCopyFeedback(
+        'The browser blocked copying. Select the text and copy it with the keyboard.',
+      );
     }
   }
 
@@ -159,7 +159,6 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
   const optionProps = { options: shown, values, onChange: updateField };
   const hasPanel = isDesktop && shown.length >= PANEL_MIN_OPTIONS;
   const totalText = items.join(config.separator ?? '\n');
-  const totalBytes = items.length > 0 ? utf8ByteLength(totalText) : 0;
 
   return (
     <section
@@ -260,39 +259,24 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
               </p>
             )}
 
-            {(metrics.length > 0 || items.length > 0) && (
-              <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary px-md py-xs text-mono-sm text-on-surface-secondary">
-                <span
-                  className={`rounded-sm border px-xs py-0.5 text-label-sm ${badgeTones.success}`}
-                >
-                  Generated {items.length} item{items.length === 1 ? '' : 's'}
-                </span>
-                <span className="font-mono tabular-nums">{formatBytes(totalBytes)}</span>
-                {metrics.map((m) => (
-                  <span
-                    key={m.label}
-                    className="font-mono tabular-nums"
-                    data-generate-metric={m.label}
-                  >
-                    {m.label}: <strong className="text-on-surface">{m.value}</strong>
-                  </span>
-                ))}
-                {copyFeedback && (
-                  <span className="ml-auto text-label-md text-primary">{copyFeedback}</span>
-                )}
-              </div>
-            )}
-
             <div className="flex flex-1 flex-col bg-editor" data-panel="output">
               <div className="flex items-center justify-between rounded-t-md border-b border-border bg-surface-secondary px-md py-xs">
                 <span className="text-label-md text-on-surface">{config.outputLabel}</span>
-                <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">
-                  {items.length} {items.length === 1 ? 'entry' : 'entries'}
+                <span className="flex flex-wrap gap-x-md text-body-sm text-on-surface-secondary tabular-nums">
+                  {copyFeedback ? (
+                    <span className="text-primary">{copyFeedback}</span>
+                  ) : (
+                    metrics.map((m) => (
+                      <span key={m.label} data-generate-metric={m.label}>
+                        {m.label}: {m.value}
+                      </span>
+                    ))
+                  )}
                 </span>
               </div>
               {items.length === 0 ? (
-                <p className="p-md font-mono text-mono-sm text-on-surface-muted">
-                  Click {config.processLabel} to generate local output.
+                <p className="p-md text-body-sm text-on-surface-muted">
+                  Select {config.processLabel} for new ones.
                 </p>
               ) : (
                 <ul

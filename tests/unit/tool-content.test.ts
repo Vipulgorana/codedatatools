@@ -78,7 +78,7 @@ describe('limits tables', () => {
     const bytes = (n = 0) => (n % 2 ** 20 ? `${n / 1024} KiB` : `${n / 2 ** 20} MiB`);
     const size = row('Input size');
     if (size) expect(size).toBe(bytes(limits?.hardBytes));
-    for (const label of ['Automatic processing', 'Output preview']) {
+    for (const label of ['Updates as you type', 'Output preview']) {
       const value = row(label);
       if (value) expect(value, label).toBe(bytes(limits?.softBytes));
     }

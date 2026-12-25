@@ -429,7 +429,7 @@ export const engine: Engine<JsonToTypeScriptOptions | undefined> = (input, optio
         {
           severity: 'error',
           code: 'OUTPUT_TOO_LARGE',
-          message: `Generated TypeScript exceeds the ${formatBytes(TS_MAX_OUTPUT_BYTES)} limit.`,
+          message: `The TypeScript would be larger than ${formatBytes(TS_MAX_OUTPUT_BYTES)}.`,
           offset: 0,
           line: 1,
           column: 1,
@@ -444,7 +444,7 @@ export const engine: Engine<JsonToTypeScriptOptions | undefined> = (input, optio
       severity: 'info',
       code: 'TS_PRECISION_LOSS_WARNING',
       message:
-        'Integer literal exceeds JavaScript safe-integer precision (±2^53−1). Emitted as TypeScript `number`; use a custom string/bigint parser at runtime if exact precision is needed.',
+        'This whole number is too large for JavaScript to hold exactly. The type says number, but JSON.parse will round the value.',
       ...textLocation(input, bigNumberOffset),
     });
   }

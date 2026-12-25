@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste or upload the schema on the left and the JSON on the right.
   - Leave Version on Auto, or choose the version your own validator uses.
-  - Select Validate, or press Ctrl+Enter (⌘+Enter on a Mac) in either editor.
+  - The errors are listed below while you edit either side. Above 1 MiB, select Validate.
   - Use the JSON line and Schema line buttons next to an error to jump to the value and to the rule.
 examples:
   - title: A signup request with three mistakes
@@ -27,7 +27,7 @@ options:
     description: 'Overrides $schema. The same schema can give different results, because keywords such as items, $ref and exclusiveMinimum changed their meaning.'
   - name: Check formats (on by default)
     description: 'Checks values against format, such as email, date-time, uuid or uri. Since 2019-09 the standard treats format as a note by default, and Ajv needs an extra package for it. Turn this off if your own validator does not check formats.'
-  - name: Auto-validate (off by default)
+  - name: Update as you type
     description: 'Checks again shortly after you stop typing. It pauses for large documents.'
 errorReference:
   - code: SCHEMA_JSON_INVALID
@@ -65,7 +65,7 @@ errorReference:
   - code: INPUT_TOO_LARGE
     description: 'The two documents together are larger than 10 MiB and were not checked.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'Syntax: something stands where a JSON value should be.'
   - code: JSON_UNEXPECTED_END
@@ -142,12 +142,12 @@ If you only need to know whether the text is JSON at all, the [JSON Validator](/
 - The format `idn-hostname` and formats of your own are listed as not checked.
 - Custom vocabularies have no effect, because they need code that a schema cannot contain.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` for both documents together |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Nesting | `200` levels |
 | Values per document | `1,000,000` |
 | Listed errors | The first `200`, and up to `5` for each option of anyOf or oneOf |

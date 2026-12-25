@@ -21,7 +21,7 @@ export function CaseConverter({
     language: 'plain',
     outputLanguage: 'plain',
     sampleInput: sample,
-    processLabel: 'Convert Case',
+    processLabel: 'Convert case',
     processIcon: 'text_fields',
     validLabel: 'Converted text',
     invalidLabel: 'Conversion error',
@@ -29,7 +29,7 @@ export function CaseConverter({
     downloadUploadedSuffix: '.converted.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.txt,.md,.csv,.json,text/plain',
-    inputPlaceholder: 'Paste identifiers or text lines to convert locally…',
+    inputPlaceholder: 'Paste names or sentences, one per line',
     outputPlaceholder: 'Converted text will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [

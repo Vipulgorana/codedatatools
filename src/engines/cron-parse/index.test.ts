@@ -27,7 +27,7 @@ describe('Cron Expression Parser (5-field POSIX)', () => {
     if (unionRes.ok) {
       const d = unionRes.data as CronParseData;
       expect(d.posixOrSemantics).toBe(true);
-      expect(d.note).toContain('POSIX union');
+      expect(d.note).toContain('either the day of the month');
       expect(d.nextRuns).toHaveLength(3);
     }
 

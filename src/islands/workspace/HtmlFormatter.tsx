@@ -29,8 +29,8 @@ export function HtmlFormatter({
     downloadUploadedSuffix: '.formatted.html',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.html,.htm,text/html,text/plain',
-    inputPlaceholder: 'Paste HTML markup to format locally, or drop an .html file',
-    outputPlaceholder: 'Formatted HTML markup will appear here as inert text.',
+    inputPlaceholder: 'Paste HTML, or drop an .html file',
+    outputPlaceholder: 'Formatted HTML will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {
@@ -47,10 +47,10 @@ export function HtmlFormatter({
       {
         type: 'select',
         id: 'wrapWidth',
-        label: 'Attribute wrap width',
+        label: 'Wrap attributes at',
         default: '80',
         choices: [
-          { value: '80', label: '80 characters (default)' },
+          { value: '80', label: '80 characters' },
           { value: '100', label: '100 characters' },
           { value: '120', label: '120 characters' },
           { value: '0', label: 'Single line (no wrap)' },

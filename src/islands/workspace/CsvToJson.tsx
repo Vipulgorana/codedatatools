@@ -9,7 +9,7 @@ export function CsvToJson({ name, sample, slug }: { name: string; sample: string
     toolName: name,
     limits: csvToJsonTool.limits,
     inputLabel: 'Input CSV',
-    outputLabel: 'JSON output',
+    outputLabel: 'JSON',
     language: 'plain',
     outputLanguage: 'json',
     sampleInput: sample,
@@ -22,7 +22,7 @@ export function CsvToJson({ name, sample, slug }: { name: string; sample: string
     downloadMime: 'application/json;charset=utf-8',
     accept: '.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain',
     inputPlaceholder: 'Paste CSV with a header row, or drop a .csv or .tsv file',
-    outputPlaceholder: 'JSON output will appear here.',
+    outputPlaceholder: 'JSON will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

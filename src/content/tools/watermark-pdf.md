@@ -77,6 +77,6 @@ A password from [Protect PDF](/protect-pdf) is another matter. It keeps stranger
 
 **Every page has a different size of text.** The size follows the page. A mix of A4 and receipts gives a mix of sizes.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can add up to `20` files of `100 MB` each. The text and the files are used on your device and are not sent to our servers. The text you type isn't kept for your next visit.

@@ -17,12 +17,12 @@ export function HtmlEntityEncoder({
     toolName: name,
     limits: entityEncoder.limits,
     inputLabel: 'Input text',
-    outputLabel: 'Encoded HTML entities',
+    outputLabel: 'Encoded text',
     language: 'plain',
     outputLanguage: 'plain',
     allowWhitespaceOnly: true,
     sampleInput: sample,
-    processLabel: 'Encode Entities',
+    processLabel: 'Encode entities',
     processIcon: 'web',
     validLabel: 'Encoded entities',
     invalidLabel: 'Invalid Unicode',
@@ -30,8 +30,8 @@ export function HtmlEntityEncoder({
     downloadUploadedSuffix: '.entities.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.txt,.html,.htm,text/plain,text/html',
-    inputPlaceholder: 'Paste text or markup snippets to escape into HTML character references',
-    outputPlaceholder: 'HTML entity encoded text will appear here.',
+    inputPlaceholder: 'Paste text or HTML',
+    outputPlaceholder: 'Encoded text will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {
@@ -48,7 +48,7 @@ export function HtmlEntityEncoder({
       {
         type: 'select',
         id: 'numericFormat',
-        label: 'Numeric fallback base',
+        label: 'Number style',
         default: 'decimal',
         choices: [
           { value: 'decimal', label: 'Decimal (&#128640;)' },

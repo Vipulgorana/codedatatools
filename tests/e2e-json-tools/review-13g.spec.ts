@@ -56,7 +56,7 @@ const TOOLS: readonly ToolAuditDef[] = [
   {
     id: 'json-viewer',
     path: '/json-viewer',
-    action: 'View JSON Tree',
+    action: 'View JSON tree',
     invalidPayload: '{"a":[1,]}',
   },
   { id: 'json-diff', path: '/json-diff', action: 'Compare JSON', invalidPayload: '{"left":"bad"' },
@@ -102,7 +102,7 @@ test('13G: organize light/dark/mobile/error screenshots, check 320-1440px reflow
     });
     await waitForWorkspaceReady(page);
     if (t.id === 'json-diff') {
-      await page.getByRole('button', { name: 'Sample pair' }).click();
+      await page.getByRole('button', { name: 'Sample' }).click();
     } else {
       await page.getByRole('button', { name: 'Sample', exact: true }).click();
     }

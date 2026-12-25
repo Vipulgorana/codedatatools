@@ -77,7 +77,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
     if (parsed.root.items.length === 0) {
       return fail(
         'CSV_UNSUPPORTED_SHAPE',
-        'JSON array is empty. Supply at least one object or a single JSON object.',
+        'The list is empty, so there are no rows to write.',
         parsed.root.offset,
       );
     }
@@ -86,7 +86,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
       if (!item || item.kind !== 'object') {
         return fail(
           'CSV_UNSUPPORTED_SHAPE',
-          `Array item ${idx} is ${item?.kind ?? 'invalid'}; expected a JSON array of objects or a single object.`,
+          `Item ${idx} of the list is not an object but ${item?.kind ?? 'something else'}. Every row needs an object.`,
           item?.offset ?? parsed.root.offset,
         );
       }
@@ -95,7 +95,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
   } else {
     return fail(
       'CSV_UNSUPPORTED_SHAPE',
-      `Top-level ${parsed.root.kind} cannot be represented as table rows. Provide an array of objects or a single object.`,
+      `A ${parsed.root.kind} cannot become a table. Paste a list of objects, or one object.`,
       parsed.root.offset,
     );
   }
@@ -164,7 +164,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
       if (!addColumn(targetCol)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `Column count exceeds the ${CSV_MAX_COLUMNS.toLocaleString('en-US')}-column CSV limit.`,
+          `The table would have more than ${CSV_MAX_COLUMNS.toLocaleString('en-US')} columns.`,
           entry.offset,
         );
       }
@@ -201,7 +201,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
     if (!pushLine(headerCells.join(sep))) {
       return fail(
         'OUTPUT_TOO_LARGE',
-        `CSV output exceeds the ${formatBytes(CSV_MAX_OUTPUT_BYTES)} limit.`,
+        `The CSV would be larger than ${formatBytes(CSV_MAX_OUTPUT_BYTES)}.`,
         0,
       );
     }
@@ -214,7 +214,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
     if (!pushLine(rowCells.join(sep))) {
       return fail(
         'OUTPUT_TOO_LARGE',
-        `CSV output exceeds the ${formatBytes(CSV_MAX_OUTPUT_BYTES)} limit.`,
+        `The CSV would be larger than ${formatBytes(CSV_MAX_OUTPUT_BYTES)}.`,
         rowsInput[r]?.offset ?? 0,
       );
     }
@@ -226,8 +226,8 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
       severity: 'warning',
       code: 'CSV_FORMULA_INJECTION',
       message: protectFormulas
-        ? "Formula-prefix character (=, +, -, @, tab, CR) detected; prefixed leading ' for spreadsheet safety."
-        : 'Cell starts with =, +, -, @, tab, or CR, which spreadsheets may interpret as a formula. Turn on Protect formulas before opening in Excel or Sheets.',
+        ? 'A cell starts with =, +, - or @, which a spreadsheet would run as a formula. An apostrophe was put in front of it.'
+        : 'A cell starts with =, +, - or @, which a spreadsheet may run as a formula. Turn on Protect formulas before you open the file in Excel or Google Sheets.',
       ...textLocation(input, formulaOffset),
     });
   }
