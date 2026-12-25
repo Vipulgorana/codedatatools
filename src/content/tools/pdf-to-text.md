@@ -47,7 +47,7 @@ faq:
     answer: Yes. Word opens TXT files, but the look of the document is gone.
   - question: How do I get a table into Excel?
     answer: Use Keep columns, paste the text into Excel and choose Text to Columns with Fixed width.
-relatedGuideIds: []
+relatedGuideIds: [redact-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

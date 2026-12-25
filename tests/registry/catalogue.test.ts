@@ -85,6 +85,9 @@ const EXPECTED: Record<string, string[]> = {
     'Edit PDF Metadata',
     'Extract Images from PDF',
     'PDF to Text',
+    'Crop PDF',
+    'Sign PDF',
+    'Redact PDF',
   ],
   'generator-tools': [
     'Bcrypt Generator',

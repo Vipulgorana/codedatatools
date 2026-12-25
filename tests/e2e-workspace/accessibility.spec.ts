@@ -46,6 +46,9 @@ const FORM_ONLY = new Set([
   'edit-pdf-metadata',
   'extract-images-from-pdf',
   'pdf-to-text',
+  'crop-pdf',
+  'sign-pdf',
+  'redact-pdf',
   'qr-code-generator',
   'chmod-calculator',
 ]);

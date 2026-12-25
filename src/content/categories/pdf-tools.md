@@ -8,6 +8,7 @@ heading: Which PDF tool do you need?
 | Send only a few pages | [Split PDF](/split-pdf) |
 | Fix the order, turn a page or delete one | [Organize PDF](/organize-pdf) |
 | Turn sideways scans, all at once | [Rotate PDF](/rotate-pdf) |
+| Cut off wide margins | [Crop PDF](/crop-pdf) |
 | Get under the size limit of a form | [Compress PDF](/compress-pdf) |
 | Show a page where PDFs don't open | [PDF to JPG](/pdf-to-jpg) |
 | Turn photos or scans into a PDF | [Images to PDF](/images-to-pdf) |
@@ -18,6 +19,8 @@ heading: Which PDF tool do you need?
 | Print four slides on one sheet, or a booklet | [PDF Pages per Sheet](/pdf-pages-per-sheet) |
 | Send a form that nobody should change by accident | [Flatten PDF](/flatten-pdf) |
 | Take your name out of the file properties | [Edit PDF Metadata](/edit-pdf-metadata) |
+| Sign a form without printing it | [Sign PDF](/sign-pdf) |
+| Hide a name or an account number for good | [Redact PDF](/redact-pdf) |
 | Send a payslip or a contract by email | [Protect PDF](/protect-pdf) |
 | Stop typing the password of your own statements | [Unlock PDF](/unlock-pdf) |
 

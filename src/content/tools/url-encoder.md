@@ -48,6 +48,7 @@ relatedGuideIds:
   - url-encoding
   - escape-html
   - url-length-limit
+  - curl-mistakes
 review:
   status: approved
   reviewer: Founder
