@@ -66,7 +66,9 @@ test('invisible-character: copy, paste and check', async ({ page, context, brows
   if (browserName === 'chromium') {
     await ws.getByLabel('How many').fill('3');
     await ws.getByRole('button', { name: 'Copy Hangul filler' }).click();
-    await field.press('ControlOrMeta+v');
+    await expect(ws).toContainText('Copied 3 × Hangul filler.');
+    // Read instead of pasted: the browser on the CI machine has no clipboard for the keyboard.
+    await field.fill(await page.evaluate(() => navigator.clipboard.readText()));
     await expect(ws.locator('[data-blank-report]')).toContainText('3 × Hangul filler (U+3164)');
   }
   await field.fill('\u00a0');
