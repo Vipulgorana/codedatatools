@@ -24,6 +24,9 @@ const POINTLESS: readonly string[] = [
   'yaml-validator',
 ];
 
+/** Chart Maker draws these charts too, so one entry in the list is enough. */
+const ONE_CHART: readonly string[] = ['pie-chart-maker', 'bar-graph-maker', 'line-graph-maker'];
+
 const TEXT_DIFF = 'text-diff';
 
 export function openTargets(registry: Registry, tool: ToolDefinition): OpenTarget[] {
@@ -38,6 +41,7 @@ export function openTargets(registry: Registry, tool: ToolDefinition): OpenTarge
     TEMPLATES.includes(t.template) &&
     !OWN_POLICY.includes(t.id) &&
     !POINTLESS.includes(t.id) &&
+    !ONE_CHART.includes(t.id) &&
     t.io.input[0] !== 'binary' &&
     (t.id === TEXT_DIFF || t.io.input.some((f) => formats.includes(f)));
   const rank = (t: ToolDefinition): number => {

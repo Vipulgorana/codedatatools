@@ -56,6 +56,8 @@ const tools = defineCollection({
               input: z.string(),
               /** The settings in words, for tools whose example input is `key=value` pairs. */
               shown: z.string().min(1).optional(),
+              /** Settings that differ from the defaults; the note names them. */
+              settings: z.record(z.string(), z.union([z.string(), z.boolean()])).optional(),
               note: z.string().optional(),
             })
             .strict(),

@@ -1,0 +1,267 @@
+/**
+ * Shows a drawing that an engine made (ADR-095): the tree becomes React elements, so text from the
+ * visitor stays text. The same drawing is saved as SVG, or as PNG through a canvas.
+ */
+import {
+  createElement,
+  memo,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+import type { SvgNode } from '../../engines/svg-draw';
+import { MAX_PNG_PIXELS, MAX_PNG_SIDE } from '../../engines/svg-to-png';
+import { loadSvgImage } from './ImagePreview';
+import { Select } from './OptionsBar';
+import { ToolbarButton } from './parts';
+
+export interface Figure {
+  svg: string;
+  tree: SvgNode;
+  /** Invisible areas over the drawing; their <title> is what the pointer shows. */
+  hits: SvgNode[];
+  name: string;
+}
+
+const PLAIN = /^(?:aria|data)-/;
+const camel = (name: string) =>
+  PLAIN.test(name) ? name : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+
+function toElement(node: SvgNode | string, key: number): ReactNode {
+  if (typeof node === 'string') return node;
+  const attrs = Object.entries(node.attrs).map(([k, v]) => [camel(k), v]);
+  return createElement(
+    node.tag,
+    { key, ...Object.fromEntries(attrs) },
+    ...node.children.map(toElement),
+  );
+}
+
+const Marks = memo(function Marks({ tree }: { tree: SvgNode }) {
+  return tree.children
+    .filter((c) => typeof c !== 'string' && c.tag !== 'title')
+    .map((c, i) => toElement(c, i));
+});
+
+const HitAreas = memo(function HitAreas({ hits }: { hits: SvgNode[] }) {
+  return hits.map(({ tag, attrs }, i) =>
+    toElement({ tag, attrs: { ...attrs, 'data-hit': i }, children: [] }, i),
+  );
+});
+
+const hitText = (hit: SvgNode | undefined): string => {
+  const title = hit?.children.find((c) => typeof c !== 'string' && c.tag === 'title');
+  return typeof title === 'object' ? title.children.join('') : '';
+};
+
+/** The drawing itself, with the values under the pointer or finger. */
+export function FigureCanvas({
+  figure,
+  label,
+  zoom,
+}: {
+  figure: Figure;
+  label: string;
+  zoom?: number;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [over, setOver] = useState<{
+    index: number;
+    x: number;
+    y: number;
+    left: boolean;
+    up: boolean;
+  } | null>(null);
+  const { tree, hits } = figure;
+  const width = Number(tree.attrs.width);
+  const height = Number(tree.attrs.height);
+  const text = over ? hitText(hits[over.index]) : '';
+  const guide = over ? hits[over.index]?.attrs : undefined;
+
+  function follow(e: PointerEvent) {
+    const target = e.target instanceof Element ? e.target.closest('[data-hit]') : null;
+    const frame = box.current?.getBoundingClientRect();
+    if (!target || !frame) return setOver(null);
+    const x = e.clientX - frame.left;
+    setOver({
+      index: Number(target.getAttribute('data-hit')),
+      x,
+      y: e.clientY - frame.top,
+      up: e.clientY - frame.top > frame.height / 2,
+      left: x > frame.width / 2,
+    });
+  }
+
+  return (
+    <div
+      ref={box}
+      className={`relative ${zoom ? 'w-max' : 'min-w-[34rem]'}`}
+      onPointerLeave={() => setOver(null)}
+    >
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={label}
+        fontFamily="Arial, Helvetica, sans-serif"
+        className={zoom ? 'block max-w-none' : 'block h-auto w-full'}
+        {...(zoom && { width: width * zoom, height: height * zoom })}
+        onPointerMove={follow}
+        onPointerDown={follow}
+        data-figure
+      >
+        <Marks tree={tree} />
+        {guide?.['data-x'] !== undefined && (
+          <line
+            x1={guide['data-x']}
+            x2={guide['data-x']}
+            y1={guide.y}
+            y2={Number(guide.y) + Number(guide.height)}
+            stroke="#8c8c8c"
+            strokeDasharray="3 3"
+          />
+        )}
+        <HitAreas hits={hits} />
+      </svg>
+      {over && text && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute z-10 max-w-64 rounded-base border border-border-strong bg-surface px-sm py-xs text-body-sm wrap-anywhere whitespace-pre-line text-on-surface shadow-overlay"
+          // Set by script on the element (CSSOM), which the CSP allows.
+          style={{
+            ...(over.up ? { bottom: `calc(100% - ${over.y - 10}px)` } : { top: over.y + 14 }),
+            ...(over.left ? { right: `calc(100% - ${over.x - 10}px)` } : { left: over.x + 14 }),
+          }}
+          data-figure-tip
+        >
+          {text}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const fileName = (name: string) =>
+  name
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'picture';
+
+function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Download and copy buttons for a drawing. */
+export function FigureActions({ figure, ready }: { figure: Figure; ready: boolean }) {
+  const id = useId();
+  const [scale, setScale] = useState(2);
+  const [note, setNote] = useState('');
+  const width = Number(figure.tree.attrs.width);
+  const height = Number(figure.tree.attrs.height);
+  const largest = Math.min(
+    MAX_PNG_SIDE / Math.max(width, height),
+    Math.sqrt(MAX_PNG_PIXELS / (width * height)),
+  );
+  const scales = useMemo(() => {
+    const fits = [1, 2, 3, 4].filter((s) => s <= largest);
+    return fits.length > 0 ? fits : [largest];
+  }, [largest]);
+  const used = scales.includes(scale) ? scale : (scales.at(-1) ?? 1);
+  const pixels = (s: number) =>
+    `${Math.floor(width * s).toLocaleString('en-US')} × ${Math.floor(height * s).toLocaleString('en-US')} px`;
+  const name = fileName(figure.name);
+
+  async function makePng(): Promise<Blob> {
+    const canvas = document.createElement('canvas');
+    try {
+      const image = await loadSvgImage(figure.svg);
+      canvas.width = Math.floor(width * used);
+      canvas.height = Math.floor(height * used);
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('no canvas');
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return await new Promise((resolve, reject) =>
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no PNG'))), 'image/png'),
+      );
+    } finally {
+      canvas.width = canvas.height = 0; // Safari keeps the memory until then
+    }
+  }
+  const savePng = async () => {
+    try {
+      saveBlob(await makePng(), `${name}.png`);
+      setNote(`Downloaded ${name}.png.`);
+    } catch {
+      setNote('Your browser could not make the PNG. Try a smaller size, or SVG.');
+    }
+  };
+  const copyPng = async () => {
+    try {
+      // Safari wants the promise, not the finished picture, or it forgets that a button was pressed.
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': makePng() })]);
+      setNote('Copied the picture.');
+    } catch {
+      setNote('Copying was blocked by the browser. Use Download PNG.');
+    }
+  };
+  const saveSvg = () => {
+    saveBlob(new Blob([figure.svg], { type: 'image/svg+xml' }), `${name}.svg`);
+    setNote(`Downloaded ${name}.svg.`);
+  };
+  const reason = 'the picture is out of date';
+  return (
+    <div className="flex flex-wrap items-center gap-sm">
+      <ToolbarButton
+        icon="download"
+        variant="secondary"
+        onClick={() => void savePng()}
+        disabled={!ready}
+        reason={reason}
+      >
+        Download PNG
+      </ToolbarButton>
+      <ToolbarButton
+        icon="download"
+        variant="secondary"
+        onClick={saveSvg}
+        disabled={!ready}
+        reason={reason}
+      >
+        Download SVG
+      </ToolbarButton>
+      <ToolbarButton
+        icon="content_copy"
+        onClick={() => void copyPng()}
+        disabled={!ready}
+        reason={reason}
+      >
+        Copy PNG
+      </ToolbarButton>
+      <span className="inline-flex max-w-full items-center gap-xs">
+        <label htmlFor={id} className="text-label-md">
+          PNG size
+        </label>
+        <Select id={id} value={used} onChange={(e) => setScale(Number(e.target.value))}>
+          {scales.map((s) => (
+            <option key={s} value={s}>
+              {pixels(s)}
+            </option>
+          ))}
+        </Select>
+      </span>
+      <span role="status" className="text-body-sm text-on-surface-secondary">
+        {note}
+      </span>
+    </div>
+  );
+}

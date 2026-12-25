@@ -72,6 +72,19 @@ export const categories = [
     },
   },
   {
+    id: 'chart-tools',
+    name: 'Chart Tools',
+    icon: 'bar_chart',
+    intro:
+      'Paste a table and get a chart you can put into a report, a slide or a web page. Every picture can be saved as PNG or SVG.',
+    shortDescription: 'Make charts, Venn diagrams and word clouds from your own data.',
+    seo: {
+      title: 'Chart Tools: Make Charts and Diagrams',
+      description:
+        'Turn CSV, Excel, JSON or pasted cells into bar, line, pie and scatter charts, draw Venn diagrams and word clouds, and save them as PNG or SVG.',
+    },
+  },
+  {
     id: 'xml-tools',
     name: 'XML Tools',
     icon: 'code',

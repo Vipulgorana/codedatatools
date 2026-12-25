@@ -142,7 +142,7 @@ describe('ToolDocumentation', () => {
     const entry = await getEntry('tools', 'json-minifier');
     expect(entry).toBeDefined();
     if (!entry) return;
-    const exampleOutput = (input: string) => minify(input).output ?? '';
+    const exampleOutput = (input: string) => ({ text: minify(input).output ?? '' });
 
     const draftOnly = await render(ToolDocumentation, {
       tool: minifier,
@@ -225,7 +225,7 @@ describe('ToolDocumentation', () => {
     const html = await render(ToolDocumentation, {
       tool: publishedFormatter,
       entry,
-      exampleOutput: (input: string) => format(input, { indent: '2' }).output ?? '',
+      exampleOutput: (input: string) => ({ text: format(input, { indent: '2' }).output ?? '' }),
       related: [minifier, draft('json-validator'), draft('json-viewer')],
       guidesOverride: [
         {

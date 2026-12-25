@@ -160,5 +160,9 @@ export const workspaceLoaders: Record<
   'curl-converter': () => import('./CurlConverter').then((m) => m.CurlConverter),
   'jsonpath-tester': () => import('./JsonPathTester').then((m) => m.JsonPathTester),
   'chmod-calculator': () => import('./ChmodCalculator').then((m) => m.ChmodCalculator),
+  'chart-maker': () => import('./ChartMaker').then((m) => m.ChartMaker),
+  'pie-chart-maker': () => import('./PieChartMaker').then((m) => m.PieChartMaker),
+  'bar-graph-maker': () => import('./BarGraphMaker').then((m) => m.BarGraphMaker),
+  'line-graph-maker': () => import('./LineGraphMaker').then((m) => m.LineGraphMaker),
   'regex-tester': () => import('./RegexTester').then((m) => m.RegexTester),
 };
