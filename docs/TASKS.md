@@ -288,3 +288,7 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Six more image tools (Done, 2026-12-25):** Rotate, Black and White, Watermark, Round Corners, PNG to ICO, Change DPI. ADR-083, `docs/TESTING.md §64`.
 - **Eight more PDF tools (Done, 2026-12-24):** Add Page Numbers, Watermark, Rotate, Flatten, Pages per Sheet, Edit Metadata, Extract Images, PDF to Text. Same ADR and section.
 - **Crop, Sign and Redact PDF (Done, 2026-12-25):** `BoxStage.tsx` draws, moves and resizes boxes with mouse, touch and keyboard.
+
+## Browser extension (branch `claude/project-thread-v22voa`)
+- **Built (2026-12-25):** right-click actions, search popup and settings, ADR-100, `docs/TESTING.md §75`.
+- **Open:** try it by hand in Chrome and Edge, a Privacy Policy section, developer accounts and store listings (founder), then the store IDs in `src/client/extension.ts`.

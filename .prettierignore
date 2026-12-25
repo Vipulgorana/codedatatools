@@ -11,6 +11,7 @@ docs/
 playwright-report/
 test-results/
 dist-fixtures/
+dist-extension/
 # One specification example per line, as published.
 tests/fixtures/commonmark-0.31.2.json
 # Published test suite of RFC 9535 and reference QR symbols, kept as data.

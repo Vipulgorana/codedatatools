@@ -13,7 +13,7 @@ Authoritative for: threats, mitigations, data-handling rules, CSP, third-party s
 Trust boundaries: user ↔ page; page ↔ third-party scripts (same origin = **no boundary**); page ↔ worker (same origin, message passing — **not a security boundary**); repo ↔ CI ↔ Cloudflare.
 
 ## 2. Data-handling rules (non-negotiable)
-1. User content never enters: URLs (path, query, fragment), analytics, error reports, logs, `localStorage`/`IndexedDB`/cookies, `postMessage` to other origins, network requests of any kind.
+1. User content never enters: URLs (path, query, fragment), analytics, error reports, logs, `localStorage`/`IndexedDB`/cookies, `postMessage` to other origins, network requests of any kind. The one way in from outside is our own browser extension, through messages inside the browser (ADR-100).
 2. Only tool IDs and preferences are persisted (ARCHITECTURE.md §6).
 3. No input persistence by default. A future "restore last input" feature requires an ADR, explicit opt-in and a clear control.
 4. Clipboard: read only on explicit user action (Paste button); never auto-read; write only on Copy.
@@ -42,6 +42,7 @@ Trust boundaries: user ↔ page; page ↔ third-party scripts (same origin = **n
 | Dependency compromise | Malicious/compromised npm packages, typosquats | Minimal dependencies (AGENTS R3); lockfile committed; `pnpm audit --prod` in CI; Dependabot/Renovate with review; no install scripts unless allowlisted (`pnpm` `onlyBuiltDependencies`); pin GitHub Actions by commit SHA. |
 | Supply chain of build/deploy | Stolen Cloudflare token | API token limited to Workers scripts in one account, stored as a GitHub repository secret and used only by the manually started `deploy.yml`. The repository is public since 2026-12-23, so required reviewers, environment secrets and branch protection are now available, but not set up (DEPLOYMENT.md §5, RISKS.md T39, T41). |
 | Third-party script access to editor data | Ads/analytics scripts running in page | See §4. |
+| Another page or extension asking for selected text | Messages to the browser extension | The extension answers only the site of its build, only in the tab it opened and at the address it opened, and only once (ADR-100). The site shows the text as text in the editor and takes nothing else from the answer. |
 | Clickjacking | Framing the site | `frame-ancestors 'none'` + `X-Frame-Options: DENY`. |
 
 **Web Worker limitations:** workers run on the same origin, can make network requests (`fetch`) and receive whatever the page sends. They give responsiveness and crash/timeout containment, not confidentiality. Do not describe them as a security feature.

@@ -12,6 +12,8 @@ export interface Handover {
   texts: readonly string[];
   /** Name of the tool that the text came from; absent on the way back. */
   from?: string;
+  /** The browser extension opened this page for a text selected elsewhere (ADR-100). */
+  selection?: 'filled' | 'unread';
 }
 
 type Opener = (slug: string, given: Handover) => Promise<void>;

@@ -17,6 +17,7 @@ import {
   type OpenTarget,
 } from '../workspace/handover';
 import { TOOL_OPENED_EVENT } from './analytics';
+import { takeSelection } from './extension';
 import { recordToolVisit } from './favorites';
 
 const HOST = '[data-workspace-mount]';
@@ -93,7 +94,10 @@ export function startWorkspace(): void {
   if (!host) return;
   shownPath = window.location.pathname;
   step = stepOf(window.history.state);
-  void prepare(host).then((start) => start());
+  void Promise.all([prepare(host), takeSelection()]).then(([start, given]) => {
+    offer(given);
+    start();
+  });
 
   setOpener(async (slug, given) => {
     const path = `/${slug}`;

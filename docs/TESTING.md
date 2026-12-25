@@ -26,6 +26,7 @@ Vitest · fast-check · Playwright (Chromium, Firefox, WebKit; Pixel- and iPhone
 | `pnpm build` | Production static build |
 | `pnpm check:seo` | SEO.md §10 rules + link check on `dist/` |
 | `pnpm test:e2e` | Playwright incl. axe on built site (`astro preview` or wrangler dev) |
+| `pnpm test:e2e:extension` | The browser extension with the built site (§75) |
 | `pnpm lhci` | Lighthouse gate on five representative URLs of a production build in `dist/` (`scripts/lighthouse.mjs`, §6). Build with `PUBLIC_SITE_ENV=production` first |
 
 ## 4. Test layers
@@ -681,3 +682,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **GIF:** every code stream is read back by a second LZW reader, also when the code table fills up.
 - **Browser:** `tests/e2e-encoding/image-making.spec.ts` reads pixels and bytes of the saved files, with 320 px and axe.
 - **Not covered:** real phones, photos of many camera makers, GIF players outside the browser.
+
+## 75. Browser extension (2026-12-25)
+
+- `pnpm test:e2e:extension` installs the extension in the full Chromium next to the fixture build. The headless shell cannot run extensions; `E2E_CHROMIUM` names another Chromium.
+- **Covered:** all five actions, line breaks, "Bearer" in front of a token, a selection that cannot be read, no trace of the text in requests, storage or history, an empty page after a reload, the popup, favorites from the site, the settings, and axe on the popup, the settings and the new line on tool pages.
+- **Not covered:** the real right-click menu and the toolbar popup window, which belong to the browser. The test sends the event that the menu would send, and its build may read `localhost`, because only a real click grants `activeTab`. Try both by hand in Chrome and Edge before publishing.

@@ -64,6 +64,7 @@ Principles: static first (ADR-001); hydrate only what is interactive; engines ar
 │  │  ├─ about.astro  privacy.astro  terms.astro  contact.astro  changelog.astro  404.astro
 │  │  ├─ sitemap.xml.ts  robots.txt.ts  search-index.json.ts
 │  └─ styles/global.css          # Tailwind v4 + @theme tokens (DESIGN.md §3)
+├─ extension/                    # Chrome and Edge extension (ADR-100), built by scripts/build-extension.mjs
 ├─ tests/
 │  ├─ e2e/                       # Playwright specs incl. axe
 │  ├─ seo/                       # built-HTML checker tests

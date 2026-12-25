@@ -3,6 +3,7 @@ import jwtTool from '../../registry/tools/jwt-decoder';
 import { readAuto } from '../../workspace/auto-preference';
 import { engine, type DecodedJwtData } from '../../engines/jwt-decode';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
+import type { Handover } from '../../workspace/handover';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { formatBytes, formatDuration } from '../../workspace/format';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
@@ -10,13 +11,14 @@ import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
-import { useDarkMode, useMediaQuery } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import {
   Disclosure,
   focusMainAction,
   Message,
   PanelTabs,
+  SelectionNote,
   SplitSeparator,
   StaleBadge,
   StatusRegion,
@@ -75,6 +77,7 @@ function JwtWorkspaceInner({
     null,
   );
   const [dragOver, setDragOver] = useState(false);
+  const [selection, setSelection] = useState<Handover['selection']>();
 
   const runner = useMemo(
     () =>
@@ -237,6 +240,19 @@ function JwtWorkspaceInner({
     setTab('input');
     if (sourceName) notify('info', `Loaded ${sourceName}.`);
   }
+
+  useHandover({
+    getTexts: () => [editorRef.current?.getText() ?? ''],
+    receive: ({ texts, selection: origin }) => {
+      setSelection(origin);
+      if (texts[0]) loadText(texts[0]);
+    },
+    run: ({ selection: origin }) => {
+      runDecode(true);
+      if (origin === 'unread') editorRef.current?.focus();
+      else focusMainAction();
+    },
+  });
 
   async function readFile(file: File) {
     const tooLarge = checkFileSize(file.size, limits.hardBytes);
@@ -461,6 +477,15 @@ function JwtWorkspaceInner({
         >
           {notice?.text}
         </div>
+        <SelectionNote
+          className="min-h-control px-md py-xs"
+          selection={selection}
+          isEmpty={isEmpty}
+          onClear={() => {
+            editorRef.current?.setText('');
+            editorRef.current?.focus();
+          }}
+        />
 
         <PanelTabs
           active={tab}

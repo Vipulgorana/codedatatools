@@ -41,9 +41,10 @@ export function useHandover(workspace: {
   /** Called once, when the editors are ready. */
   receive: (given: Handover) => void;
   /** Called after the workspace has taken in the text. */
-  run: () => void;
+  run: (given: Handover) => void;
 }): void {
   const latest = useRef(workspace);
+  const [received, setReceived] = useState<Handover>();
   useEffect(() => {
     latest.current = workspace;
   });
@@ -52,10 +53,11 @@ export function useHandover(workspace: {
     const given = take();
     if (!given) return stopProviding;
     latest.current.receive(given);
-    const id = window.setTimeout(() => latest.current.run());
-    return () => {
-      window.clearTimeout(id);
-      stopProviding();
-    };
+    setReceived(given);
+    return stopProviding;
   }, []);
+  // In the render that follows, so that `run` sees the revision number of the new text.
+  useEffect(() => {
+    if (received) latest.current.run(received);
+  }, [received]);
 }

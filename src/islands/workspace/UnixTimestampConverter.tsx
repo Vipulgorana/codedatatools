@@ -58,6 +58,7 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
     processIcon: 'schedule',
     resultHeading: 'The same moment in each format',
     downloadName: 'timestamp.json',
+    selectionField: 'value',
     fields: [
       {
         type: 'text',

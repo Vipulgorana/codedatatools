@@ -973,3 +973,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** `mermaid` 12.4.1 (MIT), loaded only on `/mermaid-editor`. That page's CSP adds `style-src 'unsafe-inline'`, as ADR-050 does for HTML Viewer; scripts and network hosts stay as everywhere. Mermaid runs with `securityLevel: 'strict'`, and the diagram is shown as an image, which runs no script and loads nothing. 13.0.0 was nine days old, so the version before it is pinned.
 
 **Consequences.** Injected style rules would be possible on this one page if Mermaid's sanitising failed. It is a large download.
+
+## ADR-100 Browser extension for Chrome and Edge — Accepted (founder approved the mockups and the build, 2026-12-25)
+
+**Context.** The founder asked for a small extension: right-click actions for selected text, and the tool search in a popup. The site promises that input is not uploaded and never enters an address (AGENTS R8), so the usual `?input=` link is out.
+
+**Decision.**
+
+1. `extension/` holds the source, `scripts/build-extension.mjs` builds it with the TypeScript that is already installed. No new package. It reuses `src/lib/search.ts`, `src/lib/prefs.ts`, the icons, the logo and the colours of `global.css`, and carries a copy of `search-index.json`.
+2. **Handover.** The extension keeps the selected text in `chrome.storage.session` (memory only) under the ID of the new tab and opens the plain tool address. The page asks for the text with `chrome.runtime.sendMessage`; the extension checks origin, tab and address, deletes the text and answers once. `externally_connectable` lets in only the site of that build, so no permission for a website is needed.
+3. **Permissions:** `contextMenus`, `activeTab`, `scripting`, `storage`. The selection is read from the page after the click, because the text that Chrome passes along has lost its line breaks; that text is the fallback.
+4. **Favorites** come from the site, which sends the tool IDs whenever it is open. Recently used tools are the extension's own list.
+5. The site knows the extension by ID (`EXTENSION_IDS` in `src/client/extension.ts`). The test build has a fixed ID; each store assigns another one, which has to be added there before that version can fill in text.
+6. Shortcut `Alt+Shift+K`: `Ctrl+K` belongs to the address bar in Chrome.
+
+**Consequences.** New tools appear in the popup with the next version of the extension. Before publication, the Privacy Policy needs a section about it, which the founder approves.

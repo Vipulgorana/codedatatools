@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CodeDataTools</title>
+    <script src="theme-init.js"></script>
+    <link rel="stylesheet" href="extension.css" />
+    <script type="module" src="js/extension/src/popup.js"></script>
+  </head>
+  <body class="popup">
+    <header>
+      <h1 class="sr-only">Search CodeDataTools</h1>
+      <span id="search-icon"></span>
+      <input
+        id="search"
+        type="text"
+        role="combobox"
+        aria-label="Search tools"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        aria-controls="results"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search tools by name or task…"
+        autofocus
+      />
+      <button
+        id="clear-search"
+        type="button"
+        class="icon-button"
+        aria-label="Clear search"
+        hidden
+      ></button>
+    </header>
+    <main>
+      <div id="results" role="listbox" aria-label="Tools"></div>
+      <div id="extra"></div>
+      <p id="status" class="sr-only" aria-live="polite"></p>
+    </main>
+    <footer>
+      <span class="keys" aria-hidden="true"><span>↑↓ Navigate</span><span>↵ Open tool</span></span>
+      <button
+        id="settings"
+        type="button"
+        class="icon-button"
+        aria-label="Settings"
+        title="Settings"
+      ></button>
+    </footer>
+  </body>
+</html>

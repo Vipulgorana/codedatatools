@@ -4,6 +4,7 @@
  */
 import { readFavorites, recordVisit, toggleFavorite } from '../lib/prefs';
 import { notifyPrefsChanged, onPrefsChanged, storage } from './dom';
+import { shareFavorites } from './extension';
 
 function sync(): void {
   const favs = new Set(readFavorites(storage()));
@@ -35,4 +36,5 @@ export function initFavoriteToggles(): void {
   });
   onPrefsChanged(sync);
   sync();
+  shareFavorites();
 }
