@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../e2e/fixtures';
-import { makePdf, makePrintPdf, readPdf } from '../support/pdf';
+import { makePdf, makePrintPdf, readPdf, readPlaces } from '../support/pdf';
 import { savedFile } from '../support/saved-file';
 import { chooseSetting, fillSetting } from '../support/settings';
 
@@ -279,7 +279,7 @@ test('extract-images-from-pdf and pdf-to-text', async ({ page, browserName }) =>
 
 const AXE = [
   ...['merge-pdf', 'split-pdf', 'organize-pdf', 'compress-pdf'],
-  ...['watermark-pdf', 'pdf-to-text', 'edit-pdf-metadata'],
+  ...['watermark-pdf', 'pdf-to-text', 'edit-pdf-metadata', 'crop-pdf'],
 ];
 for (const slug of AXE)
   test(`${slug}: no accessibility problems in both themes, and a clear refusal`, async ({
@@ -297,3 +297,99 @@ for (const slug of AXE)
       expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
     }
   });
+
+const box = (page: Page) => page.locator('[data-box]');
+/** Drags from one place of the page to another, both in shares of its size. */
+async function drag(page: Page, from: [number, number], to: [number, number]) {
+  const stage = page.locator('[data-stage]');
+  await stage.scrollIntoViewIfNeeded();
+  const frame = await stage.boundingBox();
+  if (!frame) throw new Error('no page');
+  const at = ([x, y]: [number, number]) =>
+    [frame.x + x * frame.width, frame.y + y * frame.height] as const;
+  await page.mouse.move(...at(from));
+  await page.mouse.down();
+  await page.mouse.move(...at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]));
+  await page.mouse.move(...at(to));
+  await page.mouse.up();
+}
+
+test('crop-pdf: by mouse, by number and by itself', async ({ page, browserName }) => {
+  await open(page, 'crop-pdf', ['doc.pdf', await makePdf('C', 2)]);
+  await expect(page.locator('[data-page-canvas]')).toBeVisible();
+  const left = page.getByLabel('Left', { exact: true });
+  await expect(left).toHaveValue('5.3');
+  await drag(page, [0.05, 0.5], [0.25, 0.5]);
+  await expect(left).toHaveValue(/^2[67]/);
+  await box(page).press('ArrowRight');
+  await expect(left).toHaveValue(/^2[67]/); // no room on the right
+  await left.fill('20');
+  for (const side of ['Top', 'Right', 'Bottom'])
+    await page.getByLabel(side, { exact: true }).fill('0');
+  await expect(page.locator('[data-crop-size]')).toHaveText('New page: 86 × 141 mm');
+  await page.getByRole('combobox', { name: 'Crop' }).selectOption('this');
+  const one = await save(page, browserName, 'Download PDF');
+  expect(one.name).toBe('doc-cropped.pdf');
+  expect((await readPlaces(one.bytes)).map((p) => p.width)).toEqual([243, 300]);
+  await page.getByRole('combobox', { name: 'Crop' }).selectOption('all');
+  await page.getByRole('button', { name: 'Trim white edges' }).click();
+  await expect(workspace(page)).toContainText('White edges marked on 2 pages.');
+  const trimmed = await readPlaces((await save(page, browserName, 'Download PDF')).bytes);
+  expect(trimmed[0]?.width).toBeLessThan(230);
+  expect(trimmed[1]?.texts[0]?.text).toBe('C page 2');
+});
+
+test('sign-pdf: a drawn signature, a text and the same on every page', async ({
+  page,
+  browserName,
+}) => {
+  await open(page, 'sign-pdf', ['deal.pdf', await makePdf('D', 2)]);
+  await page.getByRole('button', { name: 'Add signature' }).click();
+  const pad = page.getByRole('img', { name: 'Field for the signature' });
+  const frame = await pad.boundingBox();
+  if (!frame) throw new Error('no pad');
+  await page.mouse.move(frame.x + 60, frame.y + 90);
+  await page.mouse.down();
+  for (let i = 1; i < 12; i++)
+    await page.mouse.move(frame.x + 60 + i * 20, frame.y + (i % 2) * 60 + 40);
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Use signature' }).click();
+  await expect(box(page)).toHaveCount(1);
+  await box(page).press('ArrowUp');
+  await page.getByRole('button', { name: 'Put on every page' }).click();
+  await page.getByRole('button', { name: 'Add text' }).click();
+  await page.getByRole('textbox', { name: 'Text' }).fill('Maria Rossi');
+  await expect(box(page)).toHaveCount(2);
+  const { name, bytes } = await save(page, browserName, 'Download PDF');
+  expect(name).toBe('deal-signed.pdf');
+  expect((await readPdf(bytes)).text).toEqual(['D page 1Maria Rossi', 'D page 2']);
+  expect(bytes.toString('latin1').match(/\/Subtype \/Image/g)).toHaveLength(2);
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(box(page)).toHaveCount(1);
+  await box(page).press('Delete');
+  await expect(box(page)).toHaveCount(0);
+});
+
+test('redact-pdf: found and drawn boxes take the text out of the file', async ({
+  page,
+  browserName,
+}) => {
+  await open(page, 'redact-pdf', ['case.pdf', await makePdf('Jana', 3)]);
+  await page.getByRole('textbox', { name: 'Cover every' }).fill('jana page 2');
+  await page.getByRole('button', { name: 'Find and cover' }).click();
+  await expect(workspace(page)).toContainText('Covered 1 place on 1 page.');
+  await expect(workspace(page)).toContainText('Page 2 of 3');
+  await expect(box(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page.locator('[data-page-canvas]')).toBeVisible();
+  await drag(page, [0.02, 0.05], [0.6, 0.2]);
+  await expect(page.locator('[data-mark-summary]')).toHaveText('2 boxes on 2 pages');
+  const { name, bytes } = await save(page, browserName, 'Download PDF');
+  expect(name).toBe('case-redacted.pdf');
+  const read = await readPdf(bytes);
+  expect(read.text).toEqual(['Jana page 1', '', '']);
+  expect(Object.keys(read.fields)).toEqual(['Jana-1']);
+  await page.getByRole('textbox', { name: 'Cover every' }).fill('nobody');
+  await page.getByRole('button', { name: 'Find and cover' }).click();
+  await expect(workspace(page)).toContainText('“nobody” is not in the text');
+});
