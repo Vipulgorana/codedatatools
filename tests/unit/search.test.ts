@@ -92,6 +92,14 @@ describe('ranking', () => {
     expect(names('json')).toEqual(names('JSON'));
   });
 
+  it('lists featured tools first when the score is the same', () => {
+    const real = search(prepare(buildSearchIndex(registry).tools), 'json', 8).map((h) => h.record);
+    expect(real[0]?.featured).toBe(true);
+    expect(real.map((t) => t.id)).toEqual(
+      expect.arrayContaining(['json-minifier', 'json-formatter']),
+    );
+  });
+
   it('respects the limit', () => {
     expect(search(catalogue, 'json', 2)).toHaveLength(2);
   });

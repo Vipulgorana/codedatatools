@@ -37,6 +37,8 @@ test('json-validator: report panel, duplicate warning, jump-to-error, strict CSP
   await expect(page.getByRole('alert')).toContainText('Error at line 1, column 8');
   await page.getByRole('button', { name: /Jump to line 1, col 8/ }).click();
 
+  // The jump scrolls, which can leave a control half under the sticky header.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const lightAxe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();

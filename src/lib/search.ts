@@ -8,7 +8,7 @@
  *   100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name
  *   words · 60 all terms prefix alias words · 40 all terms in name+category words
  *   · 30 all terms anywhere (name, aliases, categories, description)
- * Ties: shorter name first, then alphabetical (en). No typo tolerance (not justified yet).
+ * Ties: featured tools first, then the shorter name, then alphabetical (en). No typo tolerance (not justified yet).
  */
 
 export interface SearchRecord {
@@ -18,6 +18,8 @@ export interface SearchRecord {
   description: string;
   aliases: readonly string[];
   categories: readonly string[];
+  /** Left out unless true. Featured tools win a tie, so "json" lists the main JSON tools first. */
+  featured?: boolean;
 }
 
 export interface SearchHit<T extends SearchRecord = SearchRecord> {
@@ -114,6 +116,7 @@ export function search<T extends SearchRecord>(
   hits.sort(
     (a, b) =>
       b.score - a.score ||
+      Number(b.record.featured ?? false) - Number(a.record.featured ?? false) ||
       a.record.name.length - b.record.name.length ||
       a.record.name.localeCompare(b.record.name, 'en', { sensitivity: 'base' }),
   );

@@ -11,6 +11,14 @@ import { projectEnv } from '../../src/registry/project-env';
 
 const EXPECTED: Record<string, string[]> = {
   'json-tools': [
+    'JSON to C#',
+    'JSON to Java',
+    'JSON to Python',
+    'JSON to Go',
+    'JSON to Kotlin',
+    'JSON to Dart',
+    'JSON to TOML',
+    'TOML to JSON',
     'JSON Schema Generator',
     'JSON Formatter',
     'JSON Minifier',
@@ -32,6 +40,7 @@ const EXPECTED: Record<string, string[]> = {
   'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
+    'JWT Encoder',
     'Base64 Encoder',
     'Base64 Decoder',
     'URL Encoder',
@@ -52,7 +61,7 @@ const EXPECTED: Record<string, string[]> = {
     'HTML Entity Encoder',
     'HTML Entity Decoder',
   ],
-  'css-tools': ['Color Converter', 'CSS Formatter', 'CSS Minifier'],
+  'css-tools': ['PX to REM Converter', 'Color Converter', 'CSS Formatter', 'CSS Minifier'],
   'image-tools': [
     'Image Converter',
     'Image Compressor',
@@ -78,13 +87,21 @@ const EXPECTED: Record<string, string[]> = {
     'PDF to Text',
   ],
   'generator-tools': [
+    'Bcrypt Generator',
     'UUID Generator',
     'Password Generator',
     'Random String Generator',
     'Lorem Ipsum Generator',
     'QR Code Generator',
   ],
-  'text-tools': ['Remove Duplicate Lines', 'Case Converter', 'Word Counter', 'Text Diff'],
+  'text-tools': [
+    'Invisible Character',
+    'Invisible Character Detector',
+    'Remove Duplicate Lines',
+    'Case Converter',
+    'Word Counter',
+    'Text Diff',
+  ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
     'Regex Tester',
