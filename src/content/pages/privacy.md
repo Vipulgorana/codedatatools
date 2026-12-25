@@ -2,7 +2,7 @@
 title: Privacy Policy
 description: 'What CodeDataTools does with your data: tools run in your browser, Cloudflare hosts the site, and you can turn Google Analytics off.'
 lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for. We use Google Analytics to count visits, and you can turn it off.
-dateModified: 2026-12-24
+dateModified: 2026-12-25
 review:
   status: approved
   reviewer: Founder
@@ -40,7 +40,7 @@ Every page also comes with a Content Security Policy (CSP), a response header th
 Content-Security-Policy: script-src 'self' https://www.googletagmanager.com
 </pre>
 
-It tells the browser to run scripts only from this site and from Google's tag server. Another directive, `connect-src`, limits connections to this site and Google. On HTML Viewer, JWT Decoder, Markdown Viewer, Password Generator and Random String Generator, the policy leaves Google out as well, so the browser blocks its script there whatever you choose.
+It tells the browser to run scripts only from this site and from Google's tag server. Another directive, `connect-src`, limits connections to this site and Google. On Bcrypt Generator, HTML Viewer, JWT Decoder, JWT Encoder, Markdown Viewer, Password Generator and Random String Generator, the policy leaves Google out as well, so the browser blocks its script there whatever you choose.
 
 The header doesn't restrict requests to this site, so it is not proof on its own that your input stays in the browser. That is what the Network panel is for.
 
@@ -55,7 +55,6 @@ A few preferences are kept in your browser's local storage. They are not sent to
 | `cdt:theme` | Your light or dark theme choice | `dark` | Set the theme to Light |
 | `cdt:favorites` | Up to 100 tools you marked as favorites | `{"v":1,"ids":["json-diff"]}` | Select **Clear favorites** on the [homepage](/) |
 | `cdt:recent` | The last 10 tools you opened, with the time of each visit | `{"v":1,"items":[{"id":"json-diff","t":1766400000000}]}` | Select **Clear history** on the [homepage](/) |
-| `cdt:directory` | Grid or list view on the [All Tools](/tools) page | `{"v":1,"view":"list"}` | Use the button below |
 | `cdt:consent` | Your answer about Google Analytics, if you gave one, and when | `{"v":1,"analytics":false,"t":1766400000000}` | Use the button below |
 | `cdt:ws:` and the tool ID, such as `json-diff` | Whether that tool processes input automatically | `true` | Use the button below |
 | `cdt:opts:` and the tool ID | Settings of that tool that differ from the default, such as the indentation. Text you type into a setting is not kept, and neither are the settings of Password Generator and Random String Generator | `{"indent":"4"}` | Reset the settings in the tool, or use the button below |
@@ -108,7 +107,7 @@ Google Analytics sets two cookies, both for 180 days. `_ga` holds a random numbe
 
 Google keeps the data tied to those cookies for 2 months. Totals, such as the number of visits to a page, stay longer. Google may process the data in other countries, including the United States. Its page [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites) explains what it does with the data.
 
-Analytics never runs on HTML Viewer, JWT Decoder, Markdown Viewer, Password Generator or Random String Generator.
+Analytics never runs on Bcrypt Generator, HTML Viewer, JWT Decoder, JWT Encoder, Markdown Viewer, Password Generator or Random String Generator.
 
 ## If you email us
 
