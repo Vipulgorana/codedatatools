@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does an entity decoder do?
+  definition: 'From &amp; back to &'
   steps: How to decode HTML entities
   examples: Encoded text and the decoded result
   options: Attribute decoding

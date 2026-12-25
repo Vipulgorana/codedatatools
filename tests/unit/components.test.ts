@@ -178,7 +178,7 @@ describe('ToolDocumentation', () => {
     expect(withPublished).not.toContain('href="/json-diff"');
 
     const order = [
-      'What does JSON Minifier do?',
+      'Smaller JSON with every digit intact',
       'How to minify JSON',
       'JSON minification examples',
       'When a one-line JSON file helps',

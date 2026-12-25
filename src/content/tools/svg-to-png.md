@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does SVG to PNG do?
+  definition: 'An SVG as an ordinary picture'
   steps: How to convert SVG to PNG
   examples: Example SVG files and PNG sizes
 showExampleSizes: false

@@ -140,7 +140,7 @@ export const categories = [
     name: 'PDF Tools',
     icon: 'picture_as_pdf',
     intro:
-      'Utilities for merging, splitting, rearranging and compressing PDF files, for numbering and marking pages, for getting text and images out, and for adding or removing a password. The files are opened on your device.',
+      'Join two files, pull out one page, get under an upload limit, or lock a PDF before you send it. The files are opened on your device.',
     shortDescription: 'Merge, split, compress, number, mark, convert and protect PDF files.',
     seo: {
       title: 'PDF Tools: Merge, Split, Compress',

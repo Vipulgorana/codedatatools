@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does a text comparison show?
+  definition: 'Find the words that changed'
   steps: How to compare two texts
   examples: Comparisons by line and by word
   options: Comparison options

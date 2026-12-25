@@ -142,7 +142,7 @@ A Python dictionary or a JavaScript object looks like JSON but follows other rul
 | `NaN`, `Infinity` | `null` or a string, depending on what the reader expects |
 | `// comment` | Nothing. JSON has no comments |
 
-The better fix is usually in the program that wrote the text: `print(data)` in Python shows a dictionary, while `print(json.dumps(data))` writes JSON. For a text you only have as it is, [JSON Repair](/json-repair) converts quotes, comments and Python values and lists each change. It does not guess what `NaN` should be.
+The better fix is usually in the program that wrote the text: `print(data)` in Python shows a dictionary, while `print(json.dumps(data))` writes JSON. For a text you only have as it is, [JSON Repair](/json-repair) converts quotes, comments and Python values, adds missing commas and brackets, and lists each change. It does not guess what `NaN` should be.
 
 One trap remains. Python accepts `NaN` when it reads JSON and also writes it, although the standard does not allow it. A file can therefore work in Python and fail in the browser. `json.dumps(data, allow_nan=False)` raises an error instead.
 
@@ -155,7 +155,7 @@ One trap remains. Python accepts `NaN` when it reads JSON and also writes it, al
 - **Several documents in one file.** Files with one JSON value per line are called [JSON Lines](/guides/json-lines) or NDJSON. `JSON.parse` rejects such a file, so split the text at the line breaks and parse each line. Our [JSON Validator](/json-validator) checks these files line by line.
 - **Curly quotes.** `“` and `”` are not JSON quotes. Word processors and chat apps insert them.
 - **An [invisible](/guides/invisible-characters) first character.** Some editors save a byte order mark at the start of a file. `JSON.parse` rejects it, and Python tells you to decode the file as `utf-8-sig`.
-- **A sentence around the JSON.** AI chatbots often add an introduction or a Markdown fence. Copy only the part from the first bracket to the last.
+- **A sentence around the JSON.** AI chatbots often add an introduction or a Markdown fence. Copy only the part from the first bracket to the last, or paste the whole answer into [JSON Repair](/json-repair).
 
 ## Valid, but still wrong
 

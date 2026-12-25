@@ -34,7 +34,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   // Documentation section order + initial-HTML expandable full error reference + zero horizontal overflow
   const docHeadings = await page.locator('[data-doc="tool"] article h2').allInnerTexts();
   expect(docHeadings).toEqual([
-    'What does JSON Minifier do?',
+    'Smaller JSON with every digit intact',
     'How to minify JSON',
     'JSON minification examples',
     'When a one-line JSON file helps',

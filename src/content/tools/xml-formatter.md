@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does formatting XML change?
+  definition: 'Why XML spacing needs care'
   steps: How to format XML
   examples: Compact XML and the indented result
   options: Indentation options

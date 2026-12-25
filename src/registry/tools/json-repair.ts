@@ -6,11 +6,10 @@ export default {
   slug: 'json-repair',
   name: 'JSON Repair',
   icon: 'tune',
-  shortDescription:
-    'Fix common JSON mistakes such as trailing commas and single quotes, and see each change.',
+  shortDescription: 'Mend JSON with missing commas, brackets or quotes, and see each change.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
-  aliases: ['fix json', 'repair malformed json'],
+  aliases: ['fix json', 'repair malformed json', 'incomplete json', 'truncated json'],
   template: 'transform',
   io: { input: ['json', 'text'], output: ['json'] },
   relatedToolIds: ['json-validator', 'json-formatter'],
@@ -28,7 +27,7 @@ export default {
   seo: {
     title: 'JSON Repair – Fix Broken JSON Online',
     description:
-      'Fix JSON with trailing commas, comments, single quotes, unquoted keys or Python True and None. See each change, and get valid JSON or a clear refusal.',
+      'Fix JSON with missing or trailing commas, missing brackets, single quotes, comments or text from a chatbot around it. Every change is listed.',
   },
   references: [
     {

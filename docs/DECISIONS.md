@@ -822,22 +822,6 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Old `.xls` files, workbooks with passwords, charts and several sheets in one file are out of scope. The code generated for curl must be looked at again when a language's usual library changes.
 
-<<<<<<< HEAD
-## ADR-080 Tools update as you type, and say less — Accepted (founder mandate, 2026-12-24)
-
-**Context.** The founder asked for a scan of every tool and for changes to whatever looks generated or lacks a human feel, and let Claude approve the changes for the preview. Every workspace started with "Waiting for input", zeros in the status bar and a button to press, although the result usually takes a few milliseconds. Labels and messages used the vocabulary of the code ("Auto-process on input", "heuristic repairs applied", "POSIX union active").
-
-**Decision.**
-1. **"Update as you type" is on** until the visitor turns it off. This replaces the manual first use of D4. Text Diff and JSON Diff keep the button, because their result takes the place of the editors. The limits for large inputs stay: above them the tool waits for the button. The storage key and its meaning do not change, so an earlier choice still counts.
-2. **The status bar shows a value only when it says something.** No zeros, savings only in the minifiers, the time only from one second.
-3. **Labels are in sentence case and in the words of a visitor.** Engine messages follow DESIGN.md §5.0, rule 11. Error codes do not change.
-4. **Toolbar buttons that everybody knows by their icon** lose their label when the panel is narrow, so the panel name stays readable.
-5. The generators show the strength of the result in the list header instead of a row of badges.
-
-**Alternatives.** Hiding the switch: some visitors want a stable result while they edit. Updating in the diff tools too: the editor would disappear while typing.
-
-**Consequences.** Browser tests that need an outdated result start with the switch off (`startManual` in `tests/support/settings.ts`).
-=======
 ## ADR-079 PDF tools: pdf-lib to write, PDF.js to draw — Accepted (delegated by the founder, 2026-12-24)
 
 **Context.** The founder asked for PDF tools. Existing PDF files have to be opened, drawn, changed and encrypted in the browser, under a policy that allows neither WebAssembly nor inline styles.
@@ -858,4 +842,28 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Rejected.** MuPDF (AGPL), PDFium and qpdf (WebAssembly), the original `pdf-lib` (unmaintained, no decryption), and an own reader (too many damaged files in practice).
 
 **Consequences.** Two packages to update; PDF.js gets security fixes often, so its updates should not wait. Both are pinned. The file `/pdfjs/` changes its address with each version.
->>>>>>> origin/main
+
+## ADR-080 Tools update as you type, and say less — Accepted (founder mandate, 2026-12-24)
+
+**Context.** The founder asked for a scan of every tool and for changes to whatever looks generated or lacks a human feel, and let Claude approve the changes for the preview. Every workspace started with "Waiting for input", zeros in the status bar and a button to press, although the result usually takes a few milliseconds. Labels and messages used the vocabulary of the code ("Auto-process on input", "heuristic repairs applied", "POSIX union active").
+
+**Decision.**
+1. **"Update as you type" is on** until the visitor turns it off. This replaces the manual first use of D4. Text Diff and JSON Diff keep the button, because their result takes the place of the editors. The limits for large inputs stay: above them the tool waits for the button. The storage key and its meaning do not change, so an earlier choice still counts.
+2. **The status bar shows a value only when it says something.** No zeros, savings only in the minifiers, the time only from one second.
+3. **Labels are in sentence case and in the words of a visitor.** Engine messages follow DESIGN.md §5.0, rule 11. Error codes do not change.
+4. **Toolbar buttons that everybody knows by their icon** lose their label when the panel is narrow, so the panel name stays readable.
+5. The generators show the strength of the result in the list header instead of a row of badges.
+
+**Alternatives.** Hiding the switch: some visitors want a stable result while they edit. Updating in the diff tools too: the editor would disappear while typing.
+
+**Consequences.** Browser tests that need an outdated result start with the switch off (`startManual` in `tests/support/settings.ts`).
+
+## ADR-082 JSON Repair mends punctuation and never makes up a value — Accepted (delegated by the founder, 2026-12-25)
+
+**Context.** JSON Repair refused a missing comma, a missing bracket and a text that was cut off. Those are the reasons why most people look for such a tool, together with answers of a chatbot that have a sentence or a Markdown fence around the JSON.
+
+**Decision.** The tool adds missing commas and closing brackets, straightens curly quotes, doubles a lone backslash, writes `.5` as `0.5`, and removes text before and after the JSON. When the text ends inside an entry, a text value is closed where it ends, and an entry without a value is dropped. A value is never made up: `NaN`, `007`, `{"a": }` and a quote that was forgotten in the middle are still refused. Every change is listed with its position, and the strict parser checks the result.
+
+**Rejected.** Turning `NaN` into `null` and an unknown word into text, as `jsonrepair` does: both change data in a way that is easy to miss.
+
+**Consequences.** A comma is added only where the next entry clearly starts (a key with its colon, or white space between two items), so `'can't'` is refused and not split.

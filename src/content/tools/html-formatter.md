@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does formatting HTML change?
+  definition: 'Clean indentation without new gaps'
   steps: How to format HTML
   examples: Compact HTML and the indented result
   options: Indentation and attribute wrapping

@@ -1,5 +1,6 @@
 ---
 headings:
+  definition: 'Smaller JSON with every digit intact'
   steps: How to minify JSON
   examples: JSON minification examples
 definition: |-

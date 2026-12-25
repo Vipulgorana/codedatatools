@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does a YAML formatter do?
+  definition: 'Tidy YAML that means the same'
   steps: How to format YAML online
   examples: YAML formatting examples
   options: Formatting options

@@ -209,16 +209,18 @@ export const claims: readonly Claim[] = [
     input: "{'status': \"can't connect\"}",
     contains: ['"status": "can\'t connect"'],
   },
-  { tool: 'json-repair', input: 'callback({"id":1})', code: 'REPAIR_AMBIGUOUS_SYNTAX' },
-  { tool: 'json-repair', input: 'const x = {"id":1}', code: 'REPAIR_AMBIGUOUS_SYNTAX' },
-  { tool: 'json-repair', input: '{"id":1};', quoted: false, code: 'REPAIR_UNSUPPORTED_CONSTRUCT' },
+  ...['callback({"id":1})', 'const x = {"id":1}'].map((input) => ({
+    tool: 'json-repair',
+    input,
+    contains: ['"id": 1'],
+  })),
   {
     tool: 'json-repair',
     input: '{"id":1}\n{"id":2}',
     quoted: false,
     code: 'JSON_TRAILING_CONTENT',
   },
-  { tool: 'json-repair', input: '{"dir": "C:\\data"}', code: 'JSON_INVALID_ESCAPE' },
+  { tool: 'json-repair', input: '{"dir": "C:\\data"}', contains: ['C:\\\\data'] },
   { tool: 'json-repair', input: '{"dir": "C:\\new"}', quoted: false, contains: ['C:\\new'] },
   ...['NaN', 'Infinity', 'undefined', '0x10', '007'].map((v) => ({
     tool: 'json-repair',
@@ -226,13 +228,9 @@ export const claims: readonly Claim[] = [
     quoted: false,
     code: 'REPAIR_UNSUPPORTED_CONSTRUCT',
   })),
-  ...['.5', '“x”', ''].map((v) => ({
-    tool: 'json-repair',
-    input: `{"a": ${v}}`,
-    quoted: false,
-    code: 'REPAIR_AMBIGUOUS_SYNTAX',
-  })),
-  { tool: 'json-repair', input: '{"a": [1', quoted: false, code: 'JSON_UNEXPECTED_END' },
+  { tool: 'json-repair', input: '{"a": }', quoted: false, code: 'REPAIR_AMBIGUOUS_SYNTAX' },
+  { tool: 'json-repair', input: '{"a": .5}', quoted: false, contains: ['0.5'] },
+  { tool: 'json-repair', input: '{"a": [1', quoted: false, contains: ['1\n  ]\n}'] },
   // json-diff
   {
     tool: 'json-diff',

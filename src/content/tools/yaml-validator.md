@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does the YAML validator check?
+  definition: 'Broken syntax and values that surprise you'
   steps: How to validate a YAML file
   examples: Files that pass and what to look at
 showExampleSizes: false
