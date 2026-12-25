@@ -385,6 +385,10 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     </dt>
                     <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
                       <span
+                        // A long result scrolls, and the keyboard has to reach it (WCAG 2.1.1).
+                        {...(row.value.includes('\n')
+                          ? { tabIndex: 0, role: 'region', 'aria-label': row.label }
+                          : {})}
                         className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
                           row.monospace ? 'font-mono [overflow-wrap:anywhere]' : 'break-words'
                         } ${
