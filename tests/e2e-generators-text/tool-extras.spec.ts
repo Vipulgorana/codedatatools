@@ -19,6 +19,8 @@ async function withSettings(page: Page, isMobile: boolean, change: () => Promise
 }
 
 async function expectAccessible(page: Page) {
+  // Scrolled down, the sticky header covers a row of buttons, and axe calls them too small.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const { violations } = await new AxeBuilder({ page })
     .include('[data-workspace]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
