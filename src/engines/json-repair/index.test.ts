@@ -63,13 +63,58 @@ describe('json-repair', () => {
       '{"a": Infinity}',
       '{"a": undefined}',
       '{"a": 0x10}',
-      '{"a": .5}',
       '{"a": 1}\n{"b": 2}',
       '/* unclosed',
       "'unclosed",
+      '{"a": 007}',
+      '{"a": "x,\n "b": 1}',
+      '{"a": "he said "hi" to"}',
+      '{"a": 1}}',
+      '[1, tru, 2]',
+      'a: 1\nb: [1]',
     ]) {
       const res = repairJsonDetailed(bad, undefined, ctx);
       expect(res.ok, bad).toBe(false);
+    }
+  });
+
+  it.each([
+    ['{"a":1 "b":2}', '{"a":1,"b":2}', ['missing-comma']],
+    ['[1 2 {"x":1}{"x":2}]', '[1,2,{"x":1},{"x":2}]', Array(3).fill('missing-comma')],
+    ['{"a":[1,2}', '{"a":[1,2]}', ['missing-bracket']],
+    ['{"a":[1,2', '{"a":[1,2]}', ['cut-off']],
+    ['{"a":{"b":"hel', '{"a":{"b":"hel"}}', ['cut-off', 'cut-off']],
+    ['{"a":1,"b":', '{"a":1}', ['cut-off', 'cut-off']],
+    ['{"a":1,"nam', '{"a":1}', ['cut-off', 'cut-off']],
+    ['[1,2,tr', '[1,2]', ['cut-off', 'cut-off']],
+    ['{"a":"\\u00', '{"a":""}', ['cut-off', 'cut-off']],
+    ['{"a":1,', '{"a":1}', ['trailing-comma', 'cut-off']],
+    ['{“a”:“b”}', '{"a":"b"}', ['curly-quotes', 'curly-quotes']],
+    ['[.5,+5,5.,-.5e3]', '[0.5,5,5,-0.5e3]', Array(4).fill('number')],
+    ['{"dir":"C:\\data"}', '{"dir":"C:\\\\data"}', ['escape']],
+    ['callback({"id":1});', '{"id":1}', ['surrounding-text', 'surrounding-text']],
+    ['const x = {"id":1}', '{"id":1}', ['surrounding-text']],
+    [
+      'Here is the JSON:\n\n```json\n{"a":1}\n```\nAnything else?',
+      '{"a":1}',
+      ['surrounding-text', 'surrounding-text'],
+    ],
+  ])('mends the punctuation of %j without making up a value', (input, output, kinds) => {
+    const res = repairJsonDetailed(input, { format: 'compact' }, ctx);
+    expect(res.ok && res.output).toBe(output);
+    expect(res.ok && res.changes.map((c) => c.kind)).toEqual(kinds);
+  });
+
+  it('mends any valid document that was cut off, and keeps what came before', () => {
+    const doc = '{"a":[1,{"b":"x\\n\\u00e9","c":[true,null,-2.5e3]}],"d":{"e":"f"}}';
+    for (let end = 1; end < doc.length; end++) {
+      const res = repairJsonDetailed(doc.slice(0, end), { format: 'compact' }, ctx);
+      if (!res.ok) {
+        // Half a number has no value: "-", "-2." is fine and "-2.5e" is not.
+        expect(doc.slice(0, end)).toMatch(/(?:-|e)$/);
+        continue;
+      }
+      expect(validateJson(res.output, undefined, ctx).ok).toBe(true);
     }
   });
 

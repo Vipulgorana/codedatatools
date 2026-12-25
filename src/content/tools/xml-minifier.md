@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does an XML minifier remove?
+  definition: 'Smaller XML with the same content'
   steps: How to minify XML
   examples: Indented XML and the compact result
   options: Minify options

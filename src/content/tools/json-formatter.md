@@ -1,5 +1,6 @@
 ---
 headings:
+  definition: 'New spacing, same data'
   steps: How to format JSON
   examples: From one line to readable JSON
   options: Indentation and key order

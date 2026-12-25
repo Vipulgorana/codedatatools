@@ -1,5 +1,6 @@
 ---
 headings:
+  definition: 'What the CSS minifier removes, and what it keeps'
   steps: How to minify a stylesheet
   examples: CSS before and after
   options: The cleanup option

@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does a SQL formatter do?
+  definition: 'Make a long query readable'
   steps: How to format a SQL query
   examples: Queries before and after
   options: Dialect, indentation and keyword case

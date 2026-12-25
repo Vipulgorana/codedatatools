@@ -248,7 +248,7 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 
 ## ADR-035 Search, favorites, recently used (Prompt 09) — Accepted
 - **No React for these features.** The palette, directory controls, favorites and history are plain TypeScript over static HTML (DOM built with createElement/textContent only). React's client runtime (≈68 KB gzip) would cost ~10× the whole feature set; React remains the choice for tool workspaces (Prompt 10).
-- **Search engine:** `src/lib/search.ts`, deterministic tiers (100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name words · 60 all terms prefix alias words · 40 name + category words · 30 anywhere incl. description); multi-term AND; NFKD/diacritic/punctuation normalisation; ties: shorter name, then alphabetical. No typo tolerance or Fuse.js — measured p95 ≤ 3.5 ms at 500 tools (TESTING.md §10), no failure case requiring fuzziness found.
+- **Search engine:** `src/lib/search.ts`, deterministic tiers (100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name words · 60 all terms prefix alias words · 40 name + category words · 30 anywhere incl. description); multi-term AND; NFKD/diacritic/punctuation normalisation; ties: featured tools (since 2026-12-25), shorter name, then alphabetical. No typo tolerance or Fuse.js — measured p95 ≤ 3.5 ms at 500 tools (TESTING.md §10), no failure case requiring fuzziness found.
 - **Index:** `/search-index.json` built from published metadata only (id, name, path, short description, aliases, category names, icon + used icon paths); `X-Robots-Tag: noindex`; fetched lazily on first palette open (or on the homepage only when stored favorites/history exist).
 - **Palette:** native `<dialog>` + `showModal()` (inert background, Escape), combobox/listbox with aria-activedescendant, polite result-count announcements, focus returned to the opener; Ctrl/⌘+K ignored during IME composition and inside textareas/contenteditable/[data-editor]. Triggers are links to /tools (no-JS fallback).
 - **Storage schema (v1, IDs only):** `cdt:favorites {v:1,ids}` ≤100 · `cdt:recent {v:1,items:[{id,t}]}` ≤10, most recent first · `cdt:directory {v:1,view}`. Corrupt/foreign data → empty; quota/disabled storage → no throw; every display filters by currently published IDs. Cross-tab sync via the `storage` event; same-tab via `cdt:prefs-changed`.
@@ -859,6 +859,31 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Browser tests that need an outdated result start with the switch off (`startManual` in `tests/support/settings.ts`).
 
+## ADR-081 Code from JSON, TOML and bcrypt without new packages — Proposed (2026-12-25)
+
+**Context.** Six tools turn JSON into classes, two convert TOML, one hashes with bcrypt. quicktype covers more languages but is large and built for a command line. The TOML packages lose digits of large integers or the order of number-like keys.
+
+**Decision.**
+
+- `src/engines/json-types/model.ts` reads the sample once and gives each language the same model. A language is one short file that writes names, types and annotations.
+- `src/engines/toml-shared` reads TOML 1.1 into maps, so `__proto__` and number-like keys are ordinary, and integers are BigInt.
+- bcrypt is written out in `src/engines/bcrypt/blowfish.ts`. The 1,042 constants are the binary digits of pi and are calculated at the start in a few milliseconds. It always runs in a worker.
+- JWT Encoder signs with shared secrets only. The secret is a text setting, which the site never stores (ADR-071).
+
+**Consequences.** No new package. A new language needs a writer and a compiler run. bcrypt above cost 15 is refused, because it would take longer than a visitor waits.
+
+**Open.** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.
+
+## ADR-082 JSON Repair mends punctuation and never makes up a value — Accepted (delegated by the founder, 2026-12-25)
+
+**Context.** JSON Repair refused a missing comma, a missing bracket and a text that was cut off. Those are the reasons why most people look for such a tool, together with answers of a chatbot that have a sentence or a Markdown fence around the JSON.
+
+**Decision.** The tool adds missing commas and closing brackets, straightens curly quotes, doubles a lone backslash, writes `.5` as `0.5`, and removes text before and after the JSON. When the text ends inside an entry, a text value is closed where it ends, and an entry without a value is dropped. A value is never made up: `NaN`, `007`, `{"a": }` and a quote that was forgotten in the middle are still refused. Every change is listed with its position, and the strict parser checks the result.
+
+**Rejected.** Turning `NaN` into `null` and an unknown word into text, as `jsonrepair` does: both change data in a way that is easy to miss.
+
+**Consequences.** A comma is added only where the next entry clearly starts (a key with its colon, or white space between two items), so `'can't'` is refused and not split.
+
 ## ADR-083 Six image tools on one batch workspace — Proposed (2026-12-25)
 
 **Context.** Turning, graying, marking, rounding, icons and DPI are asked for as separate tasks. All of them take several images and give one new file for each.
@@ -872,3 +897,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. `settings-shared` takes the readers of example settings out of `pdf-shared`, since image tools use them now.
 
 **Consequences.** Crop, blur and an EXIF viewer need a different screen and are not part of this step.
+
+## ADR-084 Twelve small tools without new packages — Proposed (2026-12-25)
+
+**Context.** The founder asked for more niche tools.
+
+**Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
+
+**Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.

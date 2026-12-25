@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does JSON Unescape do?
+  definition: 'Get the text back out of a JSON string'
   steps: How to decode an escaped string
   examples: Escaped strings and their text
   options: Input handling

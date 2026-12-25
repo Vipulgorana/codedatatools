@@ -99,6 +99,9 @@ const ICONS = [
   'wrap_text',
   'zoom_in',
   'zoom_out',
+  'gradient',
+  'stop_circle',
+  'volume_up',
 ];
 
 const pkgDir = process.argv[2];

@@ -2,12 +2,13 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
+import { enterText } from '../support/editor';
 import { engine as toCsv } from '../../src/engines/xlsx-to-csv';
 import { savedFile } from '../support/saved-file';
 
 const workspace = (page: Page) => page.locator('[data-workspace]');
 const paste = async (page: Page, text: string) => {
-  await workspace(page).locator('.cm-content').first().fill(text);
+  await enterText(page, text);
   await workspace(page).locator('[data-action="process"]').click();
 };
 

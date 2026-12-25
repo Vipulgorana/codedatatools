@@ -34,6 +34,9 @@ const FORM_ONLY = new Set([
   'png-to-ico',
   'change-image-dpi',
   'images-to-pdf',
+  'bcrypt-generator',
+  'px-to-rem',
+  'invisible-character',
   'merge-pdf',
   'split-pdf',
   'organize-pdf',
@@ -52,6 +55,13 @@ const FORM_ONLY = new Set([
   'crop-pdf',
   'sign-pdf',
   'redact-pdf',
+  'discord-timestamp',
+  'roman-numeral-converter',
+  'data-size-converter',
+  'color-contrast-checker',
+  'ascii-table',
+  'http-status-codes',
+  'css-gradient-generator',
   'qr-code-generator',
   'chmod-calculator',
 ]);
@@ -70,6 +80,8 @@ async function runSample(page: Page, id: string): Promise<void> {
   await expect(workspace(page)).toBeVisible();
   const sample = workspace(page).getByRole('button', { name: /^Sample/ });
   if (await sample.count()) await sample.first().click();
+  // It has no example, because it would only teach a password.
+  if (id === 'bcrypt-generator') await workspace(page).getByLabel('Password').first().fill('tide');
   // The image tools start by themselves (ADR-062).
   if (await mainAction(page).count()) await mainAction(page).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
@@ -126,7 +138,8 @@ for (const id of TOOLS) {
     await runSample(page, id);
     const copy = workspace(page).getByRole('button', { name: /^Copy/ });
     // An image or a workbook cannot be copied as text, so these tools offer only Download.
-    if (['base64-to-image', 'csv-to-excel'].includes(id)) await expect(copy.first()).toBeDisabled();
+    if (['base64-to-image', 'csv-to-excel', 'json-to-excel'].includes(id))
+      await expect(copy.first()).toBeDisabled();
     else if (await copy.count()) await copy.first().click();
     expect(await unreachableScrollers(page)).toEqual([]);
     expect(await violations(page)).toEqual([]);

@@ -650,6 +650,21 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Default:** `formatter.spec.ts`, `review.spec.ts` and the suites of the other tools check that the switch is on at the first visit and that nothing is stored before it is changed.
 - **Outdated results:** the accessibility tests and the tests of outdated output turn the switch off first (`startManual`). They still check that an outdated result cannot be copied or downloaded.
 
+## 62. Code from JSON, TOML, JWT, bcrypt, px to rem and hidden characters (2026-12-25)
+
+- **JSON to code:** `src/engines/json-to-*/index.test.ts` with shared cases in `src/engines/json-types/test-support.ts`. Run once: one document with nested lists, reserved words, maps, dates and a 30-digit number went through the generated code and came back the same, for C# (classes, records, Newtonsoft), Java (records and classes with Jackson, classes with Gson), Go, Python (Pydantic), Dart and Kotlin (kotlinx.serialization, Gson). The Moshi classes were only compiled, and the dataclasses and TypedDicts only imported.
+- **TOML:** run once: all 720 files of toml-test for TOML 1.1. The 9 files of the 1.0 list that differ are features of 1.1. 213 documents written by JSON to TOML were read by Python's tomllib with the same content.
+- **bcrypt:** known hashes in the unit tests. Run once: 24 hashes made by the Python package, with passwords up to 80 bytes, are the same.
+- **JWT:** the signatures equal those of Node, and PyJWT accepts the tokens.
+- **Browser:** `tests/e2e-json-tools/code-and-toml.spec.ts` and `tests/e2e-yaml-advanced/bcrypt-rem-blank.spec.ts`, with 320 px and axe.
+
+## 65. Twelve small tools (2026-12-25)
+
+- **Unit:** an `index.test.ts` beside each engine.
+- **Run once:** every Roman numeral from 1 to 3,999 both ways; SQLite ran the SQL written for it; openpyxl read the JSON workbook.
+- **Browser:** `tests/e2e-json-tools/small-tools.spec.ts`, with 320 px and axe.
+- **Not covered:** the Morse sound by ear, the SQL on PostgreSQL, MySQL and SQL Server, and Discord itself.
+
 ## 64. Six more image tools (2026-12-25)
 
 - **Rotate Image:** corners after quarter turns and mirroring, and for seven angles the cut lies inside the turned image. The browser test reads pixels of the saved files.

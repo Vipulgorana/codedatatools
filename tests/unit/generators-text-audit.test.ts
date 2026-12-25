@@ -113,8 +113,16 @@ describe('Prompt 17 — Generators & text utilities category audit', () => {
     }
     expect(routes.some((r) => r.params.slug === 'generator-tools')).toBe(true);
     expect(routes.some((r) => r.params.slug === 'text-tools')).toBe(true);
-    expect(toSearchRecords(published49).map((r) => r.id)).toEqual(
-      published49.tools.filter((t) => t.status === 'published').map((t) => t.id),
+    // Search lists tools by name, the registry by file name.
+    expect(
+      toSearchRecords(published49)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(
+      published49.tools
+        .filter((t) => t.status === 'published')
+        .map((t) => t.id)
+        .sort(),
     );
   });
 });

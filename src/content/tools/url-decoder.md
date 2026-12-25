@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does URL decoding show you?
+  definition: 'Read what a link really says'
   steps: How to decode a URL
   examples: Encoded strings and their text
   options: Plus signs and automatic decoding

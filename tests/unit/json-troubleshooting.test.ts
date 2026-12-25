@@ -79,16 +79,7 @@ describe('JSON Repair troubleshooting', () => {
   it.each([
     ["{'a':'it's'}", 'REPAIR_AMBIGUOUS_SYNTAX', 10],
     ['{"a":"5" wide"}', 'REPAIR_AMBIGUOUS_SYNTAX', 10],
-    ['{\u201ca\u201d:1}', 'JSON_EXPECTED_KEY', 2],
-    ['{"a":\u201cb\u201d}', 'REPAIR_AMBIGUOUS_SYNTAX', 6],
-    ['{"a":1};', 'REPAIR_UNSUPPORTED_CONSTRUCT', 8],
-    ['callback({"a":1})', 'REPAIR_AMBIGUOUS_SYNTAX', 1],
-    ['[1,2', 'JSON_UNEXPECTED_END', 5],
-    ['{"a":"x', 'JSON_UNTERMINATED_STRING', 8],
-    ['[.5]', 'REPAIR_AMBIGUOUS_SYNTAX', 2],
-    ['[+1]', 'REPAIR_AMBIGUOUS_SYNTAX', 2],
     ['[01]', 'REPAIR_UNSUPPORTED_CONSTRUCT', 3],
-    ['[1.]', 'REPAIR_UNSUPPORTED_CONSTRUCT', 3],
   ])('refuses %j', (input, code, column) => {
     expect(error(repair(input, {}, ctx))).toEqual({ code, column });
   });

@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does a Markdown viewer show?
+  definition: 'See your README before you push it'
   steps: How to preview Markdown and get the HTML
   examples: Markdown and the HTML it becomes
   options: HTML output options

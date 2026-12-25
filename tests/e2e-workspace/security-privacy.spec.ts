@@ -59,6 +59,9 @@ const PAYLOADS: Record<string, string | Uint8Array> = {
   'url-decoder': encodeURIComponent(MARKUP),
   'html-entity-decoder': MARKUP.replaceAll('<', '&lt;'),
   'json-unescape': JSON.stringify(MARKUP),
+  'json-to-toml': JSON.stringify({ [MARKUP]: MARKUP }),
+  'toml-to-json': `key = ${JSON.stringify(MARKUP)}`,
+  'jwt-encoder': JSON.stringify({ sub: MARKUP }),
   // Used as the schema and as the data: the missing property puts the name into an error message.
   'json-schema-validator': JSON.stringify({ title: MARKUP, required: [MARKUP] }),
   'image-to-base64': SVG,

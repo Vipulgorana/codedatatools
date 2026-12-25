@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does the SVG viewer show?
+  definition: 'See the drawing and what is in the file'
   steps: How to view an SVG file
   examples: SVG code and what the viewer finds
 showExampleSizes: false

@@ -44,7 +44,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   // Documentation section order, error reference in initial HTML, non-clipping examples, related links
   const docHeadings = await page.locator('[data-doc="tool"] article h2').allInnerTexts();
   expect(docHeadings).toEqual([
-    'What does JSON Formatter do?',
+    'New spacing, same data',
     'How to format JSON',
     'From one line to readable JSON',
     'Indentation and key order',

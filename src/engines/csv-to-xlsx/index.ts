@@ -27,6 +27,8 @@ export interface CsvToXlsxOptions {
   /** Writes plain numbers and ISO dates as such. Off: every cell is text. */
   detectTypes?: boolean;
   sheetName?: string;
+  /** A cell that starts with this character is text, whatever it looks like. For JSON to Excel. */
+  textMark?: string;
 }
 
 export interface CsvToXlsxData {
@@ -235,9 +237,13 @@ export const engine: Engine<CsvToXlsxOptions | undefined> = (input, options, ctx
       rows++;
       let xml = `<row r="${rows}">`;
       const shown: CsvToXlsxData['preview'][number] = [];
-      for (const [column, text] of cells.entries()) {
+      for (const [column, raw] of cells.entries()) {
+        const marked = opts.textMark !== undefined && raw.startsWith(opts.textMark);
+        const text = marked ? raw.slice(1) : raw;
         const cell: Cell =
-          detectTypes && !isHeader ? readCell(text, sep === ';') : { type: 'text', text };
+          detectTypes && !isHeader && !marked
+            ? readCell(text, sep === ';')
+            : { type: 'text', text };
         if (rows <= PREVIEW_ROWS && column < PREVIEW_COLUMNS) shown.push({ text, type: cell.type });
         if (text === '') continue;
         if (text.length > MAX_CELL_CHARS)
@@ -246,7 +252,7 @@ export const engine: Engine<CsvToXlsxOptions | undefined> = (input, options, ctx
             `Cell ${columnName(column)}${rows} has ${text.length.toLocaleString('en-US')} characters. Excel cells hold ${MAX_CELL_CHARS.toLocaleString('en-US')}.`,
             offset,
           );
-        if (detectTypes && !isHeader && cell.type === 'text' && NUMBER_LIKE.test(text)) {
+        if (detectTypes && !isHeader && !marked && cell.type === 'text' && NUMBER_LIKE.test(text)) {
           keptAsText++;
           if (firstKept < 0) [firstKept, keptExample] = [offset, text];
         }

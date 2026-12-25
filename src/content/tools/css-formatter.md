@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does formatting CSS change?
+  definition: 'Readable CSS that behaves the same'
   steps: How to format CSS
   examples: Minified CSS and the indented result
   options: Indentation options

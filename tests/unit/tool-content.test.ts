@@ -123,7 +123,7 @@ describe('writing and repetition', () => {
       // Markdown Viewer writes about these marks.
       if (e.id !== 'markdown-viewer')
         expect(
-          plain.filter((p) => /`[^`]+`|\*\*[^*]+\*\*/.test(p)),
+          plain.filter((p) => /`[^`]+`|\*\*[^*]+\*\*|\]\(\/[a-z0-9/-]*\)/.test(p)),
           e.id,
         ).toEqual([]);
     }

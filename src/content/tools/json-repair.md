@@ -6,9 +6,9 @@ headings:
   options: Output format
 showExampleSizes: false
 definition: |-
-  JSON Repair corrects text that is almost JSON: a JavaScript object, a printed Python dictionary, or a config file with comments. It makes only changes with one clear meaning and lists them with their line and column.
+  Text that is almost JSON: the answer of a chatbot, a log line that was cut off, a printed Python dictionary, or a file in which somebody forgot a comma. JSON Repair mends commas, brackets, quotes and comments, and lists each change with its line and column.
 
-  If a value or bracket is missing, it stops instead of guessing. The result is checked with a strict JSON parser before you see it, and your original text stays in the left editor.
+  It never makes up a value. Where one is missing or unclear, it stops and shows you the place. The result is checked with a strict JSON parser before you see it, and your original text stays in the left editor.
 steps:
   - Paste the text into Broken JSON, or upload a file.
   - The repaired version appears on the right. For more than 512 KiB, select Repair JSON.
@@ -27,6 +27,16 @@ examples:
   - title: A Python dictionary from a log
     input: "{'user': 'O\\'Brien', 'active': True, 'manager': None, 'roles': ['admin', 'audit',]}"
     note: "This is what print() shows for a Python dictionary. The quotes, True, None and the last comma are converted. The apostrophe in O'Brien no longer needs a backslash."
+  - title: A chatbot answer that stops too early
+    input: |
+      Here is the JSON:
+
+      ```json
+      {
+        "title": "Leek soup",
+        "serves": 4
+        "steps": ["Wash the leeks", "Cut them into ri
+    note: 'The sentence and the fence are removed, and the comma after 4 is added. The last text is closed where it ends, so you can see that a part of the recipe is missing.'
 options:
   - name: '2 spaces (default), 4 spaces or Compact'
     description: The layout of the result. Compact writes everything on one line. Valid input is laid out again as well, because the output always gets the chosen format.
@@ -34,15 +44,15 @@ errorReference:
   - code: REPAIR_APPLIED
     description: 'Warning. The text was changed. Go through the numbered Change log before you rely on the result.'
   - code: REPAIR_CHANGE
-    description: 'Info. One fix and its position: a comment, trailing comma, single-quoted string, unquoted key, Python value, control character or space outside a string. The first 50 are shown.'
+    description: 'Info. One fix and its position, for example a removed comment, an added comma or a changed quote. The first 50 are shown.'
   - code: REPAIR_CHANGE_LIMIT
     description: 'Info. There were more than 50 fixes, and only the first 50 are listed. Changed lines are marked for up to 10,000 fixes.'
   - code: REPAIR_NO_CHANGES
     description: 'Info. The input was already valid JSON, so nothing was changed.'
   - code: REPAIR_AMBIGUOUS_SYNTAX
-    description: 'Refused. A value, colon or comma is missing, or a number starts with a point or plus sign. What was meant would be a guess.'
+    description: 'Refused. A value or colon is missing, or it is not clear where one entry ends and the next begins.'
   - code: REPAIR_UNSUPPORTED_CONSTRUCT
-    description: 'Refused. NaN, Infinity, undefined, hex numbers (0x10) and numbers such as 01 or 1. could mean different things, so you have to correct them yourself.'
+    description: 'Refused. NaN, Infinity, undefined, hex numbers (0x10) and numbers such as 007 could mean different things, so you have to correct them yourself.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. Both entries are kept, in the same order.'
   - code: OUTPUT_TOO_LARGE
@@ -56,7 +66,7 @@ errorReference:
   - code: JSON_UNEXPECTED_CHARACTER
     description: 'There is a character where a value should start.'
   - code: JSON_UNEXPECTED_END
-    description: 'The text ends before the JSON is complete.'
+    description: 'There is no JSON in the text, only spaces or comments.'
   - code: JSON_TRAILING_COMMA
     description: 'There is an extra comma that could not be removed.'
   - code: JSON_MISSING_COMMA
@@ -68,18 +78,18 @@ errorReference:
   - code: JSON_INVALID_NUMBER
     description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
-    description: 'A backslash is followed by a character that JSON does not allow, such as \x or \a.'
+    description: 'The code \u is not followed by four hex digits.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
     description: 'A string contains a control character.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'A string has no closing quote.'
+    description: 'A quote was forgotten, and the string runs over several lines. Close it where it should end.'
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'A comment starts with /* and never ends.'
   - code: JSON_TRAILING_CONTENT
     description: 'The text holds several JSON values, for example one per line. They cannot become one document without changing the structure.'
 faq:
   - question: Can it complete JSON that was cut off?
-    answer: 'No. If the end of a response is missing, nobody can know which values belonged there, so the tool reports the missing end. Get the complete document again.'
+    answer: 'It closes the open brackets, so that a program can read what has arrived. An entry without a value at the end is removed. The missing part does not come back, so get the complete document if you need all of it.'
   - question: Is the repaired JSON always what the author meant?
     answer: 'It is valid JSON, but check the changes. A comment that explained a value is gone, and in rare cases True or None may have been meant as text. Do not use the result in production without looking at the list.'
   - question: How is this different from the validator?
@@ -87,7 +97,7 @@ faq:
   - question: Why does it refuse NaN and Infinity?
     answer: 'JSON has no such values. null, 0 and the text "NaN" would all be possible, and each changes the data in a different way. Decide which one your application expects and replace it yourself.'
   - question: Can it fix JSON from an AI chatbot?
-    answer: 'Often, if the mistakes are trailing commas, comments or single quotes. Remove the Markdown fence and any sentence around the JSON first, because text before the first bracket is refused.'
+    answer: 'Yes, you can paste the whole answer. The sentence before the JSON, the Markdown fence and the text after it are removed. If the answer holds several blocks of JSON, paste one of them.'
 relatedGuideIds:
   - fix-invalid-json
 review:
@@ -106,10 +116,14 @@ review:
 | Keys without quotes, such as `user-id:` | Quoted |
 | `True`, `False`, `None` | `true`, `false`, `null` |
 | Line break or tab inside a string | Written as `\n` or `\t` |
-| Missing comma, colon or value | Refused |
-| Missing closing bracket or quote | Refused |
-| `NaN`, `Infinity`, `undefined`, `0x10`, `007`, `.5` | Refused |
-| Curly quotes | Refused |
+| Curly quotes from a word processor | Changed to straight ones |
+| Missing comma between two entries | Added |
+| Missing closing bracket | Added |
+| Text that ends in the middle | Closed, and an entry without a value is removed |
+| `.5` or `+5` | `0.5` or `5` |
+| A sentence, a Markdown fence or `callback(…)` around the JSON | Removed |
+| Missing colon or value | Refused |
+| `NaN`, `Infinity`, `undefined`, `0x10`, `007` | Refused |
 
 ## Troubleshooting a refused repair
 
@@ -121,9 +135,9 @@ The message is "A comma may be missing here". The string ends after `can`, and t
 
 <pre tabindex="0"><code>{'status': "can't connect"}</code></pre>
 
-### Text around the JSON
+### Code around the JSON
 
-`callback({"id":1})`, `const x = {"id":1}` and a semicolon at the end are all refused. Delete everything before the first bracket and after the last one.
+From `callback({"id":1})` and `const x = {"id":1}` you get only the object. Code with several statements is refused. Copy the part from the first bracket to the last one.
 
 ### More than one document
 
@@ -133,7 +147,7 @@ The message is "A comma may be missing here". The string ends after `can`, and t
 
 <pre tabindex="0"><code>{"dir": "C:\data"}</code></pre>
 
-The tool cannot know whether `\d` was meant as a backslash and a letter, so it asks you to decide. Double the backslash: `C:\\data`. Be careful with `C:\new`, which is valid JSON and contains a line break.
+JSON has no `\d`, so the backslash is doubled and the path is right: `C:\\data`. Be careful with `C:\new`. It is valid JSON and contains a line break, so nothing is changed and you have to double that backslash yourself.
 
 When the document is valid again, the [JSON Formatter](/json-formatter) can indent it with tabs, and [JSON Diff](/json-diff) can compare it with an older version.
 

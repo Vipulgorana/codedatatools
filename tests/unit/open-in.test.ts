@@ -18,7 +18,10 @@ describe('open a result in another tool (ADR-073)', () => {
     expect(slugs).toEqual(expect.arrayContaining(['json-diff', 'json-to-csv', 'json-to-yaml']));
     expect(slugs.at(-1)).toBe('text-diff');
     expect(slugs).not.toContain('json-formatter');
-    expect(targetsOf('json-to-csv')).toEqual(['csv-to-json', 'csv-to-excel', 'text-diff']);
+    expect(targetsOf('json-to-csv')).toEqual(
+      expect.arrayContaining(['csv-to-json', 'csv-to-excel', 'csv-to-sql', 'csv-to-markdown']),
+    );
+    expect(targetsOf('json-to-csv').at(-1)).toBe('text-diff');
   });
 
   it('offers nothing where the result is no text for another tool', () => {

@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does the word counter measure?
+  definition: 'One text, several limits'
   steps: How to count words and characters
   examples: Text and its counts
   options: Counting while you type

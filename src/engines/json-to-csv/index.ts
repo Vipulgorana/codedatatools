@@ -16,6 +16,8 @@ export interface JsonToCsvOptions {
   nestedObjects?: CsvNestedMode;
   lineEnding?: CsvLineEnding;
   protectFormulas?: boolean;
+  /** Changes the texts of the JSON, but not its numbers. For JSON to Excel. */
+  mapText?: (text: string) => string;
 }
 
 export const CSV_MAX_DEPTH = 2_500;
@@ -170,7 +172,7 @@ export const engine: Engine<JsonToCsvOptions | undefined> = (input, options, ctx
       }
       let cellText: string;
       if (val.kind === 'null') cellText = '';
-      else if (val.kind === 'string') cellText = val.value;
+      else if (val.kind === 'string') cellText = opts.mapText ? opts.mapText(val.value) : val.value;
       else if (val.kind === 'number' || val.kind === 'boolean') cellText = val.raw;
       else cellText = serializeCompactJson(val);
 

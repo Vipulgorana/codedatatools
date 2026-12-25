@@ -209,16 +209,18 @@ export const claims: readonly Claim[] = [
     input: "{'status': \"can't connect\"}",
     contains: ['"status": "can\'t connect"'],
   },
-  { tool: 'json-repair', input: 'callback({"id":1})', code: 'REPAIR_AMBIGUOUS_SYNTAX' },
-  { tool: 'json-repair', input: 'const x = {"id":1}', code: 'REPAIR_AMBIGUOUS_SYNTAX' },
-  { tool: 'json-repair', input: '{"id":1};', quoted: false, code: 'REPAIR_UNSUPPORTED_CONSTRUCT' },
+  ...['callback({"id":1})', 'const x = {"id":1}'].map((input) => ({
+    tool: 'json-repair',
+    input,
+    contains: ['"id": 1'],
+  })),
   {
     tool: 'json-repair',
     input: '{"id":1}\n{"id":2}',
     quoted: false,
     code: 'JSON_TRAILING_CONTENT',
   },
-  { tool: 'json-repair', input: '{"dir": "C:\\data"}', code: 'JSON_INVALID_ESCAPE' },
+  { tool: 'json-repair', input: '{"dir": "C:\\data"}', contains: ['C:\\\\data'] },
   { tool: 'json-repair', input: '{"dir": "C:\\new"}', quoted: false, contains: ['C:\\new'] },
   ...['NaN', 'Infinity', 'undefined', '0x10', '007'].map((v) => ({
     tool: 'json-repair',
@@ -226,13 +228,9 @@ export const claims: readonly Claim[] = [
     quoted: false,
     code: 'REPAIR_UNSUPPORTED_CONSTRUCT',
   })),
-  ...['.5', '“x”', ''].map((v) => ({
-    tool: 'json-repair',
-    input: `{"a": ${v}}`,
-    quoted: false,
-    code: 'REPAIR_AMBIGUOUS_SYNTAX',
-  })),
-  { tool: 'json-repair', input: '{"a": [1', quoted: false, code: 'JSON_UNEXPECTED_END' },
+  { tool: 'json-repair', input: '{"a": }', quoted: false, code: 'REPAIR_AMBIGUOUS_SYNTAX' },
+  { tool: 'json-repair', input: '{"a": .5}', quoted: false, contains: ['0.5'] },
+  { tool: 'json-repair', input: '{"a": [1', quoted: false, contains: ['1\n  ]\n}'] },
   // json-diff
   {
     tool: 'json-diff',
@@ -983,4 +981,119 @@ export const claims: readonly Claim[] = [
   { tool: 'chmod-calculator', input: 'rwxrwxrwt', contains: ['Number: 1777'] },
   { tool: 'chmod-calculator', input: 'rw-rw-r--', contains: ['Number: 664'] },
   { tool: 'chmod-calculator', input: 'u=rwx,go=rx', contains: ['Number: 755'] },
+  // json-to-csharp, json-to-java, json-to-go, json-to-python, json-to-dart, json-to-kotlin
+  {
+    tool: 'json-to-csharp',
+    input: '{"n":123456789012345678901234567890}',
+    quoted: false,
+    contains: ['JsonElement N'],
+  },
+  {
+    tool: 'json-to-java',
+    input: '{"eMail":"a","n":3000000000}',
+    quoted: false,
+    contains: ['long n'],
+  },
+  {
+    tool: 'json-to-go',
+    input: '{"api_url":"x","n":123456789012345678901234567890}',
+    quoted: false,
+    contains: ['APIURL', '*big.Int'],
+  },
+  {
+    tool: 'json-to-python',
+    input: '{"due":"2025-09-01T00:00:00Z"}',
+    quoted: false,
+    contains: ['due: datetime'],
+  },
+  {
+    tool: 'json-to-dart',
+    input: '{"at":"2025-09-01T00:00:00Z"}',
+    quoted: false,
+    contains: ['DateTime.parse', 'toIso8601String'],
+  },
+  {
+    tool: 'json-to-kotlin',
+    input: '{"object":1,"at":"2025-09-01T00:00:00Z"}',
+    quoted: false,
+    contains: ['@SerialName("object")', 'at: String'],
+  },
+  // toml-to-json
+  { tool: 'toml-to-json', input: 'name = tidewatch', code: 'TOML_VALUE' },
+  { tool: 'toml-to-json', input: "a = 'C:\\Users\\kim'", quoted: false, contains: ['C:\\\\Users'] },
+  { tool: 'toml-to-json', input: 'a = "C:\\Users"', quoted: false, code: 'TOML_STRING' },
+  { tool: 'toml-to-json', input: 'a.b = 1\nc = 0xff', quoted: false, contains: ['"b": 1', '255'] },
+  { tool: 'toml-to-json', input: 'a = inf', quoted: false, code: 'TOML_NOT_IN_JSON' },
+  // json-to-toml
+  {
+    tool: 'json-to-toml',
+    input: '{"a":[1,{"x":2}],"b":{}}',
+    quoted: false,
+    contains: ['a = [1, { x = 2 }]', '[b]'],
+  },
+  { tool: 'json-to-toml', input: '[{"a":1}]', quoted: false, code: 'TOML_NEEDS_OBJECT' },
+  // jwt-encoder
+  {
+    tool: 'jwt-encoder',
+    input: '{"exp":1767229200000}',
+    quoted: false,
+    code: 'JWT_TIME_NOT_SECONDS',
+  },
+  // bcrypt-generator
+  { tool: 'bcrypt-generator', input: '$2b$10$', quoted: false, code: 'BCRYPT_NO_SALT' },
+  // px-to-rem: the table of common sizes
+  ...(
+    [
+      ['12px', '0.75rem'],
+      ['14px', '0.875rem'],
+      ['18px', '1.125rem'],
+      ['20px', '1.25rem'],
+      ['30px', '1.875rem'],
+      ['36px', '2.25rem'],
+    ] as const
+  ).map(([input, rem]) => ({
+    tool: 'px-to-rem',
+    input,
+    quoted: false,
+    contains: [`Rem: ${rem}`],
+  })),
+  // invisible-character: the table of what forms cut off
+  { tool: 'invisible-character', input: '\u3164', quoted: false, contains: ['Hangul filler'] },
+  { tool: 'invisible-character', input: '\u00a0', quoted: false, code: 'BLANK_TRIMMED' },
+  // invisible-character-detector
+  { tool: 'invisible-character-detector', input: '\ufeffid', quoted: false, output: 'id' },
+  { tool: 'invisible-character-detector', input: 'a\tb\n', quoted: false, code: 'HIDDEN_NONE' },
+  {
+    tool: 'discord-timestamp',
+    input: '2026-01-16 20:00 Europe/Berlin',
+    quoted: false,
+    contains: ['<t:1768590000:F>'],
+  },
+  { tool: 'morse-code-translator', input: '... --- ...', quoted: false, contains: ['SOS'] },
+  { tool: 'roman-numeral-converter', input: '1994', quoted: false, contains: ['MCMXCIV'] },
+  { tool: 'roman-numeral-converter', input: '4000', quoted: false, code: 'ROMAN_OUT_OF_RANGE' },
+  { tool: 'data-size-converter', input: '1 TB', quoted: false, contains: ['931.322574'] },
+  {
+    tool: 'color-contrast-checker',
+    input: '#777777 on #ffffff',
+    quoted: false,
+    contains: ['4.47', '#767676'],
+  },
+  { tool: 'ascii-table', input: '0x41', quoted: false, contains: ['Capital letter A'] },
+  { tool: 'http-status-codes', input: '502', quoted: false, contains: ['Bad Gateway'] },
+  {
+    tool: 'css-gradient-generator',
+    input: 'linear 90 #0f766e #facc15',
+    quoted: false,
+    contains: ['linear-gradient(90deg, #0f766e 0%, #facc15 100%)'],
+  },
+  { tool: 'csv-to-sql', input: 'zip\n02139', quoted: false, contains: ["('02139')"] },
+  { tool: 'csv-to-markdown', input: 'a|b\n1|2', quoted: false, contains: ['|   1 |   2 |'] },
+  { tool: 'json-to-excel', input: '[{"id":"00712"}]', quoted: false, contains: ['id: text'] },
+  {
+    tool: 'html-to-markdown',
+    input: '<h2>Hi</h2><script>x()</script>',
+    quoted: false,
+    contains: ['## Hi'],
+  },
 ];

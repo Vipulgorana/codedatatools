@@ -50,6 +50,18 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON to XML | transform | M | in-house serializer | No standard mapping — document conventions (arrays, invalid XML names, attributes) |
 | JSON to TypeScript | transform | L | in-house inference | Union/optional inference, naming, reserved words; high docs effort |
 | JSONPath Tester | transform | M | in-house (ADR-078) | RFC 9535, whole official test suite; always in a worker because of patterns; numbers keep their digits |
+| JSON to C#, JSON to Java, JSON to Python, JSON to Go, JSON to Kotlin, JSON to Dart | transform | M | in-house (ADR-081) | One model of the sample in `src/engines/json-types`, one writer per language; keys that are IDs or dates become a map |
+| TOML to JSON, JSON to TOML | transform | M | in-house (ADR-081) | TOML 1.1 reader, whole official test collection; the writer uses only TOML 1.0 |
+| JWT Encoder | transform | S | in-house HMAC | HS256, HS384, HS512 only; secret is a text setting, so it is never stored |
+| Bcrypt Generator | generate | M | in-house (ADR-081) | Always in a worker, cost 4 to 15; Blowfish constants are calculated from pi |
+| JSON to Excel | transform | S | in-house (ADR-084) | JSON to CSV then the XLSX writer; texts stay texts |
+| CSV to SQL Converter, CSV to Markdown Table | transform | S | in-house (ADR-084) | Own writers over the CSV reader |
+| HTML to Markdown Converter | transform | S | in-house (ADR-084) | Own tolerant reader, never touches the DOM |
+| Morse Code Translator | transform | S | in-house (ADR-084) | Tone made with Web Audio |
+| Discord Timestamp Generator, Roman Numeral Converter, Data Size Converter | form-convert | S | in-house (ADR-084) | Discord has its own island |
+| Color Contrast Checker, ASCII Table, HTTP Status Codes, CSS Gradient Generator | form-convert | S | in-house (ADR-084) | Reference tables are searched in the browser |
+| PX to REM Converter | form-convert | S | in-house | One size or a list; own root size |
+| Invisible Character, Invisible Character Detector | generate, transform | S | in-house | Joiners in emoji and in scripts that need them stay |
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
 | JSON Repair | transform | L | `jsonrepair` (candidate) or in-house | Heuristic: must show exactly what was changed; never claim "fixed" silently |
 
@@ -311,7 +323,7 @@ Each card is the minimum spec required before the tool's implementation prompt s
 
 **JSON Viewer** (`tree`, Wave 3 custom renderer) — In: JSON. Out: collapsible tree (keys, raw value text, types, counts); copy path. How: scanner → lossless token tree; virtualised list for large docs. Edge: duplicate keys shown both; big numbers shown raw. Err: invalid → banner, no tree. Sec: text nodes only. Lim: node count limit benchmarked. Tests: tree for fixtures; keyboard tree navigation (WAI-ARIA tree pattern). Docs: path syntax used for "copy path".
 
-**JSON Repair** (`transform`, deferral recommended) — In: near-JSON. Out: repaired JSON + list of every change (line/col, kind). How: `jsonrepair` candidate or in-house subset (trailing commas, single quotes, unquoted keys, comments, Python `True/None`). Edge: ambiguous input → refuse rather than guess. Err: unrepairable → explain. Tests: fixture pairs; output always validates; change list complete. Docs: heuristic nature, list of repairs performed, never for untrusted automated pipelines.
+**JSON Repair** (`transform`, deferral recommended) — In: near-JSON. Out: repaired JSON + list of every change (line/col, kind). How: `jsonrepair` candidate or in-house subset (trailing commas, single quotes, unquoted keys, comments, Python `True/None`). Also adds missing commas and brackets, closes cut-off text and removes text around the JSON (ADR-082). Edge: a missing or unknown value → refuse, never make one up. Err: unrepairable → explain. Tests: fixture pairs; output always validates; change list complete. Docs: heuristic nature, list of repairs performed, never for untrusted automated pipelines.
 
 **JSON Diff** (`compare`) — In: two JSON docs. Out: both documents formatted with the differences marked, side by side ≥lg, one column <lg, or a list of paths (ADR-068). Opt: ignore key order (default on for objects); lists by position, by a field or in any order; ignored fields. Export: text report or JSON Patch (ADR-069). How: lossless trees; numbers compared by raw text with optional numeric equality option. Edge: duplicate keys (diff by position + warning), type changes, big numbers. Lim: worker + timeout. Tests: fixture diffs; symmetry properties. Docs: comparison semantics explicitly.
 
@@ -329,6 +341,18 @@ Each card is the minimum spec required before the tool's implementation prompt s
 **CSV to Excel** (`transform`) — In: CSV or TSV. Out: .xlsx with one sheet. Opt: delimiter, sheet name, header row (bold, frozen, filter), numbers and dates. Edge: leading zeros, more than 15 digits, decimal comma in files with semicolons, dates before March 1900. Lim: 10 MiB, Excel's own limits.
 **Excel to CSV** (`transform`) — In: .xlsx file, or pasted cells. Out: CSV. Opt: sheet, delimiter, skip empty rows, UTF-8 mark. Edge: 1904 dates, durations, formulas without a saved result, hidden sheets. Lim: 10 MiB packed, 200 MB unpacked.
 **JSONPath Tester** (`transform`) — In: JSON and an expression. Out: values, normalized paths or both. Edge: `^` and `$` are ordinary characters in I-Regexp. Lim: 5 MiB, 100,000 matches, 5 s.
+
+**JSON to code** (`transform`, six tools): In: a JSON sample or JSON Lines. Out: classes. Opt: class name, style, library, dates. Edge: reserved words, two keys with the same name in the language, mixed types, fields that are always null, whole numbers beyond 64 bits. Lim: 5 MiB, 300,000 values, 500 levels.
+
+**TOML to JSON, JSON to TOML** (`transform`): Edge: `inf` and `nan` become null with a warning; nulls are left out with a warning; integers keep every digit. Lim: 5 MiB, 100 levels.
+
+**JWT Encoder** (`transform`): In: payload and secret. Out: a signed token. Warns about short secrets and times in milliseconds. No RS256 or ES256, because a private key does not belong on a web page.
+
+**Bcrypt Generator** (`generate`): Out: a hash with `$2b$`, `$2y$` or `$2a$`, or whether a password fits one. Sec: salt from `crypto.getRandomValues`, nothing stored. Lim: cost 15.
+
+**PX to REM Converter** (`form-convert`): In: px, rem, em, pt or %, up to 1,000 sizes.
+
+**Invisible Character** (`generate`): seven characters to copy, and a field that names what was pasted. **Invisible Character Detector** (`transform`): lists each kind with its first place. Lim: 10 MiB.
 
 ### XML (shared: worker-compatible parser, DTD/external entities disabled, entity-expansion cap; well-formedness only)
 **XML Formatter** — In: XML. Out: indented XML. Opt: indent; preserve whitespace in mixed content (default on). Edge: CDATA, comments, PIs, `xml:space="preserve"`, namespaces, encoding declaration. Err: not well-formed → first error with line/col. Tests: well-formedness corpus; output re-parses to same infoset (whitespace rules aside). Docs: no schema validation; whitespace handling.

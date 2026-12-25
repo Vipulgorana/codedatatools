@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: What does a string of hex say?
+  definition: 'Reading hex as text'
   steps: How to convert hex to text
   examples: Bytes from a dump and from source code
   options: Direction, separators and bad bytes

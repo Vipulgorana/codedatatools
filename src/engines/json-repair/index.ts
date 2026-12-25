@@ -42,7 +42,14 @@ export interface RepairChange {
     | 'unquoted-key'
     | 'python-literal'
     | 'control-char-in-string'
-    | 'outer-whitespace';
+    | 'outer-whitespace'
+    | 'surrounding-text'
+    | 'curly-quotes'
+    | 'missing-comma'
+    | 'missing-bracket'
+    | 'number'
+    | 'escape'
+    | 'cut-off';
   description: string;
 }
 
@@ -62,6 +69,47 @@ export interface RepairReportError {
 const NUMBER_RE = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?/y;
 const ESCAPE_HEX_RE = /^[0-9a-fA-F]{4}$/;
 const UNQUOTED_KEY_RE = /[A-Za-z_$][A-Za-z0-9_$-]*/y;
+/** A key with its colon, which shows that a new entry starts here. */
+const KEY_AHEAD_RE = /(?:"[^"\\\n]*"|'[^'\\\n]*'|[“”][^“”"\n]*[“”"]|[A-Za-z_$][\w$-]*)\s*:/y;
+/** Spellings of a decimal number that JSON refuses although the value is clear: .5, 5. and +5. */
+const LOOSE_NUMBER_RE = /[+-]?(?:(?:0|[1-9]\d*)(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?(?![\w.])/y;
+const FENCE_RE = /^\s*(?:`{3,}|~{3,})[^\n]*\n/;
+const CLOSING_QUOTES: Record<string, string> = {
+  '"': '"',
+  "'": "'",
+  '“': '”“"',
+  '”': '”“"',
+  '„': '“”"',
+  '‘': "’‘'",
+  '’': "’‘'",
+};
+
+/**
+ * Where the JSON starts when other text stands in front of it: a Markdown fence, the sentence of a
+ * chatbot, `callback(` or `const data =`. The first bracket has to follow one of these forms;
+ * anything else may be a part of the data, and is left for the parser to refuse.
+ */
+function jsonStart(input: string, from: number): number {
+  const text = input.slice(from);
+  const fence = FENCE_RE.exec(text);
+  if (fence) return from + fence[0].length;
+  if (!/^\s*[A-Za-z_$]/.test(text)) return from;
+  const bracket = text.search(/[{[]/);
+  if (bracket < 0) return from;
+  const lead = text.slice(0, bracket);
+  const fenceAfter = /\n[ \t]*(?:`{3,}|~{3,})[^\n]*\n\s*$/.test(lead);
+  const call = /^\s*(?:[\w$.]+\s*\(|(?:(?:const|let|var|export default)\s+)?[\w$.]*\s*=)\s*$/.test(
+    lead,
+  );
+  const sentence = /\n\s*$/.test(lead) || (/\bjson\b/i.test(lead) && /:\s*$/.test(lead));
+  return fenceAfter || call || sentence ? from + bracket : from;
+}
+
+/** Text that may follow the JSON: the end of a call or fence, or a sentence without brackets. */
+function isTextAfterJson(rest: string, afterLead: boolean, newLine: boolean): boolean {
+  if (/^\)?\s*;?\s*$/.test(rest) || /^(?:`{3,}|~{3,})/.test(rest)) return true;
+  return (afterLead || newLine) && /^[A-Za-z][^{}[\]"]*$/.test(rest);
+}
 
 function hexEscape(code: number): string {
   if (code === 0x08) return '\\b';
@@ -89,17 +137,20 @@ function locateChanges(input: string, changes: RepairChange[]): void {
 
 /**
  * Conservative, deterministic JSON heuristic repairer.
- * Applies ONLY well-defined fixes (trailing commas, `//`/`/* *\/` comments, `'...'` strings,
- * unquoted identifier keys, Python `True`/`False`/`None`, raw control chars inside quotes, NBSP
- * whitespace), logs every change with line/column, refuses ambiguous or missing values, and
- * revalidates 100% of candidate output through the strict shared RFC 8259 scanner (`scanJson`).
+ * Fixes punctuation (commas, brackets, quotes, comments, escapes, text around the JSON) and Python
+ * words. It never makes up a value: an entry whose value is missing at the end is dropped, and a
+ * missing value elsewhere is refused. Logs every change with line/column, and revalidates 100% of candidate output through the strict shared RFC 8259 scanner (`scanJson`).
  */
 export function repairJsonDetailed(
-  input: string,
+  source: string,
   options: JsonRepairOptions = {},
   ctx?: { progress(done: number, total: number): void },
 ): RepairReportResult | RepairReportError {
   const mode: RepairFormatMode = options.format ?? '2';
+  // Without the white space at the end, a text that was cut off ends where its last word ends.
+  let end = source.length;
+  while (end > 0 && ' \t\r\n'.includes(source.charAt(end - 1))) end--;
+  const input = source.slice(0, end);
   const hadBom = input.charCodeAt(0) === 0xfeff;
   let i = hadBom ? 1 : 0;
   const out: string[] = [];
@@ -109,7 +160,8 @@ export function repairJsonDetailed(
   let nextProgress = 0;
 
   type Phase = 'value' | 'key' | 'colon' | 'separator';
-  const frames: { close: '}' | ']'; phase: Phase }[] = [];
+  // `entry` is the length of `out` before the current entry and its comma.
+  const frames: { close: '}' | ']'; phase: Phase; entry: number }[] = [];
   let complete = false;
   let trailingNewline = false;
 
@@ -137,6 +189,24 @@ export function repairJsonDetailed(
     if (changes.length >= REPAIR_MAX_CHANGES) return;
     // Line and column are filled in by locateChanges(): resolving each one here rescans the input.
     changes.push({ line: 1, column: 1, offset, kind, description });
+  };
+
+  const leadStart = i;
+  i = jsonStart(input, i);
+  const hasLead = i > leadStart;
+  if (hasLead) recordChange(leadStart, 'surrounding-text', 'Removed the text before the JSON.');
+
+  /** The text ends inside an entry: takes out the part of it that is already written. */
+  const dropEntry = () => {
+    const frame = frames.at(-1);
+    if (!frame) return;
+    out.length = frame.entry;
+    frame.phase = 'separator';
+    recordChange(
+      Math.max(0, input.length - 1),
+      'cut-off',
+      'Removed the last entry, because the text ends before its value.',
+    );
   };
 
   const skipWsAndComments = (): RepairReportError | null => {
@@ -195,6 +265,10 @@ export function repairJsonDetailed(
     const frame = frames.at(-1);
 
     if (!frame && complete) {
+      if (isTextAfterJson(input.slice(i), hasLead, trailingNewline)) {
+        recordChange(i, 'surrounding-text', 'Removed the text after the JSON.');
+        break;
+      }
       return fail(
         trailingNewline ? 'JSON_TRAILING_CONTENT' : 'REPAIR_UNSUPPORTED_CONSTRUCT',
         'There is more text after the end of the JSON value. Joining several values would be a guess.',
@@ -212,8 +286,33 @@ export function repairJsonDetailed(
       continue;
     }
 
+    // The bracket closes an outer level, so the ones in between were forgotten.
+    if (
+      frame?.phase === 'separator' &&
+      (c === '}' || c === ']') &&
+      frames.some((outer) => outer.close === c)
+    ) {
+      frames.pop();
+      recordChange(i, 'missing-bracket', `Added the missing ${frame.close}.`);
+      const err = emit(frame.close, i);
+      if (err) return err;
+      continue;
+    }
+
     if (frame?.phase === 'separator') {
       if (c !== ',') {
+        KEY_AHEAD_RE.lastIndex = i;
+        const gap = /[\s}\]]/.test(input.charAt(i - 1)) || input.startsWith('*/', i - 2);
+        const newEntry =
+          frame.close === '}' ? KEY_AHEAD_RE.test(input) : /["'“‘„{[\d-]|[A-Za-z]/.test(c);
+        if (gap && newEntry) {
+          recordChange(i, 'missing-comma', 'Added a comma between two entries.');
+          frame.entry = out.length;
+          const err = emit(',', i);
+          if (err) return err;
+          frame.phase = frame.close === '}' ? 'key' : 'value';
+          continue;
+        }
         return fail(
           'REPAIR_AMBIGUOUS_SYNTAX',
           'A comma may be missing here. Where one item ends and the next begins would be a guess.',
@@ -229,8 +328,10 @@ export function repairJsonDetailed(
         continue;
       }
       if (!nextChar) {
-        return fail('JSON_UNEXPECTED_END', 'The text ends after a comma.');
+        recordChange(commaOffset, 'trailing-comma', 'Removed the comma at the end.');
+        break;
       }
+      frame.entry = out.length;
       const err = emit(',', commaOffset);
       if (err) return err;
       frame.phase = frame.close === '}' ? 'key' : 'value';
@@ -256,7 +357,8 @@ export function repairJsonDetailed(
     else complete = true;
 
     const start = i;
-    if (c === '"' || c === "'") {
+    const closers = CLOSING_QUOTES[c];
+    if (closers) {
       const quote = c;
       i++;
       const strChunks: string[] = ['"'];
@@ -266,12 +368,12 @@ export function repairJsonDetailed(
       while (i < input.length) {
         const ch = input.charAt(i);
         const code = input.charCodeAt(i);
-        if (ch === quote) {
+        if (closers.includes(ch)) {
           i++;
           closed = true;
           break;
         }
-        if (quote === "'" && ch === '"') {
+        if (ch === '"') {
           strChunks.push('\\"');
           i++;
           continue;
@@ -284,10 +386,13 @@ export function repairJsonDetailed(
         }
         if (ch === '\\') {
           const next = input.charAt(i + 1);
-          if (!next) {
-            return fail('JSON_INVALID_ESCAPE', 'The string ends with a backslash.', i);
+          // Half an escape at the very end belongs to the part that was cut off.
+          if (!next || (next === 'u' && i + 6 > input.length)) {
+            i = input.length;
+            break;
           }
-          if (quote === "'" && next === "'") {
+          if (next === "'") {
+            if (quote !== "'") recordChange(i, 'escape', "Removed the backslash before '.");
             strChunks.push("'");
             i += 2;
             continue;
@@ -305,11 +410,10 @@ export function repairJsonDetailed(
             i += 2;
             continue;
           }
-          return fail(
-            'JSON_INVALID_ESCAPE',
-            `Unsupported escape sequence "\\${next}". Which character was meant would be a guess.`,
-            i,
-          );
+          recordChange(i, 'escape', `Doubled the backslash before "${next}".`);
+          strChunks.push('\\\\');
+          i++;
+          continue;
         }
         if (code >= 0xd800 && code <= 0xdfff) {
           const low = input.charCodeAt(i + 1);
@@ -329,7 +433,15 @@ export function repairJsonDetailed(
       }
 
       if (!closed) {
-        return fail('JSON_UNTERMINATED_STRING', `This string has no closing ${quote}.`);
+        // Over several lines, the quote was forgotten somewhere in between and not at the end.
+        if (fixedControls || !frame) {
+          return fail('JSON_UNTERMINATED_STRING', `This string has no closing ${quote}.`, start);
+        }
+        if (expectingKey) {
+          dropEntry();
+          break;
+        }
+        recordChange(start, 'cut-off', 'Closed the last string, which ends in the middle.');
       }
       strChunks.push('"');
       if (quote === "'") {
@@ -337,6 +449,12 @@ export function repairJsonDetailed(
           start,
           'single-quoted-string',
           `Changed the single quotes around a ${expectingKey ? 'key' : 'string'} to double quotes.`,
+        );
+      } else if (quote !== '"') {
+        recordChange(
+          start,
+          'curly-quotes',
+          `Changed the curly quotes around a ${expectingKey ? 'key' : 'string'} to straight ones.`,
         );
       }
       if (fixedControls) {
@@ -372,14 +490,35 @@ export function repairJsonDetailed(
           `Nesting exceeds the ${REPAIR_MAX_DEPTH.toLocaleString('en-US')} levels that this tool can repair.`,
         );
       }
-      frames.push({ close: c === '{' ? '}' : ']', phase: c === '{' ? 'key' : 'value' });
+      frames.push({
+        close: c === '{' ? '}' : ']',
+        phase: c === '{' ? 'key' : 'value',
+        entry: out.length + 1,
+      });
       const err = emit(c, start);
       if (err) return err;
       i++;
       continue;
     }
 
-    if (c === '-' || /[0-9]/.test(c)) {
+    if (/[-+.0-9]/.test(c)) {
+      NUMBER_RE.lastIndex = i;
+      const strict =
+        NUMBER_RE.test(input) && !/[0-9.EeXxBbOo]/.test(input.charAt(NUMBER_RE.lastIndex));
+      LOOSE_NUMBER_RE.lastIndex = i;
+      const loose = strict ? null : LOOSE_NUMBER_RE.exec(input);
+      if (loose && /\d/.test(loose[0])) {
+        const written = loose[0];
+        const fixed = written
+          .replace(/^\+/, '')
+          .replace(/^(-?)\./, '$10.')
+          .replace(/\.(?=$|[Ee])/, '');
+        i += written.length;
+        recordChange(start, 'number', `Wrote ${written} as ${fixed}.`);
+        const err = emit(fixed, start);
+        if (err) return err;
+        continue;
+      }
       NUMBER_RE.lastIndex = i;
       if (!NUMBER_RE.test(input)) {
         return fail(
@@ -402,6 +541,15 @@ export function repairJsonDetailed(
     // Python booleans / None vs strict JSON keywords
     const matchWord = /^[A-Za-z_][A-Za-z0-9_]*/.exec(input.slice(i));
     const word = matchWord?.[0] ?? '';
+    if (
+      word &&
+      frame &&
+      i + word.length === input.length &&
+      /^(?:t|tr|tru|f|fa|fal|fals|n|nu|nul)$/.test(word)
+    ) {
+      dropEntry();
+      break;
+    }
     if (word === 'true' || word === 'false' || word === 'null') {
       i += word.length;
       const err = emit(word, start);
@@ -423,8 +571,25 @@ export function repairJsonDetailed(
     return fail('REPAIR_AMBIGUOUS_SYNTAX', 'Expected a value here.');
   }
 
-  if (frames.length > 0 || !complete) {
+  if (!complete) {
     return fail('JSON_UNEXPECTED_END', 'The text ends before the JSON is complete.');
+  }
+  if (frames.length > 0) {
+    const last = frames.at(-1);
+    // A key without its value: nobody can know what stood there.
+    if (last && (last.phase === 'colon' || (last.phase === 'value' && last.close === '}')))
+      dropEntry();
+    const closing = frames
+      .map((frame) => frame.close)
+      .reverse()
+      .join('');
+    recordChange(
+      Math.max(0, input.length - 1),
+      'cut-off',
+      `Added ${closing.length > 20 ? `${closing.length} closing brackets` : closing} at the end. If the text was cut off, the rest is still missing.`,
+    );
+    const err = emit(closing, input.length);
+    if (err) return err;
   }
 
   const rawRepaired = out.join('');
