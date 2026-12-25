@@ -91,7 +91,7 @@ faq:
   - question: 'Can it sign with RS256 or ES256?'
     answer: 'No, only with a shared secret. RS256 and ES256 need a private key, which should stay on your server.'
   - question: 'Can somebody read my payload?'
-    answer: 'Yes. The payload is not encrypted. Paste a token into the [JWT Decoder](/jwt-decoder) to see it. Don''t put passwords into it.'
+    answer: 'Yes. The payload is not encrypted. Paste a token into the JWT Decoder to see it. Don''t put passwords into it.'
 relatedGuideIds: []
 review:
   status: approved

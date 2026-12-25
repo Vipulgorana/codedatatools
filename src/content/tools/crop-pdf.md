@@ -8,7 +8,7 @@ showExampleSizes: false
 definition: |-
   A paper with wide margins is hard to read on a phone, and a scan often has a gray strip along its edge. Crop the pages, and the text fills the screen.
 
-  Cropping changes which part of a page is shown and printed. The cut part isn't deleted from the file. For secrets, use [Redact PDF](/redact-pdf).
+  Cropping changes which part of a page is shown and printed. The cut part isn't deleted from the file. For secrets, use Redact PDF.
 steps:
   - Choose the PDF.
   - Drag the edges of the frame, or select Trim white edges.

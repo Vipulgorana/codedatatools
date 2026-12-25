@@ -80,7 +80,7 @@ faq:
   - question: 'Does the order stay the same?'
     answer: 'Yes. The keys come out in the order of the file.'
   - question: 'Can I turn the JSON back into TOML?'
-    answer: 'Yes, with [JSON to TOML](/json-to-toml), but dates stay in quotes unless you turn on Write dates.'
+    answer: 'Yes, with JSON to TOML, but dates stay in quotes unless you turn on Write dates.'
 relatedGuideIds: []
 review:
   status: approved
