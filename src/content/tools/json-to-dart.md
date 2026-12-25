@@ -107,12 +107,12 @@ final recipe = Recipe.fromJson(
 
 **Umlauts look broken.** `response.body` guesses the encoding if the server doesn't name one. Use `utf8.decode(response.bodyBytes)`.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The sample stays in your browser. The code for a test document has no findings in dart analyze, and a program that read and wrote the document gave the same JSON.

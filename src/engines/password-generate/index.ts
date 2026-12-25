@@ -53,14 +53,14 @@ export function generatePasswords(
     return {
       ok: false,
       code: 'PASSWORD_INVALID_LENGTH',
-      message: `Length must be an integer between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH}.`,
+      message: `Enter a length from ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH}.`,
     };
   }
   if (!Number.isInteger(count) || count < 1 || count > PASSWORD_MAX_COUNT) {
     return {
       ok: false,
       code: 'PASSWORD_INVALID_COUNT',
-      message: `Count must be an integer between 1 and ${PASSWORD_MAX_COUNT}.`,
+      message: `Enter a number of passwords from 1 to ${PASSWORD_MAX_COUNT}.`,
     };
   }
 
@@ -75,7 +75,7 @@ export function generatePasswords(
     return {
       ok: false,
       code: 'EMPTY_CHARSET',
-      message: 'Enable at least one character class (uppercase, lowercase, digits, or symbols).',
+      message: 'Switch on at least one kind of character: uppercase, lowercase, digits or symbols.',
     };
   }
 

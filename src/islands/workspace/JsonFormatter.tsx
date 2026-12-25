@@ -17,7 +17,7 @@ export function JsonFormatter({
     toolName: name,
     limits: formatter.limits,
     inputLabel: 'Input JSON',
-    outputLabel: 'Formatted output',
+    outputLabel: 'Formatted JSON',
     language: 'json',
     sampleInput: sample,
     processLabel: 'Format JSON',

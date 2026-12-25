@@ -59,6 +59,7 @@ faq:
 relatedGuideIds:
   - large-numbers-in-json
   - cidr-subnet-sizes
+  - chmod-644-755
 review:
   status: approved
   reviewer: Founder
@@ -87,6 +88,6 @@ Spaces and underscores between digits are ignored, so `DEAD BEEF` and `1_000_000
 
 **The hex digits stand for letters.** To read `48 69` as a word, use [Hex to Text](/hex-to-text). For ones and zeros, use the [Binary Translator](/binary-translator).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 A number can have up to `4,096` characters, including prefix and separators. Conversion runs in your browser as you type, and the number is not sent to our servers.

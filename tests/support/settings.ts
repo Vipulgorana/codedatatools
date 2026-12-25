@@ -32,3 +32,14 @@ export async function clearAll(page: Page) {
   await page.locator('summary', { hasText: 'History' }).click();
   await page.getByRole('button', { name: 'Clear all and history' }).click();
 }
+
+/**
+ * Turns "Update as you type" off before the page loads, as a visitor who prefers the button has it.
+ * It is on by default (ADR-080).
+ */
+export const startManual = (page: Page) =>
+  page.addInitScript(() => {
+    if (window !== window.top) return; // a sandboxed preview has no storage
+    const key = `cdt:ws:${location.pathname.replaceAll('/', '')}`;
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, 'false');
+  });

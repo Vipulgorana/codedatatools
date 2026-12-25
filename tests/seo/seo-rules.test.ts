@@ -312,12 +312,14 @@ describe('SEO rules (built-output checker)', () => {
       '@type': 'TechArticle',
       headline: 'H',
       url,
+      image: 'https://codedatatools.com/a.png',
       author: { '@type': 'Organization', name: 'N' },
       datePublished: '2026-12-01',
       dateModified: '2026-12-02',
     };
     expect(ld(article)).toBe('');
     expect(ld({ ...article, headline: '' })).toMatch(/TechArticle lacks headline/);
+    expect(ld({ ...article, image: '' })).toMatch(/TechArticle lacks image/);
     expect(ld({ ...article, dateModified: 'yesterday' })).toMatch(/dateModified is not a date/);
     expect(ld({ ...article, url: `${url}x` })).toMatch(/≠ canonical/);
     expect(ld({ '@type': 'WebSite', url })).toMatch(/WebSite lacks name/);

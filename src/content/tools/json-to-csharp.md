@@ -112,12 +112,12 @@ If the document is a list, the code starts with a comment that says so.
 
 **Two classes look the same.** billing and shipping each get their own class even if the fields match. Delete one and use the other for both.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The code is written in your browser and the sample is not sent to our servers. The outputs for a sample with nested lists, reserved words and long numbers were compiled with .NET, and the JSON was the same after reading and writing it.

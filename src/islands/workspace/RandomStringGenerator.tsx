@@ -10,12 +10,12 @@ import { GenerateWorkspace, type GenerateWorkspaceConfig } from './GenerateWorks
 export function RandomStringGenerator({ name }: { name: string; sample: string; slug: string }) {
   const config: GenerateWorkspaceConfig = {
     toolName: name,
-    processLabel: 'Regenerate Strings',
+    processLabel: 'New strings',
     processIcon: 'shuffle',
-    outputLabel: 'Generated random strings',
+    outputLabel: 'Random strings',
     downloadName: 'random-strings.txt',
-    securityNote:
-      'Generated locally via Web Crypto rejection sampling. Do not use output as cryptographic keys unless length and alphabet provide adequate entropy (>= 128 bits recommended).',
+    securityNote: 'For a secret key, aim for a strength of 128 bits or more.',
+    isShown: (id, values) => id !== 'customCharset' || values['preset'] === 'custom',
     options: [
       {
         type: 'select',
@@ -52,7 +52,7 @@ export function RandomStringGenerator({ name }: { name: string; sample: string; 
         type: 'text',
         id: 'customCharset',
         label: 'Custom alphabet',
-        hint: 'Used when Characters is set to Custom alphabet. Duplicates are removed.',
+        hint: 'A character that you type twice counts once.',
         default: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
         placeholder: 'Enter unique characters…',
       },
@@ -68,12 +68,9 @@ export function RandomStringGenerator({ name }: { name: string; sample: string; 
       return {
         ok: true,
         items: res.items,
-        metrics: [
-          { label: 'Entropy', value: `${res.entropyBits.toFixed(1)} bits` },
-          { label: 'Alphabet size', value: `${res.poolSize} unique` },
-        ],
+        metrics: [{ label: 'Strength', value: `${res.entropyBits.toFixed(1)} bits` }],
         warning: res.lowEntropyWarning
-          ? `Estimated entropy (${res.entropyBits.toFixed(1)} bits) is below 128 bits — not suitable for cryptographic keys at this length/alphabet.`
+          ? 'This is below 128 bits, which is too little for a secret key. Make the strings longer or allow more characters.'
           : undefined,
       };
     },

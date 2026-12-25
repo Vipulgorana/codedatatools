@@ -108,12 +108,12 @@ review:
 
 **"is defined twice".** You can't open the same table again further down. Move its keys together.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The file is read in your browser and not sent to our servers. Config files can contain passwords, so take those out before you send the JSON to somebody. The reader passes all 720 files of the official TOML 1.1 test collection, the valid and the broken ones.

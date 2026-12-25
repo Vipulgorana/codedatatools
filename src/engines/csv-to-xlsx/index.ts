@@ -204,7 +204,7 @@ export const engine: Engine<CsvToXlsxOptions | undefined> = (input, options, ctx
       at(
         'info',
         'CSV_DELIMITER_DETECTED',
-        `Read the text as ${DELIMITER_NAMES[sep] ?? sep}-separated. Choose another Delimiter if that is wrong.`,
+        `This was read as ${DELIMITER_NAMES[sep] ?? sep}-separated text. If that is wrong, choose another delimiter.`,
         start,
       ),
     );

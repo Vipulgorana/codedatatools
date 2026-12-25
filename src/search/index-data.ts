@@ -43,6 +43,7 @@ export function buildSearchIndex(reg: Registry, draftIds?: ReadonlySet<string>):
       .filter((n): n is string => n !== undefined),
     icon: t.icon,
     categoryLabel: catName(t.primaryCategory) ?? '',
+    ...(t.featured ? { featured: true } : {}),
     ...(draftIds?.has(t.id) ? { draft: true } : {}),
   }));
   const categories = getPublishedCategories(reg).map((c) => ({

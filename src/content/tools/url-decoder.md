@@ -10,9 +10,9 @@ definition: |-
 
   It does not visit the address.
 steps:
-  - Paste the URL or query string into Encoded URL or query string.
+  - Paste the URL or query string into Encoded URL or text.
   - Turn on Treat "+" as space for data sent by an HTML form.
-  - Select Decode URL, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The readable address appears on the right. For more than 512 KiB, select Decode URL.
   - Select Parts above the result to see the host, the path and each query parameter in a list.
   - If an escape is broken, jump to the position shown.
 examples:
@@ -27,17 +27,17 @@ options:
     description: Off by default, because a plus in a path is a real plus. Form submissions use it for a space.
   - name: Parts
     description: Offered when the input is one address or query string. The address is split before it is decoded, so an encoded & stays inside its value.
-  - name: Auto-process on input
-    description: Off on first visit. Decodes shortly after you stop typing.
+  - name: Update as you type
+    description: Decodes shortly after you stop typing.
 errorReference:
   - code: URL_INVALID_PERCENT
-    description: 'A "%" character is not followed by two valid hexadecimal digits (0–9, A–F).'
+    description: 'A % sign is not followed by two hex digits. A real percent sign is written %25.'
   - code: URL_INVALID_UTF8
-    description: 'Contiguous %XX byte sequences do not form valid RFC 3629 UTF-8.'
+    description: 'The escapes do not decode to UTF-8 text.'
   - code: URL_DOUBLE_ENCODING_HINT
     description: 'Info. The result still contains codes such as %20 or %3A. The text was probably encoded twice.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The text is larger than 20 MiB.'
 faq:
@@ -49,7 +49,7 @@ faq:
     answer: 'Decoding only reads the text. Nothing is opened. The risk is in visiting the address afterwards.'
   - question: Will a + in a Base64 value survive?
     answer: 'Yes, as long as the + option stays off.'
-relatedGuideIds: [url-encoding]
+relatedGuideIds: [url-encoding, url-length-limit]
 review:
   status: approved
   reviewer: Founder
@@ -64,18 +64,18 @@ Values that are Base64 can then go to the [Base64 Decoder](/base64-decoder). For
 
 ## URL decoding troubleshooting
 
-**"Invalid percent-escape sequence".** A real percent sign was not written as `%25`, as in `100% sure`.
+**"Two hex digits must follow a % sign."** A real percent sign was not written as `%25`, as in `100% sure`.
 
 **"Incomplete percent-escape sequence".** The string was cut off, often by a log with a length limit.
 
 **Spaces still show as `+`.** Turn on the plus option.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `20 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The string is decoded on your device. It is not uploaded to our servers. Links can contain session tokens, so look before you share one.

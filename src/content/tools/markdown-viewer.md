@@ -44,7 +44,7 @@ examples:
 options:
   - name: HTML output
     description: Content only (default) gives the markup for the document. Full page adds the doctype, character set and a title taken from the first heading.
-  - name: Embedded HTML
+  - name: HTML in the text
     description: Show as text (default) makes tags visible instead of active. Keep in HTML output copies them, and every link address, unchanged. The preview is the same for both.
 errorReference:
   - code: INPUT_TOO_LARGE
@@ -97,12 +97,12 @@ These tags also work when they have no attributes: `br`, `kbd`, `sub`, `sup`, `m
 
 To see a finished HTML page with its own styles, use the [HTML Viewer](/html-viewer). To indent the markup, paste it into the [HTML Formatter](/html-formatter).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic processing | Up to `256 KiB`; above that, select **Update Preview** |
+| Updates as you type | Up to `256 KiB`; above that, select **Update preview** |
 | Drawn preview | Up to 50,000 elements; the HTML has no such limit |
 
 Your browser converts the text on your device, and the preview loads nothing from other servers. The text is not saved or put in the address bar. A link contacts its website only when you open it.

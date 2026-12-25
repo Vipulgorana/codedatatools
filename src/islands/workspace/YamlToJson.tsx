@@ -9,7 +9,7 @@ export function YamlToJson({ name, sample, slug }: { name: string; sample: strin
     toolName: name,
     limits: yamlToJsonTool.limits,
     inputLabel: 'Input YAML',
-    outputLabel: 'Output JSON',
+    outputLabel: 'JSON',
     language: 'yaml',
     outputLanguage: 'json',
     sampleInput: sample,
@@ -21,14 +21,14 @@ export function YamlToJson({ name, sample, slug }: { name: string; sample: strin
     downloadUploadedSuffix: '.converted.json',
     downloadMime: 'application/json;charset=utf-8',
     accept: '.yaml,.yml,text/yaml,text/plain',
-    inputPlaceholder: 'Paste YAML 1.2 Core Schema text to convert locally…',
-    outputPlaceholder: 'Converted JSON will appear here.',
+    inputPlaceholder: 'Paste YAML, or drop a .yaml file',
+    outputPlaceholder: 'JSON will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {
         type: 'select',
         id: 'indent',
-        label: 'JSON Indent',
+        label: 'Indent',
         default: '2',
         choices: [
           { value: '2', label: '2 spaces' },
@@ -39,7 +39,7 @@ export function YamlToJson({ name, sample, slug }: { name: string; sample: strin
       {
         type: 'select',
         id: 'multiDocument',
-        label: 'Multi-document stream',
+        label: 'Several documents',
         default: 'array',
         choices: [
           { value: 'array', label: 'Array of documents' },

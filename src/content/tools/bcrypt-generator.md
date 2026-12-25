@@ -78,6 +78,6 @@ review:
 
 **It takes very long.** Cost 15 means 32,768 rounds. Phones need several seconds for that.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The hash is calculated in your browser, in the background so that the page keeps working. The password is not sent and not stored. The salt comes from the browser's secure random numbers. Results were compared with the bcrypt package for Python.

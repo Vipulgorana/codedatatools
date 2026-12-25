@@ -67,7 +67,7 @@ describe('Unix Timestamp Converter', () => {
     if (pre.ok) {
       const d = pre.data as UnixTimestampData;
       expect(d.isoUtc).toBe('1969-12-31T00:00:00.000Z');
-      expect(d.note).toContain('Pre-epoch');
+      expect(d.note).toContain('before 1970');
     }
 
     const post2038 = convertTimestamp('2500000000');

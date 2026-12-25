@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { createServer, type AddressInfo } from 'node:net';
+import { startManual } from '../support/settings';
 
 // Not the shared fixture: that one fails on console errors, and blocked content always causes some.
 
@@ -20,6 +21,7 @@ async function preview(page: Page, html: string) {
 }
 
 test('html-viewer: sample, styles, stale state, phone width, history and axe', async ({ page }) => {
+  await startManual(page);
   await page.goto('/html-viewer');
   const ws = page.locator('[data-workspace]');
   const frame = page.locator('[data-preview-frame]');
@@ -173,6 +175,7 @@ const LEAKS = [
 test('html-viewer: a hostile page runs nothing, sends nothing and cannot leave', async ({
   page,
 }) => {
+  await startManual(page);
   // One listener per kind of leak, so a failure names its cause. They count raw connections, because
   // a browser can connect to a host (and so reveal the visitor) without sending a request.
   const connections: Record<string, number> = {};

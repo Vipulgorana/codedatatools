@@ -122,9 +122,14 @@ const CAPTURES = {
     result: 'Image Color Picker workspace',
     narrow: true,
   },
+  'pdf-tools': {
+    tool: 'organize-pdf',
+    sample: true,
+    result: 'Organize PDF workspace',
+  },
   'generator-tools': {
     tool: 'uuid-generator',
-    result: 'Generated UUIDs',
+    result: 'UUIDs',
     narrow: true,
     parent: true,
   },
@@ -132,13 +137,13 @@ const CAPTURES = {
     tool: 'case-converter',
     input:
       'user_profile_url\nHTTP server config\nOrder-Total\nMAX_RETRY_COUNT\nlast login date\nIsActive',
-    run: 'Convert Case',
+    run: 'Convert case',
     result: 'Converted text',
   },
   'yaml-tools': { tool: 'yaml-formatter', run: 'Format YAML', result: 'Formatted YAML' },
   'developer-tools': {
     tool: 'regex-tester',
-    run: 'Test Regex',
+    run: 'Test regex',
     result: 'Matches and capture groups',
     narrow: true,
     parent: true,
@@ -160,6 +165,18 @@ const GUIDE_CAPTURES = {
     ).toString('base64'),
     run: 'Decode Base64',
     result: 'Decoded output',
+  },
+  'character-count': {
+    tool: 'word-counter',
+    input: 'Naïve café 👍👨‍👩‍👧',
+    run: 'Count Words',
+    selector: '[data-panel=output]',
+    narrow: 520,
+  },
+  'chmod-644-755': {
+    tool: 'chmod-calculator',
+    selector: '[data-workspace] fieldset >> nth=0 >> xpath=../..',
+    narrow: 520,
   },
   'cidr-subnet-sizes': {
     tool: 'subnet-calculator',
@@ -197,8 +214,8 @@ const GUIDE_CAPTURES = {
   'escape-html': {
     tool: 'html-entity-encoder',
     input: '<img src=x\n  onerror="alert(1)">\n<b>Tom & Jerry</b>',
-    run: 'Encode Entities',
-    result: 'Encoded HTML entities',
+    run: 'Encode entities',
+    result: 'Encoded text',
   },
   'fix-invalid-json': {
     tool: 'json-validator',
@@ -218,6 +235,14 @@ const GUIDE_CAPTURES = {
     input: '43 61 66 C3 A9 20 E2 80 93 20 69 74 E2 80 99 73 20 35 20 E2 82 AC',
     run: 'Convert',
     result: 'Result',
+    narrow: true,
+  },
+  'html-whitespace': {
+    tool: 'html-formatter',
+    input:
+      '<ul><li><a href="/">Home</a><a href="/docs">Docs</a></li><li><b>Tea</b>, coffee</li></ul><pre>  as\n    written</pre>',
+    run: 'Format HTML',
+    result: 'Formatted HTML',
     narrow: true,
   },
   'image-formats': {
@@ -263,6 +288,13 @@ const GUIDE_CAPTURES = {
     run: 'Convert to YAML',
     result: 'YAML output',
   },
+  'jsonpath-differences': {
+    tool: 'jsonpath-tester',
+    sample: true,
+    run: 'Run',
+    selector: '[data-panel=output]',
+    narrow: true,
+  },
   'jwt-base64url': {
     tool: 'jwt-decoder',
     input: jwt({ alg: 'HS256', typ: 'JWT' }, { name: 'Zoë', role: 'editor' }),
@@ -290,25 +322,44 @@ const GUIDE_CAPTURES = {
     result: 'Markdown Viewer workspace',
     narrow: true,
   },
+  'md5-sha1-sha256': {
+    tool: 'hash-generator',
+    input: 'TEXTCOLLBYfGiJUETHQ4hAcKSMd5zYpgqf1YRDhkmxHkhPWptrkoyz28wnI9V0aHeAuaKnak',
+    run: 'Generate Hash',
+    result: 'Hash',
+    narrow: true,
+  },
+  'naming-styles': {
+    tool: 'case-converter',
+    input: 'order_total\nuser_id\nparse_html_file\nAPI_BASE_URL\nmax-retry-count',
+    run: 'Convert Case',
+    result: 'Converted text',
+    narrow: true,
+  },
   'open-json-file': {
     tool: 'json-viewer',
     input:
       '{"order":1042,"customer":{"name":"Ada","city":"London"},"items":["keyboard","mouse"],"paid":true}',
-    run: 'View JSON Tree',
+    run: 'View JSON tree',
     result: 'JSON structure tree',
     narrow: true,
     parent: true,
   },
   'password-length': {
     tool: 'password-generator',
-    result: 'Generated passwords',
+    result: 'Passwords',
     narrow: true,
     parent: true,
+  },
+  'qr-code-logo-size': {
+    tool: 'qr-code-generator',
+    selector: '[data-qr-code]',
+    narrow: true,
   },
   'read-cron-expressions': {
     tool: 'cron-expression-parser',
     field: '30 6 * * 1',
-    run: 'Explain Cron',
+    run: 'Explain cron',
     list: true,
     narrow: 520,
   },
@@ -335,7 +386,7 @@ const GUIDE_CAPTURES = {
   'unix-timestamps': {
     tool: 'unix-timestamp-converter',
     field: '2147483647',
-    run: 'Convert Timestamp',
+    run: 'Convert timestamp',
     list: true,
     narrow: 520,
   },
@@ -343,19 +394,27 @@ const GUIDE_CAPTURES = {
     tool: 'url-encoder',
     input: 'fish & chips, 50% off + café',
     run: 'Encode URL',
+    result: 'Encoded text',
+    narrow: true,
+  },
+  'url-length-limit': {
+    tool: 'url-encoder',
+    input:
+      '{"filter": {"country": ["IN", "DE"], "price": {"min": 10, "max": 50}}, "sort": "-date"}',
+    run: 'Encode URL',
     result: 'Percent-encoded output',
     narrow: true,
   },
   'uuid-v4-vs-v7': {
     tool: 'uuid-generator',
-    result: 'Generated UUIDs',
+    result: 'UUIDs',
     narrow: true,
     parent: true,
   },
   'verify-file-checksum': {
     tool: 'hash-generator',
     input: 'abc',
-    run: 'Generate Hash',
+    run: 'Generate hash',
     result: 'Hash',
     narrow: true,
   },
@@ -402,7 +461,7 @@ const guideText = (guide) =>
   `<p class="label">Guide</p><h1 class="guide">${escapeHtml(guide.title.replaceAll('-', '\u2011'))}</h1>`;
 
 async function capture(browser, site, spec) {
-  const { tool, input, field, run, result, list, narrow, parent, workspace } = spec;
+  const { tool, input, field, run, result, list, narrow, parent, workspace, selector } = spec;
   const page = await browser.newPage({
     viewport: { width: workspace ? 1180 : narrow === true ? 430 : (narrow ?? 1440), height: 1000 },
     deviceScaleFactor: 3,
@@ -420,8 +479,9 @@ async function capture(browser, site, spec) {
     await page.getByRole('button', { name: /^sample/i }).click();
   }
   if (run) await page.getByRole('button', { name: run }).click();
-  let panel =
-    list || workspace
+  let panel = selector
+    ? page.locator(selector)
+    : list || workspace
       ? page.locator(workspace ? '[data-workspace]' : '[data-workspace] dl').first()
       : page.getByLabel(result, { exact: true }).first();
   if (parent || list) panel = panel.locator('..');

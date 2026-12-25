@@ -110,12 +110,12 @@ When the response is a list, write `var f []Forecast`.
 
 **"parsing time".** The API sends a date without a zone, and `time.Time` only reads the full form. Turn off **Read dates** and use `time.Parse`.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The sample is read in your browser and not sent to our servers. The code for a test document passed gofmt and go vet, and the program wrote the same JSON back.

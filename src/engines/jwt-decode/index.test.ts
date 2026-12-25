@@ -68,7 +68,7 @@ describe('jwt-decode', () => {
     expect(data.kind).toBe('jwe');
     expect(data.alg).toBe('RSA-OAEP');
     expect(data.enc).toBe('A256GCM');
-    expect(res.output?.toLowerCase()).toContain('cannot decode');
+    expect(res.output?.toLowerCase()).toContain('this token is encrypted');
     expect(res.diagnostics[0]?.code).toBe('JWT_ENCRYPTED_JWE');
   });
 

@@ -9,6 +9,7 @@ import type {
   ValidationOutcome,
   ValidationReport,
 } from '../../engines/json-schema-validate';
+import { readAuto } from '../../workspace/auto-preference';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { formatBytes, formatDuration } from '../../workspace/format';
@@ -24,6 +25,7 @@ import {
   Announcer,
   focusMainAction,
   Message,
+  ResetButton,
   StaleBadge,
   ToolbarButton,
   WorkspaceFooter,
@@ -103,13 +105,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
   const [draft, setDraft] = useState<'auto' | Draft>('auto');
   const [formats, setFormats] = useState(true);
   const [wrap, setWrap] = useState(true);
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(AUTO_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(AUTO_KEY));
 
   const [status, setStatus] = useState<Status>('empty');
   const [report, setReport] = useState<ValidationReport | null>(null);
@@ -323,7 +319,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
                 }
               }}
             />
-            <span>Auto-validate</span>
+            <span>Update as you type</span>
           </label>
           <button
             type="button"
@@ -335,9 +331,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
           >
             Sample
           </button>
-          <button
-            type="button"
-            className={buttonClass('secondary', 'sm')}
+          <ResetButton
             onClick={() => {
               window.clearTimeout(timerRef.current);
               runner.cancel();
@@ -352,9 +346,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
               setSession((s) => s + 1);
               focusMainAction();
             }}
-          >
-            Reset
-          </button>
+          />
         </div>
 
         <Announcer message={announcement} />
@@ -380,9 +372,9 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
           rightFileRef={dataFileRef}
           leftLabel="JSON Schema"
           rightLabel="JSON to check"
-          leftName={schemaTool.inputNames.left}
+          leftName="schema"
           rightName={schemaTool.inputNames.right}
-          leftUploadAriaLabel="Upload Schema file"
+          leftUploadAriaLabel="Upload schema file"
           rightUploadAriaLabel="Upload JSON file"
           leftPlaceholder="Paste a JSON Schema…"
           rightPlaceholder="Paste the JSON to check…"

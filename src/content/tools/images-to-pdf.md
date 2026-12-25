@@ -46,9 +46,9 @@ faq:
   - question: Can I search or copy the text in the PDF?
     answer: No, the pages are pictures. You need a program with text recognition (OCR) for that.
   - question: Can I add images to a PDF that I already have?
-    answer: Not here. This page only makes new PDF files and can't open one.
+    answer: Yes, in two steps. Make a PDF from the images here, then put both files together with Merge PDF.
   - question: Are my documents uploaded?
-    answer: No, the PDF is put together in your browser. Keep in mind that the file has no password, so think about where you send a scan of a passport.
+    answer: No, the PDF is put together in your browser. The file has no password. Before you email a scan of a passport, add one with Protect PDF.
 relatedGuideIds: [a4-size-in-pixels]
 review:
   status: approved
@@ -72,6 +72,6 @@ review:
 
 **A transparent logo is on white, or a GIF stands still.** That's how it comes out in a PDF made here. The pages are white paper, and they don't play animations.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One PDF can hold up to `100` images of `50 MB` and 50 million pixels each, though your device may run out of memory earlier with many large files. Nothing is sent to our servers. The PDF doesn't contain the camera details or GPS position of your photos, your name or the file names.

@@ -104,7 +104,7 @@ for (const width of [1024, 1280]) {
 
 test('JSON Diff rows share the same columns', async ({ page }) => {
   await page.goto('/json-diff');
-  await page.getByRole('button', { name: 'Sample pair' }).click();
+  await page.getByRole('button', { name: 'Sample' }).click();
   await page.getByRole('button', { name: 'Compare JSON' }).click();
   await page.getByRole('button', { name: 'List', exact: true }).click();
   const starts = await page

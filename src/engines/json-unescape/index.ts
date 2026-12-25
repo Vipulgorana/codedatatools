@@ -49,7 +49,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
     if (!input.startsWith('"')) {
       return fail(
         'JSON_EXPECTED_QUOTED_STRING',
-        'Quoted mode requires input starting with a double quote (").',
+        'The input does not start with a double quote. Choose Auto or Unquoted body.',
         0,
       );
     }
@@ -72,7 +72,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
       if (!expectQuoted) {
         return fail(
           'JSON_UNESCAPED_QUOTE',
-          'Unescaped " inside JSON string body. Escape literal quotes as \\" or wrap the string in quotes.',
+          'There is a plain " inside the string. Write it as \\", or put quotes around the whole string.',
           i,
         );
       }
@@ -85,7 +85,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
     if (ch < 32) {
       return fail(
         'JSON_CONTROL_CHARACTER_IN_STRING',
-        'Unescaped control character in JSON string literal. Use \\n, \\t or \\u00XX escapes.',
+        'The string contains a real line break or tab. JSON writes these as \\n and \\t.',
         i,
       );
     }
@@ -94,7 +94,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
       const escPos = i;
       i++;
       if (i >= input.length) {
-        return fail('JSON_INVALID_ESCAPE', 'Incomplete escape sequence at end of input.', escPos);
+        return fail('JSON_INVALID_ESCAPE', 'The string ends with a backslash.', escPos);
       }
       const esc = input.charAt(i++);
       const simple = SIMPLE_UNESCAPES[esc];
@@ -106,7 +106,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
       if (esc === 'u') {
         const hex = input.slice(i, i + 4);
         if (!ESCAPE_HEX_RE.test(hex)) {
-          return fail('JSON_INVALID_ESCAPE', 'Expected four hexadecimal digits after \\u.', escPos);
+          return fail('JSON_INVALID_ESCAPE', 'Four hex digits must follow \\u.', escPos);
         }
         const unit = Number.parseInt(hex, 16);
         i += 4;
@@ -132,7 +132,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
         segment = i;
         continue;
       }
-      return fail('JSON_INVALID_ESCAPE', `Invalid JSON escape sequence "\\${esc}".`, escPos);
+      return fail('JSON_INVALID_ESCAPE', `JSON has no escape "\\${esc}".`, escPos);
     }
     if (ch >= 0xd800 && ch <= 0xdfff) {
       const low = input.charCodeAt(i + 1);
@@ -149,12 +149,16 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
 
   if (expectQuoted) {
     if (!closedQuote) {
-      return fail('JSON_UNTERMINATED_STRING', 'Missing closing " for quoted JSON string.', i);
+      return fail(
+        'JSON_UNTERMINATED_STRING',
+        'The string starts with a quote but has none at the end.',
+        i,
+      );
     }
     if (i < input.length) {
       return fail(
         'JSON_TRAILING_CONTENT',
-        'Unexpected characters after closing ". Only one JSON string value is accepted.',
+        'There is more text after the closing quote. Paste one string at a time.',
         i,
       );
     }
@@ -170,7 +174,7 @@ export const engine: Engine<JsonUnescapeOptions | undefined> = (input, options, 
             severity: 'warning',
             code: 'INPUT_UNPAIRED_SURROGATE',
             message:
-              'Input decoded to an unpaired UTF-16 surrogate. Strict UTF-8 interchange forbids lone surrogates.',
+              'The result contains half of a character (an unpaired surrogate), which cannot be saved as UTF-8.',
             ...textLocation(input, surrogateOffset),
           },
         ];

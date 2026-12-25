@@ -25,7 +25,7 @@ const TOOLS: readonly HtmlCssToolSpec[] = [
   {
     id: 'html-entity-encoder',
     h1: 'HTML Entity Encoder',
-    action: 'Encode Entities',
+    action: 'Encode entities',
     switchLabel: 'Switch to Decoder',
     switchHref: '/html-entity-decoder',
     xssPayload: '<script>window.__cdtXss=1</script> & "test" 🚀',
@@ -33,7 +33,7 @@ const TOOLS: readonly HtmlCssToolSpec[] = [
   {
     id: 'html-entity-decoder',
     h1: 'HTML Entity Decoder',
-    action: 'Decode Entities',
+    action: 'Decode entities',
     switchLabel: 'Switch to Encoder',
     switchHref: '/html-entity-encoder',
     xssPayload: '&lt;img src=x onerror=&quot;window.__cdtXss=2&quot;&gt; &#128640;',
@@ -96,14 +96,14 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
       await page.screenshot({ path: `${shotDir}/desktop-light-empty.png` });
     }
 
-    // First-use auto-process defaults off
-    await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
+    // Results update as you type until the visitor turns that off
+    await expect(page.getByLabel('Update as you type')).toBeChecked();
 
     await page.getByRole('button', { name: 'Sample', exact: true }).click();
     await page.getByRole('button', { name: tool.action, exact: true }).click();
     await expect(ws).toHaveAttribute('data-status', 'success');
 
-    const dhLink = ws.getByRole('link', { name: 'Data handling', exact: true });
+    const dhLink = ws.getByRole('link', { name: 'Limits and privacy', exact: true });
     await expect(dhLink).toBeVisible();
     expect(await dhLink.getAttribute('href')).toBe('#limits-and-resource-protection');
     await expect(page.locator('#limits-and-resource-protection')).toBeAttached();
@@ -185,12 +185,12 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
     mimeType: 'text/plain',
     buffer: Buffer.from('<p>Copyright © 🚀</p>'),
   });
-  await page.getByRole('button', { name: 'Encode Entities', exact: true }).click();
+  await page.getByRole('button', { name: 'Encode entities', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText(
     '&lt;p&gt;Copyright © 🚀&lt;/p&gt;',
   );
   await chooseSetting(page, 'Mode', 'named');
-  await page.getByRole('button', { name: 'Encode Entities', exact: true }).click();
+  await page.getByRole('button', { name: 'Encode entities', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText('&copy;');
 
   await gotoTool(page, '/html-entity-decoder');
@@ -199,7 +199,7 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
     mimeType: 'text/plain',
     buffer: Buffer.from('&lt;b&gt;&copy;&lt;/b&gt; &amp;notit; &#128640;'),
   });
-  await page.getByRole('button', { name: 'Decode Entities', exact: true }).click();
+  await page.getByRole('button', { name: 'Decode entities', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText('<b>©</b> &notit; 🚀');
 
   // 2) HTML Formatter preserves <pre> verbatim and stays inert
@@ -239,7 +239,7 @@ test('all five HTML and CSS tools work under strict CSP with privacy, switch lin
   await expect(minOut).toContainText('.empty{}');
   await expect(minOut).toContainText('calc(100% - 1rem)');
   await expect(minOut).toContainText('@media screen and (min-width:768px)');
-  await switchSetting(page, /Safe restructure cleanup/i);
+  await switchSetting(page, /Remove empty rules/i);
   await page.getByRole('button', { name: 'Minify CSS', exact: true }).click();
   await expect(minOut).not.toContainText('.empty');
 

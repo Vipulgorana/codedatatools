@@ -44,7 +44,7 @@ export function RegexTester({
     defaultReplacement: '$2/$3/$<year>',
     sampleInput: resolveSample(sample),
     accept: '.txt,.log,.csv,.json,text/plain',
-    inputPlaceholder: 'Paste text or upload a file to match against your JavaScript regex…',
+    inputPlaceholder: 'Paste the text to search in',
     autoPreferenceKey: 'cdt:ws:' + slug,
   };
 

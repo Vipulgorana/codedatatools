@@ -73,6 +73,6 @@ With a root size of 16 px:
 
 **The size is right but the text is cut.** The box around it has a fixed height in px. Remove the height, or set `min-height` in rem.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The page calculates while you type, and nothing is sent or stored. Results have at most four decimals. Up to 1,000 sizes are converted at once.

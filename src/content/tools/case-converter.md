@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste names or text into Input text, or upload a file.
   - Pick a style under Case style. camelCase is selected first.
-  - Select Convert Case, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Every name changes at once. For text above 512 KiB, select Convert case.
   - Check acronyms and names with digits, then copy the result.
 examples:
   - title: Mixed identifiers to camelCase
@@ -42,7 +42,7 @@ faq:
     answer: No. An i always becomes I, whatever the language. That keeps names in code predictable, but it isn't correct Turkish.
   - question: Is the line order kept?
     answer: 'Yes. A list of twenty names gives twenty lines in the same order.'
-relatedGuideIds: []
+relatedGuideIds: [naming-styles]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
@@ -67,12 +67,12 @@ Acronyms lose their capitals in Title Case and Sentence case, because the rest o
 | kebab-case | URLs, CSS classes |
 | CONSTANT_CASE | Environment variables |
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The conversion runs in your browser, and your text is not sent to our servers.

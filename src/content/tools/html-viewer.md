@@ -62,7 +62,7 @@ faq:
     answer: 'Pages that build their content with JavaScript, such as many single-page applications, have nothing to show here. Use a local development server for those.'
   - question: Is a preview proof that a file is harmless?
     answer: 'No. The frame stops it from acting here, but the text may still try to mislead you, and the same file can run scripts when opened elsewhere.'
-relatedGuideIds: [escape-html]
+relatedGuideIds: [escape-html, html-whitespace]
 review:
   status: approved
   reviewer: Founder
@@ -94,7 +94,7 @@ Email programs support less CSS than browsers, so test an email in real mail cli
 
 **A link does not open.** That is intended. Copy the address from the source if you trust it.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |

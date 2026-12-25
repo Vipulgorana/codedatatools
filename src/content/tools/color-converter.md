@@ -77,7 +77,7 @@ For the CSS around it, use the [CSS Formatter](/css-formatter). To see the color
 
 **An OKLCH color looks different on your page.** A wide-gamut screen can show colors outside sRGB, and browsers do not all replace such a color in the same way. HEX and RGB cannot hold it.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 A color can have up to 200 characters. CMYK is not supported, because the result depends on the ink and paper. The contrast ratio follows WCAG 2 and does not take the font or its weight into account.
 

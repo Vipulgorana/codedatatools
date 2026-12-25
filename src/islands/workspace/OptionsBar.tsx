@@ -84,7 +84,7 @@ function Hint({ id, label, text }: { id: string; label: string; text: string }) 
         type="button"
         aria-label={`About ${label}`}
         aria-describedby={id}
-        className="inline-flex size-6 cursor-help items-center justify-center rounded-full text-on-surface-secondary hover:text-on-surface"
+        className="inline-flex size-6 pointer-coarse:size-11 cursor-help items-center justify-center rounded-full text-on-surface-secondary hover:text-on-surface"
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onClick={() => setOpen(true)}
@@ -257,7 +257,7 @@ export function OptionsPanel({
       <div className="flex min-h-control-md items-center gap-xs border-b border-border bg-surface-secondary py-xs pr-xs pl-md">
         <Icon name="tune" size={16} className="text-on-surface-secondary" />
         <span className="flex-1 text-label-md text-on-surface">Settings</span>
-        <ResetOptions short options={options} values={values} onReset={onReset} />
+        <ResetOptions options={options} values={values} onReset={onReset} />
       </div>
       <div className="relative flex-1">
         <div className={`flex flex-col ${fitEditors ? 'absolute inset-0 overflow-y-auto' : ''}`}>
@@ -367,11 +367,7 @@ export function ResetOptions({
   options,
   values,
   onReset,
-  short,
-}: Omit<OptionsProps, 'onChange'> & {
-  short?: boolean;
-  onReset: () => void;
-}) {
+}: Omit<OptionsProps, 'onChange'> & { onReset: () => void }) {
   const changed = options.some((o) => (values[o.id] ?? o.default) !== o.default);
   return (
     <button
@@ -383,7 +379,7 @@ export function ResetOptions({
       }}
     >
       <Icon name="restart_alt" size={16} />
-      Reset{short ? <span className="sr-only"> options</span> : ' options'}
+      Reset<span className="sr-only"> options</span>
       {!changed && (
         <span className="sr-only"> (unavailable: all options are at their default)</span>
       )}

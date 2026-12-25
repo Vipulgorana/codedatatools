@@ -16,13 +16,13 @@ export function HtmlEntityDecoder({
   const config: WorkspaceConfig = {
     toolName: name,
     limits: entityDecoder.limits,
-    inputLabel: 'HTML entities input',
-    outputLabel: 'Decoded plain text',
+    inputLabel: 'Text with entities',
+    outputLabel: 'Decoded text',
     language: 'plain',
     outputLanguage: 'plain',
     allowWhitespaceOnly: true,
     sampleInput: sample,
-    processLabel: 'Decode Entities',
+    processLabel: 'Decode entities',
     processIcon: 'web',
     validLabel: 'Decoded text',
     invalidLabel: 'Invalid input',
@@ -30,8 +30,8 @@ export function HtmlEntityDecoder({
     downloadUploadedSuffix: '.decoded.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.txt,.html,.htm,text/plain,text/html',
-    inputPlaceholder: 'Paste HTML entity references (named, decimal, or hex) to decode locally',
-    outputPlaceholder: 'Decoded plain text will appear here (never rendered as live HTML).',
+    inputPlaceholder: 'Paste text that contains entities such as &amp; or &#169;',
+    outputPlaceholder: 'Decoded text will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

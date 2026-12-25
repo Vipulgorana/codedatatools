@@ -16,8 +16,8 @@ export function Base64Encoder({
   const config: WorkspaceConfig = {
     toolName: name,
     limits: base64Encoder.limits,
-    inputLabel: 'Input text or file',
-    outputLabel: 'Encoded Base64',
+    inputLabel: 'Text or file',
+    outputLabel: 'Base64',
     language: 'plain',
     outputLanguage: 'plain',
     allowWhitespaceOnly: true,
@@ -31,8 +31,8 @@ export function Base64Encoder({
     downloadUploadedSuffix: '.base64.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '*/*',
-    inputPlaceholder: 'Paste UTF-8 text to encode, or upload/drop any text or binary file',
-    outputPlaceholder: 'Encoded Base64 output will appear here.',
+    inputPlaceholder: 'Type or paste text, or drop any file',
+    outputPlaceholder: 'The Base64 will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

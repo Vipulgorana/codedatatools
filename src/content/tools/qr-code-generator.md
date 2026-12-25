@@ -53,7 +53,7 @@ faq:
     answer: 'Up to 2,953 bytes at Low, or 7,089 characters if there are only digits. In practice, stay under about 300 characters or people will have to hold their phone very still.'
   - question: Is the Wi-Fi password hidden in the code?
     answer: 'No. Anyone who scans or photographs it can read the password as text, so use a guest network.'
-relatedGuideIds: []
+relatedGuideIds: [qr-code-logo-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
@@ -76,6 +76,6 @@ An SVG has no pixels. It stays sharp on a business card and on a banner, and pri
 
 **Guests can't join the Wi-Fi.** Capital letters count in the network name. If the router hides its name, tick **Hidden network**.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The code is drawn on your device, and the link, password or contact is not sent to our servers. The largest QR code has 177 squares on each side. This page doesn't make dynamic codes, count scans or read codes from a picture.

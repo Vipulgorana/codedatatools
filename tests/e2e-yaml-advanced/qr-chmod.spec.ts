@@ -22,7 +22,7 @@ test('qr-code-generator: link, Wi-Fi, contact, colors, PNG and SVG', async ({ pa
   await page.goto('/qr-code-generator');
   const ws = page.locator('[data-workspace]');
   const code = ws.locator('[data-qr-code]');
-  await expect(code).toHaveAttribute('aria-label', 'QR code with 25 modules on each side');
+  await expect(code).toHaveAttribute('aria-label', 'QR code with 25 squares on each side');
   await ws.getByRole('textbox', { name: 'Link or text' }).fill('');
   await expect(code).toHaveCount(0);
   await ws.getByRole('textbox', { name: 'Link or text' }).fill('https://example.com/menu');

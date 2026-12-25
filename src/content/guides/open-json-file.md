@@ -41,7 +41,7 @@ With Pretty-print on, the ID was shown as `7.203685477580712e+18` and the price 
 
 ## As a tree
 
-A tree shows the top level first, and you open only the branches you need. Open the file in the [JSON Viewer](/json-viewer) with **Upload** and select **View JSON Tree**. Then type a word into the filter to find a key or a value anywhere in the file. Numbers appear exactly as they are in the file, and the file is not sent to a server.
+A tree shows the top level first, and you open only the branches you need. Open the file in the [JSON Viewer](/json-viewer) with **Upload** and select **View JSON tree**. Then type a word into the filter to find a key or a value anywhere in the file. Numbers appear exactly as they are in the file, and the file is not sent to a server.
 
 If you would rather read indented text, use the [JSON Formatter](/json-formatter).
 

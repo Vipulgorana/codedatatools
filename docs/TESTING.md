@@ -633,7 +633,23 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **Browser:** `tests/e2e-yaml-advanced/qr-chmod.spec.ts` and `tests/e2e-json-tools/tables-and-queries.spec.ts`, with 320 px and axe.
 - **Not covered:** a scan with a physical phone, and Microsoft Excel itself.
 
-## 61. Code from JSON, TOML, JWT, bcrypt, px to rem and hidden characters (2026-12-25)
+## 60. PDF tools (2026-12-24)
+
+- **Two readers:** `tests/support/pdf.ts` builds files with pdf-lib and reads the results with PDF.js, so the library that writes a file never checks it.
+- **Pages:** `src/engines/pdf-document/index.test.ts` checks text, links, bookmarks, form fields, rotation, attachments and equal field names after merging, and unpacks every stream to show that a removed page left nothing behind.
+- **Passwords:** both ciphers open in PDF.js with the password only, and the permissions arrive.
+- **Added content:** page numbers and watermarks are checked for place and direction on pages turned by 0, 90, 180 and 270 degrees. A booklet is checked for every length up to 29 pages. Flattened forms have their answers as text and no fields.
+- **Images:** size, colors and the images that have to stay untouched, with a stand-in for the canvas.
+- **Browser:** `tests/e2e-encoding/pdf-tools.spec.ts` uses all fifteen tools under the production headers and reads the saved files; axe in both themes.
+- **By hand:** 162 PDF files from public packages were tried. 143 were rebuilt, reordered and merged, then drawn with PDFium before and after: no difference on the pages compared. Five damaged files were refused. The same files were numbered, marked, flattened and put on sheets. Flattened files looked like the originals except for the arrows of dropdown lists, and one form in which a white field box covers a text that PDFium shows.
+- **Not covered:** Adobe Acrobat, real phones, files signed with a certificate, and files near the size limit.
+
+## 61. Tools that update as you type (2026-12-24)
+
+- **Default:** `formatter.spec.ts`, `review.spec.ts` and the suites of the other tools check that the switch is on at the first visit and that nothing is stored before it is changed.
+- **Outdated results:** the accessibility tests and the tests of outdated output turn the switch off first (`startManual`). They still check that an outdated result cannot be copied or downloaded.
+
+## 62. Code from JSON, TOML, JWT, bcrypt, px to rem and hidden characters (2026-12-25)
 
 - **JSON to code:** `src/engines/json-to-*/index.test.ts` with shared cases in `src/engines/json-types/test-support.ts`. Run once: one document with nested lists, reserved words, maps, dates and a 30-digit number went through the generated code and came back the same, for C# (classes, records, Newtonsoft), Java (records and classes with Jackson, classes with Gson), Go, Python (Pydantic), Dart and Kotlin (kotlinx.serialization, Gson). The Moshi classes were only compiled, and the dataclasses and TypedDicts only imported.
 - **TOML:** run once: all 720 files of toml-test for TOML 1.1. The 9 files of the 1.0 list that differ are features of 1.1. 213 documents written by JSON to TOML were read by Python's tomllib with the same content.

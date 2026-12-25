@@ -13,7 +13,7 @@ async function compare(page: Page, left: string, right: string): Promise<void> {
     await page
       .locator(`[data-panel="${side}"] input[type=file]`)
       .setInputFiles({ name: `${side}.txt`, mimeType: 'text/plain', buffer: Buffer.from(text) });
-  await page.getByRole('button', { name: 'Compare Text', exact: true }).click();
+  await page.getByRole('button', { name: 'Compare text', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
 }
 
@@ -57,7 +57,7 @@ test('marks changed words in their lines, with filters, steps and editing', asyn
 });
 
 test('word mode shows one text and steps through it', async ({ page }) => {
-  await page.getByLabel('Granularity').selectOption('word');
+  await page.getByLabel('Compare by').selectOption('word');
   await compare(page, 'The quick fox', 'The slow fox');
   await expect(page.locator('[data-diff-view] del')).toHaveText('quick');
   await expect(page.locator('[data-diff-view] ins')).toHaveText('slow');

@@ -69,6 +69,6 @@ review:
 
 **A login fails after pasting.** Hidden characters in a user name or password count like any other. Type the text by hand.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Copying and checking happen in your browser. What you paste into the test field is not sent or stored.

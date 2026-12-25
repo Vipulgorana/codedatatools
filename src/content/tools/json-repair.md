@@ -10,10 +10,10 @@ definition: |-
 
   If a value or bracket is missing, it stops instead of guessing. The result is checked with a strict JSON parser before you see it, and your original text stays in the left editor.
 steps:
-  - Paste the text into Malformed JSON input, or upload a file.
-  - Select Repair JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Paste the text into Broken JSON, or upload a file.
+  - The repaired version appears on the right. For more than 512 KiB, select Repair JSON.
   - Read the list of changes. Select a line number to see that place in your text.
-  - Copy or download the result. Apply repaired JSON to input replaces the left editor, and you can undo that.
+  - Copy or download the result. “Use this as the input” puts it into the left editor, and you can undo that.
 examples:
   - title: A settings file with comments
     input: |
@@ -40,7 +40,7 @@ errorReference:
   - code: REPAIR_NO_CHANGES
     description: 'Info. The input was already valid JSON, so nothing was changed.'
   - code: REPAIR_AMBIGUOUS_SYNTAX
-    description: 'Error (refused). Missing values, missing colons, missing commas, numbers starting with a dot or plus sign (.5, +1), or structural ambiguities where repairing would require guessing user intent.'
+    description: 'Refused. A value, colon or comma is missing, or a number starts with a point or plus sign. What was meant would be a guess.'
   - code: REPAIR_UNSUPPORTED_CONSTRUCT
     description: 'Refused. NaN, Infinity, undefined, hex numbers (0x10) and numbers such as 01 or 1. could mean different things, so you have to correct them yourself.'
   - code: JSON_DUPLICATE_KEY
@@ -52,31 +52,31 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected token.'
+    description: 'There is a character where a value should start.'
   - code: JSON_UNEXPECTED_END
-    description: 'Missing closing quotes, braces, brackets, or value before EOF.'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_TRAILING_COMMA
     description: 'There is an extra comma that could not be removed.'
   - code: JSON_MISSING_COMMA
-    description: 'Ambiguous missing comma between items.'
+    description: 'A comma may be missing, but it is not clear where.'
   - code: JSON_MISSING_COLON
-    description: 'Missing colon after object key.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Unsupported key token that cannot be converted into a string key safely.'
+    description: 'A key contains characters that cannot be put in quotes without a guess.'
   - code: JSON_INVALID_NUMBER
     description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Unsupported escape sequence (such as \\xXX or \\a) where the intended Unicode value is ambiguous.'
+    description: 'A backslash is followed by a character that JSON does not allow, such as \x or \a.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Control character inside string quotes.'
+    description: 'A string contains a control character.'
   - code: JSON_UNTERMINATED_STRING
-    description: 'String opened without a matching closing quote.'
+    description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Unterminated block comment (/* ... without */).'
+    description: 'A comment starts with /* and never ends.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Multiple top-level values or NDJSON lines cannot be repaired into a single JSON root without structural rewriting.'
+    description: 'The text holds several JSON values, for example one per line. They cannot become one document without changing the structure.'
 faq:
   - question: Can it complete JSON that was cut off?
     answer: 'No. If the end of a response is missing, nobody can know which values belonged there, so the tool reports the missing end. Get the complete document again.'
@@ -117,7 +117,7 @@ review:
 
 <pre tabindex="0"><code>{'status': 'can't connect'}</code></pre>
 
-The message is "Missing comma or unexpected token between items". The string ends after `can`, and the rest makes no sense. Put a backslash before the apostrophe, or use double quotes around the value:
+The message is "A comma may be missing here". The string ends after `can`, and the rest makes no sense. Put a backslash before the apostrophe, or use double quotes around the value:
 
 <pre tabindex="0"><code>{'status': "can't connect"}</code></pre>
 
@@ -137,12 +137,12 @@ The tool cannot know whether `\d` was meant as a backslash and a letter, so it a
 
 When the document is valid again, the [JSON Formatter](/json-formatter) can indent it with tabs, and [JSON Diff](/json-diff) can compare it with an older version.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 | Repaired size | `10 MiB` |
 | Changes listed | The first `50`, with the total |

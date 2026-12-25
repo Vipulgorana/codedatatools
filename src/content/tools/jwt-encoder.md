@@ -109,12 +109,12 @@ review:
 
 **A cookie or header is cut off.** Browsers limit a cookie to about 4 KB. Put only an ID into the token and look up the rest on the server.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Payload | `256 KiB` |
-| Automatic processing | Up to `128 KiB` |
+| Updates as you type | Up to `128 KiB` |
 | Output preview | Up to `128 KiB` |
 
 Payload and secret stay in this tab. The secret is not stored, so it is gone when you reload the page. Tokens with all three algorithms were checked with the PyJWT library.

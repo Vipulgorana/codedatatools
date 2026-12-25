@@ -102,12 +102,12 @@ review:
 
 **"does not fit in the 64 bits".** Long IDs are safer as text. Put the number in quotes in your JSON.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The conversion runs in your browser, and the JSON is not sent to our servers. 213 test documents were converted to TOML, read with Python's tomllib, and had the same content as before.

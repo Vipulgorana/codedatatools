@@ -6,8 +6,10 @@ import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
 import { convertColor, type ColorData } from '../../src/engines/color';
+import { convertCase } from '../../src/engines/case-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
+import { engine as formatHtml } from '../../src/engines/html-format';
 import { engine as formatSql } from '../../src/engines/sql-format';
 import { engine as minifySql } from '../../src/engines/sql-minify';
 import { engine as formatYaml } from '../../src/engines/yaml-format';
@@ -34,6 +36,9 @@ import { engine as validateXml } from '../../src/engines/xml-validate';
 import { engine as fromYaml } from '../../src/engines/yaml-to-json';
 import { engine as validate } from '../../src/engines/json-validate';
 import { engine as hex } from '../../src/engines/hex-text';
+import { toLetters } from '../../src/engines/chmod';
+import { engine as queryJson } from '../../src/engines/json-path';
+import { makeQr } from '../../src/engines/qr-code/matrix';
 import { calculateSubnet, type SubnetData } from '../../src/engines/subnet';
 import { layoutPage } from '../../src/engines/pdf-images';
 
@@ -314,6 +319,141 @@ describe('url-encoding', () => {
   });
 });
 
+describe('url-length-limit', () => {
+  // The limits of the servers and of Chromium were measured by hand.
+  it('gives the right lengths for encoded text', async () => {
+    const body = await guide('url-length-limit');
+    const rows = [...body.matchAll(/^\| `(.+?)`\s+\| (\d+)\s+\| (\d+)\s+\|$/gm)];
+    expect(rows).toHaveLength(3);
+    for (const [, text = '', characters, encoded] of rows) {
+      expect([...text]).toHaveLength(Number(characters));
+      expect(encodeUrl(text, undefined, ctx).output).toHaveLength(Number(encoded));
+    }
+    const json = /```json\n(.+)\n```/.exec(body)?.[1] ?? '';
+    expect(json).toHaveLength(87);
+    expect(encodeURIComponent(json)).toHaveLength(179);
+    expect(/`(country=[^`]+)`/.exec(body)?.[1]).toHaveLength(38);
+  });
+});
+
+describe('naming-styles', () => {
+  // PostgreSQL, MySQL, Go, Chromium and Bash were tried by hand.
+  it('shows what the Case Converter returns in both directions', async () => {
+    const body = await guide('naming-styles');
+    const table = body.slice(body.indexOf('| Back to camelCase'));
+    const rows = [...table.matchAll(/^\| `(\w+)`\s+\| `(\w+)`\s+\| `(\w+)`\s+\|$/gm)];
+    expect(rows).toHaveLength(3);
+    for (const [, name = '', snake = '', back = ''] of rows) {
+      expect(convertCase(name, { mode: 'snake' }, ctx).output).toBe(snake);
+      expect(convertCase(snake, { mode: 'camel' }, ctx).output).toBe(back);
+    }
+  });
+
+  it('says rightly that JSON to TypeScript keeps the keys', () => {
+    const { output } = toTypeScript('{"user_id": 1, "orderTotal": 2}', undefined, ctx);
+    expect(output).toContain('user_id');
+    expect(output).toContain('orderTotal');
+  });
+});
+
+describe('md5-sha1-sha256', () => {
+  // The speeds were measured by hand in Python 3.13 on an Intel Xeon.
+  it('shows two texts with one MD5 and different SHA-256 values', async () => {
+    const body = await guide('md5-sha1-sha256');
+    const [first = '', second = ''] = /```text\n(.+)\n(.+)\n```/.exec(body)?.slice(1) ?? [];
+    const differing = [...first].flatMap((c, i) => (c === second[i] ? [] : [i + 1]));
+    expect(differing).toEqual([22]);
+    const md5 = async (text: string) => (await hash(text, { algorithm: 'md5' }, ctx)).output;
+    expect(await md5(first)).toBe('faad49866e9498fc1719f5289e7a0269');
+    expect(await md5(second)).toBe('faad49866e9498fc1719f5289e7a0269');
+    expect(body).toContain('`faad49866e9498fc1719f5289e7a0269`');
+    const sha = async (text: string) => (await hash(text, undefined, ctx)).output;
+    expect(await sha(first)).not.toBe(await sha(second));
+  });
+});
+
+describe('chmod-644-755', () => {
+  // What each mode allows was tried on Linux as a second user.
+  it('gives letters in the namei listing that fit the modes', () => {
+    expect(toLetters(0o755)).toBe('rwxr-xr-x');
+    expect(toLetters(0o700)).toBe('rwx------');
+    expect(toLetters(0o644)).toBe('rw-r--r--');
+    expect(0o666 & ~0o027).toBe(0o640);
+    expect(0o777 & ~0o027).toBe(0o750);
+  });
+});
+
+describe('qr-code-logo-size', () => {
+  // The logo, size and color limits were measured with ZXing-C++ and OpenCV.
+  it('gives the right number of squares for each content', async () => {
+    const body = await guide('qr-code-logo-size');
+    const contact = [
+      'BEGIN:VCARD\nVERSION:3.0\nN:Rivera;Sam\nFN:Sam Rivera\nORG:Example Ltd',
+      'TEL:+441632960123\nEMAIL:sam@example.com\nURL:https://example.com\nEND:VCARD',
+    ].join('\n');
+    const link =
+      'https://www.example.com/products/shoes?utm_source=poster&utm_medium=print&utm_campaign=spring-sale-2027&ref=window';
+    const wifi = 'WIFI:T:WPA;S:Cafe Guest;P:correct horse battery;;';
+    for (const text of ['https://example.com/menu', wifi, link, contact])
+      expect(body).toMatch(
+        new RegExp(`\\| ${text.length}\\s+\\| ${makeQr(text, 'M')?.size ?? 0}\\s+\\|`),
+      );
+    expect(makeQr(contact, 'L')?.size).toBe(45);
+    expect(makeQr(contact, 'H')?.size).toBe(65);
+  });
+});
+
+describe('jsonpath-differences', () => {
+  // The other programs were run by hand. The tester follows RFC 9535.
+  it('is right about what the standard returns', async () => {
+    const doc = /```json\n([\s\S]+?)\n```/.exec(await guide('jsonpath-differences'))?.[1] ?? '';
+    const find = (path: string) => {
+      const { ok, output } = queryJson(doc, { path }, ctx);
+      return ok ? (JSON.parse(output ?? '') as unknown) : 'error';
+    };
+    expect(find('$.shipments[-1].id')).toEqual(['S-313']);
+    expect(find('$.shipments[-1:].id')).toEqual(['S-313']);
+    expect(find('$.shipments[(@.length-1)].id')).toBe('error');
+    for (const filter of ['?@.weight > 25', '?(@.weight > 25)'])
+      expect(find(`$.shipments[${filter}].id`)).toEqual(['S-312', 'S-313']);
+    expect(find('$.shipments[?(@.note)].id')).toEqual(['S-313']);
+    expect(find('$.shipments[?(@.note != null)].id')).toEqual(['S-311', 'S-312']);
+    expect(find('$.shipments[?(@.note && @.note != null)].id')).toEqual([]);
+    expect(find('$.nothing')).toEqual([]);
+  });
+});
+
+describe('html-whitespace', () => {
+  // Gaps and layouts were measured by hand in Chromium 159.
+  it('is right about what the HTML Formatter moves', async () => {
+    const boxes = [
+      ...(await guide('html-whitespace')).matchAll(/```html\n(<div class="half">[\s\S]+?)\n```/g),
+    ].map((m) => m[1] ?? '');
+    expect(boxes).toHaveLength(2);
+    expect(formatHtml(boxes[0] ?? '', undefined, ctx).output?.trim()).toBe(boxes[1]);
+    const inline = '<li><a href="/a">One</a><a href="/b">Two</a></li>';
+    expect(formatHtml(inline, undefined, ctx).output).toContain('One</a><a href="/b">Two');
+  });
+});
+
+describe('character-count', () => {
+  // MySQL, Python, Go, Java and a form field in Chromium 159 were tried by hand.
+  it('gives the right four lengths for both emoji', async () => {
+    const body = await guide('character-count');
+    const row = (label: string) =>
+      new RegExp(`^\\| ${label}\\s+\\| (\\d+)\\s+\\| (\\d+)`, 'm').exec(body)?.slice(1).map(Number);
+    const emoji = ['\u{1F44D}', '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'];
+    for (const e of emoji) expect(body).toContain(e);
+    const seen = (t: string) => [...new Intl.Segmenter('en').segment(t)].length;
+    expect(row('What you see')).toEqual(emoji.map(seen));
+    expect(row('Code points')).toEqual(emoji.map((t) => [...t].length));
+    expect(row('UTF-16 units')).toEqual(emoji.map((t) => t.length));
+    expect(row('UTF-8 bytes')).toEqual(emoji.map((t) => Buffer.byteLength(t)));
+    expect(seen('नमस्ते')).toBe(3);
+    expect([...'नमस्ते']).toHaveLength(6);
+  });
+});
+
 describe('escape-html', () => {
   it('lists the characters that our encoder escapes', async () => {
     const body = await guide('escape-html');
@@ -350,15 +490,18 @@ describe('fix-xml-errors', () => {
   });
 
   it.each([
-    ['<company>Tom & Jerry</company>', 'Unterminated entity reference missing ";".'],
-    ['<order><item>Tea</order></item>', 'Closing tag </order> does not match open element <item>.'],
-    ['<p>&nbsp;</p>', 'Unsupported or undeclared entity "&nbsp;".'],
+    ['<company>Tom & Jerry</company>', 'This & starts an entity that has no ; at the end.'],
+    [
+      '<order><item>Tea</order></item>',
+      'This is </order>, but <item> is the element that is open.',
+    ],
+    ['<p>&nbsp;</p>', 'XML does not know the entity "&nbsp;".'],
     [
       '\n<?xml version="1.0"?><a/>',
-      'XML declaration "<?xml ...?>" may only appear at byte 0 of the document.',
+      'The XML declaration must be the very first thing in the document',
     ],
-    ['<item>Tea</item>\n<item>Coffee</item>', 'Second root element <item> found.'],
-    ['<x:a/>', 'Unbound namespace prefix "x" on element <x:a>.'],
+    ['<item>Tea</item>\n<item>Coffee</item>', '<item> is a second root element.'],
+    ['<x:a/>', 'The prefix "x" of <x:a> is not declared.'],
   ])('%s gives the quoted message', async (xml, message) => {
     expect(await guide('fix-xml-errors')).toContain(`\`${message}\``);
     expect(messages(xml)[0]).toContain(message);
@@ -377,7 +520,7 @@ describe('fix-xml-errors', () => {
   it('is right about names, numbers, attributes and control characters', () => {
     const ok = (xml: string) => validateXml(xml, undefined, ctx).ok;
     expect(ok('<Item>x</item>')).toBe(false);
-    expect(messages('<p>a<br>b</p>')[0]).toMatch(/^Closing tag <\/p> does not match/);
+    expect(messages('<p>a<br>b</p>')[0]).toMatch(/^This is <\/p>, but <br> is the element/);
     expect(ok('<a>&amp;&lt;&gt;&quot;&apos;&#160;</a>')).toBe(true);
     for (const bad of ['<a id=5/>', '<input disabled/>', '<a id="1" id="2"/>', '<a>&#1;</a>'])
       expect(ok(bad), bad).toBe(false);

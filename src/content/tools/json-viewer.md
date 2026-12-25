@@ -10,8 +10,8 @@ definition: |-
   Select a row to see its path, such as $.items[0].price. You can copy that path, or copy everything below the row as JSON.
 steps:
   - Upload a .json file or paste JSON into Input JSON.
-  - Select View JSON Tree, or press Ctrl+Enter (⌘+Enter on a Mac). The first level opens.
-  - Select a row with a triangle to open or close it, or choose Expand level to open one more level everywhere.
+  - The tree appears with its first level open. A file above 512 KiB is read when you select View JSON tree.
+  - Select a row with a triangle to open or close it, or choose Open one level to go one step deeper everywhere.
   - Type in the filter box to show only matching keys, values and paths.
   - Select a row, then Copy path or Copy value.
 examples:
@@ -33,31 +33,31 @@ errorReference:
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. Both entries are shown and marked as duplicates.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'Unexpected token or unsupported whitespace outside strings.'
+    description: 'There is a character where a value should start, or a special space outside a string.'
   - code: JSON_UNEXPECTED_END
-    description: 'Input ended before completing a value, }, or ].'
+    description: 'The text ends before the JSON is complete.'
   - code: JSON_TRAILING_COMMA
-    description: 'Trailing comma directly before } or ].'
+    description: 'There is a comma right before } or ].'
   - code: JSON_MISSING_COMMA
-    description: 'Missing comma between array items or object entries.'
+    description: 'A comma is missing between two items or entries.'
   - code: JSON_MISSING_COLON
-    description: 'Missing colon after an object key.'
+    description: 'A colon is missing between a key and its value.'
   - code: JSON_EXPECTED_KEY
-    description: 'Object keys must use double quotes.'
+    description: 'A key has no double quotes around it.'
   - code: JSON_INVALID_NUMBER
     description: 'This is not a valid JSON number.'
   - code: JSON_INVALID_ESCAPE
-    description: 'Invalid backslash escape sequence.'
+    description: 'A backslash is followed by a character that JSON does not allow there.'
   - code: JSON_CONTROL_CHARACTER_IN_STRING
-    description: 'Unescaped ASCII control character inside a string.'
+    description: 'A string contains a real line break or tab. Write \n or \t instead.'
   - code: JSON_UNTERMINATED_STRING
     description: 'A string has no closing quote.'
   - code: JSON_COMMENT_NOT_ALLOWED
-    description: 'Standard JSON forbids comments.'
+    description: 'JSON has no comments. Remove them.'
   - code: JSON_TRAILING_CONTENT
-    description: 'Extra content after the first complete JSON root value.'
+    description: 'There is more text after the end of the JSON value.'
 faq:
   - question: What is JSONPath?
     answer: 'A short way to point to a value inside a JSON document, standardized as RFC 9535. $ is the whole document, .name goes into a field and [0] takes the first item of an array. Libraries exist for most languages, and kubectl supports a similar syntax.'
@@ -72,6 +72,7 @@ relatedGuideIds:
   - fix-invalid-json
   - large-numbers-in-json
   - json-lines
+  - jsonpath-differences
 review:
   status: approved
   reviewer: Founder
@@ -107,15 +108,15 @@ To find what changed between two responses, use [JSON Diff](/json-diff). To get 
 
 **The tree starts with an array that is not in the file.** The file has one JSON value per line (JSON Lines). The records are shown as the items of one array.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Nodes | `500,000` |
 | Nesting | `2,500` levels |
 
 Files above `128 KiB` are parsed in a background thread that stops after `30 s`.
 
-Opening a file here means that your browser reads it from your disk. It is not uploaded to our servers. **Reset session** clears the text, the tree and the filter.
+Opening a file here means that your browser reads it from your disk. It is not uploaded to our servers. **Reset** clears the text, the tree and the filter.

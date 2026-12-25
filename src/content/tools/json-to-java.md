@@ -117,12 +117,12 @@ Root one = new Gson().fromJson(json, Root.class);</code></pre>
 
 **A field is Object.** Its values were null or of different types in the sample. The note above the result says where.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 Your sample stays in the browser. Records and classes for both libraries were compiled and run with a test document, and the JSON that came back was the same.

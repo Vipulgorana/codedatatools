@@ -60,7 +60,7 @@ A signature goes further. Many projects sign their list of checksums with GPG or
 
 ## Which algorithm to choose
 
-For files you publish yourself, use SHA-256. People can create two different files with the same MD5 or SHA-1 value, so those two only help against accidental damage.
+For files you publish yourself, use SHA-256. People can create two different files with the same MD5 or SHA-1 value, so those two only help against accidental damage. You can [try this with two short texts](/guides/md5-sha1-sha256).
 
 ## Text is a common trap
 

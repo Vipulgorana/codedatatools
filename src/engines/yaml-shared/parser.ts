@@ -216,7 +216,7 @@ function countIndentAndCheckTabs(line: RawLine): { indent: number; error?: Diagn
         error: {
           severity: 'error',
           code: 'YAML_TAB_INDENT',
-          message: 'Tabs are not allowed for YAML block indentation; use spaces instead.',
+          message: 'YAML does not allow tabs for indentation. Use spaces.',
           line: line.lineNo,
           column: i + 1,
           offset: line.offset + i,
@@ -360,7 +360,7 @@ function unescapeDoubleQuoted(
         diagnostic: {
           severity: 'error',
           code: 'YAML_INVALID_ESCAPE',
-          message: 'Trailing backslash inside double-quoted YAML string.',
+          message: 'The string ends with a backslash.',
           line: pos.line,
           column: pos.column + i,
           offset: pos.offset + i,
@@ -429,7 +429,7 @@ function unescapeDoubleQuoted(
             diagnostic: {
               severity: 'error',
               code: 'YAML_INVALID_ESCAPE',
-              message: `Invalid \\x escape "\\x${hex}" in double-quoted string.`,
+              message: `Two hex digits must follow \\x.`,
               line: pos.line,
               column: pos.column + i,
               offset: pos.offset + i,
@@ -448,7 +448,7 @@ function unescapeDoubleQuoted(
             diagnostic: {
               severity: 'error',
               code: 'YAML_INVALID_ESCAPE',
-              message: `Invalid \\u escape "\\u${hex}" in double-quoted string.`,
+              message: `Four hex digits must follow \\u.`,
               line: pos.line,
               column: pos.column + i,
               offset: pos.offset + i,
@@ -467,7 +467,7 @@ function unescapeDoubleQuoted(
             diagnostic: {
               severity: 'error',
               code: 'YAML_INVALID_ESCAPE',
-              message: `Invalid \\U escape "\\U${hex}" in double-quoted string.`,
+              message: `Eight hex digits must follow \\U.`,
               line: pos.line,
               column: pos.column + i,
               offset: pos.offset + i,
@@ -481,7 +481,7 @@ function unescapeDoubleQuoted(
             diagnostic: {
               severity: 'error',
               code: 'YAML_INVALID_ESCAPE',
-              message: `Unicode code point U+${hex} out of valid scalar range.`,
+              message: `U+${hex} is not a character.`,
               line: pos.line,
               column: pos.column + i,
               offset: pos.offset + i,
@@ -498,7 +498,7 @@ function unescapeDoubleQuoted(
           diagnostic: {
             severity: 'error',
             code: 'YAML_INVALID_ESCAPE',
-            message: `Unknown escape sequence "\\${esc}" in double-quoted string.`,
+            message: `YAML has no escape "\\${esc}". Use single quotes for text with plain backslashes, such as a Windows path.`,
             line: pos.line,
             column: pos.column + i,
             offset: pos.offset + i,
@@ -565,7 +565,7 @@ class YamlParser {
       return {
         severity: 'error',
         code: 'INPUT_TOO_COMPLEX',
-        message: `YAML document exceeds ${YAML_MAX_NODES.toLocaleString('en-US')} AST nodes.`,
+        message: `The document has more than ${YAML_MAX_NODES.toLocaleString('en-US')} values.`,
         line: pos.line,
         column: pos.column,
         offset: pos.offset,
@@ -617,18 +617,19 @@ class YamlParser {
     for (let loop = 0; loop < 3; loop++) {
       if (work.startsWith('&')) {
         const m = /^&([^\s[\]{},]+)(?:\s+(.*))?$/.exec(work);
-        if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ANCHOR', 'Invalid anchor syntax.');
+        if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ANCHOR', 'A name must follow the &.');
         anchor = m[1];
         work = (m[2] ?? '').trim();
       } else if (work.startsWith('!')) {
         const m = /^(!\S*)(?:\s+(.*))?$/.exec(work);
-        if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_TAG', 'Invalid YAML tag syntax.');
+        if (!m || !m[1])
+          return this.err(pos, 'YAML_INVALID_TAG', 'This tag is not written correctly.');
         const tag = m[1];
         if (!this.options.customTags && !ALLOWED_CORE_TAGS.has(tag)) {
           return this.err(
             pos,
             'YAML_UNSUPPORTED_TAG',
-            `Tag "${tag}" is disallowed in YAML 1.2 Core Schema mode (only standard core tags allowed).`,
+            `The tag "${tag}" is not one of the standard YAML tags.`,
           );
         }
         explicitTag = tag;
@@ -702,16 +703,19 @@ class YamlParser {
     for (let k = 0; k < 2; k++) {
       if (s.startsWith('&')) {
         const m = /^&([^\s[\]{},]+)/.exec(s);
-        if (!m || !m[1])
-          return this.err(pos, 'YAML_INVALID_ANCHOR', 'Invalid anchor in flow expression.');
+        if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ANCHOR', 'A name must follow the &.');
         anchor = m[1];
         s = s.slice(m[0].length).trimStart();
       } else if (s.startsWith('!')) {
         const m = /^(!\S*)/.exec(s);
         if (!m || !m[1])
-          return this.err(pos, 'YAML_INVALID_TAG', 'Invalid tag in flow expression.');
+          return this.err(pos, 'YAML_INVALID_TAG', 'This tag is not written correctly.');
         if (!this.options.customTags && !ALLOWED_CORE_TAGS.has(m[1])) {
-          return this.err(pos, 'YAML_UNSUPPORTED_TAG', `Disallowed tag "${m[1]}" in Core Schema.`);
+          return this.err(
+            pos,
+            'YAML_UNSUPPORTED_TAG',
+            `The tag "${m[1]}" is not one of the standard YAML tags.`,
+          );
         }
         explicitTag = m[1];
         s = s.slice(m[0].length).trimStart();
@@ -726,7 +730,7 @@ class YamlParser {
 
     if (s.startsWith('*')) {
       const m = /^\*([^\s[\]{},:]+)/.exec(s);
-      if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ALIAS', 'Invalid alias reference.');
+      if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ALIAS', 'A name must follow the *.');
       return {
         ok: true,
         node: { kind: 'alias', name: m[1], ...meta },
@@ -761,7 +765,11 @@ class YamlParser {
         if (cur.startsWith(',')) {
           cur = cur.slice(1).trimStart();
         } else if (!cur.startsWith(']')) {
-          return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Expected "," or "]" inside flow sequence.');
+          return this.err(
+            pos,
+            'YAML_UNCLOSED_FLOW',
+            'Expected a comma or a closing ] in this list.',
+          );
         }
         const item = items[items.length - 1];
         if (item) {
@@ -770,7 +778,7 @@ class YamlParser {
         }
       }
       if (!cur.startsWith(']')) {
-        return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Unclosed "[" flow sequence.');
+        return this.err(pos, 'YAML_UNCLOSED_FLOW', 'This [ is never closed.');
       }
       return {
         ok: true,
@@ -830,20 +838,20 @@ class YamlParser {
         if (cur.startsWith(',')) {
           cur = cur.slice(1).trimStart();
         } else if (!cur.startsWith('}')) {
-          return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Expected "," or "}" inside flow mapping.');
+          return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Expected a comma or a closing } here.');
         }
         if (pending.length) entry.leadingComments = pending;
         pending = this.placeFlowComments(entry, cur);
       }
       if (!cur.startsWith('}')) {
-        return this.err(pos, 'YAML_UNCLOSED_FLOW', 'Unclosed "{" flow mapping.');
+        return this.err(pos, 'YAML_UNCLOSED_FLOW', 'This { is never closed.');
       }
       if (isUnquotedTemplate(s, entries)) {
         this.warnings.push({
           severity: 'warning',
           code: 'YAML_UNQUOTED_TEMPLATE',
           message:
-            'Unquoted {{ … }} is read as nested inline mappings, not as text. Put quotes around the value.',
+            'YAML reads {{ … }} without quotes as an object, not as text. Put quotes around the value.',
           line: pos.line,
           column: pos.column,
           offset: pos.offset,
@@ -890,7 +898,7 @@ class YamlParser {
         }
         i++;
       }
-      return this.err(pos, 'YAML_UNCLOSED_STRING', 'Unclosed double-quoted YAML string.');
+      return this.err(pos, 'YAML_UNCLOSED_STRING', 'This string has no closing double quote.');
     }
 
     if (s.startsWith("'")) {
@@ -918,7 +926,7 @@ class YamlParser {
         }
         i++;
       }
-      return this.err(pos, 'YAML_UNCLOSED_STRING', 'Unclosed single-quoted YAML string.');
+      return this.err(pos, 'YAML_UNCLOSED_STRING', 'This string has no closing single quote.');
     }
 
     // Plain scalar inside flow context stops at comma / closing bracket or brace
@@ -1011,7 +1019,7 @@ class YamlParser {
         return this.err(
           pos,
           'YAML_SYNTAX_ERROR',
-          'Unquoted value starts with "|" or ">"; quote the value.',
+          'A value without quotes cannot start with | or >. Put quotes around it.',
         );
       }
       const digit = header[3] ?? header[4];
@@ -1083,7 +1091,7 @@ class YamlParser {
         return this.err(
           pos,
           'YAML_SYNTAX_ERROR',
-          `Unexpected trailing tokens "${flowRes.rest.trim()}" after flow collection.`,
+          `There is more text after the closing bracket: "${flowRes.rest.trim()}".`,
         );
       }
       applyMeta(flowRes.node);
@@ -1093,7 +1101,8 @@ class YamlParser {
 
     if (body.startsWith('*')) {
       const m = /^\*([^\s[\]{},]+)$/.exec(body);
-      if (!m || !m[1]) return this.err(pos, 'YAML_INVALID_ALIAS', `Invalid alias "${body}".`);
+      if (!m || !m[1])
+        return this.err(pos, 'YAML_INVALID_ALIAS', `"${body}" is not a valid alias.`);
       return { ok: true, node: { kind: 'alias', name: m[1], ...baseMeta } };
     }
 
@@ -1104,7 +1113,7 @@ class YamlParser {
       const rest = flowRes.rest.trim();
       const restIsComment = joined !== null && rest.startsWith('#') && /^\s/.test(flowRes.rest);
       if (rest.length > 0 && !restIsComment) {
-        return this.err(pos, 'YAML_SYNTAX_ERROR', `Unexpected trailing text after quoted string.`);
+        return this.err(pos, 'YAML_SYNTAX_ERROR', `There is more text after the closing quote.`);
       }
       applyMeta(flowRes.node);
       if (restIsComment) flowRes.node.inlineComment = rest;
@@ -1116,7 +1125,7 @@ class YamlParser {
       return this.err(
         pos,
         'YAML_SYNTAX_ERROR',
-        'Unquoted value contains ": " or ends with ":"; quote the value.',
+        'A value without quotes cannot contain a colon followed by a space. Put quotes around it.',
       );
     }
 
@@ -1394,7 +1403,7 @@ class YamlParser {
       return this.err(
         { line: line.lineNo, column: 1, offset: line.offset },
         'INPUT_TOO_DEEP',
-        `YAML nesting exceeds ${YAML_MAX_DEPTH} levels.`,
+        `The document is nested more than ${YAML_MAX_DEPTH} levels deep.`,
       );
     }
 
@@ -1472,7 +1481,7 @@ class YamlParser {
             offset: peek.line.offset + peek.indent,
           },
           'YAML_BAD_INDENT',
-          'Unexpected indentation inside YAML sequence.',
+          'This line is indented differently from the list items above it.',
         );
       }
 
@@ -1510,7 +1519,7 @@ class YamlParser {
       this.warnings.push({
         severity: 'warning',
         code: 'YAML_DUPLICATE_KEY',
-        message: `Duplicate mapping key "${key.value}".`,
+        message: `The key "${key.value}" is used twice in the same place.`,
         line: pos.line,
         column: pos.column,
         offset: pos.offset,
@@ -1557,7 +1566,7 @@ class YamlParser {
             offset: peek.line.offset + peek.indent,
           },
           'YAML_BAD_INDENT',
-          'Unexpected indentation inside YAML mapping.',
+          'This line is indented differently from the keys above it.',
         );
       }
 
@@ -1594,7 +1603,11 @@ class YamlParser {
         this.idx++;
         const colonIdx = findMappingColonOutsideQuotes(content);
         if (colonIdx < 0) {
-          return this.err(entryPos, 'YAML_SYNTAX_ERROR', 'Expected "key: value" mapping entry.');
+          return this.err(
+            entryPos,
+            'YAML_SYNTAX_ERROR',
+            'Expected a key with a colon and a space after it, as in port: 8080.',
+          );
         }
         const keyRes = this.parseInlineScalarOrFlow(
           content.slice(0, colonIdx).trim(),
@@ -1746,7 +1759,7 @@ export function parseYamlDocuments(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${bytes.toLocaleString('en-US')} bytes; the limit is 2 MiB.`,
+          message: `The input is larger than the 2 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,

@@ -248,7 +248,7 @@ Original proposal: CodeMirror 6 for both editors. Above a size threshold (benchm
 
 ## ADR-035 Search, favorites, recently used (Prompt 09) — Accepted
 - **No React for these features.** The palette, directory controls, favorites and history are plain TypeScript over static HTML (DOM built with createElement/textContent only). React's client runtime (≈68 KB gzip) would cost ~10× the whole feature set; React remains the choice for tool workspaces (Prompt 10).
-- **Search engine:** `src/lib/search.ts`, deterministic tiers (100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name words · 60 all terms prefix alias words · 40 name + category words · 30 anywhere incl. description); multi-term AND; NFKD/diacritic/punctuation normalisation; ties: shorter name, then alphabetical. No typo tolerance or Fuse.js — measured p95 ≤ 3.5 ms at 500 tools (TESTING.md §10), no failure case requiring fuzziness found.
+- **Search engine:** `src/lib/search.ts`, deterministic tiers (100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name words · 60 all terms prefix alias words · 40 name + category words · 30 anywhere incl. description); multi-term AND; NFKD/diacritic/punctuation normalisation; ties: featured tools (since 2026-12-25), shorter name, then alphabetical. No typo tolerance or Fuse.js — measured p95 ≤ 3.5 ms at 500 tools (TESTING.md §10), no failure case requiring fuzziness found.
 - **Index:** `/search-index.json` built from published metadata only (id, name, path, short description, aliases, category names, icon + used icon paths); `X-Robots-Tag: noindex`; fetched lazily on first palette open (or on the homepage only when stored favorites/history exist).
 - **Palette:** native `<dialog>` + `showModal()` (inert background, Escape), combobox/listbox with aria-activedescendant, polite result-count announcements, focus returned to the opener; Ctrl/⌘+K ignored during IME composition and inside textareas/contenteditable/[data-editor]. Triggers are links to /tools (no-JS fallback).
 - **Storage schema (v1, IDs only):** `cdt:favorites {v:1,ids}` ≤100 · `cdt:recent {v:1,items:[{id,t}]}` ≤10, most recent first · `cdt:directory {v:1,view}`. Corrupt/foreign data → empty; quota/disabled storage → no throw; every display filters by currently published IDs. Cross-tab sync via the `storage` event; same-tab via `cdt:prefs-changed`.
@@ -822,17 +822,53 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Old `.xls` files, workbooks with passwords, charts and several sheets in one file are out of scope. The code generated for curl must be looked at again when a language's usual library changes.
 
-## ADR-080 Code from JSON, TOML and bcrypt without new packages — Proposed (2026-12-25)
+## ADR-079 PDF tools: pdf-lib to write, PDF.js to draw — Accepted (delegated by the founder, 2026-12-24)
 
-**Context:** Six tools turn JSON into classes, two convert TOML, one hashes with bcrypt. quicktype covers more languages but is large and built for a command line. The TOML packages lose digits of large integers or the order of number-like keys.
+**Context.** The founder asked for PDF tools. Existing PDF files have to be opened, drawn, changed and encrypted in the browser, under a policy that allows neither WebAssembly nor inline styles.
 
-**Decision:**
+**Decision.**
+1. `@cantoo/pdf-lib` 2.11.1 (MIT) reads and writes PDF objects and encrypts. It is the maintained fork of `pdf-lib`, which had its last release in 2021 and cannot decrypt. About 252 KB gzip, only in the worker of `src/engines/pdf-tasks`.
+2. `pdfjs-dist` 6.5.438 (Apache-2.0, Mozilla) draws pages. The legacy build is used for older Safari versions. 156 KB plus a worker of 396 KB gzip, loaded when the first file is opened. Scripts in PDFs, XFA and WebAssembly are off.
+3. `integrations/pdfjs-files.mjs` publishes the character maps, substitute fonts and JavaScript decoders of PDF.js under `/pdfjs/<version>/`. They are fetched only for files that need them.
+4. `src/engines/pdf-document` copies pages itself. `copyPages` of pdf-lib loses bookmarks, form fields and links between pages. Our copy takes only what the chosen pages use, so a removed page cannot be recovered.
+5. Protecting works around two faults: pdf-lib leaves texts in stream dictionaries unencrypted, and PDF/A forbids encryption, so that claim is removed.
+6. The PDF tools use the `image` template. `PdfBatchWorkspace.tsx` is shared by the tools that treat files one by one.
+7. The category is `/pdf-tools`. Images to PDF stays in `/image-tools` and is a second member.
+
+8. What is added to a page goes through `src/engines/pdf-document/draw.ts`. It writes in the direction in which a page is shown, never changes objects that other pages share, and marks numbers and watermarks as artifacts for screen readers.
+9. The built-in fonts of PDF cover Latin letters only. Other scripts are drawn by the browser and added as a transparent picture, because embedding fonts would add several megabytes.
+10. Edit PDF Metadata always removes XMP, a second copy of the details that readers prefer over the first.
+
+**Rejected.** MuPDF (AGPL), PDFium and qpdf (WebAssembly), the original `pdf-lib` (unmaintained, no decryption), and an own reader (too many damaged files in practice).
+
+**Consequences.** Two packages to update; PDF.js gets security fixes often, so its updates should not wait. Both are pinned. The file `/pdfjs/` changes its address with each version.
+
+## ADR-080 Tools update as you type, and say less — Accepted (founder mandate, 2026-12-24)
+
+**Context.** The founder asked for a scan of every tool and for changes to whatever looks generated or lacks a human feel, and let Claude approve the changes for the preview. Every workspace started with "Waiting for input", zeros in the status bar and a button to press, although the result usually takes a few milliseconds. Labels and messages used the vocabulary of the code ("Auto-process on input", "heuristic repairs applied", "POSIX union active").
+
+**Decision.**
+1. **"Update as you type" is on** until the visitor turns it off. This replaces the manual first use of D4. Text Diff and JSON Diff keep the button, because their result takes the place of the editors. The limits for large inputs stay: above them the tool waits for the button. The storage key and its meaning do not change, so an earlier choice still counts.
+2. **The status bar shows a value only when it says something.** No zeros, savings only in the minifiers, the time only from one second.
+3. **Labels are in sentence case and in the words of a visitor.** Engine messages follow DESIGN.md §5.0, rule 11. Error codes do not change.
+4. **Toolbar buttons that everybody knows by their icon** lose their label when the panel is narrow, so the panel name stays readable.
+5. The generators show the strength of the result in the list header instead of a row of badges.
+
+**Alternatives.** Hiding the switch: some visitors want a stable result while they edit. Updating in the diff tools too: the editor would disappear while typing.
+
+**Consequences.** Browser tests that need an outdated result start with the switch off (`startManual` in `tests/support/settings.ts`).
+
+## ADR-081 Code from JSON, TOML and bcrypt without new packages — Proposed (2026-12-25)
+
+**Context.** Six tools turn JSON into classes, two convert TOML, one hashes with bcrypt. quicktype covers more languages but is large and built for a command line. The TOML packages lose digits of large integers or the order of number-like keys.
+
+**Decision.**
 
 - `src/engines/json-types/model.ts` reads the sample once and gives each language the same model. A language is one short file that writes names, types and annotations.
 - `src/engines/toml-shared` reads TOML 1.1 into maps, so `__proto__` and number-like keys are ordinary, and integers are BigInt.
 - bcrypt is written out in `src/engines/bcrypt/blowfish.ts`. The 1,042 constants are the binary digits of pi and are calculated at the start in a few milliseconds. It always runs in a worker.
 - JWT Encoder signs with shared secrets only. The secret is a text setting, which the site never stores (ADR-071).
 
-**Consequences:** No new package. A new language needs a writer and a compiler run. bcrypt above cost 15 is refused, because it would take longer than a visitor waits.
+**Consequences.** No new package. A new language needs a writer and a compiler run. bcrypt above cost 15 is refused, because it would take longer than a visitor waits.
 
-**Open:** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.
+**Open.** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.

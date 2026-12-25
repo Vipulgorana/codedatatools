@@ -29,7 +29,7 @@ export function JsonValidator({
     downloadUploadedSuffix: '.validation-report.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.json,application/json,text/plain',
-    inputPlaceholder: 'Paste JSON text to validate against RFC 8259, or drop a .json file',
+    inputPlaceholder: 'Paste JSON, or drop a .json file',
     outputPlaceholder:
       'Validation status, document summary, duplicate-key warnings, and RFC 8259 scope notes will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',

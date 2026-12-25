@@ -29,7 +29,7 @@ export function YamlFormatter({
     downloadUploadedSuffix: '.formatted.yaml',
     downloadMime: 'text/yaml;charset=utf-8',
     accept: '.yaml,.yml,text/yaml,text/plain',
-    inputPlaceholder: 'Paste YAML 1.2 documents to format locally, or drop a .yaml file…',
+    inputPlaceholder: 'Paste YAML, or drop a .yaml file',
     outputPlaceholder: 'Formatted YAML will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [

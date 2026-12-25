@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste XML into Input XML, or upload an .xml file.
   - Set the attribute prefix, the text key and Child elements to match your code.
-  - Select Convert to JSON, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The JSON appears on the right. A file above 512 KiB is converted when you select Convert to JSON.
   - Read any conversion warning, then copy or download the JSON.
 examples:
   - title: Attributes and repeated elements
@@ -25,62 +25,62 @@ options:
   - name: Indentation
     description: 2 spaces (default), 4 spaces or Compact.
   - name: Attribute prefix
-    description: '@ (default), _ or None. With None, a name used twice is handled as described below.'
+    description: '@, _ or None. With None, a name used twice is handled as described below.'
   - name: Text content key
-    description: '#text (default), $text or text.'
+    description: '#text, $text or text.'
   - name: Child elements
     description: Array when repeated (default), or Always arrays for every child element.
 errorReference:
   - code: XML_EMPTY_INPUT
-    description: 'Input contains no XML document.'
+    description: 'There is no XML here.'
   - code: XML_INVALID_DECLARATION
-    description: 'Malformed XML declaration or declaration not at start of document.'
+    description: 'The <?xml …?> line is not written correctly, or something stands before it.'
   - code: XML_INVALID_COMMENT
-    description: 'Malformed or unterminated XML comment.'
+    description: 'A comment is not closed, or contains two hyphens in a row.'
   - code: XML_INVALID_PI
-    description: 'Invalid processing instruction.'
+    description: 'An instruction such as <?name …?> has a wrong name or no end.'
   - code: XML_DTD_UNSUPPORTED
-    description: 'DOCTYPE declarations and custom entities are disabled locally for security.'
+    description: 'The document has a DOCTYPE. It could load other files, so this tool does not read it.'
   - code: XML_UNCLOSED_CDATA
-    description: 'CDATA section missing closing "]]>".'
+    description: 'A CDATA section has no ]]> at its end.'
   - code: XML_INVALID_CDATA_END
-    description: 'Literal "]]>" outside CDATA.'
+    description: 'The characters ]]> stand in normal text. Write ]]&gt; instead.'
   - code: XML_INVALID_NAME
-    description: 'Invalid XML 1.0 QName.'
+    description: 'A name starts with a digit or has a character that XML names cannot have.'
   - code: XML_INVALID_ATTRIBUTE
-    description: 'Malformed attribute syntax or unescaped "<".'
+    description: 'An attribute has no value, no quotes or no space before it, or its value contains a <.'
   - code: XML_DUPLICATE_ATTRIBUTE
-    description: 'Duplicate attribute or expanded namespace attribute.'
+    description: 'One element has the same attribute twice.'
   - code: XML_UNBOUND_NAMESPACE
-    description: 'Undeclared namespace prefix or invalid reserved binding.'
+    description: 'A prefix is used but never declared with xmlns.'
   - code: XML_UNKNOWN_ENTITY
-    description: 'Undeclared named entity without DTD resolution.'
+    description: 'XML does not know this name. It has only &amp;, &lt;, &gt;, &quot; and &apos;. For others such as &nbsp;, use the character or its number.'
   - code: XML_INVALID_ENTITY_REF
-    description: 'Invalid numeric character reference or disallowed XML 1.0 code point.'
+    description: 'A reference such as &#0; is incomplete, or stands for a character XML does not allow.'
   - code: XML_INVALID_CHARACTER
-    description: 'Disallowed XML 1.0 character.'
+    description: 'The text contains a control character that XML does not allow.'
   - code: XML_TAG_MISMATCH
-    description: 'Closing tag does not match opening element.'
+    description: 'A closing tag does not fit the element that is open.'
   - code: XML_UNCLOSED_TAG
-    description: 'Unclosed opening element at end of input.'
+    description: 'The document ends while an element is still open.'
   - code: XML_MULTIPLE_ROOTS
-    description: 'Multiple root elements in one document.'
+    description: 'There is a second root element. XML allows only one.'
   - code: XML_MISSING_ROOT
-    description: 'No root element found.'
+    description: 'There are only comments or instructions, and no element.'
   - code: XML_UNEXPECTED_CONTENT
-    description: 'Unexpected character data outside root element.'
+    description: 'There is text before or after the root element.'
   - code: XML_UNEXPECTED_EOF
-    description: 'Unexpected end of input.'
+    description: 'The document stops in the middle of a tag.'
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
-    description: 'Invalid UTF-8 bytes in uploaded file.'
+    description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 nodes, or one element has more than 10,000 attributes.'
+    description: 'The file has more than 500,000 elements, texts and comments, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
     description: 'The result would be larger than 20 MiB.'
   - code: INPUT_BOM_STRIPPED
@@ -123,12 +123,12 @@ For the reverse, see [JSON to XML](/json-to-xml). The two tools use similar conv
 
 **The XML is rejected.** The [XML Validator](/xml-validator) explains the message and jumps to the position.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Nesting | `2,500` levels |
 | Nodes | `500,000` |

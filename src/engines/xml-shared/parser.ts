@@ -226,11 +226,7 @@ function validateXmlCharsAndResolveEntities(
         if (!isValidXml10CodePoint(cp)) {
           return {
             ok: false,
-            diagnostic: errAt(
-              i,
-              'XML_INVALID_CHARACTER',
-              'Character outside valid XML 1.0 Unicode range.',
-            ),
+            diagnostic: errAt(i, 'XML_INVALID_CHARACTER', 'XML does not allow this character.'),
           };
         }
         out += raw.slice(i, i + 2);
@@ -239,7 +235,11 @@ function validateXmlCharsAndResolveEntities(
       }
       return {
         ok: false,
-        diagnostic: errAt(i, 'INPUT_INVALID_UNICODE', 'Unpaired UTF-16 surrogate in XML input.'),
+        diagnostic: errAt(
+          i,
+          'INPUT_INVALID_UNICODE',
+          'The text contains half of a character (an unpaired surrogate).',
+        ),
       };
     }
     if (!isValidXml10CodePoint(code)) {
@@ -248,7 +248,7 @@ function validateXmlCharsAndResolveEntities(
         diagnostic: errAt(
           i,
           'XML_INVALID_CHARACTER',
-          `Disallowed XML 1.0 character U+${code.toString(16).toUpperCase().padStart(4, '0')}.`,
+          `XML does not allow the character U+${code.toString(16).toUpperCase().padStart(4, '0')}.`,
         ),
       };
     }
@@ -260,7 +260,7 @@ function validateXmlCharsAndResolveEntities(
           diagnostic: errAt(
             i,
             'XML_INVALID_ENTITY_REF',
-            'Unterminated entity reference missing ";".',
+            'This & starts an entity that has no ; at the end. For a plain & write &amp;.',
           ),
         };
       }
@@ -278,7 +278,7 @@ function validateXmlCharsAndResolveEntities(
             diagnostic: errAt(
               i,
               'XML_INVALID_ENTITY_REF',
-              `Invalid hexadecimal reference "&${ref};".`,
+              `"&${ref};" has no hex number after the x.`,
             ),
           };
         }
@@ -289,7 +289,7 @@ function validateXmlCharsAndResolveEntities(
             diagnostic: errAt(
               i,
               'XML_INVALID_ENTITY_REF',
-              `Numeric character reference "&${ref};" is outside valid XML 1.0 characters.`,
+              `"&${ref};" stands for a character that XML does not allow.`,
             ),
           };
         }
@@ -299,7 +299,7 @@ function validateXmlCharsAndResolveEntities(
         if (!/^[0-9]+$/.test(dec)) {
           return {
             ok: false,
-            diagnostic: errAt(i, 'XML_INVALID_ENTITY_REF', `Invalid numeric reference "&${ref};".`),
+            diagnostic: errAt(i, 'XML_INVALID_ENTITY_REF', `"&${ref};" has no number after the #.`),
           };
         }
         const cp = Number.parseInt(dec, 10);
@@ -309,7 +309,7 @@ function validateXmlCharsAndResolveEntities(
             diagnostic: errAt(
               i,
               'XML_INVALID_ENTITY_REF',
-              `Numeric character reference "&${ref};" is outside valid XML 1.0 characters.`,
+              `"&${ref};" stands for a character that XML does not allow.`,
             ),
           };
         }
@@ -320,7 +320,7 @@ function validateXmlCharsAndResolveEntities(
           diagnostic: errAt(
             i,
             'XML_UNKNOWN_ENTITY',
-            `Unsupported or undeclared entity "&${ref};". Only XML 1.0 predefined entities (&amp;, &lt;, &gt;, &quot;, &apos;) and numeric references are supported without DTD resolution.`,
+            `XML does not know the entity "&${ref};". It has only &amp;, &lt;, &gt;, &quot; and &apos;. Write other characters directly or as a number.`,
           ),
         };
       }
@@ -374,7 +374,7 @@ export function parseXmlDocument(
     diagnostics.push({
       severity: 'info',
       code: 'INPUT_BOM_STRIPPED',
-      message: 'Leading UTF-8 BOM stripped before XML parsing.',
+      message: 'A byte order mark at the start was removed.',
       line: 1,
       column: 1,
       offset: 0,
@@ -389,7 +389,7 @@ export function parseXmlDocument(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input (${formatBytes(bytes)}) exceeds the ${formatBytes(hardBytes)} XML limit.`,
+          message: `The input is larger than the ${formatBytes(hardBytes)} limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -405,7 +405,7 @@ export function parseXmlDocument(
         {
           severity: 'error',
           code: 'XML_EMPTY_INPUT',
-          message: 'Input is empty. Provide a well-formed XML document with a single root element.',
+          message: 'There is no XML here.',
           line: 1,
           column: 1,
           offset: 0,
@@ -441,7 +441,7 @@ export function parseXmlDocument(
       return fail(
         at,
         'INPUT_TOO_COMPLEX',
-        `XML node count exceeds the ${maxNodes.toLocaleString('en-US')}-node safety limit.`,
+        `The document has more than ${maxNodes.toLocaleString('en-US')} elements, texts and comments, which is too much for one run.`,
       );
     }
     return null;
@@ -464,7 +464,7 @@ export function parseXmlDocument(
   const parseXmlDeclaration = (declStart: number): ParseXmlResult | null => {
     const closeIdx = src.indexOf('?>', declStart + 5);
     if (closeIdx === -1) {
-      return fail(declStart, 'XML_INVALID_DECLARATION', 'Unclosed XML declaration "<?xml".');
+      return fail(declStart, 'XML_INVALID_DECLARATION', 'The XML declaration has no closing ?>.');
     }
     const raw = src.slice(declStart, closeIdx + 2);
     const body = src.slice(declStart + 5, closeIdx);
@@ -481,7 +481,7 @@ export function parseXmlDocument(
       return fail(
         declStart,
         'XML_INVALID_DECLARATION',
-        'Invalid XML declaration syntax. Expected <?xml version="1.0" [encoding="..."] [standalone="yes|no"]?>.',
+        'The XML declaration is not written correctly. The usual form is <?xml version="1.0" encoding="UTF-8"?>.',
       );
     }
     const version = declMatch[1] ?? declMatch[2] ?? '1.0';
@@ -508,15 +508,11 @@ export function parseXmlDocument(
         return fail(
           len,
           'XML_UNCLOSED_TAG',
-          `Unexpected end of input inside open element <${unclosed?.element.name ?? ''}>.`,
+          `The document ends while <${unclosed?.element.name ?? ''}> is still open.`,
         );
       }
       if (!isWhitespaceOnlyXmlText(trailing)) {
-        return fail(
-          i,
-          'XML_UNEXPECTED_CONTENT',
-          'Unexpected character data outside the root XML element.',
-        );
+        return fail(i, 'XML_UNEXPECTED_CONTENT', 'There is text outside the root element.');
       }
       break;
     }
@@ -529,7 +525,7 @@ export function parseXmlDocument(
         return fail(
           textStart + cdataEndPos,
           'XML_INVALID_CDATA_END',
-          'Literal sequence "]]>" is disallowed inside element character data.',
+          'Text cannot contain ]]>. Write ]]&gt; instead.',
         );
       }
       const resText = validateXmlCharsAndResolveEntities(rawText, src, textStart, {
@@ -543,7 +539,7 @@ export function parseXmlDocument(
           return fail(
             textStart,
             'XML_UNEXPECTED_CONTENT',
-            'Character data is not allowed outside the root element.',
+            'There is text outside the root element.',
           );
         }
       } else {
@@ -565,7 +561,7 @@ export function parseXmlDocument(
       const start = i;
       const end = src.indexOf('-->', start + 4);
       if (end === -1) {
-        return fail(start, 'XML_INVALID_COMMENT', 'Unterminated XML comment missing "-->".');
+        return fail(start, 'XML_INVALID_COMMENT', 'This comment has no closing -->.');
       }
       const inner = src.slice(start + 4, end);
       const invalidHyphen = inner.indexOf('--');
@@ -573,11 +569,11 @@ export function parseXmlDocument(
         return fail(
           start + 4 + invalidHyphen,
           'XML_INVALID_COMMENT',
-          'XML comments cannot contain "--" inside the comment body.',
+          'A comment cannot contain two hyphens in a row.',
         );
       }
       if (inner.endsWith('-')) {
-        return fail(end - 1, 'XML_INVALID_COMMENT', 'XML comments cannot end with "--->"');
+        return fail(end - 1, 'XML_INVALID_COMMENT', 'A comment cannot end with --->');
       }
       const checked = validateXmlCharsAndResolveEntities(inner, src, start + 4, {
         decodeEntities: false,
@@ -605,12 +601,12 @@ export function parseXmlDocument(
         return fail(
           start,
           'XML_UNEXPECTED_CONTENT',
-          'CDATA section is only valid inside an element.',
+          'A CDATA section can only stand inside an element.',
         );
       }
       const end = src.indexOf(']]>', start + 9);
       if (end === -1) {
-        return fail(start, 'XML_UNCLOSED_CDATA', 'Unterminated CDATA section missing "]]>".');
+        return fail(start, 'XML_UNCLOSED_CDATA', 'This CDATA section has no closing ]]>.');
       }
       const inner = src.slice(start + 9, end);
       const checked = validateXmlCharsAndResolveEntities(inner, src, start + 9, {
@@ -633,7 +629,7 @@ export function parseXmlDocument(
       return fail(
         i,
         'XML_DTD_UNSUPPORTED',
-        'DOCTYPE declarations and DTD/ENTITY constructs are disabled for local security; external entities are never retrieved.',
+        'This tool does not read DOCTYPE declarations, because they can load other files. Remove it and try again.',
       );
     }
 
@@ -654,14 +650,14 @@ export function parseXmlDocument(
       const targetStart = i;
       const target = readNameAtCurrent();
       if (!target || target.includes(':') || !isValidQName(target)) {
-        return fail(targetStart, 'XML_INVALID_PI', 'Invalid processing instruction target name.');
+        return fail(targetStart, 'XML_INVALID_PI', 'A name must follow <?.');
       }
       if (target.toLowerCase() === 'xml') {
         if (start > 0 || declaration !== undefined || prolog.length > 0 || root !== null) {
           return fail(
             start,
             'XML_INVALID_DECLARATION',
-            'XML declaration "<?xml ...?>" may only appear at byte 0 of the document.',
+            'The XML declaration must be the very first thing in the document, without a space or line break before it.',
           );
         }
         const declErr = parseXmlDeclaration(start);
@@ -669,15 +665,11 @@ export function parseXmlDocument(
         continue;
       }
       if (i < len && !isXmlWhitespaceCode(src.charCodeAt(i)) && !src.startsWith('?>', i)) {
-        return fail(
-          i,
-          'XML_INVALID_PI',
-          'Processing instruction target must be followed by whitespace or "?>".',
-        );
+        return fail(i, 'XML_INVALID_PI', 'A space or ?> must follow this name.');
       }
       const closeIdx = src.indexOf('?>', i);
       if (closeIdx === -1) {
-        return fail(start, 'XML_INVALID_PI', `Unterminated processing instruction "<?${target}".`);
+        return fail(start, 'XML_INVALID_PI', `<?${target} has no closing ?>.`);
       }
       const rawData = src.slice(i, closeIdx);
       const checked = validateXmlCharsAndResolveEntities(rawData, src, i, {
@@ -711,12 +703,12 @@ export function parseXmlDocument(
         return fail(
           nameStart,
           'XML_INVALID_NAME',
-          `Invalid closing tag name "${closeName || '?'}".`,
+          `"${closeName || '?'}" is not a name that a closing tag can have.`,
         );
       }
       skipWs();
       if (i >= len || src[i] !== '>') {
-        return fail(i, 'XML_INVALID_NAME', `Expected ">" to close </${closeName}>.`);
+        return fail(i, 'XML_INVALID_NAME', `The > of </${closeName}> is missing.`);
       }
       i++;
       const top = stack.pop();
@@ -724,14 +716,14 @@ export function parseXmlDocument(
         return fail(
           start,
           'XML_TAG_MISMATCH',
-          `Unexpected closing tag </${closeName}> with no matching opening tag.`,
+          `Nothing is open where this </${closeName}> stands.`,
         );
       }
       if (top.element.name !== closeName) {
         return fail(
           start,
           'XML_TAG_MISMATCH',
-          `Closing tag </${closeName}> does not match open element <${top.element.name}>.`,
+          `This is </${closeName}>, but <${top.element.name}> is the element that is open.`,
         );
       }
       top.element.end = i;
@@ -747,14 +739,14 @@ export function parseXmlDocument(
       return fail(
         nameStart,
         'XML_INVALID_NAME',
-        `Invalid XML element name "${tagName || src.slice(nameStart, nameStart + 12)}".`,
+        `"${tagName || src.slice(nameStart, nameStart + 12)}" is not a valid element name. For a plain < write &lt;.`,
       );
     }
     if (stack.length === 0 && root !== null) {
       return fail(
         tagStart,
         'XML_MULTIPLE_ROOTS',
-        `Second root element <${tagName}> found. XML 1.0 permits exactly one root element.`,
+        `<${tagName}> is a second root element. XML allows one, so put both inside another element.`,
       );
     }
 
@@ -773,7 +765,7 @@ export function parseXmlDocument(
         return fail(
           tagStart,
           'XML_UNEXPECTED_EOF',
-          `Unexpected end of input inside <${tagName}> tag.`,
+          `The document ends inside the <${tagName}> tag.`,
         );
       }
       if (src.startsWith('/>', i)) {
@@ -786,7 +778,7 @@ export function parseXmlDocument(
         break;
       }
       if (attributes.length > 0 && !hadWs) {
-        return fail(i, 'XML_INVALID_ATTRIBUTE', 'Attributes must be separated by whitespace.');
+        return fail(i, 'XML_INVALID_ATTRIBUTE', 'A space is missing before this attribute.');
       }
       const attrNameStart = i;
       const attrName = readNameAtCurrent();
@@ -794,14 +786,14 @@ export function parseXmlDocument(
         return fail(
           attrNameStart,
           'XML_INVALID_NAME',
-          `Invalid XML attribute name "${attrName || '?'}".`,
+          `"${attrName || '?'}" is not a valid attribute name.`,
         );
       }
       if (seenAttrNames.has(attrName)) {
         return fail(
           attrNameStart,
           'XML_DUPLICATE_ATTRIBUTE',
-          `Duplicate attribute "${attrName}" on <${tagName}>.`,
+          `<${tagName}> has the attribute "${attrName}" twice.`,
         );
       }
       seenAttrNames.add(attrName);
@@ -809,13 +801,17 @@ export function parseXmlDocument(
         return fail(
           attrNameStart,
           'INPUT_TOO_COMPLEX',
-          `Attribute count on <${tagName}> exceeds ${maxAttributes.toLocaleString('en-US')}.`,
+          `<${tagName}> has more than ${maxAttributes.toLocaleString('en-US')} attributes.`,
         );
       }
 
       skipWs();
       if (i >= len || src[i] !== '=') {
-        return fail(i, 'XML_INVALID_ATTRIBUTE', `Expected "=" after attribute "${attrName}".`);
+        return fail(
+          i,
+          'XML_INVALID_ATTRIBUTE',
+          `The attribute "${attrName}" has no value. XML needs one, as in ${attrName}="...".`,
+        );
       }
       i++;
       skipWs();
@@ -824,7 +820,7 @@ export function parseXmlDocument(
         return fail(
           i,
           'XML_INVALID_ATTRIBUTE',
-          `Attribute "${attrName}" value must be enclosed in quotes.`,
+          `The value of "${attrName}" needs quotes around it.`,
         );
       }
       i++;
@@ -840,7 +836,7 @@ export function parseXmlDocument(
           return fail(
             scan,
             'XML_INVALID_ATTRIBUTE',
-            `Literal "<" is not allowed inside attribute "${attrName}". Escape it as "&lt;".`,
+            `The value of "${attrName}" contains a <. Write &lt; instead.`,
           );
         }
       }
@@ -848,7 +844,7 @@ export function parseXmlDocument(
         return fail(
           valStart - 1,
           'XML_INVALID_ATTRIBUTE',
-          `Unterminated value for attribute "${attrName}".`,
+          `The value of "${attrName}" has no closing quote.`,
         );
       }
       const rawVal = src.slice(valStart, valEnd);
@@ -863,7 +859,7 @@ export function parseXmlDocument(
           return fail(
             valStart,
             'XML_UNBOUND_NAMESPACE',
-            `Reserved XML namespace URI cannot be bound to default namespace.`,
+            `This namespace is reserved for XML itself and cannot be the default one.`,
           );
         }
         inheritedNs.set('', valRes.value);
@@ -873,28 +869,28 @@ export function parseXmlDocument(
           return fail(
             attrNameStart,
             'XML_UNBOUND_NAMESPACE',
-            'Prefix "xmlns" cannot be explicitly bound.',
+            'The prefix "xmlns" is reserved and cannot be declared.',
           );
         }
         if (valRes.value.length === 0) {
           return fail(
             valStart,
             'XML_UNBOUND_NAMESPACE',
-            `XML 1.0 Namespaces forbid unbinding prefix "xmlns:${prefix}" with an empty URI.`,
+            `"xmlns:${prefix}" is empty. A prefix needs a namespace.`,
           );
         }
         if (prefix === 'xml' && valRes.value !== XML_URI) {
           return fail(
             valStart,
             'XML_UNBOUND_NAMESPACE',
-            'Prefix "xml" may only be bound to http://www.w3.org/XML/1998/namespace.',
+            'The prefix "xml" always means http://www.w3.org/XML/1998/namespace.',
           );
         }
         if (prefix !== 'xml' && (valRes.value === XML_URI || valRes.value === XMLNS_URI)) {
           return fail(
             valStart,
             'XML_UNBOUND_NAMESPACE',
-            `Reserved namespace URI cannot be bound to prefix "${prefix}".`,
+            `The prefix "${prefix}" cannot stand for a namespace that is reserved for XML itself.`,
           );
         }
         inheritedNs.set(prefix, valRes.value);
@@ -922,7 +918,7 @@ export function parseXmlDocument(
         return fail(
           nameStart,
           'XML_UNBOUND_NAMESPACE',
-          `Unbound namespace prefix "${prefix}" on element <${tagName}>.`,
+          `The prefix "${prefix}" of <${tagName}> is not declared. Add xmlns:${prefix}="..." to it or to an element around it.`,
         );
       }
     }
@@ -938,7 +934,7 @@ export function parseXmlDocument(
         return fail(
           tagStart,
           'XML_UNBOUND_NAMESPACE',
-          `Unbound namespace prefix "${prefix}" on attribute "${a.name}".`,
+          `The prefix "${prefix}" of the attribute "${a.name}" is not declared. Add xmlns:${prefix}="...".`,
         );
       }
       const key = `${uri}\u0000${local}`;
@@ -946,7 +942,7 @@ export function parseXmlDocument(
         return fail(
           tagStart,
           'XML_DUPLICATE_ATTRIBUTE',
-          `Attributes resolve to the same expanded namespace name (${local}).`,
+          `Two attributes named ${local} are in the same namespace, so they count as one attribute given twice.`,
         );
       }
       expandedAttrs.add(key);
@@ -981,7 +977,7 @@ export function parseXmlDocument(
         return fail(
           tagStart,
           'INPUT_TOO_DEEP',
-          `Element nesting depth exceeds the ${maxDepth.toLocaleString('en-US')}-level limit.`,
+          `Elements are nested more than ${maxDepth.toLocaleString('en-US')} levels deep.`,
         );
       }
       stack.push({ element, namespaces: inheritedNs, preserveSpace });
@@ -996,11 +992,11 @@ export function parseXmlDocument(
     return fail(
       len,
       'XML_UNCLOSED_TAG',
-      `Missing closing tag </${unclosed?.element.name ?? ''}> before end of document.`,
+      `The document ends while <${unclosed?.element.name ?? ''}> is still open.`,
     );
   }
   if (!root) {
-    return fail(0, 'XML_MISSING_ROOT', 'Document contains no root XML element.');
+    return fail(0, 'XML_MISSING_ROOT', 'There is no element here.');
   }
 
   return {

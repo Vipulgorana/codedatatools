@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
-import { chooseSetting, fillSetting, switchSetting } from '../support/settings';
+import { chooseSetting, fillSetting, switchSetting, startManual } from '../support/settings';
 
 const SHOTS = Boolean(process.env['CDT_SHOTS_17D']);
 
@@ -22,7 +22,7 @@ async function checkAccessibilityAndResponsive(
   shotDir: string,
 ) {
   const ws = page.locator('[data-workspace]');
-  const dhLink = ws.getByRole('link', { name: 'Data handling', exact: true });
+  const dhLink = ws.getByRole('link', { name: 'Limits and privacy', exact: true });
   await expect(dhLink).toBeVisible();
   expect(await dhLink.getAttribute('href')).toBe('#limits-and-resource-protection');
   await expect(page.locator('#limits-and-resource-protection')).toBeAttached();
@@ -87,7 +87,7 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   await chooseSetting(page, 'UUID version', 'v7');
   await switchSetting(page, 'Uppercase hex');
   await switchSetting(page, 'Include hyphens', false);
-  await page.getByRole('button', { name: 'Regenerate UUIDs', exact: true }).click();
+  await page.getByRole('button', { name: 'New UUIDs', exact: true }).click();
   const firstUuid = await page.locator('[data-panel="output"] li code').first().innerText();
   expect(firstUuid).toMatch(/^[0-9A-F]{12}7[0-9A-F]{3}[89AB][0-9A-F]{15}$/);
   expect(await page.evaluate(() => localStorage.getItem('cdt:ws:uuid-generator'))).toBeNull();
@@ -97,7 +97,7 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   const pwDir = 'playwright-report/prompt-17/password-generator';
   if (SHOTS && info.project.name === 'chromium') mkdirSync(pwDir, { recursive: true });
   await gotoAndAssertCsp(page, '/password-generator', 'Password Generator');
-  await expect(page.locator('[data-generate-metric="Entropy"]')).toBeVisible();
+  await expect(page.locator('[data-generate-metric="Strength"]')).toBeVisible();
   const pwText = await page.locator('[data-panel="output"] li code').first().innerText();
   expect(pwText).toHaveLength(16);
   await checkAccessibilityAndResponsive(page, info.project.name, 'password-generator', pwDir);
@@ -117,7 +117,7 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   await gotoAndAssertCsp(page, '/random-string-generator', 'Random String Generator');
   await chooseSetting(page, 'Characters', 'hex');
   await fillSetting(page, /^Length/, '16');
-  await page.getByRole('button', { name: 'Regenerate Strings', exact: true }).click();
+  await page.getByRole('button', { name: 'New strings', exact: true }).click();
   const rsText = await page.locator('[data-panel="output"] li code').first().innerText();
   expect(rsText).toMatch(/^[0-9a-f]{16}$/);
   await expect(page.locator('[data-workspace]')).toContainText('below 128 bits');
@@ -131,13 +131,13 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   if (SHOTS && info.project.name === 'chromium') {
     await page.screenshot({ path: `${ccDir}/desktop-light-empty.png` });
   }
-  await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
+  await expect(page.getByLabel('Update as you type')).toBeChecked();
   await page.locator('input[type=file]').setInputFiles({
     name: 'ident.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('HTTPServer v2API_config <script>window.__cdtXss=17</script>'),
   });
-  await page.getByRole('button', { name: 'Convert Case', exact: true }).click();
+  await page.getByRole('button', { name: 'Convert case', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await expect(page.locator('[data-panel="output"]')).toContainText('httpServerV2ApiConfig');
   expect(
@@ -154,7 +154,7 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
     await page.screenshot({ path: `${wcDir}/desktop-light-empty.png` });
   }
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
-  await page.getByRole('button', { name: 'Count Words', exact: true }).click();
+  await page.getByRole('button', { name: 'Count words', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await expect(page.locator('[data-stat-id="words"] dd')).not.toHaveText('0');
   await expect(page.locator('[data-stat-id="graphemes"] dd')).not.toHaveText('0');
@@ -180,7 +180,7 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
     mimeType: 'text/plain',
     buffer: Buffer.from('alpha\n<img src=x onerror="window.__cdtXss=99">\n'),
   });
-  await page.getByRole('button', { name: 'Compare Text', exact: true }).click();
+  await page.getByRole('button', { name: 'Compare text', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await expect(page.locator('[data-diff-results]')).toContainText(
     '<script>window.__cdtXss=99</script>',
@@ -204,18 +204,19 @@ test('all six Generator and Text tools work under strict CSP with zero third-par
   expect(thirdPartyRequests).toEqual([]);
 });
 
-test('Text Diff pauses Auto-compare above the soft limit and still compares on request', async ({
+test('Text Diff pauses Compare as you type above the soft limit and still compares on request', async ({
   page,
 }) => {
+  await startManual(page);
   await page.goto('/text-diff');
   await expect(page.locator('[data-panel="right"] .cm-content')).toBeAttached();
-  await page.getByLabel('Auto-compare').check();
+  await page.getByLabel('Compare as you type').check();
   const upload = (side: string, text: string) =>
     page
       .locator(`[data-panel="${side}"] input[type=file]`)
       .setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
   const workspace = page.locator('[data-workspace]');
-  const paused = page.getByText('Auto-compare is paused for these large inputs');
+  const paused = page.getByText('Compare as you type is paused for these large inputs');
 
   await upload('left', 'one\n');
   await upload('right', 'two\n');
@@ -229,7 +230,7 @@ test('Text Diff pauses Auto-compare above the soft limit and still compares on r
   await expect(paused).toBeVisible();
   await expect(workspace).toHaveAttribute('data-status', 'dirty');
 
-  await page.getByRole('button', { name: 'Compare Text', exact: true }).click();
+  await page.getByRole('button', { name: 'Compare text', exact: true }).click();
   await expect(workspace).toHaveAttribute('data-status', 'success');
   await expect(paused).toHaveCount(0);
 });

@@ -1,9 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { startManual } from '../support/settings';
 
 const marks = (page: Page) => page.locator('.cm-mark-a, .cm-mark-b');
 
 test.beforeEach(async ({ page }) => {
+  await startManual(page);
   await page.goto('/regex-tester');
   await expect(page.locator('.cm-content')).toContainText('2026'); // the sample is loaded
   // Not by keyboard: Ctrl+A did not select the text in the iPhone project (WebKit).
@@ -13,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('marks the matches in the text until something changes', async ({ page }) => {
-  const pattern = page.getByLabel('Regular expression (JavaScript ECMAScript)');
+  const pattern = page.getByLabel('Regular expression (JavaScript)');
   await pattern.fill('\\d');
   await page.locator('[data-action="process"]').click();
   await expect(marks(page)).toHaveText(['1', '2', '3', '4', '5']);
@@ -39,7 +41,7 @@ test('marks the matches in the text until something changes', async ({ page }) =
 });
 
 test('the syntax reference writes into the pattern at the cursor', async ({ page }) => {
-  const pattern = page.getByLabel('Regular expression (JavaScript ECMAScript)');
+  const pattern = page.getByLabel('Regular expression (JavaScript)');
   await pattern.fill('cd');
   await page.getByText('Syntax reference', { exact: true }).click();
   await page.getByRole('button', { name: '\\d A digit' }).click();

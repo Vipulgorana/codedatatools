@@ -149,6 +149,19 @@ export const categories = [
     },
   },
   {
+    id: 'pdf-tools',
+    name: 'PDF Tools',
+    icon: 'picture_as_pdf',
+    intro:
+      'Utilities for merging, splitting, rearranging and compressing PDF files, for numbering and marking pages, for getting text and images out, and for adding or removing a password. The files are opened on your device.',
+    shortDescription: 'Merge, split, compress, number, mark, convert and protect PDF files.',
+    seo: {
+      title: 'PDF Tools: Merge, Split, Compress',
+      description:
+        'Merge or split PDF files, move and turn pages, get a PDF under a size limit, save pages as JPG, or add and remove a password. No upload.',
+    },
+  },
+  {
     id: 'generator-tools',
     name: 'Generators',
     icon: 'casino',

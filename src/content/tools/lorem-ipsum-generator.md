@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Choose Paragraphs, Sentences or Words under Count by, and set the Amount.
   - Turn on HTML tags if the text goes straight into a page.
-  - Use Copy all, or select New Text for a different mix.
+  - Use Copy all, or select New text for a different mix.
 examples:
   - title: One paragraph
     input: unit=paragraphs count=1
@@ -62,6 +62,6 @@ Lorem Ipsum has short, even words and no accents. Real text is less polite, so b
 
 If you need a fixed number of characters, generate a little too much and trim it while you watch the count in the [Word Counter](/word-counter).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 One run gives at most `100` paragraphs, `500` sentences or `10,000` words. Every change of an option draws new text, so set the options first and copy last. The text is made in your browser, not on our servers.

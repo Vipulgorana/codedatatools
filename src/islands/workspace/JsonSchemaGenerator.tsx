@@ -21,7 +21,7 @@ export function JsonSchemaGenerator({
     language: 'json',
     outputLanguage: 'json',
     sampleInput: sample,
-    processLabel: 'Generate Schema',
+    processLabel: 'Generate schema',
     processIcon: 'schema',
     validLabel: 'Schema generated',
     invalidLabel: 'Invalid JSON',

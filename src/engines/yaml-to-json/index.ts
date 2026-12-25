@@ -16,7 +16,7 @@ export function yamlToJson(
         {
           severity: 'error',
           code: 'YAML_EMPTY_INPUT',
-          message: 'Input is empty or contains whitespace only.',
+          message: 'There is nothing here except spaces or line breaks.',
           line: 1,
           column: 1,
           offset: 0,

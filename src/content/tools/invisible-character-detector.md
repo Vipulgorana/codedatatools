@@ -70,12 +70,12 @@ review:
 
 **A number now breaks over two lines.** French and other languages write 10 000 with a narrow no-break space, which keeps both parts together. A normal space doesn't.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `1 MiB` |
+| Updates as you type | Up to `1 MiB` |
 | Output preview | Up to `1 MiB` |
 
 The text is checked in your browser and not sent to our servers.

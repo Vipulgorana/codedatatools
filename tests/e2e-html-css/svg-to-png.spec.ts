@@ -13,12 +13,13 @@ async function openResult(page: Page) {
   if (await tab.isVisible()) await tab.click();
 }
 
-async function upload(page: Page, text: string) {
+async function upload(page: Page, text: string, size = ' px') {
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(text) });
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
   await openResult(page);
+  await expect(info(page)).toContainText(size); // the last image stays until the new one is ready
 }
 
 /** The downloaded PNG: its name, size and the colors at some points. */
@@ -65,7 +66,7 @@ test('svg-to-png: size, background, download, limits, 320 px and axe', async ({ 
   await expect(button(page, 'Download')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Copy SVG' })).toHaveCount(0);
 
-  await upload(page, HALF);
+  await upload(page, HALF, '40 × 20 px');
   expect(await save(page, [[5, 5]])).toMatchObject({ name: 'logo-40x20.png', size: [40, 20] });
 
   await page.getByLabel('Width').fill('4000');
@@ -117,7 +118,7 @@ test('svg-to-png: size, background, download, limits, 320 px and axe', async ({ 
   expect(await violations()).toEqual([]);
 
   // The next file keeps the chosen settings.
-  await upload(page, '<svg width="10" height="10"><path d="M0 0h1"/></svg>');
+  await upload(page, '<svg width="10" height="10"><path d="M0 0h1"/></svg>', '30 × 30 px');
   expect(await save(page)).toMatchObject({ size: [30, 30] });
 });
 

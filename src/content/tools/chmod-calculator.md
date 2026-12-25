@@ -39,7 +39,7 @@ faq:
     answer: '600 for the private key and 700 for the .ssh folder. SSH refuses a private key that other users can read.'
   - question: What is the umask row?
     answer: 'The umask takes rights away from new files and folders. The value shown gives new folders the mode you entered. New files get the same without execute.'
-relatedGuideIds: []
+relatedGuideIds: [chmod-644-755]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
@@ -78,6 +78,6 @@ find site -type f -exec chmod 644 {} +
 
 The digits are octal numbers. The [Number Base Converter](/number-base-converter) shows the same value in binary, where each 1 is one permission.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The page works out one mode at a time and doesn't touch any file. The mode is not sent to our servers. Access control lists (the + after the letters) and Windows permissions are not covered.

@@ -108,12 +108,12 @@ To create an object yourself with the Python name of an aliased field, add `mode
 
 **The sample is a Python dictionary, not JSON.** Single quotes, True and None are not JSON. Run it through [JSON Repair](/json-repair) first.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The sample is not sent to our servers. The Pydantic models were tested by loading a document and writing it again, which gave the same JSON, and the other two kinds by importing them in Python.

@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Choose a set under Characters, or Custom alphabet and type the characters.
   - Set Length and Count.
-  - Select Regenerate Strings and read the entropy estimate.
+  - Select New strings and read the entropy estimate.
   - Copy the list or download it as text.
 examples:
   - title: URL-safe tokens
@@ -30,11 +30,11 @@ options:
     description: 1 to 512 characters, and 1 to 1,000 strings.
 errorReference:
   - code: EMPTY_CHARSET
-    description: 'Custom character set cannot be empty.'
+    description: 'Enter the characters to choose from.'
   - code: RANDOM_STRING_INVALID_LENGTH
-    description: 'Length must be an integer between 1 and 512.'
+    description: 'The length is not a whole number from 1 to 512.'
   - code: RANDOM_STRING_INVALID_COUNT
-    description: 'Count must be an integer between 1 and 1,000.'
+    description: 'The count is not a whole number from 1 to 1,000.'
 faq:
   - question: Are these UUIDs?
     answer: 'No. A UUID has a fixed layout with version bits. Use the UUID Generator if a system expects one.'
@@ -44,7 +44,7 @@ faq:
     answer: 'At least 128 bits is a common target. The page shows a warning below that.'
   - question: Why is my repeated letter not more frequent?
     answer: 'Duplicates in a custom alphabet are removed before drawing, so each distinct character has the same chance.'
-relatedGuideIds: [password-length, uuid-v4-vs-v7]
+relatedGuideIds: [password-length, uuid-v4-vs-v7, md5-sha1-sha256]
 review:
   status: approved
   reviewer: Founder
@@ -68,6 +68,6 @@ For account passwords, use the [Password Generator](/password-generator), which 
 
 **Nothing appears with Custom alphabet.** The field is empty. Type at least one character.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Strings are `1` to `512` characters long, in batches of up to `1,000`. They come from `crypto.getRandomValues()` in your browser and are not stored by the page or sent to our servers.

@@ -51,7 +51,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     'Reading a large response',
     'What formatting does not change',
     'Troubleshooting: JSON that cannot be formatted',
-    'Limits and data handling',
+    'Limits and privacy',
     'Frequently asked questions',
     'References',
   ]);
@@ -76,9 +76,10 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await expect(page.locator('[data-doc="tool"] a[href="/json-minifier"]')).toBeVisible();
   await expect(page.locator('[data-doc="tool"] a[href="/guides/json-minification"]')).toBeVisible();
 
-  const auto = page.getByLabel('Auto-process on input');
-  await expect(auto).not.toBeChecked();
+  const auto = page.getByLabel('Update as you type');
+  await expect(auto).toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem('cdt:ws:json-formatter'))).toBeNull();
+  await switchSetting(page, 'Update as you type', false);
 
   const ws = page.locator('[data-workspace]');
   await expect(ws).toHaveAttribute('data-status', 'empty');
@@ -110,15 +111,14 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   if (isNarrow) {
-    await expect(page.getByRole('tab', { name: 'Formatted output' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(
+      page.getByRole('tab', { name: /^Formatted (JSON|XML|CSS|HTML|SQL|YAML)$/ }),
+    ).toHaveAttribute('aria-selected', 'true');
   }
   const outputEditor = page.locator('[data-panel=output] .cm-content');
   await expect(outputEditor).toContainText('"service": "billing"');
   await expect(outputEditor).toContainText('"tags": []');
-  await expect(ws.locator('[data-stats]')).toContainText('Larger by:');
+  await expect(ws.locator('[data-stats]')).toContainText('Output:');
   await shot('success');
 
   const copyBtn = page.getByRole('button', { name: /^Copy(,|$| )/ }).first();
@@ -181,9 +181,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   });
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
-  await expect(
-    ws.getByText(/Duplicate key detected\. All occurrences are preserved\./),
-  ).toBeVisible();
+  await expect(ws.getByText(/This key is used twice in the same object\./)).toBeVisible();
   const [dlNamed] = await Promise.all([page.waitForEvent('download'), downloadBtn.click()]);
   expect(dlNamed.suggestedFilename()).toBe('payload.formatted.json');
 
@@ -201,7 +199,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await shot('invalid');
 
   await page.getByRole('button', { name: /Jump to line 1, col 150009/ }).click();
-  await page.getByRole('button', { name: 'Remove trailing comma (undoable)' }).click();
+  await page.getByRole('button', { name: 'Remove trailing comma' }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
 
   // Oversize upload (> 10 MiB hard limit) rejected cleanly
@@ -220,8 +218,8 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     true,
   );
 
-  // Explicit auto-process persistence and Reset session cleanup
-  await switchSetting(page, 'Auto-process on input');
+  // Explicit auto-process persistence and Reset cleanup
+  await switchSetting(page, 'Update as you type');
   await clearAll(page);
   await expect(ws).toHaveAttribute('data-status', 'empty');
   await page.reload();

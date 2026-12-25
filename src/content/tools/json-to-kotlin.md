@@ -107,12 +107,12 @@ val many = json.decodeFromString&lt;List&lt;Root&gt;&gt;(text)</code></pre>
 
 **Moshi says "Cannot serialize Kotlin type".** The adapters weren't generated. Add moshi-kotlin-codegen with KSP to the build.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 The sample is not sent to our servers. The kotlinx.serialization and Gson classes were compiled, and a program read a test document and wrote the same JSON back. The Moshi classes were compiled only.

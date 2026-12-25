@@ -98,7 +98,7 @@ faq:
     answer: 'The browser can only use fonts that are installed on your device or embedded in the file. Convert the text to paths in your drawing program and export the SVG again.'
   - question: Can I make a JPG instead?
     answer: 'Not here. JPG has no transparency and blurs the hard edges of logos and icons, so PNG is the better format for most SVG files.'
-relatedGuideIds: [image-formats, svg-not-showing]
+relatedGuideIds: [image-formats, svg-not-showing, qr-code-logo-size]
 review:
   status: approved
   reviewer: Founder
@@ -124,12 +124,12 @@ A drawing keeps its proportions. If it is square and you need 1200 × 630, chang
 
 **There is a message about `<foreignObject>`.** The SVG has HTML inside, and some browsers refuse to export such a picture. Use another browser, or replace the HTML with SVG `<text>`.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 | Longest side of the PNG | `8,192 pixels` |
 | Pixels in total | `16,777,216` (4,096 × 4,096) |
 

@@ -319,7 +319,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${inputBytes.toLocaleString('en-US')} bytes; the HTML Formatter limit is ${HTML_FORMAT_HARD_BYTES.toLocaleString('en-US')} bytes (10 MiB).`,
+          message: `The input is larger than the 10 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -335,7 +335,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
         {
           severity: 'error',
           code: 'HTML_EMPTY_INPUT',
-          message: 'Input is empty or contains whitespace only. Paste HTML markup to format.',
+          message: 'There is no HTML to format.',
           line: 1,
           column: 1,
           offset: 0,
@@ -370,7 +370,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
           {
             severity: 'error',
             code: 'INPUT_TOO_COMPLEX',
-            message: `Document exceeds the ${HTML_FORMAT_MAX_NODES.toLocaleString('en-US')}-node HTML formatting cap.`,
+            message: `The page has more than ${HTML_FORMAT_MAX_NODES.toLocaleString('en-US')} tags and pieces of text.`,
             ...textLocation(input, i),
           },
         ],
@@ -394,7 +394,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
           input,
           i,
           'HTML_UNCLOSED_COMMENT',
-          'HTML comment is missing closing "-->". Preserved remainder verbatim.',
+          'This comment has no closing -->. Everything after it was left as it is.',
         );
         currentChildren().push({ kind: 'comment', raw: input.slice(i) });
         break;
@@ -435,7 +435,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
     if (input[i + 1] === '/') {
       const gt = findTagClose(input, i + 2);
       if (gt < 0) {
-        warnAt(diagnostics, input, i, 'HTML_UNCLOSED_TAG', 'Unclosed closing tag at end of input.');
+        warnAt(diagnostics, input, i, 'HTML_UNCLOSED_TAG', 'The last closing tag has no >.');
         currentChildren().push({ kind: 'strayClose', raw: input.slice(i) });
         break;
       }
@@ -460,7 +460,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
           input,
           i,
           'HTML_UNEXPECTED_CLOSING_TAG',
-          `Closing tag "</${match[1]}>" has no matching open element.`,
+          `No <${match[1]}> is open where this </${match[1]}> stands.`,
         );
         currentChildren().push({ kind: 'strayClose', raw: rawClose });
       } else {
@@ -477,7 +477,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
               input,
               i,
               'HTML_UNCLOSED_TAG',
-              `Element "<${orphan.tag}>" was not explicitly closed before "</${match[1]}>".`,
+              `<${orphan.tag}> was not closed before </${match[1]}>.`,
             );
           }
         }
@@ -503,7 +503,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
         input,
         i,
         'HTML_UNCLOSED_TAG',
-        `Tag "<${openNameMatch[1]}>" is missing closing ">".`,
+        `The tag <${openNameMatch[1]} has no closing >.`,
       );
       currentChildren().push({ kind: 'text', raw: input.slice(i) });
       break;
@@ -529,7 +529,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
           input,
           i - 1,
           'HTML_UNCLOSED_RAW_ELEMENT',
-          `Raw/preformatted element "<${tagName}>" is missing closing "</${tagName}>".`,
+          `<${tagName}> has no closing </${tagName}>.`,
         );
         currentChildren().push({
           kind: 'rawElement',
@@ -574,7 +574,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
             {
               severity: 'error',
               code: 'INPUT_TOO_DEEP',
-              message: `Element nesting depth exceeds the ${HTML_FORMAT_MAX_DEPTH.toLocaleString('en-US')}-level cap.`,
+              message: `Elements are nested more than ${HTML_FORMAT_MAX_DEPTH.toLocaleString('en-US')} levels deep.`,
               ...textLocation(input, i),
             },
           ],
@@ -759,7 +759,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
           {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Formatted HTML output exceeds the ${HTML_FORMAT_MAX_OUTPUT_BYTES.toLocaleString('en-US')} byte limit.`,
+            message: `The result would be larger than 20 MiB.`,
             line: 1,
             column: 1,
             offset: 0,

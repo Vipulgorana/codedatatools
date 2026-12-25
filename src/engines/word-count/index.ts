@@ -116,12 +116,12 @@ export function computeWordStats(input: string, ctx?: EngineContext): WordCountM
 export function formatWordCountSummary(m: WordCountMetrics): string {
   return [
     `Words: ${m.words.toLocaleString('en-US')}`,
-    `Characters (graphemes): ${m.graphemes.toLocaleString('en-US')}`,
+    `Characters: ${m.graphemes.toLocaleString('en-US')}`,
     `Characters (no spaces): ${m.charactersNoSpaces.toLocaleString('en-US')}`,
     `UTF-8 bytes: ${m.utf8Bytes.toLocaleString('en-US')}`,
     `Lines: ${m.lines.toLocaleString('en-US')}`,
     `Paragraphs: ${m.paragraphs.toLocaleString('en-US')}`,
-    `Sentences (approx.): ${m.sentencesApprox.toLocaleString('en-US')}`,
+    `Sentences: ${m.sentencesApprox.toLocaleString('en-US')}`,
     `Reading time (~${m.wpmAssumption} WPM): ${m.readingTimeLabel}`,
   ].join('\n');
 }
@@ -139,7 +139,7 @@ export const engine: Engine<Record<string, unknown> | undefined> = (
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${bytes.toLocaleString('en-US')} bytes; the limit is 10 MiB.`,
+          message: `The input is larger than the 10 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,

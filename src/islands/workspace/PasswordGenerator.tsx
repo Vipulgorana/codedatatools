@@ -17,12 +17,10 @@ const SHARED_OPTIONS = new Set(['kind', 'count']);
 export function PasswordGenerator({ name }: { name: string; sample: string; slug: string }) {
   const config: GenerateWorkspaceConfig = {
     toolName: name,
-    processLabel: 'Regenerate Passwords',
+    processLabel: 'New passwords',
     processIcon: 'password',
-    outputLabel: 'Generated passwords',
+    outputLabel: 'Passwords',
     downloadName: 'passwords.txt',
-    securityNote:
-      'Uses Web Crypto (crypto.getRandomValues) with unbiased rejection sampling. Passwords stay only in active memory and are never saved or sent.',
     isShown: (id, values) =>
       SHARED_OPTIONS.has(id) || WORD_OPTIONS.has(id) === (values['kind'] === 'words'),
     options: [
@@ -114,12 +112,12 @@ export function PasswordGenerator({ name }: { name: string; sample: string; slug
           ok: true,
           items: phrases.items,
           metrics: [
-            { label: 'Entropy', value: `${phrases.entropyBits.toFixed(1)} bits` },
+            { label: 'Strength', value: `${phrases.entropyBits.toFixed(1)} bits` },
             { label: 'Word list', value: `${phrases.poolSize.toLocaleString('en-US')} words` },
           ],
           warning:
             phrases.entropyBits < 70
-              ? `Estimated entropy is ${phrases.entropyBits.toFixed(1)} bits. Use six or more words for a strong passphrase.`
+              ? 'This passphrase is short. Six or more words are much harder to guess.'
               : undefined,
         };
       }
@@ -137,13 +135,10 @@ export function PasswordGenerator({ name }: { name: string; sample: string; slug
       return {
         ok: true,
         items: res.items,
-        metrics: [
-          { label: 'Entropy', value: `${res.entropyBits.toFixed(1)} bits` },
-          { label: 'Pool size', value: `${res.poolSize} chars` },
-        ],
+        metrics: [{ label: 'Strength', value: `${res.entropyBits.toFixed(1)} bits` }],
         warning:
           res.entropyBits < 80
-            ? `Estimated pool entropy is ${res.entropyBits.toFixed(1)} bits. Consider 14+ characters across multiple classes for strong passwords.`
+            ? 'These passwords are on the weak side. Use 14 or more characters and keep all four kinds switched on.'
             : undefined,
       };
     },

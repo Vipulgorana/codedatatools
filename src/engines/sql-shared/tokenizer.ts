@@ -249,7 +249,7 @@ function validateUnicodeSlice(src: string, start: number, end: number): Diagnost
       return {
         severity: 'error',
         code: 'INPUT_INVALID_UNICODE',
-        message: 'Unpaired UTF-16 surrogate in SQL input.',
+        message: 'The text contains half of a character (an unpaired surrogate).',
         ...textLocation(src, i),
       };
     }
@@ -276,7 +276,7 @@ export function tokenizeSql(
     diagnostics.push({
       severity: 'info',
       code: 'INPUT_BOM_STRIPPED',
-      message: 'Leading UTF-8 BOM stripped before SQL tokenization.',
+      message: 'A byte order mark at the start was removed.',
       line: 1,
       column: 1,
       offset: 0,
@@ -291,7 +291,7 @@ export function tokenizeSql(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input (${formatBytes(bytes)}) exceeds the ${formatBytes(SQL_HARD_BYTES)} SQL limit.`,
+          message: `The input is larger than the ${formatBytes(SQL_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -307,7 +307,7 @@ export function tokenizeSql(
         {
           severity: 'error',
           code: 'SQL_EMPTY_INPUT',
-          message: 'Input is empty. Provide SQL text to process.',
+          message: 'There is no SQL here.',
           line: 1,
           column: 1,
           offset: 0,
@@ -338,7 +338,7 @@ export function tokenizeSql(
       return fail(
         tok.offset,
         'INPUT_TOO_COMPLEX',
-        `Token count exceeds the ${SQL_MAX_TOKENS.toLocaleString('en-US')}-token safety limit.`,
+        `The SQL has more than ${SQL_MAX_TOKENS.toLocaleString('en-US')} words, numbers and signs, which is too much for one run.`,
       );
     }
     tokens.push(tok);
@@ -397,7 +397,11 @@ export function tokenizeSql(
         }
       }
       if (depth > 0) {
-        return fail(start, 'SQL_UNTERMINATED_COMMENT', 'Unterminated block comment missing "*/".');
+        return fail(
+          start,
+          'SQL_UNTERMINATED_COMMENT',
+          'This comment starts with /* and never ends.',
+        );
       }
       const err = pushToken({
         kind: 'comment-block',
@@ -436,7 +440,7 @@ export function tokenizeSql(
           return fail(
             start,
             'SQL_UNTERMINATED_IDENTIFIER',
-            'Unterminated quoted identifier missing closing ].',
+            'This name starts with [ and has no closing ].',
           );
         }
         kind = 'ident-quoted';
@@ -472,7 +476,7 @@ export function tokenizeSql(
           return fail(
             start,
             'SQL_UNTERMINATED_DOLLAR_QUOTE',
-            `Unterminated PostgreSQL dollar-quoted string starting with ${tag}.`,
+            `The string that starts with ${tag} has no second ${tag} to end it.`,
           );
         }
         i = closeIdx + tag.length;
@@ -519,7 +523,7 @@ export function tokenizeSql(
         i++;
       }
       if (!closed) {
-        return fail(start, 'SQL_UNTERMINATED_STRING', 'Unterminated quoted string literal.');
+        return fail(start, 'SQL_UNTERMINATED_STRING', 'This quoted text has no closing quote.');
       }
       const err = pushToken({ kind: 'string', raw: src.slice(start, i), offset: start });
       if (err) return err;
@@ -551,7 +555,7 @@ export function tokenizeSql(
         i++;
       }
       if (!closed) {
-        return fail(start, 'SQL_UNTERMINATED_STRING', 'Unterminated single-quoted string literal.');
+        return fail(start, 'SQL_UNTERMINATED_STRING', 'This string has no closing quote.');
       }
       const err = pushToken({ kind: 'string', raw: src.slice(start, i), offset: start });
       if (err) return err;
@@ -640,11 +644,7 @@ export function tokenizeSql(
     }
     if (code === 0x29 /* ) */) {
       if (parenStack.length === 0) {
-        return fail(
-          i,
-          'SQL_UNBALANCED_PARENS',
-          'Unexpected closing parenthesis ")" without matching "(".',
-        );
+        return fail(i, 'SQL_UNBALANCED_PARENS', 'This ) has no matching (.');
       }
       parenStack.pop();
       const err = pushToken({ kind: 'punct', raw: ')', offset: i });
@@ -721,11 +721,7 @@ export function tokenizeSql(
 
   if (parenStack.length > 0) {
     const openAt = parenStack[parenStack.length - 1] ?? 0;
-    return fail(
-      openAt,
-      'SQL_UNBALANCED_PARENS',
-      'Unclosed opening parenthesis "(" before end of SQL.',
-    );
+    return fail(openAt, 'SQL_UNBALANCED_PARENS', 'This ( is never closed.');
   }
 
   return { ok: true, tokens, diagnostics, hadBom };

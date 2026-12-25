@@ -13,7 +13,7 @@ steps:
   - Paste the value or address into Input text or URL.
   - Choose Component for one value, or Full URL for a whole address.
   - Turn on Encode spaces as "+" if the receiver expects form encoding.
-  - Select Encode URL, or press Ctrl+Enter (⌘+Enter on a Mac), and copy the result.
+  - Copy the encoded text, which appears as you type.
 examples:
   - title: A search term with symbols
     input: 'fish & chips=50% off/now'
@@ -28,13 +28,13 @@ options:
     description: For form-style query strings, in Component mode only. A real plus sign is still written as %2B.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The text is larger than 5 MiB. Encoding can make it 3 times longer.'
   - code: OUTPUT_TOO_LARGE
     description: 'The result would be larger than 20 MiB.'
   - code: URL_FORM_SPACE_COMPONENT_ONLY
-    description: 'Info: "+" form space encoding applies only in Component mode; Full URL mode encodes spaces as %20.'
+    description: 'Info. A plus sign for a space works only in Component mode. In a full URL, spaces become %20.'
 faq:
   - question: Which mode should I use?
     answer: 'Component for anything you are inserting into an address. Full URL only for an address that is already put together and just contains spaces or accented letters.'
@@ -47,6 +47,7 @@ faq:
 relatedGuideIds:
   - url-encoding
   - escape-html
+  - url-length-limit
 review:
   status: approved
   reviewer: Founder
@@ -71,12 +72,12 @@ To check what a server will read, use the [URL Decoder](/url-decoder).
 
 **Square brackets in an IPv6 host were encoded.** Full URL mode encodes `[` and `]`. Keep the host out of the text you encode.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Result | `20 MiB` |
 
