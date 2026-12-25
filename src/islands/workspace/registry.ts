@@ -14,6 +14,12 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'markdown-to-pdf': () => import('./MarkdownToPdf').then((m) => m.MarkdownToPdf),
+  'text-to-pdf': () => import('./TextToPdf').then((m) => m.TextToPdf),
+  'base64-to-pdf': () => import('./Base64ToPdf').then((m) => m.Base64ToPdf),
+  'csv-viewer': () => import('./CsvViewer').then((m) => m.CsvViewer),
+  'qr-code-scanner': () => import('./QrCodeScanner').then((m) => m.QrCodeScanner),
+  'barcode-generator': () => import('./BarcodeGenerator').then((m) => m.BarcodeGenerator),
   'password-strength-checker': () =>
     import('./PasswordStrengthChecker').then((m) => m.PasswordStrengthChecker),
   'color-palette-generator': () =>

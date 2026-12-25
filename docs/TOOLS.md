@@ -68,6 +68,9 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | Fancy Text Generator, Text Repeater, Caesar Cipher and ROT13 | form-convert | S | in-house | Unicode look-alike letters; repeats capped at 1,000,000 characters |
 | Keyboard Tester, Color Palette Generator | form-convert | S | in-house | Own islands; swatches are SVG because the policy forbids inline styles |
 | Password Strength Checker | form-convert | S | in-house | Estimate from length, character kinds and visible patterns; no analytics |
+| Barcode Generator, QR Code Scanner | form-convert | M | in-house writer; jsQR (ADR-087) | Output checked with a separate decoder; the scanner reads pictures only |
+| CSV Viewer, Base64 to PDF | form-convert | S | in-house | Reuses the CSV reader |
+| Text to PDF, Markdown to PDF | form-convert | S | pdf-lib; browser print | Built-in PDF fonts are Latin only; Markdown prints any script |
 | PX to REM Converter | form-convert | S | in-house | One size or a list; own root size |
 | Invisible Character, Invisible Character Detector | generate, transform | S | in-house | Joiners in emoji and in scripts that need them stay |
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |

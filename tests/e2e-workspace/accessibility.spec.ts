@@ -83,6 +83,12 @@ const FORM_ONLY = new Set([
   'aspect-ratio-calculator',
   'hex-calculator',
   'time-zone-converter',
+  'barcode-generator',
+  'qr-code-scanner',
+  'csv-viewer',
+  'base64-to-pdf',
+  'text-to-pdf',
+  'markdown-to-pdf',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
@@ -104,6 +110,11 @@ async function runSample(page: Page, id: string): Promise<void> {
   // It starts empty on purpose.
   if (id === 'password-strength-checker')
     await workspace(page).getByLabel('Password', { exact: true }).fill('qwerty2024');
+  if (id === 'base64-to-pdf')
+    await workspace(page).getByLabel('Base64 text').fill('JVBERi0xLjcKJSVFT0Y=');
+  if (id === 'text-to-pdf') await workspace(page).getByLabel('Your text').fill('Hello');
+  if (id === 'qr-code-scanner')
+    await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/qr-code.png');
   // The image tools start by themselves (ADR-062).
   if (await mainAction(page).count()) await mainAction(page).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');

@@ -38,7 +38,13 @@ const EXPECTED: Record<string, string[]> = {
     'JSON Unescape',
     'JSONPath Tester',
   ],
-  'csv-tools': ['CSV to SQL Converter', 'CSV to Markdown Table', 'CSV to Excel', 'Excel to CSV'],
+  'csv-tools': [
+    'CSV Viewer',
+    'CSV to SQL Converter',
+    'CSV to Markdown Table',
+    'CSV to Excel',
+    'Excel to CSV',
+  ],
   'chart-tools': [
     'Chart Maker',
     'Pie Chart Maker',
@@ -50,6 +56,7 @@ const EXPECTED: Record<string, string[]> = {
   'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
+    'Base64 to PDF',
     'Caesar Cipher and ROT13',
 
     'JWT Encoder',
@@ -104,6 +111,8 @@ const EXPECTED: Record<string, string[]> = {
     'Images to PDF',
   ],
   'pdf-tools': [
+    'Text to PDF',
+    'Markdown to PDF',
     'Merge PDF',
     'Split PDF',
     'Organize PDF',
@@ -124,6 +133,7 @@ const EXPECTED: Record<string, string[]> = {
     'Redact PDF',
   ],
   'generator-tools': [
+    'Barcode Generator',
     'Random Number Generator',
     'Discord Timestamp Generator',
     'Bcrypt Generator',
@@ -147,6 +157,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
+    'QR Code Scanner',
     'Password Strength Checker',
     'Keyboard Tester',
 
