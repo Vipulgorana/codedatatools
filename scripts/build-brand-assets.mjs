@@ -197,6 +197,14 @@ if (pngFlag !== -1) {
   };
   // 180×180 opaque PNG (iOS ignores transparency): symbol at 71% on white, centred.
   writeFileSync('public/brand/apple-touch-icon.png', await onWhite(logo, 128, 180));
+  // Icons of the installed site (public/site.webmanifest). Android cuts a circle out of the
+  // maskable one, so its symbol is smaller.
+  for (const [file, inner, size] of [
+    ['app-icon-192', 136, 192],
+    ['app-icon-512', 364, 512],
+    ['app-icon-maskable', 288, 512],
+  ])
+    writeFileSync(`public/brand/${file}.png`, await onWhite(logo, inner, size));
   // The tab icon for search engines, which do not read SVG and show one icon on light and dark
   // pages (ADR-088). Every size is a multiple of 16, so the squares stay on whole pixels.
   writeFileSync('public/brand/search-icon.png', await onWhite(tabIcon, 192, 192));

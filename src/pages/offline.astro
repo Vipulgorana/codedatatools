@@ -1,0 +1,28 @@
+---
+/** Shown by public/sw.js when there is no connection and the page was never opened (ADR-104). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import { errorSeo } from '../seo/meta';
+
+const seo = errorSeo({
+  title: 'You are offline',
+  description: 'This page of CodeDataTools needs a connection the first time it is opened.',
+});
+---
+
+<BaseLayout seo={seo} breadcrumb={false}>
+  <h1 class="text-headline-lg-mobile md:text-headline-lg">You are offline</h1>
+  <p class="text-body-md text-on-surface-secondary">
+    This page was not opened on this device before, so it needs a connection. Tools you have used
+    here still work.
+  </p>
+  <section class="flex flex-col gap-md" data-kept hidden></section>
+  <p>
+    <TextLink href="/">Go to the homepage</TextLink>
+  </p>
+</BaseLayout>
+<script>
+  import { listKept } from '../client/offline';
+  const host = document.querySelector<HTMLElement>('[data-kept]');
+  if (host) void listKept(host).catch(() => undefined);
+</script>

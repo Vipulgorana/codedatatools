@@ -44,10 +44,13 @@ const plain = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Not found, and no connection (ADR-104). Neither has an address of its own. */
+const ERROR_PAGES = ['404.html', 'offline.html'];
+
 /** dist-relative file → canonical path ("/", "/tools", "/guides/x"); null for non-pages. */
 export function pagePath(file) {
   if (!file.endsWith('.html')) return null;
-  if (file === '404.html') return null;
+  if (ERROR_PAGES.includes(file)) return null;
   if (file === 'index.html') return '/';
   return `/${file.replace(/\.html$/, '').replace(/\/index$/, '')}`;
 }
@@ -156,7 +159,7 @@ export function checkSeo(files, ctx) {
   const err = (f, m) => errors.push(`${f}: ${m}`);
 
   for (const p of pages) {
-    const isError = p.file === '404.html';
+    const isError = ERROR_PAGES.includes(p.file);
     if (p.titles.length !== 1 || !p.titles[0])
       err(p.file, `expected exactly one non-empty <title>, found ${p.titles.length}`);
     else if (p.titles[0].length > 65) err(p.file, 'title longer than 65 chars');
