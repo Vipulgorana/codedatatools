@@ -874,6 +874,14 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Open.** JWT Encoder and Bcrypt Generator handle credentials like the tools in `NO_ANALYTICS_TOOL_IDS`. Adding them there changes a sentence in the Privacy Policy, which is the founder's text.
 
+## ADR-084 Twelve small tools without new packages — Proposed (2026-12-25)
+
+**Context.** The founder asked for more niche tools.
+
+**Decision.** All twelve are written in-house: each is a short engine over platform features (`Intl`, Web Audio) or a fixed table. The reference tables (ASCII, HTTP status codes) share `LookupWorkspace.tsx`. HTML to Markdown reads the text with its own small parser, so pasted markup is never put into the page.
+
+**Consequences.** The HTTP list follows the IANA registry and has to be updated by hand. The HTML reader repairs less than a browser does.
+
 ## ADR-082 JSON Repair mends punctuation and never makes up a value — Accepted (delegated by the founder, 2026-12-25)
 
 **Context.** JSON Repair refused a missing comma, a missing bracket and a text that was cut off. Those are the reasons why most people look for such a tool, together with answers of a chatbot that have a sentence or a Markdown fence around the JSON.

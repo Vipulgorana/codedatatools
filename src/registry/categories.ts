@@ -32,6 +32,7 @@ export const categories = [
         heading: 'Convert JSON',
         toolIds: [
           'json-to-csv',
+          'json-to-excel',
           'csv-to-json',
           'json-to-xml',
           'json-to-yaml',

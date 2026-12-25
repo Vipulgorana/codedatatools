@@ -49,6 +49,13 @@ const FORM_ONLY = new Set([
   'crop-pdf',
   'sign-pdf',
   'redact-pdf',
+  'discord-timestamp',
+  'roman-numeral-converter',
+  'data-size-converter',
+  'color-contrast-checker',
+  'ascii-table',
+  'http-status-codes',
+  'css-gradient-generator',
   'qr-code-generator',
   'chmod-calculator',
 ]);
@@ -125,7 +132,8 @@ for (const id of TOOLS) {
     await runSample(page, id);
     const copy = workspace(page).getByRole('button', { name: /^Copy/ });
     // An image or a workbook cannot be copied as text, so these tools offer only Download.
-    if (['base64-to-image', 'csv-to-excel'].includes(id)) await expect(copy.first()).toBeDisabled();
+    if (['base64-to-image', 'csv-to-excel', 'json-to-excel'].includes(id))
+      await expect(copy.first()).toBeDisabled();
     else if (await copy.count()) await copy.first().click();
     expect(await unreachableScrollers(page)).toEqual([]);
     expect(await violations(page)).toEqual([]);

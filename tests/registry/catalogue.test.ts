@@ -11,6 +11,7 @@ import { projectEnv } from '../../src/registry/project-env';
 
 const EXPECTED: Record<string, string[]> = {
   'json-tools': [
+    'JSON to Excel',
     'JSON to C#',
     'JSON to Java',
     'JSON to Python',
@@ -36,7 +37,7 @@ const EXPECTED: Record<string, string[]> = {
     'JSON Unescape',
     'JSONPath Tester',
   ],
-  'csv-tools': ['CSV to Excel', 'Excel to CSV'],
+  'csv-tools': ['CSV to SQL Converter', 'CSV to Markdown Table', 'CSV to Excel', 'Excel to CSV'],
   'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
@@ -52,6 +53,7 @@ const EXPECTED: Record<string, string[]> = {
     'Hex to Text',
   ],
   'html-tools': [
+    'HTML to Markdown Converter',
     'SVG to PNG',
     'SVG Viewer',
     'HTML Formatter',
@@ -61,7 +63,14 @@ const EXPECTED: Record<string, string[]> = {
     'HTML Entity Encoder',
     'HTML Entity Decoder',
   ],
-  'css-tools': ['PX to REM Converter', 'Color Converter', 'CSS Formatter', 'CSS Minifier'],
+  'css-tools': [
+    'Color Contrast Checker',
+    'CSS Gradient Generator',
+    'PX to REM Converter',
+    'Color Converter',
+    'CSS Formatter',
+    'CSS Minifier',
+  ],
   'image-tools': [
     'Image Converter',
     'Image Compressor',
@@ -90,6 +99,7 @@ const EXPECTED: Record<string, string[]> = {
     'Redact PDF',
   ],
   'generator-tools': [
+    'Discord Timestamp Generator',
     'Bcrypt Generator',
     'UUID Generator',
     'Password Generator',
@@ -98,6 +108,7 @@ const EXPECTED: Record<string, string[]> = {
     'QR Code Generator',
   ],
   'text-tools': [
+    'Morse Code Translator',
     'Invisible Character',
     'Invisible Character Detector',
     'Remove Duplicate Lines',
@@ -107,6 +118,10 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
+    'Roman Numeral Converter',
+    'Data Size Converter',
+    'ASCII Table',
+    'HTTP Status Codes',
     'Regex Tester',
     'Subnet Calculator',
     'Unix Timestamp Converter',

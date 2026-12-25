@@ -657,3 +657,10 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - **bcrypt:** known hashes in the unit tests. Run once: 24 hashes made by the Python package, with passwords up to 80 bytes, are the same.
 - **JWT:** the signatures equal those of Node, and PyJWT accepts the tokens.
 - **Browser:** `tests/e2e-json-tools/code-and-toml.spec.ts` and `tests/e2e-yaml-advanced/bcrypt-rem-blank.spec.ts`, with 320 px and axe.
+
+## 65. Twelve small tools (2026-12-25)
+
+- **Unit:** an `index.test.ts` beside each engine.
+- **Run once:** every Roman numeral from 1 to 3,999 both ways; SQLite ran the SQL written for it; openpyxl read the JSON workbook.
+- **Browser:** `tests/e2e-json-tools/small-tools.spec.ts`, with 320 px and axe.
+- **Not covered:** the Morse sound by ear, the SQL on PostgreSQL, MySQL and SQL Server, and Discord itself.

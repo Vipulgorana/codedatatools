@@ -1063,4 +1063,37 @@ export const claims: readonly Claim[] = [
   // invisible-character-detector
   { tool: 'invisible-character-detector', input: '\ufeffid', quoted: false, output: 'id' },
   { tool: 'invisible-character-detector', input: 'a\tb\n', quoted: false, code: 'HIDDEN_NONE' },
+  {
+    tool: 'discord-timestamp',
+    input: '2026-01-16 20:00 Europe/Berlin',
+    quoted: false,
+    contains: ['<t:1768590000:F>'],
+  },
+  { tool: 'morse-code-translator', input: '... --- ...', quoted: false, contains: ['SOS'] },
+  { tool: 'roman-numeral-converter', input: '1994', quoted: false, contains: ['MCMXCIV'] },
+  { tool: 'roman-numeral-converter', input: '4000', quoted: false, code: 'ROMAN_OUT_OF_RANGE' },
+  { tool: 'data-size-converter', input: '1 TB', quoted: false, contains: ['931.322574'] },
+  {
+    tool: 'color-contrast-checker',
+    input: '#777777 on #ffffff',
+    quoted: false,
+    contains: ['4.47', '#767676'],
+  },
+  { tool: 'ascii-table', input: '0x41', quoted: false, contains: ['Capital letter A'] },
+  { tool: 'http-status-codes', input: '502', quoted: false, contains: ['Bad Gateway'] },
+  {
+    tool: 'css-gradient-generator',
+    input: 'linear 90 #0f766e #facc15',
+    quoted: false,
+    contains: ['linear-gradient(90deg, #0f766e 0%, #facc15 100%)'],
+  },
+  { tool: 'csv-to-sql', input: 'zip\n02139', quoted: false, contains: ["('02139')"] },
+  { tool: 'csv-to-markdown', input: 'a|b\n1|2', quoted: false, contains: ['|   1 |   2 |'] },
+  { tool: 'json-to-excel', input: '[{"id":"00712"}]', quoted: false, contains: ['id: text'] },
+  {
+    tool: 'html-to-markdown',
+    input: '<h2>Hi</h2><script>x()</script>',
+    quoted: false,
+    contains: ['## Hi'],
+  },
 ];

@@ -4,6 +4,7 @@ import {
   type FormConvertConfig,
   type FormValues,
 } from './FormConvertWorkspace';
+import { ColorPicker } from './ColorPicker';
 
 const DEFAULTS = { color: '#0f766e', background: '#ffffff' };
 
@@ -13,20 +14,6 @@ const read = (values: FormValues) =>
     syntax: String(values['syntax'] ?? 'commas'),
   });
 
-function Picker(props: { label: string; value: string; onPick: (hex: string) => void }) {
-  return (
-    <label className="inline-flex items-center gap-sm text-label-md text-on-surface-secondary">
-      <input
-        type="color"
-        className="h-control-md w-16 cursor-pointer rounded-base border border-border-input bg-surface p-xs"
-        value={props.value}
-        onChange={(e) => props.onPick(e.target.value)}
-      />
-      {props.label}
-    </label>
-  );
-}
-
 /** Color fields and a text sample. An invalid color keeps the fields usable and hides the sample. */
 function ColorPreview({ values, set }: { values: FormValues; set: (patch: FormValues) => void }) {
   const result = read(values);
@@ -35,13 +22,13 @@ function ColorPreview({ values, set }: { values: FormValues; set: (patch: FormVa
   const background = data?.backgroundHex ?? DEFAULTS.background;
   return (
     <div className="flex flex-wrap items-center gap-md">
-      <Picker
+      <ColorPicker
         label="Pick color"
         value={hex.slice(0, 7)}
         // The picker has no alpha, so the one that was typed stays.
         onPick={(picked) => set({ color: picked + hex.slice(7) })}
       />
-      <Picker
+      <ColorPicker
         label="Pick background"
         value={background}
         onPick={(picked) => set({ background: picked })}

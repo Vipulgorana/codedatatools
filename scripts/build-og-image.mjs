@@ -358,6 +358,18 @@ const GUIDE_CAPTURES = {
     narrow: true,
     parent: true,
   },
+  'print-pdf-booklet': {
+    tool: 'pdf-pages-per-sheet',
+    sample: true,
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
+  'pdf-sideways': {
+    tool: 'rotate-pdf',
+    sample: true,
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
   'pdf-file-size': {
     tool: 'compress-pdf',
     sample: true,

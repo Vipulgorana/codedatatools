@@ -54,6 +54,12 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | TOML to JSON, JSON to TOML | transform | M | in-house (ADR-081) | TOML 1.1 reader, whole official test collection; the writer uses only TOML 1.0 |
 | JWT Encoder | transform | S | in-house HMAC | HS256, HS384, HS512 only; secret is a text setting, so it is never stored |
 | Bcrypt Generator | generate | M | in-house (ADR-081) | Always in a worker, cost 4 to 15; Blowfish constants are calculated from pi |
+| JSON to Excel | transform | S | in-house (ADR-084) | JSON to CSV then the XLSX writer; texts stay texts |
+| CSV to SQL Converter, CSV to Markdown Table | transform | S | in-house (ADR-084) | Own writers over the CSV reader |
+| HTML to Markdown Converter | transform | S | in-house (ADR-084) | Own tolerant reader, never touches the DOM |
+| Morse Code Translator | transform | S | in-house (ADR-084) | Tone made with Web Audio |
+| Discord Timestamp Generator, Roman Numeral Converter, Data Size Converter | form-convert | S | in-house (ADR-084) | Discord has its own island |
+| Color Contrast Checker, ASCII Table, HTTP Status Codes, CSS Gradient Generator | form-convert | S | in-house (ADR-084) | Reference tables are searched in the browser |
 | PX to REM Converter | form-convert | S | in-house | One size or a list; own root size |
 | Invisible Character, Invisible Character Detector | generate, transform | S | in-house | Joiners in emoji and in scripts that need them stay |
 | JSON Diff | compare | L | in-house structural diff | Semantics for duplicate keys, number equality (`1.0` vs `1`), array diff strategy |
