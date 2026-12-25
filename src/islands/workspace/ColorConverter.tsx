@@ -70,7 +70,7 @@ function ColorPreview({ values, set }: { values: FormValues; set: (patch: FormVa
 export function ColorConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert Color',
+    processLabel: 'Convert color',
     processIcon: 'colorize',
     resultHeading: 'The same color in each format',
     downloadName: 'color.json',

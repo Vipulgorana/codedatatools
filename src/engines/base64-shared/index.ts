@@ -76,7 +76,7 @@ export function encodeBase64Bytes(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `Input is ${bytes.length.toLocaleString('en-US')} bytes; the Base64 Encoder limit is ${BASE64_ENCODE_HARD_BYTES.toLocaleString('en-US')} bytes (10 MiB).`,
+          message: `The input is larger than the 10 MiB limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -104,7 +104,7 @@ export function encodeBase64Bytes(
         {
           severity: 'error',
           code: 'OUTPUT_TOO_LARGE',
-          message: `Encoded Base64 output would exceed the ${BASE64_ENCODE_MAX_OUTPUT_BYTES.toLocaleString('en-US')} byte limit.`,
+          message: `The result would be larger than 20 MiB.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -178,7 +178,7 @@ export function encodeBase64Text(
           lone,
           'error',
           'INPUT_INVALID_UNICODE',
-          'Input contains an unpaired UTF-16 surrogate code unit, which cannot be encoded as valid UTF-8.',
+          'The text contains half of a character (an unpaired surrogate), often because it was cut in the middle of an emoji.',
         ),
       ],
     };
@@ -225,7 +225,7 @@ export function decodeBase64Strict(
             i,
             'error',
             'BASE64_WHITESPACE_NOT_ALLOWED',
-            'Whitespace is not allowed in strict Base64 mode. Turn on "Ignore whitespace" for wrapped lines.',
+            'There is a space or line break in the Base64. Turn on "Ignore whitespace" to skip these.',
           ),
         ],
       };
@@ -247,7 +247,7 @@ export function decodeBase64Strict(
               i,
               'error',
               'BASE64_INVALID_PADDING',
-              'Too many "=" padding characters (at most two trailing "=" characters are valid).',
+              'There are too many = signs. Base64 ends with two at most.',
             ),
           ],
         };
@@ -264,7 +264,7 @@ export function decodeBase64Strict(
             i,
             'error',
             'BASE64_INVALID_PADDING',
-            'Unexpected Base64 data after "=" padding. Padding "=" may only appear at the end.',
+            'There is more text after an = sign. It can only stand at the end, so these may be two values joined together.',
           ),
         ],
       };
@@ -280,7 +280,7 @@ export function decodeBase64Strict(
             i,
             'error',
             'BASE64_INVALID_CHARACTER',
-            `Invalid Base64 character ${JSON.stringify(ch)}.`,
+            `${JSON.stringify(ch)} is not a Base64 character.`,
           ),
         ],
       };
@@ -296,7 +296,7 @@ export function decodeBase64Strict(
               i,
               'error',
               'BASE64_MIXED_ALPHABET',
-              'Cannot mix standard (+, /) and URL-safe (-, _) Base64 alphabets in one payload.',
+              'The text uses both + or / and - or _. A Base64 value has only one of the two pairs.',
             ),
           ],
         };
@@ -312,7 +312,7 @@ export function decodeBase64Strict(
               i,
               'error',
               'BASE64_INVALID_CHARACTER',
-              `URL-safe Base64 character ${JSON.stringify(input[i])} encountered while URL-safe auto-detection is disabled.`,
+              `${JSON.stringify(input[i])} belongs to URL-safe Base64. Turn on "Detect URL-safe" to read it.`,
             ),
           ],
         };
@@ -326,7 +326,7 @@ export function decodeBase64Strict(
               i,
               'error',
               'BASE64_MIXED_ALPHABET',
-              'Cannot mix standard (+, /) and URL-safe (-, _) Base64 alphabets in one payload.',
+              'The text uses both + or / and - or _. A Base64 value has only one of the two pairs.',
             ),
           ],
         };
@@ -348,7 +348,7 @@ export function decodeBase64Strict(
           'error',
           sawPad ? 'BASE64_INVALID_PADDING' : 'BASE64_EMPTY_INPUT',
           sawPad
-            ? 'Input contains only "=" padding with no Base64 data.'
+            ? 'There are only = signs, so there is nothing to decode.'
             : 'Enter Base64 text to decode.',
         ),
       ],
@@ -364,7 +364,7 @@ export function decodeBase64Strict(
           lastDataOffset,
           'error',
           'BASE64_INVALID_LENGTH',
-          'Invalid Base64 length: a single trailing 6-bit character cannot form a complete 8-bit byte.',
+          'One character is left over at the end, so part of the Base64 is missing.',
         ),
       ],
     };
@@ -379,7 +379,7 @@ export function decodeBase64Strict(
           firstPadOffset,
           'error',
           'BASE64_INVALID_PADDING',
-          'Incorrect "=" padding count for the preceding Base64 data length.',
+          'The number of = signs does not fit the length. Characters may be missing before them.',
         ),
       ],
     };
@@ -394,7 +394,7 @@ export function decodeBase64Strict(
           lastDataOffset,
           'error',
           'BASE64_MISSING_PADDING',
-          'Missing trailing "=" padding required for strict standard Base64.',
+          'The = signs at the end are missing. Add them, or turn on "Detect URL-safe".',
         ),
       ],
     };
@@ -410,7 +410,7 @@ export function decodeBase64Strict(
           0,
           'error',
           'OUTPUT_TOO_LARGE',
-          `Decoded output (${outLen.toLocaleString('en-US')} bytes) exceeds the ${BASE64_DECODE_HARD_BYTES.toLocaleString('en-US')} byte limit.`,
+          `The decoded data would be larger than the ${BASE64_DECODE_HARD_BYTES / 2 ** 20} MiB limit.`,
         ),
       ],
     };
@@ -459,7 +459,7 @@ export function decodeBase64Strict(
         nonCanonicalOffset,
         'warning',
         'BASE64_NON_CANONICAL_PADDING',
-        'Trailing unused bits before padding are non-zero (non-canonical RFC 4648 encoding). Decoded full bytes literally.',
+        'The last character carries a few extra bits that belong to no byte. They were ignored.',
       ),
     );
   }
@@ -476,7 +476,7 @@ export function decodeBase64Strict(
     diagnostics.push({
       severity: 'info',
       code: 'BASE64_BINARY_OUTPUT',
-      message: `Decoded ${bytes.length.toLocaleString('en-US')} binary bytes (not valid UTF-8 text). Preview and image rendering are disabled for security; use Download to save raw bytes.`,
+      message: `This is not text but a file of ${bytes.length.toLocaleString('en-US')} bytes, so there is nothing to show here. Use Download to save it.`,
       line: 1,
       column: 1,
       offset: 0,

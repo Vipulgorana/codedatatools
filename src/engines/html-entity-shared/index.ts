@@ -129,8 +129,7 @@ export function encodeHtmlEntities(
             {
               severity: 'error',
               code: 'INPUT_INVALID_UNICODE',
-              message:
-                'Input contains an unpaired high UTF-16 surrogate code unit, which has no valid HTML code point.',
+              message: 'The text contains half of a character (an unpaired surrogate).',
               ...loc,
             },
           ],
@@ -144,8 +143,7 @@ export function encodeHtmlEntities(
           {
             severity: 'error',
             code: 'INPUT_INVALID_UNICODE',
-            message:
-              'Input contains an unpaired low UTF-16 surrogate code unit, which has no valid HTML code point.',
+            message: 'The text contains half of a character (an unpaired surrogate).',
             ...loc,
           },
         ],
@@ -183,7 +181,7 @@ export function encodeHtmlEntities(
             {
               severity: 'error',
               code: 'OUTPUT_TOO_LARGE',
-              message: `Encoded HTML output exceeds the ${HTML_ENTITY_MAX_OUTPUT_BYTES.toLocaleString('en-US')} byte limit.`,
+              message: `The result would be larger than ${HTML_ENTITY_MAX_OUTPUT_BYTES / 2 ** 20} MiB.`,
               line: 1,
               column: 1,
               offset: 0,
@@ -208,7 +206,7 @@ export function encodeHtmlEntities(
           {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `Encoded HTML output exceeds the ${HTML_ENTITY_MAX_OUTPUT_BYTES.toLocaleString('en-US')} byte limit.`,
+            message: `The result would be larger than ${HTML_ENTITY_MAX_OUTPUT_BYTES / 2 ** 20} MiB.`,
             line: 1,
             column: 1,
             offset: 0,
@@ -290,7 +288,7 @@ export function decodeHtmlEntities(
           input,
           i,
           'HTML_ENTITY_MALFORMED',
-          'Numeric character reference is missing digits; left verbatim.',
+          'This &# has no number after it, so it was left as it is.',
         );
         i++;
         continue;
@@ -303,7 +301,7 @@ export function decodeHtmlEntities(
           input,
           d,
           'HTML_ENTITY_MISSING_SEMICOLON',
-          'Numeric character reference is missing a trailing ";". Decoded per HTML5 rules.',
+          'The ; at the end of this number is missing. It was decoded anyway, as a browser does.',
         );
       }
       const consumeEnd = hasSemi ? d + 1 : d;
@@ -316,7 +314,7 @@ export function decodeHtmlEntities(
           input,
           i,
           'HTML_ENTITY_INVALID_CODEPOINT',
-          'Invalid numeric character reference (null, surrogate, or > U+10FFFF) replaced with U+FFFD per WHATWG HTML5.',
+          'This number stands for no character. It was replaced with �, as a browser does.',
         );
       } else if (cp >= 0x80 && cp <= 0x9f) {
         const mapped = WIN1252_REPLACEMENTS[cp];
@@ -328,7 +326,7 @@ export function decodeHtmlEntities(
           input,
           i,
           'HTML_ENTITY_WINDOWS1252_CODEPOINT',
-          `Numeric code point 0x${cp.toString(16).toUpperCase()} mapped via HTML5 Windows-1252 control table.`,
+          `The number ${cp} comes from the old Windows character set. It was read the way browsers read it.`,
         );
       } else if (
         (cp >= 0xfdd0 && cp <= 0xfdef) ||
@@ -340,7 +338,7 @@ export function decodeHtmlEntities(
           input,
           i,
           'HTML_ENTITY_CONTROL_OR_NONCHAR',
-          `Code point U+${cp.toString(16).toUpperCase().padStart(4, '0')} is a disallowed HTML5 control or Unicode noncharacter.`,
+          `U+${cp.toString(16).toUpperCase().padStart(4, '0')} is a control code and not a visible character. HTML does not allow it.`,
         );
       }
 
@@ -391,7 +389,7 @@ export function decodeHtmlEntities(
             input,
             i,
             'HTML_ENTITY_AMBIGUOUS_ATTRIBUTE',
-            `"&${legacyMatch}" without semicolon followed by "${input[afterMatchOffset] ?? ''}" was preserved literally per HTML5 attribute rules.`,
+            `"&${legacyMatch}" has no ; and is followed by "${input[afterMatchOffset] ?? ''}", so it was left as text. Browsers do the same inside an attribute.`,
           );
           i++;
           continue;
@@ -403,7 +401,7 @@ export function decodeHtmlEntities(
             input,
             i,
             'HTML_ENTITY_LEGACY_NO_SEMICOLON',
-            `Legacy named reference "&${legacyMatch}" decoded without a trailing ";".`,
+            `"&${legacyMatch}" has no ; at the end. It was decoded anyway, as a browser does.`,
           );
           if (i > plainStart) chunks.push(input.slice(plainStart, i));
           chunks.push(val);
@@ -419,7 +417,7 @@ export function decodeHtmlEntities(
           input,
           i,
           'HTML_ENTITY_UNKNOWN_NAME',
-          `Unknown named HTML entity "&${fullCandidate};" was left unchanged.`,
+          `HTML has no entity named "&${fullCandidate};", so it was left as it is.`,
         );
       }
     }

@@ -68,6 +68,6 @@ If you put files together, do that first and number the result, so that the coun
 
 **A wide page has its number on the long side.** It's placed the way the page is shown on a screen. When you bind wide and tall pages together, give the wide ones their own run with Pages.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `20` files of `100 MB` can get the same numbering. The files stay on your device and are not sent to our servers. If a PDF had a password, the numbered copy has none.

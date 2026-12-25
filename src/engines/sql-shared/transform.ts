@@ -143,7 +143,7 @@ export function transformSql(
       return {
         severity: 'error',
         code: 'OUTPUT_TOO_LARGE',
-        message: `Processed SQL exceeds the ${formatBytes(SQL_MAX_OUTPUT_BYTES)} output limit.`,
+        message: `The result would be larger than ${formatBytes(SQL_MAX_OUTPUT_BYTES)}.`,
         line: 1,
         column: 1,
         offset: 0,
@@ -262,7 +262,7 @@ export function transformSql(
           severity: 'error',
           code: 'SQL_TOKEN_MISMATCH_INTERNAL',
           message:
-            'Output verification detected a token mismatch; original SQL preserved without corruption.',
+            'The result did not match the original word for word, so your SQL was left as it is.',
           line: 1,
           column: 1,
           offset: 0,

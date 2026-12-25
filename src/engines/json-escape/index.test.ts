@@ -42,7 +42,7 @@ describe('json-escape', () => {
         severity: 'warning',
         code: 'INPUT_UNPAIRED_SURROGATE',
         message:
-          'Unpaired UTF-16 surrogate escaped as \\uXXXX. Not valid UTF-8 for strict RFC 8259 interchange.',
+          'The text contains half of a character (an unpaired surrogate). It was written as \\uXXXX, but other programs may refuse it.',
         line: 1,
         column: 3,
         offset: 2,

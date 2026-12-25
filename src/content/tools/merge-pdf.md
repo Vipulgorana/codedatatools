@@ -73,6 +73,6 @@ review:
 
 **A form field changed its name.** Two files had a field with the same name. In one PDF they would always show the same text, so the second one gets a new name.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `50` files of `100 MB` each fit into one PDF, as long as your device has enough memory. The files are read and merged on your device and are not sent to our servers. The new PDF doesn't say where its pages came from, except in the bookmarks if you leave them on.

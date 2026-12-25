@@ -255,8 +255,8 @@ export function CronBuilder(props: { expression: string; onChange: (expression: 
 
       {matching === null && (
         <p className="text-body-sm text-on-surface-secondary">
-          These choices do not show the expression above, which has a form the builder does not
-          cover. Changing one of them replaces it.
+          The expression above says more than these choices can show. Changing one of them replaces
+          it.
         </p>
       )}
       {matching !== null && s.repeat === 'month' && s.dayOfMonth > 28 && (

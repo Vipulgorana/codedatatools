@@ -3,7 +3,7 @@ headings:
   definition: What does the word counter measure?
   steps: How to count words and characters
   examples: Text and its counts
-  options: Automatic counting
+  options: Counting while you type
 showExampleSizes: false
 definition: |-
   Words, characters, bytes, sentences, paragraphs and reading time, all for the same text. You need different ones for different limits: an essay may allow 500 words, a post 280 characters and a database column 255 bytes.
@@ -11,21 +11,21 @@ definition: |-
   An emoji counts as one character, even one like the family emoji that is really several joined together.
 steps:
   - Paste your text into Input text, or upload a .txt or .md file.
-  - Select Count Words.
+  - Watch the numbers while you edit.
   - Read the figure that matches your limit, then copy the summary or download it as JSON.
 examples:
-  - title: Emoji, accents and Japanese
+  - title: A note for the neighbors
     input: |
-      Launch notes 🚀: 👨‍👩‍👧‍👦 café é.
+      Dear neighbors,
 
-      日本語の文章テスト。
-    note: 'The family emoji counts as one character but takes 25 bytes. The Japanese sentence is split into words although it has no spaces.'
+      the café on our street closes in March 😢. The owner is looking for someone who wants to keep the café open. Do you know anyone? Please tell the owner, or leave a note at the café.
+    note: 'Café is the word used most. Each é takes two bytes and the emoji takes four, so there are more bytes than characters.'
   - title: One English sentence
     input: 'Fast, browser-local word counting without external network requests.'
     note: 'Hyphenated browser-local counts as two words here. Some editors count it as one.'
 options:
-  - name: Auto-count on input
-    description: Off on first visit. Counts again after you stop typing.
+  - name: Update as you type
+    description: Counts again after you stop typing.
   - name: Leave out common English words
     description: On by default. Hides words such as the, and or is from the list of most used words. The word count itself does not change.
 errorReference:
@@ -65,11 +65,11 @@ If the character count seems too high, remember that it includes spaces and line
 
 The ten words you use most are listed below the figures, which makes it easy to spot one you repeat too often. Uppercase and lowercase count as the same word, but `test` and `tests` are listed separately. Numbers are left out.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 
 Your draft stays in your browser and is not sent to our servers.

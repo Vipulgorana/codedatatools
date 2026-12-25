@@ -84,7 +84,7 @@ export function parseJsonAst(
     if (nodeCount > maxNodes) {
       return fail(
         'INPUT_TOO_COMPLEX',
-        `Document exceeds the ${maxNodes.toLocaleString('en-US')}-node structured processing limit.`,
+        `The document has more than ${maxNodes.toLocaleString('en-US')} values, which is too much for this tool.`,
         node.offset,
       );
     }
@@ -152,7 +152,7 @@ export function parseJsonAst(
 
     if (frame?.phase === 'separator') {
       if (c !== ',') {
-        return fail('JSON_MISSING_COMMA', 'Expected a comma or the closing delimiter.');
+        return fail('JSON_MISSING_COMMA', 'Expected a comma or a closing bracket.');
       }
       frame.comma = i++;
       frame.phase = frame.kind === 'object' ? 'key' : 'value';
@@ -161,7 +161,7 @@ export function parseJsonAst(
 
     if (frame?.phase === 'colon') {
       if (c !== ':') {
-        return fail('JSON_MISSING_COLON', 'Expected a colon after the member name.');
+        return fail('JSON_MISSING_COLON', 'Expected a colon after the key.');
       }
       frame.phase = 'value';
       frame.comma = -1;
@@ -171,7 +171,7 @@ export function parseJsonAst(
 
     const expectingKey = frame?.phase === 'key';
     if (expectingKey && c !== '"') {
-      return fail('JSON_EXPECTED_KEY', 'Expected a double-quoted member name.');
+      return fail('JSON_EXPECTED_KEY', 'Expected a key in double quotes.');
     }
 
     const start = i;
@@ -185,28 +185,40 @@ export function parseJsonAst(
           break;
         }
         if (ch < 32) {
-          return fail('JSON_CONTROL_CHARACTER_IN_STRING', 'Escape the control character.', i - 1);
+          return fail(
+            'JSON_CONTROL_CHARACTER_IN_STRING',
+            'A string cannot contain a real line break, tab or other control character. Write \\n or \\t instead.',
+            i - 1,
+          );
         }
         if (ch === 92) {
           const esc = input.charAt(i++);
           if (esc === 'u') {
             if (!ESCAPE_HEX_RE.test(input.slice(i, i + 4))) {
-              return fail('JSON_INVALID_ESCAPE', 'Expected four hexadecimal digits.', i - 2);
+              return fail('JSON_INVALID_ESCAPE', 'Four hex digits must follow \\u.', i - 2);
             }
             i += 4;
           } else if (!esc || !'"\\/bfnrt'.includes(esc)) {
-            return fail('JSON_INVALID_ESCAPE', 'Invalid JSON escape.', i - 2);
+            return fail(
+              'JSON_INVALID_ESCAPE',
+              'JSON does not know this escape. After a backslash it allows " \\ / b f n r t and u.',
+              i - 2,
+            );
           }
         } else if (ch >= 0xd800 && ch <= 0xdfff) {
           const low = input.charCodeAt(i);
           if (ch > 0xdbff || !(low >= 0xdc00 && low <= 0xdfff)) {
-            return fail('INPUT_INVALID_UNICODE', 'Unpaired literal surrogate.', i - 1);
+            return fail(
+              'INPUT_INVALID_UNICODE',
+              'The string contains half of a character (an unpaired surrogate).',
+              i - 1,
+            );
           }
           i++;
         }
       }
       if (!closed) {
-        return fail('JSON_UNTERMINATED_STRING', 'Expected a closing quotation mark.');
+        return fail('JSON_UNTERMINATED_STRING', 'This string has no closing quote.');
       }
       const raw = input.slice(start, i);
       const decoded: string = JSON.parse(raw);
@@ -228,7 +240,7 @@ export function parseJsonAst(
       if (frames.length >= maxDepth) {
         return fail(
           'INPUT_TOO_DEEP',
-          `The nesting limit is ${maxDepth.toLocaleString('en-US')} containers.`,
+          `The document is nested more than ${maxDepth.toLocaleString('en-US')} levels deep.`,
         );
       }
       if (frame) frame.phase = 'separator';
@@ -249,10 +261,13 @@ export function parseJsonAst(
       i++;
     } else if (c === '-' || /[0-9]/.test(c)) {
       NUMBER_RE.lastIndex = i;
-      if (!NUMBER_RE.test(input)) return fail('JSON_INVALID_NUMBER', 'Expected a JSON number.');
+      if (!NUMBER_RE.test(input)) return fail('JSON_INVALID_NUMBER', 'Expected a number.');
       i = NUMBER_RE.lastIndex;
       if (/[0-9.EeXxBbOo]/.test(input.charAt(i))) {
-        return fail('JSON_INVALID_NUMBER', 'Invalid number continuation.');
+        return fail(
+          'JSON_INVALID_NUMBER',
+          'This number is followed by a character that does not belong to it.',
+        );
       }
       if (frame) frame.phase = 'separator';
       const err = attach({ kind: 'number', raw: input.slice(start, i), offset: start });
@@ -261,15 +276,15 @@ export function parseJsonAst(
       return fail(
         'JSON_INVALID_NUMBER',
         c === '+'
-          ? "JSON numbers cannot start with '+'."
-          : "JSON numbers require a leading digit before '.'.",
+          ? 'A JSON number cannot start with a plus sign.'
+          : 'A JSON number needs a digit before the point, as in 0.5.',
       );
     } else if (input.startsWith('NaN', i) || input.startsWith('Infinity', i)) {
       return fail('JSON_INVALID_NUMBER', 'JSON does not allow NaN or Infinity.');
     } else {
       const literal = c === 't' ? 'true' : c === 'f' ? 'false' : c === 'n' ? 'null' : '';
       if (!literal || !input.startsWith(literal, i)) {
-        return fail('JSON_UNEXPECTED_CHARACTER', 'Expected a JSON value.');
+        return fail('JSON_UNEXPECTED_CHARACTER', 'Expected a value.');
       }
       i += literal.length;
       if (frame) frame.phase = 'separator';
@@ -283,7 +298,7 @@ export function parseJsonAst(
   }
 
   if (frames.length > 0 || root === undefined) {
-    return fail('JSON_UNEXPECTED_END', 'Expected a complete JSON value.');
+    return fail('JSON_UNEXPECTED_END', 'The text ends before the JSON is complete.');
   }
 
   const diagnostics: Diagnostic[] =
@@ -293,7 +308,7 @@ export function parseJsonAst(
           {
             severity: 'warning',
             code: 'JSON_DUPLICATE_KEY',
-            message: 'Duplicate key detected. All occurrences are preserved.',
+            message: 'This key is used twice in the same object. Both are kept.',
             ...textLocation(input, duplicateOffset),
           },
         ];

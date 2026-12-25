@@ -147,7 +147,7 @@ test('reproducible 4x CPU-throttled JSON Viewer benchmark protocol', async ({ pa
       drifts.push(Math.round(res.maxDrift));
       peaks.push(await readHeapMiB());
 
-      await page.getByRole('button', { name: 'Reset session', exact: true }).click();
+      await page.getByRole('button', { name: 'Reset', exact: true }).click();
       await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'empty');
       postResets.push(await readHeapMiB());
     }
@@ -205,7 +205,7 @@ test('reproducible 4x CPU-throttled JSON Viewer benchmark protocol', async ({ pa
       return Math.round(performance.now() - start);
     });
     cancelTimes.push(ms);
-    await page.getByRole('button', { name: 'Reset session', exact: true }).click();
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
     await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'empty');
   }
 

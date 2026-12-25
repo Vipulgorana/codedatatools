@@ -13,7 +13,7 @@ definition: |-
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
   - 'Pick 2 spaces or 4 spaces under Indent. Turn Preserve # comments off to remove the comments. On a phone, both are under Settings.'
-  - Select Format YAML, or press Ctrl+Enter on Windows and Linux or ⌘+Enter on a Mac.
+  - The formatted YAML appears on the right. A file above 256 KiB is formatted when you select Format YAML.
   - If there is an error, use the Jump to line button to go to it. Otherwise read any warnings, then select Copy or Download.
 showExampleSizes: false
 examples:
@@ -71,7 +71,7 @@ options:
     description: Useful when a project already uses 4 spaces, because formatting then changes fewer lines.
   - name: 'Preserve # comments (on by default)'
     description: 'Preserves YAML comments during formatting. Their indentation and line may change when inline lists or mappings are expanded. Disable this option to remove comments. A # inside a quoted or multiline string is part of the text.'
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Formats shortly after you stop typing. Input above 256 KiB waits for the Format YAML button.
 errorReference:
   - code: YAML_EMPTY_INPUT
@@ -156,7 +156,7 @@ Keys in the same mapping must start in the same column. Here `host` already has 
   host: localhost
     port: 8080</code></pre>
 
-The message is "Unexpected indentation inside YAML mapping". Align both keys under `server`:
+The message is "This line is indented differently from the keys above it." Align both keys under `server`:
 
 <pre tabindex="0"><code>server:
   host: localhost
@@ -227,7 +227,7 @@ Valid YAML can still be a wrong configuration. This tool does not know which fie
 
 Pasted text and uploaded files are processed in your browser and are not sent to our servers. Downloads are created there too. **Share** passes on the address of this page, not your text.
 
-The site does not save your YAML. It keeps a few preferences in your browser, such as the **Auto-process on input** setting, your theme, favorites and recently opened tools.
+The site does not save your YAML. It keeps a few preferences in your browser, such as the **Update as you type** setting, your theme, favorites and recently opened tools.
 
 The [Privacy Policy](/privacy) explains what our hosting provider sees when you visit.
 
@@ -236,7 +236,7 @@ The [Privacy Policy](/privacy) explains what our hosting provider sees when you 
 | Limit | Value |
 | --- | --- |
 | Input size | `2 MiB` |
-| Automatic formatting | Up to `256 KiB` |
+| Updates as you type | Up to `256 KiB` |
 | Output preview | Up to `256 KiB`. Copy and Download still give you everything |
 | Nesting | `250` levels |
 | Aliases | `100` followed in each document |

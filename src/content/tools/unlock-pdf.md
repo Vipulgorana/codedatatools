@@ -58,6 +58,6 @@ review:
 
 **The file needs a certificate or a special reader.** Company systems sometimes lock PDFs to a person or a device. That isn't a password, and it can't be removed here.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `20` files of `100 MB` each can be unlocked in one go. The password is used on your device to open the file. It isn't sent to our servers or stored. The new copy is open to everyone who gets it, so don't forward it by accident.

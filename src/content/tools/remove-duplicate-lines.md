@@ -13,7 +13,7 @@ steps:
   - Paste the list into Your lines, with one entry per line, or upload a text file.
   - Leave Keep on First of each line, or choose another way.
   - Decide whether case and spaces count. Choose an order under Sort if you want one.
-  - Select Clean up lines. The message above the list says how many lines were removed.
+  - Copy the clean list. The message above it says how many lines were removed.
 examples:
   - title: Combined address lists
     input: |-
@@ -88,12 +88,12 @@ To see what changed between two versions of a list, use [Text Diff](/text-diff).
 
 **The order of names with accents looks odd.** Letters such as é are sorted next to e. Some languages place them elsewhere, but this page doesn't follow their rules.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | `512 KiB` |
+| Updates as you type | `512 KiB` |
 
 The kind of line break stays the same. If a text mixes several kinds, the first one is used for all lines.
 

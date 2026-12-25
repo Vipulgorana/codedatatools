@@ -9,7 +9,7 @@ export function UrlEncoder({ name, sample, slug }: { name: string; sample: strin
     toolName: name,
     limits: urlEncoder.limits,
     inputLabel: 'Input text or URL',
-    outputLabel: 'Percent-encoded output',
+    outputLabel: 'Encoded text',
     language: 'plain',
     outputLanguage: 'plain',
     allowWhitespaceOnly: true,
@@ -22,8 +22,8 @@ export function UrlEncoder({ name, sample, slug }: { name: string; sample: strin
     downloadUploadedSuffix: '.encoded.txt',
     downloadMime: 'text/plain;charset=utf-8',
     accept: '.txt,.url,text/plain',
-    inputPlaceholder: 'Paste text or a URL to percent-encode per RFC 3986, or drop a .txt file',
-    outputPlaceholder: 'Percent-encoded output will appear here.',
+    inputPlaceholder: 'Paste text or a URL',
+    outputPlaceholder: 'Encoded text will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

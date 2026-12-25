@@ -13,7 +13,7 @@ steps:
   - Drop an .xlsx file on the page. You can also paste cells that you copied from Excel or Google Sheets.
   - For another sheet than the first one, type its name under Sheet.
   - Choose a delimiter. Many programs in Europe expect a semicolon.
-  - Select Convert to CSV, then copy or download the result.
+  - Copy the CSV or download it.
 examples:
   - title: Cells with a comma and quotes
     input: "Name\tCity\tNote\nJonas\tKiel, DE\t\"said \"\"later\"\"\"\nMira\tGraz\t"
@@ -95,12 +95,12 @@ Workbooks that count from 1904, as old Mac versions did, are converted with the 
 
 To go the other way, use [CSV to Excel](/csv-to-excel). For an API, you can paste the result into [CSV to JSON](/csv-to-json).
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 
 An .xlsx file is a ZIP archive, so 10 MiB can hold a few hundred thousand rows. Your browser unpacks it, and the workbook is not sent to our servers. Macros in .xlsm files are ignored.

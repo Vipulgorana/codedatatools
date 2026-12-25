@@ -64,6 +64,6 @@ A sheet has four pages: two on the front, two on the back. For eight pages, the 
 
 **Links and form fields don't work any more.** Each page is now a small drawing on the sheet. Form fields and comments are still visible, but they're fixed.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 Up to `20` files of `100 MB` each can be arranged in one go. Your browser does the work, and the files are not sent to our servers. Text stays text, so the sheets are sharp in print and can be searched.

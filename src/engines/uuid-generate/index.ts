@@ -57,7 +57,7 @@ export function generateUuidBatch(
     return {
       ok: false,
       code: 'UUID_INVALID_COUNT',
-      message: `Count must be an integer between 1 and ${UUID_MAX_COUNT}.`,
+      message: `Enter a number of UUIDs from 1 to ${UUID_MAX_COUNT}.`,
     };
   }
 

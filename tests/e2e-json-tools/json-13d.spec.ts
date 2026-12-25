@@ -44,8 +44,8 @@ test('json-to-typescript and json-repair: generation, repair change log, strict 
   await page.getByRole('button', { name: 'Repair JSON', exact: true }).click();
   await expect(wsRepair).toHaveAttribute('data-status', 'success');
   await expect(wsRepair.locator('[data-panel=output] .cm-content')).toContainText('"active": true');
-  await expect(wsRepair).toContainText('heuristic');
-  await expect(wsRepair).toContainText('[unquoted-key]');
+  await expect(wsRepair).toContainText('to make this valid JSON');
+  await expect(wsRepair).toContainText('Added quotes around the key');
   await capture('repair');
 
   // Ambiguous syntax is explicitly rejected
@@ -56,7 +56,7 @@ test('json-to-typescript and json-repair: generation, repair change log, strict 
   });
   await page.getByRole('button', { name: 'Repair JSON', exact: true }).click();
   await expect(wsRepair).toHaveAttribute('data-status', 'invalid');
-  await expect(page.getByRole('alert')).toContainText('object member value');
+  await expect(page.getByRole('alert')).toContainText('A key has no value');
   await page.getByRole('button', { name: 'Sample', exact: true }).click();
   await page.getByRole('button', { name: 'Repair JSON', exact: true }).click();
   expect(

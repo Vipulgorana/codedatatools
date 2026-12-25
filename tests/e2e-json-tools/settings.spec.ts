@@ -90,7 +90,7 @@ test('phone: the Settings row says what is set and opens a sheet', async ({ page
   await open.click();
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByLabel('Auto-process on input')).toBeVisible();
+  await expect(sheet.getByLabel('Update as you type')).toBeVisible();
   await page.waitForTimeout(400); // axe reads colours, so let the sheet arrive
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 

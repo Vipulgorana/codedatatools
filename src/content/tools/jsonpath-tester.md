@@ -37,7 +37,7 @@ examples:
     note: 'Two dots look at all levels. The order follows the document.'
 options:
   - name: JSONPath
-    description: The expression. It starts with $ and is checked while you type, if automatic processing is on.
+    description: The expression. It starts with $ and is checked while you type.
   - name: Show
     description: Values, Paths, or both. Paths are written in the standard form, such as $['shipments'][1]['id'], and work as expressions of their own.
 errorReference:
@@ -131,12 +131,12 @@ review:
 
 To look around a document that you don't know yet, open it in the [JSON Viewer](/json-viewer), which also copies the path of a value. For patterns in `match()` and `search()`, the [Regex Tester](/regex-tester) is close, but JavaScript has more syntax than JSONPath allows.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `5 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Matches | `100,000` |
 

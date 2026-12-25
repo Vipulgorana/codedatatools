@@ -13,7 +13,7 @@ export interface CompareEditorsProps {
   rightFileRef: RefObject<HTMLInputElement | null>;
   leftLabel: string;
   rightLabel: string;
-  /** Used in the button names, for example "Upload Left". */
+  /** Used in the button names, for example "Upload left". */
   leftName?: string;
   rightName?: string;
   leftUploadAriaLabel: string;
@@ -64,7 +64,7 @@ export function CompareEditors(props: CompareEditorsProps) {
   return (
     <div className={props.hidden ? 'hidden' : 'grid grid-cols-1 gap-md lg:grid-cols-2'}>
       <div
-        className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+        className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
         data-panel="left"
       >
         <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -81,7 +81,7 @@ export function CompareEditors(props: CompareEditorsProps) {
           <ToolbarButton icon="upload" onClick={() => leftFileRef.current?.click()}>
             Upload <span className="max-sm:sr-only">{leftName}</span>
           </ToolbarButton>
-          <ToolbarButton icon="delete" onClick={() => leftRef.current?.setText('')}>
+          <ToolbarButton compact icon="delete" onClick={() => leftRef.current?.setText('')}>
             Clear <span className="max-sm:sr-only">{leftName}</span>
           </ToolbarButton>
         </div>
@@ -102,7 +102,7 @@ export function CompareEditors(props: CompareEditorsProps) {
       </div>
 
       <div
-        className="flex min-w-0 flex-col rounded-md border border-border bg-editor"
+        className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
         data-panel="right"
       >
         <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
@@ -119,10 +119,10 @@ export function CompareEditors(props: CompareEditorsProps) {
           <ToolbarButton icon="upload" onClick={() => rightFileRef.current?.click()}>
             Upload <span className="max-sm:sr-only">{rightName}</span>
           </ToolbarButton>
-          <ToolbarButton icon="delete" onClick={() => rightRef.current?.setText('')}>
+          <ToolbarButton compact icon="delete" onClick={() => rightRef.current?.setText('')}>
             Clear <span className="max-sm:sr-only">{rightName}</span>
           </ToolbarButton>
-          <ToolbarButton icon="wrap_text" pressed={wrap} onClick={onToggleWrap}>
+          <ToolbarButton compact icon="wrap_text" pressed={wrap} onClick={onToggleWrap}>
             <span className="max-sm:sr-only">Wrap</span>
           </ToolbarButton>
         </div>

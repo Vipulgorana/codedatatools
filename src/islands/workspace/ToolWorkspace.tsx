@@ -7,6 +7,7 @@
  * memory. Nothing is persisted, logged, put in URLs or sent over the network.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { readAuto } from '../../workspace/auto-preference';
 import { badgeTones, buttonClass, type BadgeTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
@@ -38,6 +39,7 @@ import {
   ToolbarButton,
   WorkspaceFooter,
   type PanelId,
+  NoteList,
 } from './parts';
 import {
   OptionsBar,
@@ -98,6 +100,10 @@ export interface WorkspaceConfig {
   validLabel: string;
   invalidLabel: string;
   autoPreferenceKey?: string;
+  /** For tools whose purpose is a smaller file: shows how much was saved. */
+  showSavings?: boolean;
+  /** Heading over several notes; one note stands alone. */
+  notesTitle?: string;
   downloadName: string;
   downloadUploadedSuffix?: string;
   downloadMime: string;
@@ -143,12 +149,12 @@ function badgeFor(
   const errors = Math.max(1, state.diagnostics.filter((d) => d.severity === 'error').length);
   switch (state.status) {
     case 'empty':
-      return { tone: 'neutral', icon: 'info', text: 'Waiting for input' };
+      return { tone: 'neutral', icon: 'info', text: 'Ready' };
     case 'dirty':
       return {
         tone: 'neutral',
         icon: 'info',
-        text: state.auto && !state.autoSuspended ? 'Updating…' : 'Edited — not processed',
+        text: state.auto && !state.autoSuspended ? 'Updating…' : 'Edited, not updated yet',
       };
     case 'processing':
       return { tone: 'info', icon: 'info', text: 'Processing…' };
@@ -225,14 +231,7 @@ export function ToolWorkspace<O>({
       getInput: () => editorIn.current?.getText() ?? '',
       runner,
       limits,
-      auto: (() => {
-        if (!config.autoPreferenceKey) return true;
-        try {
-          return localStorage.getItem(config.autoPreferenceKey) === 'true';
-        } catch {
-          return false;
-        }
-      })(),
+      auto: config.autoPreferenceKey ? readAuto(config.autoPreferenceKey) : true,
       options: firstOptions(config),
     });
   });
@@ -595,7 +594,7 @@ export function ToolWorkspace<O>({
                 checked={state.auto}
                 onChange={(e) => setAuto(e.target.checked)}
               />
-              <span>Auto-process on input</span>
+              <span>Update as you type</span>
             </label>
           )}
           {hasPanel && (
@@ -619,27 +618,27 @@ export function ToolWorkspace<O>({
 
         <StatusRegion>
           {state.autoSuspended && (
-            <Message tone="warning" title="Automatic processing is paused for this large input">
-              Press “{config.processLabel}” to process it (automatic processing pauses above{' '}
-              {formatBytes(limits.softBytes)}).
+            <Message tone="warning" title="This input is too large to update as you type">
+              Select {config.processLabel} when you want a new result. The limit for live updates is{' '}
+              {formatBytes(limits.softBytes)}.
             </Message>
           )}
           {degraded && (
             <Message
               tone="info"
-              title="Syntax highlighting and undo history are off for this large input"
+              title="Colors and undo are off, because this input is very large"
             />
           )}
 
           {state.status === 'cancelled' && (
-            <Message tone="warning" title="Processing was cancelled">
-              The output below (if any) is out of date.
+            <Message tone="warning" title="Cancelled">
+              The output is out of date.
             </Message>
           )}
           {warnings.length > 0 && state.status === 'success' && (
             <Message
               tone="warning"
-              title={`${warnings.length} warning${warnings.length === 1 ? '' : 's'}`}
+              title={warnings.length === 1 ? undefined : `${warnings.length} warnings`}
               actions={
                 config.acceptOutputLabel &&
                 exportable &&
@@ -665,32 +664,17 @@ export function ToolWorkspace<O>({
                 ) : undefined
               }
             >
-              <ul className="list-disc pl-lg">
-                {warnings.map((w, i) => (
-                  <li key={`${w.code}-${i}`}>
-                    {w.message}{' '}
-                    <button type="button" className="underline" onClick={() => jump(w)}>
-                      Line {w.line}, col {w.column}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <NoteList notes={warnings} onJump={jump} hidden="Warning: " />
             </Message>
           )}
           {infos.length > 0 && state.status === 'success' && (
-            <Message tone="info" title={infos.length === 1 ? 'Note' : `${infos.length} notes`}>
-              <ul className="list-disc pl-lg">
-                {infos.map((info, i) => (
-                  <li key={`${info.code}-${i}`}>
-                    {info.message} {/* A note at the very start is about the whole input. */}
-                    {info.offset > 0 && (
-                      <button type="button" className="underline" onClick={() => jump(info)}>
-                        Line {info.line}, col {info.column}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+            <Message
+              tone="info"
+              title={
+                config.notesTitle ?? (infos.length === 1 ? undefined : `${infos.length} notes`)
+              }
+            >
+              <NoteList notes={infos} onJump={jump} asList={config.notesTitle !== undefined} />
             </Message>
           )}
         </StatusRegion>
@@ -715,7 +699,7 @@ export function ToolWorkspace<O>({
                     className={buttonClass('secondary', 'sm')}
                     onClick={() => applyFix(firstError)}
                   >
-                    {firstError.fix.label} (undoable)
+                    {firstError.fix.label}
                   </button>
                 )}
               </>
@@ -728,7 +712,7 @@ export function ToolWorkspace<O>({
           <Message
             tone="error"
             role="alert"
-            title="Processing failed"
+            title="This did not work"
             actions={
               <button
                 type="button"
@@ -764,7 +748,7 @@ export function ToolWorkspace<O>({
             <SettingsSheet {...optionProps} onReset={resetOptions}>
               <div className="flex items-center justify-between gap-md border-b border-border px-md py-sm">
                 <span className="flex min-w-0 flex-col text-label-lg text-on-surface">
-                  <label htmlFor="ws-auto">Auto-process on input</label>
+                  <label htmlFor="ws-auto">Update as you type</label>
                   <span id="ws-auto-hint" className="text-body-sm text-on-surface-secondary">
                     Runs shortly after you stop typing.
                   </span>
@@ -847,7 +831,7 @@ export function ToolWorkspace<O>({
                     label={
                       <>
                         <Icon name="history" size={16} />
-                        <span className="lg:max-xl:sr-only lg:@max-[37rem]:sr-only">History</span>
+                        <span className="lg:@max-[44rem]:sr-only">History</span>
                       </>
                     }
                   >
@@ -906,14 +890,11 @@ export function ToolWorkspace<O>({
                     className="flex h-full flex-col justify-center gap-sm bg-editor p-lg text-on-editor"
                   >
                     <p className="font-mono text-mono-sm text-on-surface">
-                      File loaded: <strong>{binaryFile.name}</strong> (
-                      {formatBytes(binaryFile.bytes.length)} ·{' '}
-                      {binaryFile.bytes.length.toLocaleString('en-US')} raw bytes)
+                      <strong>{binaryFile.name}</strong>, {formatBytes(binaryFile.bytes.length)}
                     </p>
                     {config.renderBinaryInput?.(binaryFile.bytes) ?? (
                       <p className="text-body-sm text-on-surface-secondary">
-                        Encoding raw uploaded bytes verbatim without UTF-8 decoding, BOM stripping,
-                        or newline changes. Click Clear or Sample to return to text input.
+                        The file is used exactly as it is. Select Clear to go back to text.
                       </p>
                     )}
                   </div>
@@ -1068,7 +1049,7 @@ export function ToolWorkspace<O>({
                   pressed={expanded}
                   onClick={() => setExpanded((x) => !x)}
                 >
-                  {expanded ? 'Collapse' : 'Expand'}
+                  {expanded ? 'Shrink' : 'Enlarge'}
                 </ToolbarButton>
               </div>
               <div
@@ -1096,8 +1077,7 @@ export function ToolWorkspace<O>({
                   </div>
                 ) : omitLargePreview ? (
                   <p className="p-md text-body-md">
-                    The output exceeds the preview limit. Copy or download the full result after
-                    processing.
+                    The result is too long to show here. Copy or download it.
                   </p>
                 ) : view ? (
                   <div
@@ -1129,11 +1109,7 @@ export function ToolWorkspace<O>({
                   >
                     {state.output ??
                       (state.status === 'invalid'
-                        ? `Invalid input — see the error banner above for line, column, and location jump.${
-                            config.language === 'json'
-                              ? '\nNote: RFC 8259 syntax validation only (does not validate against JSON Schema).'
-                              : ''
-                          }`
+                        ? 'The input has an error. The message above shows where.'
                         : config.outputPlaceholder)}
                   </div>
                 ) : (
@@ -1150,7 +1126,7 @@ export function ToolWorkspace<O>({
                     dark={dark}
                     placeholder={
                       state.status === 'invalid'
-                        ? 'Fix the input error to generate output.'
+                        ? 'The input has an error. The message above shows where.'
                         : config.outputPlaceholder
                     }
                     highlightMaxChars={limits.highlightMaxChars}
@@ -1190,51 +1166,49 @@ export function ToolWorkspace<O>({
             className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${statsClass}`}
             data-stats
           >
-            <div className="flex gap-xs">
-              <dt>Input:</dt>
-              <dd>
-                {binaryFile
-                  ? renderBytes(binaryFile.bytes.length)
-                  : state.isEmpty
-                    ? '0 B'
-                    : state.stats
-                      ? renderBytes(state.stats.inputBytes)
-                      : '—'}
-              </dd>
-            </div>
+            {(binaryFile || state.stats) && (
+              <div className="flex gap-xs">
+                <dt>Input:</dt>
+                <dd>
+                  {renderBytes(
+                    binaryFile ? binaryFile.bytes.length : (state.stats?.inputBytes ?? 0),
+                  )}
+                </dd>
+              </div>
+            )}
             {config.outputMode !== 'report' && !ownExport && (
               <>
-                <div className="flex gap-xs">
-                  <dt>Output:</dt>
-                  <dd>
-                    {state.isEmpty
-                      ? '0 B'
-                      : state.stats?.outputBytes != null
-                        ? renderBytes(state.stats.outputBytes)
-                        : '—'}
-                  </dd>
-                </div>
-                {state.stats?.savedBytes != null && state.stats.savedPercent != null && (
+                {state.stats?.outputBytes != null && (
                   <div className="flex gap-xs">
-                    <dt>{state.stats.savedBytes >= 0 ? 'Saved:' : 'Larger by:'}</dt>
-                    <dd>
-                      {renderBytes(Math.abs(state.stats.savedBytes))} (
-                      {formatPercent(Math.abs(state.stats.savedPercent))})
-                    </dd>
+                    <dt>Output:</dt>
+                    <dd>{renderBytes(state.stats.outputBytes)}</dd>
                   </div>
                 )}
+                {config.showSavings &&
+                  state.stats?.savedBytes != null &&
+                  state.stats.savedPercent != null && (
+                    <div className="flex gap-xs">
+                      <dt>{state.stats.savedBytes >= 0 ? 'Saved:' : 'Larger by:'}</dt>
+                      <dd>
+                        {renderBytes(Math.abs(state.stats.savedBytes))} (
+                        {formatPercent(Math.abs(state.stats.savedPercent))})
+                      </dd>
+                    </div>
+                  )}
               </>
             )}
-            {state.stats && (
+            {state.stats && state.stats.durationMs >= 1000 && (
               <div className="flex gap-xs">
                 <dt>Time:</dt>
                 <dd>{formatDuration(state.stats.durationMs)}</dd>
               </div>
             )}
           </dl>
-          <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
-            Ln {cursor.line}, Col {cursor.column}
-          </span>
+          {!state.isEmpty && (
+            <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
+              Ln {cursor.line}, Col {cursor.column}
+            </span>
+          )}
         </div>
       </div>
 

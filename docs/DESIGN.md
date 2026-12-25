@@ -160,6 +160,8 @@ The founder asked for one consistent design on all pages and for nothing that lo
 9. **Dates** are written "December 23, 2026" (`longDate`).
 10. Colours, spacing and type come from the tokens in §3. A new visual pattern needs an ADR.
 
+11. **Messages say what happened and what to do**, in the words of a colleague: "A key has no value before the closing brace." No parser vocabulary, no reassurance ("safe", "securely"), no praise.
+
 A new tool or guide that uses `ToolLayout` or the guide route follows 1, 2, 5 and 9 without further work.
 
 ### 5.1 Header
@@ -176,8 +178,8 @@ Desktop [R home/minifier/category]: brand column + description · Featured Tools
 Primary: `bg-primary text-on-primary rounded px-lg py-sm label-lg`, hover `primary-hover`, focus-visible 2px ring `primary` + 2px offset, disabled state per sheet. Secondary: surface + border. Icon buttons: 32×32 (`w-2xl h-2xl`) [I] — **below the 44×44 recommended target; WCAG 2.2 AA (2.5.8) requires ≥24×24, satisfied.** [P] keep 32 px visual, ensure ≥24 px hit area and spacing.
 **Touch devices** (founder asked for a mobile pass, 2026-12-23) [P]: with `pointer: coarse`, controls grow from 32 to 40 px and main buttons, tabs and fields from 36 to 44 px. Use `min-h-control` / `min-h-control-md` (`--cdt-control*` in `global.css`), not fixed heights. Fields have 16 px text there, and the code editor on iOS only, because iOS zooms the page when a focused field has smaller text.
 Toolbar menus (`Disclosure`) move back into the viewport when a wrapped toolbar puts them near an edge, and close on a press outside.
-**Toolbars:** a long panel name is shortened with an ellipsis before a button moves to a second row. From 1024 to 1279 px Clear, History, Wrap and Expand show only their icon, with the name as tooltip and accessible name (`compact` on `ToolbarButton`). Below 640 px, Copy in generated lists and the side name in the diff tools' buttons are icon-only or shortened the same way.
-Labels are verb–noun ("Minify JSON", "Copy Output", "Download .json") [R].
+**Toolbars:** a long panel name is shortened with an ellipsis before a button moves to a second row. In a panel narrower than 44rem (from 1024 px) Clear, History, Wrap, Find and Expand show only their icon, with the name as tooltip and accessible name (`compact` on `ToolbarButton`, `@container` on the panel). Below 640 px, Copy in generated lists and the side name in the diff tools' buttons are icon-only or shortened the same way.
+Labels are a verb and a noun in sentence case ("Minify JSON", "Convert case", "Copy output").
 
 ### 5.4 Tool and guide lists [ADR-077; replaces the cards of the mock-ups]
 Rows, not cards: `ToolList.astro` (name, one line, star) and `GuideList.astro` (title and one line side by side from 768 px). The whole row opens the link (`.cdt-row-link`), the star is a sibling. No icons, counts or badges in the rows. See §5.0.
@@ -188,20 +190,20 @@ Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, 
 "Recent searches" stores **query strings typed into the palette** — these are user input; [P] do **not** persist them in v1 (privacy: queries could contain pasted data). Show recently used *tools* instead. Needs design confirmation (RISKS.md D7).
 
 ### 5.6 Tool workspace (desktop) [R screens 7, 9–12]
-Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Auto-process checkbox, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
-- Status bar [R]: badge (Waiting for input | Valid JSON | Invalid JSON (n errors)) · `Input: X B` · `Output: Y B` · `Saved: Z B (p%)` · cursor `Ln, Col`. Stitch dark screen shows "Time: 0.3 ms" — **[P] omit processing time in v1**, or show only a measured `performance.now()` value; never a fixed string (AGENTS R6).
+Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Update as you type switch, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
+- Status bar (ADR-080): badge (Ready, or the state in words) · `Input` and `Output` size · cursor `Ln, Col`. A value appears when it says something: no zeros, `Saved` only in the minifiers, the measured time only from one second.
 - Error banner [R screen 11]: `role="alert"`, error-container, "Syntax error at Line 6, Column 18 — Trailing comma", explanation, actions **Jump to Line 6, Col 18** and **Remove trailing comma (with undo)**.
-- Empty state [R screen 10]: "Waiting for input", 0 B stats, editor placeholder.
+- Empty state: "Ready", editor placeholder.
 - Share [R button present]: **[P] shares the page URL only (Web Share API / copy link), never input**. Must be confirmed (RISKS.md D8).
 
-Founder-approved D4 supersedes the options in the exports. Start with manual processing, input wrap off, output wrap on and line numbers on. Remember explicit auto-process changes only. Preserve Unicode and escapes exactly.
+The result updates as you type until the visitor turns that off; the diff tools wait for the button (ADR-080, replaces the manual start of D4). Input wrap off, output wrap on, line numbers on. Only an explicit choice is remembered. Preserve Unicode and escapes exactly.
 
 ### 5.6a Tool options and the joined card [founder-approved 2026-12-24, ADR-061]
 Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this.
 - **One card.** Action bar, options, messages, editors and status bar are one bordered card (`.cdt-card`) with hairlines between them. The editors meet at one line with a grip for resizing.
 - **Three or more options, wide screen (≥1280 px; generators ≥1024 px):** a 264 px panel right of the editors. Dropdowns and fields come first, then the switches, each with its explanation in view. "Hide settings" in the action bar gives the editors the full width; the same button brings the panel back and keeps focus.
 - **One or two options, or a screen of 1024–1279 px:** one row under the action bar. The explanation opens from an info button on hover, focus or tap, and closes with Escape.
-- **Below 1024 px:** a Settings row above the editor shows the current choices and opens a sheet from the bottom (native `<dialog>`). It holds the Auto-process switch, every option with its explanation, and Reset options.
+- **Below 1024 px:** a Settings row above the editor shows the current choices and opens a sheet from the bottom (native `<dialog>`). It holds the Update as you type switch, every option with its explanation, and Reset options.
 - **Controls.** Yes/no options are switches (a real checkbox, drawn by `.cdt-switch`). Dropdowns are native selects (`Select` in `OptionsBar.tsx`).
 - **Reset options** restores the defaults and keeps the input. Clearing the input together with its undo history is "Clear all and history" in the History menu.
 - **Labels** have three words or fewer where possible. The rest goes in `hint`, one sentence.

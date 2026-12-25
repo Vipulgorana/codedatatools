@@ -83,6 +83,6 @@ review:
 
 **An SVG is refused.** It has no pixels until you choose a size. [SVG to PNG](/svg-to-png) asks for one.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can add up to `30` images of `50 MB` and 50 million pixels each. Some browsers, mostly on phones, stop at fewer pixels, and the page tells you when that happens. The images are not sent to our servers, and they're gone when you close the page.

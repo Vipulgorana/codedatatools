@@ -77,7 +77,7 @@ describe('accessibility contracts of shared primitives', () => {
   it('Checkbox is a native checkbox wrapped in its label', async () => {
     const html = await render(Checkbox, {
       id: 'auto',
-      label: 'Auto-process on input',
+      label: 'Update as you type',
       checked: true,
     });
     expect(html).toMatch(/<label[^>]*for="auto"[\s\S]*<input[^>]*type="checkbox"/);

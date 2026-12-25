@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste text or markup into Input text, or upload a file.
   - Choose Minimal, All non-ASCII or Named HTML5 entities.
-  - Select Encode Entities, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - The encoded text appears on the right. For more than 512 KiB, select Encode entities.
   - Copy the result into your page or template.
 examples:
   - title: A link you want to display
@@ -28,7 +28,7 @@ options:
     description: Decimal (&#233;) or hexadecimal (&#xe9;) for the numeric references.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
@@ -65,12 +65,12 @@ To reverse the step, use the [HTML Entity Decoder](/html-entity-decoder).
 
 **An emoji became a number in Named mode.** It has no HTML name, so a numeric reference is written.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB` |
 | Result | `20 MiB` |
 

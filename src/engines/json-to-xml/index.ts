@@ -153,7 +153,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
   ) {
     return fail(
       'OUTPUT_TOO_LARGE',
-      `XML output exceeds the ${formatBytes(XML_MAX_OUTPUT_BYTES)} limit.`,
+      `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
       0,
     );
   }
@@ -172,7 +172,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
     const code = s.charCodeAt(badAt);
     return fail(
       'XML_UNSUPPORTED_CHARACTER',
-      `Character U+${code.toString(16).toUpperCase().padStart(4, '0')} is invalid in XML 1.0 documents.`,
+      `XML does not allow the character U+${code.toString(16).toUpperCase().padStart(4, '0')}, not even as an escape.`,
       offset,
     );
   };
@@ -186,7 +186,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(`${pad}</${task.tag}>`)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds the ${formatBytes(XML_MAX_OUTPUT_BYTES)} limit.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           0,
         );
       }
@@ -200,7 +200,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(`${pad}<${tag} />`)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           node.offset,
         );
       }
@@ -217,7 +217,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(line)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           node.offset,
         );
       }
@@ -228,7 +228,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(`${pad}<${tag}>${node.raw}</${tag}>`)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           node.offset,
         );
       }
@@ -240,7 +240,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
         if (!emit(`${pad}<${tag} />`)) {
           return fail(
             'OUTPUT_TOO_LARGE',
-            `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+            `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
             node.offset,
           );
         }
@@ -249,7 +249,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(`${pad}<${tag}>`)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           node.offset,
         );
       }
@@ -320,7 +320,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(`${pad}<${tag}${attrStr} />`)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           node.offset,
         );
       }
@@ -339,7 +339,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       if (!emit(`${pad}<${tag}${attrStr}>${bodyText}</${tag}>`)) {
         return fail(
           'OUTPUT_TOO_LARGE',
-          `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+          `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
           node.offset,
         );
       }
@@ -349,7 +349,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
     if (!emit(`${pad}<${tag}${attrStr}>`)) {
       return fail(
         'OUTPUT_TOO_LARGE',
-        `XML output exceeds ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
+        `The XML would be larger than ${formatBytes(XML_MAX_OUTPUT_BYTES)}.`,
         node.offset,
       );
     }
@@ -376,7 +376,7 @@ export const engine: Engine<JsonToXmlOptions | undefined> = (input, options, ctx
       severity: 'info',
       code: 'XML_KEY_SANITIZED',
       message:
-        'One or more JSON keys contained characters not valid in XML 1.0 names and were prefixed or replaced with underscores (_).',
+        'Some keys have characters that an XML name cannot have. Each was replaced with an underscore.',
       ...textLocation(input, sanitizedOffset),
     });
   }

@@ -29,7 +29,7 @@ export function CssFormatter({
     downloadUploadedSuffix: '.formatted.css',
     downloadMime: 'text/css;charset=utf-8',
     accept: '.css,text/css,text/plain',
-    inputPlaceholder: 'Paste CSS stylesheet rules to format locally, or drop a .css file',
+    inputPlaceholder: 'Paste CSS, or drop a .css file',
     outputPlaceholder: 'Formatted CSS will appear here.',
     dataHandlingHref: '#limits-and-resource-protection',
     options: [

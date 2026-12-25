@@ -64,6 +64,6 @@ review:
 
 **A form from a public office shows only "Please wait".** It's an XFA form, an old kind that works only in Adobe Reader. Print it to PDF there.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 You can flatten up to `20` files of `100 MB` each. Everything is done on your device, and nothing is sent to our servers. Text that was typed into a field is part of the visible page from then on. It can be searched and copied like the rest.

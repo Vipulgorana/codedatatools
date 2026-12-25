@@ -9,9 +9,9 @@ definition: |-
 
   This encoder takes text, which it converts to UTF-8 first, or a file, which it reads byte for byte. Anyone can decode the result without a key, so Base64 does not protect a password or token.
 steps:
-  - Type or paste into Input text or file. To encode a file of any type, use Upload or drop it on the editor.
+  - Type or paste into Text or file. To encode a file of any type, use Upload or drop it on the editor.
   - Choose Standard or URL-safe next to Alphabet. Set the padding and line wrapping if you need them.
-  - Select Encode Base64, or press Ctrl+Enter (⌘+Enter on a Mac).
+  - Encode Base64 is only needed for text above 512 KiB. Everything smaller is encoded while you type.
   - Copy the Base64 text, or download it as a .txt file.
 examples:
   - title: Credentials for an HTTP Basic header
@@ -29,11 +29,11 @@ options:
     description: Fills the last group up to four characters. Turn it off only if the receiving system asks for unpadded Base64.
   - name: Wrap at 76 characters (off by default)
     description: Adds a line break after every 76 characters, as MIME email does. Leave it off for JSON, headers and data URIs.
-  - name: Auto-process on input (off by default)
+  - name: Update as you type
     description: Encodes shortly after you stop typing, for text up to 512 KiB.
 errorReference:
   - code: INPUT_INVALID_UNICODE
-    description: 'The text contains half of a surrogate pair, which is not valid Unicode.'
+    description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
     description: 'The input is larger than 10 MiB.'
   - code: OUTPUT_TOO_LARGE
@@ -101,7 +101,7 @@ The other side probably decoded the bytes as Latin-1 instead of UTF-8. The Base6
 | Limit | Value |
 | --- | --- |
 | Input size | `10 MiB` |
-| Automatic processing | Up to `512 KiB` |
+| Updates as you type | Up to `512 KiB` |
 | Output preview | Up to `512 KiB`. Copy and Download still give you everything |
 
 Input above `128 KiB` is encoded in a background thread that stops after `30 s`.

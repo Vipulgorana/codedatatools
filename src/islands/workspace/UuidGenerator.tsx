@@ -6,12 +6,10 @@ export function UuidGenerator({ name }: { name: string; sample: string; slug: st
   const config: GenerateWorkspaceConfig = {
     toolName: name,
     rememberAs: 'uuid-generator',
-    processLabel: 'Regenerate UUIDs',
+    processLabel: 'New UUIDs',
     processIcon: 'fingerprint',
-    outputLabel: 'Generated UUIDs',
+    outputLabel: 'UUIDs',
     downloadName: 'uuids.txt',
-    securityNote:
-      'Generated locally via Web Crypto (v4 via crypto.randomUUID, v7 per RFC 9562 monotonic batch). Nothing is stored or transmitted.',
     options: [
       {
         type: 'select',
@@ -57,7 +55,6 @@ export function UuidGenerator({ name }: { name: string; sample: string; slug: st
       return {
         ok: true,
         items: res.items,
-        metrics: [{ label: 'Version', value: version.toUpperCase() }],
       };
     },
   };

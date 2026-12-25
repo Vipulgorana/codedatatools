@@ -17,7 +17,7 @@ export function XmlFormatter({
     toolName: name,
     limits: xmlFormatter.limits,
     inputLabel: 'Input XML',
-    outputLabel: 'Formatted output',
+    outputLabel: 'Formatted XML',
     language: 'xml',
     sampleInput: sample,
     processLabel: 'Format XML',

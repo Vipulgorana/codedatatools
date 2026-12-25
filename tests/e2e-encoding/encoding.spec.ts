@@ -106,14 +106,14 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
       await page.screenshot({ path: `${shotDir}/desktop-light-empty.png` });
     }
 
-    // First-use auto-process defaults off
-    await expect(page.getByLabel(/Auto-process/i)).not.toBeChecked();
+    // Results update as you type until the visitor turns that off
+    await expect(page.getByLabel('Update as you type')).toBeChecked();
 
     await page.getByRole('button', { name: 'Sample', exact: true }).click();
     await page.getByRole('button', { name: tool.action, exact: true }).click();
     await expect(ws).toHaveAttribute('data-status', 'success');
 
-    const dhLink = ws.getByRole('link', { name: 'Data handling', exact: true });
+    const dhLink = ws.getByRole('link', { name: 'Limits and privacy', exact: true });
     await expect(dhLink).toBeVisible();
     expect(await dhLink.getAttribute('href')).toBe('#limits-and-resource-protection');
     await expect(page.locator('#limits-and-resource-protection')).toBeAttached();
@@ -243,7 +243,6 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
     mimeType: 'text/plain',
     buffer: Buffer.from('https://example.com/a b?q=1&2'),
   });
-  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'dirty');
   await page.getByRole('button', { name: 'Encode URL', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText(
     'https%3A%2F%2Fexample.com%2Fa%20b%3Fq%3D1%262',
@@ -260,14 +259,13 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
     mimeType: 'text/plain',
     buffer: Buffer.from('a+b%2520c'),
   });
-  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'dirty');
   await page.getByRole('button', { name: 'Decode URL', exact: true }).click();
   await expect(page.locator('[data-panel="output"]')).toContainText('a+b%20c');
-  await expect(page.locator('[data-workspace]')).toContainText('double-encoded');
+  await expect(page.locator('[data-workspace]')).toContainText('encoded twice');
 
   // 4) JWT Decoder flags alg:none and 5-part JWE cleanly without erroring
   await gotoTool(page, '/jwt-decoder');
-  await expect(page.locator('[data-workspace]')).toContainText('Signature is NOT verified');
+  await expect(page.locator('[data-workspace]')).toContainText('The signature is not checked');
   const unsecuredJwt = 'eyJhbGciOiJub25lIn0.eyJpc3MiOiJqb2UiLCJleHAiOjEzMDA4MTkzODB9.';
   await page.locator('input[type=file]').setInputFiles({
     name: 'alg-none.jwt',
@@ -286,7 +284,7 @@ test('all five encoding and decoding tools work under strict CSP with privacy, s
   });
   await page.getByRole('button', { name: 'Decode JWT', exact: true }).click();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
-  await expect(page.locator('[data-jwt-jwe]')).toContainText('cannot decode payload');
+  await expect(page.locator('[data-jwt-jwe]')).toContainText('Only its header can be read');
   if (SHOTS && info.project.name === 'chromium') {
     await page.screenshot({
       path: 'playwright-report/prompt-15/jwt-decoder/desktop-light-jwe.png',

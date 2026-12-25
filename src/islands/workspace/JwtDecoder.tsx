@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import jwtTool from '../../registry/tools/jwt-decoder';
+import { readAuto } from '../../workspace/auto-preference';
 import { engine, type DecodedJwtData } from '../../engines/jwt-decode';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
@@ -51,13 +52,7 @@ function JwtWorkspaceInner({
   const dark = useDarkMode();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
-  const [auto, setAuto] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(AUTO_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [auto, setAuto] = useState(() => readAuto(AUTO_KEY));
   const [inputRev, setInputRev] = useState(0);
   const [outputRev, setOutputRev] = useState<number | null>(null);
   const [isEmpty, setIsEmpty] = useState(true);
@@ -113,7 +108,13 @@ function JwtWorkspaceInner({
   const exportable = status === 'success' && output !== null && !stale;
   const processing = status === 'processing';
   const firstError = diagnostics.find((d) => d.severity === 'error');
-  const warnings = diagnostics.filter((d) => d.severity === 'warning');
+  // The signature note is always shown above, and the expiry stands beside the claims.
+  const notes = diagnostics.filter(
+    (d) =>
+      d.severity === 'warning' &&
+      d.code !== 'JWT_SIGNATURE_NOT_VERIFIED' &&
+      d.code !== 'JWT_EXPIRED',
+  );
   const exportReason = stale ? 'output is out of date' : 'nothing to export yet';
 
   const notify = (tone: 'success' | 'error' | 'info', text: string) => setNotice({ tone, text });
@@ -286,12 +287,12 @@ function JwtWorkspaceInner({
 
   const badge = (() => {
     if (status === 'empty')
-      return { tone: 'neutral' as const, icon: 'info' as const, text: 'Waiting for input' };
+      return { tone: 'neutral' as const, icon: 'info' as const, text: 'Ready' };
     if (status === 'dirty')
       return {
         tone: 'neutral' as const,
         icon: 'info' as const,
-        text: auto ? 'Updating…' : 'Edited — not decoded',
+        text: auto ? 'Updating…' : 'Edited, not decoded yet',
       };
     if (status === 'processing')
       return { tone: 'info' as const, icon: 'info' as const, text: 'Decoding…' };
@@ -305,20 +306,20 @@ function JwtWorkspaceInner({
       return {
         tone: 'warning' as const,
         icon: 'warning' as const,
-        text: 'Encrypted JWE (5 parts)',
+        text: 'Encrypted token',
       };
     if (decoded?.kind === 'jws' && decoded.isAlgNone)
       return { tone: 'warning' as const, icon: 'warning' as const, text: 'Decoded (alg: none)' };
     return {
       tone: 'success' as const,
       icon: 'check_circle' as const,
-      text: 'Decoded (signature not verified)',
+      text: 'Decoded, signature not checked',
     };
   })();
 
   const editorHeight = expanded ? 'h-[min(85dvh,1000px)]' : 'h-[min(56dvh,500px)]';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
-  const panelBase = 'flex min-w-0 flex-col rounded-md border border-border bg-editor';
+  const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const toolbar =
     'flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs';
   const panelRole = isDesktop ? { role: 'group' as const } : { role: 'tabpanel' as const };
@@ -335,10 +336,9 @@ function JwtWorkspaceInner({
         {name} workspace
       </h2>
 
-      <Message tone="warning" title="Signature is NOT verified">
-        Decoding checks Base64URL and JSON structure locally without checking cryptographic
-        signatures. Never trust unverified claims for authentication, and avoid pasting live
-        production secrets on shared machines.
+      <Message tone="warning" title="The signature is not checked">
+        Anyone can write a token with any content. Your server has to check the signature with the
+        key before it trusts what is written here.
       </Message>
 
       <div className="cdt-card">
@@ -410,7 +410,7 @@ function JwtWorkspaceInner({
                 if (checked && status === 'dirty') runDecode(false);
               }}
             />
-            <span>Auto-process on input</span>
+            <span>Update as you type</span>
           </label>
         </div>
 
@@ -440,25 +440,18 @@ function JwtWorkspaceInner({
         )}
 
         <StatusRegion>
-          {status === 'success' &&
-            warnings.some((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED') && (
-              <Message
-                tone="warning"
-                title={
-                  decoded?.kind === 'jwe'
-                    ? 'Encrypted token (JWE) — cannot decode'
-                    : 'Security & claim notices'
-                }
-              >
-                <ul className="list-disc pl-lg">
-                  {warnings
-                    .filter((w) => w.code !== 'JWT_SIGNATURE_NOT_VERIFIED')
-                    .map((w, i) => (
-                      <li key={`${w.code}-${i}`}>{w.message}</li>
-                    ))}
-                </ul>
-              </Message>
-            )}
+          {status === 'success' && notes.length > 0 && (
+            <Message
+              tone="warning"
+              title={decoded?.kind === 'jwe' ? 'Encrypted token' : 'About this token'}
+            >
+              <ul className="list-disc pl-lg">
+                {notes.map((w, i) => (
+                  <li key={`${w.code}-${i}`}>{w.message}</li>
+                ))}
+              </ul>
+            </Message>
+          )}
         </StatusRegion>
 
         <div
@@ -473,7 +466,7 @@ function JwtWorkspaceInner({
           active={tab}
           onChange={setTab}
           inputLabel="Encoded JWT"
-          outputLabel="Decoded Token"
+          outputLabel="Decoded token"
         />
 
         <div
@@ -535,7 +528,7 @@ function JwtWorkspaceInner({
                 label={
                   <>
                     <Icon name="history" size={16} />
-                    <span className="lg:max-xl:sr-only lg:@max-[37rem]:sr-only">History</span>
+                    <span className="lg:@max-[44rem]:sr-only">History</span>
                   </>
                 }
               >
@@ -595,7 +588,7 @@ function JwtWorkspaceInner({
                 language="plain"
                 wrap={wrapInput}
                 dark={dark}
-                placeholder="Paste a 3-part JWS (header.payload.signature) or 5-part JWE token"
+                placeholder="Paste a token such as eyJhbGciOi…"
                 highlightMaxChars={limits.highlightMaxChars}
                 onChange={onEdit}
                 onCursor={setCursor}
@@ -610,7 +603,7 @@ function JwtWorkspaceInner({
           <div
             {...panelRole}
             {...(isDesktop
-              ? { 'aria-label': 'Decoded Token' }
+              ? { 'aria-label': 'Decoded token' }
               : { id: 'ws-panel-output', 'aria-labelledby': 'ws-tab-output' })}
             className={`${panelBase} ${hideInactive('output')}`}
             data-panel="output"
@@ -618,7 +611,7 @@ function JwtWorkspaceInner({
             <div className={toolbar}>
               <div className="flex flex-1 items-center gap-sm">
                 <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
-                  Decoded Token
+                  Decoded token
                 </span>
                 <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted">
                   Read-only
@@ -651,7 +644,7 @@ function JwtWorkspaceInner({
                 pressed={expanded}
                 onClick={() => setExpanded((x) => !x)}
               >
-                {expanded ? 'Collapse' : 'Expand'}
+                {expanded ? 'Shrink' : 'Enlarge'}
               </ToolbarButton>
             </div>
             <div
@@ -662,19 +655,15 @@ function JwtWorkspaceInner({
               {!decoded ? (
                 <p className="font-mono text-mono-sm text-on-surface-muted">
                   {status === 'invalid'
-                    ? 'Fix the compact JWT error to view decoded header, payload, timestamps, and signature details.'
-                    : 'Decoded JWT Header, Payload JSON, timestamps (exp/iat/nbf), and raw signature will appear here.'}
+                    ? 'The token could not be read. The message above says why.'
+                    : 'The header, payload and dates will appear here.'}
                 </p>
               ) : decoded.kind === 'jwe' ? (
                 <div className="flex flex-col gap-md" data-jwt-jwe>
                   <div className="rounded-md border border-border bg-surface-secondary p-md">
-                    <p className="text-title-sm text-on-surface">
-                      Encrypted token (JWE, 5 parts) — cannot decode payload
-                    </p>
+                    <p className="text-title-sm text-on-surface">This token is encrypted (JWE)</p>
                     <p className="mt-xs text-body-sm text-on-surface-secondary">
-                      This compact token contains five dot-separated JWE segments (protected header,
-                      encrypted key, initialization vector, ciphertext, and authentication tag). Key
-                      material is required to decrypt the payload.
+                      Only its header can be read. The payload needs the key of the recipient.
                     </p>
                     {(decoded.alg || decoded.enc) && (
                       <p className="mt-xs font-mono text-mono-sm text-on-surface-muted">
@@ -687,7 +676,7 @@ function JwtWorkspaceInner({
                   {decoded.headerJson && (
                     <section aria-label="Protected Header" className="flex flex-col gap-xs">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-label-md text-on-surface">Protected JOSE Header</h3>
+                        <h3 className="text-label-md text-on-surface">Header</h3>
                         <ToolbarButton
                           icon="content_copy"
                           onClick={() =>
@@ -754,7 +743,7 @@ function JwtWorkspaceInner({
 
                   <section aria-label="Decoded Header JSON" className="flex flex-col gap-xs">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-label-md text-on-surface">Header (JSON)</h3>
+                      <h3 className="text-label-md text-on-surface">Header</h3>
                       <ToolbarButton
                         icon="content_copy"
                         onClick={() => void copyText(decoded.headerJson, 'header JSON')}
@@ -774,7 +763,7 @@ function JwtWorkspaceInner({
 
                   <section aria-label="Decoded Payload JSON" className="flex flex-col gap-xs">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-label-md text-on-surface">Payload (Claims JSON)</h3>
+                      <h3 className="text-label-md text-on-surface">Payload</h3>
                       <ToolbarButton
                         icon="content_copy"
                         onClick={() => void copyText(decoded.payloadJson, 'payload JSON')}
@@ -795,14 +784,14 @@ function JwtWorkspaceInner({
                   <section aria-label="Raw Signature" className="flex flex-col gap-xs">
                     <div className="flex items-center justify-between">
                       <h3 className="text-label-md text-on-surface">
-                        Signature (Base64URL — {decoded.signatureBytes} bytes, not verified)
+                        Signature ({decoded.signatureBytes} bytes, not checked)
                       </h3>
                     </div>
                     <pre
                       data-jwt-signature
                       className="rounded-md border border-border bg-surface-secondary p-sm font-mono text-mono-sm break-all whitespace-pre-wrap text-on-editor"
                     >
-                      {decoded.signatureRaw || '(empty — unsecured alg: "none")'}
+                      {decoded.signatureRaw || '(empty)'}
                     </pre>
                   </section>
                 </div>
@@ -828,20 +817,24 @@ function JwtWorkspaceInner({
             className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${stale ? 'grayscale' : ''}`}
             data-stats
           >
-            <div className="flex gap-xs">
-              <dt>Input:</dt>
-              <dd>{isEmpty ? '0 B' : stats ? formatBytes(stats.inputBytes) : '—'}</dd>
-            </div>
-            {stats && (
+            {!isEmpty && stats && (
+              <div className="flex gap-xs">
+                <dt>Input:</dt>
+                <dd>{formatBytes(stats.inputBytes)}</dd>
+              </div>
+            )}
+            {stats && stats.durationMs >= 1000 && (
               <div className="flex gap-xs">
                 <dt>Time:</dt>
                 <dd>{formatDuration(stats.durationMs)}</dd>
               </div>
             )}
           </dl>
-          <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
-            Ln {cursor.line}, Col {cursor.column}
-          </span>
+          {!isEmpty && (
+            <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
+              Ln {cursor.line}, Col {cursor.column}
+            </span>
+          )}
         </div>
       </div>
 

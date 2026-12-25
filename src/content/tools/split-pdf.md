@@ -74,6 +74,6 @@ review:
 
 **The ZIP file doesn't open on a phone.** Tap it in the Files app. That unpacks it into a folder.
 
-## Limits and data handling<span id="limits-and-resource-protection"></span>
+## Limits and privacy<span id="limits-and-resource-protection"></span>
 
 The PDF can have up to `100 MB`, and one run makes up to `500` files. The pages are taken out in your browser, and the file isn't sent to our servers. Files attached to the PDF are left out of the parts, because nobody can tell which part they belong to.
