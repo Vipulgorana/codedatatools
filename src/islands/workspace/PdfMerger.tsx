@@ -165,7 +165,9 @@ export function PdfMerger({ name }: { name: string }) {
             }
             onClick={() => void merge()}
           >
-            Merge<span className="max-sm:sr-only"> and download</span>
+            <span className="max-[22.5rem]:sr-only">
+              Merge<span className="max-sm:sr-only"> and download</span>
+            </span>
           </ToolbarButton>
           {open.length > 0 && (
             <OpenFilesIn
