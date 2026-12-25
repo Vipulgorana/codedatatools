@@ -1,6 +1,7 @@
 // Builds the browser extension (extension/, ADR-100) into dist-extension/<target>/ and a zip next to it.
 // Needs a site build first, because the popup carries dist/search-index.json.
 //   node scripts/build-extension.mjs test   → works with the preview site, for trying it out
+//   node scripts/build-extension.mjs live   → the same with codedatatools.com, before a store has it
 //   node scripts/build-extension.mjs store  → works with codedatatools.com, for the Chrome and Edge stores
 //   node scripts/build-extension.mjs e2e    → works with localhost, for tests/e2e-extension
 // The files stay separate modules: extension pages load them from disk, so a bundler gains nothing.
@@ -11,10 +12,11 @@ import ts from 'typescript';
 
 const SITES = {
   test: 'https://codedatatools-preview.marketanalysis.workers.dev',
+  live: 'https://codedatatools.com',
   store: 'https://codedatatools.com',
   e2e: 'http://localhost:8801',
 };
-// Gives the test build the same ID on every computer (EXTENSION_IDS in src/client/extension.ts). It is
+// Gives the test and live builds the same ID on every computer (EXTENSION_IDS in src/client/extension.ts). It is
 // a public key; its private half was thrown away. The stores assign their own ID, so it stays out there.
 const TEST_KEY =
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyo0xlqPWOTZSAFECKu4TUY/hoPAJKwLTWJNBVapVs2crgl2SjDHTzAPt3cxIMJ/rIBfwSM8zg2cjt1gKUyZwalzR51DPjnRGZIoyhEePlu7OgZ+nOye1CiLjTKlT0XtqT4RSwU9ojaT/rKrHbTtAYYHqAGrkP0ju4qD+7RRcjjDVLKp15Wq7xkJj8V5xT2LwDgiMKKNlihcu0JRX05D+MXdjt+6koVcFZtSa55sxqQdxWJ9kgs7eg11Qxi+w0ps9qtXcPraVRDcIZqXPJ+7CH/IbfM6GI+XLSgbFxGd+MvobhbrkHnWNIpvcL1ciKIrsvoeXPWaWyZv7VSccRry1SQIDAQAB';

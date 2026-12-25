@@ -194,7 +194,14 @@ test('the popup searches, opens tools in a tab and shows the stars of the site',
   popup.on('pageerror', (e) => errors.push(e.message));
   await popup.goto(`chrome-extension://${id}/popup.html`);
   await expect(popup.getByRole('combobox')).toBeFocused();
-  await expect(popup.locator('#extra')).toContainText(/Type to search \d+ tools\./);
+  await expect(popup.getByRole('combobox')).toHaveAttribute('placeholder', /^Search \d+ tools/);
+  const featured = popup.getByRole('group', { name: 'Featured tools' }).getByRole('option');
+  await expect(featured).toHaveCount(6);
+  await expect(featured.first()).toHaveAttribute('aria-selected', 'true');
+  await expect(popup.locator('#extra')).toContainText('right-click it');
+  // Nothing is cut off before the first scroll.
+  expect(await popup.locator('main').evaluate((m) => m.scrollHeight <= m.clientHeight)).toBe(true);
+  expect((await new AxeBuilder({ page: popup }).analyze()).violations).toEqual([]);
 
   await popup.keyboard.type('jwt');
   const options = popup.getByRole('option');
@@ -220,6 +227,11 @@ test('the popup searches, opens tools in a tab and shows the stars of the site',
   await again.goto(`chrome-extension://${id}/popup.html`);
   await expect(again.getByRole('group', { name: 'Recently used' })).toContainText('JWT Decoder');
   await expect(again.getByRole('group', { name: 'Favorites' })).toContainText('JWT Decoder');
+  // The tool above is not repeated among the featured ones, which fill the rest of the view.
+  await expect(again.getByRole('option')).toHaveCount(6);
+  await expect(again.getByRole('group', { name: 'Featured tools' })).not.toContainText(
+    'JWT Decoder',
+  );
   await again.getByRole('button', { name: 'Clear history' }).click();
   await expect(again.getByRole('group', { name: 'Recently used' })).toHaveCount(0);
   await expect(again.getByRole('group', { name: 'Favorites' })).toBeVisible();
