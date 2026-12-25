@@ -75,7 +75,7 @@ Run the workflow with target `preview`. Then test the rollback once (§7).
 Steps 2 and 3 were done on 2026-12-24. The domain is registered at Hostinger and its DNS is on Cloudflare (Free plan). The `www` record is a proxied `A` record to the placeholder `192.0.2.1`, which only the redirect rule uses. Cloudflare's Bot Preference Sync must stay off, because it changes `robots.txt` and the live check then fails. Cloudflare Web Analytics must stay disabled for the zone. Cloudflare turned it on by itself and added its script to every page in a browser; the CSP blocks it, but it logs an error, and ADR-011 allows no analytics. `check:live` does not see that script, because Cloudflare adds it only for browsers, so open a page and look at the console after a zone change.
 
 ## 6. Asset versioning & caching
-Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copied with hashed names or versioned paths. HTML never cached long. No service worker.
+Astro emits hashed filenames under `/_astro/` → immutable caching. Fonts copied with hashed names or versioned paths. HTML never cached long. `public/sw.js` keeps opened pages for offline use and takes HTML from the network first, so a deploy or rollback shows at once (ADR-104). To switch it off for everyone, replace the file with one that calls `self.registration.unregister()` and deletes the `cdt-` caches; deleting the file is not enough.
 
 ## 7. Rollback
 Every deploy creates a Worker version, and a rollback puts an earlier version back in place, assets included. The first deploy has nothing to roll back to.

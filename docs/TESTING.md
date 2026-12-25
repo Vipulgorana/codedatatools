@@ -713,3 +713,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `tests/unit/detect.test.ts` checks text and files of every kind, plain sentences that look a little like data, and that every kind leads to published tools.
 - `tests/e2e-workspace/fit.spec.ts` opens every offered tool with a text or file of that kind and looks for it there. It also checks that nothing is sent or stored, Back, dropping, two texts, several PDFs, a lost connection, axe and the width on a phone.
 - **Not covered:** the "Paste text" button with a real clipboard, and dropping from a real desktop.
+
+## 79. Offline use (2026-12-25)
+
+- `tests/e2e-workspace/offline.spec.ts` uses tools, cuts the connection and uses them again after a reload. It also covers a page never opened, that input and the part after "?" are not kept, "Clear stored data", and the manifest.
+- **Not covered:** installing the site, Safari on a real iPhone, and a browser that is out of space.

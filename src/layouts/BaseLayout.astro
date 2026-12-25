@@ -72,5 +72,9 @@ const nav = buildNavigation(activeRegistry, {
     <Footer columns={nav.footer} />
     <SearchPalette />
     <Analytics seo={seo} />
+    <script>
+      import { initOffline } from '../client/offline';
+      initOffline();
+    </script>
   </body>
 </html>
