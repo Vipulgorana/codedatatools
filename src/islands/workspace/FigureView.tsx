@@ -14,6 +14,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { canvasBlob } from '../../lib/canvas-blob';
 import type { SvgNode } from '../../engines/svg-draw';
 import { MAX_PNG_PIXELS, MAX_PNG_SIDE } from '../../engines/svg-to-png';
 import { loadSvgImage } from './ImagePreview';
@@ -237,9 +238,9 @@ export function FigureActions({ figure, ready }: { figure: Figure; ready: boolea
       const context = canvas.getContext('2d');
       if (!context) throw new Error('no canvas');
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      return await new Promise((resolve, reject) =>
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no PNG'))), 'image/png'),
-      );
+      const blob = await canvasBlob(canvas);
+      if (!blob) throw new Error('no PNG');
+      return blob;
     } finally {
       canvas.width = canvas.height = 0; // Safari keeps the memory until then
     }

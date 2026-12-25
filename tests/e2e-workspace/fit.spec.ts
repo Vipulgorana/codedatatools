@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/** The box on the homepage that offers the tools that fit a file or a text (ADR-103). */
+/** The box that offers the tools that fit a file or a text (ADR-103). It is not on the site now. */
+const BOX = '/dev/fit';
 const fit = (page: Page) => page.locator('[data-fit]');
 const answer = (page: Page) => page.locator('[data-fit-answer]');
 const heading = (page: Page, name: string) =>
@@ -95,12 +96,12 @@ for (const [kind, [text, mark]] of Object.entries(TEXTS)) {
     page.on('request', (r) => {
       if (r.method() !== 'GET' || decodeURIComponent(r.url()).includes(mark)) sent.push(r.url());
     });
-    await page.goto('/');
+    await page.goto(BOX);
     await paste(page, text);
     await expect(answer(page)).toContainText('looks like');
     const names = await answer(page).getByRole('button').allTextContents();
     for (const name of names) {
-      if (!new URL(page.url()).pathname.match(/^\/$/)) await page.goto('/');
+      if (new URL(page.url()).pathname !== BOX) await page.goto(BOX);
       await paste(page, text);
       await answer(page).getByRole('button', { name, exact: true }).click();
       await expect(heading(page, name)).toBeVisible();
@@ -115,12 +116,12 @@ for (const [kind, path] of Object.entries(FILES)) {
   test(`every tool offered for ${kind} files opens with the file`, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'The same code runs on phones.');
     const name = path.split('/').at(-1) ?? '';
-    await page.goto('/');
+    await page.goto(BOX);
     await choose(page, [name, fixture(path)]);
     const tools = await answer(page).getByRole('button').allTextContents();
     expect(tools.length).toBeGreaterThan(0);
     for (const tool of tools) {
-      await page.goto('/');
+      await page.goto(BOX);
       await choose(page, [name, fixture(path)]);
       await answer(page).getByRole('button', { name: tool, exact: true }).click();
       await expect(heading(page, tool)).toBeVisible();
@@ -142,18 +143,18 @@ test('a PDF opens in each of its tools, several go to Merge PDF', async ({ page 
     .click();
   const pdf = readFileSync(await (await download).path());
 
-  await page.goto('/');
+  await page.goto(BOX);
   await choose(page, ['quokka.pdf', pdf]);
   const names = await answer(page).getByRole('button').allTextContents();
   expect(names.length).toBeGreaterThan(5);
   for (const name of names) {
-    await page.goto('/');
+    await page.goto(BOX);
     await choose(page, ['quokka.pdf', pdf]);
     await answer(page).getByRole('button', { name, exact: true }).click();
     await expect(heading(page, name)).toBeVisible();
     await hasFile(page, 'quokka', name);
   }
-  await page.goto('/');
+  await page.goto(BOX);
   await choose(page, ['a.pdf', pdf], ['b.pdf', pdf]);
   await expect(answer(page)).toContainText('2 PDFs');
   await answer(page).getByRole('button').first().click();
@@ -166,12 +167,12 @@ test('opens without a page load, keeps nothing, and Back returns home', async ({
   page.on('request', (r) => {
     if (/tool-page|CodeEditor/.test(r.url())) scripts.push(r.url());
   });
-  await page.goto('/');
+  await page.goto(BOX);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => Object.assign(window, { samePage: true }));
   await paste(page, '{"quokka": 7}');
   await expect(answer(page)).toContainText('JSON');
-  expect(scripts).toEqual([]); // the homepage stays light until a tool is chosen
+  expect(scripts).toEqual([]); // the page stays light until a tool is chosen
   await answer(page).getByRole('button', { name: 'JSON Formatter' }).click();
   await expect(heading(page, 'JSON Formatter')).toBeVisible();
   expect(scripts).not.toEqual([]);
@@ -191,7 +192,7 @@ test('opens without a page load, keeps nothing, and Back returns home', async ({
 });
 
 test('two texts are compared', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(BOX);
   await choose(
     page,
     ['a.json', Buffer.from('{"quokka":1}')],
@@ -204,7 +205,7 @@ test('two texts are compared', async ({ page }) => {
 });
 
 test('a dropped file works anywhere on the page, and the box is accessible', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(BOX);
   const drop = (type: string) =>
     page.evaluate((name) => {
       const data = new DataTransfer();
@@ -227,7 +228,7 @@ test('a dropped file works anywhere on the page, and the box is accessible', asy
 });
 
 test('says why nothing fits', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(BOX);
   await choose(page, ['program.exe', Buffer.from('MZ\0\0')]);
   await expect(answer(page)).toHaveText('No tool here opens program.exe.');
   await choose(page, ['empty.txt', Buffer.alloc(0)]);
@@ -237,7 +238,7 @@ test('says why nothing fits', async ({ page }) => {
 });
 
 test('a tool with stricter security is a link that says it opens empty', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(BOX);
   await paste(page, 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln');
   await expect(answer(page)).toContainText('JWT Decoder opens empty for your security.');
   await expect(answer(page).getByRole('link', { name: 'JWT Decoder' })).toHaveAttribute(
@@ -250,7 +251,7 @@ test('typing in the search is left alone, and a lost connection is explained', a
   page,
   context,
 }) => {
-  await page.goto('/');
+  await page.goto(BOX);
   await paste(page, 'hello there');
   await expect(answer(page)).toContainText('plain text');
   await page.waitForLoadState('networkidle');

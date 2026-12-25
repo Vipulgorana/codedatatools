@@ -1,5 +1,6 @@
 /** Drawing and writing images with the browser's own canvas (ADR-062). Nothing leaves the page. */
 import type { PdfImage } from '../../engines/pdf-images';
+import { canvasBlob } from '../../lib/canvas-blob';
 import type { RowsRequest } from '../../engines/pdf-images/worker';
 import type { PaletteRequest } from '../../engines/png-palette/worker';
 import {
@@ -142,9 +143,7 @@ export async function encodeCanvas(
   quality: number,
 ): Promise<Blob> {
   const { mime, label } = OUTPUTS[format];
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, mime, quality);
-  });
+  const blob = await canvasBlob(canvas, mime, quality);
   if (!blob) throw new ImageProblem(TOO_LARGE_TO_DRAW);
   if (blob.type !== mime) throw new ImageProblem(`This browser cannot write ${label} files.`);
   return blob;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { canvasBlob } from '../../lib/canvas-blob';
 import { engine } from '../../engines/mermaid-source';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
@@ -113,11 +114,10 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
       context.fillStyle = theme === 'dark' ? '#1f2020' : '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        saveBlob(blob, 'diagram.png');
-        setNote('Downloaded diagram.png.');
-      }, 'image/png');
+      const blob = await canvasBlob(canvas);
+      if (!blob) return;
+      saveBlob(blob, 'diagram.png');
+      setNote('Downloaded diagram.png.');
     } catch {
       setNote('Your browser could not make a PNG. Download the SVG instead.');
     }
