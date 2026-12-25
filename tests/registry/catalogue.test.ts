@@ -41,6 +41,8 @@ const EXPECTED: Record<string, string[]> = {
   'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
+    'Caesar Cipher and ROT13',
+
     'JWT Encoder',
     'Base64 Encoder',
     'Base64 Decoder',
@@ -64,6 +66,8 @@ const EXPECTED: Record<string, string[]> = {
     'HTML Entity Decoder',
   ],
   'css-tools': [
+    'Color Palette Generator',
+
     'Color Contrast Checker',
     'CSS Gradient Generator',
     'PX to REM Converter',
@@ -111,6 +115,7 @@ const EXPECTED: Record<string, string[]> = {
     'Redact PDF',
   ],
   'generator-tools': [
+    'Random Number Generator',
     'Discord Timestamp Generator',
     'Bcrypt Generator',
     'UUID Generator',
@@ -120,6 +125,9 @@ const EXPECTED: Record<string, string[]> = {
     'QR Code Generator',
   ],
   'text-tools': [
+    'Fancy Text Generator',
+    'Text Repeater',
+
     'Morse Code Translator',
     'Invisible Character',
     'Invisible Character Detector',
@@ -130,6 +138,13 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
+    'Keyboard Tester',
+
+    'Age Calculator',
+    'Date Calculator',
+    'Aspect Ratio Calculator',
+    'Hex and Binary Calculator',
+    'Time Zone Converter',
     'Roman Numeral Converter',
     'Data Size Converter',
     'ASCII Table',

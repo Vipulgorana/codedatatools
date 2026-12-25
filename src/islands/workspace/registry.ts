@@ -14,6 +14,20 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'color-palette-generator': () =>
+    import('./ColorPaletteGenerator').then((m) => m.ColorPaletteGenerator),
+  'keyboard-tester': () => import('./KeyboardTester').then((m) => m.KeyboardTester),
+  'caesar-cipher': () => import('./CaesarCipher').then((m) => m.CaesarCipher),
+  'text-repeater': () => import('./TextRepeater').then((m) => m.TextRepeater),
+  'fancy-text-generator': () => import('./FancyTextGenerator').then((m) => m.FancyTextGenerator),
+  'time-zone-converter': () => import('./TimeZoneConverter').then((m) => m.TimeZoneConverter),
+  'hex-calculator': () => import('./HexCalculator').then((m) => m.HexCalculator),
+  'aspect-ratio-calculator': () =>
+    import('./AspectRatioCalculator').then((m) => m.AspectRatioCalculator),
+  'date-calculator': () => import('./DateCalculator').then((m) => m.DateCalculator),
+  'age-calculator': () => import('./AgeCalculator').then((m) => m.AgeCalculator),
+  'random-number-generator': () =>
+    import('./RandomNumberGenerator').then((m) => m.RandomNumberGenerator),
   'json-minifier': () => import('./JsonMinifier').then((m) => m.JsonMinifier),
   'json-formatter': () => import('./JsonFormatter').then((m) => m.JsonFormatter),
   'json-validator': () => import('./JsonValidator').then((m) => m.JsonValidator),

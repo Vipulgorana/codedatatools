@@ -23,6 +23,8 @@ export type FormFieldSpec =
       presets?: readonly { label: string; value: string | (() => string) }[];
       /** Takes several lines, and grows with them. */
       multiline?: boolean;
+      /** Hidden like a password until the visitor asks to see it. */
+      secret?: boolean;
     }
   | {
       type: 'select';
@@ -34,6 +36,7 @@ export type FormFieldSpec =
       onChoose?: (values: FormValues) => FormValues;
     }
   | { type: 'zone'; id: string; label: string; default: string }
+  | { type: 'date'; id: string; label: string; default: string }
   | {
       type: 'number';
       id: string;
@@ -111,6 +114,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyNote, setCopyNote] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
   function evaluate(nextValues: FormValues) {
     setValues(nextValues);
@@ -186,12 +190,24 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     ) : (
                       <input
                         id={`fc-${field.id}`}
-                        type="text"
+                        type={field.secret && !revealed ? 'password' : 'text'}
+                        autoComplete={field.secret ? 'off' : undefined}
+                        spellCheck={field.secret ? false : undefined}
                         value={String(val)}
                         placeholder={field.placeholder}
                         className={controlClass}
                         onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
                       />
+                    )}
+                    {field.secret && (
+                      <button
+                        type="button"
+                        className={buttonClass('secondary', 'sm')}
+                        aria-pressed={revealed}
+                        onClick={() => setRevealed(!revealed)}
+                      >
+                        Show
+                      </button>
                     )}
                     {field.presets?.map((p) => (
                       <button
@@ -219,6 +235,24 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   value={String(val)}
                   onChange={(value) => evaluate({ ...values, [field.id]: value })}
                 />
+              );
+            }
+            if (field.type === 'date') {
+              return (
+                <label
+                  key={field.id}
+                  htmlFor={`fc-${field.id}`}
+                  className="flex flex-col gap-xs text-label-md text-on-surface"
+                >
+                  <span className="text-on-surface-secondary">{field.label}</span>
+                  <input
+                    id={`fc-${field.id}`}
+                    type="date"
+                    className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+                    value={String(val)}
+                    onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                  />
+                </label>
               );
             }
             if (field.type === 'select') {
@@ -351,8 +385,16 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                     </dt>
                     <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
                       <span
+                        // A long result scrolls, and the keyboard has to reach it (WCAG 2.1.1).
+                        {...(row.value.includes('\n')
+                          ? { tabIndex: 0, role: 'region', 'aria-label': row.label }
+                          : {})}
                         className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
                           row.monospace ? 'font-mono [overflow-wrap:anywhere]' : 'break-words'
+                        } ${
+                          row.value.includes('\n')
+                            ? 'max-h-64 overflow-y-auto whitespace-pre-wrap'
+                            : ''
                         }`}
                       >
                         {row.value}

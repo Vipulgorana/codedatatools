@@ -70,6 +70,17 @@ const FORM_ONLY = new Set([
   'css-gradient-generator',
   'qr-code-generator',
   'chmod-calculator',
+  'fancy-text-generator',
+  'text-repeater',
+  'caesar-cipher',
+  'color-palette-generator',
+  'keyboard-tester',
+  'random-number-generator',
+  'age-calculator',
+  'date-calculator',
+  'aspect-ratio-calculator',
+  'hex-calculator',
+  'time-zone-converter',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.
