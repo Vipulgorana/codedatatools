@@ -127,6 +127,7 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
         'json-schema-generator',
         'json-schema-validator',
         'jsonpath-tester',
+        'jsonl-viewer',
         'json-to-csharp',
         'json-to-dart',
         'json-to-excel',

@@ -61,6 +61,7 @@ describe('Prompt 23: live check (DEPLOYMENT.md §5)', () => {
     expect(Object.keys(routes)).toEqual([
       '/html-viewer',
       ...NO_ANALYTICS_TOOL_IDS.filter((id) => id !== 'html-viewer').map((id) => `/${id}`),
+      '/mermaid-editor',
     ]);
     const errors = await checkLive({
       origin: await host(),

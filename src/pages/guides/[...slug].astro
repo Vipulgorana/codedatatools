@@ -65,6 +65,7 @@ const moreGuides = guide
         <div class="cdt-prose flex flex-col gap-md text-body-md">
           <Content />
         </div>
+        {guide.id === 'uuid-v4-vs-v7' && <div id="guide-uuid-reader" class="min-h-48" />}
         {moreGuides.length > 0 && (
           <section class="mt-lg flex flex-col gap-md" aria-labelledby="more-guides">
             <h2 id="more-guides" class="text-headline-md">
@@ -103,3 +104,13 @@ const moreGuides = guide
     </>
   )}
 </BaseLayout>
+
+<script>
+  // The reader of the UUID guide, loaded only where its place exists.
+  const place = document.getElementById('guide-uuid-reader');
+  if (place)
+    void Promise.all([
+      import('../../islands/workspace/mount'),
+      import('../../islands/workspace/UuidReader'),
+    ]).then(([{ mountWorkspace }, { UuidReader }]) => mountWorkspace(place, UuidReader));
+</script>
