@@ -378,6 +378,12 @@ const GUIDE_CAPTURES = {
     selector: '[data-workspace]',
     narrow: 460,
   },
+  'upload-size-limits': {
+    tool: 'image-compressor',
+    sample: true,
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
   'signature-on-pdf': {
     tool: 'sign-pdf',
     sample: true,

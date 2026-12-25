@@ -6,6 +6,7 @@ import { getEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import { parseCronExpression, type CronParseData } from '../../src/engines/cron-parse';
 import { convertColor, type ColorData } from '../../src/engines/color';
+import { KILOBYTE } from '../../src/engines/image-compress';
 import { convertCase } from '../../src/engines/case-convert';
 import { engine as convertCurl } from '../../src/engines/curl-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
@@ -1137,5 +1138,17 @@ describe('bcrypt-72-bytes', () => {
     expect(bytes('👩‍👩‍👧')).toBe(18);
     expect(body).toContain('A family emoji made of three people takes 18, so four of them');
     expect(btoa('x'.repeat(48))).toHaveLength(64); // SHA-384 has 48 bytes
+  });
+});
+
+describe('upload-size-limits', () => {
+  it('names shapes that keep the proportions of the form, and counts a KB as our tools do', async () => {
+    const text = (await getEntry('guides', 'upload-size-limits'))?.body ?? '';
+    expect(text).toContain('Portrait | 400 × 460 |');
+    expect(400 / 460).toBeCloseTo(200 / 230, 5);
+    expect(text).toContain('Signature | 560 × 240 |');
+    expect(560 / 240).toBeCloseTo(140 / 60, 5);
+    expect(text).toContain('Our tools use 1,000');
+    expect(KILOBYTE).toBe(1000);
   });
 });

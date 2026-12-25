@@ -35,7 +35,7 @@ faq:
     answer: "No. Stand in front of a plain, light wall."
   - question: "How should I print the sheet?"
     answer: "At actual size on 6 × 4 inch photo paper, without fit to page."
-relatedGuideIds: []
+relatedGuideIds: [upload-size-limits]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
