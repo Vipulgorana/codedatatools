@@ -16,6 +16,7 @@ export default {
     'copy and paste fonts',
     'bold text generator',
     'unicode converter',
+    'instagram fonts',
   ],
   template: 'form-convert',
   io: { input: ['text'], output: ['text'] },

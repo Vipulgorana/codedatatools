@@ -8,7 +8,11 @@
  *   100 exact name · 90 name prefix · 80 exact alias · 75 alias prefix · 70 all terms prefix name
  *   words · 60 all terms prefix alias words · 40 all terms in name+category words
  *   · 30 all terms anywhere (name, aliases, categories, description)
- * Ties: featured tools first, then the shorter name, then alphabetical (en). No typo tolerance (not justified yet).
+ * Ties: featured tools first, then the shorter name, then alphabetical (en).
+ *
+ * Only when that finds nothing, two wider steps follow (ADR-101): first the same search without
+ * filler words ("format json online"), then one that forgives misspellings and misplaced spaces
+ * ("jason formater", "base 64"). Hits of the last step are marked `loose`.
  */
 
 export interface SearchRecord {
@@ -27,6 +31,8 @@ export interface SearchHit<T extends SearchRecord = SearchRecord> {
   score: number;
   /** Alias that matched (shown as "Alias: …" like the Stitch palette), if the match came from one. */
   alias?: string | undefined;
+  /** Found only by forgiving a misspelling or a misplaced space. */
+  loose?: boolean;
 }
 
 const DIACRITICS = /[̀-ͯ]/g;
@@ -100,19 +106,104 @@ function scoreOne<T extends SearchRecord>(
   return null;
 }
 
+/** Words people add around a task. They are dropped only when the full query finds nothing. */
+const FILLER = new Set(
+  (
+    'a an the my your this to from into in of for with and or by how do does can i is it me what ' +
+    'online free tool tools app website site best simple quick easy fast convert change make ' +
+    'two between file files'
+  ).split(' '),
+);
+/** "50kb": a limit is a setting of the tool, not part of its name. */
+const AMOUNT = /^\d+(kb|mb|gb|px|dpi|cm|mm)$/;
+
+/** Wrong letters forgiven in a word of this length. Short words are too alike to forgive any. */
+const allowance = (length: number): number => (length < 4 ? 0 : length < 8 ? 1 : 2);
+
+/**
+ * Fewest edits (insert, delete, replace, swap two neighbours) that turn `typed` into `word` or into
+ * the beginning of `word`, or Infinity when that takes more than `max`.
+ */
+function prefixDistance(typed: string, word: string, max: number): number {
+  if (word.length < typed.length - max) return Infinity;
+  const target = word.slice(0, typed.length + max);
+  let before: number[] = [];
+  let last = Array.from({ length: target.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= typed.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= target.length; j++) {
+      const same = typed[i - 1] === target[j - 1];
+      let cost = Math.min(
+        (last[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (last[j - 1] ?? 0) + (same ? 0 : 1),
+      );
+      if (i > 1 && j > 1 && typed[i - 1] === target[j - 2] && typed[i - 2] === target[j - 1])
+        cost = Math.min(cost, (before[j - 2] ?? 0) + 1);
+      row.push(cost);
+    }
+    before = last;
+    last = row;
+  }
+  const best = Math.min(...last);
+  return best <= max ? best : Infinity;
+}
+
+/** Edits needed for every term to begin some word of one text, or Infinity. */
+function looseDistance(qs: readonly string[], ws: readonly string[]): number {
+  let total = 0;
+  for (const q of qs) {
+    const max = allowance(q.length);
+    let best = Infinity;
+    for (const w of ws) {
+      if (w.startsWith(q)) best = 0;
+      else if (max > 0 && best > 0) best = Math.min(best, prefixDistance(q, w, max));
+      if (best === 0) break;
+    }
+    total += best;
+    if (total === Infinity) return total;
+  }
+  return total;
+}
+
+/** Name before alias, fewer edits first. Scores stay below every tier of the strict search. */
+function scoreLoose<T extends SearchRecord>(
+  p: Prepared<T>,
+  qs: string[],
+): SearchHit<T> | undefined {
+  const joined = qs.join('');
+  const spaced = (norm: string) => norm.replaceAll(' ', '').startsWith(joined);
+  if (spaced(p.name)) return { record: p.record, score: 29, loose: true };
+  const spacedAlias = p.aliases.find((a) => spaced(a.norm));
+  if (spacedAlias) return { record: p.record, score: 28, alias: spacedAlias.raw, loose: true };
+  let best: SearchHit<T> | undefined;
+  const offer = (distance: number, base: number, alias?: string) => {
+    const score = base - 2 * distance;
+    if (distance !== Infinity && score > (best?.score ?? 0))
+      best = { record: p.record, score, alias, loose: true };
+  };
+  offer(looseDistance(qs, p.nameWords), 27);
+  for (const a of p.aliases) offer(looseDistance(qs, a.words), 26, a.raw);
+  return best;
+}
+
 export function search<T extends SearchRecord>(
   prepared: readonly Prepared<T>[],
   query: string,
   limit = Infinity,
 ): SearchHit<T>[] {
-  const qs = terms(query);
-  if (qs.length === 0) return [];
-  const q = qs.join(' ');
-  const hits: SearchHit<T>[] = [];
-  for (const p of prepared) {
-    const h = scoreOne(p, q, qs);
-    if (h) hits.push(h);
-  }
+  const all = terms(query);
+  if (all.length === 0) return [];
+  const collect = (score: (p: Prepared<T>) => SearchHit<T> | null | undefined) =>
+    prepared.flatMap((p) => score(p) ?? []);
+
+  let hits = collect((p) => scoreOne(p, all.join(' '), all));
+  const kept = all.filter((t) => !FILLER.has(t) && !AMOUNT.test(t));
+  if (hits.length === 0 && kept.length > 0 && kept.length < all.length)
+    hits = collect((p) => scoreOne(p, kept.join(' '), kept));
+  if (hits.length === 0) hits = collect((p) => scoreLoose(p, all));
+  if (hits.length === 0 && kept.length > 0 && kept.length < all.length)
+    hits = collect((p) => scoreLoose(p, kept));
   hits.sort(
     (a, b) =>
       b.score - a.score ||

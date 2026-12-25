@@ -42,7 +42,7 @@ Compatibility facts below were checked against official documentation on 2026-12
 ## ADR-006 Search: in-house ranker, Fuse.js deferred — Accepted (implemented Prompt 09, ADR-035; benchmarks TESTING.md §10)
 **Decision.** Build-time `search-index.json` (id, name, slug, aliases, category, short description). The command palette lazy-loads it on first open and ranks with a small tested function: exact > prefix > token prefix on name, then aliases, then category, then description substring.
 **Why.** With 40–500 short records, the main requirement is alias matching ("compress json" → JSON Minifier, shown in the Stitch palette), which a deterministic ranker does well. Fuse.js adds a dependency and fuzzy-score tuning for marginal typo tolerance.
-**Revisit when.** Telemetry-free usability testing shows typo failures, or the catalogue exceeds ~500 records.
+**Revisit when.** Telemetry-free usability testing shows typo failures, or the catalogue exceeds ~500 records. *Typo failures were found on 2026-12-25; ADR-101 adds to this decision.*
 
 ## ADR-007 Registry split: metadata vs executable code vs content — Accepted
 **Decision.** Three separate layers keyed by tool `id`:
@@ -1020,3 +1020,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. Shortcut `Alt+Shift+K`: `Ctrl+K` belongs to the address bar in Chrome.
 
 **Consequences.** New tools appear in the popup with the next version of the extension. Before publication, the Privacy Policy needs a section about it, which the founder approves.
+
+## ADR-101 Search forgives filler words and misspellings — Proposed (2026-12-25)
+
+**Context.** ADR-006 left out typo tolerance until a test showed that it is missed. Of 138 everyday phrases tried on the live index, 17 found nothing. Six name something the site has no tool for, three were missing as aliases (added), and the other eight were filler words ("format json online"), misspellings ("jason formatter") and spaces ("base 64 decode", "urlencode").
+
+**Decision.** The strict search stays as it is and always goes first. Only when it finds nothing, `src/lib/search.ts` tries again without filler words, and then with one wrong letter in words of four to seven letters or two in longer ones, over names and aliases only. The search window heads such guesses "Closest matches". Still no package.
+
+**Consequences.** Queries that worked before give the same list in the same order. A guess can be wrong ("unit converter" offers Unix Timestamp Converter).

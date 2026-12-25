@@ -9,7 +9,12 @@ export default {
   shortDescription: 'Convert text between camelCase, snake_case, Title Case and other styles.',
   primaryCategory: 'text-tools',
   secondaryCategories: [],
-  aliases: ['camelcase converter', 'snake case converter', 'uppercase converter'],
+  aliases: [
+    'camelcase converter',
+    'snake case converter',
+    'uppercase converter',
+    'capitalize text',
+  ],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
   relatedToolIds: ['word-counter', 'text-diff', 'remove-duplicate-lines'],

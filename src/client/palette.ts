@@ -156,11 +156,15 @@ function render(): void {
 
   if (query.trim()) {
     const tools = search(state.prepared, query, TOOL_LIMIT);
-    const cats = search(state.preparedCats, query, CATEGORY_LIMIT);
+    const guessed = tools[0]?.loose === true;
+    // A guessed category beside tools that match exactly would only be noise.
+    const cats = search(state.preparedCats, query, CATEGORY_LIMIT).filter(
+      (h) => !h.loose || guessed || tools.length === 0,
+    );
     if (tools.length)
       groups.push(
         group(
-          'Tools',
+          guessed ? 'Closest matches' : 'Tools',
           'pal-g-tools',
           tools.map((h) => toolOption(h.record, query, index, undefined, h.alias)),
         ),
