@@ -9,7 +9,9 @@ import {
   type PdfDetails,
 } from '../../engines/pdf-metadata';
 import { baseName, MAX_PDF_BYTES, plural } from '../../engines/pdf-shared';
+import { useProvidedFiles } from './hooks';
 import { saveBlob } from './imageCanvas';
+import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { ChooseButton, DropArea } from './ImageInput';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf, SIGNATURE_NOTE } from './pdfFiles';
@@ -18,6 +20,7 @@ import {
   PasswordForm,
   PdfHint,
   readSource,
+  sourceFile,
   useClosing,
   type PdfSource,
 } from './PdfParts';
@@ -38,6 +41,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
   const run = useRef<AbortController | null>(null);
   const id = useId();
   useClosing(source ? [source] : []);
+  useProvidedFiles(() => (source ? [sourceFile(source)] : []));
   useEffect(() => () => run.current?.abort(), []);
 
   async function show(next: PdfSource) {
@@ -73,7 +77,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
     setSaid('');
     choose.current?.focus();
   }
-  async function save() {
+  async function save(deliver: Deliver = saveBlob) {
     if (!source || !details || busy) return;
     const stop = new AbortController();
     run.current = stop;
@@ -88,7 +92,8 @@ export function PdfMetadataEditor({ name }: { name: string }) {
       );
       const blob = pdfBlob(files[0] as Uint8Array<ArrayBuffer>);
       const file = `${baseName(source.name)}-details.pdf`;
-      saveBlob(blob, file);
+      deliver(blob, file);
+      if (!isDownload(deliver)) return;
       setSaid(
         `Downloaded ${file}, ${formatFileSize(blob.size)}.${info.isSigned ? ` ${SIGNATURE_NOTE}` : ''}`,
       );
@@ -148,6 +153,14 @@ export function PdfMetadataEditor({ name }: { name: string }) {
           >
             Download PDF
           </ToolbarButton>
+          {isOn && (
+            <OpenFilesIn
+              toolName={name}
+              make={(deliver) => void save(deliver)}
+              disabled={busy}
+              reason={'the PDF is being made'}
+            />
+          )}
           {source === null ? (
             <ToolbarButton
               iconOnPhone

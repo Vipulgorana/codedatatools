@@ -5,17 +5,19 @@ import { formatFileSize, uniqueNames } from '../../engines/image-output';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { useMediaQuery } from './hooks';
+import { useMediaQuery, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
+import { asFile, OpenFilesIn } from './OpenFilesIn';
 import { OptionsBar, SettingsSheet, type OptionField, type OptionValue } from './OptionsBar';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface ListImage {
   id: number;
   name: string;
+  file: Blob;
   image: HTMLImageElement;
 }
 export interface Made {
@@ -103,6 +105,8 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           ? 'success'
           : 'running';
 
+  useProvidedFiles(() => images.map((i) => asFile(i.file, i.name)));
+
   const run = useEffectEvent(async (signal: AbortSignal) => {
     const all = { ...Object.fromEntries(options.map((o) => [o.id, o.default])), ...values };
     let next: Result;
@@ -138,7 +142,12 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
       try {
         const read = await readImage(file, config.maxBytes);
         const image = await loadRasterImage(read.file);
-        const item = { id: nextId.current++, name: file.name || 'pasted-image', image };
+        const item = {
+          id: nextId.current++,
+          name: file.name || 'pasted-image',
+          file: read.file,
+          image,
+        };
         setImages((list) => (single ? [item] : [...list, item]));
       } catch (error) {
         found.push(`${file.name || 'Pasted image'}: ${messageOf(error)}`);
@@ -218,17 +227,28 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           >
             {made && made.files.length > 1 ? 'Download all (ZIP)' : 'Download'}
           </ToolbarButton>
-          <ToolbarButton
-            iconOnPhone
-            icon="image"
-            onClick={() => {
-              void Promise.all(
-                Array.from({ length: Math.max(1, config.minFiles) }, sampleImage),
-              ).then(add);
-            }}
-          >
-            Sample
-          </ToolbarButton>
+          {images.length > 0 && (
+            <OpenFilesIn
+              toolName={config.toolName}
+              files={(made?.files ?? []).map((f) => ({ blob: f.file, name: f.name }))}
+              disabled={!made}
+              reason={enough ? 'it is being made' : 'not enough images yet'}
+            />
+          )}
+          {/* On a phone it makes room for Open in. */}
+          {(isDesktop || images.length === 0) && (
+            <ToolbarButton
+              iconOnPhone
+              icon="image"
+              onClick={() => {
+                void Promise.all(
+                  Array.from({ length: Math.max(1, config.minFiles) }, sampleImage),
+                ).then(add);
+              }}
+            >
+              Sample
+            </ToolbarButton>
+          )}
           <ToolbarButton
             iconOnPhone
             icon="delete"

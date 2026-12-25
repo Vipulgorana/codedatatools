@@ -7,6 +7,7 @@ import { BoxStage, StageHint } from './BoxStage';
 import { drawImage, encodeCanvas, freeCanvas, makeCanvas, saveBlob } from './imageCanvas';
 import { BarSelect } from './OptionsBar';
 import { ToolbarButton } from './parts';
+import { type Deliver, isDownload } from './OpenFilesIn';
 import { type Picture, PictureEditorShell, usePictureEditor } from './PictureEditor';
 import { PictureCanvas } from './PictureCanvas';
 
@@ -28,7 +29,7 @@ export function PassportPhotoMaker({ name }: { name: string }) {
       fill: '#ffffff',
     });
 
-  async function save(isSheet: boolean) {
+  async function save(isSheet: boolean, deliver: Deliver = saveBlob) {
     const { picture } = editor;
     if (!picture) return;
     const one = photo(picture);
@@ -50,15 +51,15 @@ export function PassportPhotoMaker({ name }: { name: string }) {
     const file = await encodeCanvas(canvas, 'jpeg', 0.95).finally(() => freeCanvas(canvas));
     const bytes = new Uint8Array(await file.arrayBuffer());
     const fileName = isSheet ? `photo-sheet-${size}.jpg` : `photo-${size}.jpg`;
-    saveBlob(new Blob([writeDensity(bytes, DPI) ?? bytes], { type: 'image/jpeg' }), fileName);
-    editor.setSaid(`Downloaded ${fileName}.`);
+    deliver(new Blob([writeDensity(bytes, DPI) ?? bytes], { type: 'image/jpeg' }), fileName);
+    if (isDownload(deliver)) editor.setSaid(`Downloaded ${fileName}.`);
   }
 
   return (
     <PictureEditorShell
       name={name}
       editor={editor}
-      onSave={() => void save(false)}
+      onSave={(deliver) => void save(false, deliver)}
       controls={
         <>
           <BarSelect

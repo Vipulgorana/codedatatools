@@ -16,7 +16,8 @@ import {
 } from '../../engines/pdf-images';
 import { plainJpeg } from '../../engines/pdf-images/jpeg';
 import imagesToPdf from '../../registry/tools/images-to-pdf';
-import { useMediaQuery } from './hooks';
+import { useMediaQuery, useProvidedFiles } from './hooks';
+import { asFile, type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
@@ -150,6 +151,7 @@ export function ImagesToPdf({ name }: { name: string }) {
   const run = useRef<AbortController | null>(null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   useEffect(() => () => run.current?.abort(), []);
+  useProvidedFiles(() => pages.map((p) => asFile(p.read.file, p.name)));
 
   const busy = progress !== null;
   async function add(files: readonly File[]) {
@@ -187,7 +189,7 @@ export function ImagesToPdf({ name }: { name: string }) {
     setSaid('');
     choose.current?.focus();
   }
-  async function create() {
+  async function create(deliver: Deliver = saveBlob) {
     if (busy || pages.length === 0) return;
     const stop = new AbortController();
     run.current = stop;
@@ -207,7 +209,8 @@ export function ImagesToPdf({ name }: { name: string }) {
         type: 'application/pdf',
       });
       const base = pages.length === 1 ? pages[0]?.name.replace(/\.[^.]{1,5}$/, '') : '';
-      saveBlob(file, `${base || 'images'}.pdf`);
+      deliver(file, `${base || 'images'}.pdf`);
+      if (!isDownload(deliver)) return;
       setSaid(
         `Downloaded a PDF with ${images.length} ${images.length === 1 ? 'page' : 'pages'}, ${formatFileSize(file.size)}.`,
       );
@@ -258,6 +261,14 @@ export function ImagesToPdf({ name }: { name: string }) {
           >
             Download PDF
           </ToolbarButton>
+          {pages.length > 0 && (
+            <OpenFilesIn
+              toolName={name}
+              make={(deliver) => void create(deliver)}
+              disabled={busy}
+              reason={'the PDF is being made'}
+            />
+          )}
           {/* One of the two at a time, so that the buttons fit in one row on a phone. */}
           {pages.length === 0 && problems.length === 0 ? (
             <ToolbarButton

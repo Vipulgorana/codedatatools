@@ -5,6 +5,7 @@ import { BoxStage, StageHint } from './BoxStage';
 import { drawImage } from './imageCanvas';
 import { BarSelect } from './OptionsBar';
 import { type Picture, PictureEditorShell, usePictureEditor } from './PictureEditor';
+import type { Deliver } from './OpenFilesIn';
 import { PictureCanvas } from './PictureCanvas';
 
 const START: Box = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
@@ -53,16 +54,20 @@ export function ImageCropper({ name }: { name: string }) {
       height: next.height / height,
     });
   }
-  const save = () =>
-    void editor.save(({ image, width, height, read }) => {
-      const part = cropPixels(box, width, height, shape);
-      return drawImage(image, {
-        width: part.width,
-        height: part.height,
-        crop: part,
-        fill: read.info.format === 'jpeg' ? '#ffffff' : null,
-      });
-    }, '-cropped');
+  const save = (deliver?: Deliver) =>
+    void editor.save(
+      ({ image, width, height, read }) => {
+        const part = cropPixels(box, width, height, shape);
+        return drawImage(image, {
+          width: part.width,
+          height: part.height,
+          crop: part,
+          fill: read.info.format === 'jpeg' ? '#ffffff' : null,
+        });
+      },
+      '-cropped',
+      deliver,
+    );
 
   return (
     <PictureEditorShell

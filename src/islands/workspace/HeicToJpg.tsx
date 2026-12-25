@@ -6,6 +6,7 @@ import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea } from './ImageInput';
 import { saveBlob } from './imageCanvas';
+import { OpenFilesIn } from './OpenFilesIn';
 import { BarSelect } from './OptionsBar';
 import { Announcer, WorkspaceFooter } from './parts';
 
@@ -131,16 +132,19 @@ export function HeicToJpg({ name }: { name: string; sample: string; slug: string
           ))}
         </ul>
       )}
-      {done.length > 1 && !busy && (
-        <div>
-          <button
-            type="button"
-            className={buttonClass('primary', 'md')}
-            onClick={() => void downloadAll()}
-          >
-            <Icon name="download" size={18} />
-            Download all as ZIP
-          </button>
+      {done.length > 0 && !busy && (
+        <div className="flex flex-wrap items-center gap-sm">
+          {done.length > 1 && (
+            <button
+              type="button"
+              className={buttonClass('primary', 'md')}
+              onClick={() => void downloadAll()}
+            >
+              <Icon name="download" size={18} />
+              Download all as ZIP
+            </button>
+          )}
+          <OpenFilesIn toolName={name} files={done.map((r) => ({ blob: r.file, name: r.name }))} />
         </div>
       )}
       <Announcer message={busy ? '' : note} />

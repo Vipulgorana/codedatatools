@@ -1,6 +1,7 @@
 /** One image with boxes on it, for cropping and for hiding parts (ADR-086). */
 import { useRef, useState, type ReactNode } from 'react';
 import { defaultOutput, outputName, type OutputFormat } from '../../engines/image-output';
+import { useProvidedFiles } from './hooks';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import {
   canWriteWebp,
@@ -14,6 +15,7 @@ import {
   type ReadImage,
 } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';
+import { asFile, type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface Picture {
@@ -37,6 +39,7 @@ export function usePictureEditor(onOpen: (picture: Picture | null) => void) {
   const [said, setSaid] = useState('');
   const [isBusy, setBusy] = useState(false);
   const count = useRef(0);
+  useProvidedFiles(() => (picture ? [asFile(picture.read.file, picture.name)] : []));
 
   async function open([file]: readonly File[]) {
     if (!file) return;
@@ -65,8 +68,12 @@ export function usePictureEditor(onOpen: (picture: Picture | null) => void) {
     setSaid('');
     onOpen(null);
   }
-  /** Draws with `draw` and downloads the result in the format of the original. */
-  async function save(draw: (source: Picture) => HTMLCanvasElement, suffix: string) {
+  /** Draws with `draw` and delivers the result in the format of the original. */
+  async function save(
+    draw: (source: Picture) => HTMLCanvasElement,
+    suffix: string,
+    deliver: Deliver = saveBlob,
+  ) {
     if (!picture || isBusy) return;
     setBusy(true);
     setProblem('');
@@ -77,8 +84,8 @@ export function usePictureEditor(onOpen: (picture: Picture | null) => void) {
       const canvas = draw(picture);
       const file = await encodeCanvas(canvas, output, 0.93).finally(() => freeCanvas(canvas));
       const name = outputName(picture.name, output, suffix);
-      saveBlob(file, name);
-      setSaid(`Downloaded ${name}.`);
+      deliver(file, name);
+      if (isDownload(deliver)) setSaid(`Downloaded ${name}.`);
     } catch (error) {
       setProblem(messageOf(error));
     } finally {
@@ -95,7 +102,7 @@ export const drawWhole = ({ image, width, height, read }: Picture) =>
 export function PictureEditorShell(props: {
   name: string;
   editor: ReturnType<typeof usePictureEditor>;
-  onSave: () => void;
+  onSave: (deliver?: Deliver) => void;
   /** Why nothing can be saved yet. */
   waitsFor?: string | null;
   controls: ReactNode;
@@ -128,10 +135,18 @@ export function PictureEditorShell(props: {
             icon="download"
             disabled={!picture || !!waitsFor || editor.isBusy}
             reason={waitsFor ?? 'no image yet'}
-            onClick={props.onSave}
+            onClick={() => props.onSave()}
           >
             Download
           </ToolbarButton>
+          {picture && (
+            <OpenFilesIn
+              toolName={props.name}
+              make={props.onSave}
+              disabled={!!waitsFor || editor.isBusy}
+              reason={waitsFor ?? 'the image is being made'}
+            />
+          )}
           {picture ? (
             <ToolbarButton
               iconOnPhone

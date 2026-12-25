@@ -220,6 +220,7 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 
 ### 5.6d Open in [founder-approved 2026-12-24, ADR-073]
 - **Open in** follows Copy and Download in the output toolbar: a menu with related tools first and Text Diff last. The editors keep their place on the screen while the tool changes.
+- Image and PDF tools show the same menu after Download once there is a file (ADR-102). On phones, Sample then makes room for it.
 - The next tool says where the text came from. The main action has the focus, or the empty right editor in the diff tools.
 
 ### 5.6e Browser extension [founder-approved mockups 2026-12-25, ADR-100]

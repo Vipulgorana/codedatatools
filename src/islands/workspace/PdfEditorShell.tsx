@@ -5,7 +5,9 @@ import { formatFileSize } from '../../engines/image-output';
 import { MAX_PDF_BYTES } from '../../engines/pdf-shared';
 import type { PdfTask } from '../../engines/pdf-tasks';
 import { saveBlob } from './imageCanvas';
+import { useProvidedFiles } from './hooks';
 import { ChooseButton, DropArea } from './ImageInput';
+import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf, SIGNATURE_NOTE } from './pdfFiles';
 import {
@@ -14,6 +16,7 @@ import {
   PasswordForm,
   PdfHint,
   readSource,
+  sourceFile,
   useClosing,
   type OpenPdf,
   type PdfSource,
@@ -36,6 +39,7 @@ export function usePdfEditor(onOpen: () => void) {
   const choose = useRef<HTMLButtonElement>(null);
   const run = useRef<AbortController | null>(null);
   useClosing(source ? [source] : []);
+  useProvidedFiles(() => (source ? [sourceFile(source)] : []));
   useEffect(() => () => run.current?.abort(), []);
   const view = source?.view;
   const key = `${source?.id}/${page}`;
@@ -83,6 +87,7 @@ export function usePdfEditor(onOpen: () => void) {
   async function save(
     makeTask: (open: OpenPdf, signal: AbortSignal) => Promise<Unfinished<PdfTask>>,
     name: string,
+    deliver: Deliver = saveBlob,
   ) {
     if (!source?.view) return;
     const open = source as OpenPdf;
@@ -91,7 +96,8 @@ export function usePdfEditor(onOpen: () => void) {
       const file = { bytes: open.bytes, password: open.password };
       const { files, info } = await runPdf({ ...task, file } as PdfTask, signal);
       const blob = pdfBlob(files[0] as Uint8Array<ArrayBuffer>);
-      saveBlob(blob, name);
+      deliver(blob, name);
+      if (!isDownload(deliver)) return '';
       return `Downloaded ${name}, ${formatFileSize(blob.size)}.${info.isSigned ? ` ${SIGNATURE_NOTE}` : ''}`;
     });
   }
@@ -107,7 +113,7 @@ export function PdfEditorShell(props: {
   editor: PdfEditor;
   /** Why the result cannot be saved yet. */
   waitsFor: string | null;
-  onSave: () => void;
+  onSave: (deliver?: Deliver) => void;
   /** Between the toolbar and the page. */
   controls: ReactNode;
   /** The page with its boxes. */
@@ -140,10 +146,18 @@ export function PdfEditorShell(props: {
             icon="download"
             disabled={!view || !!busy || waitsFor !== null}
             reason={busy ? 'still working' : (waitsFor ?? 'no file yet')}
-            onClick={props.onSave}
+            onClick={() => props.onSave()}
           >
             Download PDF
           </ToolbarButton>
+          {view && (
+            <OpenFilesIn
+              toolName={props.name}
+              make={props.onSave}
+              disabled={!!busy || waitsFor !== null}
+              reason={busy ? 'still working' : (waitsFor ?? 'no file yet')}
+            />
+          )}
           {source === null ? (
             <ToolbarButton
               iconOnPhone

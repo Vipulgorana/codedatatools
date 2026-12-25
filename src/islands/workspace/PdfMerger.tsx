@@ -6,7 +6,9 @@ import { MAX_MERGE_FILES, planMerge } from '../../engines/pdf-merge';
 import { baseName, MAX_PDF_BYTES, plural } from '../../engines/pdf-shared';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
+import { useProvidedFiles } from './hooks';
 import { saveBlob } from './imageCanvas';
+import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { ChooseButton, DropArea } from './ImageInput';
 import { OptionsBar, type OptionField } from './OptionsBar';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
@@ -19,6 +21,7 @@ import {
   PasswordForm,
   PdfHint,
   readSource,
+  sourceFile,
   useClosing,
   type PdfSource,
 } from './PdfParts';
@@ -43,6 +46,7 @@ export function PdfMerger({ name }: { name: string }) {
   const choose = useRef<HTMLButtonElement>(null);
   const run = useRef<AbortController | null>(null);
   useClosing(sources);
+  useProvidedFiles(() => sources.map(sourceFile));
   useEffect(() => () => run.current?.abort(), []);
 
   const open = sources.filter(isOpen);
@@ -83,7 +87,7 @@ export function PdfMerger({ name }: { name: string }) {
     setSaid('');
     choose.current?.focus();
   }
-  async function merge() {
+  async function merge(deliver: Deliver = saveBlob) {
     if (!plan.ok || busy) return;
     const stop = new AbortController();
     run.current = stop;
@@ -103,7 +107,8 @@ export function PdfMerger({ name }: { name: string }) {
         stop.signal,
       );
       const blob = pdfBlob(files[0] as Uint8Array<ArrayBuffer>);
-      saveBlob(blob, 'merged.pdf');
+      deliver(blob, 'merged.pdf');
+      if (!isDownload(deliver)) return;
       setSaid(
         `Downloaded merged.pdf with ${plural(info.pages, 'page')}, ${formatFileSize(blob.size)}.${
           info.isSigned ? ' Digital signatures of the old files are no longer valid in it.' : ''
@@ -162,6 +167,14 @@ export function PdfMerger({ name }: { name: string }) {
           >
             Merge and download
           </ToolbarButton>
+          {open.length > 0 && (
+            <OpenFilesIn
+              toolName={name}
+              make={(deliver) => void merge(deliver)}
+              disabled={!canMerge || busy}
+              reason={busy ? 'the PDF is being made' : 'a file below needs your attention'}
+            />
+          )}
           {sources.length === 0 ? (
             <ToolbarButton
               iconOnPhone

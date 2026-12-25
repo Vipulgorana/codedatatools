@@ -14,12 +14,13 @@ import {
 import { describeImage, type ImageInfo } from '../../engines/image-shared';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
-import { useMediaQuery } from './hooks';
+import { useMediaQuery, useProvidedFiles } from './hooks';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
+import { asFile, OpenFilesIn } from './OpenFilesIn';
 import {
   OptionsBar,
   OptionsPanel,
@@ -116,6 +117,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
         : made.length > 0
           ? 'success'
           : 'invalid';
+
+  useProvidedFiles(() => sources.flatMap((s) => (s.read ? [asFile(s.read.file, s.name)] : [])));
 
   const processNext = useEffectEvent(async (source: Source, signal: AbortSignal) => {
     const read = source.read as ReadImage;
@@ -242,13 +245,24 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
           >
             {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
           </ToolbarButton>
-          <ToolbarButton
-            iconOnPhone
-            icon="image"
-            onClick={() => void sampleImage().then((file) => add([file]))}
-          >
-            Sample
-          </ToolbarButton>
+          {readable.length > 0 && (
+            <OpenFilesIn
+              toolName={config.toolName}
+              files={made.map((m) => ({ blob: m.file, name: m.name }))}
+              disabled={status !== 'success'}
+              reason={waiting}
+            />
+          )}
+          {/* On a phone it makes room for Open in. */}
+          {(isDesktop || sources.length === 0) && (
+            <ToolbarButton
+              iconOnPhone
+              icon="image"
+              onClick={() => void sampleImage().then((file) => add([file]))}
+            >
+              Sample
+            </ToolbarButton>
+          )}
           <ToolbarButton
             iconOnPhone
             icon="delete"

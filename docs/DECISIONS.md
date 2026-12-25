@@ -1028,3 +1028,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** The strict search stays as it is and always goes first. Only when it finds nothing, `src/lib/search.ts` tries again without filler words, and then with one wrong letter in words of four to seven letters or two in longer ones, over names and aliases only. The search window heads such guesses "Closest matches". Still no package.
 
 **Consequences.** Queries that worked before give the same list in the same order. A guess can be wrong ("unit converter" offers Unix Timestamp Converter).
+
+## ADR-102 Open a finished file in another tool — Accepted (founder, 2026-12-25)
+
+**Context.** "Open in" (ADR-073) worked for text only. After resizing an image or merging PDFs, a visitor had to save the file and choose it again on the next page.
+
+**Decision.**
+
+1. Image and PDF tools have the same **Open in** menu, from the first file on. It uses the in-place change of ADR-073, and `Handover` carries `File` objects next to texts. Files stay in memory: nothing is stored, sent or put into the address.
+2. `io` in the registry says only "binary", so `FILE_TOOLS` in `src/registry/open-in.ts` lists what each tool takes and makes. A unit test fails when a new tool with `template: 'image'` is missing there.
+3. Tools that make their file on request (Merge PDF, Crop Image, Sign PDF) make it when a tool is chosen, without a download.
+4. Tools for one file are left out of the menu while there are several results. Protect PDF offers no next tool, because the next one would ask for the password at once, and no tool leads to Unlock PDF.
+5. `DropArea` receives the files, so every tool that takes dropped files takes handed-over ones too. **Back** brings the files of the earlier tool again, not its page ranges or boxes.
+6. On phones, Sample goes away once there is a file, which keeps the buttons in one row.
+
+**Consequences.** Files of earlier steps stay in memory until the page is left.

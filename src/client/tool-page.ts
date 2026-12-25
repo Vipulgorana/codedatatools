@@ -1,7 +1,7 @@
 /**
  * Starts the workspace of a tool page, and lets another tool take over the page without a page load
  * (ADR-073). The other tool's own page is fetched and its content replaces the current one, so title,
- * address and documentation always belong to the tool that is shown. The text stays in memory.
+ * address and documentation always belong to the tool that is shown. Text and files stay in memory.
  */
 import { createElement } from 'react';
 import type { Root } from 'react-dom/client';
@@ -9,7 +9,7 @@ import { mountWorkspace } from '../islands/workspace/mount';
 import { workspaceLoaders } from '../islands/workspace/registry';
 import { initShareButton } from '../lib/share';
 import {
-  currentTexts,
+  currentInput,
   offer,
   setOpener,
   setTargets,
@@ -28,9 +28,9 @@ const PAGE_HEAD =
 
 let root: Root | undefined;
 let shownPath = '';
-/** Position in the browser history. Only this number is written there; the texts stay here. */
+/** Position in the browser history. Only this number is written there; the inputs stay here. */
 let step = 0;
-const texts = new Map<number, readonly string[]>();
+const inputs = new Map<number, ReturnType<typeof currentInput>>();
 /** A newer request replaces one that is still loading. */
 let request = 0;
 
@@ -102,9 +102,9 @@ export function startWorkspace(): void {
   setOpener(async (slug, given) => {
     const path = `/${slug}`;
     await show(path, given, () => {
-      texts.set(step, currentTexts());
+      inputs.set(step, currentInput());
       step += 1;
-      for (const old of texts.keys()) if (old >= step) texts.delete(old);
+      for (const old of inputs.keys()) if (old >= step) inputs.delete(old);
       window.history.pushState({ cdtStep: step }, '', path);
     });
   });
@@ -113,8 +113,8 @@ export function startWorkspace(): void {
     const path = window.location.pathname;
     if (path === shownPath) return; // a link to a heading of this page
     const target = stepOf(e.state);
-    show(path, { texts: texts.get(target) ?? [] }, () => {
-      texts.set(step, currentTexts());
+    show(path, inputs.get(target) ?? { texts: [] }, () => {
+      inputs.set(step, currentInput());
       step = target;
     }).catch(() => window.location.reload());
   });

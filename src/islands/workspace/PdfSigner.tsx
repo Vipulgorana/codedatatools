@@ -5,6 +5,7 @@ import type { Box } from '../../workspace/boxes';
 import { BoxStage, StageHint, type StageBox } from './BoxStage';
 import { BarSelect } from './OptionsBar';
 import { ToolbarButton } from './parts';
+import type { Deliver } from './OpenFilesIn';
 import { type PageSize, PdfEditorShell, usePdfEditor } from './PdfEditorShell';
 import { PageCanvas } from './PdfParts';
 import { PENS, SignaturePad, SignaturePicture, type Signature } from './SignaturePad';
@@ -79,7 +80,7 @@ export function PdfSigner({ name }: { name: string }) {
     change([...items, ...others]);
     editor.setSaid('The same box is on every page now.');
   }
-  const save = () =>
+  const save = (deliver?: Deliver) =>
     editor.save(
       () =>
         Promise.resolve({
@@ -94,6 +95,7 @@ export function PdfSigner({ name }: { name: string }) {
             }),
         }),
       `${baseName(source?.name ?? '')}-signed.pdf`,
+      deliver,
     );
 
   const boxes = items
@@ -125,7 +127,7 @@ export function PdfSigner({ name }: { name: string }) {
       name={name}
       editor={editor}
       waitsFor={items.length === 0 ? 'nothing is on the pages yet' : null}
-      onSave={() => void save()}
+      onSave={(deliver) => void save(deliver)}
       controls={
         isDrawing ? (
           <SignaturePad
