@@ -34,6 +34,7 @@ export type FormFieldSpec =
       onChoose?: (values: FormValues) => FormValues;
     }
   | { type: 'zone'; id: string; label: string; default: string }
+  | { type: 'date'; id: string; label: string; default: string }
   | {
       type: 'number';
       id: string;
@@ -219,6 +220,24 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                   value={String(val)}
                   onChange={(value) => evaluate({ ...values, [field.id]: value })}
                 />
+              );
+            }
+            if (field.type === 'date') {
+              return (
+                <label
+                  key={field.id}
+                  htmlFor={`fc-${field.id}`}
+                  className="flex flex-col gap-xs text-label-md text-on-surface"
+                >
+                  <span className="text-on-surface-secondary">{field.label}</span>
+                  <input
+                    id={`fc-${field.id}`}
+                    type="date"
+                    className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
+                    value={String(val)}
+                    onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                  />
+                </label>
               );
             }
             if (field.type === 'select') {

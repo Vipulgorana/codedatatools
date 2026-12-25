@@ -72,3 +72,17 @@ test('css-gradient-generator: add a color and keep the middle colorful', async (
   await expect(workspace(page).locator('[data-css]')).toContainText('in oklch');
   await accessible(page);
 });
+
+for (const [id, expected] of [
+  ['random-number-generator', 'Number'],
+  ['age-calculator', 'Born on a'],
+  ['date-calculator', 'Days between'],
+  ['aspect-ratio-calculator', '16:9'],
+  ['hex-calculator', '0x104'],
+  ['time-zone-converter', 'UTC'],
+] as const)
+  test(`${id}: shows a result on load`, async ({ page }) => {
+    await page.goto(`/${id}`);
+    await expect(workspace(page)).toContainText(expected);
+    await accessible(page);
+  });

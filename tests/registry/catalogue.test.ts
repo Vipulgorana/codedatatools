@@ -111,6 +111,7 @@ const EXPECTED: Record<string, string[]> = {
     'Redact PDF',
   ],
   'generator-tools': [
+    'Random Number Generator',
     'Discord Timestamp Generator',
     'Bcrypt Generator',
     'UUID Generator',
@@ -130,6 +131,11 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'yaml-tools': ['YAML Validator', 'YAML Formatter', 'YAML to JSON'],
   'developer-tools': [
+    'Age Calculator',
+    'Date Calculator',
+    'Aspect Ratio Calculator',
+    'Hex and Binary Calculator',
+    'Time Zone Converter',
     'Roman Numeral Converter',
     'Data Size Converter',
     'ASCII Table',

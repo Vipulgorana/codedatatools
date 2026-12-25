@@ -14,6 +14,14 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'time-zone-converter': () => import('./TimeZoneConverter').then((m) => m.TimeZoneConverter),
+  'hex-calculator': () => import('./HexCalculator').then((m) => m.HexCalculator),
+  'aspect-ratio-calculator': () =>
+    import('./AspectRatioCalculator').then((m) => m.AspectRatioCalculator),
+  'date-calculator': () => import('./DateCalculator').then((m) => m.DateCalculator),
+  'age-calculator': () => import('./AgeCalculator').then((m) => m.AgeCalculator),
+  'random-number-generator': () =>
+    import('./RandomNumberGenerator').then((m) => m.RandomNumberGenerator),
   'json-minifier': () => import('./JsonMinifier').then((m) => m.JsonMinifier),
   'json-formatter': () => import('./JsonFormatter').then((m) => m.JsonFormatter),
   'json-validator': () => import('./JsonValidator').then((m) => m.JsonValidator),
