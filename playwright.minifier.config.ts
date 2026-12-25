@@ -3,7 +3,13 @@ import workspace from './playwright.workspace.config';
 export default defineConfig({
   ...workspace,
   testDir: 'tests/e2e-minifier',
-  use: { ...workspace.use, baseURL: 'https://localhost:8791', ignoreHTTPSErrors: true },
+  // Browsers start no service worker behind a test certificate; offline.spec.ts covers it over HTTP.
+  use: {
+    ...workspace.use,
+    baseURL: 'https://localhost:8791',
+    ignoreHTTPSErrors: true,
+    serviceWorkers: 'block',
+  },
   webServer: {
     command:
       'node node_modules/wrangler/bin/wrangler.js dev --config wrangler.fixtures.jsonc --port 8791 --local-protocol https --log-level warn',

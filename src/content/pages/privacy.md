@@ -67,7 +67,7 @@ The button below removes everything at once. Clearing the site data for codedata
 
 <div data-stored-here hidden></div>
 
-We don't use session storage, IndexedDB, Cache Storage or a service worker. Your browser may still cache the site's own files, as it does for any website.
+So that tools also open without a connection, a service worker keeps copies of the pages you opened, with their scripts and fonts, in your browser's Cache Storage. It never keeps what you type or open in a tool, and the button above deletes the copies. We don't use session storage or IndexedDB. Your browser may still cache the site's own files, as it does for any website.
 
 ## What Cloudflare sees
 

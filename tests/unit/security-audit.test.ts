@@ -199,6 +199,7 @@ describe('Prompt 20 — privacy', () => {
       .sort();
     expect(writers).toEqual([
       'src/client/analytics.ts', // deletes the analytics cookies (ADR-066)
+      'src/client/offline.ts', // reads and deletes the kept pages; public/sw.js writes them (ADR-104)
       'src/islands/workspace/JsonDiff.tsx',
       'src/islands/workspace/JsonSchemaValidator.tsx',
       'src/islands/workspace/JwtDecoder.tsx',

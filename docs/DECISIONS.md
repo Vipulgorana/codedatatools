@@ -1058,3 +1058,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. The box needs JavaScript and is hidden without it.
 
 **Consequences.** A new tool that should appear here is added to `FITTING`. Texts above 10 MB are opened in the tool itself.
+
+## ADR-104 Tools work without a connection — Accepted (founder, 2026-12-25)
+
+**Context.** Every tool runs in the browser, yet without a connection its page did not open. A PWA was out of scope for v1.
+
+**Decision.**
+
+1. `public/sw.js` keeps the site's own files that a visitor opened: pages in `cdt-pages`, scripts, fonts and icons in `cdt-files`. No package, no build step.
+2. Pages and the search index come from the network first and from the copy only when that fails, so nobody stays on an old version. Files with a hash or version in the address come from the copy first.
+3. Only what was used is kept. Keeping the whole site would download 38 MB.
+4. Addresses are kept without the part after "?". What a visitor types or opens is never part of a request, so the worker cannot see it. Requests to other hosts are left alone.
+5. `/offline` appears for a page that was never opened and links to the tools that were. It is not indexed and not in the sitemap.
+6. `site.webmanifest` lets browsers offer to install the site. The site itself shows no install prompt.
+7. "Clear stored data" on the Privacy page also deletes the copies.
+
+**Consequences.** A tool that was opened but never used can lack a part that loads on first use. At most 200 pages and 500 files are kept; the oldest go first. HTML stays on the device after a tool is renamed or removed, but is seen only offline.

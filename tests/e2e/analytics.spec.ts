@@ -46,6 +46,8 @@ const test = base.extend<{ country: string; outside: string[] }>({
         return route.fulfill({ response, body });
       });
       await use(outside);
+      // The page may still be keeping files for offline use (ADR-104) when a test ends.
+      await context.unrouteAll({ behavior: 'ignoreErrors' });
     },
     { auto: true }, // without it a test would reach the live site
   ],
