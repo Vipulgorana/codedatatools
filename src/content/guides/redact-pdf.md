@@ -3,13 +3,13 @@ title: 'A black box in a PDF does not remove the text'
 description: We covered an account number in a PDF with a black box and copied it out again. See which methods really remove text and how to check a file before sending.
 topic: pdf
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-25
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [pdf-to-text, pdf-to-jpg, images-to-pdf, organize-pdf, edit-pdf-metadata]
+relatedToolIds: [redact-pdf, crop-pdf, pdf-to-text, pdf-to-jpg, images-to-pdf, organize-pdf, edit-pdf-metadata]
 ---
 
 Drawing a black rectangle over a line hides it from the eye only. The text is still in the file, and anyone can select it, copy it and paste it into an editor. To remove it for good, delete it in the original document, use a real redaction function, or turn the page into a picture.
@@ -38,7 +38,7 @@ Other ways of hiding text did no better:
 
 Flattening a PDF does not help either. It draws a box that was a comment into the page, and the text stays below it.
 
-Cropping surprises many people. It only changes the part of the page that a viewer shows, and the rest stays in the file. The crop can be undone.
+Cropping surprises many people, and that includes our own [Crop PDF](/crop-pdf). It only changes the part of the page that a viewer shows, and the rest stays in the file. The crop can be undone.
 
 ## What works
 
@@ -46,14 +46,11 @@ Cropping surprises many people. It only changes the part of the page that a view
 
 **Use a redaction tool.** Adobe Acrobat Pro has one, and so do some other PDF editors. You mark the places first and then have to select **Apply**. Until you do, the marks are only boxes again.
 
-**Turn the page into a picture.** This needs no special program:
+**Turn the page into a picture.** Then there is no text left under the box. [Redact PDF](/redact-pdf) does this in your browser: you draw the boxes, or type a name or number to cover it everywhere, and each page with a box is saved as an image at 200 dpi. The other pages stay as they are.
 
-1. Cover the text with a box in any editor that can draw on a PDF, and save.
-2. Save the pages as images with [PDF to JPG](/pdf-to-jpg). At 150 dpi they are easy to read, and 300 dpi is better for printing.
-3. Look at the images. The box must be fully black and larger than the text.
-4. Put the images together with [Images to PDF](/images-to-pdf).
+We covered the account number in our statement this way. `pdftotext` then printed nothing from the first page, neither the number nor the name, and the second page came out as before.
 
-The price is that nobody can search or copy any text on these pages, and a screen reader can't read them. Do this only with the pages that need it, and add the others back with [Organize PDF](/organize-pdf).
+The price is that nobody can search or copy any text on a redacted page, and a screen reader can't read it. Look at every page before you download. A box must be larger than the text, and a number that stands in two places needs two boxes.
 
 Use a solid box and not a blur. Blurred or pixelated numbers can sometimes be worked out, because there are only ten digits to compare them with.
 
