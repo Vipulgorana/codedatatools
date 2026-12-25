@@ -10,6 +10,7 @@ import { convertCase } from '../../src/engines/case-convert';
 import { engine as convertCurl } from '../../src/engines/curl-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
+import { layoutSheet, PAPERS, planSheets } from '../../src/engines/pdf-sheet';
 import { engine as formatHtml } from '../../src/engines/html-format';
 import { engine as formatSql } from '../../src/engines/sql-format';
 import { engine as minifySql } from '../../src/engines/sql-minify';
@@ -1093,5 +1094,36 @@ describe('line-endings-crlf-lf', () => {
     const same = diffText(JSON.stringify({ left: 'a\r\nb\r\n', right: 'a\nb\n' }), undefined, ctx);
     expect(same.ok).toBe(true);
     expect(same.output).not.toMatch(/^[-+]/m);
+  });
+});
+
+describe('print-pdf-booklet', () => {
+  it('lists the order and the sizes that the tool makes', async () => {
+    const body = await guide('print-pdf-booklet');
+    const rows = body.split('\n').filter((line) => /^\| \d \| (Front|Back)/.test(line));
+    const cells = rows.map((row) => row.split('|').map((cell) => cell.trim()));
+    const order = (count: number) => planSheets(count, 'booklet').map((pages) => pages.join(', '));
+    expect(cells.map((row) => row[3]).filter(Boolean)).toEqual(order(8));
+    expect(cells.map((row) => row[4])).toEqual(order(12));
+    // Ten pages: the back cover and the page inside it stay empty.
+    expect(planSheets(10, 'booklet').slice(0, 2)).toEqual([
+      [0, 1],
+      [2, 0],
+    ]);
+    const sizes = [
+      ['a4', 'a4'],
+      ['letter', 'letter'],
+      ['a4', 'a3'],
+    ] as const;
+    for (const [from, paper] of sizes) {
+      const { width, height } = PAPERS[from];
+      const [cell] = layoutSheet(
+        { kind: 'booklet', paper, isDown: false },
+        { width, height },
+      ).cells;
+      const scale = Math.min((cell?.width ?? 0) / width, (cell?.height ?? 0) / height);
+      const points = Number((12 * scale).toFixed(1));
+      expect(body).toContain(`| ${Math.round(scale * 100)}% | ${points} pt |`);
+    }
   });
 });

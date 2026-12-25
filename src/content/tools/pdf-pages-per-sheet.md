@@ -45,7 +45,7 @@ faq:
     answer: Slides with large text, yes. A normal letter is too small at a quarter of its size, so stay with 2.
   - question: What happens when the pages have different sizes?
     answer: The layout follows the first page. Every other page is scaled until it fits into its place.
-relatedGuideIds: []
+relatedGuideIds: [print-pdf-booklet]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
