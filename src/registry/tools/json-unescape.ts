@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 8259 §7 — Strings and Unicode escapes',
+      title: 'RFC 8259 §7, Strings and Unicode escapes',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259#section-7',
     },
     {
-      title: 'RFC 8259 §8.2 — Unicode surrogate pairs in JSON',
+      title: 'RFC 8259 §8.2, Unicode surrogate pairs in JSON',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259#section-8.2',
     },
   ],

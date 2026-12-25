@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax',
+      title: 'RFC 3986, Uniform Resource Identifier (URI): Generic Syntax',
       url: 'https://www.rfc-editor.org/rfc/rfc3986',
     },
     {
-      title: 'MDN — encodeURIComponent() and encodeURI()',
+      title: 'MDN, encodeURIComponent() and encodeURI()',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent',
     },
   ],

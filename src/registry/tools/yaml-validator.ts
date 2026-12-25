@@ -42,7 +42,7 @@ export default {
       title: 'YAML Ain’t Markup Language (YAML™) Version 1.2.2',
       url: 'https://yaml.org/spec/1.2.2/',
     },
-    { title: 'YAML 1.1 — Boolean type', url: 'https://yaml.org/type/bool.html' },
-    { title: 'YAML 1.1 — Integer type', url: 'https://yaml.org/type/int.html' },
+    { title: 'YAML 1.1, Boolean type', url: 'https://yaml.org/type/bool.html' },
+    { title: 'YAML 1.1, Integer type', url: 'https://yaml.org/type/int.html' },
   ],
 } satisfies ToolDefinition;

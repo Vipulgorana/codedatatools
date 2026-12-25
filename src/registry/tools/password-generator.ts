@@ -32,15 +32,15 @@ export default {
   },
   references: [
     {
-      title: 'EFF — Word lists for random passphrases (CC BY 3.0 US)',
+      title: 'EFF, Word lists for random passphrases (CC BY 3.0 US)',
       url: 'https://www.eff.org/dice',
     },
     {
-      title: 'MDN — Crypto.getRandomValues()',
+      title: 'MDN, Crypto.getRandomValues()',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues',
     },
     {
-      title: 'NIST SP 800-63B-4 — Digital Identity Guidelines (Passwords)',
+      title: 'NIST SP 800-63B-4, Digital Identity Guidelines (Passwords)',
       url: 'https://pages.nist.gov/800-63-4/sp800-63b.html',
     },
   ],

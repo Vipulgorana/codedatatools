@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'ECMA-376 — Office Open XML file formats',
+      title: 'ECMA-376, Office Open XML file formats',
       url: 'https://ecma-international.org/publications-and-standards/standards/ecma-376/',
     },
     {
-      title: 'RFC 4180 — Common Format and MIME Type for Comma-Separated Values (CSV) Files',
+      title: 'RFC 4180, Common Format and MIME Type for Comma-Separated Values (CSV) Files',
       url: 'https://datatracker.ietf.org/doc/html/rfc4180',
     },
   ],

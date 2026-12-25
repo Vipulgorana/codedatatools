@@ -40,11 +40,11 @@ export default {
   },
   references: [
     {
-      title: 'CIPA DC-008 — Exif version 3.0',
+      title: 'CIPA DC-008, Exif version 3.0',
       url: 'https://www.cipa.jp/std/documents/download_e.html?DC-008-Translation-2023-E',
     },
     {
-      title: 'W3C — Portable Network Graphics (PNG) Specification',
+      title: 'W3C, Portable Network Graphics (PNG) Specification',
       url: 'https://www.w3.org/TR/png-3/',
     },
   ],

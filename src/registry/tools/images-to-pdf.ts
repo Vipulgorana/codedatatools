@@ -41,11 +41,11 @@ export default {
   },
   references: [
     {
-      title: 'PDF Association — ISO 32000-2 (PDF 2.0)',
+      title: 'PDF Association, ISO 32000-2 (PDF 2.0)',
       url: 'https://pdfa.org/resource/iso-32000-2/',
     },
     {
-      title: 'MDN — CompressionStream',
+      title: 'MDN, CompressionStream',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream',
     },
   ],

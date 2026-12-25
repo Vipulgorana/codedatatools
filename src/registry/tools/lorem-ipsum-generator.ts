@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'Cicero — De finibus bonorum et malorum, Book 1 (Latin text)',
+      title: 'Cicero, De finibus bonorum et malorum, Book 1 (Latin text)',
       url: 'https://www.thelatinlibrary.com/cicero/fin1.shtml',
     },
     {
-      title: 'HTML Standard — The p element',
+      title: 'HTML Standard, The p element',
       url: 'https://html.spec.whatwg.org/multipage/grouping-content.html#the-p-element',
     },
   ],

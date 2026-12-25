@@ -31,7 +31,7 @@ export default {
   },
   references: [
     {
-      title: 'WHATWG HTML Living Standard — Named character references',
+      title: 'WHATWG HTML Living Standard, Named character references',
       url: 'https://html.spec.whatwg.org/multipage/named-characters.html',
     },
     {

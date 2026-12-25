@@ -37,11 +37,11 @@ export default {
   },
   references: [
     {
-      title: 'WHATWG HTML Living Standard — The iframe element: sandbox and srcdoc',
+      title: 'WHATWG HTML Living Standard, The iframe element: sandbox and srcdoc',
       url: 'https://html.spec.whatwg.org/multipage/iframe-embed-object.html#the-iframe-element',
     },
     {
-      title: 'W3C — Content Security Policy Level 3',
+      title: 'W3C, Content Security Policy Level 3',
       url: 'https://www.w3.org/TR/CSP3/',
     },
   ],

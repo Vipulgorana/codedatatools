@@ -40,7 +40,7 @@ export default {
   },
   references: [
     {
-      title: 'PDF Association — ISO 32000-2 (PDF 2.0)',
+      title: 'PDF Association, ISO 32000-2 (PDF 2.0)',
       url: 'https://pdfa.org/resource/iso-32000-2/',
     },
     { title: 'PDF.js, the PDF reader of Firefox', url: 'https://mozilla.github.io/pdf.js/' },

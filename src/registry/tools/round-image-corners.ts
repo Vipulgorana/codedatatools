@@ -39,11 +39,11 @@ export default {
   },
   references: [
     {
-      title: 'HTML Standard — Drawing images to the canvas',
+      title: 'HTML Standard, Drawing images to the canvas',
       url: 'https://html.spec.whatwg.org/multipage/canvas.html#drawing-images',
     },
     {
-      title: 'W3C — Portable Network Graphics (PNG) Specification',
+      title: 'W3C, Portable Network Graphics (PNG) Specification',
       url: 'https://www.w3.org/TR/png-3/',
     },
   ],

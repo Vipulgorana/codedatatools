@@ -31,15 +31,15 @@ export default {
   },
   references: [
     {
-      title: 'DENSO WAVE — Error correction feature of QR Code',
+      title: 'DENSO WAVE, Error correction feature of QR Code',
       url: 'https://www.qrcode.com/en/about/error_correction.html',
     },
     {
-      title: 'ISO/IEC 18004 — QR code bar code symbology specification',
+      title: 'ISO/IEC 18004, QR code bar code symbology specification',
       url: 'https://www.iso.org/standard/83389.html',
     },
     {
-      title: 'ZXing — Barcode contents, including Wi-Fi',
+      title: 'ZXing, Barcode contents, including Wi-Fi',
       url: 'https://github.com/zxing/zxing/wiki/Barcode-Contents',
     },
   ],

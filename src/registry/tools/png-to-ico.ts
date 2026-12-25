@@ -39,11 +39,11 @@ export default {
   },
   references: [
     {
-      title: 'Microsoft — The format of icon resources',
+      title: 'Microsoft, The format of icon resources',
       url: 'https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10)',
     },
     {
-      title: 'HTML Standard — Link type "icon"',
+      title: 'HTML Standard, Link type "icon"',
       url: 'https://html.spec.whatwg.org/multipage/links.html#rel-icon',
     },
   ],

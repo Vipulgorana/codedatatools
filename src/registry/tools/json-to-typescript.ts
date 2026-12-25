@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'TypeScript Handbook — Everyday Types and Interfaces',
+      title: 'TypeScript Handbook, Everyday Types and Interfaces',
       url: 'https://www.typescriptlang.org/docs/handbook/2/everyday-types.html',
     },
     {
-      title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
+      title: 'RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259',
     },
   ],

@@ -87,6 +87,8 @@ export interface FormConvertOutput {
 export interface FormConvertError {
   ok: false;
   message: string;
+  /** Say nothing until the button is used: an empty field on a fresh page is not a mistake. */
+  quiet?: boolean;
 }
 
 export interface FormConvertConfig {
@@ -126,6 +128,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyNote, setCopyNote] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [selection, setSelection] = useState<Handover['selection']>();
 
   const selectionField = config.selectionField;
@@ -183,6 +186,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
         className="flex flex-col gap-md rounded-md border border-border bg-surface-secondary p-md"
         onSubmit={(e) => {
           e.preventDefault();
+          setAsked(true);
           evaluate(values);
         }}
       >
@@ -388,7 +392,9 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
         message={output.ok ? (copyNote ?? ['Valid', output.info].filter(Boolean).join('. ')) : ''}
       />
       {!output.ok ? (
-        <Message tone="error" role="alert" title={output.message} />
+        output.quiet && !asked ? null : (
+          <Message tone="error" role="alert" title={output.message} />
+        )
       ) : (
         <div className="flex flex-col gap-md" data-panel="output">
           {output.info && <Message tone={output.infoTone ?? 'info'} title={output.info} />}

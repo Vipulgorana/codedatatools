@@ -31,11 +31,11 @@ export default {
   },
   references: [
     {
-      title: 'YAML 1.2.2 — Ain’t Markup Language Specification',
+      title: 'YAML 1.2.2, Ain’t Markup Language Specification',
       url: 'https://yaml.org/spec/1.2.2/',
     },
     {
-      title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
+      title: 'RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259',
     },
   ],

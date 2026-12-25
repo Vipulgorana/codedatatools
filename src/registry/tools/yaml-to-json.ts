@@ -35,7 +35,7 @@ export default {
       url: 'https://yaml.org/spec/1.2.2/#103-core-schema',
     },
     {
-      title: 'IETF RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format',
+      title: 'IETF RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc8259',
     },
   ],

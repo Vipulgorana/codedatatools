@@ -30,7 +30,7 @@ export default {
       'Convert SVG code or an .svg file to PNG in your browser. Set the width or height in pixels, keep the background transparent or fill it, then download.',
   },
   references: [
-    { title: 'W3C — Portable Network Graphics (PNG)', url: 'https://www.w3.org/TR/png-3/' },
+    { title: 'W3C, Portable Network Graphics (PNG)', url: 'https://www.w3.org/TR/png-3/' },
     {
       title: 'HTMLCanvasElement: toBlob() (MDN Web Docs)',
       url: 'https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob',

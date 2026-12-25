@@ -43,7 +43,7 @@ export default {
       url: 'https://www.w3.org/TR/SVG2/',
     },
     {
-      title: 'RFC 4180 — Common Format and MIME Type for Comma-Separated Values (CSV) Files',
+      title: 'RFC 4180, Common Format and MIME Type for Comma-Separated Values (CSV) Files',
       url: 'https://datatracker.ietf.org/doc/html/rfc4180',
     },
   ],

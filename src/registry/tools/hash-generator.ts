@@ -32,15 +32,15 @@ export default {
   },
   references: [
     {
-      title: 'NIST FIPS 180-4 — Secure Hash Standard (SHA-1 and SHA-2)',
+      title: 'NIST FIPS 180-4, Secure Hash Standard (SHA-1 and SHA-2)',
       url: 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final',
     },
     {
-      title: 'RFC 1321 — The MD5 Message-Digest Algorithm',
+      title: 'RFC 1321, The MD5 Message-Digest Algorithm',
       url: 'https://datatracker.ietf.org/doc/html/rfc1321',
     },
     {
-      title: 'RFC 6151 — Updated Security Considerations for MD5',
+      title: 'RFC 6151, Updated Security Considerations for MD5',
       url: 'https://datatracker.ietf.org/doc/html/rfc6151',
     },
   ],

@@ -183,6 +183,7 @@ export function PdfSplitter({ name }: { name: string }) {
           />
           <ToolbarButton
             variant="secondary"
+            iconOnPhone
             icon="download"
             disabled={parts.length === 0 || busy}
             reason={busy ? 'the files are being made' : view ? 'no page chosen yet' : 'no file yet'}

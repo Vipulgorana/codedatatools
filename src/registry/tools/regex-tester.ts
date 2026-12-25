@@ -34,7 +34,7 @@ export default {
       url: 'https://tc39.es/ecma262/multipage/text-processing.html#sec-regexp-regular-expression-objects',
     },
     {
-      title: 'MDN Web Docs — Regular expressions in JavaScript',
+      title: 'MDN Web Docs, Regular expressions in JavaScript',
       url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions',
     },
   ],

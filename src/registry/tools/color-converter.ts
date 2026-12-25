@@ -44,11 +44,11 @@ export default {
       'Type or pick a color and copy it as HEX, RGB, RGBA, HSL or OKLCH, with its alpha value. The WCAG contrast ratio against any background is shown too.',
   },
   references: [
-    { title: 'W3C — CSS Color Module Level 4', url: 'https://www.w3.org/TR/css-color-4/' },
+    { title: 'W3C, CSS Color Module Level 4', url: 'https://www.w3.org/TR/css-color-4/' },
     {
-      title: 'WCAG 2.2 — Contrast (Minimum)',
+      title: 'WCAG 2.2, Contrast (Minimum)',
       url: 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html',
     },
-    { title: 'Björn Ottosson — OKLab', url: 'https://bottosson.github.io/posts/oklab/' },
+    { title: 'Björn Ottosson, OKLab', url: 'https://bottosson.github.io/posts/oklab/' },
   ],
 } satisfies ToolDefinition;

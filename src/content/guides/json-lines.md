@@ -43,7 +43,7 @@ with open("events.jsonl", encoding="utf-8") as file:
 
 Not space. It saves memory, as long as you don't load everything. We wrote 500,000 events, about 70 MB, in both forms and counted the purchases with Node.js 22:
 
-| | JSON array | JSON Lines |
+| Task | JSON array | JSON Lines |
 | --- | --- | --- |
 | File size | 70.0 MB | 69.5 MB |
 | With gzip | 4.4 MB | 4.3 MB |

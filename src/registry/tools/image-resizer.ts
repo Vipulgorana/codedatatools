@@ -37,11 +37,11 @@ export default {
   },
   references: [
     {
-      title: 'HTML Standard — Drawing images to the canvas',
+      title: 'HTML Standard, Drawing images to the canvas',
       url: 'https://html.spec.whatwg.org/multipage/canvas.html#drawing-images',
     },
     {
-      title: 'MDN — Image file type and format guide',
+      title: 'MDN, Image file type and format guide',
       url: 'https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types',
     },
   ],

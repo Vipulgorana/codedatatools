@@ -38,9 +38,9 @@ export default {
   },
   references: [
     {
-      title: 'HTML Standard — getImageData()',
+      title: 'HTML Standard, getImageData()',
       url: 'https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-getimagedata-dev',
     },
-    { title: 'W3C — CSS Color Module Level 4', url: 'https://www.w3.org/TR/css-color-4/' },
+    { title: 'W3C, CSS Color Module Level 4', url: 'https://www.w3.org/TR/css-color-4/' },
   ],
 } satisfies ToolDefinition;

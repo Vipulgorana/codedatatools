@@ -37,11 +37,11 @@ export default {
   },
   references: [
     {
-      title: 'RFC 9535 — JSONPath: Query Expressions for JSON',
+      title: 'RFC 9535, JSONPath: Query Expressions for JSON',
       url: 'https://datatracker.ietf.org/doc/html/rfc9535',
     },
     {
-      title: 'RFC 9485 — I-Regexp: An Interoperable Regular Expression Format',
+      title: 'RFC 9485, I-Regexp: An Interoperable Regular Expression Format',
       url: 'https://datatracker.ietf.org/doc/html/rfc9485',
     },
   ],

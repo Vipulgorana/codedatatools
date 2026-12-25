@@ -41,7 +41,7 @@ export default {
   },
   references: [
     {
-      title: 'PDF Association — ISO 32000-2 (PDF 2.0)',
+      title: 'PDF Association, ISO 32000-2 (PDF 2.0)',
       url: 'https://pdfa.org/resource/iso-32000-2/',
     },
     { title: 'ITU-T T.81: JPEG', url: 'https://www.w3.org/Graphics/JPEG/itu-t81.pdf' },

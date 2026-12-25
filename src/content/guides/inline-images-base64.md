@@ -46,7 +46,7 @@ So don't use Base64 for an SVG if you can choose. In HTML, paste the `<svg>` ele
 
 We loaded a page with the twelve photos in Chrome, slowed down to 1.6 Mbit/s with a delay of 150 ms, over HTTP/2. These are the times until the page was complete, and the data that was transferred:
 
-| | Image files | Base64 in the HTML |
+| What you compare | Image files | Base64 in the HTML |
 | --- | --- | --- |
 | First visit | 0.69 s, 61 KB | 0.42 s, 54 KB |
 | Second visit | 0.17 s, 0.2 KB | 0.42 s, 54 KB |

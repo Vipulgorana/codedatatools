@@ -40,11 +40,11 @@ export default {
   },
   references: [
     {
-      title: 'W3C — Portable Network Graphics (PNG) Specification',
+      title: 'W3C, Portable Network Graphics (PNG) Specification',
       url: 'https://www.w3.org/TR/png-3/',
     },
     {
-      title: 'ITU-T T.871 — JPEG File Interchange Format (JFIF)',
+      title: 'ITU-T T.871, JPEG File Interchange Format (JFIF)',
       url: 'https://www.itu.int/rec/T-REC-T.871',
     },
   ],
