@@ -84,7 +84,7 @@ faq:
     answer: 'The tags are for encoding/json. For YAML add a tag such as yaml:"order_id" next to the json one.'
   - question: 'Does it work with unknown fields?'
     answer: 'Yes. encoding/json skips fields that the struct doesn''t have, so you can delete the ones you don''t need.'
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

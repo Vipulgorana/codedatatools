@@ -1127,3 +1127,15 @@ describe('print-pdf-booklet', () => {
     }
   });
 });
+
+describe('bcrypt-72-bytes', () => {
+  // The libraries and the times were tested on one server.
+  it('counts bytes rightly', async () => {
+    const body = await guide('bcrypt-72-bytes');
+    const bytes = (text: string) => new TextEncoder().encode(text).length;
+    expect(['a', 'ü', '密', '😀'].map(bytes)).toEqual([1, 2, 3, 4]);
+    expect(bytes('👩‍👩‍👧')).toBe(18);
+    expect(body).toContain('A family emoji made of three people takes 18, so four of them');
+    expect(btoa('x'.repeat(48))).toHaveLength(64); // SHA-384 has 48 bytes
+  });
+});

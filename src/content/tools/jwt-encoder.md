@@ -92,7 +92,7 @@ faq:
     answer: 'No, only with a shared secret. RS256 and ES256 need a private key, which should stay on your server.'
   - question: 'Can somebody read my payload?'
     answer: 'Yes. The payload is not encrypted. Paste a token into the JWT Decoder to see it. Don''t put passwords into it.'
-relatedGuideIds: []
+relatedGuideIds: [jwt-base64url]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

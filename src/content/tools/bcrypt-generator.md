@@ -53,7 +53,7 @@ faq:
     answer: 'They are versions of the same method. $2b$ is the current one, and PHP and Apache write $2y$. For normal passwords the result is identical, so you can swap the prefix if a program insists on one.'
   - question: 'Can a bcrypt hash be decrypted?'
     answer: 'No. The only way is to try passwords. That is quick for 123456 and hopeless for a long random one.'
-relatedGuideIds: []
+relatedGuideIds: [bcrypt-72-bytes]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

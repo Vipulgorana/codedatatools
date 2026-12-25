@@ -44,7 +44,7 @@ faq:
     answer: 'In code, yes. Direction marks can make a line look different from what the compiler reads. The attack is known as Trojan Source, and many editors warn about it now.'
   - question: 'Are tabs and line breaks reported?'
     answer: 'No. They are normal in a text and stay as they are.'
-relatedGuideIds: []
+relatedGuideIds: [invisible-characters]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
