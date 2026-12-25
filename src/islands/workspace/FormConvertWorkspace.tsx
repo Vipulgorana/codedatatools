@@ -7,8 +7,17 @@ import { useState, type ReactNode } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
+import type { Handover } from '../../workspace/handover';
 import { Icon } from './Icon';
-import { Announcer, Message, ResetButton, ToolbarButton, WorkspaceFooter } from './parts';
+import { useHandover } from './hooks';
+import {
+  Announcer,
+  Message,
+  ResetButton,
+  SelectionNote,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 import { Select } from './OptionsBar';
 import { TimeZoneField } from './TimeZoneField';
 
@@ -87,6 +96,8 @@ export interface FormConvertConfig {
   resultHeading: string;
   downloadName: string;
   fields: readonly FormFieldSpec[];
+  /** The field that takes a text selected on another page (ADR-100). */
+  selectionField?: string;
   convert: (values: FormValues) => FormConvertOutput | FormConvertError;
   /** Extra controls between the fields and the buttons. `set` changes fields like typing does. */
   extra?: (values: FormValues, set: (patch: FormValues) => void) => ReactNode;
@@ -115,6 +126,20 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyNote, setCopyNote] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [selection, setSelection] = useState<Handover['selection']>();
+
+  const selectionField = config.selectionField;
+  const focusSelectionField = () =>
+    selectionField && document.getElementById(`fc-${selectionField}`)?.focus();
+  useHandover({
+    getTexts: () => [],
+    receive: ({ texts, selection: origin }) => {
+      if (!selectionField || !origin) return;
+      evaluate({ ...values, [selectionField]: texts[0] ?? '' });
+      setSelection(origin);
+    },
+    run: () => focusSelectionField(),
+  });
 
   function evaluate(nextValues: FormValues) {
     setValues(nextValues);
@@ -161,6 +186,16 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
           evaluate(values);
         }}
       >
+        {selectionField && (
+          <SelectionNote
+            selection={selection}
+            isEmpty={values[selectionField] === ''}
+            onClear={() => {
+              evaluate({ ...values, [selectionField]: '' });
+              focusSelectionField();
+            }}
+          />
+        )}
         <div className="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3">
           {config.fields.map((field) => {
             const val = values[field.id] ?? field.default;

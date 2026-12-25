@@ -222,6 +222,10 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Open in** follows Copy and Download in the output toolbar: a menu with related tools first and Text Diff last. The editors keep their place on the screen while the tool changes.
 - The next tool says where the text came from. The main action has the focus, or the empty right editor in the diff tools.
 
+### 5.6e Browser extension [founder-approved mockups 2026-12-25, ADR-100]
+- **Popup**, 480×560 px: the search of §5.5 with a 52 px search row and a 44 px footer with the settings button. Settings are a page of at most 640 px, with lines between the sections. Both use the site's colours and are light by default.
+- **On the tool page**, one line above the editors says "Filled in from the text you selected." with Clear, or, with a warning icon, that the text could not be read. No box, because JWT Decoder already has one.
+
 ### 5.7 Tool workspace (mobile) [R screen 8]
 Header → breadcrumb → H1 + favorite → action row (Minify JSON, Copy, Download) → Input/Output tabs → Settings row (§5.6a) → editor with compact toolbar → stats → local note → ad (320×100 label) → related tools → full documentation (same as desktop, not shortened) → footer.
 Gaps vs. spec [I]: no line numbers, no error banner, no stale state, no processing state, menu button has no drawer, actions not pinned outside the virtual keyboard region (spec §8 requires pinning). [P] Use a sticky bottom action bar for Minify/Copy when an editor is focused; requires design confirmation.

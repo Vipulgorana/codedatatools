@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "cf:dev": "wrangler dev",
     "cf:dry-run": "wrangler deploy --dry-run",
+    "extension:build": "node scripts/build-extension.mjs",
     "check:live": "node scripts/check-live.mjs",
     "check:build": "node scripts/check-build.mjs",
     "brand:build": "node scripts/build-brand-assets.mjs",
@@ -38,6 +39,7 @@
     "test:e2e:encoding": "node scripts/build-fixtures.mjs && playwright test --config playwright.encoding.config.ts",
     "test:e2e:html-css": "node scripts/build-fixtures.mjs && playwright test --config playwright.html-css.config.ts",
     "test:e2e:generators-text": "node scripts/build-fixtures.mjs && playwright test --config playwright.generators-text.config.ts",
+    "test:e2e:extension": "node scripts/build-fixtures.mjs && SEARCH_INDEX=dist-fixtures/search-index.json node scripts/build-extension.mjs e2e && playwright test --config playwright.extension.config.ts",
     "test:e2e:yaml-advanced": "node scripts/build-fixtures.mjs && playwright test --config playwright.yaml-advanced.config.ts"
   },
   "dependencies": {

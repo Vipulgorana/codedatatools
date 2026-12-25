@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Extension settings – CodeDataTools</title>
+    <link rel="icon" href="icons/32.png" />
+    <script src="theme-init.js"></script>
+    <link rel="stylesheet" href="extension.css" />
+    <script type="module" src="js/extension/src/options.js"></script>
+  </head>
+  <body class="settings">
+    <main>
+      <div id="logo"></div>
+      <h1>Extension settings</h1>
+
+      <section aria-labelledby="menu-heading">
+        <h2 id="menu-heading">Right-click menu</h2>
+        <p>Choose what appears when you right-click selected text.</p>
+        <ul id="actions"></ul>
+      </section>
+
+      <section aria-labelledby="shortcut-heading">
+        <h2 id="shortcut-heading">Keyboard shortcut</h2>
+        <div class="row">
+          <span>Open search <span id="shortcut"></span></span>
+          <button id="change-shortcut" type="button" class="button">
+            Change in browser settings
+          </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="theme-heading">
+        <h2 id="theme-heading">Theme</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="theme-heading">
+          <label><input type="radio" name="theme" value="system" /><span>System</span></label>
+          <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="data-heading">
+        <h2 id="data-heading">Your data</h2>
+        <p>
+          Selected text goes from this extension to the tool page inside your browser. It is not
+          uploaded, saved or put in the page address.
+        </p>
+        <div class="row start">
+          <button id="forget" type="button" class="button">Clear recently used tools</button>
+          <a id="privacy" href="https://codedatatools.com/privacy">Privacy Policy</a>
+          <span id="forgotten" role="status"></span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

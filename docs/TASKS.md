@@ -289,3 +289,7 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Eight more PDF tools (Done, 2026-12-24):** Add Page Numbers, Watermark, Rotate, Flatten, Pages per Sheet, Edit Metadata, Extract Images, PDF to Text. Same ADR and section.
 - **Seven data visualization tools (Done, 2026-12-25):** Chart Maker, Pie Chart, Bar Graph and Line Graph Maker, Venn Diagram Maker, Word Cloud Generator, JSON Visualizer. New category `/chart-tools`. ADR-095 to ADR-097, `docs/TESTING.md §70`.
 - **Crop, Sign and Redact PDF (Done, 2026-12-25):** `BoxStage.tsx` draws, moves and resizes boxes with mouse, touch and keyboard.
+
+## Browser extension (branch `claude/project-thread-v22voa`)
+- **Built (2026-12-25):** right-click actions, search popup and settings, ADR-100, `docs/TESTING.md §75`.
+- **Open:** try it by hand in Chrome and Edge, a Privacy Policy section, developer accounts and store listings (founder), then the store IDs in `src/client/extension.ts`.

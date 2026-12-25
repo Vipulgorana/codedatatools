@@ -22,7 +22,7 @@ import { formatBytes, formatDuration, formatPercent } from '../../workspace/form
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { getTargets, openInTool, type OpenTarget } from '../../workspace/handover';
+import { getTargets, openInTool, type Handover, type OpenTarget } from '../../workspace/handover';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
@@ -33,6 +33,7 @@ import {
   focusMainAction,
   Message,
   PanelTabs,
+  SelectionNote,
   SplitSeparator,
   StaleBadge,
   StatusRegion,
@@ -328,16 +329,19 @@ export function ToolWorkspace<O>({
   const notify = (tone: Notice['tone'], text: string) => setNotice({ tone, text });
 
   const [targets] = useState(getTargets);
+  const [selection, setSelection] = useState<Handover['selection']>();
   useHandover({
     getTexts: () => [editorIn.current?.getText() ?? ''],
-    receive: ({ texts, from }) => {
+    receive: ({ texts, from, selection: origin }) => {
+      setSelection(origin);
       if (!texts[0]) return;
       editorIn.current?.setText(texts[0]);
       if (from) notify('info', `Loaded the result of ${from}.`);
     },
-    run: () => {
+    run: ({ selection: origin }) => {
       runNow();
-      focusMainAction();
+      if (origin === 'unread') editorIn.current?.focus();
+      else focusMainAction();
     },
   });
 
@@ -760,6 +764,15 @@ export function ToolWorkspace<O>({
         >
           {notice?.text}
         </div>
+        <SelectionNote
+          className="min-h-control px-md py-xs"
+          selection={selection}
+          isEmpty={state.isEmpty && !binaryFile}
+          onClear={() => {
+            editorIn.current?.setText('');
+            editorIn.current?.focus();
+          }}
+        />
 
         <PanelTabs
           active={tab}

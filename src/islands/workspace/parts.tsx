@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import type { Diagnostic } from '../../workspace/contracts';
+import type { Handover } from '../../workspace/handover';
 import type { IconName } from '../../icons/material-symbols';
 import {
   badgeTones,
@@ -89,6 +90,52 @@ export function Message(props: {
         {props.children && <div className="text-body-sm">{props.children}</div>}
       </div>
       {props.actions && <div className="flex flex-wrap items-center gap-sm">{props.actions}</div>}
+    </div>
+  );
+}
+
+/**
+ * Says where the text came from when the browser extension opened the page, or that it did not
+ * arrive (ADR-100). It goes away with the text, or as soon as there is one.
+ */
+export function SelectionNote(props: {
+  selection: Handover['selection'];
+  isEmpty: boolean;
+  onClear: () => void;
+  /** Space around the line where its parent has none. */
+  className?: string;
+}) {
+  const { selection, isEmpty, onClear } = props;
+  const filled = selection === 'filled' && !isEmpty;
+  const unread = selection === 'unread' && isEmpty;
+  return (
+    <div
+      role="status"
+      data-selection={filled ? 'filled' : unread ? 'unread' : undefined}
+      className={
+        filled || unread
+          ? `flex flex-wrap items-center gap-x-sm text-label-md text-on-surface-secondary ${props.className ?? ''}`
+          : 'sr-only'
+      }
+    >
+      {filled && (
+        <>
+          <span>Filled in from the text you selected.</span>
+          <button
+            type="button"
+            className="min-h-control cursor-pointer rounded-sm text-primary underline-offset-2 hover:underline"
+            onClick={onClear}
+          >
+            Clear
+          </button>
+        </>
+      )}
+      {unread && (
+        <>
+          <Icon name="warning" size={18} className="shrink-0 text-warning-fg" />
+          <span>The selected text could not be read. Copy it and paste it here.</span>
+        </>
+      )}
     </div>
   );
 }

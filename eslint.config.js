@@ -47,7 +47,16 @@ const imageElement = {
 };
 
 export default defineConfig(
-  { ignores: ['dist/', 'dist-fixtures/', '.astro/', '.wrangler/', 'node_modules/'] },
+  {
+    ignores: [
+      'dist/',
+      'dist-fixtures/',
+      'dist-extension/',
+      '.astro/',
+      '.wrangler/',
+      'node_modules/',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strict,
   astro.configs.recommended,

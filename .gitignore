@@ -29,3 +29,4 @@ playwright-report/
 tests/fixtures/generated/
 blob-report/
 dist-fixtures/
+dist-extension/

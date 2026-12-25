@@ -121,6 +121,13 @@ jobs:
         if: matrix.suite == 'workspace'
         run: pnpm exec playwright test --config playwright.workspace.config.ts
 
+      - name: Browser extension E2E (needs the full Chromium; the headless shell has no extensions)
+        if: matrix.suite == 'workspace'
+        run: |
+          pnpm exec playwright install --no-shell chromium
+          SEARCH_INDEX=dist-fixtures/search-index.json node scripts/build-extension.mjs e2e
+          pnpm exec playwright test --config playwright.extension.config.ts
+
       - name: Tool E2E (every group runs even if an earlier one fails)
         if: matrix.suite == 'tools'
         run: |

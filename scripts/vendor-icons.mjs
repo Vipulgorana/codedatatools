@@ -83,6 +83,7 @@ const ICONS = [
   'schedule',
   'schema',
   'search',
+  'settings',
   'share',
   'shuffle',
   'star',
