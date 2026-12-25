@@ -137,7 +137,9 @@ describe('metadata builders', () => {
       env: 'production',
     });
     expect(guide.ogType).toBe('article');
-    expect(serializeJsonLd(guide.jsonLd)).toMatch(/"TechArticle".*"dateModified":"2026-12-10"/);
+    expect(serializeJsonLd(guide.jsonLd)).toMatch(
+      /"TechArticle".*"dateModified":"2026-12-10T12:00:00\+00:00"/,
+    );
     expect(serializeJsonLd(homeSeo({ title: 'H', description: 'D', ready: true }).jsonLd)).toMatch(
       /"WebSite".*"Organization"/,
     );

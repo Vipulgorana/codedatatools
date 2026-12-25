@@ -16,6 +16,7 @@ const FORBIDDEN_LD =
   /"(aggregateRating|review|reviewRating)"|"@type":"(SoftwareApplication|WebApplication|FAQPage|HowTo|Review|AggregateRating|Person)"/;
 
 /** Properties this site always emits for each type (SEO.md §4). */
+const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
 const REQUIRED_LD = {
   WebSite: ['name', 'url'],
   Organization: ['name', 'url'],
@@ -234,8 +235,8 @@ export function checkSeo(files, ctx) {
         for (const key of REQUIRED_LD[node['@type']] ?? [])
           if (!node[key]) err(p.file, `JSON-LD ${node['@type']} lacks ${key}`);
         for (const key of ['datePublished', 'dateModified'])
-          if (node[key] !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(node[key]))
-            err(p.file, `JSON-LD ${key} is not a date: ${node[key]}`);
+          if (node[key] !== undefined && !DATE_TIME.test(node[key]))
+            err(p.file, `JSON-LD ${key} is not a date and time with a time zone: ${node[key]}`);
         if (
           ['CollectionPage', 'TechArticle'].includes(node['@type']) &&
           node.url !== p.canonicals[0]

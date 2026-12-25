@@ -58,6 +58,12 @@ export function collectionPage(name: string, path: string, itemPaths: readonly s
   };
 }
 
+/**
+ * Content holds calendar dates. Google asks for a time zone, so they are given as noon UTC,
+ * which is the same calendar day nearly everywhere.
+ */
+const dateTime = (date: string) => `${date}T12:00:00+00:00`;
+
 /** Guides: author is the organisation (no fabricated people); dates come from content. */
 export function techArticle(a: {
   headline: string;
@@ -74,8 +80,8 @@ export function techArticle(a: {
     description: a.description,
     url: absoluteUrl(a.path),
     image: a.image,
-    datePublished: a.datePublished,
-    dateModified: a.dateModified,
+    datePublished: dateTime(a.datePublished),
+    dateModified: dateTime(a.dateModified),
     author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
     publisher: organization(),
   };
