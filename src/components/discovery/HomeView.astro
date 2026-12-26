@@ -1,13 +1,14 @@
 ---
 /**
- * Homepage body (Stitch screens 1–3). Chosen tools with a picture, or those of the tab pressed above them (ADR-105)
- * → every tool as a text link under its category → four chosen guides (ADR-076).
+ * Homepage body (Stitch screens 1–3). Search and quick links (ADR-107) → chosen tools with a picture, or those of
+ * the tab pressed above them (ADR-105) → every tool under its category → four chosen guides (ADR-076).
  * With an empty catalogue an honest empty state replaces listings.
  */
 import type { Registry } from '../../registry/types';
 import { homeData } from '../../layout/discovery';
 import EmptyState from './EmptyState.astro';
 import GuideList, { type GuideSummary } from './GuideList.astro';
+import Icon from '../ui/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import TextLink from '../ui/TextLink.astro';
 import ToolPicture from '../ui/ToolPicture.astro';
@@ -39,27 +40,62 @@ const chosenGuides = guides.length
   : [];
 const tabClass =
   'inline-flex min-h-11 items-center border-b-3 border-transparent px-0.5 text-body-lg font-medium whitespace-nowrap text-on-surface-secondary hover:text-on-surface aria-[current=true]:border-on-surface aria-[current=true]:text-on-surface';
-const linkClass =
-  'inline-block rounded-sm py-0.5 underline-offset-2 hover:text-on-surface hover:underline pointer-coarse:py-1.5';
+const toolRowClass =
+  '-mx-sm flex min-h-10 items-center gap-md rounded-base px-sm py-xs text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface pointer-coarse:min-h-11';
 ---
 
 <section
-  class="flex flex-col pt-sm data-over:rounded-lg data-over:outline-2 data-over:outline-offset-8 data-over:outline-primary md:pt-lg"
+  class="flex flex-col pt-sm data-over:rounded-lg data-over:outline-2 data-over:outline-offset-8 data-over:outline-primary md:pt-xl"
   aria-labelledby="home-title"
   data-fit
   data-fitting={JSON.stringify(fittingTools(registry))}
 >
-  <h1 id="home-title" class="text-display-mobile md:text-display">
-    Free Online Developer Tools
-  </h1>
-  <p class="mt-md text-body-lg text-on-surface-secondary md:text-title-lg md:font-normal">
-    PDFs, photos, spreadsheets, JSON and code. Your files stay on your device.
-  </p>
+  <div class="flex flex-col items-center text-center">
+    <h1 id="home-title" class="text-display-mobile md:text-display">
+      Free Online Developer Tools
+    </h1>
+    <p class="mt-md text-body-lg text-on-surface-secondary md:text-title-lg md:font-normal">
+      PDFs, photos, spreadsheets, JSON and code. Your files stay on your device.
+    </p>
+    {data.total > 0 && (
+      <a
+        href="/tools"
+        data-search-open="all"
+        data-hero-search
+        class="mt-xl flex h-14 w-full max-w-[640px] items-center gap-md rounded-lg border border-border-input bg-surface px-lg text-left text-body-lg text-on-surface-muted shadow-[0_2px_10px_rgb(15_23_42/0.07)] hover:border-on-surface-muted md:h-16"
+      >
+        <Icon name="search" size={20} />
+        <span class="flex-1 truncate">Search {data.total} tools...</span>
+        <kbd
+          class="hidden rounded-sm border border-border bg-surface-secondary px-xs font-mono text-mono-sm lg:pointer-fine:inline"
+          data-shortcut-hint
+        >
+          ⌘K
+        </kbd>
+      </a>
+    )}
+    {data.quick.length > 0 && (
+      <nav aria-label="Quick access" class="cdt-scroll-row -mx-lg mt-lg self-stretch lg:-mx-xl">
+        <ul class="mx-auto flex w-max gap-sm px-lg py-xs lg:px-xl">
+          {data.quick.map((q) => (
+            <li>
+              <a
+                href={q.href}
+                class="inline-flex min-h-9 items-center rounded-full border border-border px-lg text-label-md whitespace-nowrap text-on-surface-secondary hover:border-on-surface-muted hover:bg-surface-secondary hover:text-on-surface pointer-coarse:min-h-11"
+              >
+                {q.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
   {data.picks.length > 0 && (
     <>
       <nav
         aria-label="Kinds of tools"
-        class="cdt-scroll-row -mx-lg mt-lg md:mt-xl lg:-mx-xl"
+        class="cdt-scroll-row -mx-lg mt-xl md:mt-2xl lg:-mx-xl"
         data-home-tabs
       >
         <ul class="mx-lg flex w-max min-w-[calc(100%-2*var(--spacing-lg))] gap-xl border-b border-border lg:mx-xl lg:min-w-[calc(100%-2*var(--spacing-xl))] lg:gap-[28px]">
@@ -78,7 +114,7 @@ const linkClass =
         </ul>
       </nav>
       <ul
-        class="mt-xl grid gap-x-xl gap-y-[22px] sm:grid-cols-2 md:mt-[34px] md:gap-y-[34px] lg:grid-cols-3 xl:grid-cols-4"
+        class="mt-lg grid gap-x-xl gap-y-xs sm:grid-cols-2 md:mt-xl md:gap-y-md lg:grid-cols-3 xl:grid-cols-4"
         data-home-tiles
         aria-label="Our picks"
       >
@@ -86,7 +122,7 @@ const linkClass =
           <li>
             <a
               href={`/${tool.slug}`}
-              class="group flex items-center gap-[14px] rounded-base md:gap-lg"
+              class="group -mx-md flex h-full items-center gap-[14px] rounded-lg p-md hover:bg-surface-secondary md:gap-lg"
               data-home-tile={tool.slug}
             >
               <ToolPicture slug={tool.slug} />
@@ -119,32 +155,42 @@ const linkClass =
   </EmptyState>
 ) : (
   <section
-    class="mt-lg flex flex-col gap-md border-t border-border pt-2xl"
+    class="mt-xl flex flex-col gap-lg border-t border-border pt-2xl"
     aria-labelledby="all-tools-title"
     id="categories"
   >
     <SectionHeading id="all-tools-title">All tools</SectionHeading>
-    <div class="columns-2 gap-x-md md:columns-3 md:gap-x-xl lg:columns-4 xl:columns-5">
+    <div class="border-t border-border">
       {data.groups.map(({ category, tools }) => (
-        <section class="break-inside-avoid pb-lg" data-home-category={category.id}>
-          <h3 class="text-title-md">
-            <a href={`/${category.id}`} class:list={[linkClass, 'text-on-surface']}>
-              {category.name}
-            </a>
-          </h3>
-          <ul class="text-body-sm text-on-surface-secondary">
-            {tools.map((t) => (
-              <li>
-                <a href={`/${t.slug}`} class={linkClass}>
-                  {t.name}
-                </a>
-                {import.meta.env.DEV && draftIds?.has(t.id) && (
-                  <span class="font-mono text-mono-sm text-on-surface-muted">Draft</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <details open class="group border-b border-border" data-home-category={category.id}>
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-md rounded-base hover:text-primary [&::-webkit-details-marker]:hidden">
+            <h3 class="text-title-lg">{category.name}</h3>
+            <span class="flex items-center gap-sm text-body-sm text-on-surface-muted">
+              {tools.length} {tools.length === 1 ? 'tool' : 'tools'}
+              <Icon name="keyboard_arrow_down" size={18} class="group-open:rotate-180" />
+            </span>
+          </summary>
+          <div class="pb-xl">
+            <ul class="grid gap-x-xl gap-y-xs text-body-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {tools.map((t) => (
+                <li>
+                  <a href={`/${t.slug}`} class={toolRowClass}>
+                    <ToolPicture slug={t.slug} size="sm" />
+                    {t.name}
+                    {import.meta.env.DEV && draftIds?.has(t.id) && (
+                      <span class="font-mono text-mono-sm text-on-surface-muted">Draft</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-sm">
+              <TextLink href={`/${category.id}`} variant="action" class="text-label-md">
+                About {category.name}
+              </TextLink>
+            </p>
+          </div>
+        </details>
       ))}
     </div>
   </section>
@@ -168,8 +214,10 @@ const linkClass =
 
 <script>
   import { initFit } from '../../client/fit';
+  import { initHomeSections } from '../../client/home-sections';
   import { initHomeTiles } from '../../client/home-tiles';
   const root = document.querySelector<HTMLElement>('[data-fit]');
   if (root) initFit(root);
   initHomeTiles();
+  initHomeSections();
 </script>

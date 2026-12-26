@@ -7,10 +7,16 @@ import pictures from '../../icons/tool-pictures.svg?url';
 
 interface Props {
   slug: string;
+  /** `sm` stands in front of a name in a list. */
+  size?: 'sm' | 'lg';
 }
-const { slug } = Astro.props;
+const { slug, size = 'lg' } = Astro.props;
 ---
 
-<svg aria-hidden="true" focusable="false" class="size-12 shrink-0 text-on-surface md:size-14">
+<svg
+  aria-hidden="true"
+  focusable="false"
+  class:list={['shrink-0 text-on-surface', size === 'sm' ? 'size-6' : 'size-12 md:size-14']}
+>
   <use href={`${pictures}#${slug}`}></use>
 </svg>

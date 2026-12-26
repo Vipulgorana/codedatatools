@@ -39,6 +39,15 @@ export const HOME_PICKS: readonly (readonly [id: string, line: string])[] = [
   ['color-converter', 'Switch between HEX, RGB and HSL.'],
 ];
 
+/** The short row under the search: a shortcut to what people come for, also hand-picked (ADR-107). */
+export const HOME_QUICK: readonly string[] = [
+  'json-formatter',
+  'image-compressor',
+  'merge-pdf',
+  'qr-code-generator',
+  'word-counter',
+];
+
 /** The tabs above them. Together they hold every category once. */
 export const HOME_TABS: readonly { label: string; categories: readonly string[] }[] = [
   { label: 'PDF', categories: ['pdf-tools'] },
@@ -76,6 +85,7 @@ export interface HomeData {
   total: number;
   picks: { tool: ToolDefinition; line: string }[];
   tabs: HomeTab[];
+  quick: { href: string; label: string }[];
   categories: CategorySummary[];
   /** Every published tool once, under its primary category. */
   groups: DirectoryGroup[];
@@ -102,6 +112,15 @@ export function homeData(reg: Registry): HomeData {
         },
       ];
     }),
+    quick: [
+      ...HOME_QUICK.flatMap((id) => {
+        const tool = published.find((t) => t.id === id);
+        return tool ? [{ href: `/${tool.slug}`, label: tool.name }] : [];
+      }),
+      ...groups
+        .filter((g) => g.category.id === 'pdf-tools')
+        .map((g) => ({ href: `/${g.category.id}`, label: g.category.name })),
+    ],
     categories: categorySummaries(reg),
     groups,
   };

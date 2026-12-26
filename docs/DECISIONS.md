@@ -1107,3 +1107,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Packed `.lottie` files, GIF and video export are left for later.
 
 **Consequences.** One more runtime package on one page. Animations with expressions can look different, and the page says so.
+
+## ADR-107 Search first on the homepage, and a lighter list of all tools — Accepted (founder, 2026-12-26)
+
+**Context.** The founder asked for the search to be prominent and centred, quick links under it, more refined rows, and a list of all tools that does not read like a sitemap.
+
+**Decision.**
+
+1. A large search sits under the subtitle. It opens the search dialog, and without JavaScript it links to the list of tools. The search of the header is hidden on the homepage until the large one has scrolled away. This replaces point 4 of ADR-105 as far as the field goes; dropped files and pasted text work as before.
+2. Six quick links (`HOME_QUICK` and the PDF category) stand under it. They are chosen by hand and are not called popular.
+3. Each category in the list of all tools is a disclosure with its count, small pictures and a link to its page. All are open in the HTML; a script closes them below 768 px. Every tool stays a link in the page.
+
+**Consequences.** The top of the homepage is centred, an exception to DESIGN.md §5.0 rule 1.

@@ -55,3 +55,32 @@ test('without the search index a tab opens the page of its category', async ({ p
   await tab(page, 'Images').click();
   await expect(page).toHaveURL(/\/image-tools$/);
 });
+
+test('the large search opens the palette, and the header takes over when it is gone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const header = page.locator('[data-header-search]');
+  await expect(header).toBeHidden();
+  await page.locator('[data-hero-search]').click();
+  await expect(page.getByRole('combobox', { name: 'Search tools' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-hero-search]')).toBeFocused();
+  await page.locator('#categories').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect(header).toBeVisible();
+});
+
+test('categories are open on a wide screen and closed on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const group = page.locator('[data-home-category="json-tools"]');
+  await expect(group.getByRole('link', { name: 'JSON Minifier' })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(group.getByRole('link', { name: 'JSON Minifier' })).toBeHidden();
+  await group.locator('summary').click();
+  await expect(group.getByRole('link', { name: 'JSON Minifier' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
