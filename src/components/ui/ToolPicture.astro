@@ -1,0 +1,16 @@
+---
+/**
+ * Picture of a tool, from the one file that `scripts/build-tool-pictures.mjs` draws (ADR-105).
+ * Always beside the tool's name, so it is hidden from screen readers.
+ */
+import pictures from '../../icons/tool-pictures.svg?url';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<svg aria-hidden="true" focusable="false" class="size-12 shrink-0 text-on-surface md:size-14">
+  <use href={`${pictures}#${slug}`}></use>
+</svg>

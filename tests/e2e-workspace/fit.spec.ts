@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-/** The search field of the homepage offers the tools that fit a file or a text (ADR-103). */
+/** The homepage offers the tools that fit a dropped file or a pasted text (ADR-103, ADR-105). */
 const HOME = '/';
 const fit = (page: Page) => page.locator('[data-fit]');
 const answer = (page: Page) => page.locator('#cdt-search [data-palette-results]');
@@ -30,10 +30,21 @@ const paste = (page: Page, text: string) =>
     );
   }, text);
 
+/** Drops the files on the page. */
 const choose = (page: Page, ...files: [string, Buffer][]) =>
-  fit(page)
-    .locator('input[type=file]')
-    .setInputFiles(files.map(([name, buffer]) => ({ name, mimeType: '', buffer })));
+  page.evaluate(
+    (all) => {
+      const data = new DataTransfer();
+      for (const [name, base64] of all)
+        data.items.add(new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], name));
+      document
+        .querySelector('main')
+        ?.dispatchEvent(
+          new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }),
+        );
+    },
+    files.map(([name, buffer]) => [name, buffer.toString('base64')] as const),
+  );
 
 /** All the text a person can see in the tool, with what stands in its fields. */
 const shown = (page: Page) =>
@@ -271,7 +282,7 @@ test('a lost connection is explained', async ({ page, context }) => {
 
 test('the search field takes a pasted text, and words stay a search', async ({ page }) => {
   await page.goto(HOME);
-  await fit(page).getByRole('link').click();
+  await page.locator('header [data-search-open="all"]:visible').click();
   const into = (text: string) =>
     search(page).evaluate((field, value) => {
       const data = new DataTransfer();
@@ -291,6 +302,7 @@ test('the search field takes a pasted text, and words stay a search', async ({ p
   await expect(page.getByRole('button', { name: 'Remove Pasted text' })).toHaveCount(0);
 
   await into('{"quokka": 7}');
+  await expect(answer(page)).toContainText('This looks like JSON.');
   await page.keyboard.type('xml');
   await expect(answer(page).getByRole('option').first()).toContainText('XML');
 
@@ -306,15 +318,13 @@ test('the search field takes a pasted text, and words stay a search', async ({ p
   await expect(answer(page)).toContainText('Recently used');
 });
 
-test('the button in the field chooses a file', async ({ page }) => {
+test('taking the file away leaves an empty search, and Escape returns to the header', async ({
+  page,
+}) => {
   await page.goto(HOME);
-  const chooser = page.waitForEvent('filechooser');
-  await fit(page).getByRole('button', { name: 'Choose a file' }).click();
-  await (
-    await chooser
-  ).setFiles({ name: 'people.csv', mimeType: '', buffer: Buffer.from('id,name\n1,Ana') });
+  await choose(page, ['people.csv', Buffer.from('id,name\n1,Ana')]);
   await page.getByRole('button', { name: 'Remove people.csv' }).click();
   await expect(search(page)).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(fit(page).getByRole('button', { name: 'Choose a file' })).toBeFocused();
+  await expect(page.locator('header [data-search-open="all"]:visible')).toBeFocused();
 });

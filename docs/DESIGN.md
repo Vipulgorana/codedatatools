@@ -36,7 +36,7 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 | 12 | JSON Minifier — "Ad-Free State" (canvas label) / "Ad-Unavailable State" (HTML title) | `node_17140102490084504978` | 1280×2710 | ad slot state=unavailable — **a component state, not a route or plan** |
 
 ## 2. Design principles [R]
-Technical minimalism: 1px structural borders, neutral surfaces, monospace workspaces, restrained mint brand accent, blue for interaction. **Explicitly excluded:** gradients, glassmorphism/backdrop blur, decorative illustrations, oversized heroes, colourful per-tool icons, repetitive promotional messaging.
+Technical minimalism: 1px structural borders, neutral surfaces, monospace workspaces, restrained mint brand accent, blue for interaction. **Explicitly excluded:** gradients, glassmorphism/backdrop blur, decorative illustrations, oversized heroes, repetitive promotional messaging.
 
 ## 3. Tokens
 
@@ -126,6 +126,14 @@ Add `--only <id or slug>` to the last two for one picture.
 
 If a picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
 
+### 3.9 Tool pictures [founder choice 2026-12-26, ADR-105]
+Every tool has a drawn picture, shown on the homepage only. `node scripts/build-tool-pictures.mjs` writes all of them into `src/icons/tool-pictures.svg`; `ToolPicture.astro` shows one at 56 px (48 px below 768 px).
+
+- A picture says what goes in and what comes out: a red sheet is a PDF, a green frame with hills a picture, blue braces JSON, an orange table CSV. Two sheets, the source pale and the result in front, are a conversion. A round sign in the corner adds an action (check, search, lock, turn).
+- Colours: PDF red, images green, JSON blue, tables orange, text and encoding purple, HTML and CSS pink, the rest teal. Black parts and gaps follow the theme. No gradients, no shadows, no outlines around the picture.
+- Letters are outlines from `design/tool-pictures/letters.json`, because a page's fonts do not reach an SVG file.
+- A new tool needs an entry in `PICTURES`; a unit test fails without it.
+
 ## 4. Layout & responsive behaviour
 
 | Item | Value | Tag |
@@ -150,7 +158,7 @@ Retrieved Stitch component sheets [R]: Badge (numeric, status, success, error, w
 The founder asked for one consistent design on all pages and for nothing that looks generated. These rules apply to every new page; mock-up details in §8a–8c that say otherwise are history.
 
 1. **One left edge.** Content starts where the header logo starts. Use `Container` without a width; limit running text with `max-w-article`. Never centre a narrow column.
-2. **Lists are rows.** Use `ToolList` and `GuideList`. No card grids, tiles, count badges or decorative icons.
+2. **Lists are rows.** Use `ToolList` and `GuideList`. No card grids, tiles, count badges or decorative icons. The homepage alone shows tools with their pictures (§3.9), without boxes.
 3. **Borders mark things you can use** (the workspace, a field, a code sample). Don't put text into a bordered box, and never a box into a box.
 4. **Every element needs a visitor who would miss it.** Don't add panels, chips, toggles, sort orders or repeated links because there is room.
 5. **Text beside, not after.** Related tools and guides go through `ToolDocumentation` or the guide layout, which put them into the aside. Don't build another "related" block.
@@ -189,7 +197,10 @@ Dialog max-width 672 px (`max-w-2xl`), top offset 64 px, `rounded-lg`, border-st
 Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, `aria-controls`, `aria-activedescendant`), focus trapped in dialog, returns focus to trigger on close, `aria-live` result count. Stitch HTML's `role="option"` on `<a>` without combobox wiring is not used as-is.
 "Recent searches" stores **query strings typed into the palette** — these are user input; [P] do **not** persist them in v1 (privacy: queries could contain pasted data). Show recently used *tools* instead. Needs design confirmation (RISKS.md D7).
 
-The homepage field also takes files and text [founder choice 2026-12-25, ADR-103]: a small "File" button stands inside it (only the icon below 640 px), and the field turns `primary-container` while a file is dragged over the page. In the dialog, the file name or "Pasted text" is a chip with a cross, followed by the usual rows.
+The homepage also takes a file dropped anywhere on it and a pasted text (ADR-103, ADR-105); an outline in `primary` appears around its first section while a file is dragged. In the dialog, the file name or "Pasted text" is a chip with a cross, followed by the usual rows. The homepage has no search field of its own.
+
+### 5.5a Homepage [founder choice 2026-12-26, ADR-105]
+H1 at 46 px (32 px below 768 px), one line of text, then ten tabs in a row that scrolls sideways when it does not fit; the chosen one has a 3 px line below. Below, 20 tools chosen by hand: picture, name at 17 px, one short line, in four columns (three from 1024 px, two from 640 px, one on phones), on the page background without boxes. Then all tools as text links by category, and four guides.
 
 ### 5.6 Tool workspace (desktop) [R screens 7, 9–12]
 Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Update as you type switch, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.
@@ -343,7 +354,7 @@ Stitch markup is a layout/spacing reference; copy class lists only when they map
 ## 8a. Prompt 08 implementation vs mockups (screens 1–4, 6)
 Matched: hero H1/subtitle, quick-access chips, 3-column featured cards with icon/name/description, "All N tools →" link, 4-column category tiles (icon, mono count, name, description; 2 columns on mobile), category page H1 + mono count badge + intro + task-group headings + 4-column cards without icons + Related Categories chips with counts + Technical Guides list.
 Intentional omissions until functional (Prompt 09): hero search field, Recently used, favorite stars, /tools filter/category/sort selects, favorites-only, grid/list toggle, category filter input. Omitted by policy: pagination (ADR-018), illustrative 217/20 counts, mockup-only tools/categories.
-Differences: /tools groups by category (mockup shows a flat "Sort: Featured" list) — registry-driven grouping requested by Prompt 08; the homepage lists every tool as a text link under its category and shows four guides instead of cards (ADR-076); group headings are `h2` (mockup `h3` under a hidden `h2`) to keep heading order valid. Pixel-level parity not claimed: comparison was visual (Playwright screenshots vs exported PNGs).
+Differences: /tools groups by category (mockup shows a flat "Sort: Featured" list) — registry-driven grouping requested by Prompt 08; the homepage shows tabs with pictures (ADR-105), every tool as a text link under its category and four guides (ADR-076); group headings are `h2` (mockup `h3` under a hidden `h2`) to keep heading order valid. Pixel-level parity not claimed: comparison was visual (Playwright screenshots vs exported PNGs).
 
 ## 8b. Prompt 09 implementation vs mockups (screens 1–5)
 Matched: palette layout (search icon, input, Esc chip, Tools/Categories groups, selected row in primary-container, alias shown underlined, category label right, keyboard-hint footer with logo); header search field with shortcut chip, Favorites, Recently Used; homepage hero search and Recently used row; /tools toolbar (filter, category select, sort select, favorites-only, grid/list), star toggles on cards.

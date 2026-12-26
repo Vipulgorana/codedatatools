@@ -11,10 +11,10 @@ const PAGES = {
 } as const;
 
 test.describe('discovery layouts with the full fixture catalogue', () => {
-  test('homepage: quick access and every tool under its category', async ({ page }) => {
+  test('homepage: tiles and every tool under its category', async ({ page }) => {
     await page.goto(PAGES.home);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
-    await expect(page.locator('nav[aria-label="Quick access"] a')).toHaveCount(6);
+    await expect(page.locator('[data-home-tile]').first()).toBeVisible();
     await expect(page.locator('[data-home-category]')).toHaveCount(CATEGORY_COUNT);
     await expect(page.locator('[data-home-category] li a')).toHaveCount(TOOL_COUNT);
     await expect(page.getByText(/popular|217/i)).toHaveCount(0);

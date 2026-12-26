@@ -220,6 +220,15 @@
     Consolas, monospace;
 
   /* Sizes in rem follow the text size set in the browser. At its default, 1rem is 16px. */
+  /* H1 of the homepage only (ADR-105). */
+  --text-display: 2.875rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.032em;
+  --text-display--font-weight: 700;
+  --text-display-mobile: 2rem;
+  --text-display-mobile--line-height: 1.1;
+  --text-display-mobile--letter-spacing: -0.03em;
+  --text-display-mobile--font-weight: 700;
   --text-headline-lg: 1.875rem;
   --text-headline-lg--line-height: 2.25rem;
   --text-headline-lg--letter-spacing: -0.02em;
@@ -1039,6 +1048,12 @@ body:has(.cdt-sheet[open]) {
 }
 .cdt-privacy-choices:hover {
   color: var(--cdt-on-surface);
+}
+
+/* A row that scrolls sideways on narrow screens, without a bar under it (homepage, ADR-105). */
+.cdt-scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 /* ---------- Theme toggle & mobile menu (progressive enhancement; html.js set by theme-init.js) ---------- */

@@ -1,6 +1,6 @@
 /**
- * Lets the search field of the homepage take a file or a pasted text, and offers the tools that fit
- * in the search results (ADR-103). Everything stays in the memory of this page; opening a tool
+ * Lets the homepage take a dropped file or a pasted text, and offers the tools that fit in the search
+ * results (ADR-103, ADR-105). Everything stays in the memory of this page; opening a tool
  * hands it over in place.
  */
 import { detectFile, detectText, detectTextFile, type Kind } from '../lib/detect';
@@ -170,30 +170,26 @@ function toOffer(reading: Reading, fitting: Record<Kind, FittingTool[]>): Palett
 }
 
 export function initFit(root: HTMLElement): void {
-  const field = root.querySelector<HTMLInputElement>('input[type=file]');
-  const choose = root.querySelector<HTMLButtonElement>('[data-fit-choose]');
-  const opener = root.querySelector<HTMLElement>('[data-search-open]');
+  /** The search in the header has another element on phones. */
+  const opener = () =>
+    [...document.querySelectorAll<HTMLElement>('header [data-search-open="all"]')].find(
+      (one) => one.offsetParent !== null,
+    ) ?? root;
   const dialog = document.querySelector<HTMLDialogElement>('[data-palette]');
-  if (!field || !choose || !opener || !dialog) return;
+  if (!dialog) return;
   const fitting = JSON.parse(root.dataset['fitting'] ?? '{}') as Record<Kind, FittingTool[]>;
   let latest = 0;
 
-  async function take(reading: () => Reading | Promise<Reading>, from: Element): Promise<void> {
+  async function take(reading: () => Reading | Promise<Reading>): Promise<void> {
     const mine = ++latest;
     const palette = import('./palette');
     const result = await Promise.resolve()
       .then(reading)
       .catch((): Reading => ({ label: 'File', problem: 'The file could not be read.' }));
     const { openPalette } = await palette;
-    if (dialog && mine === latest) await openPalette(dialog, 'all', from, toOffer(result, fitting));
+    if (dialog && mine === latest)
+      await openPalette(dialog, 'all', opener(), toOffer(result, fitting));
   }
-
-  choose.addEventListener('click', () => field.click());
-  field.addEventListener('change', () => {
-    const files = [...(field.files ?? [])];
-    field.value = '';
-    if (files.length) void take(() => readFiles(files), choose);
-  });
 
   // The listeners are on the document, so they check that the homepage is still the page shown.
   document.addEventListener('paste', (e) => {
@@ -205,7 +201,7 @@ export function initFit(root: HTMLElement): void {
     const text = e.clipboardData.getData('text/plain');
     if (files.length === 0 && (!text.trim() || (inSearch && isSearch(text)))) return;
     e.preventDefault();
-    void take(() => (files.length ? readFiles(files) : readText(text)), opener);
+    void take(() => (files.length ? readFiles(files) : readText(text)));
   });
   const mark = (on: boolean) => root.toggleAttribute('data-over', on);
   document.addEventListener('dragover', (e) => {
@@ -221,6 +217,6 @@ export function initFit(root: HTMLElement): void {
     e.preventDefault();
     mark(false);
     const files = [...e.dataTransfer.files];
-    void take(() => readFiles(files), opener);
+    void take(() => readFiles(files));
   });
 }
