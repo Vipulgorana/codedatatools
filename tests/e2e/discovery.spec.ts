@@ -16,7 +16,7 @@ test.describe('discovery pages — published catalogue', () => {
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
-    await expect(page.getByText('Format JSON, decode a token, compare two files')).toBeVisible();
+    await expect(page.getByText('Your files stay on your device.')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     const groups = page.locator('[data-home-category]');
     await expect(groups).toHaveCount(CATEGORY_COUNT);

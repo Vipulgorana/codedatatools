@@ -47,7 +47,7 @@ test('a page that was never opened names the tools that were', async ({ page, co
   await context.setOffline(true);
   await page.goto('/merge-pdf');
   await expect(heading(page, 'You are offline')).toBeVisible();
-  await page.getByRole('main').getByRole('link', { name: 'Word Counter' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Word Counter' }).first().click();
   await expect(heading(page, 'Word Counter')).toBeVisible();
 });
 
@@ -55,9 +55,13 @@ test('keeps no input and no search part of an address', async ({ page }) => {
   await visit(page, '/json-formatter?quokka=1');
   await visit(page, '/');
   await page.reload();
-  await page
-    .locator('[data-fit] input[type=file]')
-    .setInputFiles({ name: 'a.json', mimeType: '', buffer: Buffer.from('{"quokka": 7}') });
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '{"quokka": 7}');
+    document.body.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    );
+  });
   await page.locator('#cdt-search').getByRole('option', { name: 'JSON Formatter' }).click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   const paths = await keptPaths(page);

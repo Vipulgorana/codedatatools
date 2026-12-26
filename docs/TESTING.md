@@ -720,3 +720,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `tests/e2e-workspace/offline.spec.ts` uses tools, cuts the connection and uses them again after a reload. It also covers a page never opened, that input and the part after "?" are not kept, "Clear stored data", and the manifest.
 - The suites on `https://localhost` block the worker, because browsers start none behind a test certificate.
 - **Not covered:** the worker in Firefox and Safari, installing the site, Safari on a real iPhone, and a browser that is out of space.
+
+## 80. Homepage with tabs and pictures (2026-12-26)
+
+- `tests/e2e-workspace/home.spec.ts`: a tab shows its tools in place, Back from a tool keeps the tab, every tab has all pictures (a missing one has no size), no axe findings, no sideways scrolling, and without the search index a tab opens its category page.
+- `tests/unit/discovery.test.ts`: the tabs hold every category once, and every published tool has a picture.
+- `fit.spec.ts` drops files on the page, because the homepage has no file button any more (ADR-105).

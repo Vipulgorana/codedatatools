@@ -12,15 +12,53 @@ import {
   getTotalCount,
 } from '../registry/queries';
 
-/** Tools under the search field of the homepage: an editorial choice across categories, not a ranking. */
-export const HOME_QUICK_LINKS: readonly string[] = [
-  'json-formatter',
-  'json-diff',
-  'jwt-decoder',
-  'image-compressor',
-  'regex-tester',
-  'unix-timestamp-converter',
+/**
+ * The first tools of the homepage, each with what a visitor gets: an editorial choice across
+ * categories, not a ranking (ADR-105). A line fits into one row on phones.
+ */
+export const HOME_PICKS: readonly (readonly [id: string, line: string])[] = [
+  ['compress-pdf', 'Get a PDF under a size limit.'],
+  ['image-compressor', 'Get a photo under a size in KB.'],
+  ['json-formatter', 'Make one-line JSON readable.'],
+  ['csv-to-excel', 'Get an .xlsx that keeps ZIP codes.'],
+  ['merge-pdf', 'Join PDF files into one.'],
+  ['heic-to-jpg', 'Open iPhone photos anywhere.'],
+  ['json-diff', 'See what changed between two files.'],
+  ['word-counter', 'Count words and characters.'],
+  ['sign-pdf', 'Add your signature or a date.'],
+  ['image-resizer', 'Change width, height or percent.'],
+  ['jwt-decoder', 'Read a token and its expiry time.'],
+  ['regex-tester', 'Try a pattern on your own text.'],
+  ['images-to-pdf', 'Turn photos and scans into a PDF.'],
+  ['qr-code-generator', 'Make a code for a link or Wi-Fi.'],
+  ['unix-timestamp-converter', 'Turn epoch time into a date.'],
+  ['chart-maker', 'Make a chart from CSV or Excel.'],
+  ['pdf-to-jpg', 'Save each page as a picture.'],
+  ['crop-image', 'Cut out the part you need.'],
+  ['text-diff', 'Compare two versions of a text.'],
+  ['color-converter', 'Switch between HEX, RGB and HSL.'],
 ];
+
+/** The tabs above them. Together they hold every category once. */
+export const HOME_TABS: readonly { label: string; categories: readonly string[] }[] = [
+  { label: 'PDF', categories: ['pdf-tools'] },
+  { label: 'Images', categories: ['image-tools'] },
+  { label: 'JSON', categories: ['json-tools'] },
+  { label: 'CSV and charts', categories: ['csv-tools', 'chart-tools'] },
+  { label: 'Text', categories: ['text-tools'] },
+  { label: 'Encoding', categories: ['encoding-tools'] },
+  { label: 'HTML and CSS', categories: ['html-tools', 'css-tools'] },
+  { label: 'Generators', categories: ['generator-tools'] },
+  { label: 'Developer', categories: ['developer-tools', 'sql-tools', 'xml-tools', 'yaml-tools'] },
+];
+
+export interface HomeTab {
+  label: string;
+  /** Where the tab leads without JavaScript. */
+  href: string;
+  /** Names of its categories, as the search index has them. */
+  categoryNames: string[];
+}
 
 export interface CategorySummary {
   category: CategoryDefinition;
@@ -36,7 +74,8 @@ export function categorySummaries(reg: Registry): CategorySummary[] {
 
 export interface HomeData {
   total: number;
-  quickLinks: ToolDefinition[];
+  picks: { tool: ToolDefinition; line: string }[];
+  tabs: HomeTab[];
   categories: CategorySummary[];
   /** Every published tool once, under its primary category. */
   groups: DirectoryGroup[];
@@ -44,11 +83,27 @@ export interface HomeData {
 
 export function homeData(reg: Registry): HomeData {
   const published = getPublishedTools(reg);
+  const { groups } = directoryData(reg);
   return {
     total: getTotalCount(reg),
-    quickLinks: HOME_QUICK_LINKS.flatMap((id) => published.find((t) => t.id === id) ?? []),
+    picks: HOME_PICKS.flatMap(([id, line]) => {
+      const tool = published.find((t) => t.id === id);
+      return tool ? [{ tool, line }] : [];
+    }),
+    tabs: HOME_TABS.flatMap(({ label, categories }) => {
+      const shown = groups.map((g) => g.category).filter((c) => categories.includes(c.id));
+      const [first] = shown;
+      if (!first) return [];
+      return [
+        {
+          label,
+          href: shown.length === 1 ? `/${first.id}` : '/tools',
+          categoryNames: shown.map((c) => c.name),
+        },
+      ];
+    }),
     categories: categorySummaries(reg),
-    groups: directoryData(reg).groups,
+    groups,
   };
 }
 

@@ -1,6 +1,7 @@
 ---
 /**
- * Homepage body (Stitch screens 1–3). Hero (+ search entry) → every tool as a text link under its category → four chosen guides (ADR-076).
+ * Homepage body (Stitch screens 1–3). Chosen tools with a picture, or those of the tab pressed above them (ADR-105)
+ * → every tool as a text link under its category → four chosen guides (ADR-076).
  * With an empty catalogue an honest empty state replaces listings.
  */
 import type { Registry } from '../../registry/types';
@@ -9,8 +10,7 @@ import EmptyState from './EmptyState.astro';
 import GuideList, { type GuideSummary } from './GuideList.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import TextLink from '../ui/TextLink.astro';
-import Icon from '../ui/Icon.astro';
-import Button from '../ui/Button.astro';
+import ToolPicture from '../ui/ToolPicture.astro';
 import { fittingTools } from '../../registry/fitting';
 
 interface Props {
@@ -37,69 +37,76 @@ const chosenGuides = guides.length
       return { slug, title: guide.title, description: line };
     })
   : [];
+const tabClass =
+  'inline-flex min-h-11 items-center border-b-3 border-transparent px-0.5 text-body-lg font-medium whitespace-nowrap text-on-surface-secondary hover:text-on-surface aria-[current=true]:border-on-surface aria-[current=true]:text-on-surface';
 const linkClass =
   'inline-block rounded-sm py-0.5 underline-offset-2 hover:text-on-surface hover:underline pointer-coarse:py-1.5';
 ---
 
-<section class="flex flex-col gap-md border-b border-border pb-xl" aria-labelledby="home-title">
-  <h1 id="home-title" class="text-headline-lg-mobile md:text-headline-lg">
+<section
+  class="flex flex-col pt-sm data-over:rounded-lg data-over:outline-2 data-over:outline-offset-8 data-over:outline-primary md:pt-lg"
+  aria-labelledby="home-title"
+  data-fit
+  data-fitting={JSON.stringify(fittingTools(registry))}
+>
+  <h1 id="home-title" class="text-display-mobile md:text-display">
     Free Online Developer Tools
   </h1>
-  <p class="text-body-md text-on-surface-secondary">
-    Format JSON, decode a token, compare two files or resize an image. Everything runs in your
-    browser.
+  <p class="mt-md text-body-lg text-on-surface-secondary md:text-title-lg md:font-normal">
+    PDFs, photos, spreadsheets, JSON and code. Your files stay on your device.
   </p>
-  {data.total > 0 && (
-    <div
-      class="relative flex min-h-12 max-w-[672px] items-center gap-sm rounded-md border border-border-input bg-surface px-md text-body-md text-on-surface-muted hover:border-on-surface-muted data-over:border-primary data-over:bg-primary-container"
-      data-fit
-      data-fitting={JSON.stringify(fittingTools(registry))}
-    >
-      <a
-        href="/tools"
-        data-search-open="all"
-        class="flex min-w-0 flex-1 items-center gap-md rounded-md after:absolute after:inset-0 after:rounded-md"
+  {data.picks.length > 0 && (
+    <>
+      <nav
+        aria-label="Kinds of tools"
+        class="cdt-scroll-row -mx-lg mt-lg md:mt-xl lg:-mx-xl"
+        data-home-tabs
       >
-        <Icon name="search" size={20} />
-        <span class="html-js:hidden">Search tools by name or task…</span>
-        <span class="hidden truncate html-js:max-sm:inline">Search, paste or add a file…</span>
-        <span class="hidden html-js:sm:inline">Search tools, paste text or drop a file…</span>
-      </a>
-      <Button
-        size="sm"
-        icon="upload"
-        class="cdt-js-only relative z-1"
-        aria-label="Choose a file"
-        data-fit-choose
+        <ul class="mx-lg flex w-max min-w-[calc(100%-2*var(--spacing-lg))] gap-xl border-b border-border lg:mx-xl lg:min-w-[calc(100%-2*var(--spacing-xl))] lg:gap-[28px]">
+          <li class="cdt-js-only -mb-px">
+            <a href="/" class={tabClass} aria-current="true" data-home-tab="">
+              Our picks
+            </a>
+          </li>
+          {data.tabs.map((tab) => (
+            <li class="-mb-px">
+              <a href={tab.href} class={tabClass} data-home-tab={tab.categoryNames.join('|')}>
+                {tab.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <ul
+        class="mt-xl grid gap-x-xl gap-y-[22px] sm:grid-cols-2 md:mt-[34px] md:gap-y-[34px] lg:grid-cols-3 xl:grid-cols-4"
+        data-home-tiles
+        aria-label="Our picks"
       >
-        <span class="max-sm:hidden">File</span>
-      </Button>
-      <input type="file" multiple hidden />
-      <kbd
-        class="hidden rounded-sm border border-border bg-surface-secondary px-xs font-mono text-mono-sm md:pointer-fine:inline"
-        data-shortcut-hint
-      >
-        ⌘K
-      </kbd>
-    </div>
-  )}
-  {data.quickLinks.length > 0 && (
-    <nav aria-label="Quick access" class="flex flex-wrap items-center gap-xs">
-      <span class="text-label-sm text-on-surface-muted">Quick access:</span>
-      {data.quickLinks.map((t) => (
-        <a
-          href={`/${t.slug}`}
-          class="inline-flex min-h-control items-center gap-xs rounded-sm border border-border bg-surface-secondary px-sm text-label-sm text-on-surface hover:border-border-strong"
-        >
-          <span>{t.name}</span>
-          {import.meta.env.DEV && draftIds?.has(t.id) && (
-            <span class="rounded-sm border border-border bg-surface px-xs font-mono text-mono-sm text-on-surface-muted">
-              Draft
-            </span>
-          )}
-        </a>
-      ))}
-    </nav>
+        {data.picks.map(({ tool, line }) => (
+          <li>
+            <a
+              href={`/${tool.slug}`}
+              class="group flex items-center gap-[14px] rounded-base md:gap-lg"
+              data-home-tile={tool.slug}
+            >
+              <ToolPicture slug={tool.slug} />
+              <span class="min-w-0">
+                <span
+                  class="block text-[1.0625rem] leading-snug font-semibold tracking-[-0.012em] text-on-surface underline-offset-2 group-hover:underline"
+                  data-tile-name
+                >
+                  {tool.name}
+                </span>
+                <span class="mt-0.5 block text-body-sm text-on-surface-secondary" data-tile-line>
+                  {line}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="sr-only" role="status" data-home-status />
+    </>
   )}
 </section>
 
@@ -111,9 +118,13 @@ const linkClass =
     </p>
   </EmptyState>
 ) : (
-  <section class="flex flex-col gap-md" aria-labelledby="all-tools-title" id="categories">
+  <section
+    class="mt-lg flex flex-col gap-md border-t border-border pt-2xl"
+    aria-labelledby="all-tools-title"
+    id="categories"
+  >
     <SectionHeading id="all-tools-title">All tools</SectionHeading>
-    <div class="columns-2 gap-x-md md:columns-3 md:gap-x-xl lg:columns-4">
+    <div class="columns-2 gap-x-md md:columns-3 md:gap-x-xl lg:columns-4 xl:columns-5">
       {data.groups.map(({ category, tools }) => (
         <section class="break-inside-avoid pb-lg" data-home-category={category.id}>
           <h3 class="text-title-md">
@@ -157,6 +168,8 @@ const linkClass =
 
 <script>
   import { initFit } from '../../client/fit';
+  import { initHomeTiles } from '../../client/home-tiles';
   const root = document.querySelector<HTMLElement>('[data-fit]');
   if (root) initFit(root);
+  initHomeTiles();
 </script>

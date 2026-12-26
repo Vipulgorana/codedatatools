@@ -1044,7 +1044,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Files of earlier steps stay in memory until the page is left.
 
-## ADR-103 The homepage search takes a file or a text — Accepted (founder, 2026-12-25)
+## ADR-103 The homepage search takes a file or a text — Accepted (founder, 2026-12-25), point 1 replaced by ADR-105
 
 **Context.** With 159 tools, a visitor who has a file or a copied text must first know the name of the tool that fits. A separate box under the search was tried on the preview; the founder rejected it and chose the search field instead.
 
@@ -1076,3 +1076,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 7. "Clear stored data" on the Privacy page also deletes the copies.
 
 **Consequences.** A tool that was opened but never used can lack a part that loads on first use. At most 200 pages and 500 files are kept; the oldest go first. HTML stays on the device after a tool is renamed or removed, but is seen only offline.
+
+## ADR-105 Homepage with tabs and a picture for every tool — Accepted (founder, 2026-12-26)
+
+**Context.** The founder did not like the homepage: about 100 text links on the first screen, almost no color, and PDF tools out of view. After looking at five other tool sites, they chose between nine drawn designs, and picked the quietest layout with a drawn picture for each tool.
+
+**Decision.**
+
+1. The homepage opens with 20 tools chosen by hand (`HOME_PICKS`), each with its picture and one short line. They are no ranking. They replace the six links of `HOME_QUICK_LINKS`.
+2. Nine tabs (`HOME_TABS`) show the tools of a kind in place, from the search index that the search already uses. They are links to the category pages, so they work without JavaScript, in a new tab and when the index cannot be loaded. The tab stands after "#" in the address, so that Back from a tool shows it again.
+3. The pictures are one file made by a script (DESIGN.md §3.9), loaded once and kept by the browser. This replaces "no colourful per-tool icons" in the design principles and, for the homepage only, "lists are rows, no icons" of ADR-077.
+4. The search field of the homepage is gone; the search in the header does the same. A dropped file and a pasted text still work anywhere on the page. This replaces point 1 of ADR-103.
+5. The list of all tools by category (ADR-076), the H1, title, search description, addresses and guides stay.
+
+**Alternatives.** Boxes around the tools on a tinted page, a dark top with six colored groups, a side menu, one row or column for each kind. The founder saw them all.
+
+**Consequences.** A new tool needs a picture; a unit test fails without it. A new category has to be added to `HOME_TABS`. On phones there is no way to give the homepage a file, only a pasted text.
