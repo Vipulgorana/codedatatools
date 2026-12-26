@@ -294,3 +294,7 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Built (2026-12-25):** right-click actions, search popup and settings, ADR-100, `docs/TESTING.md §75`.
 - **Open:** try it by hand in Chrome and Edge, a Privacy Policy section, developer accounts and store listings (founder), then the store IDs in `src/client/extension.ts`.
 - **Flatten PDF keeps answers without a look (Done, 2026-12-26):** a form field that was saved without an appearance, or with an empty one, lost its answer without a warning, because the file was copied before the font was written.
+
+## Lottie Viewer (branch `claude/project-thread-fi8x2b`)
+- **Built for the preview (2026-12-26):** the tool, a hint in JSON Viewer and JSON Formatter, and a section in the guide on opening JSON files (founder's choice). ADR-106, `docs/TESTING.md §81`. Production needs the founder.
+- **Later, if people use it:** GIF or video export, packed `.lottie` files.

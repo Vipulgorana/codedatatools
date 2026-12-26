@@ -726,3 +726,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `tests/e2e-workspace/home.spec.ts`: a tab shows its tools in place, Back from a tool keeps the tab, every tab has all pictures (a missing one has no size), no axe findings, no sideways scrolling, and without the search index a tab opens its category page.
 - `tests/unit/discovery.test.ts`: the tabs hold every category once, and every published tool has a picture.
 - `fit.spec.ts` drops files on the page, because the homepage has no file button any more (ADR-105).
+
+## 81. Lottie Viewer (2026-12-26)
+
+- `src/engines/lottie-read/index.test.ts`: facts of a file, every message, compositions that contain themselves or multiply, and that no address, ID or class of the file is left.
+- `tests/e2e-json-tools/lottie-viewer.spec.ts`: playing, stepping, stopping at the end, pixels of saved PNG files, reduced motion, the hint in both JSON tools, axe and 320 px. `security-privacy.spec.ts` opens a hostile file.
+- **Not covered:** files of many export programs, a comparison with the iOS and Android players, a real iPhone.

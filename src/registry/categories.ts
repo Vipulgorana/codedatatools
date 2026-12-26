@@ -26,7 +26,14 @@ export const categories = [
       },
       {
         heading: 'View, edit and compare',
-        toolIds: ['json-viewer', 'json-visualizer', 'jsonl-viewer', 'jsonpath-tester', 'json-diff'],
+        toolIds: [
+          'json-viewer',
+          'lottie-viewer',
+          'json-visualizer',
+          'jsonl-viewer',
+          'jsonpath-tester',
+          'json-diff',
+        ],
       },
       {
         heading: 'Convert JSON',

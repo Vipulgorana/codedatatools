@@ -75,6 +75,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | Signature, Passport Photo and Collage Maker | image | S | browser canvas | Reuse the signature pad, crop frame and image list |
 | Video to GIF, GIF Compressor, Audio Cutter | image, form-convert | M | browser media features (ADR-090) | WAV output only |
 | UUID and ULID Decoder, JSONL Viewer | form-convert | S | in-house | The UUID guide embeds the UUID reader |
+| Lottie Viewer | form-convert | M | lottie-web, light SVG build (ADR-106) | Listed under Images and JSON; nothing in the file runs or loads; hint in JSON Viewer and JSON Formatter |
 | Mermaid Editor | form-convert | M | mermaid (ADR-091) | Inline styles allowed on this page only |
 | PX to REM Converter | form-convert | S | in-house | One size or a list; own root size |
 | Invisible Character, Invisible Character Detector | generate, transform | S | in-house | Joiners in emoji and in scripts that need them stay |

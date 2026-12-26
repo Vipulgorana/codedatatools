@@ -2,8 +2,11 @@
  * Says what a pasted text or a dropped file probably is, for the search field of the homepage (ADR-103).
  * Pure functions without a DOM. A guess only decides which tools are offered, never how they work.
  */
+import { isLottieText } from './lottie';
+
 export const KINDS = [
   'json',
+  'lottie',
   'broken-json',
   'json-lines',
   'xml',
@@ -130,7 +133,7 @@ export function detectText(input: string): Kind | null {
   if (/^data:application\/pdf;base64,/i.test(text)) return 'base64-pdf';
 
   if (/^[[{]/.test(text)) {
-    if (parses(text)) return 'json';
+    if (parses(text)) return isLottieText(text) ? 'lottie' : 'json';
     const records = lines.slice(0, 20);
     if (records.length > 1 && records.every((l) => /^[[{]/.test(l) && parses(l)))
       return 'json-lines';
@@ -189,7 +192,8 @@ export function detectTextFile(name: string, text: string): Kind | null {
   const found = detectText(text);
   if (found === null) return null;
   const ending = extension(name);
-  if (ending === 'json') return ['json', 'json-lines'].includes(found) ? found : 'broken-json';
+  if (ending === 'json')
+    return ['json', 'lottie', 'json-lines'].includes(found) ? found : 'broken-json';
   if (found === 'svg' || ending === 'txt') return found;
   return NAMES[ending] ?? found;
 }

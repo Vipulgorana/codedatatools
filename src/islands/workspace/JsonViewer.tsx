@@ -32,6 +32,7 @@ const config: TreeWorkspaceConfig<PackedViewerTree> = {
   outputPlaceholder: 'The tree will appear here.',
   filterPlaceholder: 'Filter by key, value or path',
   accept: '.json,application/json,text/plain',
+  offersPlayer: true,
   isTree: isPackedViewerTree,
   firstRow: (tree) => tree.rootId,
   row: (tree, id) => ({

@@ -3,14 +3,14 @@ title: 'How to open and view a JSON file'
 description: Open a .json file with a text editor, a browser, a tree viewer or Excel, see what each one is good for, and learn what to do when it will not open.
 topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-26
 status: published
 # Published on the founder's standing permission of 2026-12-23. He has not read this text yet.
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-23
-relatedToolIds: [json-viewer, json-formatter, json-to-csv, json-validator]
+relatedToolIds: [json-viewer, json-formatter, json-to-csv, json-validator, lottie-viewer]
 ---
 
 A JSON file is plain text, so you already have something that opens it. Drag the file into an empty browser tab, or open it with Notepad on Windows or TextEdit on a Mac. You do not need to install anything.
@@ -61,6 +61,12 @@ Make a copy before you edit a settings file. A single missing comma can stop the
 Double-clicking does not give you a table. In Excel for Windows, use the **Data** tab, then **Get Data**, **From File** and **From JSON**. The file opens in the Power Query editor, where you turn the records into rows and columns.
 
 For a simple list of records, [JSON to CSV](/json-to-csv) is quicker, and any spreadsheet can open the result. Import long IDs as text, because a spreadsheet rounds them too.
+
+## Can you play a JSON file?
+
+Yes, if it is an animation. Many moving icons and loading screens are saved in a format called Lottie, and those files end in `.json` too. A text editor shows only numbers.
+
+To check, look near the start of the file for short names such as `"fr"`, `"ip"`, `"op"` and `"layers"`. Open the file in the [Lottie Viewer](/lottie-viewer) to play it, slow it down or save a frame as a picture. Any other JSON file holds data, so there is nothing to play.
 
 ## On the command line
 

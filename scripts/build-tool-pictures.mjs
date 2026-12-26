@@ -339,6 +339,12 @@ const PICTURES = {
     shape('M17 12v16l14-8Z', GROUND) +
     box(17, 28, 39, 25, PINK, 5, EDGE) +
     text('GIF', 36.5, 46, 15.5),
+  'lottie-viewer':
+    line('M5 42C9 14 21 14 25 42', PALE[TEAL], 4) +
+    line('M25 42C28 26 35 23 38 30', PALE[TEAL], 4) +
+    line('M4 50h48', INK, 4) +
+    dot(42, 21, 13, TEAL, EDGE) +
+    shape('M38 14.500v13l10.500-6.500Z', '#fff'),
   'watermark-image':
     photo(2, 5, 52, 46, { hills: PALE[GREEN], sun: PALE[GREEN] }) +
     move(28, 28, text('COPY', 0, 6, 17), 'rotate(-28)'),
