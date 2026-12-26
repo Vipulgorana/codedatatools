@@ -24,6 +24,8 @@ For a good print, an A4 page needs 2480 × 3508 pixels, which is 300 dpi. For re
 
 For another size, divide the millimeters by 25.4 and multiply by the dpi. A4 is 210 mm wide, so 210 ÷ 25.4 × 300 = 2480.
 
+If the picture already exists, enter the width and height from the table in the [Image Resizer](/image-resizer).
+
 ## What the difference looks like
 
 This is the same corner of a contract, set in 11 point type and saved at three sizes:

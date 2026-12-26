@@ -14,6 +14,8 @@ relatedToolIds: [invisible-character-detector, invisible-character, hex-to-text,
 
 Text copied from a web page, a PDF, a chat or a word processor can carry characters that you can't see. They make two equal names differ, stop a command or turn a number into an error. To see them, convert the text to hex: an ordinary space is `20`, and anything else in its place is the culprit.
 
+The quickest check is the [Invisible Character Detector](/invisible-character-detector). Paste the text, and it lists each hidden character with its place.
+
 ## The usual suspects
 
 | Character | Bytes in UTF-8 | Removed by `trim()` |

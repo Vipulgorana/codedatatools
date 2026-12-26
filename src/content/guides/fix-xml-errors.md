@@ -14,6 +14,8 @@ relatedToolIds: [xml-validator, xml-formatter, xml-viewer, xml-to-json, xml-mini
 
 An XML parser stops at the first error, and everything after it is unread. So fix the first message, then check again. The position is where the parser noticed the problem. The cause can be earlier, for example at a tag that was never closed.
 
+The [XML Validator](/xml-validator) shows the first error of your file, and you can jump to its line and column.
+
 ## Find your error message
 
 We gave the same broken documents to several parsers. Chrome, Edge and PHP report XML errors in the same words, because they use the same library, libxml2:

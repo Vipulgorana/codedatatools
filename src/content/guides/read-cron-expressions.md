@@ -16,6 +16,8 @@ A cron expression has five fields separated by spaces. From left to right they a
 
 Take `30 6 * * 1`. The minute is 30, the hour is 6, and the day of the week is 1, which is Monday. The two stars mean "any". So the job runs every Monday at 06:30.
 
+Have a cron line already? Paste it into the [Cron Expression Parser](/cron-expression-parser) to read it in words and see when it runs next.
+
 ## The five fields
 
 | Position | Field | Values |

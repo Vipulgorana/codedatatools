@@ -14,6 +14,8 @@ relatedToolIds: [subnet-calculator, number-base-converter]
 
 The number after the slash says how many of the 32 bits are fixed. A /24 leaves 8 bits, which is 256 addresses. Each step down doubles the network: a /23 has 512, a /22 has 1,024.
 
+For the first and last address of your own network, type it into the [Subnet Calculator](/subnet-calculator), for example `172.16.40.9/21`.
+
 | Prefix | Mask | Usable addresses |
 | --- | --- | --- |
 | /32 | 255.255.255.255 | 1 of 1 |

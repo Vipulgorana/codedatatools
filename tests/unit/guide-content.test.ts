@@ -8,6 +8,9 @@ import { parseCronExpression, type CronParseData } from '../../src/engines/cron-
 import { convertColor, type ColorData } from '../../src/engines/color';
 import { KILOBYTE } from '../../src/engines/image-compress';
 import { convertCase } from '../../src/engines/case-convert';
+import { engine as hashPassword } from '../../src/engines/bcrypt';
+import { engine as toExcel } from '../../src/engines/csv-to-xlsx';
+import { engine as viewLines, type JsonlData } from '../../src/engines/jsonl-view';
 import { engine as convertCurl } from '../../src/engines/curl-convert';
 import { engine as minifyCss } from '../../src/engines/css-minify';
 import { generatePasswords } from '../../src/engines/password-generate';
@@ -1150,5 +1153,58 @@ describe('upload-size-limits', () => {
     expect(560 / 240).toBeCloseTo(140 / 60, 5);
     expect(text).toContain('Our tools use 1,000');
     expect(KILOBYTE).toBe(1000);
+  });
+});
+
+describe('the sentence that leads from a guide to its tool', () => {
+  /** Guides whose reader has something to paste or open (AEO.md §4), with the tool they name. */
+  const FIRST_TOOL: Record<string, string> = {
+    'a4-size-in-pixels': 'image-resizer',
+    'base64-is-not-encryption': 'base64-decoder',
+    'bcrypt-72-bytes': 'bcrypt-generator',
+    'cidr-subnet-sizes': 'subnet-calculator',
+    'css-color-formats': 'color-converter',
+    'csv-excel-leading-zeros': 'csv-to-excel',
+    'curl-mistakes': 'curl-converter',
+    'date-off-by-one-day': 'unix-timestamp-converter',
+    'escape-html': 'html-entity-encoder',
+    'fix-xml-errors': 'xml-validator',
+    'image-formats': 'image-converter',
+    'inline-images-base64': 'image-to-base64',
+    'invisible-characters': 'invisible-character-detector',
+    'json-lines': 'jsonl-viewer',
+    'json-vs-yaml': 'json-to-yaml',
+    'jsonpath-differences': 'jsonpath-tester',
+    'jwt-base64url': 'jwt-decoder',
+    'naming-styles': 'case-converter',
+    'pdf-file-size': 'compress-pdf',
+    'qr-code-logo-size': 'qr-code-generator',
+    'read-cron-expressions': 'cron-expression-parser',
+    'regex-different-languages': 'regex-tester',
+    'sql-quotes': 'sql-formatter',
+    'unix-timestamps': 'unix-timestamp-converter',
+    'url-encoding': 'url-encoder',
+    'uuid-v4-vs-v7': 'uuid-generator',
+  };
+
+  it.each(Object.entries(FIRST_TOOL))('%s names %s before its first heading', async (id, tool) => {
+    const [opening = ''] = (await guide(id)).split(/^## /m);
+    expect(/\]\(\/(?!guides\/)([a-z0-9-]+)\)/.exec(opening)?.[1]).toBe(tool);
+  });
+
+  it('is true for bcrypt, CSV to Excel and JSON Lines', () => {
+    const data = { prefix: '2b', cost: 4, salt: new Uint8Array(16).fill(7) } as const;
+    const codes = (length: number) =>
+      hashPassword('x'.repeat(length), data, ctx).diagnostics.map((d) => d.code);
+    expect(codes(72)).not.toContain('BCRYPT_LONG_PASSWORD');
+    expect(codes(73)).toContain('BCRYPT_LONG_PASSWORD');
+
+    const sheet = toExcel('zip,id\n01234,7203685477580712345', undefined, ctx);
+    const kept = sheet.diagnostics.find((d) => d.code === 'XLSX_KEPT_AS_TEXT');
+    expect(kept?.message).toMatch(/\b2\b/);
+
+    const lines = viewLines('{"id":1}\n{"id":2,}', undefined, ctx).data as JsonlData;
+    expect(lines.records.map((r) => r.line)).toEqual([1, 2]);
+    expect(lines.invalid).toBe(1);
   });
 });

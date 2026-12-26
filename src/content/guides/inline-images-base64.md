@@ -14,6 +14,8 @@ relatedToolIds: [image-to-base64, base64-to-image]
 
 Put an image into the code when the page has to be a single file, or when the image is a small icon that appears at the top of one page. In most other cases a normal image file is better. The usual reason given is that Base64 is 33% larger. That is true for the text, but it is not the real problem.
 
+If yours is such a case, [Image to Base64](/image-to-base64) turns the file into a data URI, an `<img>` tag or a CSS rule.
+
 ## What happens to the 33%
 
 Base64 writes three bytes as four characters. But servers send HTML and CSS compressed, and gzip removes most of what Base64 added. We took twelve small photos, 160 × 120 pixels each, saved as JPEG:

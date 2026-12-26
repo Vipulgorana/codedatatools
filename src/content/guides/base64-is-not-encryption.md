@@ -27,6 +27,8 @@ $ echo 'ZGItcGFzc3dvcmQtNDI=' | base64 -d
 db-password-42
 ```
 
+You don't need a terminal for it either. Paste a string of your own into the [Base64 Decoder](/base64-decoder) and see what it says.
+
 ## What Base64 is for
 
 Some places accept only plain text: an email body, a JSON field, an HTTP header. An image or a compressed file contains bytes that would break there. Base64 rewrites those bytes with 64 harmless characters, and the other side changes them back.

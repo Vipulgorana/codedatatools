@@ -14,6 +14,8 @@ relatedToolIds: [curl-converter, url-encoder, json-formatter]
 
 When an API refuses a request that looks right, the server usually got something else than you typed. We sent each command below to a small server that prints what arrives. We used curl 8.5 and Bash. The most common mistake comes first.
 
+To see the method, the headers and the body of your own command at a glance, paste it into the [cURL Converter](/curl-converter), which writes them out as code.
+
 ## `-d` sends a form, not JSON
 
 ```text

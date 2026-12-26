@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [json-viewer, json-to-csv, json-validator, json-minifier]
+relatedToolIds: [jsonl-viewer, json-viewer, json-to-csv, json-validator, json-minifier]
 ---
 
 A JSON Lines file has one complete JSON value on every line, with no brackets around them and no commas between them. Use it for logs, exports and anything that grows or is too large to load at once. Use an ordinary JSON array for a response that a program reads in one go.
@@ -20,6 +20,8 @@ A JSON Lines file has one complete JSON value on every line, with no brackets ar
 ```
 
 The usual file endings are `.jsonl` and `.ndjson`. They mean the same thing.
+
+To look into such a file, open it in the [JSONL Viewer](/jsonl-viewer). It shows the records as a table and names the lines that are not valid.
 
 ## Why does JSON.parse fail?
 

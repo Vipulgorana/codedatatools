@@ -14,6 +14,8 @@ relatedToolIds: [json-to-yaml, yaml-to-json, yaml-formatter, yaml-validator, jso
 
 Use JSON when programs write and read the data, such as in an API. Use YAML when people edit the file by hand, such as a CI pipeline or a Kubernetes manifest. Both describe the same things: objects, lists, strings, numbers, booleans and null.
 
+If you have one and need the other, there is [JSON to YAML](/json-to-yaml) and [YAML to JSON](/yaml-to-json).
+
 ## The same data in both
 
 JSON:
