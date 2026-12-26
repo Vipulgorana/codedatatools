@@ -292,7 +292,10 @@ export function Disclosure(props: {
         ref.current.querySelector('summary')?.focus();
       }}
       onBlur={(e: FocusEvent<HTMLDetailsElement>) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close();
+        // Safari does not focus a pressed button but the element around the menu (<main>). Closing
+        // then would take the button away before its click arrives.
+        const next = e.relatedTarget;
+        if (next && !e.currentTarget.contains(next) && !next.contains(e.currentTarget)) close();
       }}
     >
       <summary className={`${buttonClass(props.variant, 'sm')} list-none`}>{props.label}</summary>

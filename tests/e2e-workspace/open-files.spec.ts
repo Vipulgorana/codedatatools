@@ -110,3 +110,47 @@ for (const [id, own] of [
     }
   });
 }
+
+/**
+ * Safari on a Mac or an iPhone gives a pressed button no focus; the nearest element around it that
+ * can have focus gets it. The WebKit of Playwright on Linux does not do this, so it is imitated.
+ */
+const focusLikeSafari = (page: Page) =>
+  page.addInitScript(() => {
+    document.addEventListener(
+      'mousedown',
+      (e) => {
+        const button = (e.target as Element).closest('button');
+        if (!button) return;
+        e.preventDefault();
+        button.parentElement?.closest<HTMLElement>('[tabindex], summary')?.focus();
+      },
+      true,
+    );
+  });
+
+test('the menu works when a pressed button gets no focus, as in Safari', async ({ page }) => {
+  await focusLikeSafari(page);
+  await sample(page, 'black-and-white-image');
+  await openIn(page, 'Image Compressor');
+  await expect(page.locator('[data-image-row]')).toHaveCount(1);
+  await openIn(page, 'Images to PDF');
+  await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+  await openIn(page, 'Compress PDF');
+  await expect(page.locator('[data-pdf-row]')).toHaveCount(1);
+
+  await page.goto('/json-formatter');
+  await workspace(page).getByRole('button', { name: 'Sample', exact: true }).click();
+  await page.locator('[data-action="process"]').click(); // on a phone this shows the result
+  await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+  await openIn(page, 'JSON Minifier');
+});
+
+test('the menu closes when the keyboard leaves it', async ({ page }) => {
+  await sample(page, 'black-and-white-image');
+  await menu(page).press('Enter');
+  const list = workspace(page).locator('details[open]');
+  await expect(list).toHaveCount(1);
+  await page.keyboard.press('Shift+Tab');
+  await expect(list).toHaveCount(0);
+});
