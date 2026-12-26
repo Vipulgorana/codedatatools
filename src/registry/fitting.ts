@@ -15,7 +15,14 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
   lottie: ['lottie-viewer', 'json-viewer', 'json-formatter'],
   'broken-json': ['json-repair', 'json-validator', 'json-formatter'],
   'json-lines': ['jsonl-viewer', 'json-formatter'],
-  xml: ['xml-formatter', 'xml-viewer', 'xml-to-json', 'xml-validator'],
+  xml: [
+    'xml-formatter',
+    'xml-viewer',
+    'xml-to-json',
+    'xml-to-csv',
+    'xml-to-excel',
+    'xml-validator',
+  ],
   yaml: ['yaml-formatter', 'yaml-to-json', 'yaml-validator'],
   toml: ['toml-to-json'],
   csv: [
@@ -25,6 +32,7 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
     'chart-maker',
     'csv-to-markdown',
     'csv-to-sql',
+    'csv-splitter',
   ],
   sql: ['sql-formatter', 'sql-minifier'],
   html: ['html-formatter', 'html-viewer', 'html-to-markdown'],
@@ -69,7 +77,7 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
     'sign-pdf',
     'pdf-to-text',
   ],
-  xlsx: ['excel-to-csv', 'chart-maker'],
+  xlsx: ['excel-to-csv', 'chart-maker', 'excel-splitter', 'excel-to-xml'],
   video: ['video-to-gif'],
   audio: ['audio-cutter'],
 };

@@ -1119,3 +1119,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. Each category in the list of all tools is a disclosure with its count, small pictures and a link to its page. All are open in the HTML; a script closes them below 768 px. Every tool stays a link in the page.
 
 **Consequences.** The top of the homepage is centred, an exception to DESIGN.md §5.0 rule 1.
+
+## ADR-108 Data tools from the founder's list, without new packages — Accepted (founder, 2026-12-26)
+
+**Context.** The founder asked for the tools seen on JSON Crack and TinyWow that need no new outside library.
+
+**Decision.**
+
+1. JSON to Rust, XML to CSV, XML to Excel, Excel to XML, CSV Splitter, Excel Splitter and Mock Data Generator join existing categories. They reuse the engines for JSON types, XML, CSV and .xlsx.
+2. The splitters hand out one ZIP file, written by the ZIP writer of the .xlsx tools, which now marks names as UTF-8.
+3. JSON Visualizer also reads YAML, XML and CSV, which it turns into JSON first, and marks the rows that match a search.
+4. Mock data uses invented names and example.com addresses, and the same seed gives the same records.
+

@@ -5,7 +5,8 @@ export default {
   slug: 'json-visualizer',
   name: 'JSON Visualizer',
   icon: 'schema',
-  shortDescription: 'See JSON as connected boxes, open and close branches, and save the diagram.',
+  shortDescription:
+    'See JSON, YAML, XML or CSV as connected boxes, search them and save the diagram.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
   aliases: [
@@ -15,13 +16,15 @@ export default {
     'json tree diagram',
     'visualize json',
     'json crack alternative',
+    'yaml visualizer',
+    'xml visualizer',
   ],
   template: 'transform',
-  io: { input: ['json'], output: ['svg'] },
+  io: { input: ['json', 'yaml', 'xml', 'csv'], output: ['svg'] },
   relatedToolIds: ['json-viewer', 'json-formatter', 'jsonpath-tester', 'json-schema-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-27',
   privacy: 'local',
   limits: {
     hardBytes: 5 * 1024 * 1024,
@@ -33,7 +36,7 @@ export default {
   seo: {
     title: 'JSON Visualizer – JSON as a Diagram You Can Save',
     description:
-      'Paste JSON and see its objects and lists as connected boxes. Open and close branches, point at a value for its path, and save the diagram as PNG or SVG.',
+      'Paste JSON, YAML, XML or CSV and see it as connected boxes. Search it, open and close branches, and save the diagram as PNG or SVG.',
   },
   references: [
     {

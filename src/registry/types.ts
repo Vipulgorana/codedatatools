@@ -22,6 +22,7 @@ export type DataFormat =
   | 'html'
   | 'svg'
   | 'xlsx'
+  | 'zip'
   | 'markdown'
   | 'css'
   | 'text'

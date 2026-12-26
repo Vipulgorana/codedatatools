@@ -120,7 +120,7 @@ function GraphView({ data, settings }: { data: GraphResult; settings: ViewSettin
           figure={data}
           zoom={zoom}
           onPress={press}
-          label="JSON as boxes and lines. The buttons open and close a box."
+          label="Your data as boxes and lines. The buttons open and close a box."
         />
       </div>
     </div>
@@ -135,9 +135,9 @@ export function JsonVisualizer({ name, sample }: { name: string; sample: string 
     sampleInput: sample,
     dataHandlingHref: '#limits-and-resource-protection',
     autoPreferenceKey: 'cdt:ws:json-visualizer',
-    inputLabel: 'JSON',
+    inputLabel: 'Data',
     outputLabel: 'Diagram',
-    language: 'json',
+    language: 'plain',
     split: 34,
     tall: true,
     outputView: {
@@ -153,10 +153,31 @@ export function JsonVisualizer({ name, sample }: { name: string; sample: string 
     invalidLabel: 'Not drawn',
     downloadName: 'json-diagram.txt',
     downloadMime: 'text/plain;charset=utf-8',
-    accept: '.json,.jsonl,.ndjson,.txt,application/json',
-    inputPlaceholder: 'Paste JSON here, or drop a .json file',
+    accept: '.json,.jsonl,.ndjson,.yaml,.yml,.xml,.csv,.txt,application/json',
+    inputPlaceholder: 'Paste JSON, YAML, XML or CSV, or drop a file',
     outputPlaceholder: 'The diagram will appear here.',
     options: [
+      {
+        type: 'text',
+        id: 'find',
+        label: 'Find',
+        hint: 'Marks the rows whose name or value holds this text.',
+        default: '',
+        short: true,
+      },
+      {
+        type: 'select',
+        id: 'format',
+        label: 'Input',
+        default: 'auto',
+        choices: [
+          { value: 'auto', label: 'Auto-detect' },
+          { value: 'json', label: 'JSON' },
+          { value: 'yaml', label: 'YAML' },
+          { value: 'xml', label: 'XML' },
+          { value: 'csv', label: 'CSV' },
+        ],
+      },
       {
         type: 'select',
         id: 'levels',

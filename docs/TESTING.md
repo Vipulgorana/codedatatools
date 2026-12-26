@@ -742,3 +742,8 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 ## 83. Search first on the homepage (ADR-107)
 
 `tests/e2e-workspace/home.spec.ts`: the large search opens the dialog and takes the focus back, the header search appears after scrolling, and the categories are open on a wide screen and closed on a phone. Not covered: a real iPhone.
+
+## 84. Data tools from the founder's list (ADR-108)
+
+Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` runs each sample, checks the download and runs axe on desktop and phone. Not checked: the files in Microsoft Excel, and the Rust code with a Rust compiler.
+

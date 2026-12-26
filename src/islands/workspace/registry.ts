@@ -14,6 +14,13 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'json-to-rust': () => import('./JsonToRust').then((m) => m.JsonToRust),
+  'xml-to-csv': () => import('./XmlToCsv').then((m) => m.XmlToCsv),
+  'xml-to-excel': () => import('./XmlToExcel').then((m) => m.XmlToExcel),
+  'excel-to-xml': () => import('./ExcelToXml').then((m) => m.ExcelToXml),
+  'csv-splitter': () => import('./CsvSplitter').then((m) => m.CsvSplitter),
+  'excel-splitter': () => import('./ExcelSplitter').then((m) => m.ExcelSplitter),
+  'mock-data-generator': () => import('./MockDataGenerator').then((m) => m.MockDataGenerator),
   'lottie-viewer': () => import('./LottieViewer').then((m) => m.LottieViewer),
   'mermaid-editor': () => import('./MermaidEditor').then((m) => m.MermaidEditor),
   'jsonl-viewer': () => import('./JsonlViewer').then((m) => m.JsonlViewer),

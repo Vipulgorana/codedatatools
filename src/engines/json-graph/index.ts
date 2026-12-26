@@ -1,7 +1,11 @@
 /** Draws JSON as boxes and lines (ADR-097): one box for each object and list, one row for each value. */
 import type { Diagnostic, Engine } from '../../workspace/contracts';
+import { detectText } from '../../lib/detect';
 import { utf8ByteLength } from '../../workspace/utf8';
 import type { Background } from '../chart-shared/theme';
+import { engine as fromCsv } from '../csv-to-json';
+import { engine as fromXml } from '../xml-to-json';
+import { engine as fromYaml } from '../yaml-to-json';
 import type { JsonAstNode } from '../json-shared/ast';
 import { JSON_LINES_CODE, parseDocuments } from '../json-shared/lines';
 import { textLocation } from '../json-shared/location';
@@ -20,6 +24,8 @@ export const JSON_GRAPH_CODES = [
   'INPUT_TOO_LARGE',
   'GRAPH_BOXES_CLOSED',
   'GRAPH_ROWS_HIDDEN',
+  'GRAPH_READ_AS',
+  'GRAPH_FOUND',
 ] as const;
 
 export interface GraphOptions {
@@ -28,6 +34,10 @@ export interface GraphOptions {
   /** Rows in one box. */
   rows?: string;
   background?: Background;
+  /** `auto` tells JSON, YAML, XML and CSV apart. */
+  format?: string;
+  /** Rows whose name or value holds this text are marked, and every level is opened. */
+  find?: string;
   /** Paths of boxes that the visitor opened or closed. */
   toggled?: readonly string[];
 }
@@ -246,6 +256,15 @@ function layOut(boxes: readonly Box[]): { width: number; height: number } {
   };
 }
 
+const NAMES: Record<string, string> = { yaml: 'YAML', xml: 'XML', csv: 'CSV' };
+
+function formatOf(input: string, chosen: string | undefined): string {
+  if (chosen && chosen !== 'auto') return chosen;
+  const found = detectText(input);
+  if (found === 'xml' || found === 'svg' || found === 'html') return 'xml';
+  return found === 'yaml' || found === 'csv' ? found : 'json';
+}
+
 export const engine: Engine<GraphOptions | undefined> = (input, options = {}, ctx) => {
   const inputBytes = utf8ByteLength(input);
   if (inputBytes > GRAPH_HARD_BYTES)
@@ -255,14 +274,24 @@ export const engine: Engine<GraphOptions | undefined> = (input, options = {}, ct
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: 'The JSON is larger than 5 MB.',
+          message: 'The input is larger than 5 MB.',
           ...textLocation(input, 0),
         },
       ],
     };
-  const parsed = parseDocuments(input, { maxNodes: 500_000 }, ctx);
+  const format = formatOf(input, options.format);
+  const converted =
+    format === 'yaml'
+      ? fromYaml(input, undefined, ctx)
+      : format === 'xml'
+        ? fromXml(input, undefined, ctx)
+        : format === 'csv'
+          ? fromCsv(input, undefined, ctx)
+          : undefined;
+  if (converted && !converted.ok) return converted;
+  const parsed = parseDocuments(converted?.output ?? input, { maxNodes: 500_000 }, ctx);
   if (!parsed.ok) return parsed;
-  const diagnostics: Diagnostic[] = [...parsed.diagnostics];
+  const diagnostics: Diagnostic[] = [...(converted?.diagnostics ?? parsed.diagnostics)];
   const note = (code: string, message: string) =>
     diagnostics.push({ severity: 'info', code, message, ...textLocation(input, 0) });
 
@@ -272,8 +301,10 @@ export const engine: Engine<GraphOptions | undefined> = (input, options = {}, ct
     root.kind === 'array' || root.kind === 'object'
       ? root
       : { kind: 'array', items: [root], offset: root.offset };
+  if (NAMES[format]) note('GRAPH_READ_AS', `This was read as ${NAMES[format]}.`);
+  const find = options.find?.trim().toLowerCase() ?? '';
   const levels =
-    options.levels === undefined || options.levels === 'all'
+    find || options.levels === undefined || options.levels === 'all'
       ? Infinity
       : Number(options.levels) || 1;
   const maxRows = Math.min(500, Math.max(1, Number(options.rows ?? '25') || 25));
@@ -294,6 +325,19 @@ export const engine: Engine<GraphOptions | undefined> = (input, options = {}, ct
       'GRAPH_ROWS_HIDDEN',
       `Long lists show their first ${maxRows} rows. Change Rows per box to see more.`,
     );
+
+  const matches = (row: Row) =>
+    find !== '' &&
+    (row.key.toLowerCase().includes(find) || (!row.child && row.full.toLowerCase().includes(find)));
+  if (find) {
+    const count = boxes.reduce((sum, b) => sum + b.rows.filter(matches).length, 0);
+    note(
+      'GRAPH_FOUND',
+      count === 0
+        ? `No name or value in the diagram holds "${find.slice(0, 40)}".`
+        : `${count.toLocaleString('en-US')} ${count === 1 ? 'row is' : 'rows are'} marked.`,
+    );
+  }
 
   const { width, height } = layOut(boxes);
   const c = COLORS[options.background === 'dark' ? 'dark' : 'light'];
@@ -335,6 +379,17 @@ export const engine: Engine<GraphOptions | undefined> = (input, options = {}, ct
       const key = clip(row.key, KEY_CHARS);
       const valueX = x + PAD + (places(key) + 2) * CHAR;
       const isBox = row.kind === 'array' || row.kind === 'object';
+      if (matches(row))
+        drawn.push(
+          el('rect', {
+            x: px(x + 2),
+            y: px(middle - ROW / 2),
+            width: b.width - 4,
+            height: ROW,
+            fill: options.background === 'dark' ? '#6b5900' : '#ffe680',
+            'data-found': 'true',
+          }),
+        );
       drawn.push(
         text(`${key}:`, x + PAD, middle + 4.5, c.key),
         text(row.text, valueX, middle + 4.5, isBox ? c.quiet : c[row.kind as 'string']),
@@ -393,7 +448,7 @@ export const engine: Engine<GraphOptions | undefined> = (input, options = {}, ct
       );
   }
   const background = options.background === 'transparent' ? null : c.page;
-  const label = `Diagram of a JSON document with ${total} objects and lists`;
+  const label = `Diagram of a document with ${total} objects and lists`;
   const tree = figure({ width, height }, label, background, [
     ...lines,
     el('g', { 'font-family': MONO, 'font-size': SIZE }, ...drawn),

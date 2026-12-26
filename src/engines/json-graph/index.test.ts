@@ -94,3 +94,29 @@ describe('json-graph', () => {
     expect(run(`"${'x'.repeat(5 * 1024 * 1024)}"`).codes).toEqual(['INPUT_TOO_LARGE']);
   });
 });
+
+describe('other formats and search', () => {
+  const ctx = { progress: () => undefined };
+  const svg = (input: string, options = {}) =>
+    (engine(input, options, ctx).data as { svg: string }).svg;
+
+  it.each([
+    ['YAML', 'name: quokka\nage: 3'],
+    ['XML', '<pet><name>quokka</name></pet>'],
+    ['CSV', 'name,age\nquokka,3\nwombat,4'],
+  ])('draws %s and says what it read', (format, input) => {
+    const result = engine(input, {}, ctx);
+    expect(result.ok).toBe(true);
+    expect(result.diagnostics.map((d) => d.message)).toContain(`This was read as ${format}.`);
+    expect(svg(input)).toContain('quokka');
+  });
+
+  it('marks what was found, also inside closed levels', () => {
+    const input = '{"a":{"b":{"c":"quokka"}},"d":1}';
+    const options = { levels: '1', find: 'QUOK' };
+    expect(svg(input, options).match(/data-found/g)).toHaveLength(1);
+    expect(engine(input, options, ctx).diagnostics.map((d) => d.message)).toContain(
+      '1 row is marked.',
+    );
+  });
+});

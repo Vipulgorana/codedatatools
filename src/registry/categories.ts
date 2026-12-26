@@ -59,10 +59,14 @@ export const categories = [
           'json-to-go',
           'json-to-kotlin',
           'json-to-dart',
+          'json-to-rust',
           'json-schema-generator',
         ],
       },
-      { heading: 'Generate and encode', toolIds: ['json-escape', 'json-unescape'] },
+      {
+        heading: 'Generate and encode',
+        toolIds: ['mock-data-generator', 'json-escape', 'json-unescape'],
+      },
     ],
   },
   {

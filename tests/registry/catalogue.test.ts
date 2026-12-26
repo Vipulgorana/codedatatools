@@ -11,6 +11,8 @@ import { projectEnv } from '../../src/registry/project-env';
 
 const EXPECTED: Record<string, string[]> = {
   'json-tools': [
+    'JSON to Rust',
+    'Mock Data Generator',
     'JSONL Viewer',
     'JSON to Excel',
     'JSON to C#',
@@ -40,6 +42,9 @@ const EXPECTED: Record<string, string[]> = {
     'JSONPath Tester',
   ],
   'csv-tools': [
+    'Excel to XML',
+    'CSV Splitter',
+    'Excel Splitter',
     'CSV Viewer',
     'CSV to SQL Converter',
     'CSV to Markdown Table',
@@ -54,7 +59,15 @@ const EXPECTED: Record<string, string[]> = {
     'Venn Diagram Maker',
     'Word Cloud Generator',
   ],
-  'xml-tools': ['XML Formatter', 'XML Minifier', 'XML Validator', 'XML to JSON', 'XML Viewer'],
+  'xml-tools': [
+    'XML to CSV',
+    'XML to Excel',
+    'XML Formatter',
+    'XML Minifier',
+    'XML Validator',
+    'XML to JSON',
+    'XML Viewer',
+  ],
   'sql-tools': ['SQL Formatter', 'SQL Minifier'],
   'encoding-tools': [
     'Base64 to PDF',
