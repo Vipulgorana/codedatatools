@@ -12,6 +12,7 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
     'json-to-typescript',
     'json-visualizer',
   ],
+  lottie: ['lottie-viewer', 'json-viewer', 'json-formatter'],
   'broken-json': ['json-repair', 'json-validator', 'json-formatter'],
   'json-lines': ['jsonl-viewer', 'json-formatter'],
   xml: ['xml-formatter', 'xml-viewer', 'xml-to-json', 'xml-validator'],

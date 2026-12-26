@@ -73,6 +73,7 @@ async function hasFile(page: Page, name: string, tool: string) {
 /** A text of each kind, with a part of it that no sample of a tool contains. */
 const TEXTS: Record<string, [text: string, mark: string]> = {
   json: ['{"quokka": 7}', 'quokka'],
+  lottie: ['{"nm":"quokka","fr":30,"ip":0,"op":60,"w":10,"h":10,"layers":[]}', 'quokka'],
   'broken-json': ["{'quokka': 7,}", 'quokka'],
   'json-lines': ['{"quokka":7}\n{"quokka":8}', 'quokka'],
   xml: ['<quokka><a>1</a></quokka>', 'quokka'],

@@ -14,6 +14,7 @@ export const workspaceLoaders: Record<
   string,
   () => Promise<ComponentType<ToolWorkspaceIslandProps>>
 > = {
+  'lottie-viewer': () => import('./LottieViewer').then((m) => m.LottieViewer),
   'mermaid-editor': () => import('./MermaidEditor').then((m) => m.MermaidEditor),
   'jsonl-viewer': () => import('./JsonlViewer').then((m) => m.JsonlViewer),
   'uuid-decoder': () => import('./UuidDecoder').then((m) => m.UuidDecoder),

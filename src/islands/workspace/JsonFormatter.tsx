@@ -30,6 +30,7 @@ export function JsonFormatter({
     accept: '.json,application/json,text/plain',
     inputPlaceholder: 'Paste minified or unformatted JSON, or drop a .json file',
     outputPlaceholder: 'Formatted JSON will appear here.',
+    offersPlayer: true,
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {

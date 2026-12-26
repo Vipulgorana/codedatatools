@@ -1092,3 +1092,18 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Boxes around the tools on a tinted page, a dark top with six colored groups, a side menu, one row or column for each kind. The founder saw them all.
 
 **Consequences.** A new tool needs a picture; a unit test fails without it. A new category has to be added to `HOME_TABS`. On phones there is no way to give the homepage a file, only a pasted text.
+
+## ADR-106 Lottie animations with the light build of lottie-web — Proposed (founder approved the tool, 2026-12-26)
+
+**Context.** Designers send animations as Lottie, which is JSON. People open such a file in a JSON tool and see only code. Drawing the format is a project of its own, so R3 (b) is not met by existing code or a browser feature.
+
+**Decision.**
+
+1. `lottie-web` 5.13.0 (MIT, no dependencies), its `lottie_light` build: SVG only, about 47 KB compressed, loaded once there is an animation. The full build runs expressions with `eval`, which the Content Security Policy forbids. dotLottie players need WebAssembly, which it forbids as well.
+2. `src/engines/lottie-read` prepares the file first. It takes out addresses (pictures, fonts, data files, split animations), IDs and classes for page elements, 3D cameras (the player stops at them) and sound. It refuses compositions that contain themselves and files that expand to more than 20,000 layers or 1,000 copies. The page says what was left out.
+3. JSON Viewer and JSON Formatter say when their input is an animation and open it in place (ADR-073). `src/lib/lottie.ts` decides, and the homepage uses the same test.
+4. With "reduce motion", the animation waits for Play.
+
+**Alternatives.** Packed `.lottie` files, GIF and video export are left for later.
+
+**Consequences.** One more runtime package on one page. Animations with expressions can look different, and the page says so.

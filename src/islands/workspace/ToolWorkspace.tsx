@@ -24,6 +24,7 @@ import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { getTargets, openInTool, type Handover, type OpenTarget } from '../../workspace/handover';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { AnimationHint } from './AnimationHint';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
@@ -129,6 +130,8 @@ export interface WorkspaceConfig {
   wrapInput?: boolean;
   outputPlaceholder: string;
   acceptOutputLabel?: string;
+  /** The input may be an animation, which has a tool of its own. */
+  offersPlayer?: boolean;
   dataHandlingHref?: string;
   options: readonly OptionSpec[];
   /** Overrides for the PROVISIONAL limits (src/workspace/limits.ts). */
@@ -774,6 +777,14 @@ export function ToolWorkspace<O>({
             editorIn.current?.focus();
           }}
         />
+
+        {config.offersPlayer && (
+          <AnimationHint
+            toolName={config.toolName}
+            revision={exportable ? state.outputRevision : null}
+            getText={() => editorIn.current?.getText() ?? ''}
+          />
+        )}
 
         <PanelTabs
           active={tab}

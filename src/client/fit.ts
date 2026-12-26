@@ -13,6 +13,7 @@ const MAX_TEXT_BYTES = 10_000_000;
 
 const LABELS: Readonly<Record<Kind, string>> = {
   json: 'JSON',
+  lottie: 'a Lottie animation',
   'broken-json': 'JSON with a mistake in it',
   'json-lines': 'JSON Lines',
   xml: 'XML',

@@ -89,6 +89,34 @@ const PAYLOADS: Record<string, string | Uint8Array> = {
   ...Object.fromEntries(IMAGE_TOOLS.map((id) => [id, SVG])),
   // Refused as well: it only claims to be a PDF.
   ...Object.fromEntries(PDF_TOOLS.map((id) => [id, `%PDF-1.7 ${MARKUP}`])),
+  // Names, an expression, and pictures, fonts and parts at other addresses.
+  'lottie-viewer': JSON.stringify({
+    nm: MARKUP,
+    fr: 30,
+    ip: 0,
+    op: 30,
+    w: 10,
+    h: 10,
+    segments: [{ time: 0 }],
+    fonts: {
+      list: [{ fName: 'A', fFamily: 'A', fStyle: '', fPath: `/${CANARY}.css`, fOrigin: 'g' }],
+    },
+    assets: [
+      { id: 'i', w: 9, h: 9, u: '/', p: `${CANARY}.png` },
+      { id: 'd', t: 3, u: '/', p: `${CANARY}.json` },
+    ],
+    layers: [
+      {
+        ty: 2,
+        refId: 'i',
+        ip: 0,
+        op: 30,
+        st: 0,
+        ln: 'main',
+        ks: { o: { a: 0, k: 100, x: 'window.__cdtXss=1' }, p: { a: 0, k: [0, 0, 0] } },
+      },
+    ],
+  }),
   'curl-converter': `curl https://example.com/${CANARY} -d '${MARKUP}'`,
   'jsonpath-tester': JSON.stringify([{ [MARKUP]: MARKUP }]),
   'excel-to-csv': (

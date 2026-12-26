@@ -7,6 +7,7 @@ import { isSearch, toolsFor } from '../../src/client/fit';
 const TEXTS: [Kind, string][] = [
   ['json', '{"a": 1}'],
   ['json', '[1, 2]'],
+  ['lottie', '{"fr":30,"ip":0,"op":60,"w":10,"h":10,"layers":[]}'],
   ['broken-json', "{'a': 1,}"],
   ['broken-json', '{"a": 1, "b": [1, 2'],
   ['json-lines', '{"a":1}\n{"a":2}'],

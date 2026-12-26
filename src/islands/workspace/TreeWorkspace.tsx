@@ -12,6 +12,7 @@ import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { AnimationHint } from './AnimationHint';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery } from './hooks';
@@ -69,6 +70,8 @@ export interface TreeWorkspaceConfig<T extends PackedTree> {
   outputPlaceholder: string;
   filterPlaceholder: string;
   accept: string;
+  /** The input may be an animation, which has a tool of its own. */
+  offersPlayer?: boolean;
   isTree: (value: unknown) => value is T;
   /** First top-level row. Its siblings are top-level rows too. */
   firstRow: (tree: T) => number;
@@ -151,6 +154,8 @@ export function TreeWorkspace<T extends PackedTree>({
   const [notice, setNotice] = useState<string | null>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const runIdRef = useRef(0);
+  /** The newest revision, also for a run that a timer started before the next render. */
+  const revisionRef = useRef(0);
 
   const runner = useMemo(
     () =>
@@ -209,7 +214,7 @@ export function TreeWorkspace<T extends PackedTree>({
       );
       return;
     }
-    const rev = inputRev;
+    const rev = revisionRef.current;
     const myRun = ++runIdRef.current;
     setStatus('processing');
     setFailureMsg(null);
@@ -253,8 +258,8 @@ export function TreeWorkspace<T extends PackedTree>({
 
   function handleEdit(len: number) {
     setInputLen(len);
-    const nextRev = inputRev + 1;
-    setInputRev(nextRev);
+    revisionRef.current += 1;
+    setInputRev(revisionRef.current);
     window.clearTimeout(timerRef.current);
     if (len === 0) {
       setStatus('empty');
@@ -520,6 +525,14 @@ export function TreeWorkspace<T extends PackedTree>({
               </button>
             )}
           </div>
+        )}
+
+        {config.offersPlayer && (
+          <AnimationHint
+            toolName={name}
+            revision={status === 'success' ? treeRev : null}
+            getText={() => editorRef.current?.getText() ?? ''}
+          />
         )}
 
         <PanelTabs

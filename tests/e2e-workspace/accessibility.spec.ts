@@ -99,6 +99,7 @@ const FORM_ONLY = new Set([
   'uuid-decoder',
   'jsonl-viewer',
   'mermaid-editor',
+  'lottie-viewer',
 ]);
 
 // Axe must measure settled colours, not a theme transition in progress.

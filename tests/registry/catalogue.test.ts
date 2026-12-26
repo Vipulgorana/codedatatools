@@ -93,6 +93,7 @@ const EXPECTED: Record<string, string[]> = {
     'CSS Minifier',
   ],
   'image-tools': [
+    'Lottie Viewer',
     'Video to GIF',
     'GIF Compressor',
     'HEIC to JPG',

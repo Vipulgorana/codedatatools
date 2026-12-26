@@ -108,6 +108,9 @@ const ICONS = [
   'show_chart',
   'join_inner',
   'cloud',
+  'play_arrow',
+  'pause',
+  'animation',
 ];
 
 const pkgDir = process.argv[2];
