@@ -202,7 +202,16 @@ for (const id of TOOLS) {
     await runSample(page, id);
     const copy = workspace(page).getByRole('button', { name: /^Copy/ });
     // An image or a workbook cannot be copied as text, so these tools offer only Download.
-    if (['base64-to-image', 'csv-to-excel', 'json-to-excel'].includes(id))
+    if (
+      [
+        'base64-to-image',
+        'csv-to-excel',
+        'json-to-excel',
+        'xml-to-excel',
+        'csv-splitter',
+        'excel-splitter',
+      ].includes(id)
+    )
       await expect(copy.first()).toBeDisabled();
     else if (await copy.count()) await copy.first().click();
     expect(await unreachableScrollers(page)).toEqual([]);

@@ -127,6 +127,15 @@ const PAYLOADS: Record<string, string | Uint8Array> = {
   'bar-graph-maker': TABLE,
   'line-graph-maker': TABLE,
   'hex-to-text': Buffer.from(MARKUP).toString('hex'),
+  // These need a header row and at least one row under it.
+  'csv-splitter': TABLE,
+  'excel-splitter': (
+    csvToExcel(TABLE, { sheetName: SHEET }, { progress: () => undefined }).data as CsvToXlsxData
+  ).bytes,
+  'excel-to-xml': (
+    csvToExcel(TABLE, { sheetName: SHEET }, { progress: () => undefined }).data as CsvToXlsxData
+  ).bytes,
+  'mock-data-generator': JSON.stringify([{ [MARKUP]: MARKUP }]),
 };
 /** These draw the user's image in one <img> (ADR-051), which must not run or load anything. */
 const DRAWS_IMAGE = new Set(['image-to-base64', 'base64-to-image', 'svg-viewer']);
@@ -134,6 +143,11 @@ const DRAWS_IMAGE = new Set(['image-to-base64', 'base64-to-image', 'svg-viewer']
 const FIELDS: Record<string, string> = {
   'jsonpath-tester': `$..[?@ != '${MARKUP}!']`,
   'excel-to-csv': SHEET,
+  // Their fields also take a count, so the hostile value would only refuse the run.
+  'csv-splitter': '1',
+  'excel-splitter': '1',
+  'excel-to-xml': SHEET,
+  'mock-data-generator': '3',
 };
 function payloadFor(id: string): string | Uint8Array {
   const special = PAYLOADS[id];

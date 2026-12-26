@@ -136,6 +136,8 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
         'json-to-java',
         'json-to-kotlin',
         'json-to-python',
+        'json-to-rust',
+        'mock-data-generator',
         'json-to-toml',
         'toml-to-json',
       ].sort(),

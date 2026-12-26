@@ -52,7 +52,7 @@ export function escapeXmlText(text: string): string {
   );
 }
 
-/** A compressed ZIP file with names in ASCII, which is all an .xlsx file needs. */
+/** A compressed ZIP file, for .xlsx files and the tools that hand out several files. */
 export function zipDeflated(files: readonly { name: string; bytes: Uint8Array }[]): Uint8Array {
   const encoder = new TextEncoder();
   const parts: Uint8Array[] = [];
@@ -69,6 +69,7 @@ export function zipDeflated(files: readonly { name: string; bytes: Uint8Array }[
     const crc = crc32(bytes);
     const shared = (view: DataView, at: number) => {
       view.setUint16(at, 20, true); // version needed
+      view.setUint16(at + 2, 0x0800, true); // names are UTF-8
       view.setUint16(at + 4, 8, true); // DEFLATE
       view.setUint16(at + 8, 0x21, true); // 1 January 1980, the earliest date ZIP can hold
       view.setUint32(at + 10, crc, true);

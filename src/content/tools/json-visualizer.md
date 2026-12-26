@@ -10,7 +10,8 @@ definition: |-
 
   It is made for getting to know an API answer or a configuration file, and for showing the structure to someone else. For reading or searching a large file row by row, the JSON Viewer is the better tool.
 steps:
-  - Paste JSON, or upload a .json file.
+  - Paste JSON, YAML, XML or CSV, or upload a file.
+  - Type under Find to mark names and values.
   - Select a row with a plus or minus sign to open or close its box.
   - Drag the diagram or scroll to move around, and use Larger, Smaller and Fit.
   - Point at a value to see its path. Then save the diagram with Download PNG or Download SVG.
@@ -40,6 +41,10 @@ examples:
       }
     note: The short names in "on" and "push" are three boxes in a row, which shows how deep a single setting can sit.
 options:
+  - name: Find
+    description: Marks every row whose name or value holds the text, and opens all levels so that nothing is hidden.
+  - name: Input
+    description: Auto-detect tells JSON, YAML, XML and CSV apart. Choose a format if it guesses wrong.
   - name: Open levels
     description: How many levels of boxes are open at the start. Boxes you opened or closed yourself stay that way.
   - name: Rows per box
@@ -83,6 +88,10 @@ errorReference:
     description: JSON has no comments. Remove them.
   - code: JSON_TRAILING_CONTENT
     description: There is more text after the end of the JSON value.
+  - code: GRAPH_READ_AS
+    description: Info. The input was read as YAML, XML or CSV.
+  - code: GRAPH_FOUND
+    description: Info. How many rows the search marked.
   - code: GRAPH_BOXES_CLOSED
     description: Info. The document has more than 400 objects and lists, so the deepest ones stay closed.
   - code: GRAPH_ROWS_HIDDEN
@@ -93,14 +102,14 @@ faq:
   - question: Why are some boxes closed although I chose All?
     answer: The picture holds up to 400 boxes. The levels near the top come first, and the rest stays closed. Close a branch you don't need, and the next boxes open.
   - question: Can I draw YAML or XML?
-    answer: Convert it to JSON first, with YAML to JSON or XML to JSON on this site. The structure is the same.
+    answer: Yes. Paste it as it is. It is turned into the same boxes, and a note says which format was read.
   - question: Which format is best for documentation?
     answer: SVG. It stays sharp at any size, and people can search and copy the text in most viewers.
 relatedGuideIds: []
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
-  date: 2026-12-25
+  date: 2026-12-27
 ---
 
 ## Reading the path of a value
