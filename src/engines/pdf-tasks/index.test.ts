@@ -1,3 +1,4 @@
+import { PDFDocument, PDFName, PDFRawStream, PDFDict } from '@cantoo/pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { makePdf, readPdf } from '../../../tests/support/pdf';
 import { runPdfTask, type PdfTask } from './index';
@@ -113,6 +114,41 @@ describe('pdf-tasks', () => {
     expect(read.text[1]).not.toContain('DRAFT');
     expect(read.fields).toEqual({});
   });
+
+  it.each(['without a look', 'with an empty look'])(
+    'flattens an answer that was saved %s, with a font that is in the file',
+    async (kind) => {
+      const document = await PDFDocument.load(await makePdf('Doc', 1));
+      const { context: objects } = document;
+      for (const field of document.getForm().getFields())
+        for (const widget of field.acroField.getWidgets()) {
+          if (kind === 'without a look') widget.dict.delete(PDFName.of('AP'));
+          else
+            widget.setNormalAppearance(
+              objects.register(
+                objects.stream('0.9 g 0 0 90 20 re f /Tx BMC EMC', { BBox: [0, 0, 90, 20] }),
+              ),
+            );
+        }
+      const bytes = (await document.save({
+        updateFieldAppearances: false,
+      })) as Uint8Array<ArrayBuffer>;
+      const flat = await run({
+        task: 'flatten',
+        file: { bytes },
+        options: { fields: true, comments: true },
+      });
+      const made = await PDFDocument.load(flat.files[0] as Uint8Array);
+      const fonts = made.context
+        .enumerateIndirectObjects()
+        .flatMap(([, item]) => (item instanceof PDFRawStream ? [item.dict] : []))
+        .map((dict) => dict.lookupMaybe(PDFName.of('Resources'), PDFDict))
+        .flatMap((all) => all?.lookupMaybe(PDFName.of('Font'), PDFDict)?.entries() ?? []);
+      expect(fonts.length).toBeGreaterThan(0);
+      for (const [, font] of fonts) expect(made.context.lookup(font)).toBeInstanceOf(PDFDict);
+      expect((await readPdf(flat.files[0] as Uint8Array)).text[0]).toContain('Doc value 1');
+    },
+  );
 
   it('shows the details of a file and saves it without them', async () => {
     const file = await pdf('Info', 1);

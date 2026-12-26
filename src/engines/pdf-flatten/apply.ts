@@ -1,10 +1,12 @@
 /** Draws form fields and comments into the page, the way readers show them (ISO 32000-2, 12.5.5). */
 import {
   concatTransformationMatrix,
+  decodePDFRawStream,
   drawObject,
   PDFArray,
   PDFDict,
   type PDFDocument,
+  type PDFField,
   PDFName,
   PDFNumber,
   type PDFObject,
@@ -12,6 +14,7 @@ import {
   PDFRawStream,
   PDFRef,
   PDFStream,
+  PDFTextField,
   popGraphicsState,
   pushGraphicsState,
   StandardFonts,
@@ -75,6 +78,24 @@ function appearanceOf(annotation: PDFDict): PDFRef | null {
   return ref instanceof PDFRef ? ref : null;
 }
 
+/** Text, pictures or curves. A frame and a background alone don't show what was typed. */
+const SHOWS_SOMETHING = /(?:^|[\s)>\]])(?:Tj|TJ|'|"|Do|[cvy])(?=\s|$)/;
+
+/** Some programs store an answer together with an empty look, and readers then show nothing. */
+function isBlank(field: PDFField, widget: PDFDict): boolean {
+  if (!(field instanceof PDFTextField) || field.isPassword() || !field.getText()?.trim())
+    return false;
+  const look = widget.context.lookup(appearanceOf(widget) ?? undefined);
+  if (!(look instanceof PDFRawStream)) return false;
+  try {
+    return !SHOWS_SOMETHING.test(
+      new TextDecoder('latin1').decode(decodePDFRawStream(look).decode()),
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** Some programs store what was typed but not how it looks. Readers then draw it themselves. */
 async function drawMissing(document: PDFDocument): Promise<void> {
   if (!document.catalog.has(n('AcroForm'))) return;
@@ -82,7 +103,9 @@ async function drawMissing(document: PDFDocument): Promise<void> {
   const form = document.getForm();
   const redo = form.acroForm.dict.lookup(n('NeedAppearances'))?.toString() === 'true';
   for (const field of form.getFields()) {
-    const isBare = field.acroField.getWidgets().some((w) => !w.dict.has(n('AP')));
+    const isBare = field.acroField
+      .getWidgets()
+      .some((w) => !w.dict.has(n('AP')) || isBlank(field, w.dict));
     // A list that can be scrolled would start at its top again and lose the chosen line.
     if (!isBare && (!redo || field instanceof PDFOptionList)) continue;
     try {
@@ -91,6 +114,8 @@ async function drawMissing(document: PDFDocument): Promise<void> {
       // For example letters that Helvetica does not have. The old look stays.
     }
   }
+  // The font is written only now. A copy of the document made before that would lose it.
+  await document.flush();
 }
 
 export async function flatten(document: PDFDocument, options: FlattenOptions) {

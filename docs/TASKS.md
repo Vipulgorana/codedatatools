@@ -293,3 +293,4 @@ Parallelisable (if a second person or founder time is available): content writin
 ## Browser extension (branch `claude/project-thread-v22voa`)
 - **Built (2026-12-25):** right-click actions, search popup and settings, ADR-100, `docs/TESTING.md §75`.
 - **Open:** try it by hand in Chrome and Edge, a Privacy Policy section, developer accounts and store listings (founder), then the store IDs in `src/client/extension.ts`.
+- **Flatten PDF keeps answers without a look (Done, 2026-12-26):** a form field that was saved without an appearance, or with an empty one, lost its answer without a warning, because the file was copied before the font was written.
