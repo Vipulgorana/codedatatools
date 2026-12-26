@@ -44,6 +44,11 @@ const IMAGE_TOOLS = [
   'passport-photo-maker',
   'collage-maker',
   'video-to-gif',
+  'extract-audio-from-video',
+  'mute-video',
+  'trim-video',
+  'resize-video',
+  'compress-video',
   'gif-compressor',
   'audio-cutter',
 ];

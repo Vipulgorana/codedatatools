@@ -169,6 +169,11 @@ export const workspaceLoaders: Record<
   'make-background-transparent': () =>
     import('./TransparentBackground').then((m) => m.TransparentBackground),
   'meme-maker': () => import('./MemeMaker').then((m) => m.MemeMaker),
+  'extract-audio-from-video': () => import('./AudioExtractor').then((m) => m.AudioExtractor),
+  'mute-video': () => import('./VideoEditor').then((m) => m.VideoMuter),
+  'trim-video': () => import('./VideoEditor').then((m) => m.VideoTrimmer),
+  'resize-video': () => import('./VideoEditor').then((m) => m.VideoResizer),
+  'compress-video': () => import('./VideoEditor').then((m) => m.VideoCompressor),
   'zip-maker': () => import('./ZipMaker').then((m) => m.ZipMaker),
   'round-image-corners': () => import('./ImageShaper').then((m) => m.ImageShaper),
   'png-to-ico': () => import('./ImageToIcon').then((m) => m.ImageToIcon),

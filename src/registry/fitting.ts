@@ -81,7 +81,14 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
     'pdf-to-text',
   ],
   xlsx: ['excel-to-csv', 'chart-maker', 'excel-splitter', 'excel-to-xml'],
-  video: ['video-to-gif'],
+  video: [
+    'video-to-gif',
+    'compress-video',
+    'trim-video',
+    'resize-video',
+    'mute-video',
+    'extract-audio-from-video',
+  ],
   audio: ['audio-cutter'],
 };
 

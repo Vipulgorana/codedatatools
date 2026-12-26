@@ -54,6 +54,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 | JSON to C#, JSON to Java, JSON to Python, JSON to Go, JSON to Kotlin, JSON to Dart | transform | M | in-house (ADR-081) | One model of the sample in `src/engines/json-types`, one writer per language; keys that are IDs or dates become a map |
 | JSON to Rust, XML to CSV, XML to Excel, Excel to XML, CSV Splitter, Excel Splitter, Mock Data Generator | transform | M | in-house (ADR-108) | Splitters give a ZIP; XML takes the longest repeating element as rows; mock records repeat with the same seed |
 | Add Border to Image, Transparent Background Maker, Meme Maker, ZIP File Maker | image, form-convert | S | in-house (ADR-109) | One plain color only; own pictures only; ZIP up to 500 files and 200 MB |
+| Extract Audio from Video, Mute Video, Trim Video, Resize Video, Compress Video | form-convert | M | in-house (ADR-110) | Video is recorded again at playing speed; MP4 or WebM by browser; 500 MB (audio 300 MB) |
 | TOML to JSON, JSON to TOML | transform | M | in-house (ADR-081) | TOML 1.1 reader, whole official test collection; the writer uses only TOML 1.0 |
 | JWT Encoder | transform | S | in-house HMAC | HS256, HS384, HS512 only; secret is a text setting, so it is never stored |
 | Bcrypt Generator | generate | M | in-house (ADR-081) | Always in a worker, cost 4 to 15; Blowfish constants are calculated from pi |

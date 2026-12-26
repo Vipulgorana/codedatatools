@@ -336,6 +336,27 @@ const PICTURES = {
     box(11, 2, 34, 52, TEAL, 6) +
     line('M28 8v4M28 18v4M28 28v4', GROUND, 6) +
     box(22, 36, 12, 12, GROUND, 3),
+  'extract-audio-from-video':
+    box(1, 3, 36, 30, INK, 6) +
+    shape('M14 11v14l12-7Z', GROUND) +
+    line('M32 40v8M39 34v20M46 38v12M53 42v4', PINK, 4.5),
+  'mute-video':
+    box(2, 6, 52, 44, INK, 7) +
+    shape('M13 23h7l9-8v26l-9-8h-7Z', GROUND) +
+    line('m34 22 12 12m0-12-12 12', PINK, 4.5),
+  'trim-video':
+    box(2, 12, 52, 32, INK, 6) +
+    box(16, 12, 24, 32, TEAL) +
+    line('M16 6v44M40 6v44', PINK, 4) +
+    shape('M24 21v14l11-7Z', GROUND),
+  'resize-video':
+    box(2, 4, 52, 40, PALE[TEAL], 7) +
+    box(20, 22, 34, 30, INK, 6, EDGE) +
+    shape('M31 30v14l12-7Z', GROUND),
+  'compress-video':
+    box(8, 14, 40, 28, INK, 6) +
+    shape('M22 21v14l12-7Z', GROUND) +
+    line('M28 1v8m-5-4 5 5 5-5M28 55v-8m-5 4 5-5 5 5', PINK, 4),
   'round-image-corners':
     el('path', { d: 'M4 4h26a22 22 0 0 1 22 22v26H4Z', fill: GREEN }) +
     line('M30 4a22 22 0 0 1 22 22', INK, 5) +

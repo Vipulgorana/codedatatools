@@ -747,3 +747,4 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 
 Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` runs each sample, checks the download and runs axe on desktop and phone. Not checked: the files in Microsoft Excel, and the Rust code with a Rust compiler.
 
+The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. Not checked: MP4 and MOV input, Safari and phones.

@@ -168,6 +168,11 @@ const EXPECTED: Record<string, string[]> = {
     'Lorem Ipsum Generator',
     'QR Code Generator',
     'ZIP File Maker',
+    'Extract Audio from Video',
+    'Mute Video',
+    'Trim Video',
+    'Resize Video',
+    'Compress Video',
   ],
   'text-tools': [
     'Fancy Text Generator',
