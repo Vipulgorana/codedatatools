@@ -14,6 +14,8 @@ relatedToolIds: [bcrypt-generator, password-generator, hash-generator]
 
 Two decisions make bcrypt safe or unsafe in your application: how much work a hash costs, and what happens to passwords longer than 72 bytes. Start with a cost of 12, measure it on your server, and refuse passwords over 72 bytes when they are set.
 
+The [Bcrypt Generator](/bcrypt-generator) warns you when a password is longer than that. It also checks whether a password fits a hash you already have.
+
 ## What happens after byte 72
 
 bcrypt reads 72 bytes and no more. What a library does with the rest is its own choice. We stored a password of 72 letters plus `RIGHT` and then logged in with the same 72 letters plus `WRONG`:

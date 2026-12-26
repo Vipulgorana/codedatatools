@@ -24,6 +24,8 @@ To show text in an HTML page as text, replace these characters:
 
 Accented letters and emoji need no escaping when the page is served as UTF-8.
 
+For more than a line or two, paste the text into the [HTML Entity Encoder](/html-entity-encoder). It replaces all five.
+
 If you do it by hand with search and replace, start with `&`. Otherwise you would escape the ampersands you have just added, and `<` would end up as `&amp;lt;`.
 
 ## Why it matters

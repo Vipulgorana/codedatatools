@@ -16,6 +16,8 @@ A JWT has to fit into an HTTP header or a web address without being changed on t
 
 Most trouble comes from giving a token to a decoder made for plain Base64. It works for many tokens and then fails for one, because not every token contains the characters that differ.
 
+The [JWT Decoder](/jwt-decoder) reads Base64URL. If a token fails somewhere else, paste it there to see its header and claims.
+
 ## Base64 and Base64URL compared
 
 | Detail | Base64 | Base64URL in a JWT |

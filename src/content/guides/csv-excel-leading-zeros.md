@@ -14,6 +14,8 @@ relatedToolIds: [csv-to-excel, excel-to-csv, csv-to-json, json-to-csv]
 
 Don't open the file with a double-click. In an empty workbook choose **Data → From Text/CSV**, and set the columns with codes to **Text**. The CSV file itself still has every digit, as long as nobody has saved it from Excel.
 
+Or let [CSV to Excel](/csv-to-excel) make the workbook. It stores ZIP codes with a leading zero and long IDs as text, so you can open the result with a double-click.
+
 ## What gets lost
 
 A CSV file has no types. It can't say that `01234` is a ZIP code and not a number, so a spreadsheet guesses. We saved one row with typical values and opened it in LibreOffice Calc 24.2 with the default settings:

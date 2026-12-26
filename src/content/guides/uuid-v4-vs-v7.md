@@ -14,6 +14,8 @@ relatedToolIds: [uuid-generator, random-string-generator, unix-timestamp-convert
 
 Use v7 for primary keys in a database. Use v4 when an ID must not tell anyone when it was made. Both are 128 bits long, look alike and fit the same column type.
 
+If you only need a few now, the [UUID Generator](/uuid-generator) makes both kinds, up to 1,000 at a time.
+
 ## What is inside
 
 | Property | v4 | v7 |

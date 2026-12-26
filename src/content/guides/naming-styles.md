@@ -14,6 +14,8 @@ relatedToolIds: [case-converter, json-to-typescript]
 
 Inside one language, use the style that the language uses. Neither camelCase nor snake_case is better, and a project that mixes them is harder to search than either. The choice starts to matter when a name moves from one system to another, because some of them drop capital letters without telling you.
 
+Do you have a list of names to change? The [Case Converter](/case-converter) takes one per line and writes them all in the style you pick.
+
 ## What each language expects
 
 | Where | Usual name |

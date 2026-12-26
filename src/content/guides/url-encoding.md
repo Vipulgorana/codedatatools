@@ -14,6 +14,8 @@ relatedToolIds: [url-encoder, url-decoder, html-entity-encoder]
 
 Some characters have a job in a URL. `&` separates parameters, `#` starts the fragment and `/` separates path parts. When such a character belongs to your data, write it as a percent sign and its byte in hexadecimal: `&` becomes `%26`.
 
+The [URL Encoder](/url-encoder) does this for a value that you paste.
+
 ## Encode each value, not the finished URL
 
 Say you search for `fish & chips`. Put into a URL without encoding, the server gets the parameter `q` with the value "fish " and a second parameter named " chips". Encoded first, it stays together:

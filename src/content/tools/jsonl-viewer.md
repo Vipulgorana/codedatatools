@@ -34,7 +34,7 @@ faq:
     answer: "The field names in the order they first appear, up to 50."
   - question: "Can I turn the file into CSV?"
     answer: "Yes. JSON to CSV accepts JSON Lines."
-relatedGuideIds: []
+relatedGuideIds: [json-lines]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

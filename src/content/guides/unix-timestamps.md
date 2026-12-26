@@ -14,6 +14,8 @@ relatedToolIds: [unix-timestamp-converter, jwt-decoder]
 
 A Unix timestamp is the number of seconds since 1 January 1970, 00:00 UTC. `1767225600` is midnight UTC at the start of 1 January 2026. The number has no time zone, so it means the same moment everywhere.
 
+If you have a number in front of you, the [Unix Timestamp Converter](/unix-timestamp-converter) shows its date and the unit it assumed.
+
 ## Tell the unit by the number of digits
 
 Not every program counts in seconds. For dates around today, the length gives it away:

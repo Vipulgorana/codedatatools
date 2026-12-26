@@ -14,6 +14,8 @@ relatedToolIds: [unix-timestamp-converter]
 
 `new Date('2026-03-05')` means midnight in UTC, not midnight where you are. In New York that is still the evening of March 4, so the page shows the day before. In Berlin or Mumbai the same line looks correct, which is why the bug often comes from a user on another continent.
 
+To see which day a stored timestamp falls on for a user, paste it into the [Unix Timestamp Converter](/unix-timestamp-converter) and choose their time zone.
+
 ## Which strings are read as UTC?
 
 One small difference in the string changes the result. We ran each line in Node.js 22 with the time zone set to New York:

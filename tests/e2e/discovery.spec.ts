@@ -142,6 +142,29 @@ test.describe('discovery pages — published catalogue', () => {
     expect(links.sort()).toEqual([...GUIDES].sort());
   });
 
+  test('a guide shows its related tools before more guides on a phone, and beside the text on a computer', async ({
+    page,
+  }) => {
+    await page.goto('/guides/read-cron-expressions');
+    const tools = page.getByRole('navigation', { name: 'Related tools' });
+    const more = page.getByRole('region', { name: 'More guides' });
+    const article = page.locator('[data-doc="guide"]');
+    await expect(tools.locator('li').first()).toContainText('see when it runs next');
+    const top = async (part: typeof tools) => (await part.boundingBox())?.y ?? NaN;
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await top(tools)).toBeGreaterThan(await top(article));
+    expect(await top(more)).toBeGreaterThan(await top(tools));
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const text = await article.boundingBox();
+    const side = await tools.boundingBox();
+    expect(side?.x).toBeGreaterThan((text?.x ?? NaN) + (text?.width ?? NaN));
+    expect((await more.boundingBox())?.x).toBe(text?.x);
+    // Nothing pushes the two parts of the left column apart.
+    expect((await top(more)) - ((text?.y ?? NaN) + (text?.height ?? NaN))).toBeLessThan(80);
+  });
+
   test('discovery and guide pages load no React runtime, dev toolbar, or third-party resources', async ({
     page,
   }) => {

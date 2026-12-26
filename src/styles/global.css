@@ -1171,6 +1171,10 @@ html.js .cdt-mobile-nav:not([data-open]) {
     grid-template-columns: minmax(0, var(--container-article)) minmax(15rem, 17rem);
     column-gap: 4rem;
   }
+  /* A guide: text, then more guides below it, with the aside beside both. */
+  .cdt-guide {
+    grid-template-rows: auto 1fr;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cdt-search-dialog[open] {

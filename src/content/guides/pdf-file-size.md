@@ -14,6 +14,8 @@ relatedToolIds: [compress-pdf, organize-pdf, images-to-pdf, image-resizer]
 
 Images fill a PDF, not pages of text. A page of text needs about 10 KB, and one photo can need a thousand times as much. So look for the photos and scans first. The best place to make them smaller is the document or scanner that the PDF comes from. If you only have the PDF, compress it.
 
+[Compress PDF](/compress-pdf) does that in the browser. If a form sets a limit in KB, you can enter it there.
+
 ## One page, five sizes
 
 We made a PDF with one page of text. Then we turned the same page into the pictures that a scanner would make, and saved each as a PDF:

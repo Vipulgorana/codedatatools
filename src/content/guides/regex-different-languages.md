@@ -14,6 +14,8 @@ relatedToolIds: [regex-tester]
 
 Simple patterns such as `[a-z]+@` behave the same almost everywhere. Named groups, lookbehind, `(?i)` and the meaning of `\d` and `\w` do not. If you copy a pattern from another language, check these first.
 
+To find out what a pattern does in JavaScript, try it on your own text in the [Regex Tester](/regex-tester).
+
 ## Will it run?
 
 We ran each pattern in Node.js 22, Python 3.13, Go 1.27, PHP 8.3 and Java 21:

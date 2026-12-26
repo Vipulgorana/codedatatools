@@ -21,6 +21,8 @@ SELECT name FROM customers WHERE city = "London";  -- a column called London
 
 PostgreSQL answers the second line with `column "London" does not exist`.
 
+If your query fails because a quote is never closed, the [SQL Formatter](/sql-formatter) tells you the line and column where it begins.
+
 ## Which quote does what
 
 | Database | Text | Names |

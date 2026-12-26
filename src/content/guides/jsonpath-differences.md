@@ -27,6 +27,8 @@ We ran the same expressions in six programs, on this document:
 }
 ```
 
+You can follow along in the [JSONPath Tester](/jsonpath-tester), which keeps to the standard. Paste the document and type an expression.
+
 ## The last item of a list
 
 This simple question has the most answers. All of them should give `S-313`:

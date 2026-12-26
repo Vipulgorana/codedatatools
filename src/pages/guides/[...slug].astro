@@ -55,7 +55,7 @@ const moreGuides = guide
 
 <BaseLayout seo={seo}>
   {guide && Content ? (
-    <div class="cdt-with-aside">
+    <div class="cdt-with-aside cdt-guide">
       <article class="flex min-w-0 flex-col gap-md" data-doc="guide">
         <h1 class="text-headline-lg-mobile md:text-headline-lg">{guide.data.title}</h1>
         <p class="text-body-sm text-on-surface-muted">
@@ -66,16 +66,8 @@ const moreGuides = guide
           <Content />
         </div>
         {guide.id === 'uuid-v4-vs-v7' && <div id="guide-uuid-reader" class="min-h-48" />}
-        {moreGuides.length > 0 && (
-          <section class="mt-lg flex flex-col gap-md" aria-labelledby="more-guides">
-            <h2 id="more-guides" class="text-headline-md">
-              More guides
-            </h2>
-            <GuideList guides={moreGuides} />
-          </section>
-        )}
       </article>
-      <aside class="flex flex-col gap-xl lg:sticky lg:top-20 lg:self-start">
+      <aside class="flex flex-col gap-xl lg:sticky lg:top-20 lg:row-span-2 lg:self-start">
         {sections.length > 2 && (
           <div class="max-lg:hidden">
             <SideLinks
@@ -86,9 +78,21 @@ const moreGuides = guide
         )}
         <SideLinks
           heading="Related tools"
-          links={relatedTools.map((t) => ({ href: `/${t.slug}`, label: t.name }))}
+          links={relatedTools.map((t) => ({
+            href: `/${t.slug}`,
+            label: t.name,
+            note: t.shortDescription,
+          }))}
         />
       </aside>
+      {moreGuides.length > 0 && (
+        <section class="flex min-w-0 flex-col gap-md" aria-labelledby="more-guides">
+          <h2 id="more-guides" class="text-headline-md">
+            More guides
+          </h2>
+          <GuideList guides={moreGuides} />
+        </section>
+      )}
     </div>
   ) : (
     <>

@@ -14,6 +14,8 @@ relatedToolIds: [qr-code-generator, svg-to-png]
 
 Keep a logo in the middle below a quarter of the width of the code, and choose the highest error correction. Leave a plain border of four squares, print dark on light, and test the final print with two phones. Most codes that don't scan break one of these rules.
 
+You can make the code with our [QR Code Generator](/qr-code-generator): set Error correction to Highest and leave Margin at 4. It has no function for the logo, so you add that in an image editor.
+
 The numbers below come from our own tests. We made the codes with a program and read them with ZXing and OpenCV, two free libraries that many scanners are built on. A phone in bad light does worse, so treat the results as limits and not as targets.
 
 ## How large can a logo be?

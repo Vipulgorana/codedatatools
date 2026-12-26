@@ -732,3 +732,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `src/engines/lottie-read/index.test.ts`: facts of a file, every message, compositions that contain themselves or multiply, and that no address, ID or class of the file is left.
 - `tests/e2e-json-tools/lottie-viewer.spec.ts`: playing, stepping, stopping at the end, pixels of saved PNG files, reduced motion, the hint in both JSON tools, axe and 320 px. `security-privacy.spec.ts` opens a hostile file.
 - **Not covered:** files of many export programs, a comparison with the iOS and Android players, a real iPhone.
+
+## 82. From a guide to its tool (2026-12-26)
+
+- `tests/unit/guide-content.test.ts` lists the guides that name a tool before their first heading, and checks what those sentences say about bcrypt, CSV to Excel and JSON Lines. The other statements repeat what tests of the guide or the tool already cover.
+- `tests/e2e/discovery.spec.ts`: related tools with a note stand above "More guides" on a phone and beside the text on a computer.
+- **Not covered:** whether more readers open a tool. Compare the clicks in Google Analytics some weeks after the release.

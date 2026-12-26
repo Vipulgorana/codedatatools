@@ -298,3 +298,6 @@ Parallelisable (if a second person or founder time is available): content writin
 ## Lottie Viewer (branch `claude/project-thread-fi8x2b`)
 - **Built for the preview (2026-12-26):** the tool, a hint in JSON Viewer and JSON Formatter, and a section in the guide on opening JSON files (founder's choice). ADR-106, `docs/TESTING.md §81`. Production needs the founder.
 - **Later, if people use it:** GIF or video export, packed `.lottie` files.
+
+## Guides that lead to the tools (branch `claude/project-thread-gv7k8h`)
+- **Built for the preview (2026-12-26):** 26 guides name the fitting tool in one sentence near the top, and related tools have a short note and stand above "More guides" on phones. `docs/AEO.md §4`, `docs/TESTING.md §82`. Production needs the founder.

@@ -14,6 +14,8 @@ relatedToolIds: [color-converter, image-color-picker]
 
 Use HEX to pass a color from one place to another. Use OKLCH when you build a palette or need a lighter shade. RGB is for programs that ask for three numbers, and HSL is still fine for a quick change by hand.
 
+Do you have a color in one of these formats? The [Color Converter](/color-converter) gives you the other three.
+
 ## One blue, four ways
 
 | Format | The same color |
