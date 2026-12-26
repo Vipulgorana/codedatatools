@@ -127,7 +127,7 @@ Add `--only <id or slug>` to the last two for one picture.
 If a picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
 
 ### 3.9 Tool pictures [founder choice 2026-12-26, ADR-105]
-Every tool has a drawn picture, shown on the homepage only. `node scripts/build-tool-pictures.mjs` writes all of them into `src/icons/tool-pictures.svg`; `ToolPicture.astro` shows one at 56 px (48 px below 768 px).
+Every tool has a drawn picture, shown on the homepage only (56 px in the picks, 24 px in the list of all tools). `node scripts/build-tool-pictures.mjs` writes all of them into `src/icons/tool-pictures.svg`; `ToolPicture.astro` shows one at 56 px (48 px below 768 px).
 
 - A picture says what goes in and what comes out: a red sheet is a PDF, a green frame with hills a picture, blue braces JSON, an orange table CSV. Two sheets, the source pale and the result in front, are a conversion. A round sign in the corner adds an action (check, search, lock, turn).
 - Colours: PDF red, images green, JSON blue, tables orange, text and encoding purple, HTML and CSS pink, the rest teal. Black parts and gaps follow the theme. No gradients, no shadows, no outlines around the picture.
@@ -157,7 +157,7 @@ Retrieved Stitch component sheets [R]: Badge (numeric, status, success, error, w
 ### 5.0 Page rules for new tools and guides [ADR-077, founder 2026-12-24]
 The founder asked for one consistent design on all pages and for nothing that looks generated. These rules apply to every new page; mock-up details in §8a–8c that say otherwise are history.
 
-1. **One left edge.** Content starts where the header logo starts. Use `Container` without a width; limit running text with `max-w-article`. Never centre a narrow column.
+1. **One left edge.** Content starts where the header logo starts. Use `Container` without a width; limit running text with `max-w-article`. Never centre a narrow column. The top of the homepage is the one exception (ADR-107).
 2. **Lists are rows.** Use `ToolList` and `GuideList`. No card grids, tiles, count badges or decorative icons. The homepage alone shows tools with their pictures (§3.9), without boxes.
 3. **Borders mark things you can use** (the workspace, a field, a code sample). Don't put text into a bordered box, and never a box into a box.
 4. **Every element needs a visitor who would miss it.** Don't add panels, chips, toggles, sort orders or repeated links because there is room.
@@ -197,10 +197,10 @@ Dialog max-width 672 px (`max-w-2xl`), top offset 64 px, `rounded-lg`, border-st
 Production a11y pattern [P]: WAI-ARIA combobox with listbox (`role="combobox"`, `aria-controls`, `aria-activedescendant`), focus trapped in dialog, returns focus to trigger on close, `aria-live` result count. Stitch HTML's `role="option"` on `<a>` without combobox wiring is not used as-is.
 "Recent searches" stores **query strings typed into the palette** — these are user input; [P] do **not** persist them in v1 (privacy: queries could contain pasted data). Show recently used *tools* instead. Needs design confirmation (RISKS.md D7).
 
-The homepage also takes a file dropped anywhere on it and a pasted text (ADR-103, ADR-105); an outline in `primary` appears around its first section while a file is dragged. In the dialog, the file name or "Pasted text" is a chip with a cross, followed by the usual rows. The homepage has no search field of its own.
+The homepage also takes a file dropped anywhere on it and a pasted text (ADR-103, ADR-105); an outline in `primary` appears around its first section while a file is dragged. In the dialog, the file name or "Pasted text" is a chip with a cross, followed by the usual rows. The large search of the homepage opens the same dialog (ADR-107).
 
-### 5.5a Homepage [founder choice 2026-12-26, ADR-105]
-H1 at 46 px (32 px below 768 px), one line of text, then ten tabs in a row that scrolls sideways when it does not fit; the chosen one has a 3 px line below. Below, 20 tools chosen by hand: picture, name at 17 px, one short line, in four columns (three from 1024 px, two from 640 px, one on phones), on the page background without boxes. Then all tools as text links by category, and four guides.
+### 5.5a Homepage [founder choice 2026-12-26, ADR-105 and ADR-107]
+The order is search, then browse. H1 at 46 px (32 px below 768 px), one line of text, a search of up to 640 px (56 px high, 64 px from 768 px) and a row of six quick links as pills, all centred. The row scrolls sideways on phones. The search of the header appears once this one has scrolled away. Then ten tabs in a row that scrolls sideways when it does not fit; the chosen one has a 3 px line below. Below them, 20 tools chosen by hand: picture, name at 17 px, one short line, in four columns (three from 1024 px, two from 640 px, one on phones), without boxes; a row is tinted on hover. Then all tools by category: one disclosure for each, with its number of tools, the tools in up to four columns with a 24 px picture, and a link to the category page. The categories are open from 768 px and closed below. Then four guides.
 
 ### 5.6 Tool workspace (desktop) [R screens 7, 9–12]
 Order: breadcrumb → H1 + short description + Favorite + Share → action bar (Minify JSON primary, Update as you type switch, options as in §5.6a) → [error banner if invalid] → editors (Input: toolbar Paste/Upload/Sample/Clear/Wrap/more, line numbers; resize separator; Output: "Read-only" badge, Copy, Download, Wrap, Expand) → status bar → local-processing note → ad slot → related tools → documentation article.

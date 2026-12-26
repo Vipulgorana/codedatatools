@@ -20,8 +20,9 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     const groups = page.locator('[data-home-category]');
     await expect(groups).toHaveCount(CATEGORY_COUNT);
-    await expect(groups.locator('h3 a')).toHaveCount(CATEGORY_COUNT);
-    await expect(groups.first().locator('h3 a')).toHaveAttribute('href', '/json-tools');
+    await expect(groups.locator('h3')).toHaveCount(CATEGORY_COUNT);
+    await expect(groups.locator('p a')).toHaveCount(CATEGORY_COUNT);
+    await expect(groups.first().locator('p a')).toHaveAttribute('href', '/json-tools');
     const tools = await groups
       .locator('li a')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));

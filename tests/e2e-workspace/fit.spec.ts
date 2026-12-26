@@ -283,7 +283,7 @@ test('a lost connection is explained', async ({ page, context }) => {
 
 test('the search field takes a pasted text, and words stay a search', async ({ page }) => {
   await page.goto(HOME);
-  await page.locator('header [data-search-open="all"]:visible').click();
+  await page.locator('[data-hero-search]').click();
   const into = (text: string) =>
     search(page).evaluate((field, value) => {
       const data = new DataTransfer();
@@ -319,7 +319,7 @@ test('the search field takes a pasted text, and words stay a search', async ({ p
   await expect(answer(page)).toContainText('Recently used');
 });
 
-test('taking the file away leaves an empty search, and Escape returns to the header', async ({
+test('taking the file away leaves an empty search, and Escape returns to the search', async ({
   page,
 }) => {
   await page.goto(HOME);
@@ -327,5 +327,5 @@ test('taking the file away leaves an empty search, and Escape returns to the hea
   await page.getByRole('button', { name: 'Remove people.csv' }).click();
   await expect(search(page)).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.locator('header [data-search-open="all"]:visible')).toBeFocused();
+  await expect(page.locator('[data-hero-search]')).toBeFocused();
 });

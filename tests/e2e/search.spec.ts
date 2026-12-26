@@ -59,7 +59,7 @@ test.describe('command palette — production catalogue', () => {
     });
     const page = await ctx.newPage();
     await page.goto('/');
-    await page.locator('header a[data-search-open]').first().click();
+    await page.locator('[data-hero-search]').click();
     await expect(page).toHaveURL(/\/tools$/);
     await ctx.close();
   });

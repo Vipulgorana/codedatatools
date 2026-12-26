@@ -1071,6 +1071,11 @@ html[data-theme-pref='dark'] .cdt-theme-icon-dark,
 }
 /* Without JavaScript: no toggle/menu button, and the mobile nav panel stays visible. */
 html:not(.js) .cdt-theme-toggle,
+/* The homepage has its own large search (ADR-107). */
+html.js body:has([data-hero-search]) [data-header-search]:not([data-shown]) {
+  visibility: hidden;
+}
+
 html:not(.js) .cdt-js-only {
   display: none;
 }

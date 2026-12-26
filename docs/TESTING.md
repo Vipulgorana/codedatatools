@@ -738,3 +738,7 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 - `tests/unit/guide-content.test.ts` lists the guides that name a tool before their first heading, and checks what those sentences say about bcrypt, CSV to Excel and JSON Lines. The other statements repeat what tests of the guide or the tool already cover.
 - `tests/e2e/discovery.spec.ts`: related tools with a note stand above "More guides" on a phone and beside the text on a computer.
 - **Not covered:** whether more readers open a tool. Compare the clicks in Google Analytics some weeks after the release.
+
+## 83. Search first on the homepage (ADR-107)
+
+`tests/e2e-workspace/home.spec.ts`: the large search opens the dialog and takes the focus back, the header search appears after scrolling, and the categories are open on a wide screen and closed on a phone. Not covered: a real iPhone.

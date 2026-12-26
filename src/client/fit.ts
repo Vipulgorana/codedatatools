@@ -171,11 +171,11 @@ function toOffer(reading: Reading, fitting: Record<Kind, FittingTool[]>): Palett
 }
 
 export function initFit(root: HTMLElement): void {
-  /** The search in the header has another element on phones. */
+  /** Where focus goes back to: the search of the header once it shows, else the large one. */
   const opener = () =>
-    [...document.querySelectorAll<HTMLElement>('header [data-search-open="all"]')].find(
-      (one) => one.offsetParent !== null,
-    ) ?? root;
+    document.querySelector<HTMLElement>('[data-header-search][data-shown]') ??
+    document.querySelector<HTMLElement>('[data-hero-search]') ??
+    root;
   const dialog = document.querySelector<HTMLDialogElement>('[data-palette]');
   if (!dialog) return;
   const fitting = JSON.parse(root.dataset['fitting'] ?? '{}') as Record<Kind, FittingTool[]>;
