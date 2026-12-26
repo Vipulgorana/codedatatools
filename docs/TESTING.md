@@ -705,6 +705,7 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 ## 77. Open a finished file in another tool (2026-12-25)
 
 - `tests/e2e-workspace/open-files.spec.ts` moves two images through three tools into a PDF and back, checks that nothing is downloaded or sent, and opens every tool in the lists of Rotate Image and Rotate PDF. It also covers a lost connection and axe on the open menu.
+- One test there imitates how Safari moves the focus when a button is pressed: to the element around it, not to the button. The menu used to close on that before the click arrived (found on an iPhone, 2026-12-26). WebKit on Linux focuses the button, so CI cannot show this by itself.
 - `tests/unit/open-in.test.ts` checks the lists and that `FILE_TOOLS` is complete.
 - **Not covered:** the menus of HEIC to JPG, Signature Maker and Video to GIF in a browser.
 
