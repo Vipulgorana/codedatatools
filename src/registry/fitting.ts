@@ -65,6 +65,9 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
     'images-to-pdf',
     'remove-image-metadata',
     'image-color-picker',
+    'meme-maker',
+    'make-background-transparent',
+    'add-border-to-image',
   ],
   gif: ['gif-compressor', 'image-converter'],
   heic: ['heic-to-jpg'],
@@ -78,7 +81,14 @@ export const FITTING: Readonly<Record<Kind, readonly string[]>> = {
     'pdf-to-text',
   ],
   xlsx: ['excel-to-csv', 'chart-maker', 'excel-splitter', 'excel-to-xml'],
-  video: ['video-to-gif'],
+  video: [
+    'video-to-gif',
+    'compress-video',
+    'trim-video',
+    'resize-video',
+    'mute-video',
+    'extract-audio-from-video',
+  ],
   audio: ['audio-cutter'],
 };
 

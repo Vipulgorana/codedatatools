@@ -38,6 +38,15 @@ const FORM_ONLY = new Set([
   'black-and-white-image',
   'watermark-image',
   'round-image-corners',
+  'extract-audio-from-video',
+  'mute-video',
+  'trim-video',
+  'resize-video',
+  'compress-video',
+  'add-border-to-image',
+  'make-background-transparent',
+  'meme-maker',
+  'zip-maker',
   'png-to-ico',
   'change-image-dpi',
   'images-to-pdf',
@@ -130,6 +139,14 @@ async function runSample(page: Page, id: string): Promise<void> {
     await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/sample.heic');
   if (id === 'signature-maker') await sign(page);
   const file = (path: string) => workspace(page).locator('input[type="file"]').setInputFiles(path);
+  if (['extract-audio-from-video', 'mute-video', 'trim-video', 'resize-video'].includes(id))
+    await file('tests/fixtures/clip-sound.webm');
+  if (id === 'compress-video') await file('tests/fixtures/clip-sound.webm');
+  if (['mute-video', 'trim-video', 'resize-video', 'compress-video'].includes(id)) {
+    // Too small a video to halve in megabytes, so the size is typed.
+    if (id === 'compress-video') await workspace(page).getByLabel('Wanted size (MB)').fill('0.04');
+    await mainAction(page).click();
+  }
   if (id === 'gif-compressor') await file('tests/fixtures/moving.gif');
   if (id === 'audio-cutter') await file('tests/fixtures/tone.wav');
   if (id === 'video-to-gif') {

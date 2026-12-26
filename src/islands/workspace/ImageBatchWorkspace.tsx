@@ -59,6 +59,8 @@ export interface ImageBatchConfig {
   /** May depend on the values, for example to hide a field that has no effect. */
   options: (values: ImageValues) => readonly OptionField[];
   process: (job: ImageJob) => Promise<MadeImage>;
+  /** A picture that shows this tool better than the common sample does. */
+  sample?: () => Promise<File>;
 }
 
 interface Source {
@@ -258,7 +260,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
             <ToolbarButton
               iconOnPhone
               icon="image"
-              onClick={() => void sampleImage().then((file) => add([file]))}
+              onClick={() => void (config.sample ?? sampleImage)().then((file) => add([file]))}
             >
               Sample
             </ToolbarButton>
