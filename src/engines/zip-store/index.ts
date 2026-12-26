@@ -1,6 +1,6 @@
 /**
- * A ZIP file without compression, for downloading several images at once: they are compressed
- * already. Format: PKWARE APPNOTE 6.3.10, sections 4.3 and 4.4.
+ * A ZIP file from several files. Images and the like are stored as they are, because they are
+ * compressed already; a file that comes with smaller DEFLATE data uses that. Format: PKWARE APPNOTE 6.3.10, sections 4.3 and 4.4.
  */
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -32,6 +32,8 @@ function record(...fields: readonly (readonly [size: 2 | 4, value: number])[]): 
 export interface ZipEntry {
   name: string;
   bytes: Uint8Array;
+  /** The same content as raw DEFLATE data, used when it is smaller. */
+  packed?: Uint8Array;
 }
 
 /** Without ZIP64, offsets end at 4 GB. */
@@ -48,16 +50,17 @@ export function buildZip(entries: readonly ZipEntry[], modified: Date): Uint8Arr
   const directory: Uint8Array[] = [];
   let offset = 0;
   let directorySize = 0;
-  for (const { name, bytes } of entries) {
+  for (const { name, bytes, packed } of entries) {
+    const body = packed && packed.length < bytes.length ? packed : bytes;
     const label = new TextEncoder().encode(name);
     const shared = [
       [2, 20], // version needed
       [2, UTF8_NAME],
-      [2, 0], // stored
+      [2, body === bytes ? 0 : 8], // stored or DEFLATE
       [2, time],
       [2, date],
       [4, crc32(bytes)],
-      [4, bytes.length],
+      [4, body.length],
       [4, bytes.length],
       [2, label.length],
       [2, 0], // extra field
@@ -73,9 +76,9 @@ export function buildZip(entries: readonly ZipEntry[], modified: Date): Uint8Arr
       [4, 0], // external attributes
       [4, offset],
     );
-    files.push(header, label, bytes);
+    files.push(header, label, body);
     directory.push(central, label);
-    offset += header.length + label.length + bytes.length;
+    offset += header.length + label.length + body.length;
     directorySize += central.length + label.length;
   }
   if (offset + directorySize > MAX_ZIP_BYTES)

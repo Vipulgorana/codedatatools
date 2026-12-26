@@ -32,3 +32,27 @@ for (const [slug, name, download] of TOOLS)
       true,
     );
   });
+
+const PICTURES: [slug: string, name: string, download: RegExp][] = [
+  ['add-border-to-image', 'Add Border to Image', /^sample-border\.png$/],
+  ['make-background-transparent', 'Transparent Background Maker', /^sample-transparent\.png$/],
+  ['meme-maker', 'Meme Maker', /^sample-text\.png$/],
+  ['zip-maker', 'ZIP File Maker', /^files\.zip$/],
+];
+
+for (const [slug, name, download] of PICTURES)
+  test(`${name}: the sample gives a file, and the page is accessible`, async ({ page }) => {
+    await page.goto(`/${slug}`);
+    const workspace = page.locator('[data-workspace]');
+    await workspace.getByRole('button', { name: 'Sample', exact: true }).click();
+    await expect(workspace).toHaveAttribute('data-status', 'success');
+    const started = page.waitForEvent('download');
+    await workspace.getByRole('button', { name: /^Download( ZIP)?$/ }).click();
+    const file = await started;
+    expect(file.suggestedFilename()).toMatch(download);
+    expect(readFileSync(await file.path()).length).toBeGreaterThan(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  });

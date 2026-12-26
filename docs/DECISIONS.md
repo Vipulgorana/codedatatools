@@ -1131,3 +1131,13 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. JSON Visualizer also reads YAML, XML and CSV, which it turns into JSON first, and marks the rows that match a search.
 4. Mock data uses invented names and example.com addresses, and the same seed gives the same records.
 
+## ADR-109 Image tools and a ZIP maker from the founder's list — Accepted (founder, 2026-12-26)
+
+**Context.** The second batch of the list behind ADR-108, again without new packages.
+
+**Decision.**
+
+1. Add Border to Image, Transparent Background Maker and Meme Maker use the shared image workspace (ADR-062). The meme maker takes the visitor's picture only, with no templates.
+2. The transparent background tool removes one plain color. It does not recognize people or objects, and the page says so.
+3. ZIP File Maker compresses with the browser's `CompressionStream` and writes the file with the ZIP writer of the image tools, which now takes compressed entries.
+

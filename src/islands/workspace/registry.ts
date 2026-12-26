@@ -165,6 +165,11 @@ export const workspaceLoaders: Record<
   'rotate-image': () => import('./ImageRotator').then((m) => m.ImageRotator),
   'black-and-white-image': () => import('./ImageToner').then((m) => m.ImageToner),
   'watermark-image': () => import('./ImageWatermarker').then((m) => m.ImageWatermarker),
+  'add-border-to-image': () => import('./ImageBorder').then((m) => m.ImageBorder),
+  'make-background-transparent': () =>
+    import('./TransparentBackground').then((m) => m.TransparentBackground),
+  'meme-maker': () => import('./MemeMaker').then((m) => m.MemeMaker),
+  'zip-maker': () => import('./ZipMaker').then((m) => m.ZipMaker),
   'round-image-corners': () => import('./ImageShaper').then((m) => m.ImageShaper),
   'png-to-ico': () => import('./ImageToIcon').then((m) => m.ImageToIcon),
   'change-image-dpi': () => import('./ImageDensity').then((m) => m.ImageDensity),

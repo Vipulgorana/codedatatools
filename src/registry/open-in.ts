@@ -44,6 +44,7 @@ const pdf: FileTool = { takes: 'pdf', makes: 'pdf' };
 
 /** `io` only says "binary" for files, so the kind stands here (ADR-102). */
 export const FILE_TOOLS: Readonly<Record<string, FileTool>> = {
+  'add-border-to-image': image,
   'black-and-white-image': image,
   'blur-image': { ...image, single: true },
   'change-image-dpi': image,
@@ -56,6 +57,8 @@ export const FILE_TOOLS: Readonly<Record<string, FileTool>> = {
   'image-compressor': image,
   'image-converter': image,
   'image-resizer': image,
+  'make-background-transparent': image,
+  'meme-maker': image,
   'images-to-pdf': { takes: 'image', makes: 'pdf' },
   'merge-images': image,
   'passport-photo-maker': { ...image, single: true },

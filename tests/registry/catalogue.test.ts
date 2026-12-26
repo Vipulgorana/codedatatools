@@ -130,6 +130,9 @@ const EXPECTED: Record<string, string[]> = {
     'PNG to ICO',
     'Change Image DPI',
     'Images to PDF',
+    'Add Border to Image',
+    'Transparent Background Maker',
+    'Meme Maker',
   ],
   'pdf-tools': [
     'Text to PDF',
@@ -164,6 +167,7 @@ const EXPECTED: Record<string, string[]> = {
     'Random String Generator',
     'Lorem Ipsum Generator',
     'QR Code Generator',
+    'ZIP File Maker',
   ],
   'text-tools': [
     'Fancy Text Generator',
