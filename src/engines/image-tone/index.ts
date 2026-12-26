@@ -31,23 +31,25 @@ export function changeTone(
   const factor = contrast >= 0 ? 1 + (contrast / 100) * 2 : 1 + contrast / 100;
   const shift = brightness * 1.28;
   const level = new Uint8ClampedArray(256).map((_, v) => (v - 128) * factor + 128 + shift);
-  const at = (value: number) => level[value] as number;
+  // A phone photo has 50 million pixels, so the loop creates nothing and counts in whole numbers
+  // (65,536 stands for 1). `data` rounds and caps at 255 by itself.
   for (let i = 0; i < data.length; i += 4) {
-    const [r, g, b] = [at(data[i] as number), at(data[i + 1] as number), at(data[i + 2] as number)];
+    const r = level[data[i] as number] as number;
+    const g = level[data[i + 1] as number] as number;
+    const b = level[data[i + 2] as number] as number;
     if (tone === 'invert') {
       data[i] = 255 - r;
       data[i + 1] = 255 - g;
       data[i + 2] = 255 - b;
-      continue;
+    } else if (tone === 'sepia') {
+      data[i] = (25756 * r + 50397 * g + 12386 * b + 32768) >> 16;
+      data[i + 1] = (22872 * r + 44958 * g + 11010 * b + 32768) >> 16;
+      data[i + 2] = (17826 * r + 34996 * g + 8585 * b + 32768) >> 16;
+    } else if (tone === 'gray') {
+      data[i] = data[i + 1] = data[i + 2] = (13933 * r + 46871 * g + 4732 * b + 32768) >> 16;
+    } else {
+      data[i] = data[i + 1] = data[i + 2] = light(r, g, b) >= threshold ? 255 : 0;
     }
-    if (tone === 'sepia') {
-      data[i] = 0.393 * r + 0.769 * g + 0.189 * b;
-      data[i + 1] = 0.349 * r + 0.686 * g + 0.168 * b;
-      data[i + 2] = 0.272 * r + 0.534 * g + 0.131 * b;
-      continue;
-    }
-    const value = light(r, g, b);
-    data[i] = data[i + 1] = data[i + 2] = tone === 'gray' ? value : value >= threshold ? 255 : 0;
   }
 }
 
