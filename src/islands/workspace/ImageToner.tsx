@@ -67,7 +67,8 @@ export function ImageToner({ name }: { name: string }) {
         tone,
         brightness: Number(values['brightness']),
         contrast: Number(values['contrast']),
-        threshold: Number(values['threshold']) || findThreshold(picture.data),
+        // Searching for it reads every pixel once more, and only black and white uses it.
+        threshold: tone === 'bw' ? Number(values['threshold']) || findThreshold(picture.data) : 0,
       });
       context.putImageData(picture, 0, 0);
       const suffix = { gray: '-gray', bw: '-black-white', sepia: '-sepia', invert: '-inverted' };
