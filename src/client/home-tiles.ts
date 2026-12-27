@@ -53,10 +53,12 @@ export function initHomeTiles(): void {
     if (mine !== latest || !list || !status) return;
     const label = (tab.textContent ?? '').trim();
     list.replaceChildren(...tiles);
+    list.toggleAttribute('data-picks', !names.length); // phones shorten the picks only
     list.setAttribute('aria-label', label);
     for (const other of tabs) other.removeAttribute('aria-current');
     tab.setAttribute('aria-current', 'true');
-    status.textContent = `${label}: ${tiles.length} tools`;
+    const shown = tiles.filter((li) => li.offsetParent).length;
+    status.textContent = `${label}: ${shown} tools`;
   }
 
   for (const tab of tabs)

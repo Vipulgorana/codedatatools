@@ -5,16 +5,16 @@ import { expect, test, type Page } from '@playwright/test';
 const tab = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Kinds of tools' }).getByRole('link', { name, exact: true });
 const tiles = (page: Page) => page.locator('[data-home-tile]');
-/** A picture that is missing from the file has no size. */
+/** A picture that is missing from the file has no size. So has a tile that a phone leaves out. */
 const pictures = (page: Page) =>
   page
-    .locator('[data-home-tile] use')
+    .locator('[data-home-tile]:visible use')
     .evaluateAll((all) => all.map((u) => (u as SVGUseElement).getBBox().width > 0));
 
 test('a tab shows its tools in place, and coming back keeps it', async ({ page }) => {
   await page.goto('/');
   await expect(tab(page, 'Our picks')).toHaveAttribute('aria-current', 'true');
-  await expect(tiles(page)).toHaveCount(20);
+  await expect(tiles(page)).toHaveCount(20); // in the page, on every screen
   await expect.poll(async () => (await pictures(page)).every(Boolean)).toBe(true);
 
   await tab(page, 'PDF').click();
@@ -47,6 +47,17 @@ test('every tab has pictures, no axe findings and no sideways scrolling', async 
     );
   }
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+});
+
+test('a phone shows ten picks, and every tool of a tab', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(tiles(page).filter({ visible: true })).toHaveCount(10);
+  await tab(page, 'PDF').click();
+  await expect(tiles(page).filter({ visible: true })).toHaveCount(20);
+  await tab(page, 'Our picks').click();
+  await expect(tiles(page).filter({ visible: true })).toHaveCount(10);
+  await expect(page.getByRole('status').filter({ hasText: 'Our picks: 10 tools' })).toHaveCount(1);
 });
 
 test('without the search index a tab opens the page of its category', async ({ page }) => {

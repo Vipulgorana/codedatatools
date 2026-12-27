@@ -1428,3 +1428,10 @@ html.js .cdt-mobile-nav:not([data-open]) {
     background: transparent !important;
   }
 }
+
+/* Homepage (ADR-112): a phone shows ten picks, so that the list of all tools is not far away. */
+@media (width < 40rem) {
+  [data-home-tiles][data-picks] > li:nth-child(n + 11) {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 ---
 /**
- * Homepage body (Stitch screens 1–3). Search and quick links (ADR-107) → chosen tools with a picture, or those of
+ * Homepage body (Stitch screens 1–3). Search (ADR-107, ADR-112) → chosen tools with a picture, or those of
  * the tab pressed above them (ADR-105) → every tool under its category → four chosen guides (ADR-076).
  * With an empty catalogue an honest empty state replaces listings.
  */
@@ -74,22 +74,6 @@ const toolRowClass =
         </kbd>
       </a>
     )}
-    {data.quick.length > 0 && (
-      <nav aria-label="Quick access" class="cdt-scroll-row -mx-lg mt-lg self-stretch lg:-mx-xl">
-        <ul class="mx-auto flex w-max gap-sm px-lg py-xs lg:px-xl">
-          {data.quick.map((q) => (
-            <li>
-              <a
-                href={q.href}
-                class="inline-flex min-h-9 items-center rounded-full border border-border px-lg text-label-md whitespace-nowrap text-on-surface-secondary hover:border-on-surface-muted hover:bg-surface-secondary hover:text-on-surface pointer-coarse:min-h-11"
-              >
-                {q.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )}
   </div>
   {data.picks.length > 0 && (
     <>
@@ -116,6 +100,7 @@ const toolRowClass =
       <ul
         class="mt-lg grid gap-x-xl gap-y-xs sm:grid-cols-2 md:mt-xl md:gap-y-md lg:grid-cols-3 xl:grid-cols-4"
         data-home-tiles
+        data-picks
         aria-label="Our picks"
       >
         {data.picks.map(({ tool, line }) => (
