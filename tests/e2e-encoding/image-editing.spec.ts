@@ -195,6 +195,15 @@ test('image-converter: rotation is applied and photo details are removed', async
   expect(saved.bytes.includes('Exif')).toBe(false);
 });
 
+/** One of the large choices, which on a phone are in the settings sheet. */
+async function choose(page: Page, label: string) {
+  const open = page.locator('[data-settings-open]');
+  const isPhone = await open.isVisible();
+  if (isPhone) await open.click();
+  await workspace(page).getByText(label, { exact: true }).click();
+  if (isPhone) await page.getByRole('button', { name: 'Done', exact: true }).click();
+}
+
 test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, 'image-compressor');
@@ -202,8 +211,8 @@ test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', a
   const photo = await draw(page, { ...options, mime: 'image/jpeg' });
   await add(page, file('photo.jpg', photo));
   const sizes: number[] = [];
-  for (const label of ['Light', 'Medium', 'Strong']) {
-    await chooseSetting(page, 'Compression', { label });
+  for (const label of ['Best looking', 'Balanced', 'Smallest']) {
+    await choose(page, label);
     const saved = await save(page);
     expect(saved.name).toBe('photo-compressed.jpg');
     sizes.push(saved.bytes.length);
@@ -215,6 +224,7 @@ test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', a
     ['200', false],
     ['20', true],
   ] as const) {
+    await choose(page, 'Under a size I choose');
     await fillSetting(page, 'Max KB', limit);
     const saved = await save(page);
     expect(saved.bytes.length).toBeLessThanOrEqual(Number(limit) * 1000);
@@ -226,7 +236,7 @@ test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', a
   expect((await save(page)).bytes.equals(photo)).toBe(true);
   await expect(rows(page)).toContainText('Already under the limit');
 
-  await fillSetting(page, 'Max KB', '0');
+  await choose(page, 'Balanced');
   await workspace(page).getByRole('button', { name: 'Clear' }).click();
   const png = await draw(page, { ...options, width: 600, height: 400 });
   await add(page, file('screen.png', png));
@@ -238,7 +248,7 @@ test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', a
 
   await workspace(page).getByRole('button', { name: 'Clear' }).click();
   await add(page, file('again.png', saved.bytes));
-  await chooseSetting(page, 'Compression', { label: 'Light' });
+  await choose(page, 'Best looking');
   await ready(page);
   await expect(rows(page)).toContainText('Already well compressed');
   await checkPage(page);

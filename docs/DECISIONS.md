@@ -1151,3 +1151,14 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The video tools play the file, draw it on a canvas and record it with `MediaRecorder`, in MP4 where the browser can and WebM otherwise. It takes as long as the video and pauses while the tab is hidden. The pages say so.
 3. One workspace serves the four video pages.
 
+
+## ADR-111 Plainer image and diagram workspaces — Accepted (founder, 2026-12-27)
+
+**Context.** The founder found the tool pages machine-made and hard to use, and approved mockups for the image tools and the JSON Visualizer.
+
+**Decision.**
+
+1. Image tools show the picture or a drop box beside one column: the result in words, one main button, then the settings.
+2. Image Compressor asks "How small?" with four described choices. A size in KB is asked only for "Under a size I choose".
+3. JSON Visualizer draws on a dotted canvas with the search box and zoom controls on it, keeps the three downloads under "Save picture", and can hide the data panel on wide screens.
+4. The text tools follow in a later change.

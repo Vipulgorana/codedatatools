@@ -17,9 +17,10 @@ import {
 import { canvasBlob } from '../../lib/canvas-blob';
 import type { SvgNode } from '../../engines/svg-draw';
 import { MAX_PNG_PIXELS, MAX_PNG_SIDE } from '../../engines/svg-to-png';
+import { Icon } from './Icon';
 import { loadSvgImage } from './ImagePreview';
 import { Select } from './OptionsBar';
-import { ToolbarButton } from './parts';
+import { Disclosure, ToolbarButton } from './parts';
 
 export interface Figure {
   svg: string;
@@ -210,7 +211,16 @@ function saveBlob(blob: Blob, name: string) {
 }
 
 /** Download and copy buttons for a drawing. */
-export function FigureActions({ figure, ready }: { figure: Figure; ready: boolean }) {
+export function FigureActions({
+  figure,
+  ready,
+  menu,
+}: {
+  figure: Figure;
+  ready: boolean;
+  /** One "Save picture" button that opens the choices, instead of all of them in a row. */
+  menu?: boolean;
+}) {
   const id = useId();
   const [scale, setScale] = useState(2);
   const [note, setNote] = useState('');
@@ -267,8 +277,10 @@ export function FigureActions({ figure, ready }: { figure: Figure; ready: boolea
     setNote(`Downloaded ${name}.svg.`);
   };
   const reason = 'the picture is out of date';
-  return (
-    <div className="flex flex-wrap items-center gap-sm">
+  const choices = (
+    <div
+      className={menu ? 'flex flex-col items-stretch gap-xs' : 'flex flex-wrap items-center gap-sm'}
+    >
       <ToolbarButton
         icon="download"
         variant="secondary"
@@ -311,5 +323,21 @@ export function FigureActions({ figure, ready }: { figure: Figure; ready: boolea
         {note}
       </span>
     </div>
+  );
+  return menu ? (
+    <Disclosure
+      variant="secondary"
+      panelClassName="right-0 w-64 p-sm"
+      label={
+        <>
+          <Icon name="download" size={16} />
+          Save picture
+        </>
+      }
+    >
+      {choices}
+    </Disclosure>
+  ) : (
+    choices
   );
 }

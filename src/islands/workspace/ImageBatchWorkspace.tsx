@@ -22,9 +22,7 @@ import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from '
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
 import {
-  OptionsBar,
-  OptionsPanel,
-  PANEL_MIN_OPTIONS,
+  OptionsList,
   ResetOptions,
   SettingsSheet,
   type OptionField,
@@ -214,9 +212,22 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   };
   const onReset = () => change(defaultsOf(config));
   const optionProps = { options, values, onChange };
-  const hasPanel = isDesktop && options.length >= PANEL_MIN_OPTIONS;
   const waiting = made.length === 0 ? 'no image yet' : 'the images are being made';
   const shown = readable.find((s) => s.id === selected);
+  const empty = sources.length === 0;
+  const before = readable.reduce((sum, s) => sum + s.size, 0);
+  const after = made.reduce((sum, m) => sum + m.file.size, 0);
+  const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
+  const headline =
+    pending.length > 0
+      ? 'Working…'
+      : made.length === 0
+        ? 'Nothing to download'
+        : saved >= 5
+          ? `${saved}% smaller`
+          : made.length === 1
+            ? 'Ready'
+            : `${made.length} images ready`;
 
   return (
     <section
@@ -225,110 +236,113 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       data-workspace
       data-status={status}
     >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="Image actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
-        >
-          <ChooseButton
-            label="Choose images"
-            multiple
-            onFiles={(files) => void add(files)}
-            buttonRef={choose}
-          />
-          <ToolbarButton
-            variant="secondary"
-            iconOnPhone
-            icon="download"
-            disabled={status !== 'success'}
-            reason={waiting}
-            onClick={() => void downloadAll()}
-          >
-            {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
-          </ToolbarButton>
-          {readable.length > 0 && (
-            <OpenFilesIn
-              toolName={config.toolName}
-              files={made.map((m) => ({ blob: m.file, name: m.name }))}
-              disabled={status !== 'success'}
-              reason={waiting}
-            />
-          )}
-          {/* On a phone it makes room for Open in. */}
-          {(isDesktop || sources.length === 0) && (
-            <ToolbarButton
-              iconOnPhone
-              icon="image"
-              onClick={() => void (config.sample ?? sampleImage)().then((file) => add([file]))}
-            >
-              Sample
-            </ToolbarButton>
-          )}
-          <ToolbarButton
-            iconOnPhone
-            icon="delete"
-            disabled={sources.length === 0}
-            reason="the list is empty"
-            onClick={clear}
-          >
-            Clear
-          </ToolbarButton>
-          {isDesktop && !hasPanel && options.length > 0 && (
-            <span className="ml-auto">
-              <ResetOptions options={options} values={values} onReset={onReset} />
-            </span>
-          )}
-        </div>
-        {!hasPanel && options.length > 0 && (
-          <div className="bg-surface-secondary">
-            {isDesktop ? (
-              <OptionsBar {...optionProps} />
+      <div className="cdt-studio" data-empty={empty || undefined}>
+        <div className="cdt-studio-stage">
+          {notice && <Message tone="warning" role="alert" title={notice} />}
+          <Announcer message={said} />
+          <DropArea onFiles={(files) => void add(files)}>
+            {empty ? (
+              <DropHint several />
             ) : (
-              <SettingsSheet {...optionProps} onReset={onReset} />
-            )}
-          </div>
-        )}
-        <div className="flex">
-          <div className="cdt-stack">
-            {notice && <Message tone="warning" role="alert" title={notice} />}
-            <Announcer message={said} />
-            <DropArea onFiles={(files) => void add(files)}>
-              {sources.length === 0 ? (
-                <DropHint several />
-              ) : (
-                <>
-                  <ul
-                    aria-label="Images"
-                    className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto border-b border-border"
-                  >
-                    {sources.map((source) => (
-                      <Row
-                        key={source.id}
-                        source={source}
-                        result={results[source.id]}
-                        isPending={pending.includes(source)}
-                        isSelected={selected === source.id && readable.length > 1}
-                        canSelect={readable.length > 1}
-                        onSelect={() => setSelected(source.id)}
-                        onRemove={() => remove(source.id)}
-                      />
-                    ))}
-                  </ul>
-                  {shown?.read && (
-                    <Compare
-                      name={shown.name}
-                      original={shown.read}
-                      result={results[shown.id]}
-                      showOriginal={showOriginal}
-                      setShowOriginal={setShowOriginal}
+              <>
+                {shown?.read && (
+                  <Compare
+                    name={shown.name}
+                    original={shown.read}
+                    result={results[shown.id]}
+                    showOriginal={showOriginal}
+                    setShowOriginal={setShowOriginal}
+                  />
+                )}
+                <ul
+                  aria-label="Images"
+                  className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto"
+                >
+                  {sources.map((source) => (
+                    <Row
+                      key={source.id}
+                      source={source}
+                      result={results[source.id]}
+                      isPending={pending.includes(source)}
+                      isSelected={selected === source.id && readable.length > 1}
+                      canSelect={readable.length > 1}
+                      onSelect={() => setSelected(source.id)}
+                      onRemove={() => remove(source.id)}
                     />
-                  )}
-                </>
+                  ))}
+                </ul>
+              </>
+            )}
+          </DropArea>
+        </div>
+        <div className="cdt-studio-side">
+          {!empty && (
+            <p className="flex flex-col">
+              <span className="text-headline-lg text-on-surface">{headline}</span>
+              {made.length > 0 && pending.length === 0 && (
+                <span className="text-body-md text-on-surface-secondary">
+                  {formatFileSize(before)} → {formatFileSize(after)}
+                </span>
               )}
-            </DropArea>
+            </p>
+          )}
+          <div role="group" aria-label="Image actions" className="cdt-studio-actions">
+            <ChooseButton
+              label="Choose images"
+              multiple
+              onFiles={(files) => void add(files)}
+              buttonRef={choose}
+            />
+            <span className="cdt-studio-main">
+              <ToolbarButton
+                variant="secondary"
+                icon="download"
+                disabled={status !== 'success'}
+                reason={waiting}
+                onClick={() => void downloadAll()}
+              >
+                {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
+              </ToolbarButton>
+            </span>
+            {readable.length > 0 && (
+              <OpenFilesIn
+                toolName={config.toolName}
+                files={made.map((m) => ({ blob: m.file, name: m.name }))}
+                disabled={status !== 'success'}
+                reason={waiting}
+              />
+            )}
+            {/* On a phone it makes room for Open in. */}
+            {(isDesktop || empty) && (
+              <ToolbarButton
+                icon="image"
+                onClick={() => void (config.sample ?? sampleImage)().then((file) => add([file]))}
+              >
+                Sample
+              </ToolbarButton>
+            )}
+            <ToolbarButton
+              icon="delete"
+              disabled={empty}
+              reason="the list is empty"
+              onClick={clear}
+            >
+              Clear
+            </ToolbarButton>
           </div>
-          {hasPanel && <OptionsPanel {...optionProps} onReset={onReset} />}
+          {options.length > 0 &&
+            (isDesktop ? (
+              <div role="group" aria-label="Options" className="cdt-studio-options">
+                <OptionsList {...optionProps} />
+                <span className="px-xs">
+                  <ResetOptions options={options} values={values} onReset={onReset} />
+                </span>
+              </div>
+            ) : (
+              <div className="cdt-studio-options">
+                <SettingsSheet {...optionProps} onReset={onReset} />
+              </div>
+            ))}
         </div>
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
@@ -427,22 +441,17 @@ function Compare(props: {
   const made = result && 'made' in result ? result.made : null;
   const isOriginal = showOriginal || !made;
   const button = (label: string, on: boolean): ReactNode => (
-    <button
-      type="button"
-      className={buttonClass('ghost', 'sm')}
-      aria-pressed={showOriginal === on}
-      onClick={() => setShowOriginal(on)}
-    >
+    <button type="button" aria-pressed={showOriginal === on} onClick={() => setShowOriginal(on)}>
       {label}
     </button>
   );
   return (
     <div className="flex flex-1 flex-col gap-sm p-md">
-      <div role="group" aria-label="Preview" className="flex flex-wrap items-center gap-xs">
+      <div role="group" aria-label="Preview" className="cdt-segmented">
         {button('Result', false)}
         {button('Original', true)}
       </div>
-      <div className="flex h-64 sm:h-[min(56dvh,30rem)] items-center justify-center rounded-sm border border-border-input bg-image-checker p-sm">
+      <div className="flex h-64 items-center justify-center rounded-lg bg-image-checker p-sm sm:h-[min(56dvh,30rem)]">
         <BlobPreview
           file={isOriginal ? original.file : made.file}
           alt={isOriginal ? `Original: ${props.name}` : `Result: ${made.name}`}
