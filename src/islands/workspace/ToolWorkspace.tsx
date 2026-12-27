@@ -45,8 +45,6 @@ import {
 } from './parts';
 import {
   OptionsBar,
-  OptionsPanel,
-  PANEL_MIN_OPTIONS,
   ResetOptions,
   SettingsSheet,
   type CheckboxOption,
@@ -105,6 +103,8 @@ export interface WorkspaceConfig {
     /** Starts with the output text instead of this view. */
     textFirst?: boolean;
   };
+  /** Offers the text result as a tree as well. Copy and Download keep using the text. */
+  outputTree?: (text: string) => ReactNode;
   /** File type of a binary result, when the engine knows it. */
   binaryFileType?: (data: unknown) => { extension: string; mime: string };
   sampleInput: string;
@@ -261,8 +261,6 @@ export function ToolWorkspace<O>({
   const state = useWorkspaceState(controller);
   const dark = useDarkMode();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  /** Room for a settings column beside two editors. */
-  const isWide = useMediaQuery('(min-width: 1280px)');
 
   const [optionValues, setOptionValues] = useState(() => firstOptions(config));
   const [viewValues, setViewValues] = useState<Readonly<Record<string, unknown>>>({});
@@ -276,10 +274,10 @@ export function ToolWorkspace<O>({
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [notice, setNotice] = useState<Notice | null>(null);
   const [degraded, setDegraded] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(true);
   const [dragOver, setDragOver] = useState(false);
   const [switchAfterRun, setSwitchAfterRun] = useState(false);
   const [showView, setShowView] = useState(config.outputView?.textFirst !== true);
+  const [asTree, setAsTree] = useState(false);
 
   const stale = isStale(state);
   const exportable = canExport(state);
@@ -296,6 +294,7 @@ export function ToolWorkspace<O>({
       ? undefined
       : config.outputView;
   const view = showView ? outputView : undefined;
+  const treeShown = asTree && config.outputTree !== undefined;
   const copyLabel = outputView && !outputView.optional ? `Copy ${outputView.textLabel}` : 'Copy';
   const copyable = exportable && !isBinaryOutput;
   const ownExport = config.outputView?.ownExport === true;
@@ -548,8 +547,35 @@ export function ToolWorkspace<O>({
       </ToolbarButton>
     </>
   );
-  const hasPanel = isWide && config.options.length >= PANEL_MIN_OPTIONS;
-  const hasBar = hasOptions && isDesktop && !hasPanel;
+  const hasBar = hasOptions && isDesktop;
+  /** With updates as you type on, the button is only a second way to run. */
+  const processPrimary = !state.auto || state.autoSuspended;
+  const inputIsEmpty = state.isEmpty && !binaryFile;
+  const inputButtons = (
+    <>
+      <ToolbarButton
+        icon="content_paste"
+        variant={inputIsEmpty ? 'primary' : 'ghost'}
+        onClick={() => void paste()}
+      >
+        Paste
+      </ToolbarButton>
+      <ToolbarButton
+        icon="upload"
+        variant={inputIsEmpty ? 'secondary' : 'ghost'}
+        onClick={() => fileRef.current?.click()}
+      >
+        Open a file
+      </ToolbarButton>
+      <ToolbarButton
+        icon="description"
+        variant={inputIsEmpty ? 'secondary' : 'ghost'}
+        onClick={() => loadText(config.sampleInput)}
+      >
+        Sample
+      </ToolbarButton>
+    </>
+  );
   const panelRole = isDesktop ? { role: 'group' as const } : { role: 'tabpanel' as const };
 
   return (
@@ -570,9 +596,21 @@ export function ToolWorkspace<O>({
           aria-label="Processing"
           className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
+          {hasBar && <OptionsBar {...optionProps} />}
+          {(isDesktop || !hasOptions) && (
+            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm px-md text-label-md text-on-surface select-none">
+              <input
+                type="checkbox"
+                className="cdt-switch"
+                checked={state.auto}
+                onChange={(e) => setAuto(e.target.checked)}
+              />
+              <span>Update as you type</span>
+            </label>
+          )}
           <button
             type="button"
-            className={`${buttonClass('primary', 'md')} max-sm:grow`}
+            className={`${buttonClass(processPrimary ? 'primary' : 'secondary', 'md')} max-sm:grow ${isDesktop ? 'ml-auto' : ''}`}
             aria-keyshortcuts="Control+Enter Meta+Enter"
             aria-disabled={(state.isEmpty && !binaryFile) || processing ? 'true' : undefined}
             onClick={() => {
@@ -621,35 +659,10 @@ export function ToolWorkspace<O>({
               Cancel
             </button>
           )}
-          {(isDesktop || !hasOptions) && (
-            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-              <input
-                type="checkbox"
-                className="cdt-switch"
-                checked={state.auto}
-                onChange={(e) => setAuto(e.target.checked)}
-              />
-              <span>Update as you type</span>
-            </label>
-          )}
-          {hasPanel && (
-            <span className="ml-auto">
-              <ToolbarButton icon="tune" onClick={() => setPanelOpen((open) => !open)}>
-                {panelOpen ? 'Hide settings' : 'Show settings'}
-              </ToolbarButton>
-            </span>
-          )}
           {hasBar && (
-            <span className="ml-auto">
-              <ResetOptions options={config.options} values={optionValues} onReset={resetOptions} />
-            </span>
+            <ResetOptions options={config.options} values={optionValues} onReset={resetOptions} />
           )}
         </div>
-        {hasBar && (
-          <div className="bg-surface-secondary">
-            <OptionsBar {...optionProps} />
-          </div>
-        )}
 
         <StatusRegion>
           {state.autoSuspended && (
@@ -852,15 +865,7 @@ export function ToolWorkspace<O>({
                 <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
                   {config.inputLabel}
                 </span>
-                <ToolbarButton icon="content_paste" onClick={() => void paste()}>
-                  Paste
-                </ToolbarButton>
-                <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
-                  Upload
-                </ToolbarButton>
-                <ToolbarButton icon="description" onClick={() => loadText(config.sampleInput)}>
-                  Sample
-                </ToolbarButton>
+                {!inputIsEmpty && inputButtons}
                 <ToolbarButton
                   compact
                   icon="delete"
@@ -872,23 +877,39 @@ export function ToolWorkspace<O>({
                     if (hadBinary && wasEmptyText) controller.edit({ length: 0 });
                     editorIn.current?.focus();
                   }}
-                  disabled={state.isEmpty && !binaryFile}
+                  disabled={inputIsEmpty}
                   reason="the input is already empty"
                 >
                   Clear
                 </ToolbarButton>
-                {onReset ? (
-                  <Disclosure
-                    variant="ghost"
-                    panelClassName="left-0 flex items-center gap-xs p-xs lg:right-0 lg:left-auto"
-                    label={
-                      <>
-                        <Icon name="history" size={16} />
-                        <span className="lg:@max-[44rem]:sr-only">History</span>
-                      </>
-                    }
+                <Disclosure
+                  variant="ghost"
+                  panelClassName="right-0 flex w-52 flex-col items-stretch p-xs"
+                  label={
+                    <>
+                      <Icon name="history" size={16} />
+                      Edit
+                    </>
+                  }
+                >
+                  {historyButtons}
+                  <ToolbarButton
+                    icon="wrap_text"
+                    pressed={wrapInput}
+                    onClick={() => setWrapInput((w) => !w)}
                   >
-                    {historyButtons}
+                    Wrap
+                  </ToolbarButton>
+                  <ToolbarButton
+                    closesMenu
+                    icon="search"
+                    onClick={() => editorIn.current?.openSearch()}
+                    disabled={state.isEmpty}
+                    reason="the input is empty"
+                  >
+                    Find
+                  </ToolbarButton>
+                  {onReset && (
                     <ToolbarButton
                       icon="delete"
                       onClick={() => {
@@ -898,28 +919,8 @@ export function ToolWorkspace<O>({
                     >
                       Clear all and history
                     </ToolbarButton>
-                  </Disclosure>
-                ) : (
-                  historyButtons
-                )}
-                <ToolbarButton
-                  compact
-                  icon="wrap_text"
-                  pressed={wrapInput}
-                  onClick={() => setWrapInput((w) => !w)}
-                >
-                  Wrap
-                </ToolbarButton>
-                <ToolbarButton
-                  compact
-                  iconOnPhone
-                  icon="search"
-                  onClick={() => editorIn.current?.openSearch()}
-                  disabled={state.isEmpty}
-                  reason="the input is empty"
-                >
-                  Find
-                </ToolbarButton>
+                  )}
+                </Disclosure>
                 <input
                   ref={fileRef}
                   type="file"
@@ -972,6 +973,14 @@ export function ToolWorkspace<O>({
                   />
                 </div>
               </div>
+              {inputIsEmpty && (
+                <div className="flex flex-wrap items-center gap-sm border-t border-border p-sm">
+                  {inputButtons}
+                  <span className="ml-auto text-body-sm text-on-surface-secondary max-lg:hidden">
+                    or drop a file in this box
+                  </span>
+                </div>
+              )}
             </div>
 
             {!(isDesktop && inputAway) && (
@@ -988,6 +997,20 @@ export function ToolWorkspace<O>({
             >
               <div className={toolbar}>
                 <div className="flex flex-1 items-center gap-sm">
+                  {config.outputTree && (
+                    <div role="group" aria-label="Show the result as" className="cdt-segmented">
+                      {[false, true].map((tree) => (
+                        <button
+                          key={String(tree)}
+                          type="button"
+                          aria-pressed={asTree === tree}
+                          onClick={() => setAsTree(tree)}
+                        >
+                          {tree ? 'Tree' : 'Text'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {outputView && !ownExport ? (
                     <div role="group" aria-label="Show the result as" className="flex gap-xs">
                       {[true, false].map((asView) => (
@@ -1007,11 +1030,6 @@ export function ToolWorkspace<O>({
                       <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
                         {config.outputLabel}
                       </span>
-                      {!ownExport && (
-                        <span className="shrink-0 rounded-sm border border-border bg-surface px-xs text-label-sm text-on-surface-muted lg:@max-[46rem]:sr-only">
-                          Read-only
-                        </span>
-                      )}
                     </>
                   )}
                   {stale && <StaleBadge />}
@@ -1025,17 +1043,67 @@ export function ToolWorkspace<O>({
                     {inputAway ? 'Edit data' : 'Hide data'}
                   </ToolbarButton>
                 )}
+                <Disclosure
+                  variant="ghost"
+                  panelClassName="right-0 flex max-h-80 w-56 flex-col items-stretch overflow-y-auto p-xs"
+                  label={
+                    <>
+                      <Icon name="tune" size={16} />
+                      More
+                    </>
+                  }
+                >
+                  {config.outputMode !== 'report' &&
+                    !isBinaryOutput &&
+                    !view &&
+                    !omitLargePreview && (
+                      <ToolbarButton
+                        closesMenu
+                        icon="search"
+                        onClick={() => editorOut.current?.openSearch()}
+                        disabled={!state.output}
+                        reason="there is no output yet"
+                      >
+                        Find
+                      </ToolbarButton>
+                    )}
+                  {config.outputMode !== 'report' && !isBinaryOutput && !view && (
+                    <ToolbarButton
+                      icon="wrap_text"
+                      pressed={wrapOutput}
+                      onClick={() => setWrapOutput((w) => !w)}
+                    >
+                      Wrap
+                    </ToolbarButton>
+                  )}
+                  <ToolbarButton
+                    icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
+                    pressed={expanded}
+                    onClick={() => setExpanded((x) => !x)}
+                  >
+                    {expanded ? 'Shrink' : 'Enlarge'}
+                  </ToolbarButton>
+                  {targets.length > 0 && !ownExport && (
+                    <div role="group" aria-label="Open in" className="flex flex-col items-stretch">
+                      <span className="px-sm pt-sm text-label-sm text-on-surface-muted">
+                        Open in
+                      </span>
+                      {targets.map((target) => (
+                        <button
+                          key={target.slug}
+                          type="button"
+                          className={`${buttonClass('ghost', 'sm')} w-full justify-start`}
+                          aria-disabled={copyable ? undefined : 'true'}
+                          onClick={() => openIn(target)}
+                        >
+                          {target.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </Disclosure>
                 {(!onReset || isDesktop) && !ownExport && (
                   <>
-                    <ToolbarButton
-                      icon="content_copy"
-                      variant="secondary"
-                      onClick={() => void copy()}
-                      disabled={!copyable}
-                      reason={copyReason}
-                    >
-                      {copyLabel}
-                    </ToolbarButton>
                     <ToolbarButton
                       icon="download"
                       variant="secondary"
@@ -1045,79 +1113,20 @@ export function ToolWorkspace<O>({
                     >
                       Download
                     </ToolbarButton>
-                  </>
-                )}
-                {targets.length > 0 &&
-                  !ownExport &&
-                  (copyable ? (
-                    <Disclosure
-                      variant="secondary"
-                      panelClassName="right-0 flex max-h-80 w-56 flex-col overflow-y-auto p-xs"
-                      label={
-                        <>
-                          <Icon name="arrow_forward" size={16} />
-                          Open in
-                        </>
-                      }
-                    >
-                      {targets.map((target) => (
-                        <button
-                          key={target.slug}
-                          type="button"
-                          className={`${buttonClass('ghost', 'sm')} w-full justify-start`}
-                          onClick={() => openIn(target)}
-                        >
-                          {target.name}
-                        </button>
-                      ))}
-                    </Disclosure>
-                  ) : (
                     <ToolbarButton
-                      icon="arrow_forward"
-                      variant="secondary"
-                      onClick={() => undefined}
-                      disabled
+                      icon="content_copy"
+                      variant="primary"
+                      onClick={() => void copy()}
+                      disabled={!copyable}
                       reason={copyReason}
                     >
-                      Open in
+                      {copyLabel}
                     </ToolbarButton>
-                  ))}
-                {config.outputMode !== 'report' &&
-                  !isBinaryOutput &&
-                  !view &&
-                  !omitLargePreview && (
-                    <ToolbarButton
-                      compact
-                      iconOnPhone
-                      icon="search"
-                      onClick={() => editorOut.current?.openSearch()}
-                      disabled={!state.output}
-                      reason="there is no output yet"
-                    >
-                      Find
-                    </ToolbarButton>
-                  )}
-                {config.outputMode !== 'report' && !isBinaryOutput && !view && (
-                  <ToolbarButton
-                    compact
-                    icon="wrap_text"
-                    pressed={wrapOutput}
-                    onClick={() => setWrapOutput((w) => !w)}
-                  >
-                    Wrap
-                  </ToolbarButton>
+                  </>
                 )}
-                <ToolbarButton
-                  compact
-                  icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
-                  pressed={expanded}
-                  onClick={() => setExpanded((x) => !x)}
-                >
-                  {expanded ? 'Shrink' : 'Enlarge'}
-                </ToolbarButton>
               </div>
               <div
-                className={`relative overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
+                className={`relative grow overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
                 data-output-wrap
               >
                 {binaryOutputData ? (
@@ -1180,6 +1189,17 @@ export function ToolWorkspace<O>({
                         ? 'The input has an error. The message above shows where.'
                         : config.outputPlaceholder)}
                   </div>
+                ) : treeShown && state.output ? (
+                  <div
+                    role="region"
+                    // Scrolls when long, so it must be reachable by keyboard.
+                    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                    tabIndex={0}
+                    aria-label="Result as a tree"
+                    className="h-full overflow-auto p-md text-on-editor"
+                  >
+                    {config.outputTree?.(state.output)}
+                  </div>
                 ) : (
                   <CodeEditor
                     ref={editorOut}
@@ -1204,9 +1224,6 @@ export function ToolWorkspace<O>({
               </div>
             </div>
           </div>
-          {hasPanel && panelOpen && (
-            <OptionsPanel {...optionProps} onReset={resetOptions} fitEditors />
-          )}
         </div>
 
         <div

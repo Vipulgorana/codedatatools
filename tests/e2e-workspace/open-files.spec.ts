@@ -10,7 +10,7 @@ const DOT = Buffer.from(
 const workspace = (page: Page) => page.locator('[data-workspace]').first();
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
-const menu = (page: Page) => workspace(page).locator('summary', { hasText: 'Open in' });
+const menu = (page: Page) => workspace(page).locator('summary', { hasText: /Open in|More/ });
 
 async function sample(page: Page, slug: string): Promise<void> {
   await page.goto(`/${slug}`);

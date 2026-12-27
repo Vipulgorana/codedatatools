@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { chooseSetting } from '../support/settings';
 import { expect, test, type Page } from '@playwright/test';
 
 const input = (page: Page) => page.locator('[data-panel="input"]');
@@ -25,6 +26,7 @@ test('find reaches lines that are not drawn, and never opens the browser search'
     JSON.stringify(Array.from({ length: 2_000 }, (_, i) => ({ name: `user ${i}` }))),
   );
   await expect(output(page).locator('.cm-content')).not.toContainText('user 1999');
+  await output(page).locator('summary', { hasText: 'More' }).click();
   await output(page).getByRole('button', { name: 'Find', exact: true }).click();
   const field = output(page).getByRole('textbox', { name: 'Find' });
   await expect(field).toBeFocused();
@@ -35,6 +37,8 @@ test('find reaches lines that are not drawn, and never opens the browser search'
   await expect(output(page).locator('.cm-searchMatch-selected')).toBeInViewport();
   for (const dark of [false, true]) {
     await page.evaluate((on) => document.documentElement.classList.toggle('dark', on), dark);
+    // Buttons fade between themes; measure the colors once they have arrived.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     const axe = await new AxeBuilder({ page }).include('[data-panel="output"]').analyze();
     expect(axe.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
   }
@@ -72,15 +76,19 @@ test('folds a section and opens it again', async ({ page }) => {
 });
 
 test('settings are kept for the next visit, and reset removes them', async ({ page, isMobile }) => {
-  const indentation = page.getByLabel('Indentation');
+  // Side by side on a wide screen, a dropdown in the phone's sheet.
+  const chosen = (value: string) =>
+    isMobile
+      ? expect(page.getByLabel('Indentation')).toHaveValue(value)
+      : expect(page.getByRole('radio', { name: `${value} spaces` })).toBeChecked();
   const open = async () => {
     if (isMobile) await page.locator('[data-settings-open]').click();
   };
+  await chooseSetting(page, 'Indentation', '4');
   await open();
-  await indentation.selectOption('4');
   await page.reload();
   await open();
-  await expect(indentation).toHaveValue('4');
+  await chosen('4');
   expect(await page.evaluate(() => localStorage.getItem('cdt:opts:json-formatter'))).toBe(
     '{"indent":"4"}',
   );
@@ -91,7 +99,7 @@ test('settings are kept for the next visit, and reset removes them', async ({ pa
 
   await open();
   await page.getByRole('button', { name: /^Reset options/ }).click();
-  await expect(indentation).toHaveValue('2');
+  await chosen('2');
   expect(await page.evaluate(() => localStorage.getItem('cdt:opts:json-formatter'))).toBeNull();
 });
 

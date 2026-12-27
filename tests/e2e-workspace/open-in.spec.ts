@@ -15,7 +15,7 @@ async function start(page: Page, path: string, text: string): Promise<void> {
 }
 
 async function openIn(page: Page, name: string): Promise<void> {
-  await output(page).locator('summary', { hasText: 'Open in' }).click();
+  await output(page).locator('summary', { hasText: 'More' }).click();
   await output(page).getByRole('button', { name, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
 }
@@ -89,7 +89,7 @@ test('the shared page parts work after the change', async ({ page }) => {
 test('a tool that cannot be loaded leaves everything as it was', async ({ page, context }) => {
   await start(page, '/json-formatter', '{"a":1}');
   await context.setOffline(true);
-  await output(page).locator('summary', { hasText: 'Open in' }).click();
+  await output(page).locator('summary', { hasText: 'More' }).click();
   await output(page).getByRole('button', { name: 'JSON Viewer', exact: true }).click();
   await expect(page.getByText(/JSON Viewer could not be opened/)).toBeVisible();
   await expect(output(page).locator('.cm-content')).toContainText('"a": 1');

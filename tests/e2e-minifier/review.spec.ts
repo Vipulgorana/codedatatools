@@ -186,7 +186,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   await page.getByRole('button', { name: 'Remove trailing comma' }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
   await showTab('Input JSON');
-  await page.locator('summary', { hasText: 'History' }).click();
+  await page.locator('summary', { hasText: 'Edit' }).click();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(ws).toHaveAttribute('data-status', 'dirty');
   await expect(ws).toHaveAttribute('data-stale', 'true');

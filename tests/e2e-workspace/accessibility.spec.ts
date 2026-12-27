@@ -287,7 +287,10 @@ test.describe('focus stays put when the focused control disappears', () => {
     test(`resetting ${id} from its History menu`, async ({ page }) => {
       await runSample(page, id);
       await showInput(page);
-      await workspace(page).locator('summary', { hasText: 'History' }).press('Enter');
+      await workspace(page)
+        .locator('summary', { hasText: /History|Edit/ })
+        .first()
+        .press('Enter');
       await page.getByRole('button', { name: 'Clear all and history' }).press('Enter');
       await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
       await expect(mainAction(page)).toBeFocused();
@@ -313,7 +316,7 @@ test.describe('focus stays put when the focused control disappears', () => {
 test('a toolbar popover closes on Escape and when focus leaves it', async ({ page }) => {
   await runSample(page, 'json-minifier');
   await showInput(page);
-  const popover = workspace(page).locator('details', { hasText: 'History' });
+  const popover = workspace(page).locator('details', { hasText: 'Undo' });
   const summary = popover.locator('summary');
   await summary.press('Enter');
   await popover.getByRole('button').last().focus();

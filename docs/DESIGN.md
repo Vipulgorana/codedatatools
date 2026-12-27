@@ -214,7 +214,7 @@ The result updates as you type until the visitor turns that off; the diff tools 
 ### 5.6a Tool options and the joined card [founder-approved 2026-12-24, ADR-061]
 Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this.
 - **One card.** Action bar, options, messages, editors and status bar are one bordered card (`.cdt-card`) with hairlines between them. The editors meet at one line with a grip for resizing.
-- **Three or more options, wide screen (≥1280 px; generators ≥1024 px):** a 264 px panel right of the editors. Dropdowns and fields come first, then the switches, each with its explanation in view. "Hide settings" in the action bar gives the editors the full width; the same button brings the panel back and keeps focus.
+- **Superseded for text tools by ADR-111 (generators keep it). Three or more options, wide screen (≥1280 px; generators ≥1024 px):** a 264 px panel right of the editors. Dropdowns and fields come first, then the switches, each with its explanation in view. "Hide settings" in the action bar gives the editors the full width; the same button brings the panel back and keeps focus.
 - **One or two options, or a screen of 1024–1279 px:** one row under the action bar. The explanation opens from an info button on hover, focus or tap, and closes with Escape.
 - **Below 1024 px:** a Settings row above the editor shows the current choices and opens a sheet from the bottom (native `<dialog>`). It holds the Update as you type switch, every option with its explanation, and Reset options.
 - **Controls.** Yes/no options are switches (a real checkbox, drawn by `.cdt-switch`). Dropdowns are native selects (`Select` in `OptionsBar.tsx`).
@@ -222,7 +222,9 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Labels** have three words or fewer where possible. The rest goes in `hint`, one sentence.
 
 **Image tools and the diagram [founder-approved 2026-12-27, ADR-111]**
-- **Image tools** replace the action bar and options panel with a stage (drop box, preview, file list) and a 320 px side column from 1024 px: result in words, main button, other actions, settings. Below 1024 px the column follows the stage and settings open in the sheet. Choices that need explaining are radio cards (`.cdt-choice`).
+- **One card, nothing jumps** (founder, 2026-12-27). Panels are joined by a hairline, never a gap, and settings keep their place when input arrives.
+- **Text tools (`ToolWorkspace`)** have no side settings panel. Settings, "Update as you type" and the run button share the top row; the run button is secondary while updates are on. Secondary actions live in the Edit (input) and More (output) menus. JSON Formatter has a Text | Tree switch.
+- **Image tools** replace the action bar and options panel with a stage (drop box, preview, file list) and a 320 px side column from 1024 px: result in words, main button, other actions, settings. The column is there before any image is added. Below 1024 px it follows the stage and settings open in the sheet. Choices that need explaining are radio cards (`.cdt-choice`).
 - **JSON Visualizer:** dotted canvas with a search box and zoom controls on it, downloads under "Save picture", "Hide data" for a full-width drawing on wide screens. The drawing is shrunk to fit on first view only from 640 px of canvas.
 
 ### 5.6b Compared documents [founder-approved 2026-12-24, ADR-068]

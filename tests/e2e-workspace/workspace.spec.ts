@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '../e2e/fixtures';
+import type { Page } from '@playwright/test';
 import {
   badge,
   boxOf,
@@ -14,6 +15,12 @@ import {
 } from './helpers';
 import { switchSetting } from '../support/settings';
 import { startInTheme, switchTheme } from '../support/theme';
+
+/** Undo, Redo, Wrap and Find of the input are in its Edit menu. */
+async function openEdit(page: Page) {
+  const menu = page.locator('[data-panel="input"] details').filter({ hasText: 'Edit' });
+  if ((await menu.getAttribute('open')) === null) await menu.locator('summary').click();
+}
 
 test.describe('states and processing', () => {
   test('empty → success with real byte stats, in a worker, under the production CSP', async ({
@@ -66,6 +73,7 @@ test.describe('states and processing', () => {
     await page.getByRole('button', { name: /Remove @@invalid/ }).click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
     await showInput(page);
+    await openEdit(page);
     await btn(page, 'Undo').click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'invalid');
   });
@@ -245,15 +253,19 @@ test.describe('input handling', () => {
     await btn(page, 'Clear').click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
     await showInput(page);
+    await openEdit(page);
     await btn(page, 'Undo').click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
     await showInput(page);
+    await openEdit(page);
     await btn(page, 'Redo').click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
-    const wrap = page.getByRole('button', { name: 'Wrap' }).first();
+    await openEdit(page);
+    const wrap = page.locator('[data-panel="input"]').getByRole('button', { name: 'Wrap' });
     await wrap.click();
     await expect(wrap).toHaveAttribute('aria-pressed', 'true');
     await showOutput(page);
+    await page.locator('[data-panel="output"] summary', { hasText: 'More' }).click();
     const expand = btn(page, 'Enlarge');
     await expand.click();
     await expect(btn(page, 'Shrink')).toHaveAttribute('aria-pressed', 'true');
