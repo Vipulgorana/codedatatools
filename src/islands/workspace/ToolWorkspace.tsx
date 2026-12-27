@@ -865,7 +865,7 @@ export function ToolWorkspace<O>({
                 <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
                   {config.inputLabel}
                 </span>
-                {!inputIsEmpty && inputButtons}
+                {inputButtons}
                 <ToolbarButton
                   compact
                   icon="delete"
@@ -973,14 +973,6 @@ export function ToolWorkspace<O>({
                   />
                 </div>
               </div>
-              {inputIsEmpty && (
-                <div className="flex flex-wrap items-center gap-sm border-t border-border p-sm">
-                  {inputButtons}
-                  <span className="ml-auto text-body-sm text-on-surface-secondary max-lg:hidden">
-                    or drop a file in this box
-                  </span>
-                </div>
-              )}
             </div>
 
             {!(isDesktop && inputAway) && (

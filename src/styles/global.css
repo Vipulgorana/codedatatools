@@ -625,22 +625,28 @@ body:has(.cdt-sheet[open]) {
   flex-wrap: wrap;
   gap: var(--spacing-sm);
 }
-/* The main button of the card takes the whole width: there is one obvious next step. */
-.cdt-studio:not([data-empty]) .cdt-studio-main {
+/* What came out, and the one next step, above the picture: in view without scrolling. */
+.cdt-studio-result {
   display: flex;
-  order: -1;
-  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  border-bottom: 1px solid var(--cdt-border);
+  padding: var(--spacing-sm) var(--spacing-md);
 }
-.cdt-studio:not([data-empty]) .cdt-studio-main > button {
-  flex: 1;
+.cdt-studio-main > button {
   justify-content: center;
-  min-height: 48px;
+  min-height: 44px;
+  padding-inline: var(--spacing-xl);
   border-color: var(--cdt-primary);
   background-color: var(--cdt-primary);
   color: var(--cdt-on-primary);
   font-size: var(--text-body-lg);
 }
-.cdt-studio:not([data-empty]) .cdt-studio-main > button[aria-disabled='true'] {
+.cdt-studio-main > button:hover {
+  background-color: var(--cdt-primary-hover);
+}
+.cdt-studio-main > button[aria-disabled='true'] {
   opacity: 0.55;
 }
 .cdt-studio:not([data-empty]) [data-action='choose'] {
@@ -658,17 +664,21 @@ body:has(.cdt-sheet[open]) {
   justify-content: center;
 }
 .cdt-studio[data-empty] [data-action='choose'] {
-  width: 100%;
   min-height: 48px;
-  justify-content: center;
+  padding-inline: var(--spacing-xl);
   font-size: var(--text-body-lg);
 }
-.cdt-studio[data-empty] .cdt-studio-main,
-.cdt-studio[data-empty] .cdt-studio-actions > [aria-disabled='true'] {
+/* Nothing to do yet: the column holds only the settings. */
+.cdt-studio[data-empty] .cdt-studio-actions {
   display: none;
 }
+
 /* On a phone the buttons come before the settings. */
 @media (max-width: 1023px) {
+  .cdt-studio[data-empty] .cdt-studio-options {
+    margin-top: calc(-1 * var(--spacing-md));
+    border-top: 0;
+  }
   .cdt-studio-options {
     order: 1;
     margin: 0 calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md));
