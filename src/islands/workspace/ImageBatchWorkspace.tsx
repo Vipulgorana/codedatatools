@@ -295,7 +295,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               <>
                 <DropHint several />
                 {/* In the middle of the box, so that a short laptop screen shows it. */}
-                <div className="flex flex-wrap items-center justify-center gap-sm pb-lg">
+                <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sampleButton}
                 </div>
@@ -335,12 +335,21 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
         <div className="cdt-studio-side">
           {/* First, so that they stay where they are when images arrive. */}
           {options.length > 0 &&
-            (isDesktop ? (
+            (isDesktop || options.some((o) => o.type === 'select' && o.cards) ? (
               <div role="group" aria-label="Options" className="cdt-studio-options">
                 <OptionsList {...optionProps} />
-                <span className="px-xs">
-                  <ResetOptions options={options} values={values} onReset={onReset} />
-                </span>
+                {options.some((o) => values[o.id] !== o.default) && (
+                  <span className="px-xs">
+                    <ResetOptions
+                      options={options}
+                      values={values}
+                      onReset={() => {
+                        onReset();
+                        choose.current?.focus(); // the button goes away
+                      }}
+                    />
+                  </span>
+                )}
               </div>
             ) : (
               <div className="cdt-studio-options">

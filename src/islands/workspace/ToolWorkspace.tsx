@@ -308,6 +308,9 @@ export function ToolWorkspace<O>({
     ? 'binary output cannot be copied as text; use Download'
     : exportReason;
   const hasOptions = config.options.length > 0;
+  const inputIsEmpty = state.isEmpty && !binaryFile;
+  /** Nothing has been asked for yet, so there is nothing to act on. */
+  const idle = state.status === 'empty';
   const resetOptions = () => changeOptions(defaultOptions(config.options));
   const optionProps = {
     options: config.options,
@@ -548,9 +551,7 @@ export function ToolWorkspace<O>({
     </>
   );
   const hasBar = hasOptions && isDesktop;
-  /** With updates as you type on, the button is only a second way to run. */
-  const processPrimary = !state.auto || state.autoSuspended;
-  const inputIsEmpty = state.isEmpty && !binaryFile;
+  const changed = config.options.some((o) => optionValues[o.id] !== o.default);
   const inputButtons = (
     <>
       <ToolbarButton
@@ -596,21 +597,9 @@ export function ToolWorkspace<O>({
           aria-label="Processing"
           className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
-          {hasBar && <OptionsBar {...optionProps} />}
-          {(isDesktop || !hasOptions) && (
-            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm px-md text-label-md text-on-surface select-none">
-              <input
-                type="checkbox"
-                className="cdt-switch"
-                checked={state.auto}
-                onChange={(e) => setAuto(e.target.checked)}
-              />
-              <span>Update as you type</span>
-            </label>
-          )}
           <button
             type="button"
-            className={`${buttonClass(processPrimary ? 'primary' : 'secondary', 'md')} max-sm:grow ${isDesktop ? 'ml-auto' : ''}`}
+            className={`${buttonClass(inputIsEmpty ? 'secondary' : 'primary', 'md')} max-lg:min-h-12 max-lg:grow`}
             aria-keyshortcuts="Control+Enter Meta+Enter"
             aria-disabled={(state.isEmpty && !binaryFile) || processing ? 'true' : undefined}
             onClick={() => {
@@ -621,7 +610,7 @@ export function ToolWorkspace<O>({
             <Icon name={config.processIcon ?? 'compress'} size={18} />
             {processing ? 'Processing…' : config.processLabel}
           </button>
-          {onReset && !isDesktop && !ownExport && (
+          {onReset && !isDesktop && !ownExport && !idle && (
             <>
               <ToolbarButton
                 variant="secondary"
@@ -659,8 +648,30 @@ export function ToolWorkspace<O>({
               Cancel
             </button>
           )}
-          {hasBar && (
-            <ResetOptions options={config.options} values={optionValues} onReset={resetOptions} />
+          {hasBar && <span aria-hidden="true" className="h-6 w-px bg-border-strong" />}
+          {hasBar && <OptionsBar {...optionProps} />}
+          {(isDesktop || !hasOptions) && (
+            <label className="inline-flex min-h-control cursor-pointer items-center gap-sm px-md text-label-md text-on-surface select-none">
+              <input
+                type="checkbox"
+                className="cdt-switch"
+                checked={state.auto}
+                onChange={(e) => setAuto(e.target.checked)}
+              />
+              <span>Update as you type</span>
+            </label>
+          )}
+          {hasBar && changed && (
+            <span className="ml-auto">
+              <ResetOptions
+                options={config.options}
+                values={optionValues}
+                onReset={() => {
+                  resetOptions();
+                  focusMainAction(); // the button goes away
+                }}
+              />
+            </span>
           )}
         </div>
 
@@ -866,22 +877,22 @@ export function ToolWorkspace<O>({
                   {config.inputLabel}
                 </span>
                 {inputButtons}
-                <ToolbarButton
-                  compact
-                  icon="delete"
-                  onClick={() => {
-                    const hadBinary = clearBinaryFile();
-                    setUploadedName(undefined);
-                    const wasEmptyText = (editorIn.current?.getText().length ?? 0) === 0;
-                    editorIn.current?.setText('');
-                    if (hadBinary && wasEmptyText) controller.edit({ length: 0 });
-                    editorIn.current?.focus();
-                  }}
-                  disabled={inputIsEmpty}
-                  reason="the input is already empty"
-                >
-                  Clear
-                </ToolbarButton>
+                {!inputIsEmpty && (
+                  <ToolbarButton
+                    compact
+                    icon="delete"
+                    onClick={() => {
+                      const hadBinary = clearBinaryFile();
+                      setUploadedName(undefined);
+                      const wasEmptyText = (editorIn.current?.getText().length ?? 0) === 0;
+                      editorIn.current?.setText('');
+                      if (hadBinary && wasEmptyText) controller.edit({ length: 0 });
+                      editorIn.current?.focus();
+                    }}
+                  >
+                    Clear
+                  </ToolbarButton>
+                )}
                 <Disclosure
                   variant="ghost"
                   panelClassName="right-0 flex w-52 flex-col items-stretch p-xs"
@@ -989,7 +1000,7 @@ export function ToolWorkspace<O>({
             >
               <div className={toolbar}>
                 <div className="flex flex-1 items-center gap-sm">
-                  {config.outputTree && (
+                  {config.outputTree && !idle && (
                     <div role="group" aria-label="Show the result as" className="cdt-segmented">
                       {[false, true].map((tree) => (
                         <button
@@ -1019,7 +1030,9 @@ export function ToolWorkspace<O>({
                     </div>
                   ) : (
                     <>
-                      <span className="w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden">
+                      <span
+                        className={`w-16 max-w-max grow truncate text-label-md text-on-surface max-lg:hidden ${config.outputTree && !idle ? 'sr-only' : ''}`}
+                      >
                         {config.outputLabel}
                       </span>
                     </>
@@ -1035,85 +1048,93 @@ export function ToolWorkspace<O>({
                     {inputAway ? 'Edit data' : 'Hide data'}
                   </ToolbarButton>
                 )}
-                <Disclosure
-                  variant="ghost"
-                  panelClassName="right-0 flex max-h-80 w-56 flex-col items-stretch overflow-y-auto p-xs"
-                  label={
-                    <>
-                      <Icon name="tune" size={16} />
-                      More
-                    </>
-                  }
-                >
-                  {config.outputMode !== 'report' &&
-                    !isBinaryOutput &&
-                    !view &&
-                    !omitLargePreview && (
-                      <ToolbarButton
-                        closesMenu
-                        icon="search"
-                        onClick={() => editorOut.current?.openSearch()}
-                        disabled={!state.output}
-                        reason="there is no output yet"
-                      >
-                        Find
-                      </ToolbarButton>
-                    )}
-                  {config.outputMode !== 'report' && !isBinaryOutput && !view && (
-                    <ToolbarButton
-                      icon="wrap_text"
-                      pressed={wrapOutput}
-                      onClick={() => setWrapOutput((w) => !w)}
-                    >
-                      Wrap
-                    </ToolbarButton>
-                  )}
-                  <ToolbarButton
-                    icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
-                    pressed={expanded}
-                    onClick={() => setExpanded((x) => !x)}
-                  >
-                    {expanded ? 'Shrink' : 'Enlarge'}
-                  </ToolbarButton>
-                  {targets.length > 0 && !ownExport && (
-                    <div role="group" aria-label="Open in" className="flex flex-col items-stretch">
-                      <span className="px-sm pt-sm text-label-sm text-on-surface-muted">
-                        Open in
-                      </span>
-                      {targets.map((target) => (
-                        <button
-                          key={target.slug}
-                          type="button"
-                          className={`${buttonClass('ghost', 'sm')} w-full justify-start`}
-                          aria-disabled={copyable ? undefined : 'true'}
-                          onClick={() => openIn(target)}
-                        >
-                          {target.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </Disclosure>
-                {(!onReset || isDesktop) && !ownExport && (
+                {!idle && (
                   <>
-                    <ToolbarButton
-                      icon="download"
-                      variant="secondary"
-                      onClick={download}
-                      disabled={!exportable}
-                      reason={exportReason}
+                    <Disclosure
+                      variant="ghost"
+                      panelClassName="right-0 flex max-h-80 w-56 flex-col items-stretch overflow-y-auto p-xs"
+                      label={
+                        <>
+                          <Icon name="keyboard_arrow_down" size={16} />
+                          <span className="max-sm:sr-only">More</span>
+                        </>
+                      }
                     >
-                      Download
-                    </ToolbarButton>
-                    <ToolbarButton
-                      icon="content_copy"
-                      variant="primary"
-                      onClick={() => void copy()}
-                      disabled={!copyable}
-                      reason={copyReason}
-                    >
-                      {copyLabel}
-                    </ToolbarButton>
+                      {config.outputMode !== 'report' &&
+                        !isBinaryOutput &&
+                        !view &&
+                        !omitLargePreview && (
+                          <ToolbarButton
+                            closesMenu
+                            icon="search"
+                            onClick={() => editorOut.current?.openSearch()}
+                            disabled={!state.output}
+                            reason="there is no output yet"
+                          >
+                            Find
+                          </ToolbarButton>
+                        )}
+                      {config.outputMode !== 'report' && !isBinaryOutput && !view && (
+                        <ToolbarButton
+                          icon="wrap_text"
+                          pressed={wrapOutput}
+                          onClick={() => setWrapOutput((w) => !w)}
+                        >
+                          Wrap
+                        </ToolbarButton>
+                      )}
+                      <ToolbarButton
+                        icon={expanded ? 'fullscreen_exit' : 'fullscreen'}
+                        pressed={expanded}
+                        onClick={() => setExpanded((x) => !x)}
+                      >
+                        {expanded ? 'Shrink' : 'Enlarge'}
+                      </ToolbarButton>
+                      {targets.length > 0 && !ownExport && (
+                        <div
+                          role="group"
+                          aria-label="Open in"
+                          className="flex flex-col items-stretch"
+                        >
+                          <span className="px-sm pt-sm text-label-sm text-on-surface-muted">
+                            Open in
+                          </span>
+                          {targets.map((target) => (
+                            <button
+                              key={target.slug}
+                              type="button"
+                              className={`${buttonClass('ghost', 'sm')} w-full justify-start`}
+                              aria-disabled={copyable ? undefined : 'true'}
+                              onClick={() => openIn(target)}
+                            >
+                              {target.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </Disclosure>
+                    {(!onReset || isDesktop) && !ownExport && (
+                      <>
+                        <ToolbarButton
+                          icon="download"
+                          variant="secondary"
+                          onClick={download}
+                          disabled={!exportable}
+                          reason={exportReason}
+                        >
+                          Download
+                        </ToolbarButton>
+                        <ToolbarButton
+                          icon="content_copy"
+                          variant="secondary"
+                          onClick={() => void copy()}
+                          disabled={!copyable}
+                          reason={copyReason}
+                        >
+                          {copyLabel}
+                        </ToolbarButton>
+                      </>
+                    )}
                   </>
                 )}
               </div>
@@ -1121,6 +1142,17 @@ export function ToolWorkspace<O>({
                 className={`relative grow overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
                 data-output-wrap
               >
+                {idle && !view && config.outputMode !== 'report' && (
+                  <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center gap-sm bg-editor p-lg text-center">
+                    <span className="flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+                      <Icon name={config.processIcon ?? 'compress'} size={24} />
+                    </span>
+                    <p className="text-label-lg text-on-surface">{config.outputPlaceholder}</p>
+                    <p className="text-body-sm text-on-surface-secondary">
+                      Paste or open a file, or try the sample.
+                    </p>
+                  </div>
+                )}
                 {binaryOutputData ? (
                   <div
                     role="region"
@@ -1207,7 +1239,9 @@ export function ToolWorkspace<O>({
                     placeholder={
                       state.status === 'invalid'
                         ? 'The input has an error. The message above shows where.'
-                        : config.outputPlaceholder
+                        : idle
+                          ? ''
+                          : config.outputPlaceholder
                     }
                     highlightMaxChars={limits.highlightMaxChars}
                     value={state.output ?? ''}

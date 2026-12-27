@@ -1163,3 +1163,5 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. JSON Visualizer draws on a dotted canvas with the search box and zoom controls on it, keeps the three downloads under "Save picture", and can hide the data panel on wide screens.
 4. Text tools keep every setting in one row above the two editors. The input header has Paste, Open a file, Sample, Clear and an Edit menu. The output has a More menu (Find, Wrap, Enlarge, Open in), Download and Copy as the main button. JSON Formatter can also show its result as a tree.
 5. A tool and its settings are one joined card. In the image tools the settings sit on the right with and without images.
+6. One primary action per state. The process button comes first in the text tools' top row and is primary once there is input. Text, Tree, More, Download and Copy appear with a result, Clear with input, Reset when a setting differs from its default. Copy is secondary and sits with the result on every screen size.
+7. An empty text output says what will appear there and how to start. On phones, Image Compressor shows its four size choices on the page instead of behind a button.

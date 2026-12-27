@@ -54,10 +54,11 @@ for (const [name, size] of Object.entries({ WIDE, LAPTOP, PHONE }))
     await switchSetting(page, 'Header row', false);
 
     if (name === 'PHONE') await open.click();
-    await expect(reset).not.toHaveAttribute('aria-disabled', 'true');
     await reset.click();
     await expect(page.getByLabel('Header row', { exact: true })).toBeChecked();
-    await expect(reset).toHaveAttribute('aria-disabled', 'true');
+    // With nothing left to reset, the button goes away. The phone's sheet keeps it, switched off.
+    if (name === 'PHONE') await expect(reset).toHaveAttribute('aria-disabled', 'true');
+    else await expect(reset).toHaveCount(0);
     if (name === 'PHONE') await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.locator('[data-panel=input] .cm-content')).toContainText('Lovelace');
   });
