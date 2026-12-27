@@ -18,11 +18,14 @@ async function draw(page: Page, slug: string, input: string) {
 
 async function narrowAndAccessible(page: Page) {
   await page.setViewportSize({ width: 320, height: 700 });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    ),
-  ).toBe(false);
+  // Polled: the page lays itself out for the narrow window a moment after it is resized.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(false);
   await page.evaluate(() => window.scrollTo(0, 0));
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
