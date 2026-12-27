@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
+import { enterText } from '../support/editor';
 import { chooseSetting, clearAll, switchSetting } from '../support/settings';
 import { switchTheme } from '../support/theme';
 
@@ -228,7 +229,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
 
 test('the result can be read as a tree, with long numbers kept', async ({ page, isMobile }) => {
   await page.goto('/json-formatter');
-  await page.getByRole('textbox', { name: 'Input JSON' }).fill('{"a":{"id":9007199254740993}}');
+  await enterText(page, '{"a":{"id":9007199254740993}}');
   if (isMobile) await page.getByRole('tab').nth(1).click();
   await page.getByRole('button', { name: 'Tree', exact: true }).click();
   const tree = page.getByRole('region', { name: 'Result as a tree' });
