@@ -1161,4 +1161,5 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 1. Image tools show the picture or a drop box beside one column: the result in words, one main button, then the settings.
 2. Image Compressor asks "How small?" with four described choices. A size in KB is asked only for "Under a size I choose".
 3. JSON Visualizer draws on a dotted canvas with the search box and zoom controls on it, keeps the three downloads under "Save picture", and can hide the data panel on wide screens.
-4. The text tools follow in a later change.
+4. Text tools keep every setting in one row above the two editors. The input header has Paste, Open a file and Sample (under an empty editor until there is text), Clear and an Edit menu. The output has a More menu (Find, Wrap, Enlarge, Open in), Download and Copy as the main button. JSON Formatter can also show its result as a tree.
+5. A tool and its settings are one joined card. In the image tools the settings sit on the right with and without images.

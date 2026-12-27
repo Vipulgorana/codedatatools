@@ -602,10 +602,12 @@ body:has(.cdt-sheet[open]) {
 }
 
 /* ---------- Image tools: the picture on the left, the result and its choices on the right ---------- */
+/* One card: the pictures and their settings, with a line between them. */
 .cdt-studio {
   display: grid;
-  gap: var(--spacing-md);
-  align-items: start;
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: 14px;
+  background-color: var(--cdt-surface);
 }
 .cdt-studio-stage,
 .cdt-studio-side {
@@ -613,16 +615,9 @@ body:has(.cdt-sheet[open]) {
   flex-direction: column;
   min-width: 0;
 }
-.cdt-studio-stage {
-  overflow: hidden;
-  border: 1px solid var(--cdt-border-strong);
-  border-radius: 14px;
-  background-color: var(--cdt-surface);
-}
 .cdt-studio-side {
   gap: var(--spacing-md);
-  border: 1px solid var(--cdt-border-strong);
-  border-radius: 14px;
+  border-top: 1px solid var(--cdt-border);
   padding: var(--spacing-md);
 }
 .cdt-studio-actions {
@@ -654,52 +649,41 @@ body:has(.cdt-sheet[open]) {
   color: var(--cdt-on-surface);
 }
 .cdt-studio-options {
-  margin-inline: calc(-1 * var(--spacing-md));
-  border-top: 1px solid var(--cdt-border);
+  margin: calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md)) 0;
+  border-bottom: 1px solid var(--cdt-border);
+  padding-bottom: var(--spacing-xs);
 }
-/* Nothing chosen yet: one large place to start. */
+/* Nothing chosen yet: one large place to start, and one button. */
 .cdt-studio[data-empty] .cdt-studio-stage {
-  border: 2px dashed var(--cdt-border-strong);
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
-}
-.cdt-studio[data-empty] {
-  gap: 0;
-}
-.cdt-studio[data-empty] .cdt-studio-side {
-  border: 2px dashed var(--cdt-border-strong);
-  border-top: 0;
-  border-radius: 0 0 14px 14px;
-}
-.cdt-studio[data-empty] .cdt-studio-actions {
   justify-content: center;
 }
-.cdt-studio[data-empty] .cdt-studio-options {
-  margin-bottom: calc(-1 * var(--spacing-md));
+.cdt-studio[data-empty] [data-action='choose'] {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  font-size: var(--text-body-lg);
 }
 .cdt-studio[data-empty] .cdt-studio-main,
 .cdt-studio[data-empty] .cdt-studio-actions > [aria-disabled='true'] {
   display: none;
 }
-/* Before there is a picture, the choices stand in rows and leave the drop box the main thing. */
-.cdt-studio[data-empty] .cdt-studio-options [data-options],
-.cdt-studio[data-empty] .cdt-studio-options fieldset {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
+/* On a phone the buttons come before the settings. */
+@media (max-width: 1023px) {
+  .cdt-studio-options {
+    order: 1;
+    margin: 0 calc(-1 * var(--spacing-md)) calc(-1 * var(--spacing-md));
+    border-top: 1px solid var(--cdt-border);
+    border-bottom: 0;
+  }
 }
-.cdt-studio[data-empty] .cdt-studio-options [data-options] > * {
-  border-width: 0;
-}
-.cdt-studio[data-empty] .cdt-studio-options legend {
-  float: left;
-  margin-right: var(--spacing-sm);
-  padding: 0;
-}
+/* The same two columns with and without images, so that nothing jumps. */
 @media (min-width: 1024px) {
-  .cdt-studio:not([data-empty]) {
+  .cdt-studio {
     grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .cdt-studio-side {
+    border-top: 0;
+    border-left: 1px solid var(--cdt-border);
   }
 }
 
@@ -753,6 +737,20 @@ body:has(.cdt-sheet[open]) {
   font-size: var(--text-body-sm);
   font-weight: 500;
 }
+.cdt-segmented > label {
+  display: inline-flex;
+  min-height: var(--cdt-control);
+  cursor: pointer;
+  align-items: center;
+  border-radius: 8px;
+  padding-inline: 14px;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+}
+.cdt-segmented > label:has(:focus-visible) {
+  outline: 2px solid var(--cdt-primary);
+}
+.cdt-segmented > label:has(:checked),
 .cdt-segmented > button[aria-pressed='true'] {
   background-color: var(--cdt-surface);
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.2);

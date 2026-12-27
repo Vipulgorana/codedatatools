@@ -3,41 +3,23 @@ import { expect, test } from '../e2e/fixtures';
 import { switchSetting } from '../support/settings';
 import { startInTheme } from '../support/theme';
 
-/** Where a tool shows its options: ADR-061. CSV to JSON has six, JSON Formatter one. */
+/** Where a tool shows its options: ADR-111. CSV to JSON has six, JSON Formatter two. */
 
 const WIDE = { width: 1440, height: 900 };
 const LAPTOP = { width: 1100, height: 800 };
 const PHONE = { width: 390, height: 844 };
 
-test('three or more options: a panel right of the editors that can be hidden', async ({
-  page,
-  hasTouch,
-}) => {
+test('the options sit in one row above the editors', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await page.goto('/csv-to-json');
-  const panel = page.getByRole('group', { name: 'Options' });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByLabel('Header row')).toBeChecked();
-  await expect(panel.getByText('The first row holds the column names.')).toBeVisible();
+  const options = page.getByRole('group', { name: 'Options' });
+  await expect(options.getByLabel('Header row', { exact: true })).toBeChecked();
 
-  const output = page.locator('[data-panel=output]');
-  const [left, right] = [await output.boundingBox(), await panel.boundingBox()];
-  expect(right?.x).toBeGreaterThanOrEqual((left?.x ?? Infinity) + (left?.width ?? 0) - 1);
-
-  // Every option is in view without scrolling inside the panel. Touch controls are taller.
-  const hidden = await panel.evaluate((el) =>
-    [...el.querySelectorAll('*')].some(
-      (n) => n.scrollHeight > n.clientHeight + 1 && n.clientHeight > 200,
-    ),
-  );
-  if (!hasTouch) expect(hidden).toBe(false);
-
-  await page.getByRole('button', { name: 'Hide settings' }).press('Enter');
-  await expect(panel).toBeHidden();
-  const show = page.getByRole('button', { name: 'Show settings' });
-  await expect(show).toBeFocused();
-  await show.press('Enter');
-  await expect(panel).toBeVisible();
+  const [bar, editors] = [
+    await options.boundingBox(),
+    await page.locator('[data-panels]').boundingBox(),
+  ];
+  expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual((editors?.y ?? 0) + 1);
 });
 
 test('a narrow laptop gets the options in a row, with an explanation on demand', async ({
@@ -46,7 +28,6 @@ test('a narrow laptop gets the options in a row, with an explanation on demand',
   await page.setViewportSize(LAPTOP);
   await page.goto('/csv-to-json');
   await expect(page.getByLabel('Header row', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hide settings' })).toHaveCount(0);
 
   const about = page.getByRole('button', { name: 'About Header row' });
   const tip = page.getByRole('tooltip').filter({ hasText: 'The first row holds' });
@@ -57,11 +38,10 @@ test('a narrow laptop gets the options in a row, with an explanation on demand',
   await expect(about).toBeFocused();
 });
 
-test('one or two options stay in a row on a wide screen', async ({ page }) => {
+test('JSON Formatter shows its indentation choices side by side', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await page.goto('/json-formatter');
-  await expect(page.getByLabel('Indentation', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hide settings' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: '2 spaces' })).toBeChecked();
 });
 
 for (const [name, size] of Object.entries({ WIDE, LAPTOP, PHONE }))
@@ -94,7 +74,7 @@ test('phone: the Settings row says what is set and opens a sheet', async ({ page
   await page.waitForTimeout(400); // axe reads colours, so let the sheet arrive
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-  await sheet.getByLabel('Header row').uncheck();
+  await sheet.getByLabel('Header row', { exact: true }).uncheck();
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
   await expect(open).toBeFocused();

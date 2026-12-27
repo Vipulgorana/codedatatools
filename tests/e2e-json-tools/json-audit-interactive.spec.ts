@@ -134,7 +134,7 @@ test('json-viewer keyboard tree navigation & json-repair confirmable undoable ap
   await expect(page.locator('[data-workspace]')).toContainText('This is already valid JSON');
 
   if (info.project.name === 'chromium') {
-    await page.locator('[data-panel="input"] summary', { hasText: 'History' }).click();
+    await page.locator('[data-panel="input"] summary', { hasText: 'Edit' }).click();
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await page.getByRole('button', { name: 'Repair JSON', exact: true }).click();
     await expect(page.locator('[data-workspace]')).toContainText('Added quotes around the key');

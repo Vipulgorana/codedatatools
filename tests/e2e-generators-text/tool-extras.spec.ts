@@ -53,7 +53,7 @@ test('Hash Generator gives all hashes and an HMAC, and does not store the key', 
   await page.goto('/hash-generator');
   await withSettings(page, isMobile, async () => {
     await page.getByLabel('Algorithm').selectOption('all');
-    await page.getByLabel('Secret key (HMAC)').fill('my-secret-key');
+    await page.getByLabel('Secret key (HMAC)', { exact: true }).fill('my-secret-key');
   });
   await run(page, 'abc');
   await expect(page.locator('[data-part="HMAC-SHA-256"]')).toContainText(/[0-9a-f]{64}/);

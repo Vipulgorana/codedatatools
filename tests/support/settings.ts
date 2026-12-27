@@ -17,7 +17,15 @@ async function inSettings(page: Page, change: () => Promise<unknown>) {
 }
 
 export const chooseSetting = (page: Page, label: Label, value: string | { label: string }) =>
-  inSettings(page, () => settingControl(page, label).selectOption(value));
+  inSettings(page, async () => {
+    // A few short choices are drawn side by side on a wide screen.
+    const segment = page
+      .locator('[data-workspace]')
+      .getByRole('group', { name: label })
+      .locator(`input[type=radio][value="${String(value)}"]`);
+    if (await segment.count()) await segment.check({ force: true });
+    else await settingControl(page, label).selectOption(value);
+  });
 
 export const switchSetting = (page: Page, label: Label, on = true) =>
   inSettings(page, () => settingControl(page, label).setChecked(on));
@@ -29,7 +37,7 @@ export const fillSetting = (page: Page, label: Label, value: string) =>
 export async function clearAll(page: Page) {
   const input = page.getByRole('tab').first();
   if (await input.isVisible()) await input.click();
-  await page.locator('summary', { hasText: 'History' }).click();
+  await page.locator('summary', { hasText: 'Edit' }).click();
   await page.getByRole('button', { name: 'Clear all and history' }).click();
 }
 

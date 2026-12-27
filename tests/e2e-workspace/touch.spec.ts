@@ -94,7 +94,9 @@ for (const width of [1024, 1280]) {
       await expect(toolbars).toHaveCount(2);
       for (const toolbar of await toolbars.all())
         expect((await toolbar.boundingBox())?.height, id).toBeLessThan(48);
-      // Icon-only buttons keep their name.
+      // Wrap is in the Edit menu of the input, except in the JWT Decoder's own workspace.
+      if (id !== 'jwt-decoder')
+        await page.locator('[data-panel="input"] summary', { hasText: 'Edit' }).click();
       await expect(
         page.locator('[data-panel="input"]').getByRole('button', { name: 'Wrap' }),
       ).toBeVisible();

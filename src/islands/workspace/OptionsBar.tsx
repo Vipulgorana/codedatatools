@@ -18,6 +18,8 @@ export type SelectOption = OptionBase & {
   choices: readonly { value: string; label: string; hint?: string }[];
   /** Every choice in view with a line about it, for the one decision that matters most. */
   cards?: boolean;
+  /** Draws the choices side by side on wide screens. */
+  segmented?: boolean;
 };
 export type CheckboxOption = OptionBase & { type: 'checkbox'; default: boolean };
 export type NumberOption = OptionBase & {
@@ -176,6 +178,42 @@ function Field(props: {
   );
 }
 
+/** A few short choices, all in view. */
+function Segments({
+  option: o,
+  value,
+  onChange,
+}: {
+  option: SelectOption;
+  value: OptionValue | undefined;
+  onChange: OptionsProps['onChange'];
+}) {
+  const name = useId();
+  return (
+    <fieldset className="flex min-w-0 items-center gap-sm">
+      <legend className="sr-only">{o.label}</legend>
+      <span aria-hidden="true" className="text-label-md text-on-surface-secondary">
+        {o.label}
+      </span>
+      <span className="cdt-segmented">
+        {o.choices.map((c) => (
+          <label key={c.value}>
+            <input
+              type="radio"
+              name={name}
+              value={c.value}
+              className="sr-only"
+              checked={(value ?? o.default) === c.value}
+              onChange={() => onChange(o.id, c.value)}
+            />
+            {c.label}
+          </label>
+        ))}
+      </span>
+    </fieldset>
+  );
+}
+
 function Cards({
   option: o,
   value,
@@ -230,6 +268,11 @@ export function OptionsBar({ options, values, onChange }: OptionsProps) {
       {fields.map((o) =>
         o.type === 'select' && o.cards ? (
           <Cards key={o.id} option={o} value={values[o.id]} onChange={onChange} />
+        ) : o.type === 'select' && o.segmented ? (
+          <span key={o.id} className="inline-flex max-w-full items-center gap-sm">
+            <Segments option={o} value={values[o.id]} onChange={onChange} />
+            {hint(o)}
+          </span>
         ) : (
           <span key={o.id} className="inline-flex max-w-full items-center gap-sm">
             <label

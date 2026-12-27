@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import JsonTree from './JsonTree';
 import formatter from '../../registry/tools/json-formatter';
 import { engine } from '../../engines/json-format';
 import { ToolWorkspace, type WorkspaceConfig } from './ToolWorkspace';
@@ -31,12 +32,14 @@ export function JsonFormatter({
     inputPlaceholder: 'Paste minified or unformatted JSON, or drop a .json file',
     outputPlaceholder: 'Formatted JSON will appear here.',
     offersPlayer: true,
+    outputTree: (text) => <JsonTree text={text} />,
     dataHandlingHref: '#limits-and-resource-protection',
     options: [
       {
         type: 'select',
         id: 'indent',
         label: 'Indentation',
+        segmented: true,
         default: '2',
         choices: [
           { value: '2', label: '2 spaces' },

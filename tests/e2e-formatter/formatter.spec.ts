@@ -135,11 +135,8 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
 
   // Indentation: in the options row on desktop, in the Settings sheet on a phone (one control only)
 
-  const indentSelect = page.getByLabel('Indentation');
-  await expect(indentSelect).toHaveCount(1);
-  await expect(indentSelect).toHaveValue('2');
   if (isNarrow) await expect(page.locator('[data-settings-open]')).toContainText('2 spaces');
-  else await expect(indentSelect).toBeVisible();
+  else await expect(page.getByRole('radio', { name: '2 spaces' })).toBeChecked();
   await chooseSetting(page, 'Indentation', '4');
   await page.getByRole('button', { name: 'Format JSON', exact: true }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
@@ -227,4 +224,16 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
   expect(stored).toContain('cdt:ws:json-formatter');
   expect(stored).not.toContain('billing');
+});
+
+test('the result can be read as a tree, with long numbers kept', async ({ page, isMobile }) => {
+  await page.goto('/json-formatter');
+  await page.getByRole('textbox', { name: 'Input JSON' }).fill('{"a":{"id":9007199254740993}}');
+  if (isMobile) await page.getByRole('tab').nth(1).click();
+  await page.getByRole('button', { name: 'Tree', exact: true }).click();
+  const tree = page.getByRole('region', { name: 'Result as a tree' });
+  await tree.getByText('a:').click();
+  await expect(tree).toContainText('9007199254740993');
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await expect(tree).toHaveCount(0);
 });

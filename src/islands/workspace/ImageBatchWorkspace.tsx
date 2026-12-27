@@ -276,6 +276,20 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
           </DropArea>
         </div>
         <div className="cdt-studio-side">
+          {/* First, so that they stay where they are when images arrive. */}
+          {options.length > 0 &&
+            (isDesktop ? (
+              <div role="group" aria-label="Options" className="cdt-studio-options">
+                <OptionsList {...optionProps} />
+                <span className="px-xs">
+                  <ResetOptions options={options} values={values} onReset={onReset} />
+                </span>
+              </div>
+            ) : (
+              <div className="cdt-studio-options">
+                <SettingsSheet {...optionProps} onReset={onReset} />
+              </div>
+            ))}
           {!empty && (
             <p className="flex flex-col">
               <span className="text-headline-lg text-on-surface">{headline}</span>
@@ -330,19 +344,6 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               Clear
             </ToolbarButton>
           </div>
-          {options.length > 0 &&
-            (isDesktop ? (
-              <div role="group" aria-label="Options" className="cdt-studio-options">
-                <OptionsList {...optionProps} />
-                <span className="px-xs">
-                  <ResetOptions options={options} values={values} onReset={onReset} />
-                </span>
-              </div>
-            ) : (
-              <div className="cdt-studio-options">
-                <SettingsSheet {...optionProps} onReset={onReset} />
-              </div>
-            ))}
         </div>
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

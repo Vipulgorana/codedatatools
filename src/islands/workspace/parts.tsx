@@ -27,13 +27,15 @@ export function ToolbarButton(props: {
   /** Why the button is unavailable (announced to assistive tech). */
   reason?: string;
   pressed?: boolean;
-  variant?: 'ghost' | 'secondary';
+  variant?: 'ghost' | 'secondary' | 'primary';
   /** Icon only at 1024–1279 px, where two panels leave no room for every label. */
   compact?: boolean;
   /** Icon only below 640 px, where the main actions share one row. */
   iconOnPhone?: boolean;
   /** Left out below 640 px, for actions that change nothing on a phone. */
   hideOnPhone?: boolean;
+  /** Closes the menu it sits in, so that what it opens is in view. */
+  closesMenu?: boolean;
 }) {
   const { icon, children, onClick, disabled, reason, pressed, variant = 'ghost', compact } = props;
   return (
@@ -42,6 +44,7 @@ export function ToolbarButton(props: {
       className={`${buttonClass(variant, 'sm')} ${props.hideOnPhone ? 'max-sm:hidden' : ''}`}
       aria-disabled={disabled ? 'true' : undefined}
       aria-pressed={pressed}
+      data-closes-menu={props.closesMenu ? '' : undefined}
       title={(compact || props.iconOnPhone) && typeof children === 'string' ? children : undefined}
       onClick={() => {
         if (!disabled) onClick();
@@ -299,8 +302,12 @@ export function Disclosure(props: {
       }}
     >
       <summary className={`${buttonClass(props.variant, 'sm')} list-none`}>{props.label}</summary>
+      {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions -- the buttons inside send the click */}
       <div
         ref={panelRef}
+        onClick={(e) => {
+          if ((e.target as Element).closest('[data-closes-menu]')) close();
+        }}
         className={`absolute z-10 mt-xs rounded-md border border-border bg-surface shadow-overlay ${props.panelClassName}`}
       >
         {props.children}
