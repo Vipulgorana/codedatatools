@@ -99,6 +99,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const [said, setSaid] = useState('');
   const nextId = useRef(1);
   const choose = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const options = config.options(values);
@@ -152,6 +153,13 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `next` changes with every render
   }, [nextIdPending, key]);
 
+  // The button is drawn elsewhere once the list is empty, so focus it after that.
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    choose.current?.focus();
+  }, [sources]);
+
   async function add(files: readonly File[]) {
     setNotice('');
     setSaid('');
@@ -169,6 +177,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       } catch (error) {
         source.problem = messageOf(error);
       }
+      // The first image moves the button from the box to the column; focus goes with it.
+      if (choose.current && document.activeElement === choose.current) refocus.current = true;
       setSources((s) => [...s, source]);
       if (source.read) setSelected((id) => id ?? source.id);
     }
@@ -177,7 +187,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     const left = sources.filter((s) => s.id !== id);
     setSources(left);
     if (selected === id) setSelected(left.find((s) => s.read)?.id ?? null);
-    choose.current?.focus();
+    refocus.current = true;
   }
   function clear() {
     setSources([]);
@@ -185,7 +195,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     setSelected(null);
     setNotice('');
     setSaid('');
-    choose.current?.focus();
+    refocus.current = true;
   }
   async function downloadAll() {
     const [only] = made;
@@ -229,6 +239,23 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
             ? 'Ready'
             : `${made.length} images ready`;
 
+  const chooseButton = (
+    <ChooseButton
+      label="Choose images"
+      multiple
+      onFiles={(files) => void add(files)}
+      buttonRef={choose}
+    />
+  );
+  const sampleButton = (
+    <ToolbarButton
+      icon="image"
+      onClick={() => void (config.sample ?? sampleImage)().then((file) => add([file]))}
+    >
+      Sample
+    </ToolbarButton>
+  );
+
   return (
     <section
       aria-label={`${config.toolName} workspace`}
@@ -240,9 +267,39 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
         <div className="cdt-studio-stage">
           {notice && <Message tone="warning" role="alert" title={notice} />}
           <Announcer message={said} />
+          {!empty && (
+            <div className="cdt-studio-result">
+              <p className="flex min-w-0 flex-1 flex-col">
+                <span className="text-headline-md text-on-surface">{headline}</span>
+                {made.length > 0 && pending.length === 0 && (
+                  <span className="text-body-sm text-on-surface-secondary">
+                    {formatFileSize(before)} → {formatFileSize(after)}
+                  </span>
+                )}
+              </p>
+              <span className="cdt-studio-main">
+                <ToolbarButton
+                  variant="secondary"
+                  icon="download"
+                  disabled={status !== 'success'}
+                  reason={waiting}
+                  onClick={() => void downloadAll()}
+                >
+                  {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
+                </ToolbarButton>
+              </span>
+            </div>
+          )}
           <DropArea onFiles={(files) => void add(files)}>
             {empty ? (
-              <DropHint several />
+              <>
+                <DropHint several />
+                {/* In the middle of the box, so that a short laptop screen shows it. */}
+                <div className="flex flex-wrap items-center justify-center gap-sm pb-lg">
+                  {chooseButton}
+                  {sampleButton}
+                </div>
+              </>
             ) : (
               <>
                 {shown?.read && (
@@ -290,34 +347,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                 <SettingsSheet {...optionProps} onReset={onReset} />
               </div>
             ))}
-          {!empty && (
-            <p className="flex flex-col">
-              <span className="text-headline-lg text-on-surface">{headline}</span>
-              {made.length > 0 && pending.length === 0 && (
-                <span className="text-body-md text-on-surface-secondary">
-                  {formatFileSize(before)} → {formatFileSize(after)}
-                </span>
-              )}
-            </p>
-          )}
           <div role="group" aria-label="Image actions" className="cdt-studio-actions">
-            <ChooseButton
-              label="Choose images"
-              multiple
-              onFiles={(files) => void add(files)}
-              buttonRef={choose}
-            />
-            <span className="cdt-studio-main">
-              <ToolbarButton
-                variant="secondary"
-                icon="download"
-                disabled={status !== 'success'}
-                reason={waiting}
-                onClick={() => void downloadAll()}
-              >
-                {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
-              </ToolbarButton>
-            </span>
+            {!empty && chooseButton}
             {readable.length > 0 && (
               <OpenFilesIn
                 toolName={config.toolName}
@@ -327,14 +358,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               />
             )}
             {/* On a phone it makes room for Open in. */}
-            {(isDesktop || empty) && (
-              <ToolbarButton
-                icon="image"
-                onClick={() => void (config.sample ?? sampleImage)().then((file) => add([file]))}
-              >
-                Sample
-              </ToolbarButton>
-            )}
+            {!empty && isDesktop && sampleButton}
             <ToolbarButton
               icon="delete"
               disabled={empty}

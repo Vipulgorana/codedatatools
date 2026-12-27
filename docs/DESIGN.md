@@ -224,6 +224,7 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 **Image tools and the diagram [founder-approved 2026-12-27, ADR-111]**
 - **One card, nothing jumps** (founder, 2026-12-27). Panels are joined by a hairline, never a gap, and settings keep their place when input arrives.
 - **Text tools (`ToolWorkspace`)** have no side settings panel. Settings, "Update as you type" and the run button share the top row; the run button is secondary while updates are on. Secondary actions live in the Edit (input) and More (output) menus. JSON Formatter has a Text | Tree switch.
+- **Main controls stay above the fold** of a 1366 × 650 window: Paste, Open a file and Sample sit in the input header; an empty image tool has its button in the drop box, and a finished one has the result and Download above the picture.
 - **Image tools** replace the action bar and options panel with a stage (drop box, preview, file list) and a 320 px side column from 1024 px: result in words, main button, other actions, settings. The column is there before any image is added. Below 1024 px it follows the stage and settings open in the sheet. Choices that need explaining are radio cards (`.cdt-choice`).
 - **JSON Visualizer:** dotted canvas with a search box and zoom controls on it, downloads under "Save picture", "Hide data" for a full-width drawing on wide screens. The drawing is shrunk to fit on first view only from 640 px of canvas.
 

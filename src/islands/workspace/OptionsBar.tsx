@@ -262,7 +262,7 @@ export function OptionsBar({ options, values, onChange }: OptionsProps) {
     <div
       role="group"
       aria-label="Options"
-      className="flex flex-wrap items-center gap-x-lg gap-y-xs px-md py-xs"
+      className="flex min-w-0 flex-wrap items-center gap-x-lg gap-y-xs px-md py-xs"
       data-options
     >
       {fields.map((o) =>
