@@ -221,6 +221,10 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Reset options** restores the defaults and keeps the input. Clearing the input together with its undo history is "Clear all and history" in the History menu.
 - **Labels** have three words or fewer where possible. The rest goes in `hint`, one sentence.
 
+**Image tools and the diagram [founder-approved 2026-12-27, ADR-111]**
+- **Image tools** replace the action bar and options panel with a stage (drop box, preview, file list) and a 320 px side column from 1024 px: result in words, main button, other actions, settings. Below 1024 px the column follows the stage and settings open in the sheet. Choices that need explaining are radio cards (`.cdt-choice`).
+- **JSON Visualizer:** dotted canvas with a search box and zoom controls on it, downloads under "Save picture", "Hide data" for a full-width drawing on wide screens. The drawing is shrunk to fit on first view only from 640 px of canvas.
+
 ### 5.6b Compared documents [founder-approved 2026-12-24, ADR-068]
 - After **Compare** the result takes the place of the editors. **Edit** brings them back.
 - Every kind of difference has a sign, a row color and a filter: `−` only in left (error), `+` only in right (success), `T` type changed (primary), `~` value changed (warning). The changed part of a line has a stronger mark, underlined in forced colors.

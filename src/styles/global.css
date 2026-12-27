@@ -601,6 +601,163 @@ body:has(.cdt-sheet[open]) {
   z-index: 1;
 }
 
+/* ---------- Image tools: the picture on the left, the result and its choices on the right ---------- */
+.cdt-studio {
+  display: grid;
+  gap: var(--spacing-md);
+  align-items: start;
+}
+.cdt-studio-stage,
+.cdt-studio-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cdt-studio-stage {
+  overflow: hidden;
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: 14px;
+  background-color: var(--cdt-surface);
+}
+.cdt-studio-side {
+  gap: var(--spacing-md);
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: 14px;
+  padding: var(--spacing-md);
+}
+.cdt-studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+/* The main button of the card takes the whole width: there is one obvious next step. */
+.cdt-studio:not([data-empty]) .cdt-studio-main {
+  display: flex;
+  order: -1;
+  width: 100%;
+}
+.cdt-studio:not([data-empty]) .cdt-studio-main > button {
+  flex: 1;
+  justify-content: center;
+  min-height: 48px;
+  border-color: var(--cdt-primary);
+  background-color: var(--cdt-primary);
+  color: var(--cdt-on-primary);
+  font-size: var(--text-body-lg);
+}
+.cdt-studio:not([data-empty]) .cdt-studio-main > button[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.cdt-studio:not([data-empty]) [data-action='choose'] {
+  border: 1px solid var(--cdt-border-strong);
+  background-color: var(--cdt-surface);
+  color: var(--cdt-on-surface);
+}
+.cdt-studio-options {
+  margin-inline: calc(-1 * var(--spacing-md));
+  border-top: 1px solid var(--cdt-border);
+}
+/* Nothing chosen yet: one large place to start. */
+.cdt-studio[data-empty] .cdt-studio-stage {
+  border: 2px dashed var(--cdt-border-strong);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+.cdt-studio[data-empty] {
+  gap: 0;
+}
+.cdt-studio[data-empty] .cdt-studio-side {
+  border: 2px dashed var(--cdt-border-strong);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+.cdt-studio[data-empty] .cdt-studio-actions {
+  justify-content: center;
+}
+.cdt-studio[data-empty] .cdt-studio-options {
+  margin-bottom: calc(-1 * var(--spacing-md));
+}
+.cdt-studio[data-empty] .cdt-studio-main,
+.cdt-studio[data-empty] .cdt-studio-actions > [aria-disabled='true'] {
+  display: none;
+}
+/* Before there is a picture, the choices stand in rows and leave the drop box the main thing. */
+.cdt-studio[data-empty] .cdt-studio-options [data-options],
+.cdt-studio[data-empty] .cdt-studio-options fieldset {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.cdt-studio[data-empty] .cdt-studio-options [data-options] > * {
+  border-width: 0;
+}
+.cdt-studio[data-empty] .cdt-studio-options legend {
+  float: left;
+  margin-right: var(--spacing-sm);
+  padding: 0;
+}
+@media (min-width: 1024px) {
+  .cdt-studio:not([data-empty]) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.cdt-choice {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.cdt-choice:has(:checked) {
+  border-color: var(--cdt-primary);
+  box-shadow: inset 0 0 0 1px var(--cdt-primary);
+}
+.cdt-choice:has(:focus-visible) {
+  outline: 2px solid var(--cdt-primary);
+  outline-offset: 2px;
+}
+
+.cdt-dots {
+  background-color: var(--cdt-surface);
+  background-image: radial-gradient(var(--cdt-border-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.cdt-float {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  border: 1px solid var(--cdt-border-strong);
+  border-radius: 12px;
+  background-color: var(--cdt-surface);
+  box-shadow: 0 4px 14px rgb(15 23 42 / 0.12);
+}
+
+.cdt-segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  border-radius: 10px;
+  background-color: var(--cdt-surface-muted);
+  padding: 3px;
+}
+.cdt-segmented > button {
+  min-height: var(--cdt-control);
+  cursor: pointer;
+  border-radius: 8px;
+  padding-inline: 14px;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+}
+.cdt-segmented > button[aria-pressed='true'] {
+  background-color: var(--cdt-surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.2);
+}
+
 /* ---------- Forced colors (Windows contrast themes) ----------
    The browser replaces author backgrounds, so states shown only by a background need system colours. */
 @media (forced-colors: active) {

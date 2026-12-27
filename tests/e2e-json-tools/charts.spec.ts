@@ -181,9 +181,12 @@ test('json-visualizer: boxes open and close with mouse and keyboard', async ({ p
   await expect(info).toHaveText('3 of 3 boxes open');
   await ws(page).getByRole('button', { name: 'Smaller' }).click();
   await expect(ws(page).getByText('75%', { exact: true })).toBeVisible();
+  await ws(page).locator('summary', { hasText: 'Save picture' }).click();
   const png = await savedFile(page, () =>
     ws(page).getByRole('button', { name: 'Download PNG' }).click(),
   );
   expect(png.name).toBe('json-diagram.png');
+  await ws(page).getByRole('searchbox', { name: 'Find a name or value' }).fill('Ada');
+  await expect(figure(page).locator('[data-found]')).toHaveCount(1);
   await narrowAndAccessible(page);
 });

@@ -15,7 +15,9 @@ interface OptionBase {
 export type SelectOption = OptionBase & {
   type: 'select';
   default: string;
-  choices: readonly { value: string; label: string }[];
+  choices: readonly { value: string; label: string; hint?: string }[];
+  /** Every choice in view with a line about it, for the one decision that matters most. */
+  cards?: boolean;
 };
 export type CheckboxOption = OptionBase & { type: 'checkbox'; default: boolean };
 export type NumberOption = OptionBase & {
@@ -174,6 +176,36 @@ function Field(props: {
   );
 }
 
+function Cards({
+  option: o,
+  value,
+  onChange,
+}: {
+  option: SelectOption;
+  value: OptionValue | undefined;
+  onChange: OptionsProps['onChange'];
+}) {
+  const name = useId();
+  return (
+    <fieldset className="flex w-full min-w-0 flex-col gap-xs">
+      <legend className="pb-xs text-label-lg text-on-surface">{o.label}</legend>
+      {o.choices.map((c) => (
+        <label key={c.value} className="cdt-choice">
+          <input
+            type="radio"
+            name={name}
+            className="sr-only"
+            checked={(value ?? o.default) === c.value}
+            onChange={() => onChange(o.id, c.value)}
+          />
+          <span className="text-label-lg text-on-surface">{c.label}</span>
+          {c.hint && <span className="text-body-sm text-on-surface-secondary">{c.hint}</span>}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 /** Its value needs the whole width of the panel, so the label goes above it. */
 const isWide = (o: OptionField) =>
   o.type === 'text' || (o.type === 'select' && o.choices.some((c) => c.label.length > 18));
@@ -195,21 +227,28 @@ export function OptionsBar({ options, values, onChange }: OptionsProps) {
       className="flex flex-wrap items-center gap-x-lg gap-y-xs px-md py-xs"
       data-options
     >
-      {fields.map((o) => (
-        <span key={o.id} className="inline-flex max-w-full items-center gap-sm">
-          <label htmlFor={uid + o.id} className="shrink-0 text-label-md text-on-surface-secondary">
-            {o.label}
-          </label>
-          <Field
-            option={o}
-            controlId={uid + o.id}
-            describedBy={o.hint && `${uid}${o.id}-hint`}
-            value={values[o.id]}
-            onChange={onChange}
-          />
-          {hint(o)}
-        </span>
-      ))}
+      {fields.map((o) =>
+        o.type === 'select' && o.cards ? (
+          <Cards key={o.id} option={o} value={values[o.id]} onChange={onChange} />
+        ) : (
+          <span key={o.id} className="inline-flex max-w-full items-center gap-sm">
+            <label
+              htmlFor={uid + o.id}
+              className="shrink-0 text-label-md text-on-surface-secondary"
+            >
+              {o.label}
+            </label>
+            <Field
+              option={o}
+              controlId={uid + o.id}
+              describedBy={o.hint && `${uid}${o.id}-hint`}
+              value={values[o.id]}
+              onChange={onChange}
+            />
+            {hint(o)}
+          </span>
+        ),
+      )}
       {fields.length > 0 && switches.length > 0 && (
         <span className="h-5 w-px bg-border-strong max-lg:hidden" />
       )}
@@ -327,6 +366,12 @@ export function OptionsList({ options, values, onChange }: OptionsProps) {
         );
         const row = 'flex items-center justify-between gap-md px-md py-sm';
         const text = 'flex min-w-0 flex-col text-label-lg text-on-surface';
+        if (o.type === 'select' && o.cards)
+          return (
+            <div key={o.id} className="px-md py-sm">
+              <Cards option={o} value={values[o.id]} onChange={onChange} />
+            </div>
+          );
         return o.type === 'checkbox' ? (
           <div key={o.id} className={row}>
             <span className={text}>

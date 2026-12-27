@@ -51,24 +51,33 @@ export function ImageCompressor({ name }: { name: string }) {
     icon: 'compress',
     maxBytes: imageCompressor.limits.hardBytes,
     zipName: 'compressed-images',
-    options: () => [
+    options: (values) => [
       {
         type: 'select',
         id: 'strength',
-        label: 'Compression',
-        hint: 'Stronger compression gives a smaller file with more visible loss.',
+        label: 'How small?',
+        cards: true,
         default: 'medium',
-        choices: Object.entries(STRENGTHS).map(([value, { label }]) => ({ value, label })),
+        choices: [
+          { value: 'light', label: 'Best looking', hint: 'Larger file' },
+          { value: 'medium', label: 'Balanced', hint: 'Good for most uses' },
+          { value: 'strong', label: 'Smallest', hint: 'Some loss you may notice' },
+          { value: 'size', label: 'Under a size I choose', hint: 'For upload forms, in KB' },
+        ],
       },
-      {
-        type: 'number',
-        id: 'target',
-        label: 'Max KB',
-        hint: 'The largest file you accept. It replaces the setting above. 0 means no limit.',
-        default: 0,
-        min: 0,
-        max: 100_000,
-      },
+      ...(values['strength'] === 'size'
+        ? [
+            {
+              type: 'number' as const,
+              id: 'target',
+              label: 'Max KB',
+              hint: 'The largest file you accept.',
+              default: 200,
+              min: 1,
+              max: 100_000,
+            },
+          ]
+        : []),
       {
         type: 'select',
         id: 'format',
@@ -87,7 +96,7 @@ export function ImageCompressor({ name }: { name: string }) {
         values['format'] === 'same'
           ? defaultOutput(info.format, canWriteWebp())
           : (values['format'] as OutputFormat);
-      const target = Number(values['target']) * KILOBYTE;
+      const target = values['strength'] === 'size' ? Number(values['target']) * KILOBYTE : 0;
       const full = { width: image.naturalWidth, height: image.naturalHeight };
       const keep = (reason: string) => ({ file: original, name: file, ...full, notes: [reason] });
       if (target > 0 && original.size <= target && info.format === format)
@@ -105,7 +114,7 @@ export function ImageCompressor({ name }: { name: string }) {
           );
         made = best.result;
       } else {
-        const { quality } = STRENGTHS[values['strength'] as Strength];
+        const { quality } = STRENGTHS[values['strength'] as Strength] ?? STRENGTHS.medium;
         made = await encode(job, format, quality, 1);
       }
       if (made.file.size >= original.size && info.format === format)

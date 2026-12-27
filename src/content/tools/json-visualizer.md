@@ -11,10 +11,10 @@ definition: |-
   It is made for getting to know an API answer or a configuration file, and for showing the structure to someone else. For reading or searching a large file row by row, the JSON Viewer is the better tool.
 steps:
   - Paste JSON, YAML, XML or CSV, or upload a file.
-  - Type under Find to mark names and values.
+  - Type in the box on the diagram to mark names and values.
   - Select a row with a plus or minus sign to open or close its box.
   - Drag the diagram or scroll to move around, and use Larger, Smaller and Fit.
-  - Point at a value to see its path. Then save the diagram with Download PNG or Download SVG.
+  - Point at a value to see its path. Then press Save picture for a PNG or SVG file.
 examples:
   - title: An order from a shop
     input: |

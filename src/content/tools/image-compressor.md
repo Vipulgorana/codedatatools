@@ -3,7 +3,7 @@ headings:
   definition: How does an image get smaller without looking worse?
   steps: How to compress an image
   examples: How much room a size limit leaves
-  options: Compression, size limit and format
+  options: How small, size limit and format
 showExampleSizes: false
 definition: |-
   A photo holds more fine detail than people notice, and JPEG and WebP save space by dropping part of it. For PNG files, this page reduces the number of colors to 256 or fewer, which suits screenshots and graphics.
@@ -11,7 +11,7 @@ definition: |-
   Does a form say "maximum 200 KB"? Enter 200, and the page looks for the best quality that fits.
 steps:
   - Choose, drop or paste up to 30 images.
-  - Leave Compression on Medium, or enter the limit you were given under Max KB.
+  - Leave How small on Balanced. If you were given a limit, choose Under a size I choose and enter it under Max KB.
   - Switch between Result and Original and look at faces, text and smooth areas such as sky.
   - Download one image, or all of them in a ZIP file.
 examples:
@@ -24,10 +24,10 @@ examples:
     shown: Photo of 1200 × 900 px, Max KB set to 200
     note: Now there's room to spare. Making an image smaller first often looks better than compressing it hard.
 options:
-  - name: Compression
-    description: "Light, Medium or Strong. For PNG it sets the number of colors: up to 256, 160 or 83."
+  - name: How small?
+    description: "Best looking, Balanced or Smallest. For PNG it sets the number of colors: up to 256, 160 or 83."
   - name: Max KB
-    description: The largest file you accept, with 1 KB as 1,000 bytes. 0 turns the limit off.
+    description: Shown for Under a size I choose. The largest file you accept, with 1 KB as 1,000 bytes.
   - name: Save as
     description: Same format, JPEG or WebP. A PNG photo shrinks most when you change it to one of the other two.
 errorReference:
@@ -35,7 +35,7 @@ errorReference:
     description: The image size or the limit is missing or zero.
 faq:
   - question: How do I get an image under 100 KB?
-    answer: Enter 100 under Max KB. The page lowers the quality first. If that isn't enough, it also reduces the width and height and tells you.
+    answer: Choose Under a size I choose and enter 100 under Max KB. The page lowers the quality first. If that isn't enough, it also reduces the width and height and tells you.
   - question: Is this compression lossless?
     answer: Only for a PNG with few colors, which keeps every pixel. In all other cases some detail is gone for good, so keep the original.
   - question: Why did a file stay the same?

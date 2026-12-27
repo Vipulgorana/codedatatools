@@ -126,6 +126,8 @@ export interface WorkspaceConfig {
   tall?: boolean;
   /** Width of the input at the start, in percent. */
   split?: number;
+  /** On wide screens the input can be put away, so that a drawing gets the whole width. */
+  hideableInput?: boolean;
   /** Wrap long input lines from the start; for prose. Off by default. */
   wrapInput?: boolean;
   outputPlaceholder: string;
@@ -268,6 +270,7 @@ export function ToolWorkspace<O>({
   const [wrapOutput, setWrapOutput] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [split, setSplit] = useState(config.split ?? 50);
+  const [inputAway, setInputAway] = useState(false);
   const [tab, setTab] = useState<PanelId>('input');
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -818,7 +821,7 @@ export function ToolWorkspace<O>({
         <div className="flex">
           <div
             ref={gridRef}
-            className="grid min-w-0 flex-1 grid-cols-1 gap-md lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)] lg:gap-0"
+            className={`grid min-w-0 flex-1 grid-cols-1 gap-md lg:gap-0 ${isDesktop && inputAway ? '' : 'lg:grid-cols-[var(--cdt-split,50%)_8px_minmax(0,1fr)]'}`}
             data-panels
           >
             <div
@@ -843,6 +846,7 @@ export function ToolWorkspace<O>({
                 void readFile(file);
               }}
               data-panel="input"
+              hidden={isDesktop && inputAway}
             >
               <div className={toolbar}>
                 <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
@@ -970,7 +974,9 @@ export function ToolWorkspace<O>({
               </div>
             </div>
 
-            <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+            {!(isDesktop && inputAway) && (
+              <SplitSeparator value={split} onChange={setSplit} containerRef={gridRef} />
+            )}
 
             <div
               {...panelRole}
@@ -1010,6 +1016,15 @@ export function ToolWorkspace<O>({
                   )}
                   {stale && <StaleBadge />}
                 </div>
+                {config.hideableInput && isDesktop && (
+                  <ToolbarButton
+                    icon={inputAway ? 'data_object' : 'fit_screen'}
+                    variant="secondary"
+                    onClick={() => setInputAway(!inputAway)}
+                  >
+                    {inputAway ? 'Edit data' : 'Hide data'}
+                  </ToolbarButton>
+                )}
                 {(!onReset || isDesktop) && !ownExport && (
                   <>
                     <ToolbarButton
