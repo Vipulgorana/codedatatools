@@ -264,6 +264,11 @@ test.describe('input handling', () => {
     const wrap = page.locator('[data-panel="input"]').getByRole('button', { name: 'Wrap' });
     await wrap.click();
     await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+    // The output's menu is there once there is a result.
+    await showInput(page);
+    await openEdit(page);
+    await btn(page, 'Undo').click();
+    await expect(workspace(page)).toHaveAttribute('data-status', 'success');
     await showOutput(page);
     await page.locator('[data-panel="output"] summary', { hasText: 'More' }).click();
     const expand = btn(page, 'Enlarge');

@@ -60,6 +60,8 @@ async function checkAccessibilityAndResponsive(
 
   // From the top: halfway, the sticky header covers a link, which axe counts as a small target.
   await page.evaluate(() => window.scrollTo(0, 0));
+  // Buttons fade between themes; measure the colors once they have arrived.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   const axeRes = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();

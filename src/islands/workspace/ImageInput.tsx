@@ -125,7 +125,9 @@ export function DropArea({
 export function FileHint(props: { icon: IconName; title: string; text: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-sm p-xl text-center">
-      <Icon name={props.icon} size={40} className="text-on-surface-muted" />
+      <span className="flex size-20 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+        <Icon name={props.icon} size={40} />
+      </span>
       <p className="text-title-md text-on-surface">{props.title}</p>
       <p className="text-body-sm text-on-surface-secondary">{props.text}</p>
     </div>
