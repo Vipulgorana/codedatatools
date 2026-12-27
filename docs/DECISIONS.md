@@ -1165,3 +1165,14 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. A tool and its settings are one joined card. In the image tools the settings sit on the right with and without images.
 6. One primary action per state. The process button comes first in the text tools' top row and is primary once there is input. Text, Tree, More, Download and Copy appear with a result, Clear with input, Reset when a setting differs from its default. Copy is secondary and sits with the result on every screen size.
 7. An empty text output says what will appear there and how to start. On phones, Image Compressor shows its four size choices on the page instead of behind a button.
+
+## ADR-112 A tidier homepage before release — Accepted (founder, 2026-12-27)
+
+**Context.** A review of the preview homepage found the five tools under the search shown again in "Our picks" and a long list of picks on phones. The founder asked to fix the issues.
+
+**Decision.**
+
+1. The row of quick links under the search is gone. This replaces point 2 of ADR-107.
+2. The H1, page title, search description and structured data stay as they are (founder: nothing may break for SEO or AEO).
+3. Below 640 px "Our picks" shows the first ten tools. The other ten stay in the page and in the list of all tools. The tabs show all their tools.
+

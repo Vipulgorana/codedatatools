@@ -33,6 +33,8 @@ export async function recordVideo(
   video.src = url;
   // The sound goes to the recorder and not to the speakers.
   const audio = plan.audioBits ? new AudioContext() : null;
+  // Safari on a phone starts sound only during the press itself, so this cannot wait for anything.
+  void audio?.resume();
   const sound = audio?.createMediaStreamDestination();
   if (audio && sound) audio.createMediaElementSource(video).connect(sound);
   const { canvas, context } = makeCanvas(plan.width, plan.height);
@@ -52,7 +54,6 @@ export async function recordVideo(
     // Playing at once keeps the permission of the press, which waiting would lose.
     await video.play();
     video.pause();
-    void audio?.resume();
     if (Math.abs(video.currentTime - plan.from) > 0.01) {
       const there = once(video, 'seeked');
       video.currentTime = plan.from;
