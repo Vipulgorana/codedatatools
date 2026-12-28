@@ -635,7 +635,7 @@ body:has(.cdt-sheet[open]) {
 }
 
 /* A finished result of a file tool stands out, like the strip below the text tools. */
-.cdt-studio:not([data-empty]) .cdt-studio-result {
+.cdt-studio:not([data-empty]) .cdt-studio-result:not([data-working]) {
   background-color: var(--cdt-success-container);
 }
 

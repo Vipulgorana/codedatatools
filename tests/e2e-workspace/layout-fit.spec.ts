@@ -81,3 +81,18 @@ test('the arrow keys step through differences, but not while writing', async ({ 
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('[data-diff-results]').getByText(/^1 of \d+$/)).toBeVisible();
 });
+
+test('going back to an earlier image setting shows its result again', async ({ page }) => {
+  await page.goto('/image-compressor');
+  const workspace = page.locator('[data-workspace]');
+  await workspace.getByRole('button', { name: /^Sample/ }).click();
+  const result = workspace.locator('[data-image-result]');
+  await expect(workspace).toHaveAttribute('data-status', 'success');
+  const first = await result.innerText();
+  await workspace.getByText('Smallest', { exact: true }).click();
+  await expect(result).not.toHaveText(first);
+  await expect(workspace).toHaveAttribute('data-status', 'success');
+  await workspace.getByText('Balanced', { exact: true }).click();
+  await expect(result).toHaveText(first);
+  await expect(workspace.getByRole('progressbar')).toHaveCount(0);
+});

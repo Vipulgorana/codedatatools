@@ -67,17 +67,23 @@ export function quantize(
   const weights = new Uint32Array(BINS);
   const sums = new Float64Array(BINS * 4);
   let hasClear = false;
-  for (let i = 0; i < count; i++) {
-    const at = i * 4;
-    const [r, g, b, a] = [source[at], source[at + 1], source[at + 2], source[at + 3]] as number[];
+  // This loop and the one in `dither` run once for every pixel, so they allocate nothing.
+  for (let at = 0; at < count * 4; at += 4) {
+    const r = source[at] as number;
+    const g = source[at + 1] as number;
+    const b = source[at + 2] as number;
+    const a = source[at + 3] as number;
     if (a === 0) {
       hasClear = true;
       continue;
     }
-    const bin = binOf(r as number, g as number, b as number, a as number);
+    const bin = binOf(r, g, b, a);
     weights[bin] = (weights[bin] as number) + 1;
-    for (let c = 0; c < 4; c++)
-      sums[bin * 4 + c] = (sums[bin * 4 + c] as number) + (source[at + c] as number);
+    const sum = bin * 4;
+    sums[sum] = (sums[sum] as number) + r;
+    sums[sum + 1] = (sums[sum + 1] as number) + g;
+    sums[sum + 2] = (sums[sum + 2] as number) + b;
+    sums[sum + 3] = (sums[sum + 3] as number) + a;
   }
   const used: number[] = [];
   for (let bin = 0; bin < BINS; bin++) if (weights[bin]) used.push(bin);
@@ -169,6 +175,13 @@ function dither(
   let row = new Float32Array((width + 2) * 3);
   let below = new Float32Array((width + 2) * 3);
   const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v);
+  const spread = (at: number, error: number) => {
+    const share = error * (0.75 / 16);
+    row[at + 3] = (row[at + 3] as number) + share * 7;
+    below[at - 3] = (below[at - 3] as number) + share * 3;
+    below[at] = (below[at] as number) + share * 5;
+    below[at + 3] = (below[at + 3] as number) + share;
+  };
   for (let i = 0; i < count; i++) {
     const x = i % width;
     if (x === 0 && i > 0) {
@@ -189,14 +202,14 @@ function dither(
     let index = cache[bin] as number;
     if (index < 0) index = cache[bin] = nearest(r, g, b, a);
     indices[i] = index;
-    const error = [r, g, b];
-    for (let c = 0; c < 3; c++) {
-      const share = ((error[c] as number) - (palette[index * 4 + c] as number)) * (0.75 / 16);
-      row[e + 3 + c] = (row[e + 3 + c] as number) + share * 7;
-      below[e - 3 + c] = (below[e - 3 + c] as number) + share * 3;
-      below[e + c] = (below[e + c] as number) + share * 5;
-      below[e + 3 + c] = (below[e + 3 + c] as number) + share;
-    }
+    const color = index * 4;
+    // Flat areas, as in a screenshot, have no error to pass on.
+    const dr = r - (palette[color] as number);
+    const dg = g - (palette[color + 1] as number);
+    const db = b - (palette[color + 2] as number);
+    if (dr !== 0) spread(e, dr);
+    if (dg !== 0) spread(e + 1, dg);
+    if (db !== 0) spread(e + 2, db);
   }
   return indices;
 }
