@@ -151,6 +151,9 @@ export function PdfRedactor({ name }: { name: string }) {
         <>
           <ToolbarButton
             icon="add_box"
+            variant="secondary"
+            disabled={!view}
+            reason="no file yet"
             onClick={() => addMark({ x: 0.3, y: 0.4, width: 0.4, height: 0.05 })}
           >
             Add box
@@ -182,7 +185,11 @@ export function PdfRedactor({ name }: { name: string }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button type="submit" className={buttonClass('secondary', 'sm')}>
+            <button
+              type="submit"
+              className={buttonClass('secondary', 'sm')}
+              aria-disabled={view ? undefined : 'true'}
+            >
               Find and cover
             </button>
           </form>

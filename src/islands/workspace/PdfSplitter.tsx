@@ -10,17 +10,16 @@ import {
 } from '../../engines/pdf-shared';
 import { partName, planSplit, SPLITS, type SplitMode } from '../../engines/pdf-split';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { useMediaQuery } from './hooks';
-import { ChooseButton, DropArea } from './ImageInput';
-import { OptionsPanel, SettingsSheet, type OptionField, type OptionValue } from './OptionsBar';
-import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import { FileStudio } from './FileStudio';
+import type { OptionField, OptionValue } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 import { saveFiles } from './PdfBatchWorkspace';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf } from './pdfFiles';
 import {
+  ClosedPdf,
   openSource,
   PageThumb,
-  PasswordForm,
-  PdfHint,
+  pdfHint,
   readSource,
   useClosing,
   type PdfSource,
@@ -75,7 +74,6 @@ export function PdfSplitter({ name }: { name: string }) {
   const [progress, setProgress] = useState<string | null>(null);
   const choose = useRef<HTMLButtonElement>(null);
   const run = useRef<AbortController | null>(null);
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
   useClosing(source ? [source] : []);
   useEffect(() => () => run.current?.abort(), []);
 
@@ -162,147 +160,102 @@ export function PdfSplitter({ name }: { name: string }) {
   const filesOf = (page: number) =>
     parts.flatMap((list, i) => (list.includes(page) ? [i + 1] : []));
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : view ? 'success' : source ? 'invalid' : 'empty'}
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : view ? 'success' : source ? 'invalid' : 'empty'}
+      isEmpty={source === null}
+      actionsLabel="PDF actions"
+      hint={pdfHint(false)}
+      choose={{
+        label: 'Choose PDF',
+        accept: PDF_ACCEPT,
+        onFiles: (files) => void add(files),
+        buttonRef: choose,
+      }}
+      onSample={() => void samplePdf().then((file) => add([file], '2-3'))}
+      onClear={clear}
+      isBusy={busy}
+      progress={progress}
+      headline={source?.name}
+      detail={
+        view && (
+          <p data-split-summary>
+            {said ||
+              `${plural(count, 'page')}. ${
+                isEmptyText
+                  ? 'Choose the pages you want.'
+                  : parts.length === 1
+                    ? `The new file has ${plural(parts[0]?.length ?? 0, 'page')}.`
+                    : parts.length > 1
+                      ? `This makes ${parts.length} files.`
+                      : ''
+              }`}
+          </p>
+        )
+      }
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={parts.length === 0 || busy}
+          reason={busy ? 'the files are being made' : view ? 'no page chosen yet' : 'no file yet'}
+          onClick={() => void split()}
         >
-          <ChooseButton
-            label="Choose PDF"
-            accept={PDF_ACCEPT}
-            multiple={false}
-            onFiles={(files) => void add(files)}
-            buttonRef={choose}
-          />
-          <ToolbarButton
-            variant="secondary"
-            iconOnPhone
-            icon="download"
-            disabled={parts.length === 0 || busy}
-            reason={busy ? 'the files are being made' : view ? 'no page chosen yet' : 'no file yet'}
-            onClick={() => void split()}
-          >
-            {parts.length > 1 ? `Download ${parts.length} files` : 'Download PDF'}
-          </ToolbarButton>
-          {source === null ? (
-            <ToolbarButton
-              iconOnPhone
-              icon="description"
-              onClick={() => {
-                choose.current?.focus();
-                void samplePdf().then((file) => add([file], '2-3'));
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton iconOnPhone icon="delete" disabled={busy} onClick={clear}>
-              Clear
-            </ToolbarButton>
+          {parts.length > 1 ? `Download ${parts.length} files` : 'Download PDF'}
+        </ToolbarButton>
+      }
+      messages={
+        <>
+          {problem && <Message tone="error" role="alert" title={problem} />}
+          {plan && !plan.ok && !isEmptyText && <Message tone="warning" title={plan.message} />}
+          {source && !view && (
+            <ClosedPdf
+              source={source}
+              onPassword={async (password) => setSource(await openSource(source, password))}
+            />
           )}
-        </div>
-        {!isDesktop && (
-          <div className="bg-surface-secondary">
-            <SettingsSheet {...optionProps} />
-          </div>
-        )}
-        <div className="flex">
-          <div className="cdt-stack">
-            {problem && <Message tone="error" role="alert" title={problem} />}
-            {plan && !plan.ok && !isEmptyText && <Message tone="warning" title={plan.message} />}
-            {source && !view && (
-              <Message
-                tone={source.problem ? 'error' : 'info'}
-                role="alert"
-                title={source.problem ? `${source.name}: ${source.problem}` : source.name}
-              >
-                {source.isLocked && (
-                  <div className="flex flex-col gap-xs">
-                    {!source.problem && <p>This PDF is locked. Type its password to open it.</p>}
-                    <PasswordForm
-                      source={source}
-                      onSubmit={async (password) => setSource(await openSource(source, password))}
-                    />
-                  </div>
-                )}
-              </Message>
-            )}
-            <Announcer message={said} />
-            <StatusRegion>{busy && <Message tone="info" title={progress} />}</StatusRegion>
-            {!busy && said && <Message tone="success" title={said} />}
-            <DropArea onFiles={(files) => void add(files)}>
-              {!source || !view ? (
-                <PdfHint several={false} />
-              ) : (
-                <>
-                  <p className="px-md pt-md text-body-sm text-on-surface" data-split-summary>
-                    <span className="text-label-lg wrap-anywhere">{source.name}</span>,{' '}
-                    {plural(count, 'page')}.{' '}
-                    {isEmptyText
-                      ? 'Choose the pages you want.'
-                      : parts.length === 1
-                        ? `The new file has ${plural(parts[0]?.length ?? 0, 'page')}.`
-                        : parts.length > 1
-                          ? `This makes ${parts.length} files.`
-                          : ''}
-                  </p>
-                  <ol
-                    aria-label="Pages"
-                    className="grid grid-cols-2 gap-md p-md sm:grid-cols-4 xl:grid-cols-5"
+          <Announcer message={said} />
+        </>
+      }
+      settings={optionProps}
+    >
+      {view && (
+        <ol
+          aria-label="Pages"
+          className="grid grid-cols-2 gap-md p-md sm:grid-cols-4 xl:grid-cols-5"
+        >
+          {Array.from({ length: count }, (_, i) => i + 1).map((page) => {
+            const files = filesOf(page);
+            const isOn = files.length > 0;
+            const label =
+              parts.length > 1 && isOn ? `${page}, file ${files.join(' and ')}` : `${page}`;
+            const look = `flex w-full flex-col items-center gap-xs rounded-base border-2 p-sm ${isOn ? 'border-primary bg-primary-container' : 'border-transparent bg-surface-secondary'}`;
+            const content = (
+              <>
+                <PageThumb view={view} page={page} label="" />
+                <span className="text-body-sm text-on-surface">{label}</span>
+              </>
+            );
+            return (
+              <li key={page} className="min-w-0" data-pdf-page data-files={files.join(' ')}>
+                {mode === 'extract' ? (
+                  <button
+                    type="button"
+                    aria-pressed={isOn}
+                    aria-label={`Page ${label}`}
+                    className={`${look} cursor-pointer hover:border-border-strong`}
+                    onClick={() => toggle(page)}
                   >
-                    {Array.from({ length: count }, (_, i) => i + 1).map((page) => {
-                      const files = filesOf(page);
-                      const isOn = files.length > 0;
-                      const label =
-                        parts.length > 1 && isOn
-                          ? `${page}, file ${files.join(' and ')}`
-                          : `${page}`;
-                      const look = `flex w-full flex-col items-center gap-xs rounded-base border-2 p-sm ${isOn ? 'border-primary bg-primary-container' : 'border-transparent bg-surface-secondary'}`;
-                      const content = (
-                        <>
-                          <PageThumb view={view} page={page} label="" />
-                          <span className="text-body-sm text-on-surface">{label}</span>
-                        </>
-                      );
-                      return (
-                        <li
-                          key={page}
-                          className="min-w-0"
-                          data-pdf-page
-                          data-files={files.join(' ')}
-                        >
-                          {mode === 'extract' ? (
-                            <button
-                              type="button"
-                              aria-pressed={isOn}
-                              aria-label={`Page ${label}`}
-                              className={`${look} cursor-pointer hover:border-border-strong`}
-                              onClick={() => toggle(page)}
-                            >
-                              {content}
-                            </button>
-                          ) : (
-                            <div className={look}>{content}</div>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </>
-              )}
-            </DropArea>
-          </div>
-          {isDesktop && <OptionsPanel {...optionProps} />}
-        </div>
-      </div>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+                    {content}
+                  </button>
+                ) : (
+                  <div className={look}>{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </FileStudio>
   );
 }

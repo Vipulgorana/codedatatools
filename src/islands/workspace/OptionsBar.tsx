@@ -35,6 +35,8 @@ export type TextOption = OptionBase & {
   placeholder?: string;
   /** Room for one word, such as a field name. */
   short?: boolean;
+  /** Opens the keyboard with digits on a phone. */
+  isDecimal?: boolean;
 };
 export type OptionField = SelectOption | CheckboxOption | NumberOption | TextOption;
 
@@ -173,6 +175,7 @@ function Field(props: {
       className={`cdt-field max-w-full font-mono ${o.short ? 'w-28' : 'w-80'}`}
       value={String(value)}
       placeholder={o.placeholder}
+      inputMode={o.isDecimal ? 'decimal' : undefined}
       onChange={(e) => onChange(o.id, e.target.value)}
     />
   );

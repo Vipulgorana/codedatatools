@@ -4,16 +4,32 @@ import type { GifRequest } from '../../engines/gif-encode/worker';
 import { planFrames } from '../../engines/video-gif';
 import { formatFileSize } from '../../engines/image-output';
 import { buttonClass } from '../../components/ui/variants';
+import { FileStudio } from './FileStudio';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea } from './ImageInput';
 import { makeCanvas, saveBlob } from './imageCanvas';
 import { OpenFilesIn } from './OpenFilesIn';
 import { BlobPreview } from './ImagePreview';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import type { OptionField } from './OptionsBar';
+import { Announcer, Message } from './parts';
 
 const MAX_BYTES = 500_000_000;
-const FIELD =
-  'min-h-control-md w-28 rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface';
+/** An empty start or end follows the video once there is one. */
+const START = { start: '', end: '', fps: '10', width: '480' };
+const number = (id: keyof typeof START, label: string, placeholder?: string): OptionField => ({
+  type: 'text',
+  id,
+  label,
+  default: START[id],
+  short: true,
+  isDecimal: true,
+  ...(placeholder ? { placeholder } : {}),
+});
+const OPTIONS: readonly OptionField[] = [
+  number('start', 'Start (seconds)', '0'),
+  number('end', 'End (seconds)', '3'),
+  number('fps', 'Frames per second'),
+  number('width', 'Width (px)'),
+];
 
 function encode(request: GifRequest): Promise<Uint8Array<ArrayBuffer>> {
   if (typeof Worker === 'undefined')
@@ -51,7 +67,7 @@ function seek(video: HTMLVideoElement, time: number) {
 export function VideoToGif({ name }: { name: string; sample: string; slug: string }) {
   const [source, setSource] = useState<{ url: string; name: string }>();
   const [duration, setDuration] = useState(0);
-  const [fields, setFields] = useState({ start: '0', end: '3', fps: '10', width: '480' });
+  const [fields, setFields] = useState(START);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [made, setMade] = useState<{ file: Blob; name: string }>();
@@ -66,6 +82,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
     setDuration(0);
     if (file.size > MAX_BYTES) return setError('The video is larger than 500 MB.');
     setError('');
+    if (source) setFields((f) => ({ ...f, start: '', end: '' }));
     setSource({ url: URL.createObjectURL(file), name: file.name });
   }
 
@@ -113,42 +130,95 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
     }
   }
 
-  const number = (key: keyof typeof fields, label: string) => (
-    <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-      {label}
-      <input
-        type="number"
-        min={0}
-        step="any"
-        value={fields[key]}
-        className={FIELD}
-        onChange={(e) => setFields({ ...fields, [key]: e.target.value })}
-      />
-    </label>
-  );
-
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
-    >
-      <DropArea compact onFiles={open}>
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <ChooseButton
-            label="Choose video"
-            multiple={false}
-            accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
-            onFiles={open}
-          />
-          <p className="text-body-sm text-on-surface-secondary">
-            Or drop a video here. MP4, WebM and MOV work where your browser can play them.
-          </p>
-        </div>
-      </DropArea>
-      {source && (
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+      isEmpty={!source}
+      actionsLabel="Video actions"
+      hint={{
+        icon: 'play_arrow',
+        title: 'Drop a video here',
+        text: 'MP4, WebM and MOV work where your browser can play them.',
+      }}
+      choose={{
+        label: 'Choose video',
+        accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v',
+        onFiles: open,
+      }}
+      onClear={() => {
+        setSource(undefined);
+        setMade(undefined);
+        setError('');
+        setFields(START);
+      }}
+      isBusy={!!busy}
+      progress={busy}
+      isQuiet
+      headline={made ? 'GIF ready' : source?.name}
+      detail={
+        made
+          ? `${made.name}, ${formatFileSize(made.file.size)}`
+          : duration > 0 && `${duration.toFixed(1)} seconds`
+      }
+      main={
+        made ? (
+          <button
+            key="download"
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => saveBlob(made.file, made.name)}
+          >
+            <Icon name="download" size={16} />
+            Download GIF
+          </button>
+        ) : (
+          <button
+            key="make"
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            aria-disabled={!duration || busy ? 'true' : undefined}
+            onClick={() => {
+              if (duration && !busy) void make();
+            }}
+          >
+            <Icon name="gif_box" size={16} />
+            Make GIF
+          </button>
+        )
+      }
+      openIn={
+        made && <OpenFilesIn toolName={name} files={[{ blob: made.file, name: made.name }]} />
+      }
+      messages={
         <>
+          {error && <Message tone="error" role="alert" title={error} />}
+          <Announcer
+            message={
+              made ? `GIF ready, ${formatFileSize(made.file.size)}` : busy ? 'Making the GIF' : ''
+            }
+          />
+        </>
+      }
+      settings={{
+        options: OPTIONS,
+        values: fields,
+        onChange: (key, value) => {
+          if (busy) return;
+          setMade(undefined);
+          setFields({ ...fields, [key]: String(value) });
+        },
+        onReset: () => setFields(START),
+        isOnPage: true,
+      }}
+    >
+      {source && (
+        <div className="flex flex-1 flex-col gap-md p-md">
+          {made && (
+            <div className="flex justify-center">
+              <BlobPreview file={made.file} alt="The GIF made from your video" />
+            </div>
+          )}
           <video
             ref={video}
             key={source.url}
@@ -158,53 +228,23 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
             playsInline
             preload="auto"
             aria-label={`Video: ${source.name}`}
-            className="max-h-80 w-full rounded-md border border-border bg-surface-secondary"
+            className={`w-full rounded-lg bg-black ${made ? 'max-h-60' : 'max-h-[min(56dvh,30rem)]'}`}
             onLoadedMetadata={(e) => {
               const length = e.currentTarget.duration;
               setDuration(length);
-              setFields((f) => ({ ...f, start: '0', end: String(Math.min(3, length).toFixed(1)) }));
+              setFields((f) => ({
+                ...f,
+                start: f.start || '0',
+                end: f.end || String(Math.min(3, length).toFixed(1)),
+              }));
             }}
             onError={() => {
               setSource(undefined);
               setError('Your browser cannot play this video. Try an MP4 or WebM file.');
             }}
           />
-          <div className="flex flex-wrap items-end gap-md">
-            {number('start', 'Start (seconds)')}
-            {number('end', 'End (seconds)')}
-            {number('fps', 'Frames per second')}
-            {number('width', 'Width (px)')}
-            <button
-              type="button"
-              className={buttonClass('primary', 'md')}
-              disabled={!duration || !!busy}
-              onClick={() => void make()}
-            >
-              <Icon name="gif_box" size={18} />
-              Make GIF
-            </button>
-          </div>
-        </>
-      )}
-      {busy && <p className="text-body-sm text-on-surface">{busy}</p>}
-      {error && <Message tone="error" role="alert" title={error} />}
-      {made && (
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <BlobPreview file={made.file} alt="The GIF made from your video" />
-          <p className="text-body-sm text-on-surface">{formatFileSize(made.file.size)}</p>
-          <button
-            type="button"
-            className={buttonClass('primary', 'md')}
-            onClick={() => saveBlob(made.file, made.name)}
-          >
-            <Icon name="download" size={18} />
-            Download GIF
-          </button>
-          <OpenFilesIn toolName={name} files={[{ blob: made.file, name: made.name }]} />
         </div>
       )}
-      <Announcer message={made ? `GIF ready, ${formatFileSize(made.file.size)}` : ''} />
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+    </FileStudio>
   );
 }

@@ -16,16 +16,17 @@ import {
 } from '../../engines/pdf-images';
 import { plainJpeg } from '../../engines/pdf-images/jpeg';
 import imagesToPdf from '../../registry/tools/images-to-pdf';
-import { useMediaQuery, useProvidedFiles } from './hooks';
+import { FileStudio } from './FileStudio';
+import { useProvidedFiles } from './hooks';
 import { asFile, type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import {
   drawImage,
   encodeCanvas,
   encodePdfRows,
   freeCanvas,
+  IMAGE_ACCEPT,
   ImageProblem,
   readImage,
   sampleImage,
@@ -33,8 +34,8 @@ import {
   type ReadImage,
 } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';
-import { OptionsPanel, SettingsSheet, type OptionField, type OptionValue } from './OptionsBar';
-import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import type { OptionField, OptionValue } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 
 const MAX_PAGES = 100;
 const THUMBNAIL_SIDE = 320;
@@ -149,7 +150,6 @@ export function ImagesToPdf({ name }: { name: string }) {
   const nextId = useRef(1);
   const choose = useRef<HTMLButtonElement>(null);
   const run = useRef<AbortController | null>(null);
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
   useEffect(() => () => run.current?.abort(), []);
   useProvidedFiles(() => pages.map((p) => asFile(p.read.file, p.name)));
 
@@ -231,121 +231,88 @@ export function ImagesToPdf({ name }: { name: string }) {
     onChange: (id: string, value: OptionValue) => change({ ...values, [id]: value }),
     onReset: () => change(defaults()),
   };
+  const isEmpty = pages.length === 0;
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={
-        busy ? 'running' : pages.length > 0 ? 'success' : problems.length > 0 ? 'invalid' : 'empty'
-      }
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : !isEmpty ? 'success' : problems.length > 0 ? 'invalid' : 'empty'}
+      isEmpty={isEmpty}
+      actionsLabel="PDF actions"
+      hint={{
+        icon: 'image',
+        title: 'Drop images here',
+        text: 'You can also paste one from the clipboard. PNG, JPEG, WebP, GIF, AVIF, BMP and ICO work.',
+      }}
+      choose={{
+        label: 'Choose images',
+        again: 'Add images',
+        accept: IMAGE_ACCEPT,
+        multiple: true,
+        onFiles: (files) => void add(files),
+        buttonRef: choose,
+      }}
+      onSample={() => void sampleImage().then((file) => add([file]))}
+      onClear={clear}
+      isBusy={busy}
+      progress={busy ? `Adding page ${progress} of ${pages.length}…` : ''}
+      headline={pages.length === 1 ? '1 page' : `${pages.length} pages`}
+      detail={said.startsWith('Downloaded') ? said : 'One image on each page'}
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={busy}
+          reason="the PDF is being made"
+          onClick={() => void create()}
         >
-          <ChooseButton
-            label={pages.length > 0 ? 'Add images' : 'Choose images'}
-            multiple
-            onFiles={(files) => void add(files)}
-            buttonRef={choose}
+          Download PDF
+        </ToolbarButton>
+      }
+      openIn={
+        <OpenFilesIn
+          toolName={name}
+          make={(deliver) => void create(deliver)}
+          disabled={busy}
+          reason="the PDF is being made"
+        />
+      }
+      messages={
+        <>
+          {problems.length > 0 && (
+            <Message tone="error" role="alert" title="Some images could not be used">
+              <ul className="list-disc pl-lg">
+                {problems.map((text) => (
+                  <li key={text} className="wrap-anywhere">
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </Message>
+          )}
+          <Announcer message={said} />
+        </>
+      }
+      settings={optionProps}
+    >
+      <ol aria-label="Pages" className="grid grid-cols-2 gap-md p-md sm:grid-cols-3 xl:grid-cols-4">
+        {pages.map((page, index) => (
+          <PageCard
+            key={page.id}
+            page={page}
+            number={index + 1}
+            isLast={index === pages.length - 1}
+            layout={layoutPage(page.width, page.height, pageOptions(values))}
+            isLocked={busy}
+            onMove={(by) => move(index, by)}
+            onRemove={() => {
+              setPages(pages.filter((p) => p.id !== page.id));
+              setSaid(`Removed ${page.name}`);
+              choose.current?.focus();
+            }}
           />
-          <ToolbarButton
-            variant="secondary"
-            iconOnPhone
-            icon="download"
-            disabled={pages.length === 0 || busy}
-            reason={busy ? 'the PDF is being made' : 'no image yet'}
-            onClick={() => void create()}
-          >
-            Download PDF
-          </ToolbarButton>
-          {pages.length > 0 && (
-            <OpenFilesIn
-              toolName={name}
-              make={(deliver) => void create(deliver)}
-              disabled={busy}
-              reason={'the PDF is being made'}
-            />
-          )}
-          {/* One of the two at a time, so that the buttons fit in one row on a phone. */}
-          {pages.length === 0 && problems.length === 0 ? (
-            <ToolbarButton
-              iconOnPhone
-              icon="image"
-              onClick={() => {
-                choose.current?.focus();
-                void sampleImage().then((file) => add([file]));
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton iconOnPhone icon="delete" disabled={busy} onClick={clear}>
-              Clear
-            </ToolbarButton>
-          )}
-        </div>
-        {!isDesktop && (
-          <div className="bg-surface-secondary">
-            <SettingsSheet {...optionProps} />
-          </div>
-        )}
-        <div className="flex">
-          <div className="cdt-stack">
-            {problems.length > 0 && (
-              <Message tone="error" role="alert" title="Some images could not be used">
-                <ul className="list-disc pl-lg">
-                  {problems.map((text) => (
-                    <li key={text} className="wrap-anywhere">
-                      {text}
-                    </li>
-                  ))}
-                </ul>
-              </Message>
-            )}
-            <Announcer message={said} />
-            <StatusRegion>
-              {busy && (
-                <Message tone="info" title={`Adding page ${progress} of ${pages.length}…`} />
-              )}
-            </StatusRegion>
-            {!busy && said.startsWith('Downloaded') && <Message tone="success" title={said} />}
-            <DropArea onFiles={(files) => void add(files)}>
-              {pages.length === 0 ? (
-                <DropHint several />
-              ) : (
-                <ol
-                  aria-label="Pages"
-                  className="grid grid-cols-2 gap-md p-md sm:grid-cols-3 xl:grid-cols-4"
-                >
-                  {pages.map((page, index) => (
-                    <PageCard
-                      key={page.id}
-                      page={page}
-                      number={index + 1}
-                      isLast={index === pages.length - 1}
-                      layout={layoutPage(page.width, page.height, pageOptions(values))}
-                      isLocked={busy}
-                      onMove={(by) => move(index, by)}
-                      onRemove={() => {
-                        setPages(pages.filter((p) => p.id !== page.id));
-                        setSaid(`Removed ${page.name}`);
-                        choose.current?.focus();
-                      }}
-                    />
-                  ))}
-                </ol>
-              )}
-            </DropArea>
-          </div>
-          {isDesktop && <OptionsPanel {...optionProps} />}
-        </div>
-      </div>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+        ))}
+      </ol>
+    </FileStudio>
   );
 }
 

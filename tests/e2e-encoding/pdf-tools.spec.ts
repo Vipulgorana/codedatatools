@@ -393,3 +393,64 @@ test('redact-pdf: found and drawn boxes take the text out of the file', async ({
   await page.getByRole('button', { name: 'Find and cover' }).click();
   await expect(workspace(page)).toContainText('“nobody” is not in the text');
 });
+
+const LAPTOP = { width: 1366, height: 650 };
+for (const [slug, setting, main] of [
+  ['compress-pdf', 'Max KB', 'Download'],
+  ['split-pdf', 'Split', 'Download PDF'],
+  ['organize-pdf', 'Select pages by number', 'Download PDF'],
+  ['redact-pdf', 'Cover every', 'Download PDF'],
+] as const)
+  test(`${slug}: on a laptop nothing moves when a file arrives, and the focus is kept`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.goto(`/${slug}`);
+    const control = workspace(page).getByLabel(setting, { exact: true });
+    const choose = workspace(page).locator('[data-action="choose"]');
+    await expect(choose).toBeInViewport({ ratio: 1 });
+    const before = await control.boundingBox();
+    await workspace(page).getByRole('button', { name: 'Sample' }).press('Enter');
+    await ready(page);
+    expect(await control.boundingBox()).toEqual(before);
+    await expect(choose).toBeFocused();
+    const button = workspace(page).getByRole('button', {
+      name: main,
+      exact: slug !== 'redact-pdf',
+    });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await workspace(page).getByRole('button', { name: 'Clear' }).press('Enter');
+    await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
+    await expect(choose).toBeFocused();
+    expect(await control.boundingBox()).toEqual(before);
+  });
+
+test('a target size can be typed key by key after a first result', async ({ page }) => {
+  await page.setViewportSize(LAPTOP);
+  await page.goto('/compress-pdf');
+  await workspace(page).getByRole('button', { name: 'Sample' }).click();
+  await ready(page);
+  const target = workspace(page).getByLabel('Max KB', { exact: true });
+  await target.selectText();
+  // Slow enough for the tool to start again between two keys.
+  await target.pressSequentially('500', { delay: 150 });
+  await expect(target).toHaveValue('500');
+  await expect(target).toBeFocused();
+});
+
+test('the settings of a phone stay open while the PDF is being read', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/compress-pdf');
+  await page.locator('[data-settings-open]').click();
+  const sheet = page.getByRole('dialog', { name: 'Settings' });
+  await expect(sheet).toBeVisible();
+  await workspace(page)
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'a.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await makePdf('A', 1)),
+    });
+  await ready(page);
+  await expect(sheet).toBeVisible();
+});

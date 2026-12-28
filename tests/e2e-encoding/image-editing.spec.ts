@@ -210,7 +210,8 @@ test('image-compressor: a smallest size as well as a largest', async ({ page }) 
   await choose(page, 'Under a size I choose');
   await fillSetting(page, 'Max KB', '20');
   await fillSetting(page, 'Min KB', '10');
-  const signature = { width: 84, height: 36, left: '#ffffff', right: '#1a1a1a' };
+  // So few pixels that the best quality alone stays below 10 KB in every browser.
+  const signature = { width: 60, height: 26, left: '#ffffff', right: '#1a1a1a' };
   for (const [name, mime, type] of [
     ['signature.jpg', 'image/jpeg', 'jpeg'],
     ['signature.png', 'image/png', 'png'],
@@ -222,8 +223,8 @@ test('image-compressor: a smallest size as well as a largest', async ({ page }) 
     expect(saved.bytes.length).toBeLessThanOrEqual(20_000);
     const info = detectImage(saved.bytes);
     expect(info?.format).toBe(type);
-    expect(info?.width).toBeGreaterThan(84);
-    expect((info?.width ?? 0) / (info?.height ?? 1)).toBeCloseTo(84 / 36, 1);
+    expect(info?.width).toBeGreaterThan(60);
+    expect((info?.width ?? 0) / (info?.height ?? 1)).toBeCloseTo(60 / 26, 1);
     await expect(rows(page)).toContainText('more pixels now');
     await workspace(page).getByRole('button', { name: 'Clear' }).click();
   }

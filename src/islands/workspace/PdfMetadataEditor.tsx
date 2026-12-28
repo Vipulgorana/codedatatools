@@ -9,16 +9,18 @@ import {
   type PdfDetails,
 } from '../../engines/pdf-metadata';
 import { baseName, MAX_PDF_BYTES, plural } from '../../engines/pdf-shared';
+import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
-import { ChooseButton, DropArea } from './ImageInput';
-import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import type { OptionField } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf, SIGNATURE_NOTE } from './pdfFiles';
 import {
+  ClosedPdf,
   openSource,
-  PasswordForm,
-  PdfHint,
+  pageCount,
+  pdfHint,
   readSource,
   sourceFile,
   useClosing,
@@ -28,6 +30,16 @@ import {
 type Values = Record<EditableDetail, string>;
 const EMPTY: Values = { title: '', author: '', subject: '', keywords: '' };
 const EDITABLE_LIST = Object.entries(EDITABLE) as [EditableDetail, string][];
+
+const OPTIONS: readonly OptionField[] = [
+  {
+    type: 'checkbox',
+    id: 'removeRest',
+    label: 'Remove what programs added',
+    hint: 'Such as the name of the program and the dates.',
+    default: true,
+  },
+];
 
 export function PdfMetadataEditor({ name }: { name: string }) {
   const [source, setSource] = useState<PdfSource | null>(null);
@@ -125,153 +137,111 @@ export function PdfMetadataEditor({ name }: { name: string }) {
     : [];
   const isOn = details !== null;
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : isOn ? 'success' : source || problem ? 'invalid' : 'empty'}
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : isOn ? 'success' : source || problem ? 'invalid' : 'empty'}
+      isEmpty={source === null}
+      actionsLabel="PDF actions"
+      hint={pdfHint(false)}
+      choose={{
+        label: 'Choose PDF',
+        accept: PDF_ACCEPT,
+        onFiles: (files) => void add(files),
+        buttonRef: choose,
+      }}
+      onSample={() => void samplePdf().then((file) => add([file]))}
+      onClear={clear}
+      isBusy={busy}
+      progress={busy ? 'Making the PDF…' : ''}
+      headline={source?.name}
+      detail={said || (source?.view && pageCount(source.view))}
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={!isOn || busy}
+          reason={busy ? 'the PDF is being made' : 'no file yet'}
+          onClick={() => void save()}
         >
-          <ChooseButton
-            label="Choose PDF"
-            accept={PDF_ACCEPT}
-            multiple={false}
-            onFiles={(files) => void add(files)}
-            buttonRef={choose}
+          Download PDF
+        </ToolbarButton>
+      }
+      openIn={
+        isOn && (
+          <OpenFilesIn
+            toolName={name}
+            make={(deliver) => void save(deliver)}
+            disabled={busy}
+            reason="the PDF is being made"
           />
-          <ToolbarButton
-            variant="secondary"
-            iconOnPhone
-            icon="download"
-            disabled={!isOn || busy}
-            reason={busy ? 'the PDF is being made' : 'no file yet'}
-            onClick={() => void save()}
-          >
-            Download PDF
-          </ToolbarButton>
-          {isOn && (
-            <OpenFilesIn
-              toolName={name}
-              make={(deliver) => void save(deliver)}
-              disabled={busy}
-              reason={'the PDF is being made'}
-            />
-          )}
-          {source === null ? (
-            <ToolbarButton
-              iconOnPhone
-              icon="description"
-              onClick={() => {
-                choose.current?.focus();
-                void samplePdf().then((file) => add([file]));
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton iconOnPhone icon="delete" disabled={busy} onClick={clear}>
-              Clear
-            </ToolbarButton>
-          )}
-        </div>
-        <div className="cdt-stack">
+        )
+      }
+      messages={
+        <>
           {problem && <Message tone="error" role="alert" title={problem} />}
           {source && !source.view && (
-            <Message
-              tone={source.problem ? 'error' : 'info'}
-              role="alert"
-              title={source.problem ? `${source.name}: ${source.problem}` : source.name}
-            >
-              {source.isLocked && (
-                <div className="flex flex-col gap-xs">
-                  {!source.problem && <p>This PDF is locked. Type its password to open it.</p>}
-                  <PasswordForm
-                    source={source}
-                    onSubmit={async (password) => show(await openSource(source, password))}
-                  />
-                </div>
-              )}
-            </Message>
+            <ClosedPdf
+              source={source}
+              onPassword={async (password) => show(await openSource(source, password))}
+            />
           )}
           <Announcer message={said} />
-          <StatusRegion>{busy && <Message tone="info" title="Making the PDF…" />}</StatusRegion>
-          {!busy && said && <Message tone="success" title={said} />}
-          <DropArea onFiles={(files) => void add(files)}>
-            {!source?.view ? (
-              <PdfHint several={false} />
-            ) : (
-              details && (
-                <div className="flex flex-col gap-md p-md" data-pdf-details>
-                  <p className="text-label-lg wrap-anywhere text-on-surface">{source.name}</p>
-                  <div className="grid gap-md md:grid-cols-2">
-                    {EDITABLE_LIST.map(([key, label]) => (
-                      <div key={key} className="flex flex-col gap-xs">
-                        <label
-                          htmlFor={`${id}-${key}`}
-                          className="text-label-md text-on-surface-secondary"
-                        >
-                          {label}
-                        </label>
-                        <input
-                          id={`${id}-${key}`}
-                          type="text"
-                          autoComplete="off"
-                          className="cdt-field w-full"
-                          value={values[key]}
-                          onChange={(e) => {
-                            setSaid('');
-                            setValues({ ...values, [key]: e.target.value });
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {automatic.length > 0 && (
-                    <>
-                      <label className="flex items-center gap-sm text-body-md text-on-surface">
-                        <input
-                          type="checkbox"
-                          className="size-4 accent-primary"
-                          checked={removeRest}
-                          onChange={(e) => {
-                            setSaid('');
-                            setRemoveRest(e.target.checked);
-                          }}
-                        />
-                        Remove what programs added
-                      </label>
-                      <dl className="grid gap-x-md gap-y-xs text-body-sm sm:grid-cols-[max-content_minmax(0,1fr)]">
-                        {automatic.map(([label, value]) => (
-                          <div key={label} className="contents">
-                            <dt className="text-on-surface-secondary">{label}</dt>
-                            <dd
-                              className={`wrap-anywhere text-on-surface ${removeRest && label !== 'XMP' ? 'line-through' : ''}`}
-                            >
-                              {value}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </>
-                  )}
-                  {automatic.length === 0 &&
-                    EDITABLE_LIST.every(([key]) => !details.fields[key]) && (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        This PDF carries no details about itself. You can add some above.
-                      </p>
-                    )}
+        </>
+      }
+      settings={{
+        options: OPTIONS,
+        values: { removeRest },
+        onChange: (_, value) => {
+          setSaid('');
+          setRemoveRest(value === true);
+        },
+        onReset: () => setRemoveRest(true),
+        isOnPage: true,
+      }}
+    >
+      {details && (
+        <div className="flex flex-col gap-md p-md" data-pdf-details>
+          <div className="grid gap-md md:grid-cols-2">
+            {EDITABLE_LIST.map(([key, label]) => (
+              <div key={key} className="flex flex-col gap-xs">
+                <label htmlFor={`${id}-${key}`} className="text-label-md text-on-surface-secondary">
+                  {label}
+                </label>
+                <input
+                  id={`${id}-${key}`}
+                  type="text"
+                  autoComplete="off"
+                  className="cdt-field w-full"
+                  value={values[key]}
+                  onChange={(e) => {
+                    setSaid('');
+                    setValues({ ...values, [key]: e.target.value });
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          {automatic.length > 0 && (
+            <dl className="grid gap-x-md gap-y-xs text-body-sm sm:grid-cols-[max-content_minmax(0,1fr)]">
+              {automatic.map(([label, value]) => (
+                <div key={label} className="contents">
+                  <dt className="text-on-surface-secondary">{label}</dt>
+                  <dd
+                    className={`wrap-anywhere text-on-surface ${removeRest && label !== 'XMP' ? 'line-through' : ''}`}
+                  >
+                    {value}
+                  </dd>
                 </div>
-              )
-            )}
-          </DropArea>
+              ))}
+            </dl>
+          )}
+          {automatic.length === 0 && EDITABLE_LIST.every(([key]) => !details.fields[key]) && (
+            <p className="text-body-sm text-on-surface-secondary">
+              This PDF carries no details about itself. You can add some above.
+            </p>
+          )}
         </div>
-      </div>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+      )}
+    </FileStudio>
   );
 }

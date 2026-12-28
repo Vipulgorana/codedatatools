@@ -304,3 +304,6 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## Guides for the newer tools (branch `claude/project-thread-wg9nq5`)
 - **Published in the registry (2026-12-28):** `compress-video-for-email`, `zip-not-smaller`, `gif-file-size`, `white-background-logo` and `csv-too-large-for-excel`, under the standing permission of 2026-12-23 and not read by the founder yet. New topic "File sizes and sending files". 35 tools name a thinly linked neighbour as a related tool, and eight older guides name one more tool. No address, title or description of an existing page changed. `docs/TESTING.md §85`. Production needs the founder.
+
+## PDF and video tools in the one-card layout (branch `claude/project-thread-574zlk`)
+- **Built for the preview (2026-12-28):** 27 PDF, video, GIF and audio tools have the joined card of ADR-111. ADR-113, `docs/TESTING.md §86`. Production needs the founder.

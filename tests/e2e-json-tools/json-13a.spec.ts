@@ -53,7 +53,13 @@ test('json-validator: names an invisible character and takes it out', async ({ p
   await page.goto('/json-validator');
   const workspace = page.locator('[data-workspace]');
   const editor = workspace.locator('.cm-content').first();
-  await editor.fill('{\u00a0"id": 7}\u200b');
+  // From a file, because Playwright's fill() leaves this editor empty in WebKit.
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'copied.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{\u00a0"id": 7}\u200b'),
+  });
+  await page.getByRole('button', { name: 'Validate JSON', exact: true }).click();
   await expect(workspace).toContainText('No-break space (U+00A0)');
   await workspace.getByRole('button', { name: 'Fix all 2 characters' }).click();
   await expect(workspace).toContainText('Valid JSON');

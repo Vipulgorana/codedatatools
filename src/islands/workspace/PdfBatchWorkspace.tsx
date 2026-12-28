@@ -9,22 +9,14 @@ import { describeChange, formatFileSize, uniqueNames } from '../../engines/image
 import { MAX_PDF_BYTES } from '../../engines/pdf-shared';
 import { buildZip } from '../../engines/zip-store';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { useMediaQuery, useProvidedFiles } from './hooks';
+import { FileStudio } from './FileStudio';
+import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { saveBlob } from './imageCanvas';
-import { ChooseButton, DropArea } from './ImageInput';
 import { BlobPreview } from './ImagePreview';
 import { OpenFilesIn } from './OpenFilesIn';
-import {
-  OptionsBar,
-  OptionsPanel,
-  PANEL_MIN_OPTIONS,
-  ResetOptions,
-  SettingsSheet,
-  type OptionField,
-  type OptionValue,
-} from './OptionsBar';
-import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
+import type { OptionField, OptionValue } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 import { closeView, PDF_ACCEPT, pdfMessage, samplePdf, viewPdf } from './pdfFiles';
 import {
   isOpen,
@@ -33,7 +25,7 @@ import {
   PageCanvas,
   pageCount,
   PasswordForm,
-  PdfHint,
+  pdfHint,
   readSource,
   sourceFile,
   useClosing,
@@ -122,7 +114,6 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
   const [said, setSaid] = useState('');
   const [reading, setReading] = useState(0);
   const choose = useRef<HTMLButtonElement>(null);
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
   useClosing(sources);
   useProvidedFiles(() => sources.map(sourceFile));
 
@@ -233,134 +224,115 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
       change({ ...values, [id]: value });
     },
   };
-  const hasPanel = isDesktop && options.length >= PANEL_MIN_OPTIONS;
   const files = made.flatMap((m) => m.files);
   const shown = open.find((s) => s.id === selected);
 
+  const waitingReason = made.length === 0 ? 'no file yet' : 'the files are being made';
+  const [one] = made;
+  const before = open.reduce((sum, s) => sum + s.bytes.length, 0);
+  const after = made.reduce((sum, m) => sum + sizeOf(m), 0);
+  const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
+  const hasSummary = made.some((m) => m.summary);
+  const isWorking = status === 'running';
+  const headline = isWorking
+    ? progress && progress.total > 1
+      ? `Working… ${progress.done} of ${progress.total}`
+      : 'Working…'
+    : waiting && open.length > 0
+      ? waiting
+      : !one
+        ? 'Nothing to download'
+        : !hasSummary && saved >= 5
+          ? `${saved}% smaller`
+          : files.length === 1
+            ? 'Ready'
+            : `${files.length} files ready`;
+
   return (
-    <section
-      aria-label={`${config.toolName} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={status}
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+    <FileStudio
+      name={config.toolName}
+      status={status}
+      isEmpty={sources.length === 0}
+      actionsLabel="PDF actions"
+      hint={pdfHint(true)}
+      choose={{
+        label: 'Choose PDF',
+        accept: PDF_ACCEPT,
+        multiple: true,
+        onFiles: (list) => void add(list),
+        buttonRef: choose,
+      }}
+      onSample={() => {
+        if (config.sampleValues) change({ ...values, ...config.sampleValues });
+        setReading((n) => n + 1);
+        void samplePdf({ password: config.samplePassword, form: config.sampleHasForm })
+          .then((file) => add([file], config.samplePassword))
+          .finally(() => setReading((n) => n - 1));
+      }}
+      sampleStays
+      onClear={clear}
+      headline={headline}
+      detail={
+        !isWorking &&
+        one &&
+        (hasSummary
+          ? formatFileSize(after)
+          : `${formatFileSize(before)} → ${formatFileSize(after)}`)
+      }
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={status !== 'success'}
+          reason={waitingReason}
+          onClick={() => void saveFiles(files, config.zipName)}
         >
-          <ChooseButton
-            label="Choose PDF"
-            accept={PDF_ACCEPT}
-            multiple
-            onFiles={(list) => void add(list)}
-            buttonRef={choose}
-          />
-          <ToolbarButton
-            variant="secondary"
-            iconOnPhone
-            icon="download"
+          {files.length > 1 ? 'Download all (ZIP)' : 'Download'}
+        </ToolbarButton>
+      }
+      openIn={
+        open.length > 0 && (
+          <OpenFilesIn
+            toolName={config.toolName}
+            files={files}
             disabled={status !== 'success'}
-            reason={made.length === 0 ? 'no file yet' : 'the files are being made'}
-            onClick={() => void saveFiles(files, config.zipName)}
-          >
-            {files.length > 1 ? 'Download all (ZIP)' : 'Download'}
-          </ToolbarButton>
-          {open.length > 0 && (
-            <OpenFilesIn
-              toolName={config.toolName}
-              files={files}
-              disabled={status !== 'success'}
-              reason={made.length === 0 ? 'no file yet' : 'the files are being made'}
-            />
-          )}
-          {/* On a phone it makes room for Open in. */}
-          {(isDesktop || sources.length === 0) && (
-            <ToolbarButton
-              iconOnPhone
-              icon="description"
-              onClick={() => {
-                if (config.sampleValues) change({ ...values, ...config.sampleValues });
-                setReading((n) => n + 1);
-                void samplePdf({ password: config.samplePassword, form: config.sampleHasForm })
-                  .then((file) => add([file], config.samplePassword))
-                  .finally(() => setReading((n) => n - 1));
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          )}
-          <ToolbarButton
-            iconOnPhone
-            icon="delete"
-            disabled={sources.length === 0}
-            reason="the list is empty"
-            onClick={clear}
-          >
-            Clear
-          </ToolbarButton>
-          {isDesktop && !hasPanel && options.length > 0 && (
-            <span className="ml-auto">
-              <ResetOptions options={options} values={values} onReset={onReset} />
-            </span>
-          )}
-        </div>
-        {!hasPanel && options.length > 0 && (
-          <div className="bg-surface-secondary">
-            {isDesktop ? (
-              <OptionsBar {...optionProps} />
-            ) : (
-              <SettingsSheet {...optionProps} onReset={onReset} />
-            )}
-          </div>
-        )}
-        <div className="flex">
-          <div className="cdt-stack">
-            {notice && <Message tone="warning" role="alert" title={notice} />}
-            <Announcer message={said} />
-            <DropArea onFiles={(list) => void add(list)}>
-              {sources.length === 0 ? (
-                <PdfHint several />
-              ) : (
-                <>
-                  <ul
-                    aria-label="Files"
-                    className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto border-b border-border"
-                  >
-                    {sources.map((source) => (
-                      <Row
-                        key={source.id}
-                        source={source}
-                        result={waiting ? undefined : results[source.id]}
-                        isPending={pending.some((p) => p.id === source.id)}
-                        waiting={waiting}
-                        progress={next?.id === source.id ? progress : null}
-                        canSelect={open.length > 1}
-                        isSelected={selected === source.id && open.length > 1}
-                        zipName={config.zipName}
-                        onSelect={() => setSelected(source.id)}
-                        onRemove={() => remove(source.id)}
-                        onPassword={(password) => unlock(source, password)}
-                      />
-                    ))}
-                  </ul>
-                  {shown && (
-                    <Preview
-                      key={shown.id}
-                      source={shown}
-                      result={waiting ? undefined : results[shown.id]}
-                    />
-                  )}
-                </>
-              )}
-            </DropArea>
-          </div>
-          {hasPanel && <OptionsPanel {...optionProps} onReset={onReset} />}
-        </div>
-      </div>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+            reason={waitingReason}
+          />
+        )
+      }
+      messages={
+        <>
+          {notice && <Message tone="warning" role="alert" title={notice} />}
+          <Announcer message={said} />
+        </>
+      }
+      settings={{ ...optionProps, onReset }}
+    >
+      <ul
+        aria-label="Files"
+        className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto border-b border-border"
+      >
+        {sources.map((source) => (
+          <Row
+            key={source.id}
+            source={source}
+            result={waiting ? undefined : results[source.id]}
+            isPending={pending.some((p) => p.id === source.id)}
+            waiting={waiting}
+            progress={next?.id === source.id ? progress : null}
+            canSelect={open.length > 1}
+            isSelected={selected === source.id && open.length > 1}
+            zipName={config.zipName}
+            onSelect={() => setSelected(source.id)}
+            onRemove={() => remove(source.id)}
+            onPassword={(password) => unlock(source, password)}
+          />
+        ))}
+      </ul>
+      {shown && (
+        <Preview key={shown.id} source={shown} result={waiting ? undefined : results[shown.id]} />
+      )}
+    </FileStudio>
   );
 }
 
@@ -518,12 +490,7 @@ function Preview({ source, result }: { source: OpenPdf; result: Result | undefin
     };
   }, [made]);
   const button = (label: string, on: boolean) => (
-    <button
-      type="button"
-      className={buttonClass('ghost', 'sm')}
-      aria-pressed={showOriginal === on}
-      onClick={() => setShowOriginal(on)}
-    >
+    <button type="button" aria-pressed={showOriginal === on} onClick={() => setShowOriginal(on)}>
       {label}
     </button>
   );
@@ -531,7 +498,7 @@ function Preview({ source, result }: { source: OpenPdf; result: Result | undefin
     <div className="flex flex-1 flex-col gap-sm p-md" data-pdf-preview>
       <div className="flex flex-wrap items-center justify-between gap-sm">
         {hasResult ? (
-          <div role="group" aria-label="Preview" className="flex flex-wrap items-center gap-xs">
+          <div role="group" aria-label="Preview" className="cdt-segmented">
             {button('Result', false)}
             {button('Original', true)}
           </div>
@@ -553,7 +520,7 @@ function Preview({ source, result }: { source: OpenPdf; result: Result | undefin
           {text}
         </pre>
       ) : (
-        <div className="flex h-96 items-center justify-center rounded-sm border border-border-input bg-surface-secondary p-sm sm:h-[min(70dvh,40rem)]">
+        <div className="flex h-96 items-center justify-center rounded-lg bg-surface-secondary p-sm sm:h-[min(56dvh,40rem)]">
           {!isOriginal && made.preview === 'images' && file ? (
             <BlobPreview file={file.blob} alt={file.name} />
           ) : (

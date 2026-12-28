@@ -4,20 +4,59 @@ import { showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
 import { pickType, planVideo, type VideoMode, WIDTHS } from '../../engines/video-edit';
 import { buttonClass } from '../../components/ui/variants';
+import { FileStudio } from './FileStudio';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea } from './ImageInput';
 import { saveBlob } from './imageCanvas';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import type { OptionField } from './OptionsBar';
+import { Announcer, Message } from './parts';
 import { recordVideo } from './recordVideo';
 
 const MAX_BYTES = 500_000_000;
-const FIELD =
-  'min-h-control-md w-32 rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface';
 const ACTIONS: Record<VideoMode, { button: string; suffix: string }> = {
   mute: { button: 'Remove sound', suffix: 'muted' },
   trim: { button: 'Trim video', suffix: 'trimmed' },
   resize: { button: 'Resize video', suffix: 'resized' },
   compress: { button: 'Compress video', suffix: 'compressed' },
+};
+
+/** An empty start, end or size follows the video once there is one. */
+const START = { start: '', end: '', width: '854', target: '' };
+const time = (id: 'start' | 'end', label: string, placeholder: string): OptionField => ({
+  type: 'text',
+  id,
+  label,
+  default: '',
+  placeholder,
+  short: true,
+});
+const OPTIONS: Record<VideoMode, readonly OptionField[]> = {
+  mute: [],
+  trim: [time('start', 'Start', '0:00'), time('end', 'End', '0:10')],
+  resize: [
+    {
+      type: 'select',
+      id: 'width',
+      label: 'Width',
+      default: START.width,
+      choices: WIDTHS.map((value) => ({ value, label: `${value} px` })),
+    },
+  ],
+  compress: [
+    {
+      type: 'text',
+      id: 'target',
+      label: 'Wanted size (MB)',
+      default: '',
+      short: true,
+      isDecimal: true,
+    },
+  ],
+};
+
+/** Half the size, in whole megabytes unless the video is small. */
+const halfSize = (bytes: number) => {
+  const half = bytes / 2e6;
+  return String(half >= 2 ? Math.round(half) : Math.max(0.01, Math.round(half * 100) / 100));
 };
 
 interface Source {
@@ -31,7 +70,7 @@ interface Source {
 
 function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const [source, setSource] = useState<Source>();
-  const [fields, setFields] = useState({ start: '0:00', end: '0:10', width: '854', target: '' });
+  const [fields, setFields] = useState(START);
   const [made, setMade] = useState<{ file: Blob; name: string; url: string }>();
   const [error, setError] = useState('');
   const [share, setShare] = useState<number | null>(null);
@@ -67,11 +106,16 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
         height: video.videoHeight,
         duration: video.duration,
       });
-      setFields((f) => ({
-        ...f,
-        end: showTime(video.duration),
-        target: String(Math.max(1, Math.round(file.size / 2e6))),
-      }));
+      // What was typed before the first video stays; the next video starts anew.
+      setFields((f) => {
+        const typed = source ? START : f;
+        return {
+          width: f.width,
+          start: typed.start || '0:00',
+          end: typed.end || showTime(video.duration),
+          target: typed.target || halfSize(file.size),
+        };
+      });
     };
     video.onloadedmetadata = () => {
       // A recording without its length in the header shows it after a jump to the end.
@@ -119,30 +163,11 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
     }
   }
 
-  const set = (key: keyof typeof fields, value: string) => {
-    setMade(undefined);
-    setFields({ ...fields, [key]: value });
-  };
-  const input = (key: 'start' | 'end' | 'target', label: string) => (
-    <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-      {label}
-      <input
-        type="text"
-        inputMode={key === 'target' ? 'decimal' : 'text'}
-        className={FIELD}
-        value={fields[key]}
-        disabled={busy}
-        onChange={(e) => set(key, e.target.value)}
-      />
-    </label>
-  );
-
+  const saved = made && source ? Math.round((1 - made.file.size / source.size) * 100) : 0;
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={
+    <FileStudio
+      name={name}
+      status={
         busy
           ? 'running'
           : made
@@ -153,107 +178,105 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
                 ? 'ready'
                 : 'empty'
       }
-    >
-      <DropArea compact onFiles={open}>
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <ChooseButton
-            label="Choose video"
-            multiple={false}
-            accept="video/*,.mp4,.mov,.webm,.mkv"
-            onFiles={open}
+      isEmpty={!source}
+      actionsLabel="Video actions"
+      hint={{
+        icon: 'play_arrow',
+        title: 'Drop a video here',
+        text: 'The new video is made while the old one plays, so a 2 minute video takes 2 minutes. Keep this tab open.',
+      }}
+      choose={{ label: 'Choose video', accept: 'video/*,.mp4,.mov,.webm,.mkv', onFiles: open }}
+      onClear={() => {
+        run.current?.abort();
+        setSource(undefined);
+        setMade(undefined);
+        setError('');
+        setFields(START);
+      }}
+      progress={busy ? `Making the video, ${Math.round(share * 100)}%` : ''}
+      isQuiet
+      headline={!made ? source?.name : saved >= 5 ? `${saved}% smaller` : 'Ready'}
+      detail={
+        busy ? (
+          <progress
+            value={share}
+            max={1}
+            className="w-full accent-primary"
+            aria-label="Making the video"
           />
-          <p className="text-body-sm text-on-surface-secondary">
-            Or drop a file here. The new video is made while the old one plays, so a 2 minute video
-            takes 2 minutes. Keep this tab open.
-          </p>
-        </div>
-      </DropArea>
-      {error && <Message tone="error" role="alert" title={error} />}
-      {source && (
+        ) : made ? (
+          `${made.name}, ${formatFileSize(made.file.size)}`
+        ) : (
+          source &&
+          `${source.width} × ${source.height} px, ${showTime(source.duration)}, ${formatFileSize(source.size)}`
+        )
+      }
+      main={
+        busy ? (
+          <button
+            key="cancel"
+            type="button"
+            data-quiet
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => run.current?.abort()}
+          >
+            Cancel
+          </button>
+        ) : made ? (
+          <button
+            key="download"
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            onClick={() => saveBlob(made.file, made.name)}
+          >
+            <Icon name="download" size={16} />
+            Download video
+          </button>
+        ) : (
+          <button
+            key="make"
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            disabled={!!problem}
+            onClick={() => void make()}
+            data-action="process"
+          >
+            {ACTIONS[mode].button}
+          </button>
+        )
+      }
+      messages={
         <>
-          <p className="text-body-sm break-all text-on-surface">
-            {source.name}, {source.width} × {source.height} px, {showTime(source.duration)},{' '}
-            {formatFileSize(source.size)}
-          </p>
+          {error && <Message tone="error" role="alert" title={error} />}
+          {problem && <Message tone="error" role="alert" title={problem} />}
+          <Announcer message={made ? 'The new video is ready.' : busy ? 'Making the video' : ''} />
+        </>
+      }
+      settings={{
+        options: OPTIONS[mode],
+        values: fields,
+        onChange: (key, value) => {
+          run.current?.abort(); // it would not have the new choice
+          setMade(undefined);
+          setFields({ ...fields, [key]: String(value) });
+        },
+        onReset: () => setFields(START),
+        isOnPage: true,
+      }}
+    >
+      {source && (
+        <div className="flex flex-1 items-center justify-center p-md">
           {/* eslint-disable-next-line jsx-a11y-x/media-has-caption -- the visitor's own video */}
           <video
             src={made?.url ?? source.url}
             controls
             playsInline
             aria-label={made ? made.name : source.name}
-            className="max-h-80 w-full rounded-base border border-border bg-black"
+            className="max-h-[min(56dvh,30rem)] w-full rounded-lg bg-black"
           />
-          <div className="flex flex-wrap items-end gap-md">
-            {mode === 'trim' && (
-              <>
-                {input('start', 'Start')}
-                {input('end', 'End')}
-              </>
-            )}
-            {mode === 'compress' && input('target', 'Wanted size (MB)')}
-            {mode === 'resize' && (
-              <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-                Width
-                <select
-                  className={FIELD}
-                  value={fields.width}
-                  disabled={busy}
-                  onChange={(e) => set('width', e.target.value)}
-                >
-                  {WIDTHS.map((w) => (
-                    <option key={w} value={w}>
-                      {w} px
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <button
-              type="button"
-              className={buttonClass('primary', 'md')}
-              disabled={busy || !!problem}
-              onClick={() => void make()}
-              data-action="process"
-            >
-              {ACTIONS[mode].button}
-            </button>
-            {busy && (
-              <button
-                type="button"
-                className={buttonClass('secondary', 'md')}
-                onClick={() => run.current?.abort()}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-          {problem && <Message tone="error" role="alert" title={problem} />}
-          {busy && (
-            <label className="flex flex-col gap-xs text-body-sm text-on-surface">
-              Making the video, {Math.round(share * 100)}%
-              <progress value={share} max={1} className="w-full" />
-            </label>
-          )}
-          {made && (
-            <div className="flex flex-wrap items-center gap-sm">
-              <button
-                type="button"
-                className={buttonClass('primary', 'md')}
-                onClick={() => saveBlob(made.file, made.name)}
-              >
-                <Icon name="download" size={18} />
-                Download video
-              </button>
-              <p className="text-body-sm break-all text-on-surface">
-                {made.name}, {formatFileSize(made.file.size)}
-              </p>
-            </div>
-          )}
-        </>
+        </div>
       )}
-      <Announcer message={made ? 'The new video is ready.' : busy ? 'Making the video' : ''} />
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+    </FileStudio>
   );
 }
 

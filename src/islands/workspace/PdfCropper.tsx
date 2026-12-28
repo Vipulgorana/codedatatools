@@ -98,7 +98,8 @@ export function PdfCropper({ name }: { name: string }) {
           </BarSelect>
           <ToolbarButton
             icon="fit_screen"
-            disabled={!!editor.busy}
+            disabled={!view || !!editor.busy}
+            reason="no file yet"
             onClick={() =>
               view &&
               void editor.work('Looking for the edges…', async (signal) => {
@@ -111,35 +112,35 @@ export function PdfCropper({ name }: { name: string }) {
           >
             Trim white edges
           </ToolbarButton>
-          {size && margins && (
-            <span role="group" aria-label="Cut off, in mm" className="flex flex-wrap gap-sm">
-              {(Object.entries(SIDES) as [Side, string][]).map(([side, label]) => (
-                <span key={side} className="inline-flex items-center gap-xs">
-                  <label
-                    htmlFor={`${id}-${side}`}
-                    className="text-label-md text-on-surface-secondary"
-                  >
-                    {label}
-                  </label>
-                  <input
-                    id={`${id}-${side}`}
-                    type="number"
-                    min={0}
-                    step={1}
-                    className="cdt-field w-20 font-mono tabular-nums"
-                    value={
-                      typed?.side === side
-                        ? typed.text
-                        : String(Math.round(margins[side] * 10) / 10)
-                    }
-                    onChange={(e) => type(side, e.target.value, size, margins)}
-                    onBlur={() => setTyped(null)}
-                  />
-                </span>
-              ))}
-              <span className="self-center text-body-sm text-on-surface-secondary">mm</span>
-            </span>
-          )}
+          <fieldset className="grid w-full grid-cols-2 gap-sm" disabled={!margins}>
+            <legend className="pb-xs text-label-md text-on-surface">Cut off, in mm</legend>
+            {(Object.entries(SIDES) as [Side, string][]).map(([side, label]) => (
+              <span key={side} className="flex items-center justify-between gap-sm">
+                <label
+                  htmlFor={`${id}-${side}`}
+                  className="text-label-md text-on-surface-secondary"
+                >
+                  {label}
+                </label>
+                <input
+                  id={`${id}-${side}`}
+                  type="number"
+                  min={0}
+                  step={1}
+                  className="cdt-field w-20 font-mono tabular-nums"
+                  value={
+                    typed?.side === side
+                      ? typed.text
+                      : margins
+                        ? String(Math.round(margins[side] * 10) / 10)
+                        : ''
+                  }
+                  onChange={(e) => size && margins && type(side, e.target.value, size, margins)}
+                  onBlur={() => setTyped(null)}
+                />
+              </span>
+            ))}
+          </fieldset>
         </>
       }
     >

@@ -44,6 +44,7 @@ export function PdfSigner({ name }: { name: string }) {
   });
   const { page, view, source, size } = editor;
   const current = items.find((item) => item.id === selected);
+  const canAdd = size !== null;
 
   const change = (next: readonly Item[]) => {
     editor.setSaid('');
@@ -128,8 +129,8 @@ export function PdfSigner({ name }: { name: string }) {
       editor={editor}
       waitsFor={items.length === 0 ? 'nothing is on the pages yet' : null}
       onSave={(deliver) => void save(deliver)}
-      controls={
-        isDrawing ? (
+      above={
+        isDrawing && (
           <SignaturePad
             onDone={(made) => {
               setSignature(made);
@@ -142,81 +143,88 @@ export function PdfSigner({ name }: { name: string }) {
               editor.setProblem(error instanceof Error ? error.message : 'The photo did not open.');
             }}
           />
-        ) : (
-          <>
-            <ToolbarButton
-              icon="signature"
-              variant="secondary"
-              onClick={() => (signature ? place(signature) : setDrawing(true))}
-            >
-              {signature ? 'Add signature again' : 'Add signature'}
-            </ToolbarButton>
-            {signature && (
-              <ToolbarButton icon="draw" onClick={() => setDrawing(true)}>
-                New signature
-              </ToolbarButton>
-            )}
-            <ToolbarButton icon="text_fields" onClick={() => addText('Your text')}>
-              Add text
-            </ToolbarButton>
-            <ToolbarButton
-              icon="calendar_today"
-              onClick={() => addText(new Date().toLocaleDateString())}
-            >
-              Add date
-            </ToolbarButton>
-            {current && (
-              <span className="flex flex-wrap items-center gap-sm" data-item-controls>
-                {current.kind === 'text' && size && (
-                  <>
-                    <label
-                      htmlFor={`${id}-text`}
-                      className="text-label-md text-on-surface-secondary"
-                    >
-                      Text
-                    </label>
-                    <input
-                      id={`${id}-text`}
-                      type="text"
-                      autoComplete="off"
-                      maxLength={200}
-                      className="cdt-field w-56 max-w-full"
-                      value={current.text}
-                      onChange={(e) => {
-                        const text = e.target.value;
-                        const box = textBox(text, current.box, size);
-                        change(
-                          items.map((i) => (i.id === current.id ? { ...current, text, box } : i)),
-                        );
-                      }}
-                    />
-                    <BarSelect
-                      label="Color"
-                      value={current.color}
-                      onChange={(color) =>
-                        change(items.map((i) => (i.id === current.id ? { ...current, color } : i)))
-                      }
-                    >
-                      {Object.entries(PENS).map(([color, label]) => (
-                        <option key={color} value={color}>
-                          {label}
-                        </option>
-                      ))}
-                    </BarSelect>
-                  </>
-                )}
-                {(view?.numPages ?? 0) > 1 && (
-                  <ToolbarButton icon="content_copy" onClick={() => onEveryPage(current)}>
-                    Put on every page
-                  </ToolbarButton>
-                )}
-                <ToolbarButton icon="delete" onClick={() => remove(current.id)}>
-                  Remove
-                </ToolbarButton>
-              </span>
-            )}
-          </>
         )
+      }
+      controls={
+        <>
+          <ToolbarButton
+            icon="signature"
+            variant="secondary"
+            disabled={!canAdd || isDrawing}
+            reason={isDrawing ? 'sign in the field first' : 'no file yet'}
+            onClick={() => (signature ? place(signature) : setDrawing(true))}
+          >
+            {signature ? 'Add signature again' : 'Add signature'}
+          </ToolbarButton>
+          {signature && (
+            <ToolbarButton icon="draw" disabled={isDrawing} onClick={() => setDrawing(true)}>
+              New signature
+            </ToolbarButton>
+          )}
+          <ToolbarButton
+            icon="text_fields"
+            disabled={!canAdd}
+            reason="no file yet"
+            onClick={() => addText('Your text')}
+          >
+            Add text
+          </ToolbarButton>
+          <ToolbarButton
+            icon="calendar_today"
+            disabled={!canAdd}
+            reason="no file yet"
+            onClick={() => addText(new Date().toLocaleDateString())}
+          >
+            Add date
+          </ToolbarButton>
+          {current && (
+            <span className="flex flex-wrap items-center gap-sm" data-item-controls>
+              {current.kind === 'text' && size && (
+                <>
+                  <label htmlFor={`${id}-text`} className="text-label-md text-on-surface-secondary">
+                    Text
+                  </label>
+                  <input
+                    id={`${id}-text`}
+                    type="text"
+                    autoComplete="off"
+                    maxLength={200}
+                    className="cdt-field w-56 max-w-full"
+                    value={current.text}
+                    onChange={(e) => {
+                      const text = e.target.value;
+                      const box = textBox(text, current.box, size);
+                      change(
+                        items.map((i) => (i.id === current.id ? { ...current, text, box } : i)),
+                      );
+                    }}
+                  />
+                  <BarSelect
+                    label="Color"
+                    value={current.color}
+                    onChange={(color) =>
+                      change(items.map((i) => (i.id === current.id ? { ...current, color } : i)))
+                    }
+                  >
+                    {Object.entries(PENS).map(([color, label]) => (
+                      <option key={color} value={color}>
+                        {label}
+                      </option>
+                    ))}
+                  </BarSelect>
+                </>
+              )}
+              {(view?.numPages ?? 0) > 1 && (
+                <ToolbarButton icon="content_copy" onClick={() => onEveryPage(current)}>
+                  Put on every page
+                </ToolbarButton>
+              )}
+              <ToolbarButton icon="delete" onClick={() => remove(current.id)}>
+                Remove
+              </ToolbarButton>
+            </span>
+          )}
+        </>
       }
     >
       {(open) => (

@@ -1176,3 +1176,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The H1, page title, search description and structured data stay as they are (founder: nothing may break for SEO or AEO).
 3. Below 640 px "Our picks" shows the first ten tools. The other ten stay in the page and in the list of all tools. The tabs show all their tools.
 
+## ADR-113 PDF, video and audio tools in the one-card layout — Accepted (delegated by the founder, 2026-12-28)
+
+**Context.** The founder asked for ADR-111 in every tool. PDF, video, GIF and audio tools still had an action bar above separate boxes, and their settings appeared or moved when a file arrived.
+
+**Decision.**
+
+1. `FileStudio.tsx` draws the card for 19 PDF tools (Images to PDF included), the four video tools, Video to GIF, GIF Compressor, Audio Cutter and Extract Audio from Video.
+2. One main button for each state: in the video tools it is first the action, then Cancel, then Download.
+3. Tools that need a page (Organize, Crop, Sign, Redact) show their buttons before a file is there, switched off with the reason.
+4. On phones the settings come before the pages. This differs from the image tools, where they follow the picture, because a list of pages can be very long.
+5. Names of controls, page texts and search data stay as they are.
+
+**Not changed yet.** HEIC to JPG, GIF Maker, the collage and join tools, and the image editors with boxes.

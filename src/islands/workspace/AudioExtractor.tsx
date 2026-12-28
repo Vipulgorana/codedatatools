@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { encodeWav, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
-import { buttonClass } from '../../components/ui/variants';
-import { Icon } from './Icon';
-import { ChooseButton, DropArea } from './ImageInput';
+import { FileStudio } from './FileStudio';
 import { saveBlob } from './imageCanvas';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import { Announcer, Message, ToolbarButton } from './parts';
 
 const MAX_BYTES = 300_000_000;
 
@@ -49,46 +47,53 @@ export function AudioExtractor({ name }: { name: string; sample: string; slug: s
   }
 
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+      isEmpty={!busy && !made}
+      actionsLabel="Video actions"
+      hint={{
+        icon: 'play_arrow',
+        title: 'Drop a video here',
+        text: 'MP4, MOV and WebM work where your browser can read them.',
+      }}
+      choose={{
+        label: 'Choose video',
+        accept: 'video/*,.mp4,.mov,.webm,.mkv',
+        onFiles: (files) => void open(files),
+      }}
+      onClear={() => {
+        setMade(undefined);
+        setError('');
+      }}
+      isBusy={busy}
+      progress={busy ? 'Reading the sound…' : ''}
+      headline={made?.name}
+      detail={made && `${showTime(made.length)}, ${formatFileSize(made.file.size)}`}
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={!made}
+          reason="the sound is being read"
+          onClick={() => made && saveBlob(made.file, made.name)}
+        >
+          Download WAV
+        </ToolbarButton>
+      }
+      messages={
+        <>
+          {error && <Message tone="error" role="alert" title={error} />}
+          <Announcer message={made ? 'The sound is ready.' : ''} />
+        </>
+      }
     >
-      <DropArea compact onFiles={(files) => void open(files)}>
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <ChooseButton
-            label="Choose video"
-            multiple={false}
-            accept="video/*,.mp4,.mov,.webm,.mkv"
-            onFiles={(files) => void open(files)}
-          />
-          <p className="text-body-sm text-on-surface-secondary">
-            Or drop a file here. MP4, MOV and WebM work where your browser can read them.
-          </p>
-        </div>
-      </DropArea>
-      {busy && <p className="text-body-sm text-on-surface">Reading the sound…</p>}
-      {error && <Message tone="error" role="alert" title={error} />}
       {made && (
-        <div className="flex flex-col items-start gap-sm">
-          <p className="text-body-sm break-all text-on-surface">
-            {made.name}, {showTime(made.length)}, {formatFileSize(made.file.size)}
-          </p>
+        <div className="flex flex-1 items-center p-md">
           {/* eslint-disable-next-line jsx-a11y-x/media-has-caption -- the visitor's own sound */}
           <audio controls src={made.url} className="w-full" aria-label={made.name} />
-          <button
-            type="button"
-            className={buttonClass('primary', 'md')}
-            onClick={() => saveBlob(made.file, made.name)}
-          >
-            <Icon name="download" size={18} />
-            Download WAV
-          </button>
         </div>
       )}
-      <Announcer message={made ? 'The sound is ready.' : ''} />
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+    </FileStudio>
   );
 }
