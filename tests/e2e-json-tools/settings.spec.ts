@@ -3,17 +3,35 @@ import { expect, test } from '../e2e/fixtures';
 import { switchSetting } from '../support/settings';
 import { startInTheme } from '../support/theme';
 
-/** Where a tool shows its options: ADR-111. CSV to JSON has six, JSON Formatter two. */
+/**
+ * Where a tool shows its options: ADR-111 and ADR-119. CSV to JSON has five, Base64 Decoder three,
+ * JSON Formatter two.
+ */
 
 const WIDE = { width: 1440, height: 900 };
 const LAPTOP = { width: 1100, height: 800 };
 const PHONE = { width: 390, height: 844 };
 
-test('the options sit in one row above the editors', async ({ page }) => {
+test('four or more options stand beside the editors', async ({ page }) => {
+  for (const size of [WIDE, LAPTOP]) {
+    await page.setViewportSize(size);
+    await page.goto('/csv-to-json');
+    const options = page.getByRole('group', { name: 'Options' });
+    await expect(options.getByLabel('Header row', { exact: true })).toBeChecked();
+    await expect(options.getByText('The first row holds')).toBeVisible();
+    const [panel, editors] = [
+      await options.boundingBox(),
+      await page.locator('[data-panels]').boundingBox(),
+    ];
+    expect(panel?.x ?? 0).toBeGreaterThanOrEqual((editors?.x ?? 0) + (editors?.width ?? 0) - 1);
+  }
+});
+
+test('up to three options sit in one row above the editors', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await page.goto('/csv-to-json');
+  await page.goto('/base64-decoder');
   const options = page.getByRole('group', { name: 'Options' });
-  await expect(options.getByLabel('Header row', { exact: true })).toBeChecked();
+  await expect(options.getByLabel('Detect URL-safe', { exact: true })).toBeChecked();
 
   const [bar, editors] = [
     await options.boundingBox(),
@@ -22,15 +40,13 @@ test('the options sit in one row above the editors', async ({ page }) => {
   expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual((editors?.y ?? 0) + 1);
 });
 
-test('a narrow laptop gets the options in a row, with an explanation on demand', async ({
-  page,
-}) => {
+test('an option in the row has its explanation on demand', async ({ page }) => {
   await page.setViewportSize(LAPTOP);
-  await page.goto('/csv-to-json');
-  await expect(page.getByLabel('Header row', { exact: true })).toBeVisible();
+  await page.goto('/base64-decoder');
+  await expect(page.getByLabel('Detect URL-safe', { exact: true })).toBeVisible();
 
-  const about = page.getByRole('button', { name: 'About Header row' });
-  const tip = page.getByRole('tooltip').filter({ hasText: 'The first row holds' });
+  const about = page.getByRole('button', { name: 'About Detect URL-safe' });
+  const tip = page.getByRole('tooltip');
   await about.focus();
   await expect(tip).toBeVisible();
   await page.keyboard.press('Escape');
@@ -56,9 +72,8 @@ for (const [name, size] of Object.entries({ WIDE, LAPTOP, PHONE }))
     if (name === 'PHONE') await open.click();
     await reset.click();
     await expect(page.getByLabel('Header row', { exact: true })).toBeChecked();
-    // With nothing left to reset, the button goes away. The phone's sheet keeps it, switched off.
-    if (name === 'PHONE') await expect(reset).toHaveAttribute('aria-disabled', 'true');
-    else await expect(reset).toHaveCount(0);
+    // With nothing left to reset, the panel and the phone's sheet keep the button, switched off.
+    await expect(reset).toHaveAttribute('aria-disabled', 'true');
     if (name === 'PHONE') await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.locator('[data-panel=input] .cm-content')).toContainText('Lovelace');
   });
