@@ -25,6 +25,7 @@ export default {
     'word-counter',
     'html-entity-encoder',
     'lorem-ipsum-generator',
+    'fancy-text-generator',
   ],
   featured: false,
   status: 'published',

@@ -50,7 +50,7 @@ faq:
   - question: What is the difference between hex to text and hex to ASCII?
     answer: For the bytes 00 to 7F there is none, because UTF-8 and ASCII are the same there. ASCII has no meaning for higher bytes, and this tool reads them as UTF-8.
   - question: Can I convert a hex number to decimal here?
-    answer: No. The digits are treated as bytes of text. The hex number 41 is 65 in decimal, but as text it is the letter A.
+    answer: Not on this page, which reads the digits as bytes of text. The hex number 41 is 65 in decimal, but as text it is the letter A. For the number, use Number Base Converter.
   - question: Why do I see an error for text from an old Windows program?
     answer: It may use a one-byte encoding such as Windows-1252, where é is the single byte E9. In UTF-8 that byte must be followed by others. Replacing invalid bytes shows the rest of the text.
   - question: Should I use hex or Base64 to send binary data as text?
@@ -61,6 +61,35 @@ review:
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
 ---
+
+## Hex to plain text by hand
+
+The first digit counts sixteens and the second counts ones. `48` is 4 × 16 + 8 = 72, and character number 72 is H. These ranges cover most English text:
+
+| Hex | Characters |
+| --- | --- |
+| `20` | Space |
+| `30` to `39` | 0 to 9 |
+| `41` to `5A` | A to Z |
+| `61` to `7A` | a to z |
+| `0A` | Line break |
+
+A small letter is always hex 20 higher than its capital, so `41` is A and `61` is a. The [ASCII Table](/ascii-table) has all 128. Letters with an accent and emoji take two to four bytes in UTF-8, so they can't be looked up one byte at a time.
+
+## Hex to text in a script
+
+Each of these gives `Hello`:
+
+<pre tabindex="0"><code># Python
+bytes.fromhex('48656c6c6f').decode('utf-8')
+
+// Node.js
+Buffer.from('48656c6c6f', 'hex').toString('utf8')
+
+# Linux and macOS
+echo 48656c6c6f | xxd -r -p</code></pre>
+
+Python also accepts spaces between the bytes. Node.js doesn't: it stops at the first character that is not a hex digit and returns what it has so far, without an error.
 
 ## Finding hidden characters
 

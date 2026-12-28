@@ -19,7 +19,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['organize-pdf', 'split-pdf', 'merge-pdf', 'pdf-pages-per-sheet'],
+  relatedToolIds: ['organize-pdf', 'split-pdf', 'merge-pdf', 'pdf-pages-per-sheet', 'crop-pdf'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

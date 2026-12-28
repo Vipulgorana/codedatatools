@@ -53,9 +53,9 @@ review:
   date: 2026-12-24
 ---
 
-## What Light and Strong look like
+## What Best looking and Smallest look like
 
-This is the middle of a photo of 600 × 400 pixels, cut out after compressing. The full file went from 188 KB to 57 KB with Light and to 27 KB with Strong. Look at the bubbles in the coffee and the edge of the cup:
+This is the middle of a photo of 600 × 400 pixels, cut out after compressing. The full file went from 188 KB to 57 KB with Best looking and to 27 KB with Smallest. Look at the bubbles in the coffee and the edge of the cup:
 
 <div class="cdt-pictures">
   <figure>
@@ -64,11 +64,11 @@ This is the middle of a photo of 600 × 400 pixels, cut out after compressing. T
   </figure>
   <figure>
     <img src="/examples/compress-light.webp" width="220" height="150" alt="The same close-up after light compression, hardly different" loading="lazy" decoding="async" />
-    <figcaption>Light: 57 KB</figcaption>
+    <figcaption>Best looking: 57 KB</figcaption>
   </figure>
   <figure>
     <img src="/examples/compress-strong.webp" width="220" height="150" alt="The same close-up after strong compression, with smoother coffee and rougher edges" loading="lazy" decoding="async" />
-    <figcaption>Strong: 27 KB</figcaption>
+    <figcaption>Smallest: 27 KB</figcaption>
   </figure>
 </div>
 
@@ -87,7 +87,7 @@ If an image takes up many megabytes, check the format first. It's often a photo 
 
 ## Image compression troubleshooting
 
-**The sky or a gradient has stripes.** There are too few colors, or the quality is too low. Choose Light, or save a PNG photo as JPEG.
+**The sky or a gradient has stripes.** There are too few colors, or the quality is too low. Choose Best looking, or save a PNG photo as JPEG.
 
 **Text has gray smudges around it.** JPEG does that. Keep screenshots in PNG.
 

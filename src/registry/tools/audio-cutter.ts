@@ -7,7 +7,7 @@ export default {
   name: 'Audio Cutter',
   icon: 'content_cut',
   shortDescription: 'Cut a part out of an audio file and save it as WAV.',
-  primaryCategory: 'generator-tools',
+  primaryCategory: 'video-tools',
   secondaryCategories: [],
   aliases: ['audio trimmer', 'mp3 cutter', 'cut audio online', 'ringtone cutter', 'trim audio'],
   template: 'form-convert',

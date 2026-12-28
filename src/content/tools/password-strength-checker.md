@@ -28,7 +28,7 @@ faq:
   - question: "Is a strong rating a promise?"
     answer: "No. A password that leaked before is unsafe however long it is, and this tool has only a short list of common words."
   - question: "How is the guessing time worked out?"
-    answer: "It assumes ten thousand million guesses a second against a stolen fast hash. Slow password hashes make guessing take far longer."
+    answer: "It assumes 10 billion guesses a second against a stolen fast hash. Slow password hashes make guessing take far longer."
 relatedGuideIds: [password-length]
 review:
   status: approved

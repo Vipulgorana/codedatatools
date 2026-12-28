@@ -59,8 +59,8 @@ faq:
     answer: "No. The new files hold the values only."
   - question: "Do formulas survive the split?"
     answer: "You get the result saved with the file."
-  - question: "Where does the workbook go while it is split?"
-    answer: "No. It is split in your browser."
+  - question: "Is my workbook uploaded to split it?"
+    answer: "No. The page opens it and writes the parts in your browser."
 relatedGuideIds: [csv-too-large-for-excel]
 review:
   status: approved

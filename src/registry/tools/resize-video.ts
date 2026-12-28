@@ -7,7 +7,7 @@ export default {
   name: 'Resize Video',
   icon: 'photo_size_select_large',
   shortDescription: 'Make the picture of a video smaller, keeping its shape.',
-  primaryCategory: 'generator-tools',
+  primaryCategory: 'video-tools',
   secondaryCategories: [],
   aliases: ['change video resolution', 'downscale video', '1080p to 720p', 'video resizer'],
   template: 'form-convert',

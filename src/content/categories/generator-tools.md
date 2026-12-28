@@ -9,6 +9,8 @@ heading: Which generator should you use?
 | A password for an account | [Password Generator](/password-generator) | Can require upper case, lower case, digits and symbols |
 | An API key or test token | [Random String Generator](/random-string-generator) | Hex, URL-safe or your own characters |
 | A link, a Wi-Fi login or a contact that phones can scan | [QR Code Generator](/qr-code-generator) | PNG or SVG, and the code never expires |
+| A code for a product label | [Barcode Generator](/barcode-generator) | EAN, UPC and Code 128, with the check digit |
+| Numbers for a raffle or a game | [Random Number Generator](/random-number-generator) | Fair draws, with or without repeats |
 | Text to fill a page layout | [Lorem Ipsum Generator](/lorem-ipsum-generator) | Counts paragraphs, sentences or words |
 
 If the same input must always give the same result, you do not want a random value. The [Hash Generator](/hash-generator) does that.

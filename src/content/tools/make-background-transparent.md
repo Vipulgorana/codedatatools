@@ -8,7 +8,7 @@ showExampleSizes: false
 definition: |-
   A logo on a white box looks wrong on a colored page. This tool makes that one color see-through and saves the result as a PNG.
   
-  It works by color, not by recognising what is in the picture. A plain background goes cleanly. A street or a room behind a person does not.
+  It works by color, not by recognizing what is in the picture. A plain background goes cleanly. A street or a room behind a person does not.
 steps:
   - Choose, drop or paste an image with a plain background.
   - Leave Color to remove on the corner color, or pick the color yourself.
@@ -30,7 +30,7 @@ examples:
     input: |-
       color=#f3f4f6
       tolerance=18
-    shown: Light grey paper, Similar shades 18%
+    shown: Light gray paper, Similar shades 18%
 options:
   - name: Color to remove
     description: The color in the corners, white, black, green screen, or a hex code of your own.
@@ -47,7 +47,7 @@ errorReference:
     description: No area of the picture has the chosen color.
 faq:
   - question: Can it cut a person out of a photo?
-    answer: No. That needs a model that recognises people. This tool only removes a color.
+    answer: No. That needs a model that recognizes people. This tool only removes a color.
   - question: Why did the white in my logo stay?
     answer: It is enclosed by the design. Turn on Also inside the subject to remove it too.
   - question: Why is there a light rim around the edge?

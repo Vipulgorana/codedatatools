@@ -63,4 +63,23 @@ describe('category advice', () => {
     ])
       expect(toImage(`"${start}"`, undefined, ctx).output).toContain(label);
   });
+
+  it('names the bytes and text in the encoding table correctly', () => {
+    const text = body('encoding-tools');
+    const shown = [
+      Buffer.from('Hello').toString('base64'),
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString('base64').slice(0, 11),
+      Buffer.from('%PDF-').toString('base64').slice(0, 7),
+      encodeURIComponent('fish & chips'),
+      [...Buffer.from('Hello')].map((b) => b.toString(16).toUpperCase()).join(' '),
+      [...Buffer.from('Hi')].map((b) => b.toString(2).padStart(8, '0')).join(' '),
+    ];
+    for (const value of shown) expect(text).toContain(`\`${value}\``);
+  });
+
+  it('gives an ID that JavaScript does round', () => {
+    const id = '7205759403792793601';
+    expect(body('json-tools')).toContain(id);
+    expect(String(JSON.parse(id))).not.toBe(id);
+  });
 });

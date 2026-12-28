@@ -8,6 +8,9 @@ heading: Which text tool fits the job?
 | Turn column names into JavaScript or Python names | [Case Converter](/case-converter) |
 | See what changed between two versions of a text | [Text Diff](/text-diff) |
 | Read a Markdown file with its formatting | [Markdown Viewer](/markdown-viewer) |
+| Remove lines that appear twice | [Remove Duplicate Lines](/remove-duplicate-lines) |
+| Find out why two equal texts don't match | [Invisible Character Detector](/invisible-character-detector) |
+| Write a name in letters that look different | [Fancy Text Generator](/fancy-text-generator) |
 | Find every part of a text that follows a pattern | [Regex Tester](/regex-tester) |
 
 ## When a text tool is the wrong choice

@@ -7,6 +7,10 @@ heading: Which converter do you need?
 | A CSV export | A workbook for a colleague, with nothing damaged | [CSV to Excel](/csv-to-excel) |
 | An .xlsx file | Text that a program or a database can import | [Excel to CSV](/excel-to-csv) |
 | A CSV export | Data for an API or a script | [CSV to JSON](/csv-to-json) |
+| A file you only want to look at | A table to sort and filter | [CSV Viewer](/csv-viewer) |
+| Rows for a database | `INSERT` statements | [CSV to SQL](/csv-to-sql) |
+| A table for a README | Markdown | [CSV to Markdown Table](/csv-to-markdown) |
+| A file with too many rows | Several smaller ones | [CSV Splitter](/csv-splitter) or [Excel Splitter](/excel-splitter) |
 | JSON from an API | Rows for a spreadsheet | [JSON to CSV](/json-to-csv) |
 
 ## Why double-clicking a CSV is risky

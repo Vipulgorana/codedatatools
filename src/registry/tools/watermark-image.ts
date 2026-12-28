@@ -25,6 +25,7 @@ export default {
     'image-compressor',
     'round-image-corners',
     'meme-maker',
+    'rotate-image',
   ],
   featured: false,
   status: 'published',

@@ -19,6 +19,7 @@ export default {
     'base64-encoder',
     'html-entity-encoder',
     'caesar-cipher',
+    'hex-calculator',
   ],
   featured: false,
   status: 'published',

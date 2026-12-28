@@ -59,7 +59,7 @@ A JavaScript number is a 64-bit floating point value with 53 bits for the digits
 | `7203685477580712345` | `7203685477580712000` |
 | `7203685477580712346` | `7203685477580712000` |
 
-The last two rows are the dangerous case. Two neighbouring IDs become the same number, so a program can load or change the wrong record. With 19 digits, the exact values are at least 128 apart.
+The last two rows are the dangerous case. Two neighboring IDs become the same number, so a program can load or change the wrong record. With 19 digits, the exact values are at least 128 apart.
 
 The standard knows about this. RFC 8259 says that programs agree on whole numbers only between −(2<sup>53</sup>) + 1 and 2<sup>53</sup> − 1.
 

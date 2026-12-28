@@ -12,6 +12,7 @@ heading: Which PDF tool do you need?
 | Get under the size limit of a form | [Compress PDF](/compress-pdf) |
 | Show a page where PDFs don't open | [PDF to JPG](/pdf-to-jpg) |
 | Turn photos or scans into a PDF | [Images to PDF](/images-to-pdf) |
+| Turn plain text or a README into a PDF | [Text to PDF](/text-to-pdf) or [Markdown to PDF](/markdown-to-pdf) |
 | Get the photos out of a brochure | [Extract Images from PDF](/extract-images-from-pdf) |
 | Copy the text, or a table with its columns | [PDF to Text](/pdf-to-text) |
 | Number the pages of a report | [Add Page Numbers to PDF](/add-page-numbers-to-pdf) |

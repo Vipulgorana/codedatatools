@@ -46,7 +46,7 @@ errorReference:
     description: The text contains half of a character pair, usually from an emoji that was cut in two.
 faq:
   - question: How large should I print it?
-    answer: 'About a tenth of the distance it is scanned from. A code on a table is fine at 2 to 3 cm. A poster read from two metres away needs about 20 cm.'
+    answer: 'About a tenth of the distance it is scanned from. A code on a table is fine at 2 to 3 cm. A poster read from two meters away needs about 20 cm.'
   - question: Can I change the link after printing?
     answer: 'No, the link is part of the picture. If it may change, put an address of your own in the code, such as example.com/menu, and redirect that page later.'
   - question: How much text fits?
@@ -78,4 +78,4 @@ An SVG has no pixels. It stays sharp on a business card and on a banner, and pri
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 
-The code is drawn on your device, and the link, password or contact is not sent to our servers. The largest QR code has 177 squares on each side. This page doesn't make dynamic codes, count scans or read codes from a picture.
+The code is drawn on your device, and the link, password or contact is not sent to our servers. The largest QR code has 177 squares on each side. This page doesn't make dynamic codes or count scans. To read a code from a picture, use the [QR Code Scanner](/qr-code-scanner).

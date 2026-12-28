@@ -187,6 +187,19 @@ export const categories = [
     },
   },
   {
+    id: 'video-tools',
+    name: 'Video Tools',
+    icon: 'play_arrow',
+    intro:
+      'Get a video under a size limit, cut out the part you need, or save only its sound. The file stays on your device.',
+    shortDescription: 'Compress, trim, resize and mute videos, and cut audio.',
+    seo: {
+      title: 'Video Tools: Compress, Trim, Resize',
+      description:
+        'Compress a video to a size in MB, trim or resize it, take the sound out or save it as WAV, and turn a clip into a GIF. Nothing is uploaded.',
+    },
+  },
+  {
     id: 'generator-tools',
     name: 'Generators',
     icon: 'casino',

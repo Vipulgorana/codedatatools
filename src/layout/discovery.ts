@@ -43,6 +43,7 @@ export const HOME_PICKS: readonly (readonly [id: string, line: string])[] = [
 export const HOME_TABS: readonly { label: string; categories: readonly string[] }[] = [
   { label: 'PDF', categories: ['pdf-tools'] },
   { label: 'Images', categories: ['image-tools'] },
+  { label: 'Video', categories: ['video-tools'] },
   { label: 'JSON', categories: ['json-tools'] },
   { label: 'CSV and charts', categories: ['csv-tools', 'chart-tools'] },
   { label: 'Text', categories: ['text-tools'] },

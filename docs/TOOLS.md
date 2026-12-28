@@ -184,6 +184,9 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 
 Images to PDF is a second member of this category.
 
+### Video Tools (`/video-tools`)
+Compress Video, Trim Video, Resize Video, Mute Video, Extract Audio from Video and Audio Cutter (ADR-110, ADR-114). Video to GIF is a second member of this category.
+
 ### Generators (`/generator-tools`)
 | UUID Generator | generate | S | `crypto.randomUUID` (v4); in-house v7 (RFC 9562) | Bulk count limit; v7 monotonicity within a batch |
 | Password Generator | generate | S | `crypto.getRandomValues` + rejection sampling | No modulo bias; entropy shown as computed bits; never `Math.random`; nothing stored |

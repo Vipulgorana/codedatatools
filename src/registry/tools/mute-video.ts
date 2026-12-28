@@ -7,7 +7,7 @@ export default {
   name: 'Mute Video',
   icon: 'stop_circle',
   shortDescription: 'Make a copy of a video without its sound.',
-  primaryCategory: 'generator-tools',
+  primaryCategory: 'video-tools',
   secondaryCategories: [],
   aliases: ['remove audio from video', 'silent video', 'remove sound from video', 'video mute'],
   template: 'form-convert',

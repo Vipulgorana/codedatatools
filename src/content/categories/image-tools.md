@@ -5,6 +5,7 @@ heading: Which image tool do you need?
 | You want to | Use |
 | --- | --- |
 | Open a WebP or AVIF file in a program that refuses it | [Image Converter](/image-converter) |
+| Open iPhone photos on any computer | [HEIC to JPG](/heic-to-jpg) |
 | Get a photo under a limit such as 200 KB | [Image Compressor](/image-compressor) |
 | Get an exact width and height | [Image Resizer](/image-resizer) |
 | Turn a photo or straighten a horizon | [Rotate Image](/rotate-image) |
@@ -16,9 +17,15 @@ heading: Which image tool do you need?
 | Cut out part of a picture | [Crop Image](/crop-image) |
 | Hide a face, a name or a number | [Blur Image](/blur-image) |
 | See where a photo was taken, and remove it | [Image Metadata Remover](/remove-image-metadata) |
+| Make the white around a logo see-through | [Transparent Background Maker](/make-background-transparent) |
+| Print photos for a passport or visa | [Passport Photo Maker](/passport-photo-maker) |
 | Put two screenshots in one picture | [Merge Images](/merge-images) |
 | Cut a picture into a grid | [Split Image](/split-image) |
+| Arrange holiday photos on one page | [Collage Maker](/collage-maker) |
+| Find the height that fits a new width | [Aspect Ratio Calculator](/aspect-ratio-calculator) |
 | Make an animation from pictures | [GIF Maker](/gif-maker) |
+| Make an animation from a video | [Video to GIF](/video-to-gif) |
+| Put a caption on a picture | [Meme Maker](/meme-maker) |
 | Send several photos or scans as one file | [Images to PDF](/images-to-pdf) |
 | Know the hex code of a color in a screenshot | [Image Color Picker](/image-color-picker) |
 | Turn a drawing into pixels | [SVG to PNG](/svg-to-png) |

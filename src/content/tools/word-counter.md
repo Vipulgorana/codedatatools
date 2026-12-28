@@ -21,8 +21,8 @@ examples:
       the café on our street closes in March 😢. The owner is looking for someone who wants to keep the café open. Do you know anyone? Please tell the owner, or leave a note at the café.
     note: 'Café is the word used most. Each é takes two bytes and the emoji takes four, so there are more bytes than characters.'
   - title: One English sentence
-    input: 'Fast, browser-local word counting without external network requests.'
-    note: 'Hyphenated browser-local counts as two words here. Some editors count it as one.'
+    input: 'The ferry leaves at 7:40, so please be at the well-lit pier by 7:15.'
+    note: 'The hyphenated well-lit counts as two words here. Some editors count it as one.'
 options:
   - name: Update as you type
     description: Counts again after you stop typing.

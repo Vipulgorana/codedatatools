@@ -56,7 +56,7 @@ errorReference:
   - code: YAML_TAB_INDENT
     description: 'A line is indented with a tab. YAML allows only spaces there.'
   - code: YAML_BAD_INDENT
-    description: 'A line starts further right than its neighbours, although nothing before it opens a new level.'
+    description: 'A line starts further right than its neighbors, although nothing before it opens a new level.'
   - code: YAML_UNCLOSED_STRING
     description: 'A quoted value never ends, or continues on a line that is not indented enough.'
   - code: YAML_UNCLOSED_FLOW
@@ -101,7 +101,7 @@ faq:
   - question: Which YAML version does it use?
     answer: 'YAML 1.2, the current version. Many programs still follow parts of YAML 1.1, so the validator warns where the two versions give a different value.'
   - question: Why is there no warning about the on key in my workflow?
-    answer: 'GitHub Actions uses on as the name of its trigger and reads it as text. The validator recognises such a file by its top-level jobs key.'
+    answer: 'GitHub Actions uses on as the name of its trigger and reads it as text. The validator recognizes such a file by its top-level jobs key.'
   - question: Is a repeated key an error?
     answer: 'By the specification, yes. Because many programs accept such files and silently drop one value, the validator reports it as a warning and still checks the rest of the file.'
   - question: How is this different from the YAML formatter?

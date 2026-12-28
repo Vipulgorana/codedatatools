@@ -37,7 +37,7 @@ test('a tab shows its tools in place, and coming back keeps it', async ({ page }
 test('every tab has pictures, no axe findings and no sideways scrolling', async ({ page }) => {
   await page.goto('/');
   const names = await page.locator('[data-home-tab]').allInnerTexts();
-  expect(names).toHaveLength(10);
+  expect(names).toHaveLength(11);
   for (const name of names) {
     await tab(page, name.trim()).click();
     await expect(tab(page, name.trim())).toHaveAttribute('aria-current', 'true');

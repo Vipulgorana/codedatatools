@@ -55,6 +55,19 @@ review:
   date: 2026-12-16
 ---
 
+## What each character becomes
+
+| In your text | In the JSON string |
+| --- | --- |
+| `"` | `\"` |
+| `\` | `\\` |
+| Line break | `\n` |
+| Tab | `\t` |
+| Carriage return | `\r` |
+| Other control characters | `\u` and four digits, such as `\u0001` |
+
+Everything else can stay, including `'`, `/`, accented letters and emoji.
+
 ## Putting the result into a file
 
 With the default settings, paste between the quotes of an existing value:
@@ -66,6 +79,21 @@ With **Wrap in double quotes**, paste directly after the colon. Doing both gives
 To avoid the `\n` marks in a long query, put it on one line with the [SQL Minifier](/sql-minifier) before you escape it.
 
 Escaping does not make text safe to run. A query that is escaped for JSON can still carry an SQL injection when your program executes it.
+
+## Escaping text in your own code
+
+Don't replace the characters one by one. Every language has a function that does it and adds the outer quotes:
+
+<pre tabindex="0"><code>// JavaScript
+JSON.stringify(text)
+
+# Python
+json.dumps(text, ensure_ascii=False)
+
+# Command line, for a whole file
+jq -Rs . notes.txt</code></pre>
+
+Better still, build the object and convert it as a whole, as in `JSON.stringify({ query: text })`. Then no quote can be forgotten.
 
 ## Escape troubleshooting
 
