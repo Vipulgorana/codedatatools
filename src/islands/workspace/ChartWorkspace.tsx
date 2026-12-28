@@ -136,7 +136,6 @@ function ChartView({
   ].join('. ');
   return (
     <div className="flex flex-col gap-md">
-      <FigureActions figure={data} ready={!settings.stale} />
       <div
         role="region"
         aria-label="Chart"
@@ -147,6 +146,10 @@ function ChartView({
       >
         <FigureCanvas figure={data} label={text} />
       </div>
+      <p className="text-body-sm text-on-surface-secondary sm:hidden">
+        Swipe sideways to see the whole chart.
+      </p>
+      <FigureActions figure={data} ready={!settings.stale} />
       <Columns data={data} settings={settings} pie={type === 'pie'} scatter={type === 'scatter'} />
       <details className="rounded-sm border border-border" data-chart-table>
         <summary className="min-h-control cursor-pointer px-md py-sm text-label-md">

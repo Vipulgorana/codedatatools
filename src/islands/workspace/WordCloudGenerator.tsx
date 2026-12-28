@@ -15,18 +15,18 @@ function CloudView({ data, settings }: { data: CloudResult; settings: ViewSettin
   const rows = data.words.slice(0, ROWS);
   return (
     <div className="flex flex-col gap-md">
-      <div className="flex flex-wrap items-center gap-sm">
-        <FigureActions figure={data} ready={!settings.stale} />
-        <ToolbarButton icon="shuffle" onClick={() => settings.change({ seed: seed + 1 })}>
-          New arrangement
-        </ToolbarButton>
-      </div>
       <div className="overflow-hidden rounded-sm border border-border bg-image-checker">
         <FigureCanvas
           figure={data}
           fluid
           label={`Word cloud of ${data.shown} words. The list below has the words and their counts.`}
         />
+      </div>
+      <div className="flex flex-wrap items-center gap-sm">
+        <FigureActions figure={data} ready={!settings.stale} />
+        <ToolbarButton icon="shuffle" onClick={() => settings.change({ seed: seed + 1 })}>
+          New arrangement
+        </ToolbarButton>
       </div>
       <div className="flex flex-col gap-sm" data-cloud-words>
         <div className="flex flex-wrap items-center justify-between gap-sm">

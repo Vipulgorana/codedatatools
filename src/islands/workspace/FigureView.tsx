@@ -140,7 +140,7 @@ export function FigureCanvas({
   return (
     <div
       ref={box}
-      className={`relative ${zoom ? 'w-max' : fluid ? '' : 'min-w-[34rem]'}`}
+      className={`relative ${zoom ? 'w-max' : fluid ? '' : 'max-lg:min-w-[34rem]'}`}
       onPointerLeave={() => setOver(null)}
     >
       <svg
@@ -148,7 +148,10 @@ export function FigureCanvas({
         role={onPress ? 'group' : 'img'}
         aria-label={label}
         fontFamily="Arial, Helvetica, sans-serif"
-        className={zoom ? 'block max-w-none' : 'block h-auto w-full'}
+        // On a wide screen the drawing is no taller than what shows without scrolling.
+        className={
+          zoom ? 'block max-w-none' : 'block h-auto w-full lg:max-h-[max(240px,calc(100dvh-400px))]'
+        }
         {...(zoom && { width: width * zoom, height: height * zoom })}
         onPointerMove={follow}
         onPointerDown={follow}

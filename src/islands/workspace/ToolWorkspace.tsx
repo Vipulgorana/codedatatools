@@ -45,6 +45,7 @@ import {
 } from './parts';
 import {
   OptionsBar,
+  OptionsPanel,
   ResetOptions,
   SettingsSheet,
   type CheckboxOption,
@@ -217,6 +218,9 @@ function firstOptions(config: WorkspaceConfig): Record<string, boolean | string>
 
 const toolIdOf = (config: WorkspaceConfig) => config.autoPreferenceKey?.replace('cdt:ws:', '');
 
+/** From this many settings on, a wide screen shows them beside the editors. */
+const PANEL_FROM = 4;
+
 export function ToolWorkspace<O>({
   config,
   createWorker,
@@ -267,7 +271,10 @@ export function ToolWorkspace<O>({
   const [wrapInput, setWrapInput] = useState(config.wrapInput ?? false);
   const [wrapOutput, setWrapOutput] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const [split, setSplit] = useState(config.split ?? 50);
+  // Beside a settings column the two panes share what is left, or the input's buttons wrap.
+  const [split, setSplit] = useState(() =>
+    config.options.length >= PANEL_FROM ? Math.max(config.split ?? 50, 50) : (config.split ?? 50),
+  );
   const [inputAway, setInputAway] = useState(false);
   const [tab, setTab] = useState<PanelId>('input');
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
@@ -519,7 +526,7 @@ export function ToolWorkspace<O>({
   const editorHeight = expanded
     ? 'h-[min(85dvh,1000px)]'
     : config.tall
-      ? 'h-[min(70dvh,560px)] lg:h-[620px]'
+      ? 'h-[min(70dvh,560px)] lg:h-[clamp(320px,100dvh-340px,760px)]'
       : 'cdt-editor-h';
   const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
@@ -548,7 +555,9 @@ export function ToolWorkspace<O>({
       </ToolbarButton>
     </>
   );
-  const hasBar = hasOptions && isDesktop;
+  // Many settings would stretch over several loose rows, so they get a column of their own (ADR-119).
+  const hasPanel = isDesktop && config.options.length >= PANEL_FROM;
+  const hasBar = hasOptions && isDesktop && !hasPanel;
   const changed = config.options.some((o) => optionValues[o.id] !== o.default);
   const inputButtons = (
     <>
@@ -871,7 +880,7 @@ export function ToolWorkspace<O>({
               hidden={isDesktop && inputAway}
             >
               <div className={toolbar}>
-                <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden">
+                <span className="min-w-0 flex-1 basis-14 truncate text-label-md text-on-surface max-lg:hidden @max-md:sr-only">
                   {config.inputLabel}
                 </span>
                 {inputButtons}
@@ -1260,6 +1269,16 @@ export function ToolWorkspace<O>({
               </div>
             </div>
           </div>
+          {hasPanel && (
+            <OptionsPanel
+              {...optionProps}
+              fitEditors
+              onReset={() => {
+                resetOptions();
+                focusMainAction(); // the button goes away
+              }}
+            />
+          )}
         </div>
 
         {/* A result turns the bar into a strip that is hard to miss (ADR-117). */}
