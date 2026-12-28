@@ -96,7 +96,12 @@ export function useRevealResult(
     if (!ready || !asked.current || !element) return;
     asked.current = false;
     if (element.getBoundingClientRect().top < window.innerHeight * 0.4) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    // Right up to the header: a strip of the controls left showing below it would be a target too
+    // small to press. `scrollIntoView` would add the page's own scroll padding.
+    const header = document.querySelector('header');
+    const covered =
+      header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    const top = element.getBoundingClientRect().top - covered;
+    window.scrollBy({ top, behavior: 'instant' });
   }, [target, asked, ready]);
 }

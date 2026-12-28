@@ -712,7 +712,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
 
         {summary && (
           <div
-            className="flex scroll-mt-20 flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
+            className="flex flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
             data-diff-results
             ref={resultsRef}
           >

@@ -548,7 +548,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
         {diffData && (
           <div
-            className="flex scroll-mt-20 flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
+            className="flex flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
             data-diff-results
             ref={resultsRef}
           >
