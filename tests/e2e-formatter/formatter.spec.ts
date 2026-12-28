@@ -18,7 +18,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   const response = await page.goto('/json-formatter');
   expect(response?.status()).toBe(200);
   expect(response?.headers()['content-security-policy']).toContain("style-src 'self'");
-  await expect(page).toHaveTitle('JSON Formatter Online – Beautify JSON | CodeDataTools');
+  await expect(page).toHaveTitle('JSON Formatter Online – Beautify JSON | Code Data Tools');
   await expect(page.locator('meta[name=description]')).toHaveAttribute(
     'content',
     /Format JSON with 2 spaces, 4 spaces or tabs/,

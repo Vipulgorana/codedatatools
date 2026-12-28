@@ -247,7 +247,7 @@ export const categories = [
     shortDescription:
       'Test regular expressions, convert timestamps and curl commands, calculate subnets and hashes.',
     seo: {
-      title: 'Developer Utilities: Regex, Cron, Epoch Time',
+      title: 'Developer Utilities: Regex, Cron, Epoch',
       description:
         'Test a regular expression, convert Unix timestamps and number bases, turn curl into code, and work out a cron schedule, a subnet or a chmod number.',
     },

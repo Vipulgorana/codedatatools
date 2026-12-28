@@ -64,9 +64,9 @@ describe('Prompt 13E — complete JSON category cross-tool audit', () => {
         env: 'production',
       });
       expect(
-        seoMeta.title.includes('CodeDataTools')
+        seoMeta.title.includes('Code Data Tools')
           ? seoMeta.title.length
-          : `${seoMeta.title} | CodeDataTools`.length,
+          : `${seoMeta.title} | Code Data Tools`.length,
         tool.id,
       ).toBeLessThanOrEqual(65);
       expect(seoMeta.description.length, tool.id).toBeLessThanOrEqual(170);

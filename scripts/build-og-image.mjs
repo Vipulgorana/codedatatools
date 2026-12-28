@@ -87,7 +87,7 @@ const CAPTURES = {
     input:
       '{"order":1042,"customer":{"name":"Ada","city":"London"},"items":["keyboard","mouse"],"paid":true}',
     run: 'Format JSON',
-    result: 'Formatted output',
+    result: 'Formatted JSON',
   },
   'csv-tools': {
     tool: 'csv-to-excel',
@@ -102,7 +102,7 @@ const CAPTURES = {
     result: 'Chart',
     narrow: 600,
   },
-  'xml-tools': { tool: 'xml-formatter', run: 'Format XML', result: 'Formatted output' },
+  'xml-tools': { tool: 'xml-formatter', run: 'Format XML', result: 'Formatted XML' },
   'sql-tools': {
     tool: 'sql-formatter',
     input:
@@ -114,7 +114,7 @@ const CAPTURES = {
     tool: 'jwt-decoder',
     input: jwt({ alg: 'HS256', typ: 'JWT' }, { sub: 'user-42', name: 'Ada', role: 'editor' }),
     run: 'Decode JWT',
-    result: 'Decoded Token',
+    result: 'Decoded token',
   },
   'html-tools': {
     tool: 'html-formatter',
