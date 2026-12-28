@@ -198,7 +198,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
       headline={!made ? source?.name : saved >= 5 ? `${saved}% smaller` : 'Ready'}
       detail={
         busy ? (
-          <progress value={share} max={1} className="w-full" aria-label="Making the video" />
+          <progress value={share} max={1} className="w-full accent-primary" aria-label="Making the video" />
         ) : made ? (
           `${made.name}, ${formatFileSize(made.file.size)}`
         ) : (
@@ -211,6 +211,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
           <button
             key="cancel"
             type="button"
+            data-quiet
             className={buttonClass('secondary', 'sm')}
             onClick={() => run.current?.abort()}
           >

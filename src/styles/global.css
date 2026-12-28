@@ -647,6 +647,11 @@ body:has(.cdt-sheet[open]) {
 .cdt-studio-main > button:hover {
   background-color: var(--cdt-primary-hover);
 }
+.cdt-studio-main > button[data-quiet] {
+  border-color: var(--cdt-border-strong);
+  background-color: var(--cdt-surface);
+  color: var(--cdt-on-surface);
+}
 .cdt-studio-main > button[aria-disabled='true'] {
   opacity: 0.55;
 }
