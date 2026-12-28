@@ -1,6 +1,6 @@
 ---
 headings:
-  definition: A line graph with an honest time axis
+  definition: A line graph that keeps gaps between dates
   steps: How to make a line graph
   examples: Line graphs you can try
   options: Line settings

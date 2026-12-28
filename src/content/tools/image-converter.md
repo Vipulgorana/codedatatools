@@ -75,7 +75,7 @@ review:
 
 ## Image conversion troubleshooting
 
-**An iPhone photo is refused.** It's a HEIC file, which most browsers can't open. In the Photos app, copy the picture and paste it here, or export it as JPEG first.
+**An iPhone photo is refused.** It's a HEIC file, which most browsers can't open. [HEIC to JPG](/heic-to-jpg) turns it into a JPEG or PNG.
 
 **WebP is missing from the list.** Safari can show WebP but not write it. Use Chrome, Edge or Firefox for that direction.
 

@@ -563,6 +563,7 @@ export const claims: readonly Claim[] = [
   { tool: 'binary-translator', input: '01000001', output: 'A' },
   // hex-to-text
   { tool: 'hex-to-text', input: '5A 6F C3 AB', quoted: false, output: 'Zoë' },
+  { tool: 'hex-to-text', input: '48656c6c6f', output: 'Hello' },
   { tool: 'hex-to-text', input: '%48%69', code: 'BYTES_INVALID_DIGIT' },
   // hash-generator
   { tool: 'hash-generator', input: 'abc', contains: ['ba7816bf8f01cfea'] },
@@ -589,7 +590,7 @@ export const claims: readonly Claim[] = [
     output: 'Httpserver',
   },
   // word-counter
-  { tool: 'word-counter', input: 'browser-local', contains: ['Words: 2'] },
+  { tool: 'word-counter', input: 'well-lit', contains: ['Words: 2'] },
   // cron-expression-parser
   {
     tool: 'cron-expression-parser',

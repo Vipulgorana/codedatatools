@@ -53,7 +53,7 @@ review:
 2. Fix comments and form fields with [Flatten PDF](/flatten-pdf), so that the names of their authors go too.
 3. Look at the file name. `offer_v7_FINAL_jana.pdf` tells its own story.
 
-A black box that you drew over a text in an office program doesn't remove the text. Don't rely on it for anything secret.
+A black box that you drew over a text in an office program doesn't remove the text. To take it out for good, use [Redact PDF](/redact-pdf).
 
 ## PDF metadata troubleshooting
 

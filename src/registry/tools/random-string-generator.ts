@@ -12,7 +12,12 @@ export default {
   aliases: ['random text generator', 'random token generator'],
   template: 'generate',
   io: { input: [], output: ['text'] },
-  relatedToolIds: ['password-generator', 'uuid-generator', 'hash-generator'],
+  relatedToolIds: [
+    'password-generator',
+    'uuid-generator',
+    'hash-generator',
+    'random-number-generator',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

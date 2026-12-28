@@ -45,7 +45,7 @@ errorReference:
     description: There are no pictures.
 faq:
   - question: Can I make a GIF from a video?
-    answer: Not here. Save the frames you want as pictures first.
+    answer: Yes, with Video to GIF. You choose the part of the video there and get the GIF directly. This page is for pictures you already have.
   - question: Why do the colors look grainy or banded?
     answer: GIF allows 256 colors. Smooth skies and gradients suffer most.
   - question: Is there a watermark?

@@ -15,7 +15,7 @@ steps:
   - The JSON appears on the right. A file above 256 KiB is converted when you select Convert to JSON.
   - Read the warnings, then copy or download the JSON.
 examples:
-  - title: YAML 1.2 Core booleans, octal/hex ints, aliases, and YAML 1.1 yes/no string preservation
+  - title: An alias, a hex number and the word yes
     input: |
       defaults: &base
         retries: 3
@@ -25,7 +25,7 @@ examples:
         flags: [true, false, null]
         hexMask: 0xFF
     note: 'yes stays a string, the merge key copies retries and mode into prod, and 0xFF becomes 255.'
-  - title: Multi-document YAML stream serialized as a JSON array
+  - title: Two documents in one file
     input: |
       ---
       env: dev

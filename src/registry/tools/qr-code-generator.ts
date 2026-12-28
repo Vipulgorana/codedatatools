@@ -12,7 +12,7 @@ export default {
   aliases: ['qr generator', 'create qr code', 'wifi qr code', 'qr code maker', 'vcard qr code'],
   template: 'generate',
   io: { input: ['text'], output: ['svg'] },
-  relatedToolIds: ['url-encoder', 'svg-to-png', 'image-resizer'],
+  relatedToolIds: ['url-encoder', 'svg-to-png', 'image-resizer', 'barcode-generator'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

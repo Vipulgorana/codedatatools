@@ -19,7 +19,7 @@ export default {
   ],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['json-formatter', 'url-decoder', 'base64-encoder'],
+  relatedToolIds: ['json-formatter', 'url-decoder', 'base64-encoder', 'http-status-codes'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

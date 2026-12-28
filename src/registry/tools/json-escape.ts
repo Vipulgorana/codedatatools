@@ -9,7 +9,7 @@ export default {
   shortDescription: 'Turn text with quotes and line breaks into a valid JSON string.',
   primaryCategory: 'json-tools',
   secondaryCategories: [],
-  aliases: ['escape json string', 'json string escape'],
+  aliases: ['escape json string', 'json string escape', 'escape text for json'],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
   relatedToolIds: ['json-unescape', 'url-encoder', 'html-entity-encoder'],

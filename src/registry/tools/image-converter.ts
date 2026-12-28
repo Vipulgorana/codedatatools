@@ -29,6 +29,7 @@ export default {
     'images-to-pdf',
     'svg-to-png',
     'heic-to-jpg',
+    'black-and-white-image',
   ],
   featured: false,
   status: 'published',

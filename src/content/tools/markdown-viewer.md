@@ -34,7 +34,7 @@ examples:
 
       - [x] Cache the last answer
       - [ ] Handle cities with the same name
-    note: 'The colons in the second table row centre that column. The word after the opening fence becomes a class name that syntax highlighters look for.'
+    note: 'The colons in the second table row center that column. The word after the opening fence becomes a class name that syntax highlighters look for.'
   - title: HTML and a script link in the source
     input: |
       Press <kbd>Ctrl</kbd> + <kbd>S</kbd>, then <button onclick="save()">Save</button>.
@@ -55,7 +55,7 @@ errorReference:
     description: 'A warning: quotes, lists or emphasis are nested more than 50 levels deep. The text is kept, but deeper levels lose their formatting.'
 faq:
   - question: Will my README look the same on GitHub?
-    answer: 'The structure will be the same for ordinary text, lists, tables and code. Colours and fonts differ, and GitHub adds footnotes, alerts, emoji codes, diagrams and maths, which are shown here as plain text.'
+    answer: 'The structure will be the same for ordinary text, lists, tables and code. Colors and fonts differ, and GitHub adds footnotes, alerts, emoji codes, diagrams and math, which are shown here as plain text.'
   - question: Why do I see a box instead of my image?
     answer: 'Loading an image would tell its server that you opened the document, so the preview shows only the description. The HTML output contains the normal image tag.'
   - question: Can I put the HTML straight on my website?

@@ -13,7 +13,7 @@ export default {
   aliases: ['percent decode', 'decode url', 'uri decoder', 'decodeuricomponent'],
   template: 'transform',
   io: { input: ['url-encoded'], output: ['text'] },
-  relatedToolIds: ['url-encoder', 'base64-decoder', 'json-unescape'],
+  relatedToolIds: ['url-encoder', 'base64-decoder', 'json-unescape', 'http-status-codes'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

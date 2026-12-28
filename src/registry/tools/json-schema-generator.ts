@@ -17,6 +17,7 @@ export default {
     'json-to-typescript',
     'json-formatter',
     'json-validator',
+    'json-to-python',
   ],
   featured: false,
   status: 'published',

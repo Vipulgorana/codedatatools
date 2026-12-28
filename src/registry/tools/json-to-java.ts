@@ -24,6 +24,7 @@ export default {
     'json-to-csharp',
     'json-to-typescript',
     'json-schema-generator',
+    'json-to-dart',
   ],
   featured: false,
   status: 'published',

@@ -27,6 +27,7 @@ export default {
     'color-converter',
     'subnet-calculator',
     'hex-calculator',
+    'roman-numeral-converter',
   ],
   featured: false,
   status: 'published',

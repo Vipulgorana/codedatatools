@@ -35,7 +35,7 @@ export default {
   seo: {
     title: 'Blur Image – Hide Faces, Names and Numbers',
     description:
-      'Draw boxes over faces, licence plates or text in a screenshot and blur, pixelate or black them out. The picture stays on your device.',
+      'Draw boxes over faces, license plates or text in a screenshot and blur, pixelate or black them out. The picture stays on your device.',
   },
   references: [
     {

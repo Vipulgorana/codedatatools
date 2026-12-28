@@ -42,7 +42,7 @@ faq:
   - question: Can I put the data back?
     answer: Not into the copy. Your original file is not changed.
   - question: What about HEIC photos from an iPhone?
-    answer: They are not supported. Export them as JPEG first.
+    answer: This page can't read them. HEIC to JPG makes a JPEG without the place, camera and date.
 relatedGuideIds: []
 review:
   status: approved
@@ -52,7 +52,7 @@ review:
 
 ## Before you sell or post something
 
-A picture of a bike for sale, taken in your driveway, can carry your address to strangers. Check it here first. Look at the picture itself too: street signs, licence plates and reflections give away places just as well. Cover them with [Crop Image](/crop-image) or [Blur Image](/blur-image).
+A picture of a bike for sale, taken in your driveway, can carry your address to strangers. Check it here first. Look at the picture itself too: street signs, license plates and reflections give away places just as well. Cover them with [Crop Image](/crop-image) or [Blur Image](/blur-image).
 
 For documents, [Edit PDF Metadata](/edit-pdf-metadata) does a similar job.
 

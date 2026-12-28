@@ -49,7 +49,7 @@ faq:
   - question: Why do I still see white corners?
     answer: The program that shows the image doesn't support transparency, or it saved the file as JPEG. Check with a colored background in the browser.
   - question: The head is cut off in my circle. What can I do?
-    answer: The circle is taken from the middle. Crop the photo to a square around the head first, in your phone's photo app for example.
+    answer: The circle is taken from the middle. Crop the photo to a square around the head first, for example with Crop Image.
   - question: Do I need a round picture for social networks?
     answer: Usually not. They cut your square picture themselves, and a round one can get an ugly edge.
 relatedGuideIds: []

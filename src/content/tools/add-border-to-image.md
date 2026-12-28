@@ -39,7 +39,7 @@ options:
   - name: Width (%)
     description: Compared with the shorter side, so wide and tall pictures get a frame that looks the same.
   - name: Color
-    description: White, black, grey, red or blue. Other color takes a hex code such as 1e40af with a hash sign.
+    description: White, black, gray, red or blue. Other color takes a hex code such as 1e40af with a hash sign.
   - name: Style
     description: The same edge on all sides, or a photo card with a bottom edge four times as wide.
   - name: Save as

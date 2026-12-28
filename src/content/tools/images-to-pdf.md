@@ -60,13 +60,13 @@ review:
 
 - Use daylight from the side. A lamp above the phone throws its shadow on the paper.
 - Hold the phone parallel to the sheet, so that the edges stay straight.
-- Crop the table away in the photo app first, because this page doesn't crop.
+- Cut the table away with [Crop Image](/crop-image) first, because this page doesn't crop.
 
 ## Images to PDF troubleshooting
 
 **The PDF is too large for a form.** Choose **Smaller file** under Image quality. If that isn't enough, bring the photos to about 1,200 pixels with the [Image Resizer](/image-resizer) or set a limit for each one in the [Image Compressor](/image-compressor), then add the new files here.
 
-**An iPhone photo is refused.** HEIC files can't be read here. In the Photos app, copy the picture and paste it, or export it as JPEG.
+**An iPhone photo is refused.** HEIC files can't be read here. Turn them into JPEG with [HEIC to JPG](/heic-to-jpg) first.
 
 **The print is cut off at the edge.** Choose a margin, or let the print dialog fit the page to the paper.
 

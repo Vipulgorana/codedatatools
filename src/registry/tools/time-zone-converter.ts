@@ -18,7 +18,12 @@ export default {
   ],
   template: 'form-convert',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['unix-timestamp-converter', 'discord-timestamp', 'date-calculator'],
+  relatedToolIds: [
+    'unix-timestamp-converter',
+    'discord-timestamp',
+    'date-calculator',
+    'age-calculator',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

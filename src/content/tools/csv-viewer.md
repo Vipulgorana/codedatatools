@@ -47,7 +47,7 @@ review:
 
 ## Table troubleshooting
 
-**Everything is in one column.** The delimiter was not recognised. Comma, semicolon, tab and the vertical bar are detected.
+**Everything is in one column.** The delimiter was not recognized. Comma, semicolon, tab and the vertical bar are detected.
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 

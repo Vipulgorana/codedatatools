@@ -15,7 +15,7 @@ steps:
   - Turn on Replace preview if you want to try a replacement.
   - The matches are marked in the text while you type. Select a range in the list to jump to that match.
 examples:
-  - title: Named & numbered capture groups with replacement preview
+  - title: Capture groups with a name and a number, used in a replacement
     input: '{"pattern":"(?<year>\\d{4})-(\\d{2})-(\\d{2})","flags":"g","text":"2026-12-18 and 2027-01-05","replacement":"$2/$3/$<year>"}'
     note: 'A named group and numbered groups on two dates. The replacement rearranges each one.'
   - title: Whole-word matches with the Unicode flag

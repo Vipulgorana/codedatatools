@@ -47,7 +47,7 @@ review:
 
 ## Draw troubleshooting
 
-**Fair draws.** Taking a random value modulo the size of a range favours small numbers. This tool throws away the values that would cause that and draws again.
+**Fair draws.** Taking a random value modulo the size of a range favors small numbers. This tool throws away the values that would cause that and draws again.
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 

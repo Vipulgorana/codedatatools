@@ -17,7 +17,7 @@ examples:
   - title: 'Settings for a small server'
     input: |-
       {
-        "title": "Harbour cams",
+        "title": "Harbor cams",
         "server": { "host": "0.0.0.0", "port": 8080, "tls": null },
         "camera": [
           { "name": "north pier", "fps": 15 },

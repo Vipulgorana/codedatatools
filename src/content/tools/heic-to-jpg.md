@@ -45,4 +45,4 @@ review:
 
 The photos are read in your browser and are not sent anywhere. Up to `30` photos of `50 MB` each.
 
-Decoding uses [heic-to](https://github.com/hoppergee/heic-to) with libheif, free software under the [LGPL-3.0 licence](https://www.gnu.org/licenses/lgpl-3.0.html). Its source code is available at that link.
+Decoding uses [heic-to](https://github.com/hoppergee/heic-to) with libheif, free software under the [LGPL-3.0 license](https://www.gnu.org/licenses/lgpl-3.0.html). Its source code is available at that link.
