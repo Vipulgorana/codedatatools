@@ -1200,13 +1200,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The homepage has a Video tab between Images and JSON.
 3. The About page links to all tools in one line and no longer repeats the category grid.
 
-## ADR-115 The name is written "Code Data Tools" — Accepted (founder, 2026-12-28)
+## ADR-115 The name stays "CodeDataTools", one word — Accepted (founder, 2026-12-28)
 
-**Context.** Google showed the address above results instead of the site name. The founder asked for the name with spaces.
+**Context.** Google showed the address above results instead of the site name. The name written as three words was tried on the preview. The founder compared the two and asked for a decision based on how competitors write theirs.
 
-**Decision.**
-
-1. The site, its page titles, the manifest, the extension and the logo lettering say "Code Data Tools". Structured data gives "CodeDataTools" as `alternateName`.
-2. The letters are those of the original artwork. "Data" and "Tools" move right by one word space.
-3. The domain, email addresses and file names stay as they are.
-4. The Privacy Policy and Terms of Use keep the old spelling until the founder approves a change to their text.
+**Decision.** The logo, page titles and page text keep "CodeDataTools". Structured data gives "Code Data Tools" as `alternateName`.

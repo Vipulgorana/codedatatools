@@ -1,6 +1,6 @@
 ---
-title: Contact Code Data Tools
-description: 'Email Code Data Tools to report a bug, ask for a tool, correct a page, report a security problem or make a privacy request.'
+title: Contact CodeDataTools
+description: 'Email CodeDataTools to report a bug, ask for a tool, correct a page, report a security problem or make a privacy request.'
 lead: The best way to reach us is by email. Pick a subject below to start a message, or write to support@codedatatools.com.
 highlights:
   heading: What is it about?

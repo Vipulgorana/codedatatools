@@ -1,8 +1,8 @@
-# Code Data Tools
+# CodeDataTools
 
 > Less interface. More utility.
 
-Code Data Tools (`https://codedatatools.com`) is a static-first platform of free, browser-based developer utilities for code, text and data. The goal is to compete on correctness, speed, accessibility, privacy and genuinely useful technical documentation — not on catalogue size or promotional copy.
+CodeDataTools (`https://codedatatools.com`) is a static-first platform of free, browser-based developer utilities for code, text and data. The goal is to compete on correctness, speed, accessibility, privacy and genuinely useful technical documentation — not on catalogue size or promotional copy.
 
 **All tools in the registry are published except HTML Minifier (deferred, ADR-042), plus guides and the privacy, terms, about and contact pages.** Prompt 23 is in progress: https://codedatatools.com is live since 2026-12-24, next to a noindex preview on Cloudflare Workers. Current state and open items: [docs/TASKS.md](docs/TASKS.md).
 
@@ -40,7 +40,7 @@ Full rationale and the changes from the originally proposed stack: [docs/DECISIO
 
 ## Design source
 
-Google Stitch project **Code Data Tools**, ID `5490626456366120637` (12 approved screens). See [docs/DESIGN.md](docs/DESIGN.md).
+Google Stitch project **CodeDataTools**, ID `5490626456366120637` (12 approved screens). See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Getting started
 

@@ -105,18 +105,16 @@ describe('brand assets', () => {
     });
   }
 
-  it('lettering is the one of the original, with a space before Data and Tools', () => {
+  it('lettering is the one of the original, to a tenth of a unit', () => {
     const numbers = (d: string) => (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
     const original = pathsOf(readFileSync(ORIGINAL, 'utf8')).slice(8);
-    const actual = WORDMARK_PATH.split(/(?=M)/);
-    const expected = original.flatMap((p) => p.d.split(/(?=M)/));
+    const expected = original.flatMap((p) => numbers(p.d));
+    const actual = numbers(WORDMARK_PATH);
+    expect(expected.length).toBeGreaterThan(500);
     expect(actual).toHaveLength(expected.length);
-    // Each shape is the original one, moved right by nothing, one space or two.
-    const moves = expected.map((d, i) => {
-      const [from, to] = [numbers(d), numbers(actual[i] ?? '')];
-      return Math.round((to[0] ?? NaN) - (from[0] ?? NaN));
-    });
-    expect([...new Set(moves)].toSorted((a, b) => a - b)).toEqual([0, 26, 52]);
+    expect(Math.max(...actual.map((n, i) => Math.abs(n - (expected[i] ?? NaN))))).toBeLessThan(
+      0.051,
+    );
   });
 
   it('apple-touch-icon is a 180×180 PNG', () => {
