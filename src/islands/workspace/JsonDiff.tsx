@@ -22,7 +22,7 @@ import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, visibleRows, type DiffRowsHandle } from './DiffRows';
-import { useDarkMode, useHandover, useMediaQuery } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery, useRevealResult } from './hooks';
 import { Icon } from './Icon';
 import { jsonRowView, numberLines } from './JsonDiffRows';
 import {
@@ -171,6 +171,9 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   /** The tool whose result is in the left editor. */
   const [loadedFrom, setLoadedFrom] = useState<string>();
   const runIdRef = useRef(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  /** The next result was asked for with the button. */
+  const reveal = useRef(false);
   const timerRef = useRef<number | undefined>(undefined);
   /** What the result on the page was made from. */
   const comparedRef = useRef<{ payload: string; options: Record<string, OptionValue> } | null>(
@@ -414,6 +417,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     });
   }, [rows, hidden, showUnchanged.inline]);
 
+  useRevealResult(resultsRef, reveal, status === 'success');
+
   // The results below stay visible after an edit, so they must say when they are out of date.
   const stale = summary !== null && status !== 'success';
   const announcement = stale
@@ -545,7 +550,12 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           <button
             type="button"
             className={buttonClass('primary', 'md')}
-            onClick={() => status !== 'processing' && runCompare()}
+            title="Ctrl or ⌘ + Enter"
+            onClick={() => {
+              if (status === 'processing') return;
+              reveal.current = true;
+              runCompare();
+            }}
             aria-disabled={status === 'processing' ? 'true' : undefined}
             data-action="process"
           >
@@ -704,6 +714,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           <div
             className="flex flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
             data-diff-results
+            ref={resultsRef}
           >
             <div className="flex flex-wrap items-center gap-sm border-b border-border p-sm">
               {stale && <StaleBadge />}

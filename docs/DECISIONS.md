@@ -1205,3 +1205,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Context.** Google showed the address above results instead of the site name. The name written as three words was tried on the preview. The founder compared the two and asked for a decision based on how competitors write theirs.
 
 **Decision.** The logo, page titles and page text keep "CodeDataTools". Structured data gives "Code Data Tools" as `alternateName`.
+
+## ADR-116 Tool pages use the screen: fitted editors, compare views, pictures in lists — Accepted (founder, 2026-12-28)
+
+**Context.** The founder passed on an outside design review and asked to check it and make the changes that are needed, help visitors use the tools and keep search rules. Several of its points were already true of the site. On a 1366 × 650 laptop the status bar of a text tool was below the screen, and the compare tools had no Paste button.
+
+**Decision.**
+
+1. From 1024 px the editors take their height from the screen (`.cdt-editor-h`, `.cdt-compare-h`), between about 300 and 640 px, instead of a fixed height.
+2. On a tool page the star and Share stand beside the H1, so the tool starts higher on phones.
+3. Compare tools have Paste and "Open a file" like the other text tools. Changed text is marked more strongly, and changed lines have a colored edge. Text Diff can show lines side by side or unified. A result asked for with the button is scrolled into view when it would start low on the screen.
+4. Image tools that show a result also offer "Before / after" with a divider, when both pictures have the same proportions.
+5. Tool pictures (ADR-105) also stand beside names on `/tools`, on category pages and under "Related tools". This replaces "no icons in rows" of ADR-077.
+
+**Not taken from the review.** Folding the documentation away: it is already below the tool, and FAQ answers stay in view (ADR-077). A "why us" strip, card grids and extra badges (DESIGN.md §2 and §5.0).
+
+**Consequences.** Addresses, titles, H1s, descriptions, structured data and page text do not change.

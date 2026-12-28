@@ -127,7 +127,7 @@ Add `--only <id or slug>` to the last two for one picture.
 If a picture changes after launch, give the file a new name, because social networks and our own headers cache it by address.
 
 ### 3.9 Tool pictures [founder choice 2026-12-26, ADR-105]
-Every tool has a drawn picture, shown on the homepage only (56 px in the picks, 24 px in the list of all tools). `node scripts/build-tool-pictures.mjs` writes all of them into `src/icons/tool-pictures.svg`; `ToolPicture.astro` shows one at 56 px (48 px below 768 px).
+Every tool has a drawn picture (56 px in the homepage picks, 24 px in lists of tools). `node scripts/build-tool-pictures.mjs` writes all of them into `src/icons/tool-pictures.svg`; `ToolPicture.astro` shows one at 56 px (48 px below 768 px).
 
 - A picture says what goes in and what comes out: a red sheet is a PDF, a green frame with hills a picture, blue braces JSON, an orange table CSV. Two sheets, the source pale and the result in front, are a conversion. A round sign in the corner adds an action (check, search, lock, turn).
 - Colours: PDF red, images green, JSON blue, tables orange, text and encoding purple, HTML and CSS pink, the rest teal. Black parts and gaps follow the theme. No gradients, no shadows, no outlines around the picture.
@@ -158,7 +158,7 @@ Retrieved Stitch component sheets [R]: Badge (numeric, status, success, error, w
 The founder asked for one consistent design on all pages and for nothing that looks generated. These rules apply to every new page; mock-up details in §8a–8c that say otherwise are history.
 
 1. **One left edge.** Content starts where the header logo starts. Use `Container` without a width; limit running text with `max-w-article`. Never centre a narrow column. The top of the homepage is the one exception (ADR-107).
-2. **Lists are rows.** Use `ToolList` and `GuideList`. No card grids, tiles, count badges or decorative icons. The homepage alone shows tools with their pictures (§3.9), without boxes.
+2. **Lists are rows.** Use `ToolList` and `GuideList`. No card grids, tiles, count badges or decorative icons. A tool's own picture (§3.9) stands beside its name on the homepage, in tool rows and under "Related tools", without boxes (ADR-116).
 3. **Borders mark things you can use** (the workspace, a field, a code sample). Don't put text into a bordered box, and never a box into a box.
 4. **Every element needs a visitor who would miss it.** Don't add panels, chips, toggles, sort orders or repeated links because there is room.
 5. **Text beside, not after.** Related tools and guides go through `ToolDocumentation` or the guide layout, which put them into the aside. Don't build another "related" block.
@@ -190,7 +190,7 @@ Toolbar menus (`Disclosure`) move back into the viewport when a wrapped toolbar 
 Labels are a verb and a noun in sentence case ("Minify JSON", "Convert case", "Copy output").
 
 ### 5.4 Tool and guide lists [ADR-077; replaces the cards of the mock-ups]
-Rows, not cards: `ToolList.astro` (name, one line, star) and `GuideList.astro` (title and one line side by side from 768 px). The whole row opens the link (`.cdt-row-link`), the star is a sibling. No icons, counts or badges in the rows. See §5.0.
+Rows, not cards: `ToolList.astro` (picture, name, one line, star) and `GuideList.astro` (title and one line side by side from 768 px). The whole row opens the link (`.cdt-row-link`), the star is a sibling. No other icons, counts or badges in the rows. See §5.0.
 
 ### 5.5 Command palette [R screen 5]
 Dialog max-width 672 px (`max-w-2xl`), top offset 64 px, `rounded-lg`, border-strong, floating shadow (§3.5). Sections: Tools, Categories; with an empty query Recently used and Favorites, with "Clear history" and "Clear favorites" below the list (ADR-077; the Privacy Policy names these buttons). Row: icon, name, description, matched alias highlighted (`<mark>`), category label; selected row `primary-container`. Footer: `↑↓ Navigate · ↵ Open tool · Esc Close`.
@@ -210,6 +210,8 @@ Order: breadcrumb → H1 + short description + Favorite + Share → action bar (
 - Share [R button present]: **[P] shares the page URL only (Web Share API / copy link), never input**. Must be confirmed (RISKS.md D8).
 
 The result updates as you type until the visitor turns that off; the diff tools wait for the button (ADR-080, replaces the manual start of D4). Input wrap off, output wrap on, line numbers on. Only an explicit choice is remembered. Preserve Unicode and escapes exactly.
+
+**Height (ADR-116).** From 1024 px the editors take their height from the screen (`.cdt-editor-h`, `.cdt-compare-h` in `global.css`), so that the card with its status bar fits a 1366 × 650 laptop. A new workspace uses these classes, and `WorkspaceHost.astro` reserves the same height.
 
 ### 5.6a Tool options and the joined card [founder-approved 2026-12-24, ADR-061]
 Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this.

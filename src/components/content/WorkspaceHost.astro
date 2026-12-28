@@ -53,8 +53,12 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
         <span class="text-body-sm text-on-surface-muted">Loading compare workspace…</span>
       </div>
       <div class="grid grid-cols-1 gap-md lg:grid-cols-2">
-        <div class="h-[calc(39px+min(40dvh,340px))] rounded-md border border-border bg-editor"></div>
-        <div class="h-[calc(39px+min(40dvh,340px))] rounded-md border border-border bg-editor"></div>
+        <div class="rounded-md border border-border bg-editor pt-[39px]">
+          <div class="cdt-compare-h"></div>
+        </div>
+        <div class="rounded-md border border-border bg-editor pt-[39px]">
+          <div class="cdt-compare-h"></div>
+        </div>
       </div>
       <div class="min-h-[20px]"></div>
     </div>
@@ -96,7 +100,8 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
         </div>
         <div class="h-[53px] bg-surface-secondary lg:h-[41px]"></div>
         <div class="h-[57px] bg-surface-secondary lg:hidden"></div>
-        <div class="h-[calc(39px+min(52dvh,460px))] bg-editor"></div>
+        <div class="h-[39px] bg-editor"></div>
+        <div class="cdt-editor-h bg-editor"></div>
         <div class="min-h-[44px] bg-surface-secondary"></div>
       </div>
       <div class="min-h-[20px]"></div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Controller, WorkspaceState } from '../../workspace/controller';
 import { provideInput, take, type Handover } from '../../workspace/handover';
 
@@ -80,4 +80,28 @@ export function useGivenText(text: string, setText: (text: string) => void): voi
     },
     run: () => undefined,
   });
+}
+
+/**
+ * Scrolls a new result into view when it was asked for with a button and starts low on the screen,
+ * where the visitor would not see that anything happened.
+ */
+export function useRevealResult(
+  target: RefObject<HTMLElement | null>,
+  asked: RefObject<boolean>,
+  ready: boolean,
+) {
+  useEffect(() => {
+    const element = target.current;
+    if (!ready || !asked.current || !element) return;
+    asked.current = false;
+    if (element.getBoundingClientRect().top < window.innerHeight * 0.4) return;
+    // The whole card goes up to the header, so that its controls stay in one piece above the result.
+    // A strip of them left showing below the header would be a target too small to press.
+    const header = document.querySelector('header');
+    const covered =
+      header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    const top = (element.closest('.cdt-card') ?? element).getBoundingClientRect().top - covered;
+    window.scrollBy({ top, behavior: 'instant' });
+  }, [target, asked, ready]);
 }

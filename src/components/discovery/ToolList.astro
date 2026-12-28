@@ -7,6 +7,7 @@
 import type { Registry, ToolDefinition } from '../../registry/types';
 import Badge from '../ui/Badge.astro';
 import FavoriteButton from '../search/FavoriteButton.astro';
+import ToolPicture from '../ui/ToolPicture.astro';
 
 interface Props {
   tools: readonly ToolDefinition[];
@@ -30,6 +31,7 @@ const dirAttrs = (t: ToolDefinition) =>
 <ul class="cdt-rows">
   {tools.map((t) => (
     <li {...dirAttrs(t)}>
+      <ToolPicture slug={t.slug} size="sm" />
       <div class="min-w-0 flex-1">
         <h3 class="text-title-md">
           <a href={`/${t.slug}`} class="cdt-row-link" data-tool-link={t.id}>

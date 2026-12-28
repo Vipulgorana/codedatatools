@@ -1,8 +1,16 @@
 ---
 /** One block of links beside a tool's text or a guide; below the text on narrow screens (ADR-077). */
+import ToolPicture from '../ui/ToolPicture.astro';
+
 interface Props {
   heading: string;
-  links: readonly { href: string; label: string; note?: string | undefined }[];
+  /** `picture`: the slug of a tool, to show its picture in front of the name. */
+  links: readonly {
+    href: string;
+    label: string;
+    note?: string | undefined;
+    picture?: string | undefined;
+  }[];
 }
 const { heading, links } = Astro.props;
 ---
@@ -11,12 +19,18 @@ const { heading, links } = Astro.props;
   <nav aria-label={heading} class="flex flex-col gap-sm">
     <h2 class="text-title-md">{heading}</h2>
     <ul class="flex flex-col gap-sm text-body-sm">
-      {links.map(({ href, label, note }) => (
+      {links.map(({ href, label, note, picture }) => (
         <li>
           <a
             href={href}
-            class="rounded-sm text-primary underline-offset-2 hover:text-primary-hover hover:underline pointer-coarse:inline-block pointer-coarse:py-1.5"
+            class:list={[
+              'rounded-sm text-primary underline-offset-2 hover:text-primary-hover hover:underline',
+              picture
+                ? 'flex items-center gap-sm pointer-coarse:py-1.5'
+                : 'pointer-coarse:inline-block pointer-coarse:py-1.5',
+            ]}
           >
+            {picture && <ToolPicture slug={picture} size="sm" />}
             {label}
           </a>
           {note && <p class="text-on-surface-secondary">{note}</p>}

@@ -520,9 +520,7 @@ export function ToolWorkspace<O>({
     ? 'h-[min(85dvh,1000px)]'
     : config.tall
       ? 'h-[min(70dvh,560px)] lg:h-[620px]'
-      : onReset
-        ? 'h-[min(52dvh,460px)]'
-        : 'h-[320px] lg:h-[420px]';
+      : 'cdt-editor-h';
   const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
   const omitLargePreview =

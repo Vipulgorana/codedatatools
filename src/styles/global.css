@@ -601,6 +601,23 @@ body:has(.cdt-sheet[open]) {
   z-index: 1;
 }
 
+/* ---------- Editors that fit the screen (ADR-116) ---------- */
+/* On wide screens the whole card, status bar included, fits below the header of a laptop. */
+.cdt-editor-h {
+  height: min(52dvh, 460px);
+}
+.cdt-compare-h {
+  height: min(40dvh, 340px);
+}
+@media (min-width: 1024px) {
+  .cdt-editor-h {
+    height: clamp(300px, 100dvh - 340px, 640px);
+  }
+  .cdt-compare-h {
+    height: clamp(280px, 100dvh - 340px, 600px);
+  }
+}
+
 /* ---------- Image tools: the picture on the left, the result and its choices on the right ---------- */
 /* One card: the pictures and their settings, with a line between them. */
 .cdt-studio {

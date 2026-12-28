@@ -180,7 +180,7 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
                 Wrap
               </ToolbarButton>
             </div>
-            <div className="h-[min(52dvh,460px)]">
+            <div className="cdt-editor-h">
               <CodeEditor
                 ref={editorRef}
                 label="Input HTML"
@@ -216,7 +216,7 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
                 Large view
               </ToolbarButton>
             </div>
-            <div className="h-[min(52dvh,460px)] p-sm">
+            <div className="cdt-editor-h p-sm">
               {!large && frame}
               {!preview && (
                 <p className="p-sm text-body-sm text-on-surface-muted">
