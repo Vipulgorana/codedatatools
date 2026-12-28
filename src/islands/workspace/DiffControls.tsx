@@ -82,7 +82,8 @@ export function DiffSteps(props: {
       type="button"
       className={buttonClass('secondary', 'sm')}
       aria-label={name}
-      title={name}
+      aria-keyshortcuts={delta < 0 ? 'ArrowUp' : 'ArrowDown'}
+      title={`${name} (${delta < 0 ? 'Up' : 'Down'} arrow key)`}
       disabled={props.total === 0}
       onClick={() => props.onStep(delta)}
     >
@@ -100,6 +101,12 @@ export function DiffSteps(props: {
         {props.position.toLocaleString('en-US')} of {props.total.toLocaleString('en-US')}
       </span>
       {step(1, 'Next difference')}
+      <span
+        aria-hidden="true"
+        className="text-body-sm whitespace-nowrap text-on-surface-secondary max-lg:hidden pointer-coarse:hidden"
+      >
+        or ↑ ↓ keys
+      </span>
     </div>
   );
 }

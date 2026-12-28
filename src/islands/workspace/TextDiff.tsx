@@ -22,7 +22,7 @@ import { CompareEditors } from './CompareEditors';
 import type { EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, MARK_CLASS, visibleRows, type DiffRowsHandle } from './DiffRows';
-import { useDarkMode, useHandover, useMediaQuery, useRevealResult } from './hooks';
+import { useArrowSteps, useDarkMode, useHandover, useMediaQuery, useRevealResult } from './hooks';
 import { Icon } from './Icon';
 import { BarSelect } from './OptionsBar';
 import {
@@ -336,6 +336,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   );
 
   useRevealResult(resultsRef, reveal, status === 'success');
+  useArrowSteps(resultsRef, marked.length, stepDiff);
 
   // The results below stay visible after an edit, so they must say when they are out of date.
   const stale = diffData !== null && status !== 'success';

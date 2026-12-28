@@ -105,3 +105,35 @@ export function useRevealResult(
     window.scrollBy({ top, behavior: 'instant' });
   }, [target, asked, ready]);
 }
+
+/** Where the arrow keys already mean something: moving a cursor or choosing a value. */
+const OWNS_ARROWS =
+  'textarea, select, [contenteditable="true"], dialog, input:not([type="checkbox"])';
+
+/**
+ * Up and down arrows step through the differences of a comparison (DESIGN.md §5.6b), while the
+ * result is on the screen and the focus is on the page or in the tool. Elsewhere they scroll.
+ */
+export function useArrowSteps(
+  target: RefObject<HTMLElement | null>,
+  total: number,
+  step: (delta: -1 | 1) => void,
+) {
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const result = target.current;
+      const from = e.target;
+      if (!result || total === 0 || !(from instanceof Element)) return;
+      if (from !== document.body && !result.closest('[data-workspace]')?.contains(from)) return;
+      if (from.closest(OWNS_ARROWS)) return;
+      const box = result.getBoundingClientRect();
+      if (box.bottom <= 0 || box.top >= window.innerHeight * 0.75) return;
+      e.preventDefault();
+      step(e.key === 'ArrowUp' ? -1 : 1);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+}

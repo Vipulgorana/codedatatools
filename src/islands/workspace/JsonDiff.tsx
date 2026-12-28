@@ -22,7 +22,7 @@ import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, visibleRows, type DiffRowsHandle } from './DiffRows';
-import { useDarkMode, useHandover, useMediaQuery, useRevealResult } from './hooks';
+import { useArrowSteps, useDarkMode, useHandover, useMediaQuery, useRevealResult } from './hooks';
 import { Icon } from './Icon';
 import { jsonRowView, numberLines } from './JsonDiffRows';
 import {
@@ -418,6 +418,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   }, [rows, hidden, showUnchanged.inline]);
 
   useRevealResult(resultsRef, reveal, status === 'success');
+  useArrowSteps(resultsRef, marked.length, stepDiff);
 
   // The results below stay visible after an edit, so they must say when they are out of date.
   const stale = summary !== null && status !== 'success';
