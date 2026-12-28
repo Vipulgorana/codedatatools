@@ -1,7 +1,7 @@
 ---
-title: About Code Data Tools
-description: 'Code Data Tools is a free set of online tools for JSON, XML, YAML, SQL, CSV, encoded text and more. How the tools work and how they are tested.'
-lead: Code Data Tools is a free set of online tools for working with code, text and data. Use it to format JSON, check why an XML file won't parse, decode a token, compare two files or generate a password. You don't need an account.
+title: About CodeDataTools
+description: 'CodeDataTools is a free set of online tools for JSON, XML, YAML, SQL, CSV, encoded text and more. How the tools work and how they are tested.'
+lead: CodeDataTools is a free set of online tools for working with code, text and data. Use it to format JSON, check why an XML file won't parse, decode a token, compare two files or generate a password. You don't need an account.
 dateModified: 2026-12-23
 review:
   status: approved
@@ -39,4 +39,4 @@ The pages are generated with [Astro](https://astro.build/). The tools use [React
 
 ## <span id="who-runs-it"></span>Get in touch
 
-Code Data Tools is an independent project, not a registered company. Bug reports, corrections and requests for new tools are welcome, and the [Contact page](/contact) has the addresses.
+CodeDataTools is an independent project, not a registered company. Bug reports, corrections and requests for new tools are welcome, and the [Contact page](/contact) has the addresses.
