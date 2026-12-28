@@ -426,6 +426,7 @@ for (const [slug, setting, main] of [
   });
 
 test('a target size can be typed key by key after a first result', async ({ page }) => {
+  await page.setViewportSize(LAPTOP);
   await page.goto('/compress-pdf');
   await workspace(page).getByRole('button', { name: 'Sample' }).click();
   await ready(page);
