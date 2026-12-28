@@ -546,7 +546,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         <div
           role="group"
           aria-label="Comparison controls"
-          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
+          className="cdt-compare-bar flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
           <button
             type="button"

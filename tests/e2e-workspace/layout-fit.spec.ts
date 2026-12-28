@@ -12,6 +12,17 @@ test.describe('on a laptop screen', () => {
     await expect(bar).toBeInViewport();
   });
 
+  test('many settings stand beside the editors, and the chart is in view', async ({ page }) => {
+    await page.goto('/chart-maker');
+    const workspace = page.locator('[data-workspace]');
+    await workspace.getByRole('button', { name: 'Sample', exact: true }).click();
+    const chart = workspace.locator('[data-figure]');
+    await expect(chart).toBeInViewport({ ratio: 0.9 });
+    const panel = workspace.getByLabel('Name of the value axis');
+    const edge = await chart.evaluate((el) => el.getBoundingClientRect().right);
+    expect(await panel.evaluate((el) => el.getBoundingClientRect().left)).toBeGreaterThan(edge - 1);
+  });
+
   test('the file button of a tool with many settings is in view', async ({ page }) => {
     await page.goto('/meme-maker');
     await expect(page.locator('[data-action="choose"]')).toBeInViewport();

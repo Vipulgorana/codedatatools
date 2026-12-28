@@ -1248,3 +1248,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. The finished result line of the file tools is tinted like the status bar.
 6. On tall screens the editors may grow to 760 px. On phones the "More" menu of a result is named.
 
+
+## ADR-119 Many settings stand beside the work, not above it — Accepted (founder, 2026-12-28)
+
+**Context.** The founder sent a picture of Chart Maker: eight settings in loose rows above the editors pushed the chart off a laptop screen, and the hint in the empty editor was cut off. They asked for every tool to be checked.
+
+**Decision.**
+1. From 1024 px a text tool with four or more settings shows them in a panel beside the editors, which then share the width equally. This replaces the part of ADR-111 that put all settings of text tools above the editors.
+2. Chart and diagram editors are as tall as the screen allows. A chart is drawn first and its download buttons stand below it; on wide screens it shrinks to the column, on phones it scrolls sideways and says so.
+3. A long hint in an empty editor wraps.
+4. On phones the buttons and switches of the compare tools line up in two columns.
+
+**Consequences.** Addresses, titles, headings, structured data and page text do not change.

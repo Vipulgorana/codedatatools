@@ -508,6 +508,23 @@
   width: 100%;
 }
 
+/* The compare tools' buttons and switches line up in two columns on a phone. */
+@media (max-width: 639px) {
+  .cdt-compare-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cdt-compare-bar > * {
+    min-width: 0;
+    margin-left: 0;
+    justify-content: center;
+  }
+  .cdt-compare-bar > [data-action='process'],
+  .cdt-compare-bar > :has(select) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---------- Settings sheet on phones ---------- */
 .cdt-sheet {
   width: 100%;

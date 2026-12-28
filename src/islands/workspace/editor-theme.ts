@@ -21,6 +21,13 @@ export const cdtTheme = EditorView.theme({
     overflow: 'auto',
   },
   '.cm-content': { caretColor: 'var(--cdt-on-editor)', padding: '8px 0' },
+  // A long placeholder wraps instead of being cut off at the edge of a narrow pane.
+  '.cm-content:has(.cm-placeholder)': {
+    flexShrink: 1,
+    minWidth: 0,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
   '.cm-line': { padding: '0 12px' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--cdt-on-editor)' },
   '&.cm-focused': { outline: '2px solid var(--cdt-focus-ring)', outlineOffset: '-2px' },

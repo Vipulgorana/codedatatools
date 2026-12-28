@@ -253,7 +253,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
         <div
           role="group"
           aria-label="Validation controls"
-          className="flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
+          className="cdt-compare-bar flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
           <button
             type="button"

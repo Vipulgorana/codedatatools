@@ -208,7 +208,17 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
                 field.monospace ? 'font-mono' : ''
               }`;
               return (
-                <div key={field.id} className="flex flex-col gap-xs sm:col-span-2 lg:col-span-2">
+                <div
+                  key={field.id}
+                  // One column of the grid unless the field needs more, so that the edges line up.
+                  className={`flex flex-col gap-xs ${
+                    field.multiline
+                      ? 'sm:col-span-2 lg:col-span-3'
+                      : field.presets
+                        ? 'sm:col-span-2 lg:col-span-2'
+                        : ''
+                  }`}
+                >
                   <label
                     htmlFor={`fc-${field.id}`}
                     className="text-label-md text-on-surface-secondary"
