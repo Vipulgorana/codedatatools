@@ -1,7 +1,8 @@
 ---
 /**
  * Static, crawlable tool documentation (AEO.md §2, DESIGN.md §5.10). Everything renders into the
- * initial HTML. Only the list of messages is collapsed; it is in the DOM all the same. Example OUTPUTS and byte counts are computed at build time by the real engine
+ * initial HTML. What the tool does and how to use it stay in view; examples, details and the
+ * questions are folded (ADR-117), in the DOM all the same. Example OUTPUTS and byte counts are computed at build time by the real engine
  * (AGENTS R6).
  */
 import { render, type CollectionEntry } from 'astro:content';
@@ -101,120 +102,141 @@ const relatedGuides = d.relatedGuideIds
       </section>
     )}
 
-    <section class="flex flex-col gap-xl">
-      <h2 class="-mb-sm text-headline-md">
-        {d.headings.examples ?? (d.examples.length > 1 ? 'Examples' : 'Example')}
-      </h2>
-      {examples.map((ex) => (
-        <figure class="flex flex-col gap-sm">
-          <figcaption class="flex flex-wrap items-baseline justify-between gap-sm">
-            <span class="text-title-md text-on-surface">{ex.title}</span>
-            {showSizes &&
-              ex.outputBytes !== undefined &&
-              ex.savedBytes !== undefined &&
-              ex.savedPercent !== undefined && (
-                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">
-                  {formatBytes(ex.inputBytes)} → {formatBytes(ex.outputBytes)} (
-                  {ex.savedBytes >= 0 ? '−' : '+'}
-                  {formatPercent(Math.abs(ex.savedPercent))})
-                </span>
-              )}
-          </figcaption>
-          <div
-            class:list={[
-              'grid grid-cols-1 gap-md',
-              ex.output !== undefined && !ex.picture && 'md:grid-cols-2',
-            ]}
-          >
-            <div class="flex min-w-0 flex-col gap-xs">
-              <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
-                <span>{tool.io.input.length === 0 ? 'Settings' : 'Input'}</span>
-                {showSizes && (
-                  <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
+    <div class="flex flex-col">
+      <details class="cdt-more" data-more="examples">
+        <summary>
+          <h2 class="text-headline-md">
+            {d.headings.examples ?? (d.examples.length > 1 ? 'Examples' : 'Example')}
+          </h2>
+        </summary>
+        <div class="flex flex-col gap-xl">
+          {examples.map((ex) => (
+            <figure class="flex flex-col gap-sm">
+              <figcaption class="flex flex-wrap items-baseline justify-between gap-sm">
+                <span class="text-title-md text-on-surface">{ex.title}</span>
+                {showSizes &&
+                  ex.outputBytes !== undefined &&
+                  ex.savedBytes !== undefined &&
+                  ex.savedPercent !== undefined && (
+                    <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">
+                      {formatBytes(ex.inputBytes)} → {formatBytes(ex.outputBytes)} (
+                      {ex.savedBytes >= 0 ? '−' : '+'}
+                      {formatPercent(Math.abs(ex.savedPercent))})
+                    </span>
+                  )}
+              </figcaption>
+              <div
+                class:list={[
+                  'grid grid-cols-1 gap-md',
+                  ex.output !== undefined && !ex.picture && 'md:grid-cols-2',
+                ]}
+              >
+                <div class="flex min-w-0 flex-col gap-xs">
+                  <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
+                    <span>{tool.io.input.length === 0 ? 'Settings' : 'Input'}</span>
+                    {showSizes && (
+                      <span class="font-mono tabular-nums">{formatBytes(ex.inputBytes)}</span>
+                    )}
+                  </div>
+                  <pre
+                    tabindex="0"
+                    class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+                  >{ex.shown ?? shownInput(ex.input)}</pre>
+                </div>
+                {ex.picture && (
+                  <img
+                    src={ex.picture.src}
+                    width={ex.picture.width}
+                    height={ex.picture.height}
+                    alt={ex.picture.alt}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-auto w-full rounded-base border border-border bg-white"
+                    data-example-picture
+                  />
+                )}
+                {!ex.picture && ex.output !== undefined && ex.outputBytes !== undefined && (
+                  <div class="flex min-w-0 flex-col gap-xs">
+                    <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
+                      <span>Output</span>
+                      {d.showExampleSizes && (
+                        <span class="font-mono tabular-nums">{formatBytes(ex.outputBytes)}</span>
+                      )}
+                    </div>
+                    <pre
+                      tabindex="0"
+                      class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
+                    >{ex.output}</pre>
+                  </div>
                 )}
               </div>
-              <pre
-                tabindex="0"
-                class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-              >{ex.shown ?? shownInput(ex.input)}</pre>
-            </div>
-            {ex.picture && (
-              <img
-                src={ex.picture.src}
-                width={ex.picture.width}
-                height={ex.picture.height}
-                alt={ex.picture.alt}
-                loading="lazy"
-                decoding="async"
-                class="h-auto w-full rounded-base border border-border bg-white"
-                data-example-picture
-              />
-            )}
-            {!ex.picture && ex.output !== undefined && ex.outputBytes !== undefined && (
-              <div class="flex min-w-0 flex-col gap-xs">
-                <div class="flex items-center justify-between text-label-sm text-on-surface-muted">
-                  <span>Output</span>
-                  {d.showExampleSizes && (
-                    <span class="font-mono tabular-nums">{formatBytes(ex.outputBytes)}</span>
-                  )}
-                </div>
-                <pre
-                  tabindex="0"
-                  class="min-w-0 overflow-x-auto rounded-base border border-border bg-surface-secondary p-md font-mono text-mono-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] text-on-editor"
-                >{ex.output}</pre>
-              </div>
-            )}
-          </div>
-          {ex.note && <p class="text-body-sm text-on-surface-secondary">{ex.note}</p>}
-        </figure>
-      ))}
-    </section>
-
-    {d.options.length > 0 && (
-      <section class="flex flex-col gap-sm">
-        <h2 class="text-headline-md">{d.headings.options ?? 'Options'}</h2>
-        <dl class="flex flex-col gap-sm">
-          {d.options.map((o) => (
-            <div>
-              <dt class="text-title-md">{o.name}</dt>
-              <dd class="text-body-sm text-on-surface-secondary">{o.description}</dd>
-            </div>
+              {ex.note && <p class="text-body-sm text-on-surface-secondary">{ex.note}</p>}
+            </figure>
           ))}
-        </dl>
-      </section>
-    )}
-
-    <div class="cdt-prose flex flex-col gap-md text-body-md">
-      <Content />
-    </div>
-
-    {d.errorReference.length > 0 && (
-      <details data-messages>
-        <summary class="cursor-pointer text-title-md">All messages and what they mean</summary>
-        <dl class="flex flex-col gap-sm pt-md">
-          {d.errorReference.map((item) => (
-            <div data-code={item.code}>
-              <dt class="text-title-md">{messageName(item.code)}</dt>
-              <dd class="text-body-sm text-on-surface-secondary">{item.description}</dd>
-            </div>
-          ))}
-        </dl>
+        </div>
       </details>
-    )}
 
-    {d.faq.length > 0 && (
-      <section class="flex flex-col gap-md" data-faq>
-        <h2 class="text-headline-md">Frequently asked questions</h2>
-        {d.faq.map((f) => (
-          <div class="flex flex-col gap-xs">
-            <h3 class="text-title-md" data-faq-question>
-              {f.question}
-            </h3>
-            <p class="text-body-md leading-relaxed text-on-surface-secondary">{f.answer}</p>
+      <details class="cdt-more" data-more="details">
+        <summary>
+          <span class="text-headline-md">
+            {d.options.length > 0 ? 'Options, limits and details' : 'Limits and details'}
+          </span>
+        </summary>
+        <div class="flex flex-col gap-2xl">
+          {d.options.length > 0 && (
+            <section class="flex flex-col gap-sm">
+              <h2 class="text-headline-md">{d.headings.options ?? 'Options'}</h2>
+              <dl class="flex flex-col gap-sm">
+                {d.options.map((o) => (
+                  <div>
+                    <dt class="text-title-md">{o.name}</dt>
+                    <dd class="text-body-sm text-on-surface-secondary">{o.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <div class="cdt-prose flex flex-col gap-md text-body-md">
+            <Content />
           </div>
-        ))}
-      </section>
-    )}
+
+          {d.errorReference.length > 0 && (
+            <details data-messages>
+              <summary class="cursor-pointer text-title-md">
+                All messages and what they mean
+              </summary>
+              <dl class="flex flex-col gap-sm pt-md">
+                {d.errorReference.map((item) => (
+                  <div data-code={item.code}>
+                    <dt class="text-title-md">{messageName(item.code)}</dt>
+                    <dd class="text-body-sm text-on-surface-secondary">{item.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
+        </div>
+      </details>
+
+      {d.faq.length > 0 && (
+        <details class="cdt-more" data-faq data-more="faq">
+          <summary>
+            <h2 class="text-headline-md">Frequently asked questions</h2>
+          </summary>
+          <div class="flex flex-col gap-md">
+            {d.faq.map((f) => (
+              <div class="flex flex-col gap-xs">
+                <h3 class="text-title-md" data-faq-question>
+                  {f.question}
+                </h3>
+                <p class="text-body-md leading-relaxed text-on-surface-secondary">{f.answer}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
 
     {tool.references.length > 0 && (
       <section class="flex flex-col gap-sm">
@@ -246,3 +268,25 @@ const relatedGuides = d.relatedGuideIds
     />
   </aside>
 </div>
+
+<script>
+  /** A link to a heading inside a folded part, such as "Limits and privacy", opens that part. */
+  function openAt(hash: string) {
+    const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) return;
+    let folded = false;
+    for (let el = target.parentElement; el; el = el.parentElement) {
+      if (el instanceof HTMLDetailsElement && !el.open) {
+        el.open = true;
+        folded = true;
+      }
+    }
+    if (folded) target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', () => openAt(location.hash));
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+    if (link && link.pathname === location.pathname) openAt(link.hash);
+  });
+  openAt(location.hash);
+</script>
