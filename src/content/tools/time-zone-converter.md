@@ -36,7 +36,7 @@ faq:
     answer: "A city name stands for one set of clock rules, which is more exact than letters such as CST."
   - question: "Which zone should I pick for IST or EST?"
     answer: "Pick a city, such as Asia/Kolkata for India Standard Time or America/New_York for US Eastern time."
-relatedGuideIds: []
+relatedGuideIds: [date-off-by-one-day]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

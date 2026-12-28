@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [uuid-generator, random-string-generator, unix-timestamp-converter]
+relatedToolIds: [uuid-generator, random-string-generator, unix-timestamp-converter, uuid-decoder]
 ---
 
 Use v7 for primary keys in a database. Use v4 when an ID must not tell anyone when it was made. Both are 128 bits long, look alike and fit the same column type.

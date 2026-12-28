@@ -26,6 +26,7 @@ export default {
     'svg-viewer',
     'image-color-picker',
     'number-base-converter',
+    'color-palette-generator',
   ],
   featured: false,
   status: 'published',

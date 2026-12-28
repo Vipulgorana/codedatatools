@@ -105,7 +105,7 @@ faq:
     answer: Yes. Paste it as it is. It is turned into the same boxes, and a note says which format was read.
   - question: Which format is best for documentation?
     answer: SVG. It stays sharp at any size, and people can search and copy the text in most viewers.
-relatedGuideIds: []
+relatedGuideIds: [open-json-file]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

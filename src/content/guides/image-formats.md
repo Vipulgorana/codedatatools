@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [image-converter, image-compressor, image-resizer, svg-to-png, png-to-ico]
+relatedToolIds: [image-converter, image-compressor, image-resizer, svg-to-png, png-to-ico, heic-to-jpg]
 ---
 
 On a website, use WebP or AVIF for photos and SVG for logos and icons. If the file has to open everywhere, such as in an email or an old program, use JPEG for photos and PNG for everything with text or sharp edges.
@@ -80,7 +80,7 @@ If a form has a limit such as 200 KB, the [Image Compressor](/image-compressor) 
 
 The [Image Converter](/image-converter) turns JPEG, PNG, WebP, AVIF and GIF files into JPEG, PNG or WebP in your browser. It does not write AVIF, because browsers have no function for that. Use an image editor that can, such as GIMP, or the command line program `avifenc`. To get pixels from a drawing, use [SVG to PNG](/svg-to-png).
 
-An iPhone saves photos as HEIC, which many programs and most browsers cannot open. Export the photo as JPEG before you send it to someone.
+An iPhone saves photos as HEIC, which many programs and most browsers cannot open. Export the photo as JPEG before you send it to someone, or convert it with [HEIC to JPG](/heic-to-jpg).
 
 ## References
 

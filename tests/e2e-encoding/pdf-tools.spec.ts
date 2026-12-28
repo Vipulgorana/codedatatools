@@ -425,6 +425,18 @@ for (const [slug, setting, main] of [
     expect(await control.boundingBox()).toEqual(before);
   });
 
+test('a target size can be typed key by key after a first result', async ({ page }) => {
+  await page.goto('/compress-pdf');
+  await workspace(page).getByRole('button', { name: 'Sample' }).click();
+  await ready(page);
+  const target = workspace(page).getByLabel('Max KB', { exact: true });
+  await target.click();
+  // Slow enough for the tool to start again between two keys.
+  await target.pressSequentially('500', { delay: 150 });
+  await expect(target).toHaveValue('500');
+  await expect(target).toBeFocused();
+});
+
 test('the settings of a phone stay open while the PDF is being read', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/compress-pdf');

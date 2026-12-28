@@ -47,7 +47,7 @@ faq:
     answer: Photos, videos and most PDF files are compressed already. Packing them changes little.
   - question: Can I add a whole folder?
     answer: Choose the files inside it. The page puts them side by side, without folders.
-relatedGuideIds: []
+relatedGuideIds: [compress-video-for-email, zip-not-smaller]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

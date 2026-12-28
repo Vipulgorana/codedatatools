@@ -749,8 +749,14 @@ Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` run
 
 The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. Not checked: MP4 and MOV input, Safari and phones.
 
+## 85. Five guides about files (2026-12-28)
+
+- `tests/unit/guide-content.test.ts` checks the picture sizes of the video guide against the compressor, its sums, the size of a ZIP with a photo and with repeated text, the settings of the logo guide and the limits of the CSV splitter.
+- Measured by hand with the built tools in Chromium: the ZIP and GIF tables and the 30 second video. The clips came from the scikit-video package and are not in the repository. The Python script and the ffmpeg line were run.
+- **Not checked:** sending through a real mailbox, and Power Query in Excel. Those follow the providers' own pages, which each guide links.
+
 ## 86. One-card layout of the PDF and video tools (ADR-113)
 
-- `tests/e2e-encoding/pdf-tools.spec.ts`: at 1366 × 650 the choose button and the main button are in view, a setting has the same place before a file, with it and after Clear, and the focus stays on the choose button. On a phone an open settings sheet survives the arrival of a file.
+- `tests/e2e-encoding/pdf-tools.spec.ts`: at 1366 × 650 the choose button and the main button are in view, a setting has the same place before a file, with it and after Clear, and the focus stays on the choose button. On a phone an open settings sheet survives the arrival of a file. A number typed key by key into Max KB after a first result keeps the focus and all its digits.
 - The tests of the single tools, axe, touch sizes at 320 px and hostile files run as before.
 - **Not covered:** a real iPhone.

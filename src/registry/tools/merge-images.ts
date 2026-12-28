@@ -20,7 +20,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['split-image', 'images-to-pdf', 'image-resizer', 'gif-maker'],
+  relatedToolIds: ['split-image', 'images-to-pdf', 'image-resizer', 'gif-maker', 'collage-maker'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

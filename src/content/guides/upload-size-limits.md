@@ -1,7 +1,7 @@
 ---
 title: 'Photo, signature or PDF size limits in forms'
 description: 'A form wants a 20 to 50 KB photo and a signature above 10 KB. We resized both as asked, and both came out too small. Settings that work, with our file sizes.'
-topic: images
+topic: files
 datePublished: 2026-12-25
 dateModified: 2026-12-25
 status: published
@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-25
-relatedToolIds: [image-resizer, image-compressor, compress-pdf, signature-maker, passport-photo-maker]
+relatedToolIds: [image-resizer, image-compressor, compress-pdf, signature-maker, passport-photo-maker, heic-to-jpg]
 ---
 
 Look for three rules on the form: the shape in pixels, the largest size in KB and the smallest size in KB. Crop and resize the picture first, and set the KB limit last. The smallest size is the rule that people miss, because a picture can be too small as well.
@@ -73,7 +73,7 @@ Read the small print in the compressed file before you upload it. If it has suff
 ## If the form still refuses the file
 
 - **"File too large", though it fits.** Some programs count 1,024 bytes as a KB and others 1,000. Our tools use 1,000, so a file at our limit fits both. For the smallest size it is the other way round, so aim for 21 KB when the form says 20.
-- **"Invalid format".** The form may want `.jpg` and get a PNG, a HEIC or a WebP file. Convert it with the [Image Converter](/image-converter). Changing the ending of the name is not enough.
+- **"Invalid format".** The form may want `.jpg` and get a PNG, a HEIC or a WebP file. Convert it with the [Image Converter](/image-converter), or with [HEIC to JPG](/heic-to-jpg) if it came from an iPhone. Changing the ending of the name is not enough.
 - **A rule about DPI.** For an upload only the pixels count. If the form checks the number anyway, [Change Image DPI](/change-image-dpi) sets it without touching the picture.
 - **The name of the file.** Try letters and numbers only, without spaces.
 

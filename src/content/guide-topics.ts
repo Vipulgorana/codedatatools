@@ -7,6 +7,7 @@ export const GUIDE_TOPICS = {
   time: 'Times, IDs and servers',
   images: 'Images and colors',
   pdf: 'PDF files',
+  files: 'File sizes and sending files',
 } as const;
 
 export type GuideTopic = keyof typeof GUIDE_TOPICS;

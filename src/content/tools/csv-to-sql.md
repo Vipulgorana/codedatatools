@@ -70,7 +70,7 @@ faq:
     answer: 'PostgreSQL 17, MySQL 8.4, MariaDB 11, SQL Server 2022 and SQLite.'
   - question: 'How large can the file be?'
     answer: '10 MiB. For more, the import command of the database is faster.'
-relatedGuideIds: []
+relatedGuideIds: [csv-too-large-for-excel]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

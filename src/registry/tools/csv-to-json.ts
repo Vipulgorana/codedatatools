@@ -12,7 +12,7 @@ export default {
   aliases: ['convert csv to json', 'csv json converter', 'tsv to json'],
   template: 'transform',
   io: { input: ['csv'], output: ['json'] },
-  relatedToolIds: ['json-to-csv', 'json-formatter', 'json-validator'],
+  relatedToolIds: ['json-to-csv', 'json-formatter', 'json-validator', 'csv-viewer'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

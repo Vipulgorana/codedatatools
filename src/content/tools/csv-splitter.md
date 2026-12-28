@@ -43,7 +43,7 @@ faq:
     answer: "Up to 1,000."
   - question: "Does the CSV leave my computer?"
     answer: "No. It is split in your browser."
-relatedGuideIds: []
+relatedGuideIds: [zip-not-smaller, csv-too-large-for-excel]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
