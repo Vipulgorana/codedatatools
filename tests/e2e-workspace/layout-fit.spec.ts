@@ -12,6 +12,24 @@ test.describe('on a laptop screen', () => {
     await expect(bar).toBeInViewport();
   });
 
+  test('the file button of a tool with many settings is in view', async ({ page }) => {
+    await page.goto('/meme-maker');
+    await expect(page.locator('[data-action="choose"]')).toBeInViewport();
+  });
+
+  test('the empty box of a picture tool opens the file dialog too', async ({ page }) => {
+    await page.goto('/crop-image');
+    const chooser = page.waitForEvent('filechooser');
+    await page.locator('[data-drop-choose]').click();
+    await chooser;
+  });
+
+  test('a result view that is still empty offers an example', async ({ page }) => {
+    await page.goto('/json-validator');
+    await page.getByRole('button', { name: 'Try an example' }).click();
+    await expect(page.getByText('Valid JSON', { exact: true }).first()).toBeVisible();
+  });
+
   test('a text comparison can be read side by side or unified', async ({ page }) => {
     await page.goto('/text-diff');
     await page.getByRole('button', { name: 'Sample', exact: true }).click();

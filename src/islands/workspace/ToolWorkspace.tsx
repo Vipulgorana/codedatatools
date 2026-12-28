@@ -1054,7 +1054,7 @@ export function ToolWorkspace<O>({
                       label={
                         <>
                           <Icon name="keyboard_arrow_down" size={16} />
-                          <span className="max-sm:sr-only">More</span>
+                          <span className={onReset ? undefined : 'max-sm:sr-only'}>More</span>
                         </>
                       }
                     >
@@ -1140,7 +1140,7 @@ export function ToolWorkspace<O>({
                 className={`relative grow overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
                 data-output-wrap
               >
-                {idle && !view && config.outputMode !== 'report' && (
+                {idle && (
                   <div className="pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center gap-sm bg-editor p-lg text-center">
                     <span className="flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
                       <Icon name={config.processIcon ?? 'compress'} size={24} />
@@ -1193,9 +1193,11 @@ export function ToolWorkspace<O>({
                     className="h-full overflow-auto bg-surface p-lg text-body-md text-on-surface"
                   >
                     {state.outputData === null ? (
-                      <p className="text-body-sm text-on-surface-muted">
-                        {config.outputPlaceholder}
-                      </p>
+                      idle ? null : (
+                        <p className="text-body-sm text-on-surface-muted">
+                          {config.outputPlaceholder}
+                        </p>
+                      )
                     ) : (
                       view.render(state.outputData, uploadedName, {
                         values: viewValues,
@@ -1217,7 +1219,9 @@ export function ToolWorkspace<O>({
                     {state.output ??
                       (state.status === 'invalid'
                         ? 'The input has an error. The message above shows where.'
-                        : config.outputPlaceholder)}
+                        : idle
+                          ? ''
+                          : config.outputPlaceholder)}
                   </div>
                 ) : treeShown && state.output ? (
                   <div

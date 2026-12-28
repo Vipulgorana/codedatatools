@@ -256,7 +256,8 @@ for (const id of TOOLS) {
       page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-    expect(await sideScroll()).toBeLessThanOrEqual(0);
+    // The wide option bar leaves a moment after the resize, when the island has drawn again.
+    await expect.poll(sideScroll).toBeLessThanOrEqual(0);
     await page.evaluate(() => {
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(

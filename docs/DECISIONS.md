@@ -1235,3 +1235,16 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Tabs for the documentation would hide the headings from a reader who scrolls.
 
 **Consequences.** Addresses, titles, descriptions, headings and structured data do not change.
+
+## ADR-118 Findings of a review of every tool page — Accepted (founder, 2026-12-28)
+
+**Context.** The founder asked for our own design review of all tool pages at laptop and phone size.
+
+**Decision.**
+1. With nothing to work on, the main button is tinted, not grey.
+2. Every empty result panel offers "Try an example", also reports and drawn views.
+3. The empty box of the picture tools and the ZIP maker has a "Browse" button. It is for the pointer; keyboards use the toolbar button.
+4. Beside a long column of settings, the empty box stays short enough for its button to be in view.
+5. The finished result line of the file tools is tinted like the status bar.
+6. On tall screens the editors may grow to 760 px. On phones the "More" menu of a result is named.
+

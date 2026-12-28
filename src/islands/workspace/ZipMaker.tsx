@@ -118,6 +118,7 @@ export function ZipMaker({ name }: { name: string }) {
           <DropArea onFiles={add}>
             {entries.length === 0 ? (
               <FileHint
+                choose="Browse for files"
                 icon="compress"
                 title="Drop files here"
                 text="Any kind of file works. They stay on your device."
