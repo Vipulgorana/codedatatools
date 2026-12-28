@@ -52,7 +52,7 @@ faq:
     answer: It is enclosed by the design. Turn on Also inside the subject to remove it too.
   - question: Why is there a light rim around the edge?
     answer: Edge pixels are a mix of subject and background. Raise Similar shades a few points.
-relatedGuideIds: []
+relatedGuideIds: [white-background-logo]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

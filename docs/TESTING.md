@@ -749,7 +749,13 @@ Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` run
 
 The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. Not checked: MP4 and MOV input, Safari and phones.
 
-## 85. A smallest file size and named invisible characters (2026-12-28)
+## 85. Five guides about files (2026-12-28)
+
+- `tests/unit/guide-content.test.ts` checks the picture sizes of the video guide against the compressor, its sums, the size of a ZIP with a photo and with repeated text, the settings of the logo guide and the limits of the CSV splitter.
+- Measured by hand with the built tools in Chromium: the ZIP and GIF tables and the 30 second video. The clips came from the scikit-video package and are not in the repository. The Python script and the ffmpeg line were run.
+- **Not checked:** sending through a real mailbox, and Power Query in Excel. Those follow the providers' own pages, which each guide links.
+
+## 87. A smallest file size and named invisible characters (2026-12-28)
 
 - `src/engines/image-compress/index.test.ts`: both limits are met, quality goes up before pixels, an impossible range is reported, and a KB counts as 1,024 bytes for the smallest size where there is room. `tests/e2e-encoding/image-editing.spec.ts` checks the bytes of saved JPEG and PNG files.
 - `src/engines/json-shared/hidden.test.ts`: the name, the position and the fix in both parsers and in JSON Lines; strings stay as they are. `tests/e2e-json-tools/json-13a.spec.ts` uses the button in the page.

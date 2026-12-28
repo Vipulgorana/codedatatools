@@ -57,7 +57,7 @@ faq:
     answer: No. The whole picture is kept and only scaled.
   - question: Does a smaller picture mean a smaller file?
     answer: Yes, the bit rate is lowered along with the size.
-relatedGuideIds: []
+relatedGuideIds: [compress-video-for-email]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

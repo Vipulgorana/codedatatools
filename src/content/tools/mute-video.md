@@ -53,7 +53,7 @@ faq:
     answer: The browser records the video while playing it, because it has no way to copy the picture alone.
   - question: Can I mute only a few seconds?
     answer: No, the whole copy is silent. Trim the video into parts first if only one needs it.
-relatedGuideIds: []
+relatedGuideIds: [compress-video-for-email, gif-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

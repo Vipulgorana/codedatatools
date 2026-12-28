@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Founder
   date: 2026-12-23
-relatedToolIds: [unix-timestamp-converter, jwt-decoder]
+relatedToolIds: [unix-timestamp-converter, jwt-decoder, discord-timestamp]
 ---
 
 A Unix timestamp is the number of seconds since 1 January 1970, 00:00 UTC. `1767225600` is midnight UTC at the start of 1 January 2026. The number has no time zone, so it means the same moment everywhere.

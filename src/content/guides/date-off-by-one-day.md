@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [unix-timestamp-converter]
+relatedToolIds: [unix-timestamp-converter, time-zone-converter]
 ---
 
 `new Date('2026-03-05')` means midnight in UTC, not midnight where you are. In New York that is still the evening of March 4, so the page shows the day before. In Berlin or Mumbai the same line looks correct, which is why the bug often comes from a user on another continent.

@@ -17,7 +17,7 @@ export default {
   ],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['word-counter', 'text-diff', 'remove-duplicate-lines'],
+  relatedToolIds: ['word-counter', 'text-diff', 'remove-duplicate-lines', 'fancy-text-generator'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

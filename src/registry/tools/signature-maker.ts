@@ -17,7 +17,7 @@ export default {
   ],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['sign-pdf', 'image-resizer', 'crop-image'],
+  relatedToolIds: ['sign-pdf', 'image-resizer', 'crop-image', 'make-background-transparent'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

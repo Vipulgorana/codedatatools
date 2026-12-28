@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [csv-to-excel, excel-to-csv, csv-to-json, json-to-csv]
+relatedToolIds: [csv-to-excel, excel-to-csv, csv-to-json, json-to-csv, csv-viewer]
 ---
 
 Don't open the file with a double-click. In an empty workbook choose **Data → From Text/CSV**, and set the columns with codes to **Text**. The CSV file itself still has every digit, as long as nobody has saved it from Excel.

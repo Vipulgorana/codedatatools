@@ -30,7 +30,7 @@ faq:
     answer: "No. Date, place and camera details are not copied to the new file."
   - question: "How can my iPhone take JPG photos?"
     answer: "In Settings, choose Camera, Formats, then Most Compatible."
-relatedGuideIds: []
+relatedGuideIds: [image-formats, upload-size-limits]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

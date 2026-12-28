@@ -12,7 +12,7 @@ export default {
   aliases: ['video compressor', 'reduce video size', 'make video smaller', 'shrink video'],
   template: 'form-convert',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['resize-video', 'trim-video', 'mute-video', 'gif-compressor'],
+  relatedToolIds: ['resize-video', 'trim-video', 'mute-video', 'gif-compressor', 'zip-maker'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-27',

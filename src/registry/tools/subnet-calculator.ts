@@ -20,7 +20,12 @@ export default {
   ],
   template: 'form-convert',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['number-base-converter', 'regex-tester', 'unix-timestamp-converter'],
+  relatedToolIds: [
+    'number-base-converter',
+    'regex-tester',
+    'unix-timestamp-converter',
+    'data-size-converter',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

@@ -27,7 +27,7 @@ faq:
     answer: "A ULID has 26 letters and digits and no hyphens. A UUID has 32 hexadecimal digits."
   - question: "Is the ID sent anywhere?"
     answer: "No. It is read in your browser."
-relatedGuideIds: []
+relatedGuideIds: [uuid-v4-vs-v7]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

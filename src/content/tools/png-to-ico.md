@@ -37,7 +37,7 @@ faq:
     answer: In the root folder of the site, so that it opens at example.com/favicon.ico.
   - question: Can I just rename a PNG to .ico?
     answer: Many browsers will show it, but Windows and older programs won't. A real ICO file has its own structure.
-relatedGuideIds: [image-formats]
+relatedGuideIds: [image-formats, white-background-logo]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

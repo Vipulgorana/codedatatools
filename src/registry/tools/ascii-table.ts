@@ -24,6 +24,7 @@ export default {
     'http-status-codes',
     'invisible-character-detector',
     'html-entity-encoder',
+    'keyboard-tester',
   ],
   featured: false,
   status: 'published',
