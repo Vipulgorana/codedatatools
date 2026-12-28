@@ -237,6 +237,8 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - A line missing on one side leaves a striped gap (`bg-diff-gap`). From 1024 px two columns face each other. Below that there is one column, with the old line above the new one, marked `→`.
 - The current difference has a 2 px primary outline. An out-of-date result turns gray and shows the badge.
 
+Up and down arrow keys step through the differences while the result is on the screen. Editors, fields and dropdowns keep their arrows. The shortcut is written beside the step buttons on wide screens with a mouse.
+
 ### 5.6c Find and folding in editors [founder-approved 2026-12-24, ADR-070]
 - **Find** sits in the panel toolbar and opens a bar at the top of the editor. `Ctrl`/`⌘`+`F` does the same while the editor has focus, `Escape` closes it and returns the focus.
 - The fold column shows `▾` and `▸` next to the line numbers. A folded section shows `…`, which opens it again.

@@ -31,3 +31,24 @@ test('a compressed image can be compared with the original', async ({ page }) =>
   await divider.fill('20');
   await expect(divider).toHaveValue('20');
 });
+
+test('the arrow keys step through differences, but not while writing', async ({ page }) => {
+  for (const [path, button] of [
+    ['/text-diff', 'Compare text'],
+    ['/json-diff', 'Compare JSON'],
+  ] as const) {
+    await page.goto(path);
+    await page.getByRole('button', { name: 'Sample', exact: true }).click();
+    await page.getByRole('button', { name: button }).click();
+    const position = page.locator('[data-diff-results]').getByText(/^\d+ of \d+$/);
+    await expect(position).toHaveText(/^1 of/);
+    await page.keyboard.press('ArrowDown');
+    await expect(position).toHaveText(/^2 of/);
+    await page.keyboard.press('ArrowUp');
+    await expect(position).toHaveText(/^1 of/);
+  }
+  // In a field the arrows stay with the field.
+  await page.getByLabel('Export as').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-diff-results]').getByText(/^1 of \d+$/)).toBeVisible();
+});
