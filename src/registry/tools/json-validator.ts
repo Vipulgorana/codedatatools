@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-schema-validator', 'json-formatter', 'json-repair', 'json-minifier'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 20 * 1024 * 1024,

@@ -204,6 +204,36 @@ async function choose(page: Page, label: string) {
   if (isPhone) await page.getByRole('button', { name: 'Done', exact: true }).click();
 }
 
+test('image-compressor: a smallest size as well as a largest', async ({ page }) => {
+  test.setTimeout(90_000);
+  await open(page, 'image-compressor');
+  await choose(page, 'Under a size I choose');
+  await fillSetting(page, 'Max KB', '20');
+  await fillSetting(page, 'Min KB', '10');
+  const signature = { width: 84, height: 36, left: '#ffffff', right: '#1a1a1a' };
+  for (const [name, mime, type] of [
+    ['signature.jpg', 'image/jpeg', 'jpeg'],
+    ['signature.png', 'image/png', 'png'],
+  ] as const) {
+    const picture = await draw(page, { ...signature, noise: true, mime });
+    await add(page, file(name, picture));
+    const saved = await save(page);
+    expect(saved.bytes.length).toBeGreaterThanOrEqual(10_240);
+    expect(saved.bytes.length).toBeLessThanOrEqual(20_000);
+    const info = detectImage(saved.bytes);
+    expect(info?.format).toBe(type);
+    expect(info?.width).toBeGreaterThan(84);
+    expect((info?.width ?? 0) / (info?.height ?? 1)).toBeCloseTo(84 / 36, 1);
+    await expect(rows(page)).toContainText('more pixels now');
+    await workspace(page).getByRole('button', { name: 'Clear' }).click();
+  }
+  await add(page, file('signature.jpg', await draw(page, { ...signature, mime: 'image/jpeg' })));
+  // Two plain areas take almost no space, however many pixels they have.
+  await expect(rows(page)).toContainText('cannot be brought up to 10 KB');
+  await fillSetting(page, 'Min KB', '30');
+  await expect(rows(page)).toContainText('Min KB is above Max KB');
+});
+
 test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, 'image-compressor');

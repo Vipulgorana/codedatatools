@@ -1,5 +1,6 @@
 import type { Diagnostic, EngineContext, EngineResult } from '../../workspace/contracts';
 import { formatBytes } from '../../workspace/format';
+import { hiddenProblem } from './hidden';
 import { textLocation } from './location';
 
 type Phase = 'value' | 'key' | 'colon' | 'separator';
@@ -77,9 +78,21 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
   const location = (offset: number) => textLocation(input, offset);
 
   function fail(code: string, message: string, offset = i, fix?: Diagnostic['fix']): EngineResult {
+    const hidden = fix
+      ? null
+      : hiddenProblem(input, offset, code === 'JSON_CONTROL_CHARACTER_IN_STRING');
     return {
       ok: false,
-      diagnostics: [{ severity: 'error', code, message, ...location(offset), ...(fix && { fix }) }],
+      diagnostics: [
+        {
+          severity: 'error',
+          code,
+          message,
+          ...location(offset),
+          ...(fix && { fix }),
+          ...hidden,
+        },
+      ],
     };
   }
 

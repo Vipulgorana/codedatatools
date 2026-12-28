@@ -42,7 +42,7 @@ errorReference:
   - code: JSON_COMMENT_NOT_ALLOWED
     description: 'JSON has no comments. Remove them.'
   - code: JSON_UNEXPECTED_CHARACTER
-    description: 'There is an unexpected character or a special space (such as NBSP U+00A0 or U+2028) outside a string.'
+    description: 'There is an unexpected character outside a string. If it is an invisible one, such as a no-break space, the message names it.'
   - code: JSON_TRAILING_CONTENT
     description: 'There is more than one JSON value. Files with one value per line (JSON Lines, NDJSON) are accepted, and an error names the record.'
   - code: JSON_DUPLICATE_KEY
@@ -116,6 +116,10 @@ The error is on line 3, at the `}`. The list was opened with `[`, so it must end
 ### A date without quotes
 
 `{"due": 2024-01-05}` gives a missing comma error after `2024`. JSON has no date type, so write the date as a string.
+
+### A character you cannot see
+
+`{"id": 7}` can fail even though it looks perfect. Text copied from a web page, a chat or a PDF may carry a no-break space or a zero width space, and JSON allows neither outside quotes. The message then gives its name and code, for example `Zero width space (U+200B)`, and a button takes out all of them after that point. Characters inside quotes stay, because they are valid there. To find those too, use the [Invisible Character Detector](/invisible-character-detector).
 
 ### Curly quotes from a document or chat
 
