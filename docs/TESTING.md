@@ -748,3 +748,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` runs each sample, checks the download and runs axe on desktop and phone. Not checked: the files in Microsoft Excel, and the Rust code with a Rust compiler.
 
 The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. Not checked: MP4 and MOV input, Safari and phones.
+
+## 85. A smallest file size and named invisible characters (2026-12-28)
+
+- `src/engines/image-compress/index.test.ts`: both limits are met, quality goes up before pixels, an impossible range is reported, and a KB counts as 1,024 bytes for the smallest size where there is room. `tests/e2e-encoding/image-editing.spec.ts` checks the bytes of saved JPEG and PNG files.
+- `src/engines/json-shared/hidden.test.ts`: the name, the position and the fix in both parsers and in JSON Lines; strings stay as they are. `tests/e2e-json-tools/json-13a.spec.ts` uses the button in the page.
+- **Not covered:** the smallest size in Safari, and a real upload form.

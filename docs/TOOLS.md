@@ -145,7 +145,7 @@ Shared requirement: a worker-compatible XML parser (candidates: `saxes`, `fast-x
 
 ### Images (`/image-tools`)
 | Image Converter | image | M | browser canvas (ADR-062) | JPEG, PNG, WebP out; transparency, animation and metadata losses stated |
-| Image Compressor | image | M | browser canvas; in-house palette PNG in a worker | Quality search for a size limit; never returns a larger file |
+| Image Compressor | image | M | browser canvas; in-house palette PNG in a worker | Quality search for a size limit, with an optional smallest size (`fitToRange`); returns a larger file only to reach that smallest size |
 | Image Resizer | image | M | browser canvas | Halves large images step by step; fit, crop or stretch |
 | Image Color Picker | image | S | in-house, shared with Color Converter | Area average; works from the keyboard; main colors |
 | Crop Image | image | S | browser canvas, `BoxStage` | Free or fixed shape, exact pixels |
@@ -282,7 +282,7 @@ Route `/json-minifier` · template `transform` · category `json-tools` · Stitc
 ### 5.2 Engine algorithm (`engines/json-minify`)
 Single pass over UTF-16 code units of the input string with an explicit container stack (no recursion → no call-stack overflow on deep nesting).
 
-- **Insignificant whitespace** = exactly U+0020, U+0009, U+000A, U+000D between tokens (RFC 8259 §2). Any other character outside strings (NBSP, U+FEFF after position 0, U+2028, etc.) → `JSON_UNEXPECTED_CHARACTER`.
+- **Insignificant whitespace** = exactly U+0020, U+0009, U+000A, U+000D between tokens (RFC 8259 §2). Any other character outside strings (NBSP, U+FEFF after position 0, U+2028, etc.) is an error with the code of the place where it stands. The message names an invisible character with its code point, and a fix takes out all of them outside strings from there on (`src/engines/json-shared/hidden.ts`, all tools on the shared parser).
 - **Structural tokens** `{ } [ ] : ,` copied; grammar enforced via stack + expected-token state (value, key, colon, comma-or-close).
 - **Strings** copied **verbatim** including original escape sequences. Validated: escapes limited to `\" \\ \/ \b \f \n \r \t \uXXXX` (4 hex digits); unescaped U+0000–U+001F → `JSON_CONTROL_CHARACTER_IN_STRING`; unterminated → `JSON_UNTERMINATED_STRING`. Whitespace inside strings is untouched.
 - **Unpaired UTF-16 surrogates in raw text** (possible from paste) cannot be encoded as UTF-8 → `INPUT_INVALID_UNICODE` (RFC 8259 §8.1 requires UTF-8). `\uD800`-style escape sequences are syntactically valid JSON and are preserved verbatim (interoperability caveat noted in docs).

@@ -3,7 +3,7 @@ title: 'Photo, signature or PDF size limits in forms'
 description: 'A form wants a 20 to 50 KB photo and a signature above 10 KB. We resized both as asked, and both came out too small. Settings that work, with our file sizes.'
 topic: images
 datePublished: 2026-12-25
-dateModified: 2026-12-25
+dateModified: 2026-12-28
 status: published
 review:
   status: approved
@@ -46,7 +46,7 @@ So keep the shape and use more pixels: twice the width and height for the photo,
 
 1. Open the [Image Resizer](/image-resizer). Enter 400 and 460, choose Fill and crop, and save as JPEG.
 2. Look at the result. Fill and crop keeps the middle, so if the head is cut off, use [Crop Image](/crop-image) first.
-3. Choose Open in, then Image Compressor, pick Under a size I choose and enter 50 under Max KB. If the file is already smaller, it stays as it is.
+3. Choose Open in, then Image Compressor, pick Under a size I choose and enter 50 under Max KB and 20 under Min KB. If the file is already between the two, it stays as it is.
 
 Our portrait at 630 × 810 pixels had 88 KB. With a limit of 50 it came out at 49 KB and kept all its pixels.
 
@@ -56,7 +56,7 @@ Our portrait at 630 × 810 pixels had 88 KB. With a limit of 50 it came out at 4
 2. Crop it close to the signature, in the shape that the form wants. 140 × 60 is a little more than twice as wide as high.
 3. Resize it to 560 × 240 pixels as JPEG and check that it has between 10 and 20 KB.
 
-If it is above 20 KB, set a size under Max KB as for the photo. A signature drawn on the screen with the [Signature Maker](/signature-maker) has no background and is saved as PNG, so convert it to JPEG. Check first that a drawn one is allowed. The bank above asks for black ink on white paper.
+If it doesn't, open it in the Image Compressor as for the photo, with 20 under Max KB and 10 under Min KB. A file that is too small then gets more pixels until it fits. A signature drawn on the screen with the [Signature Maker](/signature-maker) has no background and is saved as PNG, so convert it to JPEG. Check first that a drawn one is allowed. The bank above asks for black ink on white paper.
 
 ## The PDF
 
@@ -72,7 +72,7 @@ Read the small print in the compressed file before you upload it. If it has suff
 
 ## If the form still refuses the file
 
-- **"File too large", though it fits.** Some programs count 1,024 bytes as a KB and others 1,000. Our tools use 1,000, so a file at our limit fits both. For the smallest size it is the other way round, so aim for 21 KB when the form says 20.
+- **"File too large", though it fits.** Some programs count 1,024 bytes as a KB and others 1,000. Our tools use 1,000, so a file at our limit fits both. For the smallest size it is the other way round. Min KB in the Image Compressor allows for that. Elsewhere, aim for 21 KB when the form says 20.
 - **"Invalid format".** The form may want `.jpg` and get a PNG, a HEIC or a WebP file. Convert it with the [Image Converter](/image-converter). Changing the ending of the name is not enough.
 - **A rule about DPI.** For an upload only the pixels count. If the form checks the number anyway, [Change Image DPI](/change-image-dpi) sets it without touching the picture.
 - **The name of the file.** Try letters and numbers only, without spaces.
