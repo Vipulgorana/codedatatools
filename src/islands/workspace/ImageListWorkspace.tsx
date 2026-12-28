@@ -280,7 +280,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           )}
           <DropArea onFiles={(files) => void add(files)}>
             {images.length === 0 ? (
-              <DropHint several={!single} />
+              <DropHint several={!single} choose />
             ) : (
               <>
                 {!single && (

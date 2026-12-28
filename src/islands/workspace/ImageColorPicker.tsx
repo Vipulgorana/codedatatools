@@ -173,7 +173,7 @@ export function ImageColorPicker({ name }: { name: string }) {
                 onPick={(at) => pick(readArea(picture, at, area))}
               />
             ) : (
-              <DropHint several={false} />
+              <DropHint several={false} choose />
             )}
           </DropArea>
           {picture && color && (

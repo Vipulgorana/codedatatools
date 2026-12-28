@@ -122,20 +122,48 @@ export function DropArea({
 }
 
 /** The empty state of a tool that takes files. */
-export function FileHint(props: { icon: IconName; title: string; text: string }) {
+export function FileHint(props: {
+  icon: IconName;
+  title: string;
+  text: string;
+  /** Words for a button in the middle of the box, a second way to the toolbar's file button. */
+  choose?: string;
+}) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-sm p-xl text-center">
+    <div
+      className="flex flex-1 flex-col items-center justify-center gap-sm p-xl text-center"
+      data-file-hint
+    >
       <span className="flex size-20 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
         <Icon name={props.icon} size={40} />
       </span>
       <p className="text-title-md text-on-surface">{props.title}</p>
       <p className="text-body-sm text-on-surface-secondary">{props.text}</p>
+      {props.choose && (
+        // For the pointer only: keyboards and screen readers have the button in the toolbar.
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          data-drop-choose
+          className={`${buttonClass('primary', 'md')} mt-sm min-h-12 px-xl`}
+          onClick={(e) =>
+            e.currentTarget
+              .closest('[data-workspace]')
+              ?.querySelector<HTMLInputElement>('input[type="file"]')
+              ?.click()
+          }
+        >
+          {props.choose}
+        </button>
+      )}
     </div>
   );
 }
 
-export const DropHint = ({ several }: { several: boolean }) => (
+export const DropHint = ({ several, choose }: { several: boolean; choose?: boolean }) => (
   <FileHint
+    {...(choose && { choose: several ? 'Browse for images' : 'Browse for an image' })}
     icon="image"
     title={several ? 'Drop images here' : 'Drop an image here'}
     text="You can also paste one from the clipboard. PNG, JPEG, WebP, GIF, AVIF, BMP and ICO work."

@@ -610,6 +610,18 @@ body:has(.cdt-sheet[open]) {
     font-weight: 600;
   }
 }
+/* With nothing to work on, the main button is still easy to find. */
+[data-action='process'][aria-disabled='true'] {
+  border-color: transparent;
+  background-color: var(--cdt-primary-container);
+  color: var(--cdt-on-primary-container);
+}
+
+/* A finished result of a file tool stands out, like the strip below the text tools. */
+.cdt-studio:not([data-empty]) .cdt-studio-result {
+  background-color: var(--cdt-success-container);
+}
+
 [data-accent] {
   background-color: var(--cdt-primary-container);
   color: var(--cdt-on-primary-container);
@@ -672,10 +684,10 @@ body:has(.cdt-sheet[open]) {
 }
 @media (min-width: 1024px) {
   .cdt-editor-h {
-    height: clamp(300px, 100dvh - 340px, 640px);
+    height: clamp(300px, 100dvh - 340px, 760px);
   }
   .cdt-compare-h {
-    height: clamp(280px, 100dvh - 340px, 600px);
+    height: clamp(280px, 100dvh - 340px, 720px);
   }
 }
 
@@ -746,6 +758,10 @@ body:has(.cdt-sheet[open]) {
 /* Nothing chosen yet: one large place to start, and one button. */
 .cdt-studio[data-empty] .cdt-studio-stage {
   justify-content: center;
+}
+/* Beside a long column of settings the button would otherwise end up below the screen. */
+.cdt-studio[data-empty] [data-file-hint] {
+  max-height: 300px;
 }
 .cdt-studio[data-empty] [data-action='choose'] {
   min-height: 48px;

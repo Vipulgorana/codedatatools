@@ -182,7 +182,7 @@ export function PictureEditorShell(props: {
             {picture ? (
               <div className="flex flex-col gap-sm p-md">{props.children(picture)}</div>
             ) : (
-              <DropHint several={false} />
+              <DropHint several={false} choose />
             )}
           </DropArea>
         </div>
