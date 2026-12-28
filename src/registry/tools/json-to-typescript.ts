@@ -12,7 +12,7 @@ export default {
   aliases: ['json to ts', 'json to interface', 'json to typescript types'],
   template: 'transform',
   io: { input: ['json'], output: ['typescript'] },
-  relatedToolIds: ['json-schema-generator', 'json-formatter', 'json-validator'],
+  relatedToolIds: ['json-schema-generator', 'json-formatter', 'json-validator', 'json-to-rust'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

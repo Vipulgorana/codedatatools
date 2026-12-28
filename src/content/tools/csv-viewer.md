@@ -38,7 +38,7 @@ faq:
     answer: "Edit the text above the table. The table follows it."
   - question: "Is my file uploaded?"
     answer: "No. It is read in your browser."
-relatedGuideIds: []
+relatedGuideIds: [csv-too-large-for-excel, csv-excel-leading-zeros]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

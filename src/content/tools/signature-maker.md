@@ -34,7 +34,7 @@ faq:
     answer: "No. It is gone when you close the page."
   - question: "Which paper works best for a photo?"
     answer: "Plain white paper, dark ink and even light."
-relatedGuideIds: [upload-size-limits]
+relatedGuideIds: [upload-size-limits, white-background-logo]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

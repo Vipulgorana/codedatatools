@@ -61,7 +61,7 @@ faq:
     answer: "You get the result saved with the file."
   - question: "Where does the workbook go while it is split?"
     answer: "No. It is split in your browser."
-relatedGuideIds: []
+relatedGuideIds: [csv-too-large-for-excel]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

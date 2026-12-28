@@ -24,6 +24,7 @@ export default {
     'color-contrast-checker',
     'css-formatter',
     'image-color-picker',
+    'color-palette-generator',
   ],
   featured: false,
   status: 'published',

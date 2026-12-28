@@ -60,7 +60,7 @@ faq:
     answer: Not here. Each run saves one part.
   - question: Will there be a watermark?
     answer: No. Nothing is added to the picture.
-relatedGuideIds: []
+relatedGuideIds: [compress-video-for-email, gif-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

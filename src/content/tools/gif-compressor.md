@@ -38,7 +38,7 @@ faq:
     answer: "Yes. Half-transparent pixels do not exist in GIF."
   - question: "Are my GIFs uploaded?"
     answer: "No. They are rewritten in your browser."
-relatedGuideIds: []
+relatedGuideIds: [gif-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

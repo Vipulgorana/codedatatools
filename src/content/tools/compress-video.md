@@ -57,7 +57,7 @@ faq:
     answer: MP4 where the browser can record it, otherwise WebM.
   - question: Can I compress several videos at once?
     answer: No. One video is processed at a time, at playing speed.
-relatedGuideIds: []
+relatedGuideIds: [compress-video-for-email, zip-not-smaller]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

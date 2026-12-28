@@ -160,6 +160,36 @@ const CAPTURES = {
 
 // The same for each guide, with input that shows what the guide is about.
 const GUIDE_CAPTURES = {
+  'compress-video-for-email': {
+    tool: 'compress-video',
+    files: ['tests/fixtures/coffee-pan.webm'],
+    selector: '[data-workspace]:has(video)',
+    narrow: 460,
+  },
+  'csv-too-large-for-excel': {
+    tool: 'csv-splitter',
+    sample: true,
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
+  'gif-file-size': {
+    tool: 'gif-compressor',
+    files: ['tests/fixtures/coffee-pan.gif'],
+    selector: '[data-workspace]:has([data-change])',
+    narrow: 460,
+  },
+  'white-background-logo': {
+    tool: 'make-background-transparent',
+    sample: true,
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
+  'zip-not-smaller': {
+    tool: 'zip-maker',
+    files: ['public/examples/compress-original.webp', 'tests/fixtures/tone.wav'],
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
   'a4-size-in-pixels': {
     tool: 'images-to-pdf',
     sample: true,
@@ -531,7 +561,9 @@ async function capture(browser, site, spec) {
   // The site is light unless the visitor has switched to dark (ADR-064).
   await page.addInitScript((name) => localStorage.setItem('cdt:theme', name), theme);
   await page.goto(`${site}/${tool}`, { waitUntil: 'networkidle' });
-  if (field) {
+  if (spec.files) {
+    await page.locator('input[type=file]').first().setInputFiles(spec.files);
+  } else if (field) {
     await page.locator('#fc-expression, #fc-value, #fc-color').fill(field);
   } else if (input) {
     await page.locator('.cm-content').first().click();

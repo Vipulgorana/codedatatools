@@ -39,7 +39,7 @@ faq:
     answer: 'Discord writes the date in the language and clock of each reader''s app. The previews here use your browser''s language.'
   - question: 'Does it work in an event title or a channel name?'
     answer: 'No. Discord turns the code into a date in messages and in some descriptions, but not in names.'
-relatedGuideIds: []
+relatedGuideIds: [unix-timestamps]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
