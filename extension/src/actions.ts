@@ -38,9 +38,9 @@ export const MENU_ID = 'codedatatools';
 export function menuEntries(actions: readonly Action[]): MenuEntry[] {
   const [first] = actions;
   if (!first) return [];
-  if (actions.length === 1) return [{ id: first.id, title: `${first.label} in CodeDataTools` }];
+  if (actions.length === 1) return [{ id: first.id, title: `${first.label} in Code Data Tools` }];
   return [
-    { id: MENU_ID, title: 'CodeDataTools' },
+    { id: MENU_ID, title: 'Code Data Tools' },
     ...actions.map(({ id, label }) => ({ id, title: label, parentId: MENU_ID })),
   ];
 }

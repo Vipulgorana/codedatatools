@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * CodeDataTools design tokens — single source (docs/DESIGN.md §3).
+ * Code Data Tools design tokens — single source (docs/DESIGN.md §3).
  * Provenance per value: [R] retrieved from Stitch · [C] contrast correction (founder-approved, Prompt 04)
  * · [P] proposed. Each colour is defined ONCE with light-dark(); the active scheme comes from
  * `color-scheme` (light by default, `.dark` on <html> when the visitor switches; ADR-064).

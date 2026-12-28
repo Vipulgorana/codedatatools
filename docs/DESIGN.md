@@ -11,8 +11,8 @@ Authoritative for: visual tokens, component appearance and approved screen behav
 
 | Item | Value |
 |---|---|
-| Stitch project | **CodeDataTools**, ID `5490626456366120637` (DESIGN_V2, private) |
-| Design system asset | "CodeDataTools — Design System", canvas node `node_16886172528096308947` |
+| Stitch project | **Code Data Tools**, ID `5490626456366120637` (DESIGN_V2, private) |
+| Design system asset | "Code Data Tools — Design System", canvas node `node_16886172528096308947` |
 | Retrieved | 2026-12-15, read-only via Stitch MCP (`get_project`, `list_screens`, `list_design_systems`, `download_file`) |
 | Screenshots | Stitch MCP returns none. **Founder-exported PNGs of all 12 screens are in `design/mockups/`** (Prompt 04) and are the visual reference for fidelity checks. |
 | Logo source (squares at 95% in production, ADR-065) | **`design/brand-assets/logo-original.svg`** (founder-supplied, sha256 `73824f22…bff2`, never modified). 1536×768 lockup: path 0 = opaque white background, paths 1–7 = symbol (6 × `#111827` + 1 × `#05FCC0`), paths 8–28 = wordmark letters with counters drawn as **white-filled paths** (not cut-outs). Contains a C2PA metadata block. Symbol paths 1–7 are byte-identical to the logo embedded in Stitch HTML. |

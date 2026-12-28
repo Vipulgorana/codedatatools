@@ -141,7 +141,7 @@ describe('metadata builders', () => {
       /"TechArticle".*"dateModified":"2026-12-10T12:00:00\+00:00"/,
     );
     expect(serializeJsonLd(homeSeo({ title: 'H', description: 'D', ready: true }).jsonLd)).toMatch(
-      /"WebSite","name":"CodeDataTools","alternateName":"Code Data Tools".*"Organization"/,
+      /"WebSite","name":"Code Data Tools","alternateName":"CodeDataTools".*"Organization"/,
     );
     const e = errorSeo({ title: 'Page not found', description: 'Missing.' });
     expect(e).toMatchObject({ indexable: false, canonical: null, jsonLd: [] });
@@ -149,8 +149,8 @@ describe('metadata builders', () => {
 
   it('rejects empty titles/descriptions and appends the site name once', () => {
     expect(() => homeSeo({ title: ' ', description: 'D', ready: true })).toThrow(/empty title/);
-    expect(fullTitle('JSON Minifier')).toBe('JSON Minifier | CodeDataTools');
-    expect(fullTitle('CodeDataTools home')).toBe('CodeDataTools home');
+    expect(fullTitle('JSON Minifier')).toBe('JSON Minifier | Code Data Tools');
+    expect(fullTitle('Code Data Tools home')).toBe('Code Data Tools home');
   });
 });
 

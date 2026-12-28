@@ -43,7 +43,7 @@ function validSite(): Map<string, string> {
     [
       'index.html',
       page({
-        title: 'Home | CodeDataTools',
+        title: 'Home | Code Data Tools',
         description: 'Home page.',
         canonical: 'https://codedatatools.com/',
         body: '<h1>Home</h1><a href="/json-minifier">JSON Minifier</a><a href="/tools">All</a>',
@@ -52,7 +52,7 @@ function validSite(): Map<string, string> {
     [
       'tools.html',
       page({
-        title: 'All Developer Tools | CodeDataTools',
+        title: 'All Developer Tools | Code Data Tools',
         description: 'All tools.',
         canonical: 'https://codedatatools.com/tools',
         body: '<h1>All</h1><h2>List</h2>',
@@ -61,7 +61,7 @@ function validSite(): Map<string, string> {
     [
       'json-tools.html',
       page({
-        title: 'JSON Tools | CodeDataTools',
+        title: 'JSON Tools | Code Data Tools',
         description: 'JSON tools.',
         canonical: 'https://codedatatools.com/json-tools',
       }),
@@ -69,7 +69,7 @@ function validSite(): Map<string, string> {
     [
       'json-minifier.html',
       page({
-        title: 'JSON Minifier | CodeDataTools',
+        title: 'JSON Minifier | Code Data Tools',
         description: 'Minify JSON.',
         canonical: 'https://codedatatools.com/json-minifier',
         jsonLd: crumbs,
@@ -79,7 +79,7 @@ function validSite(): Map<string, string> {
     [
       '404.html',
       page({
-        title: 'Page not found | CodeDataTools',
+        title: 'Page not found | Code Data Tools',
         description: 'Missing.',
         noindex: true,
         body: '<h1>Not found</h1><a href="/">Home</a>',

@@ -109,12 +109,12 @@ describe('accessibility contracts of shared primitives', () => {
   it('BrandLogo lockup hides the symbol and names the lettering in text; symbol variant is named', async () => {
     const lockup = await render(BrandLogo);
     expect(lockup).toContain('aria-hidden="true"');
-    expect(lockup).toContain('CodeDataTools</span>');
+    expect(lockup).toContain('Code Data Tools</span>');
     expect(lockup.match(/class="cdt-logo-tile"/g)).toHaveLength(7);
     expect(lockup.match(/class="cdt-logo-center"/g)).toHaveLength(1);
     const symbol = await render(BrandLogo, { variant: 'symbol' });
     expect(symbol).toContain('role="img"');
-    expect(symbol).toContain('aria-label="CodeDataTools"');
+    expect(symbol).toContain('aria-label="Code Data Tools"');
   });
 
   it('components emit no inline style attributes or scripts (CSP style-src/script-src self)', async () => {

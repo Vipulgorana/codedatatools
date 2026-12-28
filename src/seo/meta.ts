@@ -70,9 +70,16 @@ function page(kind: PageKind, b: Base, extra: Partial<PageSeo> = {}): PageSeo {
   };
 }
 
-/** "<title> | CodeDataTools" unless the title already names the site. */
+/** The longest title check:seo accepts. */
+const TITLE_LIMIT = 65;
+
+/**
+ * "<title> | Code Data Tools", unless the title already names the site or the name would push it
+ * past the limit. Search results show the site name on its own line.
+ */
 export function fullTitle(title: string): string {
-  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const named = `${title} | ${SITE_NAME}`;
+  return title.includes(SITE_NAME) || named.length > TITLE_LIMIT ? title : named;
 }
 
 export function homeSeo(o: {
