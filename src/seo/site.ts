@@ -6,9 +6,9 @@
 import type { CategoryDefinition } from '../registry/types';
 
 export const SITE_URL = 'https://codedatatools.com';
-export const SITE_NAME = 'Code Data Tools';
-/** The spelling of the address, which people may also search. */
-export const SITE_NAME_JOINED = 'CodeDataTools';
+export const SITE_NAME = 'CodeDataTools';
+/** The name as people say and search it. */
+export const SITE_NAME_SPACED = 'Code Data Tools';
 /** Open Graph requires language_TERRITORY; the copy uses US spelling. `<html lang>` stays `en`. */
 export const OG_LOCALE = 'en_US';
 
@@ -26,7 +26,7 @@ export const SOCIAL_IMAGE: SocialImage = {
   type: 'image/png',
   width: 1200,
   height: 630,
-  alt: 'Code Data Tools: free online tools for code, text and data, above the JSON Formatter with an order formatted in it.',
+  alt: 'CodeDataTools: free online tools for code, text and data, above the JSON Formatter with an order formatted in it.',
 };
 
 /** Sharing image of a category page and its tools, drawn by the same script. */

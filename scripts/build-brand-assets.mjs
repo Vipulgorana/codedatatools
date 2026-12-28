@@ -136,24 +136,10 @@ const svg = (mark, tileFill) => {
 
 // The inner shapes of letters are white paths in the original; joined into one path with the
 // even-odd rule they become holes.
-// The original writes the name as one word. The site writes three (ADR-115), so "Data" moves right
-// by one word space and "Tools" by two. A letter's word is told by where it starts in the original.
-const WORD_SPACE = 26;
-const WORD_STARTS = [780, 1140];
-const spaced = (d) => {
-  const path = segments(d);
-  const left = Math.min(...path.flatMap((s) => s.points.map(([x]) => x)));
-  const move = WORD_SPACE * WORD_STARTS.filter((start) => left >= start).length;
-  return path
-    .map(
-      ({ command, points }) =>
-        command + points.map(([x, y]) => [x + move, y].map((n) => Number(n.toFixed(1)))).join(' '),
-    )
-    .join('')
-    .replaceAll(',', ' ')
-    .replaceAll(' -', '-');
-};
-const letters = original.slice(8).map(spaced).join('');
+const letters = original
+  .slice(8)
+  .map((d) => d.replace(/-?\d*\.\d+/g, (n) => String(Number(Number(n).toFixed(1)))))
+  .join('');
 
 mkdirSync('public/brand', { recursive: true });
 mkdirSync('src/brand', { recursive: true });
@@ -171,7 +157,7 @@ ${logo.tiles.map((d) => `  '${d}',`).join('\n')}
 export const LOGO_CENTER_PATH =
   '${logo.center}';
 /** Lettering from ${ORIGINAL}; fill it with the even-odd rule. */
-export const WORDMARK_VIEWBOX = '371 340 ${1152 + 2 * WORD_SPACE} 114';
+export const WORDMARK_VIEWBOX = '371 340 1152 114';
 export const WORDMARK_PATH =
   '${letters}';
 `,

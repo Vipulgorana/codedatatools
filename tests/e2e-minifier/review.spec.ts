@@ -17,7 +17,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   const response = await page.goto('/json-minifier');
   expect(response?.status()).toBe(200);
   expect(response?.headers()['content-security-policy']).toContain("style-src 'self'");
-  await expect(page).toHaveTitle('JSON Minifier – Compress JSON Online | Code Data Tools');
+  await expect(page).toHaveTitle('JSON Minifier – Compress JSON Online | CodeDataTools');
   await expect(page.locator('meta[name=description]')).toHaveAttribute(
     'content',
     /Minify JSON online by removing spaces and line breaks/,

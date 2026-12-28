@@ -1200,16 +1200,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The homepage has a Video tab between Images and JSON.
 3. The About page links to all tools in one line and no longer repeats the category grid.
 
-## ADR-115 The name is written "Code Data Tools" — Accepted (founder, 2026-12-28)
+## ADR-115 The name stays "CodeDataTools", one word — Accepted (founder, 2026-12-28)
 
-**Context.** Google showed the address above results instead of the site name. The founder asked for the name with spaces.
+**Context.** Google showed the address above results instead of the site name. The name written as three words was tried on the preview. The founder compared the two and asked for a decision based on how competitors write theirs.
 
-**Decision.**
-
-1. The site, its page titles, the manifest, the extension and the logo lettering say "Code Data Tools". Structured data gives "CodeDataTools" as `alternateName`.
-2. The letters are those of the original artwork. "Data" and "Tools" move right by one word space.
-3. The domain, email addresses and file names stay as they are.
-4. The Privacy Policy and Terms of Use keep the old spelling until the founder approves a change to their text.
+**Decision.** The logo, page titles and page text keep "CodeDataTools". Structured data gives "Code Data Tools" as `alternateName`.
 
 ## ADR-116 Tool pages use the screen: fitted editors, compare views, pictures in lists — Accepted (founder, 2026-12-28)
 
@@ -1219,7 +1214,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 1. From 1024 px the editors take their height from the screen (`.cdt-editor-h`, `.cdt-compare-h`), between about 300 and 640 px, instead of a fixed height.
 2. On a tool page the star and Share stand beside the H1, so the tool starts higher on phones.
-3. Compare tools have Paste and "Open a file" like the other text tools. Differences have stronger colors. Text Diff can show lines side by side or unified. A result asked for with the button is scrolled into view when it would start low on the screen.
+3. Compare tools have Paste and "Open a file" like the other text tools. Changed text is marked more strongly, and changed lines have a colored edge. Text Diff can show lines side by side or unified. A result asked for with the button is scrolled into view when it would start low on the screen.
 4. Image tools that show a result also offer "Before / after" with a divider, when both pictures have the same proportions.
 5. Tool pictures (ADR-105) also stand beside names on `/tools`, on category pages and under "Related tools". This replaces "no icons in rows" of ADR-077.
 

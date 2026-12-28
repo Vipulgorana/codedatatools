@@ -38,7 +38,7 @@ symbol.append(
 );
 const wordmark = drawing(WORDMARK_VIEWBOX, 162, 16);
 wordmark.append(shape(WORDMARK_PATH, 'logo-letters'));
-byId('logo').append(symbol, wordmark, el('span', { class: 'sr-only' }, 'Code Data Tools'));
+byId('logo').append(symbol, wordmark, el('span', { class: 'sr-only' }, 'CodeDataTools'));
 
 // ---- right-click menu ------------------------------------------------------------------------
 const stored = await chrome.storage.local.get(HIDDEN_KEY);

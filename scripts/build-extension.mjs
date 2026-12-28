@@ -36,15 +36,15 @@ const manifest = {
   manifest_version: 3,
   name:
     target === 'store'
-      ? 'Code Data Tools: JSON, JWT and Developer Tools'
-      : `Code Data Tools (${target} build)`,
-  short_name: 'Code Data Tools',
+      ? 'CodeDataTools: JSON, JWT and Developer Tools'
+      : `CodeDataTools (${target} build)`,
+  short_name: 'CodeDataTools',
   version: JSON.parse(readFileSync('extension/version.json', 'utf8')).version,
   description:
     'Right-click selected text to decode a JWT or format JSON, and search all tools of codedatatools.com.',
   homepage_url: site,
   icons: { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128: 'icons/128.png' },
-  action: { default_popup: 'popup.html', default_title: 'Search Code Data Tools' },
+  action: { default_popup: 'popup.html', default_title: 'Search CodeDataTools' },
   options_ui: { page: 'options.html', open_in_tab: true },
   background: { service_worker: 'js/extension/src/background.js', type: 'module' },
   permissions: ['contextMenus', 'activeTab', 'scripting', 'storage'],

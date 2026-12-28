@@ -11,11 +11,11 @@ describe('browser extension', () => {
 
   it('puts several actions into a submenu and lets a single one name the site', () => {
     const all = menuEntries(ACTIONS);
-    expect(all[0]).toEqual({ id: 'codedatatools', title: 'Code Data Tools' });
+    expect(all[0]).toEqual({ id: 'codedatatools', title: 'CodeDataTools' });
     expect(all.slice(1).every((e) => e.parentId === 'codedatatools')).toBe(true);
     const hidden = ACTIONS.slice(1).map((a) => a.id);
     expect(menuEntries(shownActions(hidden))).toEqual([
-      { id: 'jwt-decoder', title: 'Decode JWT in Code Data Tools' },
+      { id: 'jwt-decoder', title: 'Decode JWT in CodeDataTools' },
     ]);
     expect(menuEntries([])).toEqual([]);
     expect(shownActions('damaged')).toEqual(ACTIONS);

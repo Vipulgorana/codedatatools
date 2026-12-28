@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Code Data Tools",
-  "short_name": "Code Data Tools",
+  "name": "CodeDataTools",
+  "short_name": "CodeDataTools",
   "description": "Developer tools that run in your browser.",
   "lang": "en",
   "start_url": "/",
