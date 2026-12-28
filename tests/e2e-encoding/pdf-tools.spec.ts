@@ -430,7 +430,7 @@ test('a target size can be typed key by key after a first result', async ({ page
   await workspace(page).getByRole('button', { name: 'Sample' }).click();
   await ready(page);
   const target = workspace(page).getByLabel('Max KB', { exact: true });
-  await target.click();
+  await target.selectText();
   // Slow enough for the tool to start again between two keys.
   await target.pressSequentially('500', { delay: 150 });
   await expect(target).toHaveValue('500');
