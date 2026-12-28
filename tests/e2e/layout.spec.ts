@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, PAGES, test } from './fixtures';
 import { startInTheme } from '../support/theme';
+import { openFolded } from '../support/docs';
 
 test.describe('layout & navigation', () => {
   test('landmarks, skip link and registry-driven navigation', async ({ page }) => {
@@ -119,6 +120,7 @@ test.describe('layout & navigation', () => {
         await startInTheme(page, scheme);
         for (const path of pages) {
           await page.goto(path);
+          await openFolded(page);
           const result = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
             .analyze();

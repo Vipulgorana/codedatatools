@@ -1147,8 +1147,16 @@ export function ToolWorkspace<O>({
                     </span>
                     <p className="text-label-lg text-on-surface">{config.outputPlaceholder}</p>
                     <p className="text-body-sm text-on-surface-secondary">
-                      Paste or open a file, or try the sample.
+                      Paste or open a file, or try an example.
                     </p>
+                    <button
+                      type="button"
+                      className={`${buttonClass('secondary', 'md')} pointer-events-auto`}
+                      data-accent
+                      onClick={() => loadText(config.sampleInput)}
+                    >
+                      Try an example
+                    </button>
                   </div>
                 )}
                 {binaryOutputData ? (
@@ -1250,13 +1258,18 @@ export function ToolWorkspace<O>({
           </div>
         </div>
 
+        {/* A result turns the bar into a strip that is hard to miss (ADR-117). */}
         <div
-          className="flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border bg-surface-secondary px-md py-sm"
+          className={`flex flex-wrap items-center gap-x-lg gap-y-xs rounded-md border border-border px-md py-sm ${
+            state.status === 'success' && !stale
+              ? 'bg-success-container text-on-success-container'
+              : 'bg-surface-secondary text-on-surface-secondary'
+          }`}
           data-status-bar
         >
           <div role="status" aria-live="polite" aria-atomic="true">
             <span
-              className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-sm ${badgeTones[badge.tone]}`}
+              className={`inline-flex items-center gap-xs rounded-sm border px-sm py-xs text-label-lg ${badgeTones[badge.tone]}`}
               data-badge
             >
               <Icon name={badge.icon} size={14} />
@@ -1272,7 +1285,7 @@ export function ToolWorkspace<O>({
             />
           )}
           <dl
-            className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-sm tabular-nums text-on-surface-secondary ${statsClass}`}
+            className={`flex flex-wrap items-center gap-x-lg gap-y-xs font-mono text-mono-md tabular-nums ${statsClass}`}
             data-stats
           >
             {(binaryFile || state.stats) && (
@@ -1314,7 +1327,7 @@ export function ToolWorkspace<O>({
             )}
           </dl>
           {!state.isEmpty && (
-            <span className="ml-auto font-mono text-mono-sm text-on-surface-muted" data-cursor>
+            <span className="ml-auto font-mono text-mono-sm" data-cursor>
               Ln {cursor.line}, Col {cursor.column}
             </span>
           )}

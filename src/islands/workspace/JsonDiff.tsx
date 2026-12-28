@@ -603,6 +603,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           <button
             type="button"
             className={buttonClass('secondary', 'sm')}
+            data-accent
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);
               rightRef.current?.setText(SAMPLE_RIGHT);
@@ -719,7 +720,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           >
             <div className="flex flex-wrap items-center gap-sm border-b border-border p-sm">
               {stale && <StaleBadge />}
-              <strong className="text-title-md text-on-surface">
+              <strong className="text-headline-md text-on-surface">
                 {differences.toLocaleString('en-US')}{' '}
                 {differences === 1 ? 'difference' : 'differences'}
               </strong>

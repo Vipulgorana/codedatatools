@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '../e2e/fixtures';
 import { clearAll, switchSetting } from '../support/settings';
 import { switchTheme } from '../support/theme';
+import { openFolded } from '../support/docs';
 
 test('draft candidate, strict CSP, local processing, errors, reset and preferences', async ({
   page,
@@ -32,6 +33,7 @@ test('draft candidate, strict CSP, local processing, errors, reset and preferenc
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
 
   // Documentation section order + initial-HTML expandable full error reference + zero horizontal overflow
+  await openFolded(page);
   const docHeadings = await page.locator('[data-doc="tool"] article h2').allInnerTexts();
   expect(docHeadings).toEqual([
     'Smaller JSON with every digit intact',

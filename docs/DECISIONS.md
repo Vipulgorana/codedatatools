@@ -1221,3 +1221,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Not taken from the review.** Folding the documentation away: it is already below the tool, and FAQ answers stay in view (ADR-077). A "why us" strip, card grids and extra badges (DESIGN.md §2 and §5.0).
 
 **Consequences.** Addresses, titles, H1s, descriptions, structured data and page text do not change.
+
+## ADR-117 Folded documentation, a stronger main button and a result strip — Accepted (founder, 2026-12-28)
+
+**Context.** A second outside review of the preview found the main button understated, the Sample hard to see, the result line subtle and the long text below each tool competing with the tool. The founder passed it on to be done.
+
+**Decision.**
+1. Below a tool, "what it does" and "how to use it" stay in view. Examples; options, limits and details; and the questions are three `<details>`, closed at first. All text stays in the HTML. A link to a heading inside, such as "Limits and privacy", opens the part. This replaces "FAQ answers are always in view" of ADR-077.
+2. On wide screens the main button of a tool is 44 px high with larger text. Empty result panels offer "Try an example", and the Sample button of the compare tools is tinted.
+3. After a result the status bar turns green with larger text. The difference count of the compare tools is larger.
+4. On wide screens no taller than 800 px, tool pages start higher so that the whole card is in view.
+
+**Alternatives.** Tabs for the documentation would hide the headings from a reader who scrolls.
+
+**Consequences.** Addresses, titles, descriptions, headings and structured data do not change.
