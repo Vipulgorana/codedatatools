@@ -1189,3 +1189,13 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. Names of controls, page texts and search data stay as they are.
 
 **Not changed yet.** HEIC to JPG, GIF Maker, the collage and join tools, and the image editors with boxes.
+
+## ADR-114 A category for video and audio tools — Accepted (founder, 2026-12-28)
+
+**Context.** Six video and audio tools were listed under Generators, where nobody looks for them.
+
+**Decision.**
+
+1. New category "Video Tools" at `/video-tools`, following ADR-019. The address is permanent. The tools keep their own addresses.
+2. The homepage has a Video tab between Images and JSON.
+3. The About page links to all tools in one line and no longer repeats the category grid.

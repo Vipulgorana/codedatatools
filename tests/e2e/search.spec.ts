@@ -83,6 +83,7 @@ test.describe('command palette — production catalogue', () => {
       'css-tools',
       'image-tools',
       'pdf-tools',
+      'video-tools',
       'generator-tools',
       'text-tools',
       'yaml-tools',

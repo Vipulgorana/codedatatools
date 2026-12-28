@@ -7,7 +7,7 @@ export default {
   name: 'Compress Video',
   icon: 'compress',
   shortDescription: 'Get a video under a size you choose.',
-  primaryCategory: 'generator-tools',
+  primaryCategory: 'video-tools',
   secondaryCategories: [],
   aliases: ['video compressor', 'reduce video size', 'make video smaller', 'shrink video'],
   template: 'form-convert',

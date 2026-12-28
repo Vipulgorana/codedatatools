@@ -7,7 +7,7 @@ export default {
   name: 'Trim Video',
   icon: 'content_cut',
   shortDescription: 'Keep one part of a video, from a start time to an end time.',
-  primaryCategory: 'generator-tools',
+  primaryCategory: 'video-tools',
   secondaryCategories: [],
   aliases: ['cut video', 'video trimmer', 'video cutter', 'shorten video'],
   template: 'form-convert',

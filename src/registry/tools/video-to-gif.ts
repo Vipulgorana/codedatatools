@@ -8,7 +8,7 @@ export default {
   icon: 'gif_box',
   shortDescription: 'Turn part of a video into an animated GIF in your browser.',
   primaryCategory: 'image-tools',
-  secondaryCategories: [],
+  secondaryCategories: ['video-tools'],
   aliases: ['mp4 to gif', 'video to gif converter', 'mov to gif', 'webm to gif', 'gif from video'],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },

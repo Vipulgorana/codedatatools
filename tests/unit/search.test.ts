@@ -169,6 +169,7 @@ describe('search index payload', () => {
       'css-tools',
       'image-tools',
       'pdf-tools',
+      'video-tools',
       'generator-tools',
       'text-tools',
       'yaml-tools',

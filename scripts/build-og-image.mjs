@@ -135,6 +135,12 @@ const CAPTURES = {
     sample: true,
     result: 'Organize PDF workspace',
   },
+  'video-tools': {
+    tool: 'compress-video',
+    files: ['tests/fixtures/coffee-pan.webm'],
+    selector: '[data-workspace]:has(video)',
+    narrow: 460,
+  },
   'generator-tools': {
     tool: 'uuid-generator',
     result: 'UUIDs',

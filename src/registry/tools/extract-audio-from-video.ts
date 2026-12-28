@@ -7,7 +7,7 @@ export default {
   name: 'Extract Audio from Video',
   icon: 'volume_up',
   shortDescription: 'Save the sound of a video as a WAV file.',
-  primaryCategory: 'generator-tools',
+  primaryCategory: 'video-tools',
   secondaryCategories: [],
   aliases: ['video to wav', 'video to audio', 'mp4 to wav', 'get sound from video', 'rip audio'],
   template: 'form-convert',

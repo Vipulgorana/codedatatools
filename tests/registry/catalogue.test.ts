@@ -156,8 +156,15 @@ const EXPECTED: Record<string, string[]> = {
     'Sign PDF',
     'Redact PDF',
   ],
-  'generator-tools': [
+  'video-tools': [
+    'Compress Video',
+    'Trim Video',
+    'Resize Video',
+    'Mute Video',
+    'Extract Audio from Video',
     'Audio Cutter',
+  ],
+  'generator-tools': [
     'Barcode Generator',
     'Random Number Generator',
     'Discord Timestamp Generator',
@@ -168,11 +175,6 @@ const EXPECTED: Record<string, string[]> = {
     'Lorem Ipsum Generator',
     'QR Code Generator',
     'ZIP File Maker',
-    'Extract Audio from Video',
-    'Mute Video',
-    'Trim Video',
-    'Resize Video',
-    'Compress Video',
   ],
   'text-tools': [
     'Fancy Text Generator',
