@@ -70,6 +70,71 @@ export async function fitToSize<T>(
   return null;
 }
 
+/**
+ * The limits of a form in bytes. A form counts a KB as 1,000 or as 1,024 bytes, so the smallest size
+ * uses 1,024 where the two limits leave room for it. `null` when no file can meet both.
+ */
+export function sizeRange(minKb: number, maxKb: number): { min: number; max: number } | null {
+  if (minKb > maxKb) return null;
+  const max = maxKb * KILOBYTE;
+  return { min: minKb * 1024 < max ? minKb * 1024 : minKb * KILOBYTE, max };
+}
+
+/** Enlarging further than this only makes a blurred image. */
+const MAX_ENLARGE = 8;
+
+/**
+ * The best result between `min` and `max` bytes. Where `fitToSize` lands below `min`, the quality goes
+ * up to the highest first, and then the image gets more pixels, up to `maxScale` times the width.
+ * `encode` runs at most 32 times.
+ */
+export async function fitToRange<T>(
+  min: number,
+  max: number,
+  encode: (quality: number, scale: number) => Promise<{ result: T; size: number }>,
+  maxScale = MAX_ENLARGE,
+): Promise<{ found: Attempt<T> } | { problem: 'too-small' | 'too-large' | 'no-match' }> {
+  const best = await fitToSize(max, encode);
+  if (!best) return { problem: 'too-large' };
+  if (best.size >= min) return { found: best };
+
+  let { quality } = best;
+  if (best.scale === 1 && quality === MAX_QUALITY) {
+    let [from, to] = [MAX_QUALITY, 1];
+    let next = 1;
+    for (let i = 0; i < 4; i++) {
+      const { result, size } = await encode(next, 1);
+      if (size >= min && size <= max) return { found: { result, size, quality: next, scale: 1 } };
+      if (size < min) from = next;
+      else to = next;
+      if (from === 1) break;
+      next = (from + to) / 2;
+    }
+    quality = from;
+  }
+
+  let [low, high] = [best.scale, Infinity];
+  let size = best.size;
+  let scale = best.scale;
+  const middle = Math.sqrt(min * max);
+  const limit = Math.min(maxScale, MAX_ENLARGE);
+  for (let i = 0; i < 14; i++) {
+    // The file grows roughly with the number of pixels. Between two known sizes, half way is safe.
+    const guess = scale * Math.sqrt(middle / size);
+    scale = guess > low && guess < high ? guess : high === Infinity ? low * 1.2 : (low + high) / 2;
+    if (scale > limit) {
+      if (low >= limit) return { problem: 'too-small' };
+      scale = limit;
+    }
+    const made = await encode(quality, scale);
+    size = made.size;
+    if (size >= min && size <= max) return { found: { ...made, quality, scale } };
+    if (size < min) low = scale;
+    else high = scale;
+  }
+  return { problem: low >= limit ? 'too-small' : 'no-match' };
+}
+
 /** `image=4000x3000 target=200` gives the space for each pixel at 200 KB. */
 export const engine: Engine<unknown> = (input) => {
   const o = parseDocConfigInput(input);

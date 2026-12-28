@@ -11,7 +11,7 @@ definition: |-
   Does a form say "maximum 200 KB"? Enter 200, and the page looks for the best quality that fits.
 steps:
   - Choose, drop or paste up to 30 images.
-  - Leave How small on Balanced. If you were given a limit, choose Under a size I choose and enter it under Max KB.
+  - Leave How small on Balanced. If you were given a limit, choose Under a size I choose and enter it under Max KB. If the form also names a smallest size, enter that under Min KB.
   - Switch between Result and Original and look at faces, text and smooth areas such as sky.
   - Download one image, or all of them in a ZIP file.
 examples:
@@ -28,6 +28,8 @@ options:
     description: "Best looking, Balanced or Smallest. For PNG it sets the number of colors: up to 256, 160 or 83."
   - name: Max KB
     description: Shown for Under a size I choose. The largest file you accept, with 1 KB as 1,000 bytes.
+  - name: Min KB
+    description: The smallest file the form accepts, or 0 for none. If the file would be smaller, the page raises the quality first and then adds pixels.
   - name: Save as
     description: Same format, JPEG or WebP. A PNG photo shrinks most when you change it to one of the other two.
 errorReference:
@@ -36,6 +38,8 @@ errorReference:
 faq:
   - question: How do I get an image under 100 KB?
     answer: Choose Under a size I choose and enter 100 under Max KB. The page lowers the quality first. If that isn't enough, it also reduces the width and height and tells you.
+  - question: The form wants a photo between 20 and 50 KB. How do I do that?
+    answer: Choose Under a size I choose, then enter 50 under Max KB and 20 under Min KB. If the best quality is still below 20 KB, the picture gets more pixels in the same shape, and the page tells you. It takes up more space but shows no more detail.
   - question: Is this compression lossless?
     answer: Only for a PNG with few colors, which keeps every pixel. In all other cases some detail is gone for good, so keep the original.
   - question: Why did a file stay the same?
@@ -90,6 +94,8 @@ If an image takes up many megabytes, check the format first. It's often a photo 
 **The message says that the image cannot be made that small.** Choose a larger limit, or bring the image down first with the [Image Resizer](/image-resizer).
 
 **The picture itself became smaller, not only the file.** The limit was too low for that many pixels. The row under the file name tells you when this happens.
+
+**The picture has more pixels than before.** You set Min KB, and the file was too small even at the best quality. If the form insists on exact pixels as well, both rules may be impossible to meet together. Ask its help desk.
 
 **A PNG takes long.** Counting and choosing colors is slower than writing a JPEG, and a 12-megapixel photo can take several seconds.
 

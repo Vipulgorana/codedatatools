@@ -760,3 +760,9 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - `tests/e2e-encoding/pdf-tools.spec.ts`: at 1366 × 650 the choose button and the main button are in view, a setting has the same place before a file, with it and after Clear, and the focus stays on the choose button. On a phone an open settings sheet survives the arrival of a file. A number typed key by key into Max KB after a first result keeps the focus and all its digits.
 - The tests of the single tools, axe, touch sizes at 320 px and hostile files run as before.
 - **Not covered:** a real iPhone.
+
+## 87. A smallest file size and named invisible characters (2026-12-28)
+
+- `src/engines/image-compress/index.test.ts`: both limits are met, quality goes up before pixels, an impossible range is reported, and a KB counts as 1,024 bytes for the smallest size where there is room. `tests/e2e-encoding/image-editing.spec.ts` checks the bytes of saved JPEG and PNG files.
+- `src/engines/json-shared/hidden.test.ts`: the name, the position and the fix in both parsers and in JSON Lines; strings stay as they are. `tests/e2e-json-tools/json-13a.spec.ts` uses the button in the page.
+- **Not covered:** the smallest size in Safari, and a real upload form.

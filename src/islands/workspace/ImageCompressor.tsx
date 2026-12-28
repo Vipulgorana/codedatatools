@@ -1,7 +1,7 @@
 import {
   colorsForQuality,
-  fitToSize,
-  KILOBYTE,
+  fitToRange,
+  sizeRange,
   STRENGTHS,
   type Strength,
 } from '../../engines/image-compress';
@@ -16,6 +16,9 @@ import {
   freeCanvas,
   ImageProblem,
 } from './imageCanvas';
+
+/** Safari on the iPhone draws no more than this. */
+const MAX_ENLARGED_PIXELS = 16_000_000;
 
 interface Encoded {
   file: Blob;
@@ -76,6 +79,15 @@ export function ImageCompressor({ name }: { name: string }) {
               min: 1,
               max: 100_000,
             },
+            {
+              type: 'number' as const,
+              id: 'least',
+              label: 'Min KB',
+              hint: 'The smallest file the form accepts. Leave 0 if it names none.',
+              default: 0,
+              min: 0,
+              max: 100_000,
+            },
           ]
         : []),
       {
@@ -96,28 +108,50 @@ export function ImageCompressor({ name }: { name: string }) {
         values['format'] === 'same'
           ? defaultOutput(info.format, canWriteWebp())
           : (values['format'] as OutputFormat);
-      const target = values['strength'] === 'size' ? Number(values['target']) * KILOBYTE : 0;
+      const range =
+        values['strength'] === 'size'
+          ? sizeRange(Number(values['least']), Number(values['target']))
+          : undefined;
+      if (range === null) throw new ImageProblem('Min KB is above Max KB. Swap the two numbers.');
       const full = { width: image.naturalWidth, height: image.naturalHeight };
       const keep = (reason: string) => ({ file: original, name: file, ...full, notes: [reason] });
-      if (target > 0 && original.size <= target && info.format === format)
-        return keep('Already under the limit. This is the original file.');
+      if (
+        range &&
+        original.size <= range.max &&
+        original.size >= range.min &&
+        info.format === format
+      )
+        return keep(
+          range.min > 0
+            ? 'Already between the two sizes. This is the original file.'
+            : 'Already under the limit. This is the original file.',
+        );
 
       let made: Encoded;
-      if (target > 0) {
-        const best = await fitToSize(target, async (quality, scale) => {
-          const result = await encode(job, format, quality, scale);
-          return { result, size: result.file.size };
-        });
-        if (!best)
+      if (range) {
+        const best = await fitToRange(
+          range.min,
+          range.max,
+          async (quality, scale) => {
+            const result = await encode(job, format, quality, scale);
+            return { result, size: result.file.size };
+          },
+          Math.sqrt(MAX_ENLARGED_PIXELS / (full.width * full.height)),
+        );
+        if ('problem' in best)
           throw new ImageProblem(
-            `This image cannot be made smaller than ${values['target']} KB here. Choose a larger limit.`,
+            best.problem === 'too-large'
+              ? `This image cannot be made smaller than ${values['target']} KB here. Choose a larger limit.`
+              : best.problem === 'too-small'
+                ? `This image cannot be brought up to ${values['least']} KB here. Start from a larger picture, or save it as another format.`
+                : 'No version of this image falls between the two sizes. Leave more room between them.',
           );
-        made = best.result;
+        made = best.found.result;
       } else {
         const { quality } = STRENGTHS[values['strength'] as Strength] ?? STRENGTHS.medium;
         made = await encode(job, format, quality, 1);
       }
-      if (made.file.size >= original.size && info.format === format)
+      if (!range && made.file.size >= original.size && info.format === format)
         return keep('Already well compressed. This is the original file.');
       return {
         ...made,
@@ -125,7 +159,11 @@ export function ImageCompressor({ name }: { name: string }) {
         notes:
           made.width < full.width
             ? ['The image also has fewer pixels, because lower quality alone was not enough.']
-            : [],
+            : made.width > full.width
+              ? [
+                  'The image has more pixels now, because the best quality alone was below Min KB. It shows no more detail than before.',
+                ]
+              : [],
       };
     },
   };

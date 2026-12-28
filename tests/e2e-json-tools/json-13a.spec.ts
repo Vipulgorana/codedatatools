@@ -49,6 +49,17 @@ test('json-validator: report panel, duplicate warning, jump-to-error, strict CSP
   expect(lightAxe.violations.map((v) => v.id)).toEqual([]);
 });
 
+test('json-validator: names an invisible character and takes it out', async ({ page }) => {
+  await page.goto('/json-validator');
+  const workspace = page.locator('[data-workspace]');
+  const editor = workspace.locator('.cm-content').first();
+  await editor.fill('{\u00a0"id": 7}\u200b');
+  await expect(workspace).toContainText('No-break space (U+00A0)');
+  await workspace.getByRole('button', { name: 'Fix all 2 characters' }).click();
+  await expect(workspace).toContainText('Valid JSON');
+  await expect(editor).toHaveText('{ "id": 7}');
+});
+
 test('json-escape and json-unescape: round-trip, options, strict errors, CSP and axe', async ({
   page,
 }, info) => {

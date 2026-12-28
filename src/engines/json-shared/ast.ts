@@ -1,4 +1,5 @@
 import type { Diagnostic, EngineContext } from '../../workspace/contracts';
+import { hiddenProblem } from './hidden';
 import { textLocation } from './location';
 
 export type JsonAstNode =
@@ -72,12 +73,24 @@ export function parseJsonAst(
     message: string,
     offset = i,
     fix?: Diagnostic['fix'],
-  ): JsonAstFailure => ({
-    ok: false,
-    diagnostics: [
-      { severity: 'error', code, message, ...textLocation(input, offset), ...(fix && { fix }) },
-    ],
-  });
+  ): JsonAstFailure => {
+    const hidden = fix
+      ? null
+      : hiddenProblem(input, offset, code === 'JSON_CONTROL_CHARACTER_IN_STRING');
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code,
+          message,
+          ...textLocation(input, offset),
+          ...(fix && { fix }),
+          ...hidden,
+        },
+      ],
+    };
+  };
 
   const attach = (node: JsonAstNode): JsonAstFailure | null => {
     nodeCount++;
