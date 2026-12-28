@@ -47,6 +47,11 @@ import { engine as queryJson } from '../../src/engines/json-path';
 import { makeQr } from '../../src/engines/qr-code/matrix';
 import { calculateSubnet, type SubnetData } from '../../src/engines/subnet';
 import { layoutPage } from '../../src/engines/pdf-images';
+import { CSV_SPLIT_HARD_BYTES, engine as splitCsv } from '../../src/engines/csv-split';
+import { removeColor } from '../../src/engines/image-key';
+import { planVideo } from '../../src/engines/video-edit';
+import { deflateRawSync } from 'node:zlib';
+import { buildZip } from '../../src/engines/zip-store';
 
 async function guide(id: string) {
   const body = (await getEntry('guides', id))?.body;
@@ -1156,6 +1161,88 @@ describe('upload-size-limits', () => {
   });
 });
 
+describe('compress-video-for-email', () => {
+  it('lists the picture sizes that the compressor chooses for 14 MB', async () => {
+    const body = await guide('compress-video-for-email');
+    const video = { width: 1920, height: 1080, size: 400_000_000 };
+    for (const [label, seconds, width] of [
+      ['30 seconds', 30, 1920],
+      ['1 minute', 60, 1280],
+      ['2 minutes', 120, 854],
+      ['3 minutes', 180, 854],
+      ['5 minutes', 300, 640],
+      ['10 minutes', 600, 640],
+    ] as const) {
+      const plan = planVideo('compress', { ...video, duration: seconds }, { target: 14 });
+      if ('code' in plan) throw new Error(plan.code);
+      expect(plan.width).toBe(width);
+      expect(body).toMatch(new RegExp(`\\| ${label} +\\| ${plan.width} × ${plan.height} +\\|`));
+    }
+    expect(planVideo('compress', { ...video, duration: 1200 }, { target: 14 })).toHaveProperty(
+      'code',
+    );
+    expect(body).toMatch(/\| 20 minutes +\| Refused/);
+  });
+
+  it('gives sums for email and ffmpeg that are right', async () => {
+    const body = await guide('compress-video-for-email');
+    expect(btoa('x'.repeat(57))).toHaveLength(76);
+    expect(body).toContain('grows by about 37%');
+    expect(78 / 57).toBeCloseTo(1.37, 2);
+    expect(body).toContain('about 19 MB inside the message');
+    expect(Math.round((14 * 78) / 57)).toBe(19);
+    expect(body).toContain('For 14 MB and 165 seconds that gives about 550');
+    expect(Math.abs((14 * 7600) / 165 - 96 - 550)).toBeLessThan(5);
+  });
+});
+
+describe('zip-not-smaller', () => {
+  it('is right that a photo grows by the 118 bytes of the ZIP and repeated text shrinks', async () => {
+    expect(await guide('zip-not-smaller')).toContain('even grew by 118 bytes');
+    const zipped = (name: string, bytes: Uint8Array) =>
+      buildZip([{ name, bytes, packed: new Uint8Array(deflateRawSync(bytes)) }], new Date()).reduce(
+        (sum, part) => sum + part.length,
+        0,
+      );
+    const photo = new Uint8Array(readFileSync('public/examples/compress-original.webp'));
+    expect(zipped('coffee.jpg', photo)).toBe(photo.length + 118);
+    const text = new TextEncoder().encode('{"customer": "Asha"},\n'.repeat(20_000));
+    expect(zipped('a.json', text)).toBeLessThan(text.length / 50);
+  });
+});
+
+describe('white-background-logo', () => {
+  it('leaves almost-white pixels and enclosed areas unless told otherwise', async () => {
+    expect(await guide('white-background-logo')).toContain('Similar shades at 12%');
+    // Seven pixels in a row, three times: white, almost white, green, white hole, green, …
+    const line = [255, 250, 0, 255, 0, 250, 255];
+    const solid = [255, 250, 0, 0, 0, 250, 255];
+    const picture = () =>
+      new Uint8ClampedArray([solid, line, solid].flat().flatMap((v) => [v, v, v, 255]));
+    const gone = (tolerance: number, everywhere: boolean) =>
+      removeColor(picture(), 7, 3, { color: [255, 255, 255], tolerance, everywhere });
+    expect(gone(0, false)).toBe(6);
+    expect(gone(12, false)).toBe(12);
+    expect(gone(12, true)).toBe(13);
+  });
+});
+
+describe('csv-too-large-for-excel', () => {
+  it('describes the splitter as it is, and adds up the rows', async () => {
+    const body = await guide('csv-too-large-for-excel');
+    expect(body).toContain('for files up to 20 MiB');
+    expect(CSV_SPLIT_HARD_BYTES).toBe(20 * 1024 * 1024);
+    const split = splitCsv('id,zip\n1,"two\nlines"\n2,01234', { rows: 1 }, ctx);
+    const text = new TextDecoder('latin1').decode((split.data as { bytes: Uint8Array }).bytes);
+    expect(split.ok && split.output).toContain('2 CSV files');
+    expect(text).toContain('part-2.csv');
+    expect(2 ** 20).toBe(1_048_576);
+    expect(body).toContain('1,048,575 rows of data and the header');
+    expect(20_000_000 / 50).toBe(400_000);
+    expect(body).toContain('With 50 columns, they are 400,000');
+  });
+});
+
 describe('the sentence that leads from a guide to its tool', () => {
   /** Guides whose reader has something to paste or open (AEO.md §4), with the tool they name. */
   const FIRST_TOOL: Record<string, string> = {
@@ -1163,12 +1250,15 @@ describe('the sentence that leads from a guide to its tool', () => {
     'base64-is-not-encryption': 'base64-decoder',
     'bcrypt-72-bytes': 'bcrypt-generator',
     'cidr-subnet-sizes': 'subnet-calculator',
+    'compress-video-for-email': 'compress-video',
     'css-color-formats': 'color-converter',
     'csv-excel-leading-zeros': 'csv-to-excel',
+    'csv-too-large-for-excel': 'csv-splitter',
     'curl-mistakes': 'curl-converter',
     'date-off-by-one-day': 'unix-timestamp-converter',
     'escape-html': 'html-entity-encoder',
     'fix-xml-errors': 'xml-validator',
+    'gif-file-size': 'gif-compressor',
     'image-formats': 'image-converter',
     'inline-images-base64': 'image-to-base64',
     'invisible-characters': 'invisible-character-detector',
@@ -1185,6 +1275,8 @@ describe('the sentence that leads from a guide to its tool', () => {
     'unix-timestamps': 'unix-timestamp-converter',
     'url-encoding': 'url-encoder',
     'uuid-v4-vs-v7': 'uuid-generator',
+    'white-background-logo': 'make-background-transparent',
+    'zip-not-smaller': 'zip-maker',
   };
 
   it.each(Object.entries(FIRST_TOOL))('%s names %s before its first heading', async (id, tool) => {

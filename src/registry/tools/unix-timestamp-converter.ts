@@ -13,7 +13,12 @@ export default {
   aliases: ['epoch converter', 'unix time converter', 'epoch to iso 8601'],
   template: 'form-convert',
   io: { input: ['timestamp'], output: ['text'] },
-  relatedToolIds: ['cron-expression-parser', 'uuid-generator'],
+  relatedToolIds: [
+    'cron-expression-parser',
+    'uuid-generator',
+    'time-zone-converter',
+    'discord-timestamp',
+  ],
   featured: true,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

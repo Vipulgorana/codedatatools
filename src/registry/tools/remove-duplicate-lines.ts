@@ -19,7 +19,7 @@ export default {
   ],
   template: 'transform',
   io: { input: ['text'], output: ['text'] },
-  relatedToolIds: ['text-diff', 'word-counter', 'case-converter', 'csv-to-json'],
+  relatedToolIds: ['text-diff', 'word-counter', 'case-converter', 'csv-to-json', 'text-repeater'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-23',

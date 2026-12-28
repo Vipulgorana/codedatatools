@@ -10,7 +10,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-23
-relatedToolIds: [json-viewer, json-formatter, json-to-csv, json-validator, lottie-viewer]
+relatedToolIds: [json-viewer, json-formatter, json-to-csv, json-validator, lottie-viewer, json-visualizer]
 ---
 
 A JSON file is plain text, so you already have something that opens it. Drag the file into an empty browser tab, or open it with Notepad on Windows or TextEdit on a Mac. You do not need to install anything.

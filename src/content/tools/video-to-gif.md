@@ -38,7 +38,7 @@ faq:
     answer: "No. GIF cannot hold sound."
   - question: "Is my video uploaded?"
     answer: "No. Your browser plays it and takes the frames."
-relatedGuideIds: []
+relatedGuideIds: [gif-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

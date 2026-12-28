@@ -26,6 +26,7 @@ export default {
     'unix-timestamp-converter',
     'color-converter',
     'subnet-calculator',
+    'hex-calculator',
   ],
   featured: false,
   status: 'published',

@@ -13,7 +13,7 @@ export default {
   aliases: ['json beautifier', 'beautify json', 'pretty print json', 'format json'],
   template: 'transform',
   io: { input: ['json'], output: ['json'] },
-  relatedToolIds: ['json-minifier', 'json-validator', 'json-viewer'],
+  relatedToolIds: ['json-minifier', 'json-validator', 'json-viewer', 'json-visualizer'],
   featured: true,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

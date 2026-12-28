@@ -13,7 +13,12 @@ export default {
   aliases: ['random password', 'strong password generator', 'passphrase generator'],
   template: 'generate',
   io: { input: [], output: ['text'] },
-  relatedToolIds: ['random-string-generator', 'uuid-generator', 'hash-generator'],
+  relatedToolIds: [
+    'random-string-generator',
+    'uuid-generator',
+    'hash-generator',
+    'password-strength-checker',
+  ],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-24',

@@ -9,7 +9,7 @@ review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [password-generator, random-string-generator]
+relatedToolIds: [password-generator, random-string-generator, password-strength-checker]
 ---
 
 Use 16 or more random characters and keep them in a password manager. For the few passwords that you type yourself, take six random words. Both are longer than the 15 characters that the US standards body NIST requires when a password is the only protection of an account.

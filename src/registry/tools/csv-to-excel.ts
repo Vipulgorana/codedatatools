@@ -12,7 +12,7 @@ export default {
   aliases: ['csv to xlsx', 'convert csv to excel', 'tsv to excel', 'csv to excel converter'],
   template: 'transform',
   io: { input: ['csv'], output: ['xlsx'] },
-  relatedToolIds: ['excel-to-csv', 'csv-to-json', 'json-to-csv'],
+  relatedToolIds: ['excel-to-csv', 'csv-to-json', 'json-to-csv', 'csv-splitter'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

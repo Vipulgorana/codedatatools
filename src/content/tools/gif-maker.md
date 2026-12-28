@@ -50,7 +50,7 @@ faq:
     answer: GIF allows 256 colors. Smooth skies and gradients suffer most.
   - question: Is there a watermark?
     answer: No. The GIF holds your pictures and nothing else.
-relatedGuideIds: []
+relatedGuideIds: [gif-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

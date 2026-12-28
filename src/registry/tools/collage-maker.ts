@@ -12,7 +12,7 @@ export default {
   aliases: ['photo collage maker', 'make a collage', 'photo grid', 'combine photos collage'],
   template: 'image',
   io: { input: ['binary'], output: ['binary'] },
-  relatedToolIds: ['merge-images', 'crop-image', 'image-compressor'],
+  relatedToolIds: ['merge-images', 'crop-image', 'image-compressor', 'add-border-to-image'],
   featured: false,
   status: 'published',
   lastMeaningfulModified: '2026-12-25',

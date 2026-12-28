@@ -748,3 +748,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` runs each sample, checks the download and runs axe on desktop and phone. Not checked: the files in Microsoft Excel, and the Rust code with a Rust compiler.
 
 The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. Not checked: MP4 and MOV input, Safari and phones.
+
+## 85. Five guides about files (2026-12-28)
+
+- `tests/unit/guide-content.test.ts` checks the picture sizes of the video guide against the compressor, its sums, the size of a ZIP with a photo and with repeated text, the settings of the logo guide and the limits of the CSV splitter.
+- Measured by hand with the built tools in Chromium: the ZIP and GIF tables and the 30 second video. The clips came from the scikit-video package and are not in the repository. The Python script and the ffmpeg line were run.
+- **Not checked:** sending through a real mailbox, and Power Query in Excel. Those follow the providers' own pages, which each guide links.
