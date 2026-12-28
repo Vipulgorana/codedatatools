@@ -1,4 +1,5 @@
 import { expect, PAGES, test } from './fixtures';
+import { openFolded } from '../support/docs';
 
 /** Prompt 21: what a crawler receives from the real static host (Wrangler), without JavaScript. */
 
@@ -61,6 +62,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('h1')).toHaveText('JSON Minifier');
     await expect(page.locator('#doc-definition + p')).toContainText('JSON Minifier');
     await expect(page.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
+    await openFolded(page);
     await expect(page.locator('article a[href="/json-formatter"]').first()).toBeVisible();
   });
 });

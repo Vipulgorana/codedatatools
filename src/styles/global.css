@@ -642,6 +642,10 @@ body:has(.cdt-sheet[open]) {
   cursor: pointer;
   list-style: none;
 }
+.cdt-more > summary > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .cdt-more > summary::-webkit-details-marker {
   display: none;
 }

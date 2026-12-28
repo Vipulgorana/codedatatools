@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { GUIDES, expect, test } from './fixtures';
 import { CATEGORY_COUNT, PUBLISHED_COUNT } from '../support/catalogue';
+import { openFolded } from '../support/docs';
 
 /** Preview builds carry a noindex tag. Production builds must not (PUBLIC_SITE_ENV, SEO.md §2). */
 async function expectRobotsTag(page: Page) {
@@ -117,6 +118,7 @@ test.describe('discovery pages — published catalogue', () => {
   }) => {
     await page.goto('/json-minifier');
     await expect(page.locator('nav[aria-label="Breadcrumb"]')).toContainText('JSON Tools');
+    await openFolded(page);
     await expect(page.locator('[data-doc="tool"] a[href="/json-formatter"]').first()).toBeVisible();
     await expect(
       page.locator('[data-doc="tool"] a[href="/guides/json-minification"]'),
@@ -124,6 +126,24 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(
       page.locator('[data-doc="tool"] a[href="/guides/fix-invalid-json"]'),
     ).toBeVisible();
+  });
+
+  test('the long documentation is folded, and a link into it opens it (ADR-117)', async ({
+    page,
+  }) => {
+    await page.goto('/json-minifier');
+    const parts = page.locator('details.cdt-more');
+    await expect(parts).toHaveCount(3);
+    for (const part of await parts.all()) await expect(part).not.toHaveAttribute('open', '');
+    await expect(page.getByRole('heading', { name: 'How to minify JSON' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Limits and privacy' }).click();
+    await expect(page.locator('#validation-and-file-handling')).toBeInViewport();
+
+    // The same address opened directly, such as from a shared link.
+    await page.goto('/about');
+    await page.goto('/json-minifier#validation-and-file-handling');
+    await expect(page.locator('#validation-and-file-handling')).toBeInViewport();
   });
 
   test('/guides lists every guide once, under topic headings', async ({ page }) => {
