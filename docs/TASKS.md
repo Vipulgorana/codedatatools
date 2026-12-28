@@ -303,4 +303,4 @@ Parallelisable (if a second person or founder time is available): content writin
 - **Built for the preview (2026-12-26):** 26 guides name the fitting tool in one sentence near the top, and related tools have a short note and stand above "More guides" on phones. `docs/AEO.md §4`, `docs/TESTING.md §82`. Production needs the founder.
 
 ## PDF and video tools in the one-card layout (branch `claude/project-thread-574zlk`)
-- **Built for the preview (2026-12-28):** 28 PDF, video, GIF and audio tools have the joined card of ADR-111. ADR-113, `docs/TESTING.md §86`. Production needs the founder.
+- **Built for the preview (2026-12-28):** 27 PDF, video, GIF and audio tools have the joined card of ADR-111. ADR-113, `docs/TESTING.md §86`. Production needs the founder.

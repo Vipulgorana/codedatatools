@@ -1182,7 +1182,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Decision.**
 
-1. `FileStudio.tsx` draws the card for 20 PDF tools (Images to PDF included), the four video tools, Video to GIF, GIF Compressor, Audio Cutter and Extract Audio from Video.
+1. `FileStudio.tsx` draws the card for 19 PDF tools (Images to PDF included), the four video tools, Video to GIF, GIF Compressor, Audio Cutter and Extract Audio from Video.
 2. One main button for each state: in the video tools it is first the action, then Cancel, then Download.
 3. Tools that need a page (Organize, Crop, Sign, Redact) show their buttons before a file is there, switched off with the reason.
 4. On phones the settings come before the pages. This differs from the image tools, where they follow the picture, because a list of pages can be very long.
