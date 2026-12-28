@@ -4,17 +4,18 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatFileSize } from '../../engines/image-output';
 import { MAX_PDF_BYTES } from '../../engines/pdf-shared';
 import type { PdfTask } from '../../engines/pdf-tasks';
+import { FileStudio } from './FileStudio';
 import { saveBlob } from './imageCanvas';
 import { useProvidedFiles } from './hooks';
-import { ChooseButton, DropArea } from './ImageInput';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
-import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import { Announcer, Message, ToolbarButton } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf, SIGNATURE_NOTE } from './pdfFiles';
 import {
+  ClosedPdf,
   openSource,
   PageButtons,
-  PasswordForm,
-  PdfHint,
+  pageCount,
+  pdfHint,
   readSource,
   sourceFile,
   useClosing,
@@ -114,127 +115,87 @@ export function PdfEditorShell(props: {
   /** Why the result cannot be saved yet. */
   waitsFor: string | null;
   onSave: (deliver?: Deliver) => void;
-  /** Between the toolbar and the page. */
+  /** Beside the page. They are there before a PDF is. */
   controls: ReactNode;
+  /** Above the page, for what needs its width. */
+  above?: ReactNode;
   /** The page with its boxes. */
   children: (view: PDFDocumentProxy, size: PageSize) => ReactNode;
 }) {
   const { editor, waitsFor } = props;
   const { source, view, size, page, busy, problem, said, choose } = editor;
+  const reason = busy ? 'still working' : (waitsFor ?? 'no file yet');
   return (
-    <section
-      aria-label={`${props.name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : view ? 'success' : problem || source ? 'invalid' : 'empty'}
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+    <FileStudio
+      name={props.name}
+      status={busy ? 'running' : view ? 'success' : problem || source ? 'invalid' : 'empty'}
+      isEmpty={source === null}
+      actionsLabel="PDF actions"
+      hint={pdfHint(false)}
+      choose={{
+        label: 'Choose PDF',
+        accept: PDF_ACCEPT,
+        onFiles: (files) => void editor.add(files),
+        buttonRef: choose,
+      }}
+      onSample={() => void samplePdf().then((file) => editor.add([file]))}
+      onClear={() => {
+        editor.show(null);
+        editor.setProblem('');
+        editor.setSaid('');
+      }}
+      isBusy={!!busy}
+      progress={busy}
+      headline={source?.name}
+      detail={view && (said || pageCount(view))}
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={!view || !!busy || waitsFor !== null}
+          reason={reason}
+          onClick={() => props.onSave()}
         >
-          <ChooseButton
-            label="Choose PDF"
-            accept={PDF_ACCEPT}
-            multiple={false}
-            onFiles={(files) => void editor.add(files)}
-            buttonRef={choose}
+          Download PDF
+        </ToolbarButton>
+      }
+      openIn={
+        view && (
+          <OpenFilesIn
+            toolName={props.name}
+            make={props.onSave}
+            disabled={!!busy || waitsFor !== null}
+            reason={reason}
           />
-          <ToolbarButton
-            variant="secondary"
-            iconOnPhone
-            icon="download"
-            disabled={!view || !!busy || waitsFor !== null}
-            reason={busy ? 'still working' : (waitsFor ?? 'no file yet')}
-            onClick={() => props.onSave()}
-          >
-            Download PDF
-          </ToolbarButton>
-          {view && (
-            <OpenFilesIn
-              toolName={props.name}
-              make={props.onSave}
-              disabled={!!busy || waitsFor !== null}
-              reason={busy ? 'still working' : (waitsFor ?? 'no file yet')}
-            />
-          )}
-          {source === null ? (
-            <ToolbarButton
-              iconOnPhone
-              icon="description"
-              onClick={() => {
-                choose.current?.focus();
-                void samplePdf().then((file) => editor.add([file]));
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton
-              iconOnPhone
-              icon="delete"
-              disabled={!!busy}
-              onClick={() => {
-                editor.show(null);
-                editor.setProblem('');
-                editor.setSaid('');
-                choose.current?.focus();
-              }}
-            >
-              Clear
-            </ToolbarButton>
-          )}
-        </div>
-        <div className="cdt-stack">
+        )
+      }
+      messages={
+        <>
           {problem && <Message tone="error" role="alert" title={problem} />}
           {source && !view && (
-            <Message
-              tone={source.problem ? 'error' : 'info'}
-              role="alert"
-              title={source.problem ? `${source.name}: ${source.problem}` : source.name}
-            >
-              {source.isLocked && (
-                <div className="flex flex-col gap-xs">
-                  {!source.problem && <p>This PDF is locked. Type its password to open it.</p>}
-                  <PasswordForm
-                    source={source}
-                    onSubmit={async (password) => editor.show(await openSource(source, password))}
-                  />
-                </div>
-              )}
-            </Message>
+            <ClosedPdf
+              source={source}
+              onPassword={async (password) => editor.show(await openSource(source, password))}
+            />
           )}
           <Announcer message={said} />
-          <StatusRegion>{busy && <Message tone="info" title={busy} />}</StatusRegion>
-          {!busy && said && <Message tone="success" title={said} />}
-          <DropArea onFiles={(files) => void editor.add(files)}>
-            {!view ? (
-              <PdfHint several={false} />
-            ) : (
-              <>
-                <div className="flex flex-wrap items-center gap-x-lg gap-y-sm border-b border-border px-md py-sm">
-                  {props.controls}
-                </div>
-                <div className="flex flex-col gap-sm p-md">
-                  <div className="flex flex-wrap items-center justify-between gap-sm">
-                    <span className="text-label-lg wrap-anywhere text-on-surface">
-                      {source?.name}
-                    </span>
-                    {view.numPages > 1 && (
-                      <PageButtons page={page} count={view.numPages} onChange={editor.setPage} />
-                    )}
-                  </div>
-                  <div className="rounded-base border border-border-strong bg-surface-secondary p-sm sm:p-md">
-                    {size && props.children(view, size)}
-                  </div>
-                </div>
-              </>
+        </>
+      }
+      controls={props.controls}
+    >
+      {view && (
+        <>
+          {props.above && <div className="border-b border-border p-md">{props.above}</div>}
+          <div className="flex flex-col gap-sm p-md">
+            {view.numPages > 1 && (
+              <PageButtons page={page} count={view.numPages} onChange={editor.setPage} />
             )}
-          </DropArea>
-        </div>
-      </div>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+            <div className="rounded-lg bg-surface-secondary p-sm sm:p-md">
+              {size && props.children(view, size)}
+            </div>
+          </div>
+        </>
+      )}
+    </FileStudio>
   );
 }

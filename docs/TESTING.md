@@ -748,3 +748,9 @@ The page, its build check and their tests were removed (`ADR-053`, rejected).
 Unit tests sit beside each engine. `tests/e2e-workspace/added-tools.spec.ts` runs each sample, checks the download and runs axe on desktop and phone. Not checked: the files in Microsoft Excel, and the Rust code with a Rust compiler.
 
 The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. Not checked: MP4 and MOV input, Safari and phones.
+
+## 86. One-card layout of the PDF and video tools (ADR-113)
+
+- `tests/e2e-encoding/pdf-tools.spec.ts`: at 1366 × 650 the choose button and the main button are in view, a setting has the same place before a file, with it and after Clear, and the focus stays on the choose button. On a phone an open settings sheet survives the arrival of a file.
+- The tests of the single tools, axe, touch sizes at 320 px and hostile files run as before.
+- **Not covered:** a real iPhone.

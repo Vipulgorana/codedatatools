@@ -17,7 +17,7 @@ export function ChooseButton({
   label: string;
   multiple: boolean;
   /** File types for the dialog of the browser. */
-  accept?: string;
+  accept?: string | undefined;
   onFiles: (files: File[]) => void;
   buttonRef?: RefObject<HTMLButtonElement | null>;
 }) {

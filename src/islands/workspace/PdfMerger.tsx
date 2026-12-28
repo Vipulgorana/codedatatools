@@ -5,13 +5,13 @@ import { formatFileSize } from '../../engines/image-output';
 import { MAX_MERGE_FILES, planMerge } from '../../engines/pdf-merge';
 import { baseName, MAX_PDF_BYTES, plural } from '../../engines/pdf-shared';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { FileStudio } from './FileStudio';
 import { Icon } from './Icon';
 import { useProvidedFiles } from './hooks';
 import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
-import { ChooseButton, DropArea } from './ImageInput';
-import { OptionsBar, type OptionField } from './OptionsBar';
-import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import type { OptionField } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf } from './pdfFiles';
 import {
   isOpen,
@@ -19,7 +19,7 @@ import {
   pageCount,
   PageThumb,
   PasswordForm,
-  PdfHint,
+  pdfHint,
   readSource,
   sourceFile,
   useClosing,
@@ -121,13 +121,16 @@ export function PdfMerger({ name }: { name: string }) {
     }
   }
 
+  const change = (next: typeof values) => {
+    setValues(next);
+    rememberOptions('merge-pdf', OPTIONS, next);
+  };
   const canMerge = open.length > 0 && open.length === sources.length && plan.ok;
+  const reason = busy ? 'the PDF is being made' : 'a file below needs your attention';
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={
+    <FileStudio
+      name={name}
+      status={
         busy
           ? 'running'
           : sources.length === 0
@@ -138,114 +141,85 @@ export function PdfMerger({ name }: { name: string }) {
               ? 'success'
               : 'invalid'
       }
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+      isEmpty={sources.length === 0}
+      actionsLabel="PDF actions"
+      hint={pdfHint(true)}
+      choose={{
+        label: 'Choose PDFs',
+        again: 'Add PDFs',
+        accept: PDF_ACCEPT,
+        multiple: true,
+        onFiles: (files) => void add(files),
+        buttonRef: choose,
+      }}
+      onSample={() =>
+        void samplePdf().then((file) =>
+          add([file, new File([file], 'trip-report-copy.pdf', { type: file.type })]),
+        )
+      }
+      onClear={clear}
+      isBusy={busy}
+      progress={busy ? 'Merging…' : ''}
+      headline={canMerge ? `${plural(plan.picks.length, 'page')} in one PDF` : 'Not ready yet'}
+      detail={said.startsWith('Downloaded') ? said : plural(sources.length, 'file')}
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={!canMerge || busy}
+          reason={reason}
+          onClick={() => void merge()}
         >
-          <ChooseButton
-            label={sources.length > 0 ? 'Add PDFs' : 'Choose PDFs'}
-            accept={PDF_ACCEPT}
-            multiple
-            onFiles={(files) => void add(files)}
-            buttonRef={choose}
-          />
-          <ToolbarButton
-            variant="secondary"
-            icon="download"
+          Merge<span className="max-sm:sr-only"> and download</span>
+        </ToolbarButton>
+      }
+      openIn={
+        open.length > 0 && (
+          <OpenFilesIn
+            toolName={name}
+            make={(deliver) => void merge(deliver)}
             disabled={!canMerge || busy}
-            reason={
-              busy
-                ? 'the PDF is being made'
-                : sources.length > 0
-                  ? 'a file below needs your attention'
-                  : 'no file yet'
-            }
-            onClick={() => void merge()}
-          >
-            <span className="max-[22.5rem]:sr-only">
-              Merge<span className="max-sm:sr-only"> and download</span>
-            </span>
-          </ToolbarButton>
-          {open.length > 0 && (
-            <OpenFilesIn
-              toolName={name}
-              make={(deliver) => void merge(deliver)}
-              disabled={!canMerge || busy}
-              reason={busy ? 'the PDF is being made' : 'a file below needs your attention'}
-            />
-          )}
-          {sources.length === 0 ? (
-            <ToolbarButton
-              iconOnPhone
-              icon="description"
-              onClick={() => {
-                choose.current?.focus();
-                void samplePdf().then((file) =>
-                  add([file, new File([file], 'trip-report-copy.pdf', { type: file.type })]),
-                );
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton iconOnPhone icon="delete" disabled={busy} onClick={clear}>
-              Clear
-            </ToolbarButton>
-          )}
-        </div>
-        <div className="bg-surface-secondary">
-          <OptionsBar
-            options={OPTIONS}
-            values={values}
-            onChange={(id, value) => {
-              const next = { ...values, [id]: value };
-              setValues(next);
-              rememberOptions('merge-pdf', OPTIONS, next);
-            }}
+            reason={reason}
           />
-        </div>
-        <div className="cdt-stack">
+        )
+      }
+      messages={
+        <>
           {problem && <Message tone="error" role="alert" title={problem} />}
           <Announcer message={said} />
-          <StatusRegion>{busy && <Message tone="info" title="Merging…" />}</StatusRegion>
-          {!busy && said.startsWith('Downloaded') && <Message tone="success" title={said} />}
-          <DropArea onFiles={(files) => void add(files)}>
-            {sources.length === 0 ? (
-              <PdfHint several />
-            ) : (
-              <ol aria-label="Files" className="flex flex-col divide-y divide-border">
-                {sources.map((source, index) => (
-                  <FileRow
-                    key={source.id}
-                    source={source}
-                    number={index + 1}
-                    isLast={index === sources.length - 1}
-                    isBusy={busy}
-                    range={ranges[source.id] ?? ''}
-                    rangeProblem={!plan.ok && badPart === source.id ? plan.message : null}
-                    start={
-                      plan.ok ? plan.starts[open.findIndex((s) => s.id === source.id)] : undefined
-                    }
-                    onRange={(text) => setRanges({ ...ranges, [source.id]: text })}
-                    onPassword={(password) => unlock(source, password)}
-                    onMove={(by) => move(index, by)}
-                    onRemove={() => {
-                      setSources(sources.filter((s) => s.id !== source.id));
-                      setSaid(`Removed ${source.name}`);
-                      choose.current?.focus();
-                    }}
-                  />
-                ))}
-              </ol>
-            )}
-          </DropArea>
-        </div>
-      </div>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+        </>
+      }
+      settings={{
+        options: OPTIONS,
+        values,
+        onChange: (id, value) => change({ ...values, [id]: value }),
+        onReset: () => change({ bookmarks: true }),
+        isOnPage: true,
+      }}
+    >
+      <ol aria-label="Files" className="flex flex-col divide-y divide-border">
+        {sources.map((source, index) => (
+          <FileRow
+            key={source.id}
+            source={source}
+            number={index + 1}
+            isLast={index === sources.length - 1}
+            isBusy={busy}
+            range={ranges[source.id] ?? ''}
+            rangeProblem={!plan.ok && badPart === source.id ? plan.message : null}
+            start={plan.ok ? plan.starts[open.findIndex((s) => s.id === source.id)] : undefined}
+            onRange={(text) => setRanges({ ...ranges, [source.id]: text })}
+            onPassword={(password) => unlock(source, password)}
+            onMove={(by) => move(index, by)}
+            onRemove={() => {
+              setSources(sources.filter((s) => s.id !== source.id));
+              setSaid(`Removed ${source.name}`);
+              choose.current?.focus();
+            }}
+          />
+        ))}
+      </ol>
+    </FileStudio>
   );
 }
 

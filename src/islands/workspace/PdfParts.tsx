@@ -3,8 +3,8 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useId, useRef, useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import { plural } from '../../engines/pdf-shared';
-import { FileHint } from './ImageInput';
 import { Icon } from './Icon';
+import { Message } from './parts';
 import { closeView, drawPage, PdfError, pdfMessage, viewPdf } from './pdfFiles';
 
 export interface PdfSource {
@@ -62,13 +62,34 @@ export function useClosing(sources: readonly PdfSource[]): void {
   );
 }
 
-export const PdfHint = ({ several }: { several: boolean }) => (
-  <FileHint
-    icon="picture_as_pdf"
-    title={several ? 'Drop PDF files here' : 'Drop a PDF here'}
-    text="Or use the button above. The file is opened on your device."
-  />
-);
+/** The empty state of the PDF tools. */
+export const pdfHint = (several: boolean) => ({
+  icon: 'picture_as_pdf' as const,
+  title: several ? 'Drop PDF files here' : 'Drop a PDF here',
+  text: 'The file is opened on your device.',
+});
+
+/** Why a PDF is not open: a problem, or a password that nobody has typed yet. */
+export function ClosedPdf(props: {
+  source: PdfSource;
+  onPassword: (password: string) => Promise<void>;
+}) {
+  const { source } = props;
+  return (
+    <Message
+      tone={source.problem ? 'error' : 'info'}
+      role="alert"
+      title={source.problem ? `${source.name}: ${source.problem}` : source.name}
+    >
+      {source.isLocked && (
+        <div className="flex flex-col gap-xs">
+          {!source.problem && <p>This PDF is locked. Type its password to open it.</p>}
+          <PasswordForm source={source} onSubmit={props.onPassword} />
+        </div>
+      )}
+    </Message>
+  );
+}
 
 export function PasswordForm(props: {
   source: PdfSource;

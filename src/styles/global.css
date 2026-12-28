@@ -623,6 +623,7 @@ body:has(.cdt-sheet[open]) {
 .cdt-studio-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--spacing-sm);
 }
 /* What came out, and the one next step, above the picture: in view without scrolling. */
@@ -705,6 +706,46 @@ body:has(.cdt-sheet[open]) {
   .cdt-studio-side {
     border-top: 0;
     border-left: 1px solid var(--cdt-border);
+  }
+}
+
+/* Tools that take a PDF, a video or a sound (ADR-113). */
+.cdt-studio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+}
+.cdt-studio-fixed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+/* On a phone the settings stand between the result and a list of files or pages. */
+.cdt-studio-stage .cdt-studio-side {
+  background-color: var(--cdt-surface);
+}
+.cdt-studio:not([data-empty]) .cdt-studio-stage .cdt-studio-side {
+  border-top: 0;
+  border-bottom: 1px solid var(--cdt-border);
+}
+.cdt-studio[data-empty] .cdt-studio-stage .cdt-studio-side,
+.cdt-studio[data-empty] .cdt-studio-stage [data-settings-open] {
+  border-radius: 0 0 13px 13px;
+}
+@media (min-width: 1024px) {
+  /* Nothing to set: one column. */
+  .cdt-studio[data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cdt-studio[data-single] .cdt-studio-stage {
+    border-radius: 13px;
+  }
+  /* Stays in view beside a long list of pages. */
+  .cdt-studio-fixed {
+    position: sticky;
+    top: calc(60px + var(--spacing-md));
   }
 }
 

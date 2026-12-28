@@ -11,18 +11,18 @@ import {
   parsePages,
   plural,
 } from '../../engines/pdf-shared';
+import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
-import { ChooseButton, DropArea } from './ImageInput';
-import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import { Announcer, Message, ToolbarButton } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf } from './pdfFiles';
 import {
+  ClosedPdf,
   isOpen,
   openSource,
   PageThumb,
-  PasswordForm,
-  PdfHint,
+  pdfHint,
   readSource,
   sourceFile,
   useClosing,
@@ -205,7 +205,8 @@ export function PdfOrganizer({ name }: { name: string }) {
     }
   }
 
-  const waiting = none ? 'choose a page first' : 'the PDF is being made';
+  const waiting =
+    pages.length === 0 ? 'no page yet' : none ? 'choose a page first' : 'the PDF is being made';
   const act = (
     label: string,
     icon: Parameters<typeof ToolbarButton>[0]['icon'],
@@ -223,30 +224,38 @@ export function PdfOrganizer({ name }: { name: string }) {
   );
   const closed = sources.filter((s) => !isOpen(s));
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={
-        busy ? 'running' : pages.length > 0 ? 'success' : sources.length > 0 ? 'invalid' : 'empty'
-      }
-    >
-      <div className="cdt-card">
-        <div
-          role="group"
-          aria-label="PDF actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
-        >
-          <ChooseButton
-            label={pages.length > 0 ? 'Add PDF' : 'Choose PDF'}
-            accept={PDF_ACCEPT}
-            multiple
-            onFiles={(files) => void add(files)}
-            buttonRef={choose}
-          />
+    <>
+      <FileStudio
+        name={name}
+        status={
+          busy ? 'running' : pages.length > 0 ? 'success' : sources.length > 0 ? 'invalid' : 'empty'
+        }
+        isEmpty={sources.length === 0}
+        actionsLabel="PDF actions"
+        hint={pdfHint(true)}
+        choose={{
+          label: 'Choose PDF',
+          again: 'Add PDF',
+          accept: PDF_ACCEPT,
+          multiple: true,
+          onFiles: (files) => void add(files),
+          buttonRef: choose,
+        }}
+        onSample={() => void samplePdf().then((file) => add([file]))}
+        onClear={clear}
+        isBusy={busy}
+        progress={busy ? 'Making the PDF…' : ''}
+        headline={plural(pages.length, 'page')}
+        detail={
+          said.startsWith('Downloaded')
+            ? said
+            : none
+              ? 'Choose pages, then turn, move or delete them.'
+              : `${selected.size} chosen`
+        }
+        main={
           <ToolbarButton
             variant="secondary"
-            iconOnPhone
             icon="download"
             disabled={pages.length === 0 || busy}
             reason={busy ? 'the PDF is being made' : 'no page yet'}
@@ -254,173 +263,143 @@ export function PdfOrganizer({ name }: { name: string }) {
           >
             Download PDF
           </ToolbarButton>
-          {pages.length > 0 && (
+        }
+        openIn={
+          pages.length > 0 && (
             <OpenFilesIn
               toolName={name}
               make={(deliver) => void save(deliver)}
               disabled={busy}
-              reason={'the PDF is being made'}
+              reason="the PDF is being made"
             />
-          )}
-          {sources.length === 0 ? (
-            <ToolbarButton
-              iconOnPhone
-              icon="description"
-              onClick={() => {
-                choose.current?.focus();
-                void samplePdf().then((file) => add([file]));
-              }}
-            >
-              Sample
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton iconOnPhone icon="delete" disabled={busy} onClick={clear}>
-              Clear
-            </ToolbarButton>
-          )}
-        </div>
-        {(pages.length > 0 || past.length > 0) && (
-          <div
-            role="group"
-            aria-label="Chosen pages"
-            className="flex flex-wrap items-center gap-x-sm gap-y-xs bg-surface-secondary px-sm py-xs"
-          >
-            <label className="inline-flex items-center gap-sm pl-xs text-label-md text-on-surface-secondary">
-              Select
-              <input
-                type="text"
-                className="cdt-field w-28 font-mono"
-                placeholder="1-3, 5"
-                aria-label="Select pages by number"
-                aria-invalid={!list.ok || undefined}
-                value={range}
-                onChange={(e) => selectRange(e.target.value)}
-              />
-            </label>
-            <ToolbarButton
-              icon="check_circle"
-              iconOnPhone
-              onClick={() => {
-                setRange('');
-                setChosen(
-                  selected.size === pages.length ? new Set() : new Set(pages.map((p) => p.id)),
-                );
-              }}
-            >
-              {selected.size === pages.length ? 'Select none' : 'Select all'}
-            </ToolbarButton>
-            <span className="mx-xs h-5 w-px bg-border-strong max-sm:hidden" />
-            {act('Turn left', 'rotate_left', () => turn(-90))}
-            {act('Turn right', 'rotate_right', () => turn(90))}
-            {act('Earlier', 'arrow_back', () => step(-1))}
-            {act('Later', 'arrow_forward', () => step(1))}
-            {act('Duplicate', 'content_copy', copyPages)}
-            {act('Delete', 'delete', deletePages)}
-            <ToolbarButton
-              iconOnPhone
-              icon="undo"
-              disabled={past.length === 0 || busy}
-              reason="nothing changed yet"
-              onClick={undo}
-            >
-              Undo
-            </ToolbarButton>
-          </div>
-        )}
-        <div className="cdt-stack">
-          {problem && <Message tone="error" role="alert" title={problem} />}
-          {!list.ok && range && <Message tone="warning" title={list.message} />}
-          {closed.map((source) => (
-            <Message
-              key={source.id}
-              tone={source.problem ? 'error' : 'info'}
-              role="alert"
-              title={source.problem ? `${source.name}: ${source.problem}` : source.name}
-            >
-              {source.isLocked && (
-                <div className="flex flex-col gap-xs">
-                  {!source.problem && <p>This PDF is locked. Type its password to open it.</p>}
-                  <PasswordForm source={source} onSubmit={(p) => unlock(source, p)} />
-                </div>
-              )}
-            </Message>
-          ))}
-          <Announcer message={said} />
-          <StatusRegion>{busy && <Message tone="info" title="Making the PDF…" />}</StatusRegion>
-          {!busy && said.startsWith('Downloaded') && <Message tone="success" title={said} />}
-          <DropArea onFiles={(files) => void add(files)}>
-            {pages.length === 0 && sources.length === 0 ? (
-              <PdfHint several />
-            ) : (
-              <ol
-                aria-label="Pages"
-                className="grid grid-cols-2 gap-md p-md sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"
-              >
-                {pages.map((page, index) => {
-                  const isOn = chosen.has(page.id);
-                  const file = sources.find((s) => s.id === page.source)?.name ?? '';
-                  const origin = isMixed
-                    ? ` (page ${page.number} of ${file})`
-                    : page.number !== index + 1
-                      ? ` (was ${page.number})`
-                      : '';
-                  return (
-                    <li
-                      key={page.id}
-                      data-pdf-page
-                      data-rotation={page.rotation}
-                      className={`relative min-w-0 ${dropAt === index ? 'before:absolute before:inset-y-0 before:-left-2.5 before:w-1 before:rounded-full before:bg-primary' : ''}`}
-                      draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.effectAllowed = 'move';
-                        e.dataTransfer.setData('text/plain', String(index + 1));
-                        if (!isOn) setChosen(new Set([page.id]));
-                      }}
-                      onDragOver={(e) => {
-                        if (e.dataTransfer.types.includes('Files')) return;
-                        e.preventDefault();
-                        const box = e.currentTarget.getBoundingClientRect();
-                        setDropAt(index + (e.clientX > box.left + box.width / 2 ? 1 : 0));
-                      }}
-                      onDragEnd={() => setDropAt(null)}
-                      onDrop={(e) => {
-                        if (e.dataTransfer.types.includes('Files')) return;
-                        e.preventDefault();
-                        drop(dropAt ?? index);
-                      }}
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={isOn}
-                        aria-label={`Page ${index + 1}${origin}`}
-                        className={`flex w-full cursor-pointer flex-col items-center gap-xs rounded-base border-2 p-sm ${isOn ? 'border-primary bg-primary-container' : 'border-transparent bg-surface-secondary hover:border-border-strong'}`}
-                        onClick={(e) => toggle(index, e.shiftKey)}
-                      >
-                        <PageThumb
-                          view={page.view}
-                          page={page.number}
-                          rotate={page.rotation}
-                          label=""
-                        />
-                        <span className="w-full truncate text-center text-body-sm text-on-surface">
-                          {index + 1}
-                          <span className="text-on-surface-secondary">{origin}</span>
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
+          )
+        }
+        messages={
+          <>
+            {problem && <Message tone="error" role="alert" title={problem} />}
+            {!list.ok && range && pages.length > 0 && (
+              <Message tone="warning" title={list.message} />
             )}
-          </DropArea>
-        </div>
-      </div>
+            {closed.map((source) => (
+              <ClosedPdf
+                key={source.id}
+                source={source}
+                onPassword={(password) => unlock(source, password)}
+              />
+            ))}
+            <Announcer message={said} />
+          </>
+        }
+        controls={
+          <>
+            <div className="flex w-full items-center gap-sm">
+              <label className="inline-flex items-center gap-sm text-label-md text-on-surface-secondary">
+                Select
+                <input
+                  type="text"
+                  className="cdt-field w-28 font-mono"
+                  placeholder="1-3, 5"
+                  aria-label="Select pages by number"
+                  aria-invalid={!list.ok || undefined}
+                  value={range}
+                  onChange={(e) => selectRange(e.target.value)}
+                />
+              </label>
+              <ToolbarButton
+                icon="check_circle"
+                iconOnPhone
+                disabled={pages.length === 0}
+                reason="no page yet"
+                onClick={() => {
+                  setRange('');
+                  setChosen(
+                    selected.size === pages.length ? new Set() : new Set(pages.map((p) => p.id)),
+                  );
+                }}
+              >
+                {pages.length > 0 && selected.size === pages.length ? 'Select none' : 'Select all'}
+              </ToolbarButton>
+            </div>
+            <div className="grid w-full grid-cols-4 gap-xs lg:grid-cols-2 lg:*:justify-start">
+              {act('Turn left', 'rotate_left', () => turn(-90))}
+              {act('Turn right', 'rotate_right', () => turn(90))}
+              {act('Earlier', 'arrow_back', () => step(-1))}
+              {act('Later', 'arrow_forward', () => step(1))}
+              {act('Duplicate', 'content_copy', copyPages)}
+              {act('Delete', 'delete', deletePages)}
+              <ToolbarButton
+                iconOnPhone
+                icon="undo"
+                disabled={past.length === 0 || busy}
+                reason="nothing changed yet"
+                onClick={undo}
+              >
+                Undo
+              </ToolbarButton>
+            </div>
+          </>
+        }
+      >
+        <ol
+          aria-label="Pages"
+          className="grid grid-cols-2 gap-md p-md sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+        >
+          {pages.map((page, index) => {
+            const isOn = chosen.has(page.id);
+            const file = sources.find((s) => s.id === page.source)?.name ?? '';
+            const origin = isMixed
+              ? ` (page ${page.number} of ${file})`
+              : page.number !== index + 1
+                ? ` (was ${page.number})`
+                : '';
+            return (
+              <li
+                key={page.id}
+                data-pdf-page
+                data-rotation={page.rotation}
+                className={`relative min-w-0 ${dropAt === index ? 'before:absolute before:inset-y-0 before:-left-2.5 before:w-1 before:rounded-full before:bg-primary' : ''}`}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(index + 1));
+                  if (!isOn) setChosen(new Set([page.id]));
+                }}
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes('Files')) return;
+                  e.preventDefault();
+                  const box = e.currentTarget.getBoundingClientRect();
+                  setDropAt(index + (e.clientX > box.left + box.width / 2 ? 1 : 0));
+                }}
+                onDragEnd={() => setDropAt(null)}
+                onDrop={(e) => {
+                  if (e.dataTransfer.types.includes('Files')) return;
+                  e.preventDefault();
+                  drop(dropAt ?? index);
+                }}
+              >
+                <button
+                  type="button"
+                  aria-pressed={isOn}
+                  aria-label={`Page ${index + 1}${origin}`}
+                  className={`flex w-full cursor-pointer flex-col items-center gap-xs rounded-base border-2 p-sm ${isOn ? 'border-primary bg-primary-container' : 'border-transparent bg-surface-secondary hover:border-border-strong'}`}
+                  onClick={(e) => toggle(index, e.shiftKey)}
+                >
+                  <PageThumb view={page.view} page={page.number} rotate={page.rotation} label="" />
+                  <span className="w-full truncate text-center text-body-sm text-on-surface">
+                    {index + 1}
+                    <span className="text-on-surface-secondary">{origin}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </FileStudio>
       <p className="sr-only" data-selected>
         {none
           ? ''
           : `Chosen: page ${describePages(pages.flatMap((p, i) => (selected.has(p) ? [i + 1] : [])))}`}
       </p>
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+    </>
   );
 }

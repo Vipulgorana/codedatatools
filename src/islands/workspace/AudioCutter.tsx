@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { encodeWav, readTime, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
-import { buttonClass } from '../../components/ui/variants';
-import { Icon } from './Icon';
-import { ChooseButton, DropArea } from './ImageInput';
+import { FileStudio } from './FileStudio';
 import { saveBlob } from './imageCanvas';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import type { OptionField } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 
 const MAX_BYTES = 60_000_000;
 const WIDTH = 800;
 const HEIGHT = 96;
-const FIELD =
-  'min-h-control-md w-28 rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface';
+/** An empty start or end follows the file once there is one. */
+const WHOLE = { start: '', end: '' };
+const OPTIONS: readonly OptionField[] = [
+  { type: 'text', id: 'start', label: 'Start', default: '', placeholder: '0:00.0', short: true },
+  { type: 'text', id: 'end', label: 'End', default: '', placeholder: '0:10.0', short: true },
+  { type: 'checkbox', id: 'fade', label: 'Fade in and out', default: false },
+];
 
 /** The loudest point of each column, as one outline. */
 function wavePath(samples: Float32Array) {
@@ -29,7 +33,7 @@ function wavePath(samples: Float32Array) {
 
 export function AudioCutter({ name }: { name: string; sample: string; slug: string }) {
   const [audio, setAudio] = useState<{ buffer: AudioBuffer; name: string; wave: string }>();
-  const [times, setTimes] = useState({ start: '0:00.0', end: '0:00.0' });
+  const [times, setTimes] = useState(WHOLE);
   const [fade, setFade] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,7 +68,11 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
         await file.arrayBuffer(),
       );
       setAudio({ buffer, name: file.name, wave: wavePath(buffer.getChannelData(0)) });
-      setTimes({ start: showTime(0), end: showTime(buffer.duration) });
+      // What was typed before the first file stays; the next file starts anew.
+      setTimes((typed) => ({
+        start: (!audio && typed.start) || showTime(0),
+        end: (!audio && typed.end) || showTime(buffer.duration),
+      }));
     } catch {
       setError('Your browser cannot read this audio file.');
     } finally {
@@ -108,55 +116,91 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
     setPlaying(true);
   }
 
-  const time = (key: keyof typeof times, label: string) => (
-    <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-      {label}
-      <input
-        type="text"
-        value={times[key]}
-        className={FIELD}
-        onChange={(e) => {
-          stop();
-          setNote('');
-          setTimes({ ...times, [key]: e.target.value });
-        }}
-      />
-    </label>
-  );
   const x = (seconds: number) => (seconds / (audio?.buffer.duration || 1)) * WIDTH;
 
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : range ? 'success' : error || audio ? 'invalid' : 'empty'}
-    >
-      <DropArea compact onFiles={(files) => void open(files)}>
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <ChooseButton
-            label="Choose audio"
-            multiple={false}
-            accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac"
-            onFiles={(files) => void open(files)}
-          />
-          <p className="text-body-sm text-on-surface-secondary">
-            Or drop a file here. MP3, WAV, M4A, OGG and FLAC work where your browser can read them.
-          </p>
-        </div>
-      </DropArea>
-      {busy && <p className="text-body-sm text-on-surface">Reading the audio…</p>}
-      {error && <Message tone="error" role="alert" title={error} />}
-      {audio && (
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : range ? 'success' : error || audio ? 'invalid' : 'empty'}
+      isEmpty={!busy && !audio}
+      actionsLabel="Audio actions"
+      hint={{
+        icon: 'volume_up',
+        title: 'Drop an audio file here',
+        text: 'MP3, WAV, M4A, OGG and FLAC work where your browser can read them.',
+      }}
+      choose={{
+        label: 'Choose audio',
+        accept: 'audio/*,.mp3,.wav,.m4a,.ogg,.flac',
+        onFiles: (files) => void open(files),
+      }}
+      onClear={() => {
+        stop();
+        setAudio(undefined);
+        setNote('');
+        setError('');
+        setTimes(WHOLE);
+      }}
+      isBusy={busy}
+      progress={busy ? 'Reading the audio…' : ''}
+      headline={audio?.name}
+      detail={
+        audio &&
+        (note ||
+          `${showTime(audio.buffer.duration)}${range ? `, ${showTime(range.to - range.from)} chosen` : ''}`)
+      }
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={!range}
+          reason={busy ? 'the audio is being read' : 'no part chosen'}
+          onClick={() => {
+            const bytes = make();
+            if (!audio || !bytes) return;
+            saveBlob(
+              new Blob([bytes], { type: 'audio/wav' }),
+              `${audio.name.replace(/\.\w+$/, '') || 'audio'}-cut.wav`,
+            );
+            setNote(`Downloaded a WAV file of ${formatFileSize(bytes.length)}.`);
+          }}
+        >
+          Download WAV
+        </ToolbarButton>
+      }
+      messages={
         <>
-          <p className="text-body-sm break-all text-on-surface">
-            {audio.name}, {showTime(audio.buffer.duration)}
-          </p>
+          {error && <Message tone="error" role="alert" title={error} />}
+          {audio && !range && (
+            <Message
+              tone="error"
+              role="alert"
+              title="Give a start and a later end inside the file."
+            />
+          )}
+          <Announcer message={note} />
+        </>
+      }
+      settings={{
+        options: OPTIONS,
+        values: { ...times, fade },
+        onChange: (key, value) => {
+          setNote('');
+          if (key === 'fade') return setFade(value === true);
+          stop();
+          setTimes({ ...times, [key]: String(value) });
+        },
+        onReset: () => setTimes(WHOLE),
+        isOnPage: true,
+      }}
+    >
+      {audio && (
+        <div className="flex flex-1 flex-col items-start justify-center gap-md p-md">
           <svg
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             preserveAspectRatio="none"
             aria-hidden="true"
-            className="h-24 w-full rounded-base border border-border bg-editor"
+            className="h-32 w-full rounded-base border border-border bg-editor"
           >
             {range && (
               <rect
@@ -168,54 +212,17 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
             )}
             <path d={audio.wave} className="stroke-primary" strokeWidth="1" />
           </svg>
-          <div className="flex flex-wrap items-end gap-md">
-            {time('start', 'Start')}
-            {time('end', 'End')}
-            <label className="flex min-h-control-md items-center gap-xs text-body-sm text-on-surface">
-              <input type="checkbox" checked={fade} onChange={(e) => setFade(e.target.checked)} />
-              Fade in and out
-            </label>
-          </div>
-          {!range && (
-            <Message
-              tone="error"
-              role="alert"
-              title="Give a start and a later end inside the file."
-            />
-          )}
-          <div className="flex flex-wrap gap-sm">
-            <button
-              type="button"
-              className={buttonClass('secondary', 'md')}
-              disabled={!range}
-              onClick={play}
-            >
-              <Icon name={playing ? 'close' : 'volume_up'} size={18} />
-              {playing ? 'Stop' : 'Play part'}
-            </button>
-            <button
-              type="button"
-              className={buttonClass('primary', 'md')}
-              disabled={!range}
-              onClick={() => {
-                const bytes = make();
-                if (!bytes) return;
-                saveBlob(
-                  new Blob([bytes], { type: 'audio/wav' }),
-                  `${audio.name.replace(/\.\w+$/, '') || 'audio'}-cut.wav`,
-                );
-                setNote(`Downloaded a WAV file of ${formatFileSize(bytes.length)}.`);
-              }}
-            >
-              <Icon name="download" size={18} />
-              Download WAV
-            </button>
-          </div>
-        </>
+          <ToolbarButton
+            variant="secondary"
+            icon={playing ? 'close' : 'volume_up'}
+            disabled={!range}
+            reason="no part chosen"
+            onClick={play}
+          >
+            {playing ? 'Stop' : 'Play part'}
+          </ToolbarButton>
+        </div>
       )}
-      <p className="text-label-sm text-primary">{note}</p>
-      <Announcer message={note} />
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+    </FileStudio>
   );
 }

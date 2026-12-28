@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react';
 import { GifProblem, shrinkGif, type ShrinkOptions } from '../../engines/gif-shrink';
 import type { ShrinkRequest } from '../../engines/gif-shrink/worker';
 import { describeChange } from '../../engines/image-output';
-import { buttonClass } from '../../components/ui/variants';
-import { Icon } from './Icon';
-import { ChooseButton, DropArea } from './ImageInput';
+import { FileStudio } from './FileStudio';
 import { saveBlob } from './imageCanvas';
 import { BlobPreview } from './ImagePreview';
-import { BarSelect } from './OptionsBar';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import type { OptionField } from './OptionsBar';
+import { Announcer, Message, ToolbarButton } from './parts';
 
 const MAX_BYTES = 30_000_000;
 type Made = ReturnType<typeof shrinkGif>;
@@ -43,9 +41,40 @@ const LEVELS = {
   strong: { colors: 48, tolerance: 24 },
 } as const;
 
+const START = { level: 'medium', scale: '1', every: '1' };
+const select = (
+  id: keyof typeof START,
+  label: string,
+  choices: readonly [string, string][],
+): OptionField => ({
+  type: 'select',
+  id,
+  label,
+  default: START[id],
+  choices: choices.map(([value, title]) => ({ value, label: title })),
+});
+const OPTIONS: readonly OptionField[] = [
+  select('level', 'Compression', [
+    ['light', 'Light'],
+    ['medium', 'Medium'],
+    ['strong', 'Strong'],
+  ]),
+  select('scale', 'Size', [
+    ['1', 'Keep'],
+    ['0.75', '75%'],
+    ['0.5', '50%'],
+    ['0.25', '25%'],
+  ]),
+  select('every', 'Frames', [
+    ['1', 'Keep all'],
+    ['2', 'Every 2nd'],
+    ['3', 'Every 3rd'],
+  ]),
+];
+
 export function GifCompressor({ name }: { name: string; sample: string; slug: string }) {
   const [file, setFile] = useState<File>();
-  const [settings, setSettings] = useState({ level: 'medium', scale: '1', every: '1' });
+  const [settings, setSettings] = useState(START);
   const [result, setResult] = useState<{ made?: Made; blob?: Blob; error?: string }>({});
   const [busy, setBusy] = useState(false);
 
@@ -77,81 +106,69 @@ export function GifCompressor({ name }: { name: string; sample: string; slug: st
 
   const { made, blob, error } = result;
   const change = file && blob ? describeChange(file.size, blob.size) : '';
-  const select = (key: keyof typeof settings, label: string, choices: [string, string][]) => (
-    <BarSelect
-      label={label}
-      value={settings[key]}
-      onChange={(value) => setSettings({ ...settings, [key]: value })}
-    >
-      {choices.map(([value, title]) => (
-        <option key={value} value={value}>
-          {title}
-        </option>
-      ))}
-    </BarSelect>
-  );
-
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
-    >
-      <DropArea compact onFiles={(files) => setFile(files[0])}>
-        <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <div className="flex flex-wrap items-center gap-md">
-            <ChooseButton
-              label="Choose GIF"
-              multiple={false}
-              accept="image/gif,.gif"
-              onFiles={(files) => setFile(files[0])}
-            />
-            {select('level', 'Compression', [
-              ['light', 'Light'],
-              ['medium', 'Medium'],
-              ['strong', 'Strong'],
-            ])}
-            {select('scale', 'Size', [
-              ['1', 'Keep'],
-              ['0.75', '75%'],
-              ['0.5', '50%'],
-              ['0.25', '25%'],
-            ])}
-            {select('every', 'Frames', [
-              ['1', 'Keep all'],
-              ['2', 'Every 2nd'],
-              ['3', 'Every 3rd'],
-            ])}
-          </div>
-          <p className="text-body-sm text-on-surface-secondary">Or drop or paste a GIF here.</p>
-        </div>
-      </DropArea>
-      {busy && <p className="text-body-sm text-on-surface">Compressing…</p>}
-      {error && <Message tone="error" role="alert" title={error} />}
-      {made && blob && (
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <p className="text-body-md text-on-surface" data-change>
+    <FileStudio
+      name={name}
+      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+      isEmpty={!file}
+      actionsLabel="GIF actions"
+      hint={{ icon: 'gif_box', title: 'Drop a GIF here', text: 'You can also paste one.' }}
+      choose={{
+        label: 'Choose GIF',
+        accept: 'image/gif,.gif',
+        onFiles: (files) => setFile(files[0]),
+      }}
+      onClear={() => {
+        setFile(undefined);
+        setResult({});
+        setBusy(false);
+      }}
+      progress={busy ? 'Compressing…' : ''}
+      headline={
+        made ? (
+          <span data-change className="first-letter:uppercase">
             {change}
-          </p>
-          <p className="text-body-sm text-on-surface-secondary">
-            {made.width} × {made.height} px, {made.frames} of {made.from} frames
-          </p>
+          </span>
+        ) : (
+          'Nothing to download'
+        )
+      }
+      detail={
+        made
+          ? `${made.width} × ${made.height} px, ${made.frames} of ${made.from} frames`
+          : file?.name
+      }
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="download"
+          disabled={!blob}
+          reason={busy ? 'the GIF is being made' : 'no result yet'}
+          onClick={() =>
+            blob && saveBlob(blob, `${file?.name.replace(/\.gif$/i, '') || 'animation'}-small.gif`)
+          }
+        >
+          Download GIF
+        </ToolbarButton>
+      }
+      messages={
+        <>
+          {error && <Message tone="error" role="alert" title={error} />}
+          <Announcer message={change} />
+        </>
+      }
+      settings={{
+        options: OPTIONS,
+        values: settings,
+        onChange: (key, value) => setSettings({ ...settings, [key]: String(value) }),
+        onReset: () => setSettings(START),
+      }}
+    >
+      {blob && (
+        <div className="flex flex-1 items-center justify-center p-md">
           <BlobPreview file={blob} alt="The compressed GIF" />
-          <button
-            type="button"
-            className={buttonClass('primary', 'md')}
-            onClick={() =>
-              saveBlob(blob, `${file?.name.replace(/\.gif$/i, '') || 'animation'}-small.gif`)
-            }
-          >
-            <Icon name="download" size={18} />
-            Download GIF
-          </button>
         </div>
       )}
-      <Announcer message={change} />
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+    </FileStudio>
   );
 }
