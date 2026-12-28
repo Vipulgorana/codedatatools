@@ -235,6 +235,8 @@ const relatedGuides = d.relatedGuideIds
       links={liveRelated.map((t) => ({
         href: `/${t.slug}`,
         label: t.name,
+        // The HTML Viewer's content policy loads no images from the site (ADR-050).
+        picture: tool.id === 'html-viewer' ? undefined : t.slug,
         note: import.meta.env.DEV && draftIds?.has(t.id) ? 'Draft' : undefined,
       }))}
     />

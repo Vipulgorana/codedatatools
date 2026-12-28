@@ -19,7 +19,7 @@ import { recallOptions, rememberOptions } from '../../workspace/remembered-optio
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
-import { BlobPreview, loadRasterImage } from './ImagePreview';
+import { BeforeAfter, BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
 import {
   OptionsList,
@@ -94,7 +94,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const [results, setResults] = useState<Readonly<Record<number, Result>>>({});
   const [values, setValues] = useState<ImageValues>(() => firstValues(config));
   const [selected, setSelected] = useState<number | null>(null);
-  const [showOriginal, setShowOriginal] = useState(false);
+  const [preview, setPreview] = useState<PreviewMode>('result');
   const [notice, setNotice] = useState('');
   const [said, setSaid] = useState('');
   const nextId = useRef(1);
@@ -307,8 +307,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                     name={shown.name}
                     original={shown.read}
                     result={results[shown.id]}
-                    showOriginal={showOriginal}
-                    setShowOriginal={setShowOriginal}
+                    mode={preview}
+                    setMode={setPreview}
                   />
                 )}
                 <ul
@@ -383,6 +383,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     </section>
   );
 }
+
+type PreviewMode = 'result' | 'original' | 'compare';
 
 const pixels = (width: number, height: number) =>
   `${width.toLocaleString('en-US')} × ${height.toLocaleString('en-US')} px`;
@@ -468,28 +470,49 @@ function Compare(props: {
   name: string;
   original: ReadImage;
   result: Result | undefined;
-  showOriginal: boolean;
-  setShowOriginal: (on: boolean) => void;
+  mode: PreviewMode;
+  setMode: (mode: PreviewMode) => void;
 }) {
-  const { original, result, showOriginal, setShowOriginal } = props;
+  const { original, result, mode, setMode } = props;
   const made = result && 'made' in result ? result.made : null;
-  const isOriginal = showOriginal || !made;
-  const button = (label: string, on: boolean): ReactNode => (
-    <button type="button" aria-pressed={showOriginal === on} onClick={() => setShowOriginal(on)}>
+  const isOriginal = mode === 'original' || !made;
+  // A divider only makes sense when both pictures have the same proportions (not after a crop).
+  const width = original.info.width ?? 0;
+  const height = original.info.height ?? 0;
+  const comparable =
+    made !== null &&
+    width > 0 &&
+    Math.abs(made.width * height - made.height * width) <= 0.01 * made.width * height;
+  const shown = mode === 'compare' && !comparable ? 'result' : mode;
+  const button = (label: string, value: PreviewMode): ReactNode => (
+    <button type="button" aria-pressed={shown === value} onClick={() => setMode(value)}>
       {label}
     </button>
   );
   return (
     <div className="flex flex-1 flex-col gap-sm p-md">
       <div role="group" aria-label="Preview" className="cdt-segmented">
-        {button('Result', false)}
-        {button('Original', true)}
+        {button('Result', 'result')}
+        {button('Original', 'original')}
+        {comparable && button('Before / after', 'compare')}
       </div>
-      <div className="flex h-64 items-center justify-center rounded-lg bg-image-checker p-sm sm:h-[min(56dvh,30rem)]">
-        <BlobPreview
-          file={isOriginal ? original.file : made.file}
-          alt={isOriginal ? `Original: ${props.name}` : `Result: ${made.name}`}
-        />
+      <div className="flex h-64 flex-col items-center justify-center gap-sm rounded-lg bg-image-checker p-sm sm:h-[min(56dvh,30rem)]">
+        {shown === 'compare' && made ? (
+          <BeforeAfter
+            key={made.name}
+            before={original.file}
+            after={made.file}
+            beforeAlt={`Original: ${props.name}`}
+            afterAlt={`Result: ${made.name}`}
+            width={made.width}
+            height={made.height}
+          />
+        ) : (
+          <BlobPreview
+            file={isOriginal ? original.file : made.file}
+            alt={isOriginal ? `Original: ${props.name}` : `Result: ${made.name}`}
+          />
+        )}
       </div>
     </div>
   );

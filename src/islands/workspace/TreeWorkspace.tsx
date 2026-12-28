@@ -598,7 +598,7 @@ export function TreeWorkspace<T extends PackedTree>({
                 Wrap
               </ToolbarButton>
             </div>
-            <div className={expandedPane ? 'h-[min(85dvh,1000px)]' : 'h-[min(52dvh,460px)]'}>
+            <div className={expandedPane ? 'h-[min(85dvh,1000px)]' : 'cdt-editor-h'}>
               <CodeEditor
                 ref={editorRef}
                 errorOffset={firstError?.offset}
@@ -654,7 +654,7 @@ export function TreeWorkspace<T extends PackedTree>({
             </div>
 
             <div
-              className={`flex flex-col overflow-hidden rounded-b-md ${expandedPane ? 'h-[min(85dvh,1000px)]' : 'h-[min(52dvh,460px)]'}`}
+              className={`flex flex-col overflow-hidden rounded-b-md ${expandedPane ? 'h-[min(85dvh,1000px)]' : 'cdt-editor-h'}`}
             >
               {tree ? (
                 <>

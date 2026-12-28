@@ -20,9 +20,9 @@ import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { CompareEditors } from './CompareEditors';
 import type { EditorHandle } from './CodeEditor';
-import { DiffFilters, DiffHeads, DiffSteps, type DiffTone } from './DiffControls';
+import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
 import { DiffRows, MARK_CLASS, visibleRows, type DiffRowsHandle } from './DiffRows';
-import { useDarkMode, useHandover, useMediaQuery } from './hooks';
+import { useDarkMode, useHandover, useMediaQuery, useRevealResult } from './hooks';
 import { Icon } from './Icon';
 import { BarSelect } from './OptionsBar';
 import {
@@ -94,6 +94,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   );
   const [showUnchanged, setShowUnchanged] = useState(true);
   const [wrap, setWrap] = useState(true);
+  const [view, setView] = useState<'split' | 'unified'>('split');
   const [auto, setAuto] = useState(() => readAuto(AUTO_KEY, false));
 
   const [status, setStatus] = useState<
@@ -115,10 +116,14 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   /** The tool whose result is in the left editor. */
   const [loadedFrom, setLoadedFrom] = useState<string>();
   const runIdRef = useRef(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  /** The next result was asked for with the button. */
+  const reveal = useRef(false);
   const timerRef = useRef<number | undefined>(undefined);
   const rowsRef = useRef<DiffRowsHandle>(null);
   const inlineRef = useRef<HTMLDivElement>(null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const split = isDesktop && view === 'split';
 
   const runner = useMemo(
     () =>
@@ -330,6 +335,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
     [rows, shownTone, ignoreWhitespace, ignoreCase],
   );
 
+  useRevealResult(resultsRef, reveal, status === 'success');
+
   // The results below stay visible after an edit, so they must say when they are out of date.
   const stale = diffData !== null && status !== 'success';
   const announcement = stale
@@ -389,7 +396,12 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           <button
             type="button"
             className={buttonClass('primary', 'md')}
-            onClick={() => status !== 'processing' && runCompare()}
+            title="Ctrl or ⌘ + Enter"
+            onClick={() => {
+              if (status === 'processing') return;
+              reveal.current = true;
+              runCompare();
+            }}
             aria-disabled={status === 'processing' ? 'true' : undefined}
             data-action="process"
           >
@@ -536,8 +548,9 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
         {diffData && (
           <div
-            className="flex flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
+            className="flex scroll-mt-20 flex-col overflow-hidden rounded-md border border-border bg-surface-secondary"
             data-diff-results
+            ref={resultsRef}
           >
             <div className="flex flex-wrap items-center gap-sm border-b border-border p-sm">
               {stale && <StaleBadge />}
@@ -561,7 +574,17 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                   {diffData.summary.added.toLocaleString('en-US')} added
                 </span>
               )}
-              <div className="ml-auto">
+              <div className="ml-auto flex flex-wrap items-center gap-sm">
+                {byLine && isDesktop && (
+                  <ViewSwitch
+                    value={view}
+                    views={[
+                      { value: 'split', label: 'Side by side' },
+                      { value: 'unified', label: 'Unified' },
+                    ]}
+                    onChange={setView}
+                  />
+                )}
                 <DiffSteps
                   position={marked.indexOf(activeDiffIdx) + 1}
                   total={marked.length}
@@ -607,7 +630,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                 {!showEditors && (
                   <button
                     type="button"
-                    className={`${buttonClass('secondary', 'sm')} ${byLine ? 'lg:hidden' : ''}`}
+                    className={`${buttonClass('secondary', 'sm')} ${byLine && split ? 'lg:hidden' : ''}`}
                     onClick={() => edit('left')}
                   >
                     Edit texts
@@ -621,7 +644,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
             {byLine ? (
               <>
-                {isDesktop && (
+                {split && (
                   <DiffHeads
                     left="Original text"
                     right="Modified text"
@@ -631,10 +654,10 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
                 )}
                 <DiffRows
                   ref={rowsRef}
-                  label={isDesktop ? 'Side-by-side comparison' : 'Inline comparison'}
+                  label={split ? 'Side-by-side comparison' : 'Inline comparison'}
                   items={rowItems}
                   rowView={rowView}
-                  split={isDesktop}
+                  split={split}
                   activeRow={activeDiffIdx}
                   stale={stale}
                 />

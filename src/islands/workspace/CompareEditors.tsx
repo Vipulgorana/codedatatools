@@ -1,7 +1,7 @@
 /**
  * Shared two-panel compare editor pair reused by `JsonDiff` and `TextDiff` (`template: 'compare'`).
  */
-import type { RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { ToolbarButton } from './parts';
@@ -60,9 +60,27 @@ export function CompareEditors(props: CompareEditorsProps) {
     onChange,
     onSubmit,
   } = props;
+  const [blocked, setBlocked] = useState(false);
+
+  async function paste(into: RefObject<EditorHandle | null>) {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) into.current?.setText(text);
+      setBlocked(false);
+    } catch {
+      setBlocked(true);
+      into.current?.focus();
+    }
+  }
 
   return (
     <div className={props.hidden ? 'hidden' : 'grid grid-cols-1 gap-md lg:grid-cols-2'}>
+      <p
+        role="status"
+        className={blocked ? 'col-span-full px-md py-xs text-label-md text-error-fg' : 'sr-only'}
+      >
+        {blocked && 'The browser blocked the clipboard. Press Ctrl/⌘+V in the editor instead.'}
+      </p>
       <div
         className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
         data-panel="left"
@@ -78,14 +96,17 @@ export function CompareEditors(props: CompareEditorsProps) {
             tabIndex={-1}
             onChange={(e) => onUpload('left', e.target.files?.[0])}
           />
+          <ToolbarButton icon="content_paste" onClick={() => void paste(leftRef)}>
+            Paste <span className="sr-only">{leftName}</span>
+          </ToolbarButton>
           <ToolbarButton icon="upload" onClick={() => leftFileRef.current?.click()}>
-            Upload <span className="max-sm:sr-only">{leftName}</span>
+            Open a file <span className="sr-only">for {leftName}</span>
           </ToolbarButton>
           <ToolbarButton compact icon="delete" onClick={() => leftRef.current?.setText('')}>
-            Clear <span className="max-sm:sr-only">{leftName}</span>
+            Clear <span className="sr-only">{leftName}</span>
           </ToolbarButton>
         </div>
-        <div className="h-[min(40dvh,340px)]">
+        <div className="cdt-compare-h">
           <CodeEditor
             ref={leftRef}
             label={leftLabel}
@@ -116,17 +137,20 @@ export function CompareEditors(props: CompareEditorsProps) {
             tabIndex={-1}
             onChange={(e) => onUpload('right', e.target.files?.[0])}
           />
+          <ToolbarButton icon="content_paste" onClick={() => void paste(rightRef)}>
+            Paste <span className="sr-only">{rightName}</span>
+          </ToolbarButton>
           <ToolbarButton icon="upload" onClick={() => rightFileRef.current?.click()}>
-            Upload <span className="max-sm:sr-only">{rightName}</span>
+            Open a file <span className="sr-only">for {rightName}</span>
           </ToolbarButton>
           <ToolbarButton compact icon="delete" onClick={() => rightRef.current?.setText('')}>
-            Clear <span className="max-sm:sr-only">{rightName}</span>
+            Clear <span className="sr-only">{rightName}</span>
           </ToolbarButton>
           <ToolbarButton compact icon="wrap_text" pressed={wrap} onClick={onToggleWrap}>
             <span className="max-sm:sr-only">Wrap</span>
           </ToolbarButton>
         </div>
-        <div className="h-[min(40dvh,340px)]">
+        <div className="cdt-compare-h">
           <CodeEditor
             ref={rightRef}
             label={rightLabel}

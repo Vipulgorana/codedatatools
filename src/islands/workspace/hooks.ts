@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Controller, WorkspaceState } from '../../workspace/controller';
 import { provideInput, take, type Handover } from '../../workspace/handover';
 
@@ -80,4 +80,23 @@ export function useGivenText(text: string, setText: (text: string) => void): voi
     },
     run: () => undefined,
   });
+}
+
+/**
+ * Scrolls a new result into view when it was asked for with a button and starts low on the screen,
+ * where the visitor would not see that anything happened.
+ */
+export function useRevealResult(
+  target: RefObject<HTMLElement | null>,
+  asked: RefObject<boolean>,
+  ready: boolean,
+) {
+  useEffect(() => {
+    const element = target.current;
+    if (!ready || !asked.current || !element) return;
+    asked.current = false;
+    if (element.getBoundingClientRect().top < window.innerHeight * 0.4) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  }, [target, asked, ready]);
 }

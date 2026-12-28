@@ -2,7 +2,7 @@
  * The only place where user image bytes are drawn (ADR-051, SECURITY.md §3). ESLint bans <img> in
  * every other island. An <img> runs no scripts and loads no other files, also for SVG.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { encodeBase64Bytes } from '../../engines/base64-shared';
 import {
   describeImage,
@@ -206,6 +206,90 @@ export function SvgCanvas({
           />
         </div>
       )}
+    </>
+  );
+}
+
+/**
+ * The original and the result on top of each other, with a divider to drag (ADR-116). Left of it is
+ * the original, right of it the result. Both must have the same proportions.
+ */
+export function BeforeAfter(props: {
+  before: Blob;
+  after: Blob;
+  beforeAlt: string;
+  afterAlt: string;
+  width: number;
+  height: number;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const before = useRef<HTMLImageElement>(null);
+  const after = useRef<HTMLImageElement>(null);
+  const [cut, setCut] = useState(50);
+
+  useEffect(() => {
+    const url = URL.createObjectURL(props.before);
+    if (before.current) before.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [props.before]);
+  useEffect(() => {
+    const url = URL.createObjectURL(props.after);
+    if (after.current) after.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [props.after]);
+  // CSSOM: allowed by the Content Security Policy, unlike a style attribute in the markup.
+  useEffect(() => {
+    box.current?.style.setProperty('--cdt-cut', `${cut}%`);
+    box.current?.style.setProperty('--cdt-ratio', String(props.width / props.height));
+  }, [cut, props.width, props.height]);
+
+  const drag = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.type === 'pointerdown') e.currentTarget.setPointerCapture(e.pointerId);
+    else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const { left, width } = e.currentTarget.getBoundingClientRect();
+    setCut(Math.round(Math.min(100, Math.max(0, ((e.clientX - left) / width) * 100))));
+  };
+
+  return (
+    <>
+      <div className="h-full min-h-0 w-full flex-1 [container-type:size]">
+        <div className="flex size-full items-center justify-center">
+          <div
+            ref={box}
+            className="relative aspect-[var(--cdt-ratio)] w-[min(100cqw,100cqh*var(--cdt-ratio))] cursor-ew-resize touch-pan-y select-none"
+            onPointerDown={drag}
+            onPointerMove={drag}
+            data-before-after
+          >
+            <img
+              ref={before}
+              alt={props.beforeAlt}
+              draggable={false}
+              className="absolute inset-0 size-full"
+            />
+            <div className="absolute inset-0 bg-image-checker [clip-path:inset(0_0_0_var(--cdt-cut))]">
+              <img ref={after} alt={props.afterAlt} draggable={false} className="size-full" />
+            </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-[var(--cdt-cut)] w-0.5 -translate-x-1/2 bg-primary"
+            />
+          </div>
+        </div>
+      </div>
+      <label className="flex w-full items-center gap-sm rounded-base bg-surface px-sm text-label-md text-on-surface">
+        <span>Before</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={cut}
+          aria-label="Divider between before and after"
+          onChange={(e) => setCut(Number(e.target.value))}
+          className="min-h-control min-w-0 flex-1 accent-primary"
+        />
+        <span>After</span>
+      </label>
     </>
   );
 }

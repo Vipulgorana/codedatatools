@@ -70,8 +70,8 @@ const TONES: Record<
 
 /** The changed part inside a changed line. The underline replaces the colour in contrast themes. */
 export const MARK_CLASS: Record<'type' | 'value', string> = {
-  type: 'rounded-sm bg-primary/20 text-on-primary-container forced-colors:underline',
-  value: 'rounded-sm bg-warning-fg/25 text-on-warning-container forced-colors:underline',
+  type: 'rounded-sm bg-primary/30 text-on-primary-container forced-colors:underline',
+  value: 'rounded-sm bg-warning-fg/40 text-on-warning-container forced-colors:underline',
 };
 
 const BLOCK = 100;
@@ -103,6 +103,8 @@ const cellText = 'min-h-[1lh] min-w-0 pr-md whitespace-pre-wrap [overflow-wrap:a
 const lineNo =
   'bg-surface-secondary pr-sm text-right text-on-surface-muted tabular-nums select-none';
 const gap = 'bg-diff-gap';
+/** A bar in the color of the difference, so that it can be found at a glance. */
+const edge = 'shadow-[inset_3px_0_0_currentColor]';
 
 function SplitRow({ view, active }: { view: DiffRowView; active: boolean }) {
   const tone = view.tone === 'same' ? null : TONES[view.tone];
@@ -115,7 +117,7 @@ function SplitRow({ view, active }: { view: DiffRowView; active: boolean }) {
         </span>
         <span
           aria-hidden="true"
-          className={`text-center font-bold select-none ${fill} ${tone?.sign ?? ''}`}
+          className={`text-center font-bold select-none ${fill} ${tone?.sign ?? ''} ${cell && tone ? edge : ''}`}
         >
           {cell && tone?.[which]}
         </span>
@@ -140,7 +142,10 @@ function UnifiedRow({ view, active }: { view: DiffRowView; active: boolean }) {
   const tone = view.tone === 'same' ? null : TONES[view.tone];
   const line = (sign: string, cell: DiffCell) => (
     <div className={`grid grid-cols-[1.25rem_minmax(0,1fr)] ${tone?.row ?? ''}`}>
-      <span aria-hidden="true" className={`text-center font-bold select-none ${tone?.sign ?? ''}`}>
+      <span
+        aria-hidden="true"
+        className={`text-center font-bold select-none ${tone?.sign ?? ''} ${tone ? edge : ''}`}
+      >
         {sign}
       </span>
       <span className={cellText}>{cell.content}</span>
