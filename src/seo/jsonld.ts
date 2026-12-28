@@ -3,7 +3,7 @@
  * BreadcrumbList, WebSite, Organization (name/url/logo only), CollectionPage, TechArticle.
  * Never: SoftwareApplication/WebApplication, ratings, reviews, FAQPage, HowTo, fabricated people.
  */
-import { SITE_NAME, SITE_URL, absoluteUrl } from './site';
+import { SITE_NAME, SITE_NAME_SPACED, SITE_URL, absoluteUrl } from './site';
 
 export type JsonLd = Record<string, unknown>;
 export interface Crumb {
@@ -25,8 +25,14 @@ export function breadcrumbList(crumbs: readonly Crumb[]): JsonLd | null {
   };
 }
 
+/** Google shows `name` above a result, and may use `alternateName` if it does not pick that one. */
 export function website(): JsonLd {
-  return { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` };
+  return {
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    alternateName: SITE_NAME_SPACED,
+    url: `${SITE_URL}/`,
+  };
 }
 
 export function organization(): JsonLd {

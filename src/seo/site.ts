@@ -7,6 +7,8 @@ import type { CategoryDefinition } from '../registry/types';
 
 export const SITE_URL = 'https://codedatatools.com';
 export const SITE_NAME = 'CodeDataTools';
+/** The name as people say and search it. */
+export const SITE_NAME_SPACED = 'Code Data Tools';
 /** Open Graph requires language_TERRITORY; the copy uses US spelling. `<html lang>` stays `en`. */
 export const OG_LOCALE = 'en_US';
 

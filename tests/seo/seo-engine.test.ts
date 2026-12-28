@@ -141,7 +141,7 @@ describe('metadata builders', () => {
       /"TechArticle".*"dateModified":"2026-12-10T12:00:00\+00:00"/,
     );
     expect(serializeJsonLd(homeSeo({ title: 'H', description: 'D', ready: true }).jsonLd)).toMatch(
-      /"WebSite".*"Organization"/,
+      /"WebSite","name":"CodeDataTools","alternateName":"Code Data Tools".*"Organization"/,
     );
     const e = errorSeo({ title: 'Page not found', description: 'Missing.' });
     expect(e).toMatchObject({ indexable: false, canonical: null, jsonLd: [] });

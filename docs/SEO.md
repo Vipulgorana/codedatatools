@@ -49,7 +49,7 @@ Do not block `noindex` pages in robots.txt (crawlers must see the directive).
 ## 4. Structured data (JSON-LD, only for visible content)
 | Page | Types |
 |---|---|
-| Home | `WebSite` (name, url) + `Organization` (name, url, logo). `SearchAction`: **not added** — the site has no search results URL (search is client-side); a SearchAction pointing to a non-existent URL would be invalid. Stitch homepage HTML includes one — removed (RISKS.md D9). |
+| Home | `WebSite` (name, `alternateName` "Code Data Tools", url) + `Organization` (name, url, logo). `SearchAction`: **not added** — the site has no search results URL (search is client-side); a SearchAction pointing to a non-existent URL would be invalid. Stitch homepage HTML includes one — removed (RISKS.md D9). |
 | Tool | `BreadcrumbList` only (ADR-025). `WebApplication`/`SoftwareApplication` is not emitted: Google's software-app feature requires `aggregateRating` or `review`, which we do not have and will not fabricate. |
 | Category, `/tools`, `/guides` | `BreadcrumbList` + `CollectionPage` (+ `ItemList` of tool or guide URLs in visible order, checked by `check:seo`) |
 | Guide | `BreadcrumbList` + `TechArticle` (headline, sharing image, dateModified from content as noon UTC with a time zone, author = organisation unless a real named author exists) |
