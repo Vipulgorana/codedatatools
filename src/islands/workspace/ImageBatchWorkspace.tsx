@@ -84,6 +84,9 @@ const firstValues = (config: ImageBatchConfig): ImageValues => {
   return values;
 };
 
+/** Results kept so that going back to an earlier choice needs no new work. */
+const MAX_KEPT = 60;
+
 const messageOf = (error: unknown) =>
   error instanceof ImageProblem
     ? error.message
@@ -98,6 +101,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const [notice, setNotice] = useState('');
   const [said, setSaid] = useState('');
   const nextId = useRef(1);
+  const kept = useRef(new Map<string, Result>());
+  /** Only typing waits for the next key; a choice from a list starts at once. */
+  const typing = useRef(false);
   const choose = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -121,6 +127,12 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
 
   useProvidedFiles(() => sources.flatMap((s) => (s.read ? [asFile(s.read.file, s.name)] : [])));
 
+  const finish = useEffectEvent((source: Source, result: Result) => {
+    setResults((r) => ({ ...r, [source.id]: result }));
+    if (pending.length === 1)
+      setSaid(`${readable.length} ${readable.length === 1 ? 'image' : 'images'} ready`);
+  });
+
   const processNext = useEffectEvent(async (source: Source, signal: AbortSignal) => {
     const read = source.read as ReadImage;
     let result: Result;
@@ -133,9 +145,13 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       result = { key, problem: messageOf(error) };
     }
     if (signal.aborted) return;
-    setResults((r) => ({ ...r, [source.id]: result }));
-    if (pending.length === 1)
-      setSaid(`${readable.length} ${readable.length === 1 ? 'image' : 'images'} ready`);
+    // A failure is not kept: the browser may manage it at the next try.
+    if ('made' in result) {
+      kept.current.set(`${source.id} ${key}`, result);
+      const oldest = kept.current.keys().next().value;
+      if (kept.current.size > MAX_KEPT && oldest !== undefined) kept.current.delete(oldest);
+    }
+    finish(source, result);
   });
 
   const next = pending[0];
@@ -144,8 +160,12 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     if (nextIdPending === undefined) return;
     const stop = new AbortController();
     const source = next as Source;
+    const before = kept.current.get(`${source.id} ${key}`);
     // A short pause, so that typing a number does not start a run for every digit.
-    const timer = window.setTimeout(() => void processNext(source, stop.signal), 200);
+    const timer = window.setTimeout(
+      () => (before ? finish(source, before) : void processNext(source, stop.signal)),
+      typing.current && !before ? 300 : 0,
+    );
     return () => {
       stop.abort();
       window.clearTimeout(timer);
@@ -186,10 +206,12 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   function remove(id: number) {
     const left = sources.filter((s) => s.id !== id);
     setSources(left);
+    for (const at of kept.current.keys()) if (at.startsWith(`${id} `)) kept.current.delete(at);
     if (selected === id) setSelected(left.find((s) => s.read)?.id ?? null);
     refocus.current = true;
   }
   function clear() {
+    kept.current.clear();
     setSources([]);
     setResults({});
     setSelected(null);
@@ -218,9 +240,13 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   };
   const onChange = (id: string, value: OptionValue) => {
     setSaid('');
+    typing.current = options.find((o) => o.id === id)?.type === 'number';
     change({ ...values, [id]: value });
   };
-  const onReset = () => change(defaultsOf(config));
+  const onReset = () => {
+    typing.current = false;
+    change(defaultsOf(config));
+  };
   const optionProps = { options, values, onChange };
   const waiting = made.length === 0 ? 'no image yet' : 'the images are being made';
   const shown = readable.find((s) => s.id === selected);
@@ -230,7 +256,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const saved = before > 0 ? Math.round((1 - after / before) * 100) : 0;
   const headline =
     pending.length > 0
-      ? 'Working…'
+      ? readable.length > 1
+        ? `Working… ${readable.length - pending.length + 1} of ${readable.length}`
+        : 'Working…'
       : made.length === 0
         ? 'Nothing to download'
         : saved >= 5
@@ -268,7 +296,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
           {notice && <Message tone="warning" role="alert" title={notice} />}
           <Announcer message={said} />
           {!empty && (
-            <div className="cdt-studio-result">
+            <div className="cdt-studio-result" data-working={pending.length > 0 || undefined}>
               <p className="flex min-w-0 flex-1 flex-col">
                 <span className="text-headline-md text-on-surface">{headline}</span>
                 {made.length > 0 && pending.length === 0 && (
@@ -288,6 +316,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
                 </ToolbarButton>
               </span>
+              {pending.length > 0 && (
+                <progress aria-label="Making the images" className="h-1 w-full accent-primary" />
+              )}
             </div>
           )}
           <DropArea onFiles={(files) => void add(files)}>

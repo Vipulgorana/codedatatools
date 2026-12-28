@@ -39,7 +39,9 @@ export function buildNavigation(reg: Registry, o: { guidesPublished: number }): 
   const featured = getFeaturedTools(reg)
     .slice(0, FOOTER_LIMIT)
     .map((t) => ({ label: t.name, href: toolPath(t) }));
-  const categories = getPublishedCategories(reg)
+  // The footer has room for a few, so it takes those with the most tools.
+  const categories = [...getPublishedCategories(reg)]
+    .sort((a, b) => getToolsInCategory(reg, b.id).length - getToolsInCategory(reg, a.id).length)
     .slice(0, FOOTER_LIMIT)
     .map((c) => ({ label: c.name, href: `/${c.id}` }));
   const resources: NavLink[] = [{ label: 'All Tools', href: '/tools' }];
