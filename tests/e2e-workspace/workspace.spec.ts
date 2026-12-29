@@ -239,7 +239,9 @@ test.describe('input handling', () => {
       mimeType: 'text/plain',
       buffer: Buffer.alloc(500, 0x61),
     });
-    await expect(page.locator('[data-notice], [role="alert"]').first()).toContainText(/limit/);
+    await expect(page.locator('[data-notice], [role="alert"]').first()).toContainText(
+      'This tool takes files up to 200 B.',
+    );
     await showInput(page);
     await expect(input(page)).toContainText('hi   there');
   });

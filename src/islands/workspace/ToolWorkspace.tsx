@@ -409,10 +409,7 @@ export function ToolWorkspace<O>({
         setUploadedName(file.name);
         setTab('input');
         controller.setBinaryInput(fileObj);
-        notify(
-          'info',
-          `Loaded ${file.name} (${rawBytes.length.toLocaleString('en-US')} raw bytes).`,
-        );
+        notify('info', `Loaded ${file.name} (${formatBytes(rawBytes.length)}).`);
         return;
       }
       const decoded = decodeUtf8(rawBytes);
@@ -422,8 +419,8 @@ export function ToolWorkspace<O>({
       notify(
         'info',
         decoded.bomRemoved
-          ? `Loaded ${file.name} (${file.size.toLocaleString()} bytes, byte order mark removed).`
-          : `Loaded ${file.name} (${file.size.toLocaleString()} bytes).`,
+          ? `Loaded ${file.name} (${formatBytes(file.size)}, byte order mark removed).`
+          : `Loaded ${file.name} (${formatBytes(file.size)}).`,
       );
     } catch {
       notify('error', 'The file could not be read.');

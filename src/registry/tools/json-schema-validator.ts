@@ -28,7 +28,7 @@ export default {
     softBytes: 2_000_000,
     // A pattern or a branching schema can take very long, so every run can be stopped.
     workerThresholdBytes: 0,
-    timeoutMs: 30_000,
+    timeoutMs: 15_000,
   },
   engine: { module: 'json-schema-validate', worker: 'always' },
   seo: {
