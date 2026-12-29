@@ -771,6 +771,7 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - **Engines alone** (Node 22, one run, generated data): at 50 MB JSON Formatter 2.2 s, Minifier 0.6 s, CSV to SQL 1.7 s, CSV to JSON 1.4 s, Hash Generator 0.9 s, Base64 Encoder 2.7 s, HTML Entity Encoder 2.9 s. At 25 MB CSV to Excel 6.3 s, Word Counter 7.0 s, Case Converter 5.1 s, SQL Formatter 4.2 s, XML to Excel 7.0 s with 2 GB of memory, the highest measured. At 50 MB SQL and CSS Minifier need about 3 GB, so they stop at 25 MB.
 - **In Chromium on the built site** (desktop, not throttled), from choosing the file to the shown result: CSV to SQL 49 MB in 2.5 s, longest main-thread block 0.35 s; JSON Formatter 49 MB in 3.2 s, block 1.1 s; XML Formatter 24 MB in 2.9 s; JSON Viewer 24 MB in 2.1 s; JSON Diff with 12 MB on each side in 2.6 s, block 0.35 s. CSV Viewer reads the file on the main thread: 49 MB in 2.6 s, block 2.3 s; JSON Lines Viewer 49 MB blocks for 0.5 s. Typing in a 49 MB text blocks for at most 0.12 s.
 - **Automatic:** `workspace-controller.test.ts` (opened, pasted and typed text), the limits tables in `tool-content.test.ts`, and `tests/e2e/large-files.spec.ts`.
+- **Phone size** (Pixel 7 emulation, processor slowed 4 times): CSV to SQL 4.5 MB in 1.3 s, 49 MB in 6.8 s, longest block 1.1 s. Before `replaceText` in `CodeEditor.tsx` the hidden editor drew every line and the page hung.
 - **Not checked:** real phones, and 50 MB files in Firefox and Safari.
 
 ## 89. Start of a tool page (ADR-121, 2026-12-29)
