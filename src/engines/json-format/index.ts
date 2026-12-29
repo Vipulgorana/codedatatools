@@ -12,7 +12,7 @@ export interface FormatOptions {
 }
 
 export const FORMAT_MAX_DEPTH = 2_500;
-export const FORMAT_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const FORMAT_MAX_OUTPUT_BYTES = 200_000_000;
 
 export const JSON_FORMATTER_ERROR_CODES = [
   ...JSON_SYNTAX_ERROR_CODES,

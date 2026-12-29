@@ -1,3 +1,4 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, Engine, EngineResult } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
@@ -10,10 +11,10 @@ export interface HtmlFormatOptions {
   wrapWidth?: HtmlWrapWidth;
 }
 
-export const HTML_FORMAT_HARD_BYTES = 10 * 1024 * 1024;
-export const HTML_FORMAT_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const HTML_FORMAT_HARD_BYTES = 25_000_000;
+export const HTML_FORMAT_MAX_OUTPUT_BYTES = 200_000_000;
 export const HTML_FORMAT_MAX_DEPTH = 1_000;
-export const HTML_FORMAT_MAX_NODES = 500_000;
+export const HTML_FORMAT_MAX_NODES = 5_000_000;
 
 export const HTML_FORMAT_ERROR_CODES = [
   'HTML_EMPTY_INPUT',
@@ -319,7 +320,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 10 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(HTML_FORMAT_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -759,7 +760,7 @@ export const engine: Engine<HtmlFormatOptions | undefined> = (
           {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `The result would be larger than 20 MiB.`,
+            message: `The result would be larger than ${formatBytes(HTML_FORMAT_MAX_OUTPUT_BYTES)}.`,
             line: 1,
             column: 1,
             offset: 0,

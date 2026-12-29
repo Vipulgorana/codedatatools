@@ -43,7 +43,7 @@ export interface CsvToXlsxData {
   preview: { text: string; type: 'text' | 'number' | 'date' }[][];
 }
 
-export const XLSX_INPUT_HARD_BYTES = 10 * 1024 * 1024;
+export const XLSX_INPUT_HARD_BYTES = 25_000_000;
 const PREVIEW_ROWS = 50;
 const PREVIEW_COLUMNS = 30;
 

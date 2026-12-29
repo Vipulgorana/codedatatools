@@ -14,7 +14,7 @@ relatedToolIds: [csv-splitter, csv-viewer, excel-splitter, csv-to-sql]
 
 An Excel sheet holds 1,048,576 rows. If a CSV has more, Excel loads the first ones and warns you about the rest. Don't save the file at that point, because the rows that weren't loaded would be missing from it.
 
-To work with all rows in Excel, load the file with Power Query. To hand it to a program that takes fewer rows, cut it into parts. The [CSV Splitter](/csv-splitter) does that for files up to 20 MiB and repeats the header in each part.
+To work with all rows in Excel, load the file with Power Query. To hand it to a program that takes fewer rows, cut it into parts. The [CSV Splitter](/csv-splitter) does that for files up to 100 MB and repeats the header in each part.
 
 ## How much each program holds
 
@@ -50,7 +50,7 @@ The [CSV Splitter](/csv-splitter) looks after the first two and copies every val
 
 ## A file of any size, with Python
 
-Above 20 MiB, use a script. This one reads one row at a time, so the size of the file doesn't matter:
+Above 100 MB, use a script. This one reads one row at a time, so the size of the file doesn't matter:
 
 ```python
 import csv
@@ -89,7 +89,7 @@ After that, `SELECT country, SUM(price) FROM orders GROUP BY country;` answers w
 
 ## Opening parts without losing digits
 
-Excel changes values when you open a CSV with a double-click, whatever its size. Leading zeros disappear and long IDs are rounded. The guide on [CSV files and leading zeros](/guides/csv-excel-leading-zeros) shows how to avoid that. To look into a part without Excel, use the [CSV Viewer](/csv-viewer), which opens up to 10 MiB.
+Excel changes values when you open a CSV with a double-click, whatever its size. Leading zeros disappear and long IDs are rounded. The guide on [CSV files and leading zeros](/guides/csv-excel-leading-zeros) shows how to avoid that. To look into a part without Excel, use the [CSV Viewer](/csv-viewer), which opens up to 50 MB.
 
 ## References
 

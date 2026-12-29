@@ -53,7 +53,7 @@ errorReference:
   - code: SPLIT_TOO_MANY_PARTS
     description: "That would make more than 1,000 files."
   - code: INPUT_TOO_LARGE
-    description: "The file is larger than 10 MiB."
+    description: "The file is larger than 25 MB."
 faq:
   - question: "Is the formatting kept?"
     answer: "No. The new files hold the values only."
@@ -76,6 +76,6 @@ A big sheet needs much memory on a phone. If the page stops, split it on a compu
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
+| Input size | `25 MB` |
 
 Everything happens in your browser. Nothing you paste or drop is sent to our servers.

@@ -50,7 +50,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: Pasted text contains half of a character pair.
   - code: INPUT_TOO_LARGE
-    description: The file is larger than 10 MiB.
+    description: The file is larger than 25 MB.
   - code: OUTPUT_TOO_LARGE
     description: The CSV, or the unpacked sheet, is too large for the browser.
 faq:
@@ -99,8 +99,7 @@ To go the other way, use [CSV to Excel](/csv-to-excel). For an API, you can past
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
-An .xlsx file is a ZIP archive, so 10 MiB can hold a few hundred thousand rows. Your browser unpacks it, and the workbook is not sent to our servers. Macros in .xlsm files are ignored.
+An .xlsx file is a ZIP archive, so 25 MB can hold several hundred thousand rows. Your browser unpacks it, and the workbook is not sent to our servers. Macros in .xlsm files are ignored.

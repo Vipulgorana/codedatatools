@@ -224,9 +224,11 @@ describe('xml-viewer engine', () => {
     const attrs = Array.from({ length: perElement }, (_, i) => ` a${i}=""`).join('');
     const body = (elements: number) => `<r>${`<e${attrs}/>`.repeat(elements)}</r>`;
     expect(treeOf(body(499)).nodeCount).toBe(499 * (perElement + 1) + 1);
-    const refused = buildXmlTree(body(500));
+    // Two rows for each element: itself and its attribute.
+    const elements = XML_VIEWER_MAX_ROWS / 2;
+    const refused = buildXmlTree(`<r>${'<b c=""/>'.repeat(elements)}</r>`);
     expect(refused.ok).toBe(false);
     expect(refused.diagnostics[0]).toMatchObject({ code: 'INPUT_TOO_COMPLEX' });
-    expect(500 * (perElement + 1) + 1).toBeGreaterThan(XML_VIEWER_MAX_ROWS);
+    expect(refused.diagnostics[0]?.message).toContain('rows');
   }, 30_000);
 });

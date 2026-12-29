@@ -59,7 +59,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: The text contains half of a character pair.
   - code: INPUT_TOO_LARGE
-    description: The CSV is larger than 10 MiB.
+    description: The CSV is larger than 25 MB.
 faq:
   - question: Which dates are recognized?
     answer: 'Only 2025-11-03, with or without a time such as 2025-11-03 14:30. Nobody can tell whether 03/11/2025 is in March or November, so dates like that stay text.'
@@ -101,9 +101,8 @@ The way back is [Excel to CSV](/excel-to-csv), and [CSV to JSON](/csv-to-json) u
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Rows | `1,048,576` |
 | Columns | `16,384` |
 | Characters in a cell | `32,767` |

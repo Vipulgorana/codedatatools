@@ -5,7 +5,7 @@
 export interface WorkspaceLimits {
   /** Inputs larger than this are refused before any processing (also checked on file selection). */
   hardBytes: number;
-  /** Above this, automatic processing is suspended (manual processing still works). */
+  /** Above this, typing no longer starts a run by itself. Opening, pasting and settings still do. */
   softBytes: number;
   /** At or below this, an inline engine (if provided) runs on the main thread; above → worker. */
   workerThresholdBytes: number;
@@ -15,13 +15,16 @@ export interface WorkspaceLimits {
   debounceMs: number;
   /** Above this many UTF-16 units the editor drops syntax highlighting (ADR-023). */
   highlightMaxChars: number;
+  /** A longer result is shown up to here; Copy and Download always give all of it. */
+  previewMaxChars: number;
 }
 
 export const PROVISIONAL_LIMITS: WorkspaceLimits = {
-  hardBytes: 20 * 1024 * 1024,
-  softBytes: 1024 * 1024,
+  hardBytes: 20_000_000,
+  softBytes: 1_000_000,
   workerThresholdBytes: 256 * 1024,
   timeoutMs: 30_000,
   debounceMs: 300,
-  highlightMaxChars: 1_000_000,
+  highlightMaxChars: 50_000_000,
+  previewMaxChars: 100_000_000,
 };

@@ -19,7 +19,7 @@ examples:
     note: "Tables follow the GitHub style."
 errorReference:
   - code: INPUT_TOO_LARGE
-    description: "The text is larger than 2 MiB."
+    description: "The text is larger than 2 MB."
   - code: INPUT_TOO_COMPLEX
     description: "The document has too many parts to draw."
   - code: MARKDOWN_NESTING_LIMIT

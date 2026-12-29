@@ -27,7 +27,7 @@ export interface CompareEditorsProps {
   highlightMaxChars: number;
   onToggleWrap: () => void;
   onUpload: (target: 'left' | 'right', file: File | undefined) => void;
-  onChange: () => void;
+  onChange: (info: { length: number; loaded: boolean }) => void;
   onSubmit: () => void;
   /** Out of view, but still holding text and undo history. */
   hidden?: boolean;

@@ -13,7 +13,7 @@ export interface ImageEncodeOptions {
   binaryBytes?: Uint8Array;
 }
 
-export const IMAGE_ENCODE_HARD_BYTES = 10 * 1024 * 1024;
+export const IMAGE_ENCODE_HARD_BYTES = 25_000_000;
 
 export const IMAGE_ENCODE_ERROR_CODES = [
   'IMAGE_NOT_RECOGNIZED',

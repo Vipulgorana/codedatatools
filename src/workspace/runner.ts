@@ -140,7 +140,15 @@ export function createRunner(config: RunnerConfig): Runner {
     dropWorker(); // a crashed worker is never reused
     const p = pending;
     if (p?.via === 'worker')
-      finish(p, failed(p.runId, 'WORKER_ERROR', message || 'The processing worker crashed.'));
+      finish(
+        p,
+        failed(
+          p.runId,
+          'WORKER_ERROR',
+          message ||
+            'The browser stopped the work. The input may need more memory than this device has.',
+        ),
+      );
   }
 
   function ensureWorker(): WorkerLike {
@@ -234,7 +242,7 @@ export function createRunner(config: RunnerConfig): Runner {
           failed(
             runId,
             'TIMEOUT',
-            `Processing took longer than ${formatDuration(config.timeoutMs)} and was stopped.`,
+            `This took longer than ${formatDuration(config.timeoutMs)}, so it was stopped. Try a smaller input.`,
           ),
         );
       }, config.timeoutMs);

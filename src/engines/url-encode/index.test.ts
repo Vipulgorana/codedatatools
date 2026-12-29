@@ -51,8 +51,8 @@ describe('url-encode', () => {
     });
   });
 
-  it('enforces 5 MiB input limit and round-trips random valid Unicode strings', () => {
-    const tooBig = 'a'.repeat(5 * 1024 * 1024 + 1);
+  it('enforces the input limit and round-trips random valid Unicode strings', () => {
+    const tooBig = 'a'.repeat(50_000_001);
     expect(engine(tooBig, undefined, noopCtx).diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');
 
     let seed = 0x24681357;

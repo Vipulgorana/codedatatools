@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste XML into Input XML, or upload an .xml file.
   - Set the attribute prefix, the text key and Child elements to match your code.
-  - The JSON appears on the right. A file above 512 KiB is converted when you select Convert to JSON.
+  - The JSON appears on the right.
   - Read any conversion warning, then copy or download the JSON.
 examples:
   - title: Attributes and repeated elements
@@ -76,13 +76,13 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 elements, texts and comments, or one element has more than 10,000 attributes.'
+    description: 'The file has more than 5,000,000 elements, texts and comments, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
   - code: XML_JSON_LOSSY_CONVERSION
@@ -127,11 +127,10 @@ For the reverse, see [JSON to XML](/json-to-xml). The two tools use similar conv
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Nodes | `500,000` |
-| Generated JSON | `20 MiB` |
+| Nodes | `5,000,000` |
+| Generated JSON | `200 MB` |
 
 Conversion happens in your browser. The XML and the JSON are not sent to our servers.

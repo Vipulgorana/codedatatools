@@ -19,7 +19,7 @@ export interface ZipData {
   files: string[];
 }
 
-export const CSV_SPLIT_HARD_BYTES = 20 * 1024 * 1024;
+export const CSV_SPLIT_HARD_BYTES = 100_000_000;
 export const MAX_PARTS = 1000;
 
 export const CSV_SPLIT_CODES = [

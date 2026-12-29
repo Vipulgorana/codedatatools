@@ -218,7 +218,7 @@ test('Text Diff pauses Compare as you type above the soft limit and still compar
       .locator(`[data-panel="${side}"] input[type=file]`)
       .setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
   const workspace = page.locator('[data-workspace]');
-  const paused = page.getByText('Compare as you type is paused for these large inputs');
+  const paused = page.getByText('Large texts are not compared while you type.');
 
   await upload('left', 'one\n');
   await upload('right', 'two\n');
@@ -229,6 +229,11 @@ test('Text Diff pauses Compare as you type above the soft limit and still compar
   const large = `${'x'.repeat(99)}\n`.repeat(1500);
   await upload('left', large);
   await upload('right', `${large}end\n`);
+  // Opened files are compared at once, whatever their size.
+  await expect(workspace).toHaveAttribute('data-status', 'success');
+  await expect(paused).toHaveCount(0);
+
+  await page.locator('[data-panel="right"] .cm-content').press('x');
   await expect(paused).toBeVisible();
   await expect(workspace).toHaveAttribute('data-status', 'dirty');
 

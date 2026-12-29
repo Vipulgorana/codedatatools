@@ -18,9 +18,9 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 20971520,
-    softBytes: 20971520,
-    workerThresholdBytes: 20971520,
+    hardBytes: 2_000_0000,
+    softBytes: 2_000_0000,
+    workerThresholdBytes: 2_000_0000,
     timeoutMs: 5000,
   },
   engine: { module: 'qr-read', worker: 'never' },

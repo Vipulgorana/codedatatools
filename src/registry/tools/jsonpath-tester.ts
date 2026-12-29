@@ -24,8 +24,8 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 5 * 1024 * 1024,
-    softBytes: 512 * 1024,
+    hardBytes: 25_000_000,
+    softBytes: 2_000_000,
     workerThresholdBytes: 1,
     timeoutMs: 5000,
   },

@@ -75,6 +75,11 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
     return s;
   }
 
+  /** Joined now and then, because an array cannot hold the pieces of a very large result. */
+  function add(piece: string): void {
+    if (chunks.push(piece) >= 1_000_000) chunks.splice(0, chunks.length, chunks.join(''));
+  }
+
   const location = (offset: number) => textLocation(input, offset);
 
   function fail(code: string, message: string, offset = i, fix?: Diagnostic['fix']): EngineResult {
@@ -99,7 +104,7 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
   function emitAscii(s: string, offset: number): boolean {
     if (outputBytes + s.length > maxOutputBytes) return false;
     outputBytes += s.length;
-    chunks.push(s);
+    add(s);
     void offset;
     return true;
   }
@@ -107,7 +112,7 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
   function emitSlice(from: number, to: number, utf8Bytes: number): boolean {
     if (outputBytes + utf8Bytes > maxOutputBytes) return false;
     outputBytes += utf8Bytes;
-    chunks.push(input.slice(from, to));
+    add(input.slice(from, to));
     return true;
   }
 
@@ -121,7 +126,7 @@ export function scanJson(input: string, config: JsonScanConfig, ctx?: EngineCont
     }
     const c = input.charAt(i);
     if (c === ' ' || c === '\t' || c === '\r' || c === '\n') {
-      if (!isFormat && !isValidate && i > segment) chunks.push(input.slice(segment, i));
+      if (!isFormat && !isValidate && i > segment) add(input.slice(segment, i));
       do {
         if (complete && (input.charAt(i) === '\r' || input.charAt(i) === '\n')) {
           trailingNewline = true;

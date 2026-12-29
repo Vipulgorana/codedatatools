@@ -50,7 +50,7 @@ errorReference:
   - code: LINES_NONE_LEFT
     description: 'Note. No line fits the choice under Keep, for example no line repeats.'
   - code: INPUT_TOO_LARGE
-    description: 'The text is larger than 10 MiB.'
+    description: 'The text is larger than 50 MB.'
 faq:
   - question: How do I find which lines are duplicated?
     answer: 'Set Keep to Lines that repeat. The result has one copy of each line that occurs more than once.'
@@ -96,8 +96,8 @@ Removing repeats cleans one list. To see which lines two or three lists share, p
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | `5 MB` |
 
 The kind of line break stays the same. If a text mixes several kinds, the first one is used for all lines.
 

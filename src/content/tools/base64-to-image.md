@@ -10,7 +10,7 @@ definition: |-
   The format comes from the decoded data and not from the label, so a PNG that claims to be a JPEG is still saved as .png.
 steps:
   - Paste the text into Input Base64 or data URI, upload a text file, or click Sample.
-  - The image appears at once. Only for text above 512 KiB do you have to select Convert to image.
+  - The image appears at once.
   - Check the preview, the format and the pixel size.
   - Click Download to save the image.
 examples:
@@ -22,7 +22,7 @@ examples:
     note: This is the transparent GIF of one pixel that many web pages use as a spacer. Its first characters are enough to identify the format.
 options:
   - name: Update as you type
-    description: The image appears shortly after you paste up to 512 KiB of text.
+    description: The image appears shortly after you paste the text.
 errorReference:
   - code: BASE64_EMPTY_INPUT
     description: 'There is no Base64 text, or nothing follows the comma of the data URI.'
@@ -82,6 +82,6 @@ Only the first one is converted. The page looks for the first `data:` address an
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 
-You can paste up to `15 MiB` of text, which is an image of about `11 MiB`. Text above `128 KiB` is decoded in the background, where you can cancel it and where it stops after `30 s`.
+You can paste up to `25 MB` of text, which is an image of about `18 MB`. Text above `128 KiB` is decoded in the background, where you can cancel it and where it stops after `2 min`.
 
 Images above 50 million pixels get no preview, because a tiny file can claim a huge size and use up your browser's memory. You can still download them. The image is not sent to our servers.

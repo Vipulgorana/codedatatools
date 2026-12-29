@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste or upload the schema on the left and the JSON on the right.
   - Leave Version on Auto, or choose the version your own validator uses.
-  - The errors are listed below while you edit either side. Above 1 MiB, select Validate.
+  - The errors are listed below while you edit either side.
   - Use the JSON line and Schema line buttons next to an error to jump to the value and to the rule.
 examples:
   - title: A signup request with three mistakes
@@ -61,9 +61,9 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The schema or the JSON is nested more than 200 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'One document has more than 1,000,000 values, or schema and data together are nested too deeply.'
+    description: 'One document has more than 5,000,000 values, or schema and data together are nested too deeply.'
   - code: INPUT_TOO_LARGE
-    description: 'The two documents together are larger than 10 MiB and were not checked.'
+    description: 'The two documents together are larger than 25 MB and were not checked.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
@@ -146,10 +146,10 @@ If you only need to know whether the text is JSON at all, the [JSON Validator](/
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` for both documents together |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `25 MB` for both documents together |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `200` levels |
-| Values per document | `1,000,000` |
+| Values per document | `5,000,000` |
 | Listed errors | The first `200`, and up to `5` for each option of anyOf or oneOf |
 
 Every check runs in a background thread and is stopped after `15 s`. Some patterns can take that long with certain texts, and so can schemas that combine many options.

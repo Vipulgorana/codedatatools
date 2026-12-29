@@ -147,9 +147,9 @@ describe('csv-to-json: limits and round trip', () => {
   it('stops at the column, output, input and Unicode limits', () => {
     expect(codes(','.repeat(CSV_JSON_MAX_COLUMNS))).toEqual(['CSV_TOO_MANY_COLUMNS']);
     expect(codes('a\n\ud800')).toEqual(['INPUT_INVALID_UNICODE']);
-    expect(codes('x'.repeat(10 * 1024 * 1024 + 1))).toEqual(['INPUT_TOO_LARGE']);
-    // A long header is repeated in every row, so a small input can grow past 20 MiB.
-    expect(codes(`${'h'.repeat(50_000)}\n${'1\n'.repeat(500)}`)).toEqual(['OUTPUT_TOO_LARGE']);
+    expect(codes('x'.repeat(50_000_001))).toEqual(['INPUT_TOO_LARGE']);
+    // A long header is repeated in every row, so a small input can grow past 200 MB.
+    expect(codes(`${'h'.repeat(50_000)}\n${'1\n'.repeat(4_100)}`)).toEqual(['OUTPUT_TOO_LARGE']);
   });
 
   it('restores flat rows written by JSON to CSV', () => {

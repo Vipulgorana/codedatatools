@@ -37,7 +37,7 @@ describe('Word Counter', () => {
     expect(m.paragraphs).toBe(1);
   });
 
-  it('handles empty input and rejects inputs exceeding 10 MiB', () => {
+  it('handles empty input and rejects inputs above the limit', () => {
     const empty = computeWordStats('');
     expect(empty.words).toBe(0);
     expect(empty.graphemes).toBe(0);

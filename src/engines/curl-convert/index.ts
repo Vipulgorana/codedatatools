@@ -20,7 +20,7 @@ export const CURL_CONVERT_CODES = [
   'INPUT_TOO_LARGE',
 ] as const;
 
-const MAX_CHARS = 1024 * 1024;
+const MAX_CHARS = 1_000_000;
 /** Headers that a page cannot set (Fetch standard, "forbidden request-header"). */
 const FORBIDDEN =
   /^(?:cookie|host|origin|referer|content-length|connection|accept-encoding|sec-.*|proxy-.*)$/i;
@@ -36,7 +36,7 @@ export const engine: Engine<CurlConvertOptions | undefined> = (input, options) =
   if (input.length > MAX_CHARS)
     return {
       ok: false,
-      diagnostics: [at('error', 'INPUT_TOO_LARGE', 'The command is longer than 1 MiB.')],
+      diagnostics: [at('error', 'INPUT_TOO_LARGE', 'The command is longer than 1 MB.')],
     };
   try {
     const { request, ignored, otherUrls } = parseCurl(input);

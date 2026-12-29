@@ -125,7 +125,9 @@ export function StatsWorkspace({
     }
     if (bytes > limits.hardBytes) {
       setStatus('failed');
-      setErrorMsg(`Input is ${formatBytes(bytes)}; the limit is ${formatBytes(limits.hardBytes)}.`);
+      setErrorMsg(
+        `The text is ${formatBytes(bytes)}. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
+      );
       return;
     }
 
@@ -159,7 +161,7 @@ export function StatsWorkspace({
       });
   }
 
-  function scheduleIfAuto() {
+  function scheduleIfAuto(loaded: boolean) {
     window.clearTimeout(timerRef.current);
     const text = editorRef.current?.getText() ?? '';
     const bytes = utf8ByteLength(text);
@@ -174,7 +176,7 @@ export function StatsWorkspace({
       return;
     }
     setStatus('dirty');
-    if (auto && bytes <= limits.softBytes) {
+    if (auto && (loaded || bytes <= limits.softBytes)) {
       timerRef.current = window.setTimeout(() => runAnalysis(), limits.debounceMs);
     }
   }
@@ -358,7 +360,7 @@ export function StatsWorkspace({
                   dark={dark}
                   placeholder={config.inputPlaceholder}
                   highlightMaxChars={limits.highlightMaxChars}
-                  onChange={() => scheduleIfAuto()}
+                  onChange={(info) => scheduleIfAuto(info.loaded)}
                   onSubmit={() => runAnalysis()}
                 />
               </div>

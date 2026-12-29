@@ -32,12 +32,12 @@ Inspect src/registry/tools, src/engines, shared scan.ts, src/pages/[slug].astro,
 
 | Guard | Minifier | Formatter |
 |---|---|---|
-| Input | 20 MiB | 10 MiB |
-| Auto-process input / preview output | 1 MiB each | 512 KiB each |
+| Input (since ADR-120) | 50 MB | 50 MB |
+| Update while typing / shown output (since ADR-120) | 5 MB / 100 MB | 5 MB / 100 MB |
 | Worker threshold | 256 KiB | 128 KiB |
 | Timeout | 30 seconds | 30 seconds |
 | Nesting | 100,000 | 2,500 |
-| Output expansion | Removes whitespace | 20 MiB checked before excessive allocation |
+| Output expansion | Removes whitespace | 200 MB (since ADR-120) checked before excessive allocation |
 
 Keep byte limits distinct from the 1,000,000 UTF-16-unit highlight/history threshold. Large output can remain exportable without an editor preview. Verify exact boundaries in code. Test small deeply nested formatter inputs whose indentation expands rapidly.
 

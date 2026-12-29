@@ -10,7 +10,7 @@ definition: |-
   Select a row to see its path, such as $.items[0].price. You can copy that path, or copy everything below the row as JSON.
 steps:
   - Upload a .json file or paste JSON into Input JSON.
-  - The tree appears with its first level open. A file above 512 KiB is read when you select View JSON tree.
+  - The tree appears with its first level open.
   - Select a row with a triangle to open or close it, or choose Open one level to go one step deeper everywhere.
   - Type in the filter box to show only matching keys, values and paths.
   - Select a row, then Copy path or Copy value.
@@ -23,11 +23,11 @@ examples:
     note: 'A key with a hyphen, a space or a digit at the start cannot follow a dot, so its path uses brackets and quotes.'
 errorReference:
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 500,000 values.'
+    description: 'The document has more than 5,000,000 values.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. The records are shown as the items of one array.'
   - code: JSON_DUPLICATE_KEY
@@ -64,7 +64,7 @@ faq:
   - question: Can I edit values in the tree?
     answer: 'No. The tree is for reading. Change the text in Input JSON and build the tree again.'
   - question: How large a file can I open?
-    answer: 'Up to 10 MiB and 500,000 nodes, where each object, array and value counts as one node. The tree draws 500 rows at first and adds more when you ask, so a long list does not freeze the page.'
+    answer: 'Up to 25 MB and 5,000,000 nodes, where each object, array and value counts as one node. The tree draws 500 rows at first and adds more when you ask, so a long list does not freeze the page.'
   - question: Why do two rows have the same path?
     answer: 'The object contains the same key twice, and the second one is marked as a duplicate. JSONPath cannot tell them apart, so a program that uses the path may get either value.'
 relatedGuideIds:
@@ -112,11 +112,11 @@ To find what changed between two responses, use [JSON Diff](/json-diff). To get 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Nodes | `500,000` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
+| Nodes | `5,000,000` |
 | Nesting | `2,500` levels |
 
-Files above `128 KiB` are parsed in a background thread that stops after `30 s`.
+Files above `128 KiB` are parsed in a background thread that stops after `2 min`.
 
 Opening a file here means that your browser reads it from your disk. It is not uploaded to our servers. **Reset** clears the text, the tree and the filter.

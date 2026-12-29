@@ -4,6 +4,8 @@ test('measure end-to-end processing at configured limits', async ({ page }, info
   test.skip(info.project.name !== 'chromium', 'Chromium CDP measurement');
   test.setTimeout(240000);
   await page.goto('/json-minifier');
+  // An opened file is processed at once, so the measurement starts it with the button instead.
+  await page.getByLabel('Update as you type').uncheck();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

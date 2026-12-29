@@ -57,7 +57,7 @@ describe('binary-text', () => {
   });
 
   it('limits the output and rejects lone surrogates', () => {
-    expect(run('a'.repeat(2_400_000)).diagnostics[0]?.code).toBe('OUTPUT_TOO_LARGE');
+    expect(run('a'.repeat(22_500_000)).diagnostics[0]?.code).toBe('OUTPUT_TOO_LARGE');
     expect(run('ab\uD800').diagnostics[0]).toMatchObject({
       code: 'INPUT_INVALID_UNICODE',
       column: 3,

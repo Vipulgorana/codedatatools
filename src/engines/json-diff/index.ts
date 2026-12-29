@@ -20,7 +20,7 @@ export interface JsonDiffOptions {
 }
 
 export const DIFF_MAX_DEPTH = 1_000;
-export const DIFF_MAX_NODES_PER_SIDE = 200_000;
+export const DIFF_MAX_NODES_PER_SIDE = 1_000_000;
 export const DIFF_MAX_ENTRIES = 25_000;
 
 export const JSON_DIFF_ERROR_CODES = [

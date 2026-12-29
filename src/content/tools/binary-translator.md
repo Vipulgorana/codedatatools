@@ -28,7 +28,7 @@ options:
   - name: Invalid bytes
     description: Stops with an error, or shows the symbol � in place of each problem.
   - name: Update as you type
-    description: The translation follows your typing up to 512 KiB.
+    description: The translation follows your typing up to 2 MB.
 errorReference:
   - code: BYTES_INVALID_DIGIT
     description: 'A character other than 0, 1 or a separator was found while reading binary.'
@@ -45,7 +45,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, which has no bytes in UTF-8.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The binary result would be larger than 20 MiB.'
+    description: 'The binary result would be larger than 200 MB.'
 faq:
   - question: How do I read binary code by hand?
     answer: Split it into groups of 8. The places in a group are worth 128, 64, 32, 16, 8, 4, 2 and 1. Add the places that have a 1, then look the sum up in an ASCII table. 01000001 is 64 + 1 = 65, the letter A.
@@ -78,4 +78,4 @@ Groups of 7 digits are read as 7-bit ASCII, which older material often uses. Gro
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 
-The input can be up to `10 MiB`. Binary takes 9 times the space of the text, though, so plain English reaches the `20 MiB` output limit at about `2.2 MiB`. Input above `128 KiB` is translated in the background, where you can cancel it and where it stops after `30 s`. Your text is not sent to our servers.
+The input can be up to `25 MB`. Binary takes 9 times the space of the text, though, so plain English reaches the `200 MB` output limit at about `22 MB`. Input above `128 KiB` is translated in the background, where you can cancel it and where it stops after `2 min`. Your text is not sent to our servers.

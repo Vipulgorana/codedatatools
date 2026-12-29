@@ -97,8 +97,8 @@ The [Word Counter](/word-counter) shows sentences, characters and reading time o
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `5 MB` |
+| Updates as you type | Up to `1 MB` |
 | Words in the picture | `250` |
 
 The words are counted and arranged by your browser. Interview answers and reviews stay on your device, and the words you leave out are not stored either.

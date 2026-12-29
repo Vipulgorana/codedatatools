@@ -29,7 +29,7 @@ export const JSON_PATH_CODES = [
 /** The path that the page starts with, and that examples use. */
 export const DEFAULT_PATH = '$..*';
 const MAX_MATCHES = 100_000;
-const MAX_OUTPUT = 10 * 1024 * 1024;
+const MAX_OUTPUT = 100_000_000;
 const MAX_PATH_CHARS = 5_000;
 
 function pretty(node: JsonAstNode, indent: string): string {
@@ -55,7 +55,7 @@ export const engine: Engine<JsonPathOptions | undefined> = (input, options, ctx)
     message: string,
   ): Diagnostic => ({ severity, code, message, ...textLocation(input, 0) });
 
-  const parsed = parseDocuments(text, { maxDepth: 500, maxNodes: 1_000_000 }, ctx);
+  const parsed = parseDocuments(text, { maxDepth: 500, maxNodes: 5_000_000 }, ctx);
   if (!parsed.ok) return parsed;
   const diagnostics = [...parsed.diagnostics];
   const fail = (diagnostic: Diagnostic): EngineResult => ({ ok: false, diagnostics: [diagnostic] });

@@ -10,7 +10,7 @@ definition: |-
   A file can be valid and still surprise you. The validator also warns about repeated keys, and about values such as no, 0644 or 3.10 that do not mean what they look like in every program.
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
-  - The verdict appears by itself. A file above 256 KiB is checked when you select Validate YAML.
+  - The verdict appears by itself.
   - If the file is invalid, use the Jump to line button, and correct it. Only the first error is shown.
   - If it is valid, read the warnings. Each one links to its value.
 examples:
@@ -90,11 +90,11 @@ errorReference:
   - code: YAML_MORE_WARNINGS
     description: 'Warning. The list stops after 50 warnings.'
   - code: INPUT_TOO_LARGE
-    description: 'The file is larger than 2 MiB.'
+    description: 'The file is larger than 10 MB.'
   - code: INPUT_TOO_DEEP
     description: 'The nesting is deeper than 250 levels, a limit of this tool.'
   - code: INPUT_TOO_COMPLEX
-    description: 'There are more than 100,000 values and collections, a limit of this tool.'
+    description: 'There are more than 1,000,000 values and collections, a limit of this tool.'
 faq:
   - question: Does it check Kubernetes, GitHub Actions or Compose rules?
     answer: 'No. It checks YAML itself. A misspelled field name is valid YAML. Use kubectl apply --dry-run=server, docker compose config --quiet or the editor of GitHub for those rules.'
@@ -139,8 +139,8 @@ The country code of Norway is the best known case: a list of countries with `no`
 
 | Limit | Value |
 | --- | --- |
-| Input size | `2 MiB` |
-| Updates as you type | `256 KiB` |
+| Input size | `10 MB` |
+| Updates as you type | `1 MB` |
 
 Two rare cases differ from the specification. A text or inline list that continues on the next line is accepted even when that line is not indented enough. A line such as `- item` that is indented below a finished value is reported as an error, although YAML would join both into one text.
 

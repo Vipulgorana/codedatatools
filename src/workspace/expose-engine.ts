@@ -38,7 +38,13 @@ export function exposeEngine<O>(
       scope.postMessage({
         type: 'error',
         runId,
-        message: error instanceof Error ? error.message : 'The engine failed.',
+        // A RangeError is the browser refusing a longer text or list.
+        message:
+          error instanceof RangeError
+            ? 'This input needs more memory than the browser gives a page. Try a smaller one.'
+            : error instanceof Error
+              ? error.message
+              : 'The engine failed.',
       });
     }
   });

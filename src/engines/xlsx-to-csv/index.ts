@@ -16,8 +16,8 @@ export interface XlsxToCsvOptions {
   binaryBytes?: Uint8Array;
 }
 
-export const XLSX_READ_HARD_BYTES = 10 * 1024 * 1024;
-export const MAX_CSV_BYTES = 20 * 1024 * 1024;
+export const XLSX_READ_HARD_BYTES = 25_000_000;
+export const MAX_CSV_BYTES = 200_000_000;
 
 export const XLSX_TO_CSV_CODES = [
   'XLSX_NOT_A_WORKBOOK',

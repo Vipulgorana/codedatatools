@@ -63,11 +63,11 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 elements, texts and comments, or one element has more than 10,000 attributes.'
+    description: 'The file has more than 5,000,000 elements, texts and comments, or one element has more than 10,000 attributes.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
   - code: XML_JSON_LOSSY_CONVERSION
@@ -122,6 +122,6 @@ Formatting from the XML, such as colors, does not exist in a workbook made this 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
+| Input size | `25 MB` |
 
 Everything happens in your browser. Nothing you paste or drop is sent to our servers.

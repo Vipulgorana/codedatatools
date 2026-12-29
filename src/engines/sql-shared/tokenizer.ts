@@ -9,13 +9,13 @@ export function toSqlDialect(value: unknown): SqlDialect {
   return value === 'postgresql' || value === 'mysql' || value === 'tsql' ? value : 'standard';
 }
 
-export const SQL_HARD_BYTES = 10 * 1024 * 1024;
+export const SQL_HARD_BYTES = 25_000_000;
 export const SQL_SOFT_BYTES = 512 * 1024;
 export const SQL_WORKER_THRESHOLD_BYTES = 128 * 1024;
-export const SQL_TIMEOUT_MS = 30_000;
-export const SQL_MAX_TOKENS = 1_500_000;
+export const SQL_TIMEOUT_MS = 120_000;
+export const SQL_MAX_TOKENS = 10_000_000;
 export const SQL_MAX_PAREN_DEPTH = 2_500;
-export const SQL_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const SQL_MAX_OUTPUT_BYTES = 200_000_000;
 
 export const SQL_ERROR_CODES = [
   'SQL_EMPTY_INPUT',

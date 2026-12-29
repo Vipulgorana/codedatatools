@@ -24,10 +24,10 @@ export default {
   lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
-    hardBytes: 2 * 1024 * 1024,
-    softBytes: 512 * 1024,
-    workerThresholdBytes: 2 * 1024 * 1024,
-    timeoutMs: 30000,
+    hardBytes: 10_000_000,
+    softBytes: 1_000_000,
+    workerThresholdBytes: 10_000_000,
+    timeoutMs: 120_000,
   },
   engine: { module: 'html-preview', worker: 'never' },
   seo: {

@@ -1,10 +1,11 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, EngineContext, EngineResult } from '../../workspace/contracts';
 import { firstLoneSurrogateOffset } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 
-export const BASE64_ENCODE_HARD_BYTES = 10 * 1024 * 1024;
-export const BASE64_ENCODE_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
-export const BASE64_DECODE_HARD_BYTES = 20 * 1024 * 1024;
+export const BASE64_ENCODE_HARD_BYTES = 50_000_000;
+export const BASE64_ENCODE_MAX_OUTPUT_BYTES = 200_000_000;
+export const BASE64_DECODE_HARD_BYTES = 50_000_000;
 
 export type Base64Alphabet = 'standard' | 'url-safe';
 
@@ -76,7 +77,7 @@ export function encodeBase64Bytes(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 10 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(BASE64_ENCODE_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -104,7 +105,7 @@ export function encodeBase64Bytes(
         {
           severity: 'error',
           code: 'OUTPUT_TOO_LARGE',
-          message: `The result would be larger than 20 MiB.`,
+          message: `The result would be larger than ${formatBytes(BASE64_ENCODE_MAX_OUTPUT_BYTES)}.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -410,7 +411,7 @@ export function decodeBase64Strict(
           0,
           'error',
           'OUTPUT_TOO_LARGE',
-          `The decoded data would be larger than the ${BASE64_DECODE_HARD_BYTES / 2 ** 20} MiB limit.`,
+          `The decoded data would be larger than the ${formatBytes(BASE64_DECODE_HARD_BYTES)} limit.`,
         ),
       ],
     };

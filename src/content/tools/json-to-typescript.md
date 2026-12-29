@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a representative response into Input JSON. Include more than one item in each list.
   - Name the main type under Root type, such as OrderResponse, and choose interface or type.
-  - The types appear on the right. For a sample above 512 KiB, select Generate TypeScript.
+  - The types appear on the right.
   - Copy the code or download it as a .ts file.
 examples:
   - title: A list with fields that differ
@@ -38,13 +38,13 @@ errorReference:
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. Its type allows both values.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 10 MiB.'
+    description: 'The result would be larger than 10 MB.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 200,000 values.'
+    description: 'The input has more than 5,000,000 values.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 5 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
@@ -110,11 +110,10 @@ review:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
-| Values in the document | `200,000` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
+| Values in the document | `5,000,000` |
 | Nesting | `500` levels |
-| Generated code | `10 MiB` |
+| Generated code | `10 MB` |
 
 The types are built by code running in your browser, and your sample is not sent to our servers. Real responses often contain customer data, so trim the sample to what the types need.

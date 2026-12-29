@@ -95,6 +95,6 @@ Other texts are two plain words.
 
 | Limit | Value |
 | --- | --- |
-| Input size | `1 MiB` |
+| Input size | `1 MB` |
 
 Everything happens in your browser. Nothing you paste or drop is sent to our servers.

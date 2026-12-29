@@ -1,7 +1,8 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 
-export const HTML_PREVIEW_HARD_BYTES = 2 * 1024 * 1024;
+export const HTML_PREVIEW_HARD_BYTES = 10_000_000;
 
 /**
  * Policy of the previewed document (ADR-050). Nothing loads and no script runs; only inline styles
@@ -53,7 +54,12 @@ export const engine: Engine<unknown> = (input) => {
   if (utf8ByteLength(input) > HTML_PREVIEW_HARD_BYTES)
     return {
       ok: false,
-      diagnostics: [error('INPUT_TOO_LARGE', 'The input is larger than the 2 MiB limit.')],
+      diagnostics: [
+        error(
+          'INPUT_TOO_LARGE',
+          `The input is larger than the ${formatBytes(HTML_PREVIEW_HARD_BYTES)} limit.`,
+        ),
+      ],
     };
   const body = DISARM.reduce((html, [tag, replacement]) => html.replace(tag, replacement), input);
   return { ok: true, output: PREVIEW_PREFIX + body, diagnostics: [] };

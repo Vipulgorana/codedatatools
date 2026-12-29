@@ -766,3 +766,14 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - `src/engines/image-compress/index.test.ts`: both limits are met, quality goes up before pixels, an impossible range is reported, and a KB counts as 1,024 bytes for the smallest size where there is room. `tests/e2e-encoding/image-editing.spec.ts` checks the bytes of saved JPEG and PNG files.
 - `src/engines/json-shared/hidden.test.ts`: the name, the position and the fix in both parsers and in JSON Lines; strings stay as they are. `tests/e2e-json-tools/json-13a.spec.ts` uses the button in the page.
 - **Not covered:** the smallest size in Safari, and a real upload form.
+
+## 88. Larger files (ADR-120, 2026-12-29)
+- **Engines alone** (Node 22, one run, generated data): at 50 MB JSON Formatter 2.2 s, Minifier 0.6 s, CSV to SQL 1.7 s, CSV to JSON 1.4 s, Hash Generator 0.9 s, Base64 Encoder 2.7 s, HTML Entity Encoder 2.9 s. At 25 MB CSV to Excel 6.3 s, Word Counter 7.0 s, Case Converter 5.1 s, SQL Formatter 4.2 s, XML to Excel 7.0 s with 2 GB of memory, the highest measured. At 50 MB SQL and CSS Minifier need about 3 GB, so they stop at 25 MB.
+- **In Chromium on the built site** (desktop, not throttled), from choosing the file to the shown result: CSV to SQL 49 MB in 2.5 s, longest main-thread block 0.35 s; JSON Formatter 49 MB in 3.2 s, block 1.1 s; XML Formatter 24 MB in 2.9 s; JSON Viewer 24 MB in 2.1 s; JSON Diff with 12 MB on each side in 2.6 s, block 0.35 s. CSV Viewer reads the file on the main thread: 49 MB in 2.6 s, block 2.3 s; JSON Lines Viewer 49 MB blocks for 0.5 s. Typing in a 49 MB text blocks for at most 0.12 s.
+- **Automatic:** `workspace-controller.test.ts` (opened, pasted and typed text), the limits tables in `tool-content.test.ts`, and `tests/e2e/large-files.spec.ts`.
+- **Phone size** (Pixel 7 emulation, processor slowed 4 times): CSV to SQL 4.5 MB in 1.3 s, 49 MB in 6.8 s, longest block 1.1 s. Before `replaceText` in `CodeEditor.tsx` the hidden editor drew every line and the page hung.
+- **Not checked:** real phones, and 50 MB files in Firefox and Safari.
+
+## 89. Start of a tool page (ADR-121, 2026-12-29)
+- Chromium with an empty cache, a local HTTP/2 server, from opening the page to the tool on the screen. At 10 Mbit/s, 80 ms delay and a processor slowed 4 times: CSV to SQL 0.95 to 0.61 s, Image Compressor 0.88 to 0.59 s. At 1.6 Mbit/s and 150 ms: 2.66 to 2.44 s and 2.12 to 1.91 s; there the page text appears about 0.4 s later in this emulation, which shares the line equally and ignores priorities.
+- **Automatic:** `tests/e2e/tool-start.spec.ts`.

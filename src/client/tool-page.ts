@@ -123,10 +123,22 @@ export function startWorkspace(): void {
   const host = document.querySelector<HTMLElement>(HOST);
   if (!host) return;
   follow();
-  void Promise.all([prepare(host), takeSelection()]).then(([start, given]) => {
-    offer(given);
-    start();
-  });
+  void begin(host);
+}
+
+/** Starts the tool as soon as its code is there. An answer of the extension may come later. */
+async function begin(host: HTMLElement): Promise<void> {
+  const mine = request;
+  let given: Handover | undefined;
+  const selection = takeSelection().then((answer) => (given = answer));
+  const start = await prepare(host);
+  if (mine !== request) return;
+  offer(given);
+  start();
+  if (given || !(await selection) || mine !== request) return;
+  root?.unmount();
+  offer(given);
+  start();
 }
 
 /** Opens a tool from a page without one, such as the homepage. Back loads that page again. */

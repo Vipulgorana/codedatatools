@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste text or markup into Input text, or upload a file.
   - Choose Minimal, All non-ASCII or Named HTML5 entities.
-  - The encoded text appears on the right. For more than 512 KiB, select Encode entities.
+  - The encoded text appears on the right.
   - Copy the result into your page or template.
 examples:
   - title: A link you want to display
@@ -30,9 +30,9 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 50 MB.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
 faq:
   - question: Is this enough to stop cross-site scripting?
     answer: 'Only for text in an element body or inside a quoted attribute. Script blocks, style values, unquoted attributes and URLs need other escaping. A template engine that escapes by context is safer than pasting by hand.'
@@ -69,9 +69,8 @@ To reverse the step, use the [HTML Entity Decoder](/html-entity-decoder).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
-| Result | `20 MiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
+| Result | `200 MB` |
 
 Your browser escapes the text. It is not uploaded to our servers, and nothing in it is rendered as HTML.

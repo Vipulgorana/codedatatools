@@ -256,7 +256,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     if (totalBytes > limits.hardBytes) {
       setStatus('failed');
       setErrorMsg(
-        `Combined inputs are ${formatBytes(totalBytes)}; the limit is ${formatBytes(limits.hardBytes)}.`,
+        `The two texts are ${formatBytes(totalBytes)} together. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }
@@ -313,7 +313,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       });
   }
 
-  function scheduleIfAuto() {
+  function scheduleIfAuto(loaded: boolean) {
     window.clearTimeout(timerRef.current);
     setStatus('dirty');
     if (!auto) return;
@@ -321,7 +321,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       const bytes =
         utf8ByteLength(leftRef.current?.getText() ?? '') +
         utf8ByteLength(rightRef.current?.getText() ?? '');
-      if (bytes > limits.softBytes) setAutoPaused(true);
+      if (!loaded && bytes > limits.softBytes) setAutoPaused(true);
       else runCompare();
     }, limits.debounceMs);
   }
@@ -646,9 +646,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             </Message>
           )}
           {autoPaused && (
-            <Message tone="warning" title="Compare as you type is paused for these large inputs">
-              Press “Compare JSON” to compare them (Compare as you type pauses above{' '}
-              {formatBytes(limits.softBytes)} for both together).
+            <Message tone="info" title="Select “Compare JSON” to update the result">
+              Large texts are not compared while you type.
             </Message>
           )}
         </StatusRegion>
@@ -706,7 +705,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           highlightMaxChars={limits.highlightMaxChars}
           onToggleWrap={() => setWrap((w) => !w)}
           onUpload={(target, file) => void handleFileUpload(target, file)}
-          onChange={() => scheduleIfAuto()}
+          onChange={(info) => scheduleIfAuto(info.loaded)}
           onSubmit={() => runCompare()}
           leftErrorOffset={firstError && errorSide === 'left' ? firstError.offset : undefined}
           rightErrorOffset={firstError && errorSide === 'right' ? firstError.offset : undefined}

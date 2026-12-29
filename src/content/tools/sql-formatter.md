@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the query into Input SQL, or upload a .sql file.
   - Choose Standard SQL, PostgreSQL, MySQL or SQL Server under Dialect.
-  - The formatted query appears on the right. A file above 512 KiB is formatted when you select Format SQL.
+  - The formatted query appears on the right.
   - Copy or download the result.
 examples:
   - title: A report query with a join
@@ -48,13 +48,13 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The query is larger than 10 MiB.'
+    description: 'The query is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Parentheses are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 words, numbers and signs.'
+    description: 'The input has more than 10,000,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -111,10 +111,9 @@ To put a formatted query back on one line, use the [SQL Minifier](/sql-minifier)
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Parenthesis depth | `2,500` |
-| Generated SQL | `20 MiB` |
+| Generated SQL | `200 MB` |
 
 The query is formatted in your browser and is not sent to our servers or to any database. Queries can contain real customer values, so replace them before you paste a result into a ticket.

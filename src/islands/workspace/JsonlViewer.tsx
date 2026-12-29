@@ -3,10 +3,12 @@ import { useGivenText } from './hooks';
 import { cell, engine, type JsonlData } from '../../engines/jsonl-view';
 import { buttonClass } from '../../components/ui/variants';
 import { ChooseButton } from './ImageInput';
+import { checkFileSize } from '../../workspace/files';
+import { TextOrFile, type OpenedFile } from './TextOrFile';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
 const PAGE = 100;
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 50_000_000;
 const SAMPLE =
   '{"time":"2026-03-01T09:00:00Z","level":"info","message":"Server started","port":8080}\n{"time":"2026-03-01T09:00:05Z","level":"error","message":"Database timeout","retry":true}\n{"time":"2026-03-01T09:00:09Z","level":"info","message":"Connected"}';
 
@@ -17,6 +19,7 @@ export function JsonlViewer({ name }: { name: string; sample: string; slug: stri
   const [onlyBad, setOnlyBad] = useState(false);
   const [page, setPage] = useState(0);
   const [fileError, setFileError] = useState('');
+  const [file, setFile] = useState<OpenedFile>();
   const source = useDeferredValue(text);
   const result = useMemo(() => engine(source, undefined, { progress: () => undefined }), [source]);
   const data = result.ok ? (result.data as JsonlData) : undefined;
@@ -32,14 +35,16 @@ export function JsonlViewer({ name }: { name: string; sample: string; slug: stri
   const columns = data?.columns ?? [];
 
   async function open(files: File[]) {
-    const file = files[0];
-    if (!file) return;
-    if (file.size > MAX_BYTES) return setFileError('The file is larger than 10 MiB.');
+    const chosen = files[0];
+    if (!chosen) return;
+    const problem = checkFileSize(chosen.size, MAX_BYTES);
+    if (problem) return setFileError(problem.message);
     setFileError('');
     setFilter('');
     setOnlyBad(false);
     setPage(0);
-    setText(await file.text());
+    setText(await chosen.text());
+    setFile({ name: chosen.name, size: chosen.size });
   }
 
   const summary = data
@@ -54,19 +59,20 @@ export function JsonlViewer({ name }: { name: string; sample: string; slug: stri
       data-status={data ? 'success' : 'invalid'}
     >
       <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
-        <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-          JSON Lines text
-          <textarea
-            value={text}
-            rows={6}
-            spellCheck={false}
-            className="resize-y rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
-            onChange={(e) => {
-              setText(e.target.value);
-              setPage(0);
-            }}
-          />
-        </label>
+        <TextOrFile
+          label="JSON Lines text"
+          text={text}
+          file={file}
+          onText={(next) => {
+            setText(next);
+            setFile(undefined);
+            setPage(0);
+          }}
+          onClose={() => {
+            setText('');
+            setFile(undefined);
+          }}
+        />
         <div className="flex flex-wrap items-center gap-md">
           <ChooseButton
             label="Open file"

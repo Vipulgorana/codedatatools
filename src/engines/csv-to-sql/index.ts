@@ -32,8 +32,10 @@ export const CSV_TO_SQL_CODES = [
   'INPUT_TOO_LARGE',
   'OUTPUT_TOO_LARGE',
 ] as const;
-const HARD_BYTES = 10 * 1024 * 1024;
-const MAX_OUTPUT = 40 * 1024 * 1024;
+const HARD_BYTES = 50_000_000;
+/** Every row is held in memory until the types of all columns are known. */
+const MAX_ROWS = 5_000_000;
+const MAX_OUTPUT = 200_000_000;
 /** SQL Server takes at most 1,000 rows in one INSERT. */
 const ROWS_PER_INSERT = 500;
 /** The longest name a database keeps. PostgreSQL counts bytes and cuts silently. */
@@ -216,7 +218,14 @@ export const engine: Engine<CsvToSqlOptions | undefined> = (input, options, ctx)
     );
   const rows: { cells: string[]; offset: number }[] = [];
   try {
-    for (const row of readRecords(input, start, separator, () => undefined)) rows.push(row);
+    for (const row of readRecords(input, start, separator, () => undefined)) {
+      if (rows.length > MAX_ROWS)
+        return fail(
+          'INPUT_TOO_LARGE',
+          `The CSV has more than ${MAX_ROWS.toLocaleString('en-US')} rows. Split it first.`,
+        );
+      rows.push(row);
+    }
   } catch (error) {
     if (!(error instanceof CsvSyntaxError)) throw error;
     return fail(error.code as (typeof CSV_TO_SQL_CODES)[number], error.message, error.offset);

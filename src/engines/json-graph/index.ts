@@ -12,7 +12,7 @@ import { textLocation } from '../json-shared/location';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
 import { el, figure, px, svgText, type SvgNode } from '../svg-draw';
 
-export const GRAPH_HARD_BYTES = 5 * 1024 * 1024;
+export const GRAPH_HARD_BYTES = 5_000_000;
 export const MAX_BOXES = 400;
 
 /** Every message this tool can give; its page explains them. */

@@ -9,7 +9,7 @@ definition: |-
   This tool copies every key, string and number as you typed it. It does not rebuild the document with JSON.parse and JSON.stringify, so a long ID such as 90071992547409931 is not rounded and 49.90 does not turn into 49.9.
 steps:
   - Paste your JSON into Input JSON, drop a file on the editor, or choose Upload for a .json file.
-  - The result appears by itself. Only above 1 MiB do you have to select Minify JSON.
+  - The result appears by itself.
   - If there is an error, use the Jump to line button to go to it. A valid document shows the bytes saved in the status bar.
   - Select Copy, or Download to save the result as minified.json.
 examples:
@@ -65,7 +65,7 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. The message names the first wrong byte. Save the file as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 20 MiB. Split it into smaller files first.'
+    description: 'The input is larger than 50 MB. Split it into smaller files first.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 100,000 levels deep.'
 faq:
@@ -147,11 +147,10 @@ Log exports often put one object on each line. This format is called JSON Lines 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `1 MiB` |
-| Output preview | Up to `1 MiB`. Copy and Download still give you everything |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 | Nesting | `100,000` levels |
 
-Input above `256 KiB` is handled in a background thread that you can cancel, with a limit of `30 s`. Above one million characters, syntax colors and undo are switched off to save memory.
+Input above `256 KiB` is handled in a background thread that you can cancel, with a limit of `2 min`.
 
 Minifying happens in your browser, and your JSON is not sent to our servers or saved by the site. The page does remember whether you switched on **Update as you type**. The [Privacy Policy](/privacy) covers the rest.

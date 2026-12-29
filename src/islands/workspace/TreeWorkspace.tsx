@@ -210,7 +210,7 @@ export function TreeWorkspace<T extends PackedTree>({
     if (bytes > limits.hardBytes) {
       setStatus('failed');
       setFailureMsg(
-        `The input is ${formatBytes(bytes)}; the limit is ${formatBytes(limits.hardBytes)}.`,
+        `The input is ${formatBytes(bytes)}. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }
@@ -256,7 +256,7 @@ export function TreeWorkspace<T extends PackedTree>({
       });
   }
 
-  function handleEdit(len: number) {
+  function handleEdit(len: number, loaded: boolean) {
     setInputLen(len);
     revisionRef.current += 1;
     setInputRev(revisionRef.current);
@@ -269,7 +269,7 @@ export function TreeWorkspace<T extends PackedTree>({
       return;
     }
     setStatus('dirty');
-    if (auto && len <= limits.softBytes) {
+    if (auto && (loaded || len <= limits.softBytes)) {
       timerRef.current = window.setTimeout(() => runParse(false), limits.debounceMs);
     }
   }
@@ -608,7 +608,7 @@ export function TreeWorkspace<T extends PackedTree>({
                 dark={dark}
                 placeholder={config.inputPlaceholder}
                 highlightMaxChars={limits.highlightMaxChars}
-                onChange={(info) => handleEdit(info.length)}
+                onChange={(info) => handleEdit(info.length, info.loaded)}
                 onCursor={setCursor}
                 onSubmit={() => runParse(true)}
               />

@@ -6,7 +6,15 @@
  * (ADR-036.) User text lives only in the CodeMirror document — never persisted or sent anywhere.
  */
 import { syntaxHighlighting } from '@codemirror/language';
-import { Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
+import {
+  Annotation,
+  Compartment,
+  EditorState,
+  Prec,
+  Transaction,
+  type TransactionSpec,
+  type Extension,
+} from '@codemirror/state';
 import {
   EditorView,
   drawSelection,
@@ -16,6 +24,7 @@ import {
   keymap,
   lineNumbers,
   placeholder as cmPlaceholder,
+  type ViewUpdate,
 } from '@codemirror/view';
 import {
   defaultKeymap,
@@ -33,6 +42,31 @@ import { getLanguageExtension, type EditorLanguage } from './editor-languages';
 import { folding } from './editor-folding';
 import { setMarks, textMarks, type TextMark } from './editor-marks';
 import { cdtHighlight, cdtTheme } from './editor-theme';
+
+/** The whole text was replaced, for example by a file. */
+const loadedText = Annotation.define<boolean>();
+
+/** What the editor reports after a change. */
+type Change = Pick<ViewUpdate, 'state' | 'docChanged' | 'selectionSet' | 'transactions'>;
+
+/**
+ * Replaces the whole text. CodeMirror draws only the lines on the screen, but while an editor is
+ * hidden or scrolled away it keeps every inserted line in its drawn part: with a file of some MB
+ * the page hangs. A view that starts again from the new state draws a screenful (ADR-120).
+ */
+function replaceText(view: EditorView, report: (change: Change) => void, spec: TransactionSpec) {
+  const transaction = view.state.update(spec);
+  const { viewState } = view as unknown as { viewState?: { inView?: boolean } };
+  if (viewState?.inView === true || transaction.newDoc.length < 100_000)
+    return view.dispatch(transaction);
+  view.setState(transaction.state);
+  report({
+    state: transaction.state,
+    docChanged: transaction.docChanged,
+    selectionSet: transaction.selection !== undefined,
+    transactions: [transaction],
+  });
+}
 
 export interface EditorHandle {
   /** Document text exactly as the engine receives it (line breaks normalised to "\n"). */
@@ -64,7 +98,8 @@ export interface CodeEditorProps {
   highlightMaxChars: number;
   /** Read-only editors: the text to show (controlled from outside). */
   value?: string;
-  onChange?: (info: { length: number }) => void;
+  /** `loaded`: opened or pasted, not typed. */
+  onChange?: (info: { length: number; loaded: boolean }) => void;
   onCursor?: (pos: { line: number; column: number }) => void;
   onHistory?: (h: { canUndo: boolean; canRedo: boolean }) => void;
   onSubmit?: () => void;
@@ -83,6 +118,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
   const undoHistory = useRef(new Compartment());
   const diagnostic = useRef(new Compartment());
   const degraded = useRef(false);
+  const report = useRef<(change: Change) => void>(() => undefined);
   function loadSearch() {
     void import('./editor-search')
       .then(({ openSearch }) => {
@@ -113,6 +149,60 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
     const mount = document.createElement('div');
     mount.style.height = '100%';
     shadow.append(mount);
+
+    report.current = (update) => {
+      const cb = callbacks.current;
+      if (update.docChanged) {
+        cb.onChange?.({
+          length: update.state.doc.length,
+          loaded: update.transactions.some(
+            (tr) =>
+              tr.annotation(loadedText) ||
+              tr.isUserEvent('input.paste') ||
+              tr.isUserEvent('input.drop'),
+          ),
+        });
+        const tooBig = update.state.doc.length > init.highlightMaxChars;
+        if (tooBig !== degraded.current) {
+          degraded.current = tooBig;
+          cb.onDegraded?.(tooBig);
+          if (tooBig && !init.readOnly) cb.onHistory?.({ canUndo: false, canRedo: false });
+          // Dispatching inside an update is not allowed; reconfigure right after it.
+          queueMicrotask(() =>
+            viewRef.current?.dispatch({
+              effects: [
+                languageCompartment.current.reconfigure(
+                  tooBig ? [] : getLanguageExtension(callbacks.current.language),
+                ),
+                ...(!init.readOnly
+                  ? [undoHistory.current.reconfigure(tooBig ? [] : history())]
+                  : []),
+              ],
+            }),
+          );
+        }
+      }
+      if (update.docChanged || update.selectionSet) {
+        const head = update.state.selection.main.head;
+        const line = update.state.doc.lineAt(head);
+        // Column counts Unicode code points (what people count), not UTF-16 units.
+        cb.onCursor?.({
+          line: line.number,
+          column:
+            head -
+            line.from +
+            1 -
+            (line.text.slice(0, head - line.from).match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)
+              ?.length ?? 0),
+        });
+      }
+      if (!init.readOnly && !degraded.current && update.docChanged) {
+        cb.onHistory?.({
+          canUndo: undoDepth(update.state) > 0,
+          canRedo: redoDepth(update.state) > 0,
+        });
+      }
+    };
 
     const extensions: Extension[] = [
       cdtTheme,
@@ -145,51 +235,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
         autocapitalize: 'off',
       }),
       init.placeholder ? cmPlaceholder(init.placeholder) : [],
-      EditorView.updateListener.of((update) => {
-        const cb = callbacks.current;
-        if (update.docChanged) {
-          cb.onChange?.({ length: update.state.doc.length });
-          const tooBig = update.state.doc.length > init.highlightMaxChars;
-          if (tooBig !== degraded.current) {
-            degraded.current = tooBig;
-            cb.onDegraded?.(tooBig);
-            if (tooBig && !init.readOnly) cb.onHistory?.({ canUndo: false, canRedo: false });
-            // Dispatching inside an update is not allowed; reconfigure right after it.
-            queueMicrotask(() =>
-              viewRef.current?.dispatch({
-                effects: [
-                  languageCompartment.current.reconfigure(
-                    tooBig ? [] : getLanguageExtension(callbacks.current.language),
-                  ),
-                  ...(!init.readOnly
-                    ? [undoHistory.current.reconfigure(tooBig ? [] : history())]
-                    : []),
-                ],
-              }),
-            );
-          }
-        }
-        if (update.docChanged || update.selectionSet) {
-          const head = update.state.selection.main.head;
-          const line = update.state.doc.lineAt(head);
-          // Column counts Unicode code points (what people count), not UTF-16 units.
-          cb.onCursor?.({
-            line: line.number,
-            column:
-              head -
-              line.from +
-              1 -
-              (line.text.slice(0, head - line.from).match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g)
-                ?.length ?? 0),
-          });
-        }
-        if (!init.readOnly && !degraded.current && update.docChanged) {
-          cb.onHistory?.({
-            canUndo: undoDepth(update.state) > 0,
-            canRedo: redoDepth(update.state) > 0,
-          });
-        }
-      }),
+      EditorView.updateListener.of((update) => report.current(update)),
     ];
     if (init.readOnly) {
       extensions.push(EditorState.readOnly.of(true)); // stays focusable/selectable; aria-readonly set by CM
@@ -248,7 +294,7 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
     const view = viewRef.current;
     if (!view || props.value === undefined) return;
     if (view.state.doc.toString() === props.value) return;
-    view.dispatch({
+    replaceText(view, (change) => report.current(change), {
       changes: { from: 0, to: view.state.doc.length, insert: props.value },
       selection: { anchor: 0 },
       annotations: Transaction.addToHistory.of(false),
@@ -281,11 +327,12 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
       setText(text) {
         const view = viewRef.current;
         if (!view) return;
-        view.dispatch({
+        replaceText(view, (change) => report.current(change), {
           changes: { from: 0, to: view.state.doc.length, insert: text },
           selection: { anchor: 0 },
           scrollIntoView: true,
-          annotations: isolateHistory.of('full'), // never merged into the previous typing group
+          // Never merged into the previous typing group.
+          annotations: [isolateHistory.of('full'), loadedText.of(true)],
         });
       },
       applyEdits(edits) {

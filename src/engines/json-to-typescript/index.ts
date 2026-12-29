@@ -22,8 +22,8 @@ export const TS_UNION_MIN_SAMPLES = 4;
 export const TS_UNION_MAX_WORDS = 10;
 
 export const TS_MAX_DEPTH = 500;
-export const TS_MAX_NODES = 200_000;
-export const TS_MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
+export const TS_MAX_NODES = 5_000_000;
+export const TS_MAX_OUTPUT_BYTES = 10_000_000;
 
 export const JSON_TO_TYPESCRIPT_ERROR_CODES = [
   ...JSON_SYNTAX_ERROR_CODES,

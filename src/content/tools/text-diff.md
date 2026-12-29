@@ -33,7 +33,7 @@ options:
     description: Compares the texts again shortly after you stop typing, and the editors stay above the result. Above 256 KiB for both texts together it waits for the Compare text button.
 errorReference:
   - code: INPUT_TOO_LARGE
-    description: 'The two texts together are larger than 2 MiB, so they were not compared.'
+    description: 'The two texts together are larger than 2 MB, so they were not compared.'
   - code: DIFF_INPUT_TOO_LARGE_FOR_GRANULARITY
     description: 'One side has more than 25,000 lines or words, or more than 12,000 characters when you compare by character.'
   - code: DIFF_EDIT_LIMIT_EXCEEDED
@@ -78,7 +78,7 @@ To compare data by structure, use [JSON Diff](/json-diff). Format minified code 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `2 MiB` |
+| Input size | `2 MB` |
 | Updates as you type | Up to `256 KiB` |
 | Lines or words per side | `25,000` |
 | Characters per side in Character mode | `12,000` |

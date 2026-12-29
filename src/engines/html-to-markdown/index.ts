@@ -25,7 +25,7 @@ export const HTML_TO_MARKDOWN_CODES = [
   'INPUT_TOO_LARGE',
   'INPUT_TOO_COMPLEX',
 ] as const;
-const HARD_BYTES = 5 * 1024 * 1024;
+const HARD_BYTES = 25_000_000;
 
 const SKIP = new Set(
   'script style head title meta link noscript template iframe object embed canvas svg audio video select button textarea'.split(

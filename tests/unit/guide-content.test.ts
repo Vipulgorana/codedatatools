@@ -1230,8 +1230,8 @@ describe('white-background-logo', () => {
 describe('csv-too-large-for-excel', () => {
   it('describes the splitter as it is, and adds up the rows', async () => {
     const body = await guide('csv-too-large-for-excel');
-    expect(body).toContain('for files up to 20 MiB');
-    expect(CSV_SPLIT_HARD_BYTES).toBe(20 * 1024 * 1024);
+    expect(body).toContain('for files up to 100 MB');
+    expect(CSV_SPLIT_HARD_BYTES).toBe(100_000_000);
     const split = splitCsv('id,zip\n1,"two\nlines"\n2,01234', { rows: 1 }, ctx);
     const text = new TextDecoder('latin1').decode((split.data as { bytes: Uint8Array }).bytes);
     expect(split.ok && split.output).toContain('2 CSV files');

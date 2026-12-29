@@ -307,3 +307,6 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## PDF and video tools in the one-card layout (branch `claude/project-thread-574zlk`)
 - **Built for the preview (2026-12-28):** 27 PDF, video, GIF and audio tools have the joined card of ADR-111. ADR-113, `docs/TESTING.md §86`. Production needs the founder.
+
+## Larger files and clearer messages (branch `claude/project-thread-0ilbfo`)
+- **Built for the preview (2026-12-29):** most text tools take 25 or 50 MB in place of 2 to 10, show the whole result and update by themselves after a file is opened. ADR-120, `docs/TESTING.md §88`. Production needs the founder.

@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the string into Escaped JSON string, with or without its outer quotes.
   - Leave Input handling on Auto unless you need to force one reading.
-  - The plain text appears on the right. For a string above 1 MiB, select Unescape JSON.
+  - The plain text appears on the right.
   - Copy the text, or download it.
 examples:
   - title: A message with lines, quotes and a path
@@ -42,7 +42,7 @@ errorReference:
   - code: INPUT_UNPAIRED_SURROGATE
     description: 'Warning. The string contains half of a character, which cannot be saved as UTF-8.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 50 MB.'
 faq:
   - question: How do I decode text that was escaped twice?
     answer: 'Run the tool, then put the result into the input and run it again. Only do this if the remaining backslashes are escapes. In a file path they are part of the text.'
@@ -80,10 +80,9 @@ If the decoded text is JSON, paste it into the [JSON Formatter](/json-formatter)
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `1 MiB` |
-| Output preview | Up to `1 MiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
-Input above `256 KiB` is decoded in a background thread that stops after `30 s`.
+Input above `256 KiB` is decoded in a background thread that stops after `2 min`.
 
 Decoding happens on your device, and the string is not uploaded to our servers. Log lines often hold tokens and email addresses, so check the result before you share it.

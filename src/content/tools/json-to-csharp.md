@@ -80,7 +80,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 500 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 300,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Why does every property have an attribute?'
     answer: 'System.Text.Json tells upper and lower case apart unless you change its settings, so order_id and even name would not find OrderId and Name. With the attribute it works with any settings.'
@@ -116,8 +116,7 @@ If the document is a list, the code starts with a comment that says so.
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The code is written in your browser and the sample is not sent to our servers. The outputs for a sample with nested lists, reserved words and long numbers were compiled with .NET, and the JSON was the same after reading and writing it.

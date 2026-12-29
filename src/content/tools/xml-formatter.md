@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste XML into Input XML, or upload an .xml file.
   - Choose 2 spaces, 4 spaces or Tab under Indentation.
-  - The indented document appears on the right. A file above 512 KiB is formatted when you select Format XML.
+  - The indented document appears on the right.
   - Copy or download the result, or jump to the line named in an error.
 examples:
   - title: An order on one line
@@ -70,13 +70,13 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 elements, texts and comments, or one element has more than 10,000 attributes.'
+    description: 'The file has more than 5,000,000 elements, texts and comments, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -113,11 +113,10 @@ To shrink a file again, use the [XML Minifier](/xml-minifier). To check without 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Nodes | `500,000` |
-| Generated XML | `20 MiB` |
+| Nodes | `5,000,000` |
+| Generated XML | `200 MB` |
 
 The document is parsed in your browser and is not sent to our servers. No external file that it refers to is fetched.

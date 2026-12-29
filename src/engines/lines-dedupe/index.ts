@@ -14,7 +14,7 @@ export interface DedupeLinesOptions {
   removeEmpty?: boolean;
 }
 
-export const LINES_HARD_BYTES = 10 * 1024 * 1024;
+export const LINES_HARD_BYTES = 50_000_000;
 
 export const DEDUPE_LINES_CODES = [
   'LINES_EMPTY_INPUT',

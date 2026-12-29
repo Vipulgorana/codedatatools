@@ -11,7 +11,7 @@ export interface JsonRepairOptions {
 }
 
 export const REPAIR_MAX_DEPTH = 2_500;
-export const REPAIR_MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
+export const REPAIR_MAX_OUTPUT_BYTES = 200_000_000;
 export const REPAIR_MAX_CHANGES = 10_000;
 export const REPAIR_DISPLAY_CHANGE_LIMIT = 50;
 

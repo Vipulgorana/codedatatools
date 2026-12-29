@@ -115,6 +115,5 @@ review:
 | --- | --- |
 | Payload | `256 KiB` |
 | Updates as you type | Up to `128 KiB` |
-| Output preview | Up to `128 KiB` |
 
 Payload and secret stay in this tab. The secret is not stored, so it is gone when you reload the page. Tokens with all three algorithms were checked with the PyJWT library.

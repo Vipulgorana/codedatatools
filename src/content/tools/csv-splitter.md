@@ -35,7 +35,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: "The text contains half of a character pair."
   - code: INPUT_TOO_LARGE
-    description: "The file is larger than 20 MiB."
+    description: "The file is larger than 100 MB."
 faq:
   - question: "Are the values changed?"
     answer: "No. Each row is copied byte for byte, with the line endings of your file."
@@ -60,6 +60,6 @@ For a workbook, use [Excel Splitter](/excel-splitter).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
+| Input size | `100 MB` |
 
 Everything happens in your browser. Nothing you paste or drop is sent to our servers.

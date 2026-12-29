@@ -62,13 +62,13 @@ describe('base64-encode', () => {
     });
   });
 
-  it('preserves raw binary bytes identically and enforces 10 MiB hard limit', () => {
+  it('preserves raw binary bytes identically and enforces the input limit', () => {
     const bin = new Uint8Array([0xef, 0xbb, 0xbf, 0x00, 0xff, 0x0d, 0x0a, 0x80]);
     const encoded = engine('', { binaryBytes: bin }, noopCtx);
     expect(encoded.ok).toBe(true);
     expect(encoded.output).toBe(Buffer.from(bin).toString('base64'));
 
-    const oversized = new Uint8Array(10 * 1024 * 1024 + 1);
+    const oversized = new Uint8Array(50_000_001);
     const rejected = engine('', { binaryBytes: oversized }, noopCtx);
     expect(rejected.ok).toBe(false);
     expect(rejected.diagnostics[0]?.code).toBe('INPUT_TOO_LARGE');

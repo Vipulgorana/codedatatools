@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste CSS into Input CSS, or upload a .css file.
   - Choose 2 spaces, 4 spaces or Tab under Indentation.
-  - Read the indented rules on the right. A stylesheet above 512 KiB is formatted when you select Format CSS.
+  - Read the indented rules on the right.
   - Copy or download the formatted stylesheet.
 examples:
   - title: A button with a media query
@@ -38,13 +38,13 @@ errorReference:
   - code: CSS_UNCLOSED_PAREN
     description: 'A round or square bracket is not closed, or closed without being opened.'
   - code: INPUT_TOO_LARGE
-    description: 'The stylesheet is larger than 10 MiB.'
+    description: 'The stylesheet is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Blocks are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 words, numbers and signs.'
+    description: 'The input has more than 10,000,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
 faq:
   - question: Are missing semicolons added?
     answer: 'No. A block that ends without a semicolon stays that way. It is valid CSS.'
@@ -79,10 +79,9 @@ To make the file small again, use the [CSS Minifier](/css-minifier).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Generated CSS | `20 MiB` |
+| Generated CSS | `200 MB` |
 
 The stylesheet is formatted on your device and is not sent to our servers. No file named in `url()` or `@import` is requested.

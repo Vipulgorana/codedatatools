@@ -150,11 +150,19 @@ export interface ToolWorkspaceProps<O> {
   inlineEngine?: Engine<O>;
 }
 
-type Notice = { tone: 'success' | 'error' | 'info'; text: string };
+/** `quiet` is for screen readers only: the page already shows the change, such as an opened file. */
+type Notice = { tone: 'success' | 'error' | 'info' | 'quiet'; text: string };
+
+/** The part of a very long result that the editor shows, cut at the end of a line. */
+function previewOf(output: string, max: number): string {
+  if (output.length <= max) return output;
+  const lineEnd = output.lastIndexOf('\n', max);
+  return output.slice(0, lineEnd > 0 ? lineEnd : max);
+}
 
 function renderBytes(bytes: number) {
   const formatted = formatBytes(bytes);
-  return bytes >= 1024 * 1024 ? (
+  return bytes >= 1_000_000 ? (
     <>
       {formatted}
       <span className="sr-only"> ({bytes.toLocaleString('en-US')} bytes)</span>
@@ -163,6 +171,9 @@ function renderBytes(bytes: number) {
     formatted
   );
 }
+
+/** Problems with the size of the whole input, not with one place in it. */
+const TOO_LARGE = new Set(['INPUT_TOO_LARGE', 'INPUT_TOO_COMPLEX', 'OUTPUT_TOO_LARGE']);
 
 function badgeFor(
   state: WorkspaceState,
@@ -184,18 +195,13 @@ function badgeFor(
       return { tone: 'success', icon: 'check_circle', text: config.validLabel };
     case 'invalid': {
       const limitCode = state.diagnostics.find(
-        (d) =>
-          d.severity === 'error' &&
-          (d.code === 'INPUT_TOO_LARGE' ||
-            d.code === 'INPUT_TOO_COMPLEX' ||
-            d.code === 'INPUT_TOO_DEEP' ||
-            d.code === 'OUTPUT_TOO_LARGE'),
+        (d) => d.severity === 'error' && (TOO_LARGE.has(d.code) || d.code === 'INPUT_TOO_DEEP'),
       );
       return {
         tone: 'error',
         icon: 'error',
         text: limitCode
-          ? `Limit exceeded (${errors} error${errors === 1 ? '' : 's'})`
+          ? 'Too large'
           : `${config.invalidLabel} (${errors} error${errors === 1 ? '' : 's'})`,
       };
     }
@@ -330,7 +336,7 @@ export function ToolWorkspace<O>({
   }, [split]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || notice.tone === 'error') return; // an error stays until the next action
     const id = window.setTimeout(() => setNotice(null), 6000);
     return () => window.clearTimeout(id);
   }, [notice]);
@@ -380,7 +386,7 @@ export function ToolWorkspace<O>({
     if (!skipSizeCheck && utf8ByteLength(text) > limits.hardBytes) {
       notify(
         'error',
-        `That text is larger than the ${formatBytes(limits.hardBytes)} limit and was not loaded.`,
+        `That text was not loaded. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }
@@ -388,7 +394,7 @@ export function ToolWorkspace<O>({
     setUploadedName(undefined);
     editorIn.current?.setText(text);
     setTab('input');
-    if (sourceName) notify('info', `Loaded ${sourceName}.`);
+    if (sourceName) notify('quiet', `Loaded ${sourceName}.`);
   }
 
   async function readFile(file: File) {
@@ -404,10 +410,7 @@ export function ToolWorkspace<O>({
         setUploadedName(file.name);
         setTab('input');
         controller.setBinaryInput(fileObj);
-        notify(
-          'info',
-          `Loaded ${file.name} (${rawBytes.length.toLocaleString('en-US')} raw bytes).`,
-        );
+        notify('quiet', `Loaded ${file.name} (${formatBytes(rawBytes.length)}).`);
         return;
       }
       const decoded = decodeUtf8(rawBytes);
@@ -415,10 +418,10 @@ export function ToolWorkspace<O>({
       loadText(decoded.text, undefined, true);
       setUploadedName(file.name);
       notify(
-        'info',
+        'quiet',
         decoded.bomRemoved
-          ? `Loaded ${file.name} (${file.size.toLocaleString()} bytes, byte order mark removed).`
-          : `Loaded ${file.name} (${file.size.toLocaleString()} bytes).`,
+          ? `Loaded ${file.name} (${formatBytes(file.size)}, byte order mark removed).`
+          : `Loaded ${file.name} (${formatBytes(file.size)}).`,
       );
     } catch {
       notify('error', 'The file could not be read.');
@@ -530,8 +533,10 @@ export function ToolWorkspace<O>({
       : 'cdt-editor-h';
   const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
-  const omitLargePreview =
-    config.autoPreferenceKey !== undefined && (state.stats?.outputBytes ?? 0) > limits.softBytes;
+  const preview = useMemo(
+    () => previewOf(state.output ?? '', limits.previewMaxChars),
+    [state.output, limits.previewMaxChars],
+  );
   const statsClass = stale ? 'grayscale' : '';
   const toolbar =
     'flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs';
@@ -684,16 +689,12 @@ export function ToolWorkspace<O>({
 
         <StatusRegion>
           {state.autoSuspended && (
-            <Message tone="warning" title="This input is too large to update as you type">
-              Select {config.processLabel} when you want a new result. The limit for live updates is{' '}
-              {formatBytes(limits.softBytes)}.
+            <Message tone="info" title={`Select ${config.processLabel} to update the result`}>
+              Large texts do not update while you type.
             </Message>
           )}
           {degraded && (
-            <Message
-              tone="info"
-              title="Colors and undo are off, because this input is very large"
-            />
+            <Message tone="info">Colors and undo are off for a text this large.</Message>
           )}
 
           {state.status === 'cancelled' && (
@@ -749,16 +750,22 @@ export function ToolWorkspace<O>({
           <Message
             tone="error"
             role="alert"
-            title={`Error at line ${firstError.line}, column ${firstError.column}`}
+            title={
+              TOO_LARGE.has(firstError.code)
+                ? 'This is too large for the tool'
+                : `Error at line ${firstError.line}, column ${firstError.column}`
+            }
             actions={
               <>
-                <button
-                  type="button"
-                  className={buttonClass('secondary', 'sm')}
-                  onClick={() => jump(firstError)}
-                >
-                  Jump to line {firstError.line}, col {firstError.column}
-                </button>
+                {!TOO_LARGE.has(firstError.code) && (
+                  <button
+                    type="button"
+                    className={buttonClass('secondary', 'sm')}
+                    onClick={() => jump(firstError)}
+                  >
+                    Jump to line {firstError.line}, col {firstError.column}
+                  </button>
+                )}
                 {firstError.fix && (
                   <button
                     type="button"
@@ -778,18 +785,24 @@ export function ToolWorkspace<O>({
           <Message
             tone="error"
             role="alert"
-            title="This did not work"
+            title={
+              state.failure.code === 'INPUT_TOO_LARGE'
+                ? 'This is too large for the tool'
+                : 'This did not work'
+            }
             actions={
-              <button
-                type="button"
-                className={buttonClass('secondary', 'sm')}
-                onClick={() => {
-                  runNow();
-                  focusMainAction();
-                }}
-              >
-                Try again
-              </button>
+              state.failure.code !== 'INPUT_TOO_LARGE' && (
+                <button
+                  type="button"
+                  className={buttonClass('secondary', 'sm')}
+                  onClick={() => {
+                    runNow();
+                    focusMainAction();
+                  }}
+                >
+                  Try again
+                </button>
+              )
             }
           >
             {state.failure.message}
@@ -798,9 +811,15 @@ export function ToolWorkspace<O>({
         <div
           role="status"
           data-notice={notice?.tone}
-          className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
+          className={
+            !notice || notice.tone === 'quiet'
+              ? 'sr-only'
+              : notice.tone === 'error'
+                ? undefined
+                : 'px-md py-sm text-label-md text-on-surface-secondary'
+          }
         >
-          {notice?.text}
+          {notice?.tone === 'error' ? <Message tone="error" title={notice.text} /> : notice?.text}
         </div>
         <SelectionNote
           className="min-h-control px-md py-xs"
@@ -982,6 +1001,7 @@ export function ToolWorkspace<O>({
                     placeholder={config.inputPlaceholder}
                     highlightMaxChars={limits.highlightMaxChars}
                     onChange={(info) => {
+                      setNotice((n) => (n?.tone === 'error' ? null : n));
                       if (binaryFile === null) controller.edit(info);
                     }}
                     onCursor={setCursor}
@@ -1067,20 +1087,17 @@ export function ToolWorkspace<O>({
                         </>
                       }
                     >
-                      {config.outputMode !== 'report' &&
-                        !isBinaryOutput &&
-                        !view &&
-                        !omitLargePreview && (
-                          <ToolbarButton
-                            closesMenu
-                            icon="search"
-                            onClick={() => editorOut.current?.openSearch()}
-                            disabled={!state.output}
-                            reason="there is no output yet"
-                          >
-                            Find
-                          </ToolbarButton>
-                        )}
+                      {config.outputMode !== 'report' && !isBinaryOutput && !view && (
+                        <ToolbarButton
+                          closesMenu
+                          icon="search"
+                          onClick={() => editorOut.current?.openSearch()}
+                          disabled={!state.output}
+                          reason="there is no output yet"
+                        >
+                          Find
+                        </ToolbarButton>
+                      )}
                       {config.outputMode !== 'report' && !isBinaryOutput && !view && (
                         <ToolbarButton
                           icon="wrap_text"
@@ -1145,6 +1162,15 @@ export function ToolWorkspace<O>({
                   </>
                 )}
               </div>
+              {preview.length < (state.output?.length ?? 0) && !view && !treeShown && (
+                <p
+                  className="border-b border-border bg-editor px-md py-xs text-body-sm text-on-surface-secondary"
+                  data-partial-output
+                >
+                  This is the start of the result, which is very long. Copy and Download give you
+                  all of it.
+                </p>
+              )}
               <div
                 className={`relative grow overflow-hidden rounded-b-md ${editorHeight} ${stale ? 'grayscale' : ''}`}
                 data-output-wrap
@@ -1187,10 +1213,6 @@ export function ToolWorkspace<O>({
                       </>
                     )}
                   </div>
-                ) : omitLargePreview ? (
-                  <p className="p-md text-body-md">
-                    The result is too long to show here. Copy or download it.
-                  </p>
                 ) : view ? (
                   <div
                     role="region"
@@ -1263,7 +1285,7 @@ export function ToolWorkspace<O>({
                           : config.outputPlaceholder
                     }
                     highlightMaxChars={limits.highlightMaxChars}
-                    value={state.output ?? ''}
+                    value={preview}
                   />
                 )}
               </div>

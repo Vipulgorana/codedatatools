@@ -239,7 +239,9 @@ test.describe('input handling', () => {
       mimeType: 'text/plain',
       buffer: Buffer.alloc(500, 0x61),
     });
-    await expect(page.locator('[data-notice], [role="alert"]').first()).toContainText(/limit/);
+    await expect(page.locator('[data-notice], [role="alert"]').first()).toContainText(
+      'This tool takes files up to 200 B.',
+    );
     await showInput(page);
     await expect(input(page)).toContainText('hi   there');
   });
@@ -281,7 +283,7 @@ test.describe('input handling', () => {
   }) => {
     await open(page, '?debounce=50&soft=40');
     await setInput(page, 'x'.repeat(100));
-    await expect(page.getByText(/too large to update as you type/)).toBeVisible();
+    await expect(page.getByText(/to update the result/)).toBeVisible();
     await btn(page, /Process/).click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   });

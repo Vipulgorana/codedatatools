@@ -24,7 +24,7 @@ options:
     description: "Keeps rows where any cell contains the text."
 errorReference:
   - code: INPUT_TOO_LARGE
-    description: "The text is larger than the limit."
+    description: "The text is larger than 50 MB or has more than 2,000,000 lines."
   - code: CSV_NO_RECORDS
     description: "There are no rows to show."
   - code: CSV_UNTERMINATED_QUOTE
@@ -33,7 +33,7 @@ errorReference:
     description: "A row has too many columns."
 faq:
   - question: "How big a file can it open?"
-    answer: "Up to 10 MiB."
+    answer: "Up to 50 MB."
   - question: "Can I edit cells?"
     answer: "Edit the text above the table. The table follows it."
   - question: "Is my file uploaded?"

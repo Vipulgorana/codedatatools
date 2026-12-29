@@ -11,7 +11,7 @@ definition: |-
   It never makes up a value. Where one is missing or unclear, it stops and shows you the place. The result is checked with a strict JSON parser before you see it, and your original text stays in the left editor.
 steps:
   - Paste the text into Broken JSON, or upload a file.
-  - The repaired version appears on the right. For more than 512 KiB, select Repair JSON.
+  - The repaired version appears on the right.
   - Read the list of changes. Select a line number to see that place in your text.
   - Copy or download the result. “Use this as the input” puts it into the left editor, and you can undo that.
 examples:
@@ -56,9 +56,9 @@ errorReference:
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. Both entries are kept, in the same order.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 10 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 5 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_INVALID_UNICODE
@@ -155,12 +155,11 @@ When the document is valid again, the [JSON Formatter](/json-formatter) can inde
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
-| Repaired size | `10 MiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
+| Repaired size | `200 MB` |
 | Changes listed | The first `50`, with the total |
 
-Input above `128 KiB` is repaired in a background thread within `30 s`.
+Input above `128 KiB` is repaired in a background thread within `2 min`.
 
 The text is not sent to our servers, and no AI service is involved. The fixes are fixed rules that run in your browser, so the same input gives the same result.

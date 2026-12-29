@@ -16,7 +16,7 @@ import { drawPie, type SliceLabels } from './pie';
 import { locate, readTable } from './table';
 import { themeFor, type Background, type Shape } from './theme';
 
-export const CHART_HARD_BYTES = 20 * 1024 * 1024;
+export const CHART_HARD_BYTES = 20_000_000;
 const MAX_ROWS = 100_000;
 /** The table under the chart is for reading; a longer one is better read in a spreadsheet. */
 const TABLE_ROWS = 200;

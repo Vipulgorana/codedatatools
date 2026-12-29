@@ -47,7 +47,7 @@ export function LottieViewer({ name, sample }: { name: string; sample: string; s
         name: '',
         text: '',
         notes: [],
-        error: 'The animation is larger than 10 MiB.',
+        error: 'The animation is larger than 10 MB.',
       });
       return;
     }

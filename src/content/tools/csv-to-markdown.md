@@ -44,7 +44,7 @@ errorReference:
   - code: MD_UNEVEN_ROWS
     description: 'Warning. Rows have different lengths.'
   - code: INPUT_TOO_LARGE
-    description: 'The CSV is larger than 5 MiB.'
+    description: 'The CSV is larger than 25 MB.'
 faq:
   - question: 'Can a cell have two lines?'
     answer: 'A line break inside a quoted cell is written as <br>, which GitHub shows as a new line.'
@@ -71,8 +71,7 @@ Paste it into the [Markdown Viewer](/markdown-viewer) to see how it renders.
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The table is built in your browser and not sent to our servers.

@@ -8,6 +8,9 @@ export const CSV_VIEW_CODES = [
   'CSV_TOO_MANY_COLUMNS',
 ] as const;
 
+/** The page reads the table itself, so very many short rows would stop it from answering. */
+const MAX_ROWS = 2_000_000;
+
 export interface CsvViewData {
   /** Every row as it was written, the first one included. */
   rows: string[][];
@@ -20,6 +23,22 @@ export const engine: Engine<{ delimiter?: CsvInputDelimiter } | undefined> = (
   options,
   ctx,
 ): EngineResult => {
+  let lines = 1;
+  for (let at = input.indexOf('\n'); at >= 0; at = input.indexOf('\n', at + 1)) lines++;
+  if (lines > MAX_ROWS)
+    return {
+      ok: false,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'INPUT_TOO_LARGE',
+          message: `The file has more than ${MAX_ROWS.toLocaleString('en-US')} lines. Split it first, for example with the CSV Splitter.`,
+          line: 1,
+          column: 1,
+          offset: 0,
+        },
+      ],
+    };
   const result = toJson(
     input,
     {

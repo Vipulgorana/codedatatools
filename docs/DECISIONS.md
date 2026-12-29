@@ -1260,3 +1260,22 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 4. On phones the buttons and switches of the compare tools line up in two columns.
 
 **Consequences.** Addresses, titles, headings, structured data and page text do not change.
+
+## ADR-120 Larger files, and no messages about limits that the tool can handle — Accepted (founder, 2026-12-29: "we have to work on limits, and error message. also file upload limit is 10mb only")
+**Context.** Opening a 2 MB CSV in CSV to SQL showed a warning that live updates were off, a note that colors were off, and "too long to show here" in place of the result. The limits came from early estimates; measurements (`docs/TESTING.md §88`) show that engines and editor handle much more.
+**Decision.**
+1. Input limits: 50 MB for JSON Formatter, Minifier, Validator, Escape and Unescape, CSV to SQL, CSV to JSON, CSV Viewer, JSON Lines Viewer, Remove Duplicate Lines, Hash Generator and the Base64, URL and HTML entity tools; 100 MB for CSV Splitter; 25 MB for the converters and formatters that build a whole tree in memory; 10 MB for YAML and HTML Viewer. Text Diff, SVG, charts, Mermaid, JWT and Regex Tester keep theirs, because drawing or comparing is the bottleneck there. Output stops at 200 MB, value counts at 5 million (YAML and JSON Diff: 1 million) and the time at 120 s (JSON Schema Validator: 15 s, because a pattern in a schema can run without end); **Cancel** works throughout.
+2. The size limit for live updates applies to typing only. A text that is opened, pasted or received, and a changed setting, always start one run. Typing in a text above 5, 2 or 1 MB waits for the button, and one line says so, only while the result is out of date.
+3. The whole result is shown up to 100 million characters. Above that the start is shown, with a line that Copy and Download give all of it. Colors and undo work up to 50 million characters.
+4. CSV Viewer and JSON Lines Viewer name a file above 1 MB instead of putting it in a text box.
+5. Sizes are written in MB of 1,000,000 bytes, as macOS, phones, disks and most upload forms do, and as the PDF and image tools here already did. This replaces the KiB/MiB of `TOOLS.md` M10.
+6. A message about a file that is too large names both sizes and stays until the next action. It has no line number, "Jump to line" or "Try again", because none of them helps.
+**Consequences.** Near the limits a run can need 1 to 2 GB of memory. A phone may stop it; the page then says that the input may need more memory than the device has. JSON results above 100 MB are rare, so point 3 is seldom seen.
+
+## ADR-121 Tools start sooner — Accepted (founder, 2026-12-29: "our tools feels slow, when we land on page it takes few seconds to load the editor")
+**Context.** A tool page showed "Loading workspace…" while the browser found the code in six steps: page script, shared code, React, the tool, the editor. In Chrome with an extension that may talk to pages, the tool also waited up to one second for an answer of our extension (ADR-100).
+**Decision.**
+1. The build writes a `modulepreload` link for every script a tool needs at the start into the `<head>` of its page (`integrations/tool-preloads.mjs`). The links have low priority, so page text and styles still come first. A tool without a known script stops the build.
+2. The tool starts without the extension's answer. A selected text that arrives later starts the tool again with that text.
+3. The word "Loading" is visible only after 1.5 seconds. Before that the empty frame of the tool is enough.
+**Consequences.** Each tool page has about 30 more links in its head. Measurements are in `docs/TESTING.md §89`.

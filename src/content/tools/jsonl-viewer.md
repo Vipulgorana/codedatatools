@@ -26,7 +26,7 @@ errorReference:
   - code: JSONL_EMPTY
     description: "There are no lines."
   - code: JSONL_TOO_LARGE
-    description: "The text is larger than 10 MiB."
+    description: "The text is larger than 50 MB or has more than 2,000,000 lines."
 faq:
   - question: "What is NDJSON?"
     answer: "Another name for the same format."
@@ -47,4 +47,4 @@ review:
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 
-The file is read in your browser and is not sent anywhere. Up to `10 MiB`.
+The file is read in your browser and is not sent anywhere. Up to `50 MB`.

@@ -18,8 +18,8 @@ export interface CsvToJsonOptions {
   indent?: CsvJsonIndent;
 }
 
-export const CSV_INPUT_HARD_BYTES = 10 * 1024 * 1024;
-export const CSV_JSON_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const CSV_INPUT_HARD_BYTES = 50_000_000;
+export const CSV_JSON_MAX_OUTPUT_BYTES = 200_000_000;
 export const CSV_JSON_MAX_COLUMNS = 5_000;
 
 export const CSV_TO_JSON_ERROR_CODES = [

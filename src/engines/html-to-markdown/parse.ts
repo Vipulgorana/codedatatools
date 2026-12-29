@@ -44,7 +44,7 @@ for (const tag of BLOCKS)
 const decode = (text: string) =>
   text.includes('&') ? (decodeHtmlEntities(text).output ?? text) : text;
 
-export const MAX_NODES = 300_000;
+export const MAX_NODES = 3_000_000;
 export const MAX_DEPTH = 400;
 export class HtmlTooComplexError extends Error {}
 

@@ -1,10 +1,11 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, Engine } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 import type { Block } from './ast';
 import { MAX_BLOCK_DEPTH, MAX_NODES, parseMarkdown, TooComplexError } from './blocks';
 import { blocksHtml, escapeHtml, plainText } from './html';
 
-export const MARKDOWN_HARD_BYTES = 2 * 1024 * 1024;
+export const MARKDOWN_HARD_BYTES = 2_000_000;
 
 export interface MarkdownOptions {
   /** `text` shows HTML in the source as text; `raw` copies it into the HTML output. */
@@ -54,7 +55,11 @@ export const engine: Engine<unknown> = (input, rawOptions) => {
     return {
       ok: false,
       diagnostics: [
-        diagnostic('error', 'INPUT_TOO_LARGE', 'The input is larger than the 2 MiB limit.'),
+        diagnostic(
+          'error',
+          'INPUT_TOO_LARGE',
+          `The input is larger than the ${formatBytes(MARKDOWN_HARD_BYTES)} limit.`,
+        ),
       ],
     };
   const options = (rawOptions ?? {}) as MarkdownOptions;

@@ -23,7 +23,7 @@ A checksum is a short fingerprint of a file. Calculate it for the file you downl
 | Windows PowerShell | `Get-FileHash file.zip` |
 | Windows Command Prompt | `certutil -hashfile file.zip SHA256` |
 
-Each prints 64 characters from 0 to 9 and a to f. PowerShell uses capital letters, which makes no difference. For a file up to 10 MiB you can also upload it to the [Hash Generator](/hash-generator), which works in your browser.
+Each prints 64 characters from 0 to 9 and a to f. PowerShell uses capital letters, which makes no difference. For a file up to 50 MB you can also upload it to the [Hash Generator](/hash-generator), which works in your browser.
 
 ## Compare it properly
 

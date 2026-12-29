@@ -23,7 +23,7 @@ export default {
   lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
-    hardBytes: 1024 * 1024,
+    hardBytes: 1_000_000,
     softBytes: 512 * 1024,
     workerThresholdBytes: 512 * 1024,
     timeoutMs: 30000,

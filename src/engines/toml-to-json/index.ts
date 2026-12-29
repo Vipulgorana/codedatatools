@@ -11,7 +11,7 @@ export const TOML_TO_JSON_CODES = [
   'TOML_LARGE_INTEGER',
   'INPUT_TOO_LARGE',
 ] as const;
-export const TOML_HARD_BYTES = 5 * 1024 * 1024;
+export const TOML_HARD_BYTES = 25_000_000;
 
 export interface TomlToJsonOptions {
   indent?: '2' | '4' | 'tab' | 'none';

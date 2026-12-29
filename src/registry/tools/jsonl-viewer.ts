@@ -18,9 +18,9 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 10485760,
-    softBytes: 10485760,
-    workerThresholdBytes: 10485760,
+    hardBytes: 50_000_000,
+    softBytes: 50_000_000,
+    workerThresholdBytes: 50_000_000,
     timeoutMs: 5000,
   },
   engine: { module: 'jsonl-view', worker: 'never' },

@@ -34,7 +34,7 @@ function tooLarge(node: JsonAstNode): { raw: string; offset: number } | null {
 }
 
 export const engine: Engine<TomlWriteOptions | undefined> = (input, options, ctx): EngineResult => {
-  const parsed = parseJsonAst(input, { maxDepth: 100, maxNodes: 500_000 }, ctx);
+  const parsed = parseJsonAst(input, { maxDepth: 100, maxNodes: 5_000_000 }, ctx);
   if (!parsed.ok) return parsed;
   const { root } = parsed;
   const note = (

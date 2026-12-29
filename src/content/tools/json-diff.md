@@ -39,7 +39,7 @@ options:
   - name: Ignore key order (on by default)
     description: 'Turn it off to have moved keys reported as removed and added. JSON itself gives key order no meaning, but a signature or a snapshot test may depend on it.'
   - name: Compare as you type (off by default)
-    description: Compares again shortly after you stop typing, and keeps the editors above the result. Above 512 KiB for both documents together it waits for the Compare JSON button.
+    description: Compares again shortly after you stop typing, and keeps the editors above the result. Above 2 MB for both documents together it waits for the Compare JSON button.
   - name: Swap sides
     description: Puts the left document on the right and the right one on the left.
 errorReference:
@@ -54,11 +54,11 @@ errorReference:
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. The first is compared with the first, the second with the second, and so on. The second is shown as key (2).'
   - code: INPUT_TOO_COMPLEX
-    description: 'One side has more than 200,000 values.'
+    description: 'One side has more than 1,000,000 values.'
   - code: INPUT_TOO_DEEP
     description: 'One side is nested more than 1,000 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The two texts together are larger than 10 MiB, so they were not compared.'
+    description: 'The two texts together are larger than 25 MB, so they were not compared.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: JSON_UNEXPECTED_CHARACTER
@@ -146,12 +146,12 @@ If a key occurs twice in one object, the second one is compared separately and a
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` for both documents together |
-| Updates as you type | Up to `512 KiB` for both together |
-| Values per document | `200,000` |
+| Input size | `25 MB` for both documents together |
+| Updates as you type | Up to `2 MB` for both together |
+| Values per document | `1,000,000` |
 | Nesting | `1,000` levels |
 | List of differences | The first `25,000`, with a warning. The counts are complete |
 
-Larger comparisons run in a background thread for at most `30 s`.
+Larger comparisons run in a background thread for at most `2 min`.
 
 Both documents are compared in your browser and neither is sent to our servers. That makes it practical for configuration exports, but remove passwords first if you plan to share a screenshot.

@@ -99,8 +99,7 @@ The top level should be a list of objects. If your data sits inside another key,
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The workbook is built in your browser and the data is not sent to our servers.

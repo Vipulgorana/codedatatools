@@ -1528,6 +1528,16 @@ html.js .cdt-mobile-nav:not([data-open]) {
   }
 }
 
+/* "Loading" is read only when a tool takes long; otherwise it would just flash (ADR-121). */
+.cdt-late {
+  animation: cdt-late 1ms linear 1.5s backwards;
+}
+@keyframes cdt-late {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Checkerboard behind image previews, so transparent and white areas are visible (ADR-051). */
 @utility bg-image-checker {
   background-color: #ffffff;

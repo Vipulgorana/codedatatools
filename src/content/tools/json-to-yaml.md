@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste JSON into Input JSON, or upload a .json file.
   - Choose 2 or 4 spaces under Indentation.
-  - The YAML appears on the right. A document above 512 KiB is converted when you select Convert to YAML.
+  - The YAML appears on the right.
   - Read any warning, then copy or download the YAML.
 examples:
   - title: Strings that look like other types
@@ -28,17 +28,17 @@ options:
     description: Puts double quotes around every key and string, and writes line breaks as \n instead of blocks.
 errorReference:
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: JSON_LINES
     description: 'Notice. The input has one JSON value per line. The records become the items of one YAML list.'
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. Both lines are kept, but YAML does not allow this, so the program that reads the file may refuse it or drop one.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 2,000,000 values.'
+    description: 'The input has more than 5,000,000 values.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
@@ -107,10 +107,9 @@ To read a YAML file back as JSON, use [YAML to JSON](/yaml-to-json). To tidy YAM
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Generated YAML | `20 MiB` |
+| Generated YAML | `200 MB` |
 
 Conversion runs on your own computer, and the JSON is not uploaded to our servers. Config files tend to hold passwords, so remove them or replace them with placeholders before you share the result.

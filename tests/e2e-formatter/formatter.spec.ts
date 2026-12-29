@@ -202,13 +202,13 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
   await page.getByRole('button', { name: 'Remove trailing comma' }).click();
   await expect(ws).toHaveAttribute('data-status', 'success');
 
-  // Oversize upload (> 10 MiB hard limit) rejected cleanly
+  // Oversize upload (above the hard limit of 50 MB) rejected cleanly
   await file.setInputFiles({
     name: 'too-big.json',
     mimeType: 'application/json',
-    buffer: Buffer.alloc(10 * 1024 * 1024 + 16, 0x20),
+    buffer: Buffer.alloc(50_100_000, 0x20),
   });
-  await expect(ws.locator('[data-notice=error]')).toContainText('10.0 MiB');
+  await expect(ws.locator('[data-notice=error]')).toContainText('up to 50 MB');
 
   // Keyboard Tab-escape check
   await showTab('Input JSON');

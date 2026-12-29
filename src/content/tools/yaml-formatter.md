@@ -13,7 +13,7 @@ definition: |-
 steps:
   - Paste YAML into Input YAML, choose Upload for a .yaml or .yml file, or select Sample.
   - 'Pick 2 spaces or 4 spaces under Indent. Turn Preserve # comments off to remove the comments. On a phone, both are under Settings.'
-  - The formatted YAML appears on the right. A file above 256 KiB is formatted when you select Format YAML.
+  - The formatted YAML appears on the right.
   - If there is an error, use the Jump to line button to go to it. Otherwise read any warnings, then select Copy or Download.
 showExampleSizes: false
 examples:
@@ -72,7 +72,7 @@ options:
   - name: 'Preserve # comments (on by default)'
     description: 'Preserves YAML comments during formatting. Their indentation and line may change when inline lists or mappings are expanded. Disable this option to remove comments. A # inside a quoted or multiline string is part of the text.'
   - name: Update as you type
-    description: Formats shortly after you stop typing. Input above 256 KiB waits for the Format YAML button.
+    description: Formats shortly after you stop typing. Input above 1 MB waits for the Format YAML button.
 errorReference:
   - code: YAML_EMPTY_INPUT
     description: 'The input is empty or has only spaces and line breaks.'
@@ -89,7 +89,7 @@ errorReference:
   - code: YAML_UNSUPPORTED_TAG
     description: 'The tag is not one of !!null, !!bool, !!int, !!float, !!str, !!seq and !!map. Application tags such as !Ref, !vault and !!python/object are refused and never executed.'
   - code: YAML_ALIAS_LIMIT_EXCEEDED
-    description: 'One document follows more than 100 aliases, or more than 200,000 values once aliases are followed. The limit stops small files that expand to an enormous size, known as a "billion laughs" attack. It belongs to this tool, not to YAML.'
+    description: 'One document follows more than 100 aliases, or more than 1,000,000 values once aliases are followed. The limit stops small files that expand to an enormous size, known as a "billion laughs" attack. It belongs to this tool, not to YAML.'
   - code: YAML_CIRCULAR_ALIAS
     description: 'An alias points to a value that contains the alias itself. YAML can represent this, but this tool refuses it.'
   - code: YAML_UNKNOWN_ALIAS
@@ -99,13 +99,13 @@ errorReference:
   - code: YAML_DUPLICATE_KEY
     description: 'Warning. The same key appears twice in a mapping. Both lines are kept in the output.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 2 MiB.'
+    description: 'The input is larger than 10 MB.'
   - code: INPUT_INVALID_UTF8
     description: 'The uploaded file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_DEEP
     description: 'The nesting is deeper than 250 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 100,000 values and collections.'
+    description: 'The input has more than 1,000,000 values and collections.'
   - code: YAML_SYNTAX_ERROR
     description: 'The structure is not valid, for example a colon followed by a space in an unquoted value, or text after a closing quote.'
   - code: YAML_INVALID_ANCHOR
@@ -235,11 +235,10 @@ The [Privacy Policy](/privacy) explains what our hosting provider sees when you 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `2 MiB` |
-| Updates as you type | Up to `256 KiB` |
-| Output preview | Up to `256 KiB`. Copy and Download still give you everything |
+| Input size | `10 MB` |
+| Updates as you type | Up to `1 MB` |
 | Nesting | `250` levels |
 | Aliases | `100` followed in each document |
-| Values and collections | `100,000` |
+| Values and collections | `1,000,000` |
 
-Input above `64 KiB` runs in a background thread, where you can cancel it and where it stops after `30 s`.
+Input above `64 KiB` runs in a background thread, where you can cancel it and where it stops after `2 min`.

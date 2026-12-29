@@ -69,7 +69,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 100 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 500,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Why is the order different from my JSON?'
     answer: 'Simple values have to stand above the first table heading. If they came after [server], they would belong to the server.'
@@ -106,8 +106,7 @@ review:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The conversion runs in your browser, and the JSON is not sent to our servers. 213 test documents were converted to TOML, read with Python's tomllib, and had the same content as before.

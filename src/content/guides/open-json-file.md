@@ -85,7 +85,7 @@ python3 -m json.tool data.json
 
 **Each line is a separate `{…}`.** That is [JSON Lines](/guides/json-lines), a format for logs and exports, often named `.jsonl`. Firefox can show it. Our [JSON Viewer](/json-viewer) shows the records as one list. Many other JSON tools expect one document.
 
-**The page freezes.** The file is too big for that program. Our viewer takes files up to 10 MiB. For larger ones, use `jq` to pull out the part you need.
+**The page freezes.** The file is too big for that program. Our viewer takes files up to 25 MB. For larger ones, use `jq` to pull out the part you need.
 
 **You see random symbols.** The file is compressed or is not text. A name ending in `.json.gz` has to be unpacked first.
 

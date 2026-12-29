@@ -1,3 +1,4 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, Engine, EngineContext, EngineResult } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { layoutLines } from './lines';
@@ -11,7 +12,7 @@ export interface TextDiffOptions {
   ignoreCase?: boolean | undefined;
 }
 
-export const TEXT_DIFF_HARD_BYTES = 2 * 1024 * 1024; // 2 MiB combined
+export const TEXT_DIFF_HARD_BYTES = 2_000_000; // both texts together
 export const TEXT_DIFF_MAX_TOKENS_PER_SIDE = 25_000;
 export const TEXT_DIFF_MAX_CHARS_PER_SIDE = 12_000;
 export const TEXT_DIFF_MAX_EDIT_D = 4_000;
@@ -109,7 +110,7 @@ export function compareTexts(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The two texts together are larger than the 2 MiB limit.`,
+          message: `The two texts together are larger than the ${formatBytes(TEXT_DIFF_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

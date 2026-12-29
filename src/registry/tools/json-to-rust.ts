@@ -24,10 +24,10 @@ export default {
   lastMeaningfulModified: '2026-12-27',
   privacy: 'local',
   limits: {
-    hardBytes: 5 * 1024 * 1024,
-    softBytes: 524288,
+    hardBytes: 25_000_000,
+    softBytes: 2_000_000,
     workerThresholdBytes: 128 * 1024,
-    timeoutMs: 60000,
+    timeoutMs: 120_000,
   },
   engine: { module: 'json-to-rust', worker: 'threshold' },
   seo: {

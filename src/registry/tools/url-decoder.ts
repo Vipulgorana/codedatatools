@@ -19,10 +19,10 @@ export default {
   lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
-    hardBytes: 20 * 1024 * 1024,
-    softBytes: 512 * 1024,
+    hardBytes: 50_000_000,
+    softBytes: 5_000_000,
     workerThresholdBytes: 128 * 1024,
-    timeoutMs: 30000,
+    timeoutMs: 120_000,
   },
   engine: { module: 'url-decode', worker: 'threshold' },
   seo: {
