@@ -74,7 +74,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 500 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 300,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Why are some fields pointers?'
     answer: 'They are null or missing in part of the sample. With a plain bool you couldn''t tell false from missing. If you don''t care about the difference, remove the * and keep the tag.'
@@ -114,8 +114,7 @@ When the response is a list, write `var f []Forecast`.
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The sample is read in your browser and not sent to our servers. The code for a test document passed gofmt and go vet, and the program wrote the same JSON back.

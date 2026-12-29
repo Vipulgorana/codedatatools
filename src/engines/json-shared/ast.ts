@@ -57,7 +57,7 @@ export function parseJsonAst(
   ctx?: EngineContext,
 ): JsonAstResult {
   const maxDepth = options.maxDepth ?? 2_500;
-  const maxNodes = options.maxNodes ?? 2_000_000;
+  const maxNodes = options.maxNodes ?? 5_000_000;
   const frames: AstFrame[] = [];
   const hadBom = input.charCodeAt(0) === 0xfeff;
   let i = hadBom ? 1 : 0;
@@ -97,7 +97,7 @@ export function parseJsonAst(
     if (nodeCount > maxNodes) {
       return fail(
         'INPUT_TOO_COMPLEX',
-        `The document has more than ${maxNodes.toLocaleString('en-US')} values, which is too much for this tool.`,
+        `The document has more than ${maxNodes.toLocaleString('en-US')} values, which is more than this tool can take.`,
         node.offset,
       );
     }

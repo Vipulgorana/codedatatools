@@ -84,13 +84,13 @@ describe('xml-format', () => {
     expect(deepRes.ok).toBe(false);
     expect(deepRes.diagnostics[0]?.code).toBe('INPUT_TOO_DEEP');
 
-    // Expansion past 20 MiB fails gracefully via OUTPUT_TOO_LARGE:
-    // 500 nesting levels -> ~1,000 indent spaces per sibling -> 25,000 siblings > 20 MiB output from ~101 KB input
-    const expanding = `${'<a>'.repeat(500)}${'<x/>'.repeat(25_000)}${'</a>'.repeat(500)}`;
+    // Expansion past 200 MB fails gracefully via OUTPUT_TOO_LARGE:
+    // 500 nesting levels -> ~1,000 indent spaces per sibling -> 250,000 siblings > 200 MB output from ~1 MB input
+    const expanding = `${'<a>'.repeat(500)}${'<x/>'.repeat(250_000)}${'</a>'.repeat(500)}`;
     const wideRes = engine(expanding, { indent: '2' }, ctx);
     expect(wideRes.ok).toBe(false);
     expect(wideRes.diagnostics[0]?.code).toBe('OUTPUT_TOO_LARGE');
-    expect(XML_MAX_OUTPUT_BYTES).toBe(20 * 1024 * 1024);
+    expect(XML_MAX_OUTPUT_BYTES).toBe(200_000_000);
     expect(parseXmlDocument('<a><b/></a>').ok).toBe(true);
   });
 

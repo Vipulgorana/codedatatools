@@ -18,9 +18,9 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 14680064,
-    softBytes: 14680064,
-    workerThresholdBytes: 14680064,
+    hardBytes: 25_000_000,
+    softBytes: 25_000_000,
+    workerThresholdBytes: 25_000_000,
     timeoutMs: 5000,
   },
   engine: { module: 'base64-pdf', worker: 'never' },

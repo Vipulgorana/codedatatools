@@ -18,9 +18,9 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 2097152,
-    softBytes: 2097152,
-    workerThresholdBytes: 2097152,
+    hardBytes: 2_000_000,
+    softBytes: 2_000_000,
+    workerThresholdBytes: 2_000_000,
     timeoutMs: 5000,
   },
   engine: { module: 'text-pdf', worker: 'never' },

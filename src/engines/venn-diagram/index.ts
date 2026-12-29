@@ -5,7 +5,7 @@ import { textLocation } from '../json-shared/location';
 import { el, figure, fitText, px, svgText, textWidth, type SvgNode } from '../svg-draw';
 import { drawText, drawTitle, themeFor, type Background } from '../chart-shared/theme';
 
-export const VENN_HARD_BYTES = 1024 * 1024;
+export const VENN_HARD_BYTES = 1_000_000;
 const MAX_ITEMS = 20_000;
 
 /** Every message this tool can give; its page explains them. */

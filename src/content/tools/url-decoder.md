@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the URL or query string into Encoded URL or text.
   - Turn on Treat "+" as space for data sent by an HTML form.
-  - The readable address appears on the right. For more than 512 KiB, select Decode URL.
+  - The readable address appears on the right.
   - Select Parts above the result to see the host, the path and each query parameter in a list.
   - If an escape is broken, jump to the position shown.
 examples:
@@ -39,7 +39,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The text is larger than 20 MiB.'
+    description: 'The text is larger than 50 MB.'
 faq:
   - question: Why does my decoded text still contain &?
     answer: 'An encoded %26 was part of a value. After decoding it looks like a separator. Select Parts to see each parameter with its own value.'
@@ -74,8 +74,7 @@ Values that are Base64 can then go to the [Base64 Decoder](/base64-decoder). For
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
 The string is decoded on your device. It is not uploaded to our servers. Links can contain session tokens, so look before you share one.

@@ -30,7 +30,7 @@ options:
     description: On by default. Hides words such as the, and or is from the list of most used words. The word count itself does not change.
 errorReference:
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
 faq:
   - question: Why does my word processor give another number?
     answer: 'Programs disagree about hyphens, numbers and text without spaces. If a submission has a strict limit, use the counter that the recipient uses.'
@@ -69,7 +69,7 @@ The ten words you use most are listed below the figures, which makes it easy to 
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 Your draft stays in your browser and is not sent to our servers.

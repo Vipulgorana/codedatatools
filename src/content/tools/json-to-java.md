@@ -81,7 +81,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 500 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 300,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Can Jackson read records?'
     answer: 'Yes, since version 2.12. Gson reads them since 2.10. For older versions choose classes.'
@@ -121,8 +121,7 @@ Root one = new Gson().fromJson(json, Root.class);</code></pre>
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 Your sample stays in the browser. Records and classes for both libraries were compiled and run with a test document, and the JSON that came back was the same.

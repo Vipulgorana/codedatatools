@@ -42,7 +42,7 @@ errorReference:
   - code: HTML_DROPPED
     description: 'Info. Frames, video or drawings were left out.'
   - code: INPUT_TOO_LARGE
-    description: 'The HTML is larger than 5 MiB.'
+    description: 'The HTML is larger than 25 MB.'
   - code: INPUT_TOO_COMPLEX
     description: 'The HTML has too many parts or is nested too deeply.'
 faq:
@@ -71,8 +71,7 @@ In the developer tools of your browser, right-click the article element and copy
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The HTML is read in your browser. Its scripts are never run and nothing is loaded from the addresses in it.

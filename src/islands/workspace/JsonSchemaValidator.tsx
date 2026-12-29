@@ -157,7 +157,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
     if (inputBytes > limits.hardBytes) {
       setStatus('failed');
       setMessage(
-        `The two inputs are ${formatBytes(inputBytes)} together. The limit is ${formatBytes(limits.hardBytes)}.`,
+        `The two inputs are ${formatBytes(inputBytes)} together. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }
@@ -191,7 +191,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
       });
   }
 
-  function onEdit() {
+  function onEdit(info: { loaded: boolean }) {
     window.clearTimeout(timerRef.current);
     runner.cancel();
     runIdRef.current++;
@@ -201,7 +201,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
     timerRef.current = window.setTimeout(() => {
       const size =
         (schemaRef.current?.getText().length ?? 0) + (dataRef.current?.getText().length ?? 0);
-      if (size <= limits.softBytes) run();
+      if (info.loaded || size <= limits.softBytes) run();
     }, limits.debounceMs);
   }
 

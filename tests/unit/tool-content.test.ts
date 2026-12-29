@@ -75,13 +75,11 @@ describe('limits tables', () => {
     const body = (await page(id)).entry.body ?? '';
     const row = (label: string) =>
       new RegExp(`^\\| ${label} \\|.*?\`([^\`]+)\``, 'm').exec(body)?.[1];
-    const bytes = (n = 0) => (n % 2 ** 20 ? `${n / 1024} KiB` : `${n / 2 ** 20} MiB`);
+    const bytes = (n = 0) => (n % 1_000_000 ? `${n / 1024} KiB` : `${n / 1_000_000} MB`);
     const size = row('Input size');
     if (size) expect(size).toBe(bytes(limits?.hardBytes));
-    for (const label of ['Updates as you type', 'Output preview']) {
-      const value = row(label);
-      if (value) expect(value, label).toBe(bytes(limits?.softBytes));
-    }
+    const live = row('Updates as you type');
+    if (live) expect(live).toBe(bytes(limits?.softBytes));
   });
 });
 

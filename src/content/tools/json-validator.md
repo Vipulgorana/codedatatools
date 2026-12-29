@@ -10,7 +10,7 @@ definition: |-
   This validator reads your text without changing it. If there is a mistake, it shows the line and column. If there is none, you get a short report on what the document contains.
 steps:
   - Paste JSON into Input JSON, or upload a file.
-  - The badge below the editor says Valid JSON or Invalid JSON while you type. For a file above 1 MiB, select Validate JSON.
+  - The badge below the editor says Valid JSON or Invalid JSON while you type.
   - If the badge says Invalid JSON, use the Jump to line button and correct the text there.
   - Go on until the badge changes. Only the first error is shown at a time, so a file can need more than one round.
 examples:
@@ -54,7 +54,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 100,000 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 20 MiB.'
+    description: 'The input is larger than 50 MB.'
 faq:
   - question: Does this validator check JSON Schema?
     answer: 'No. It checks syntax only. It cannot tell you that a required field is missing or that a price should be a number. For that, write a schema and use the JSON Schema Validator on this site.'
@@ -135,10 +135,10 @@ A document can be valid JSON and still be wrong for the program that reads it. T
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 | Nesting | `100,000` levels |
 
-Files above `256 KiB` are checked in a background thread, for at most `30 s`.
+Files above `256 KiB` are checked in a background thread, for at most `2 min`.
 
 The check runs in your browser and the file is not sent to our servers. The report contains counts, not your values, so you can share it without sharing the data.

@@ -172,7 +172,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
     if (totalBytes > limits.hardBytes) {
       setStatus('failed');
       setErrorMsg(
-        `Combined inputs are ${formatBytes(totalBytes)}; the limit is ${formatBytes(limits.hardBytes)}.`,
+        `The two texts are ${formatBytes(totalBytes)} together. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }
@@ -222,7 +222,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
       });
   }
 
-  function scheduleIfAuto() {
+  function scheduleIfAuto(loaded: boolean) {
     window.clearTimeout(timerRef.current);
     setStatus('dirty');
     if (!auto) return;
@@ -230,7 +230,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
       const bytes =
         utf8ByteLength(leftRef.current?.getText() ?? '') +
         utf8ByteLength(rightRef.current?.getText() ?? '');
-      if (bytes > limits.softBytes) setAutoPaused(true);
+      if (!loaded && bytes > limits.softBytes) setAutoPaused(true);
       else runCompare();
     }, limits.debounceMs);
   }
@@ -516,9 +516,8 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
             </Message>
           )}
           {autoPaused && (
-            <Message tone="warning" title="Compare as you type is paused for these large inputs">
-              Press “Compare text” to compare them (Compare as you type pauses above{' '}
-              {formatBytes(limits.softBytes)} for both together).
+            <Message tone="info" title="Select “Compare text” to update the result">
+              Large texts are not compared while you type.
             </Message>
           )}
           {!errorMsg && warningMsg && <Message tone="warning" title={warningMsg} />}
@@ -544,7 +543,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
           highlightMaxChars={limits.highlightMaxChars}
           onToggleWrap={() => setWrap((w) => !w)}
           onUpload={(target, file) => void handleFileUpload(target, file)}
-          onChange={() => scheduleIfAuto()}
+          onChange={(info) => scheduleIfAuto(info.loaded)}
           onSubmit={() => runCompare()}
         />
 

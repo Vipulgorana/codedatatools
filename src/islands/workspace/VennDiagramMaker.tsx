@@ -21,7 +21,7 @@ interface Circle {
 }
 
 const COLORS = ['#257de0', '#f47230', '#00b894'];
-const LIMIT = 1024 * 1024;
+const LIMIT = 1_000_000;
 
 const fromSample = (sample: string): Circle[] =>
   parseSets(sample).map((s, i) => ({

@@ -24,11 +24,11 @@ export default {
   lastMeaningfulModified: '2026-12-23',
   privacy: 'local',
   limits: {
-    hardBytes: 10 * 1024 * 1024,
-    softBytes: 1024 * 1024,
+    hardBytes: 25_000_000,
+    softBytes: 2_000_000,
     // A pattern or a branching schema can take very long, so every run can be stopped.
     workerThresholdBytes: 0,
-    timeoutMs: 15_000,
+    timeoutMs: 30_000,
   },
   engine: { module: 'json-schema-validate', worker: 'always' },
   seo: {

@@ -1,8 +1,11 @@
+import { formatBytes } from '../../workspace/format';
 import type { Engine, EngineResult } from '../../workspace/contracts';
 
 export const JSONL_VIEW_CODES = ['JSONL_EMPTY', 'JSONL_TOO_LARGE'] as const;
-export const MAX_CHARS = 10 * 1024 * 1024;
+export const MAX_CHARS = 50_000_000;
 const MAX_COLUMNS = 50;
+/** The page reads the lines itself, so very many short ones would stop it from answering. */
+const MAX_LINES = 2_000_000;
 
 export interface JsonlRecord {
   /** Number of the line in the file, from 1. */
@@ -35,25 +38,29 @@ export const engine: Engine = (input): EngineResult => {
     ok: false,
     diagnostics: [{ severity: 'error', code, message, line: 1, column: 1, offset: 0 }],
   });
-  if (input.length > MAX_CHARS) return fail('JSONL_TOO_LARGE', 'The file is larger than 10 MiB.');
+  if (input.length > MAX_CHARS)
+    return fail('JSONL_TOO_LARGE', `The file is larger than ${formatBytes(MAX_CHARS)}.`);
+  const lines = input.replace(/^\uFEFF/, '').split('\n');
+  if (lines.length > MAX_LINES)
+    return fail(
+      'JSONL_TOO_LARGE',
+      `The file has more than ${MAX_LINES.toLocaleString('en-US')} lines. Split it first.`,
+    );
   const columns = new Set<string>();
   const records: JsonlRecord[] = [];
-  input
-    .replace(/^\uFEFF/, '')
-    .split('\n')
-    .forEach((raw, i) => {
-      const text = raw.trim();
-      if (!text) return;
-      try {
-        const value: unknown = JSON.parse(text);
-        if (isObject(value))
-          for (const key of Object.keys(value)) if (columns.size < MAX_COLUMNS) columns.add(key);
-        records.push({ line: i + 1, text, value });
-      } catch (error) {
-        const problem = error instanceof Error ? error.message : 'Not JSON';
-        records.push({ line: i + 1, text, problem });
-      }
-    });
+  lines.forEach((raw, i) => {
+    const text = raw.trim();
+    if (!text) return;
+    try {
+      const value: unknown = JSON.parse(text);
+      if (isObject(value))
+        for (const key of Object.keys(value)) if (columns.size < MAX_COLUMNS) columns.add(key);
+      records.push({ line: i + 1, text, value });
+    } catch (error) {
+      const problem = error instanceof Error ? error.message : 'Not JSON';
+      records.push({ line: i + 1, text, problem });
+    }
+  });
   if (records.length === 0)
     return fail('JSONL_EMPTY', 'Paste or open JSON Lines: one value per line.');
   const invalid = records.filter((r) => r.problem).length;

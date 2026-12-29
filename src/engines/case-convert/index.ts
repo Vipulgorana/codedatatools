@@ -1,3 +1,4 @@
+import { formatBytes } from '../../workspace/format';
 import type { Engine, EngineContext, EngineResult } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 
@@ -10,7 +11,7 @@ export interface CaseConvertOptions {
   smallWords?: boolean;
 }
 
-export const CASE_HARD_BYTES = 10 * 1024 * 1024;
+export const CASE_HARD_BYTES = 25_000_000;
 const CASE_MODES: ReadonlySet<CaseMode> = new Set([
   'upper',
   'lower',
@@ -198,7 +199,7 @@ export function convertCase(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 10 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(CASE_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

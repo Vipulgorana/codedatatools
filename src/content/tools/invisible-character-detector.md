@@ -34,7 +34,7 @@ errorReference:
   - code: HIDDEN_KEPT
     description: 'Info. Joiners that an emoji or a word in Persian, Hindi and similar scripts needs. They stay in the text.'
   - code: INPUT_TOO_LARGE
-    description: 'The text is larger than 10 MiB.'
+    description: 'The text is larger than 25 MB.'
 faq:
   - question: 'Where do these characters come from?'
     answer: 'Websites use no-break spaces to keep words together and zero width spaces to break long links. Word processors add soft hyphens. Chat apps and PDFs bring direction marks.'
@@ -74,8 +74,7 @@ review:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `1 MiB` |
-| Output preview | Up to `1 MiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The text is checked in your browser and not sent to our servers.

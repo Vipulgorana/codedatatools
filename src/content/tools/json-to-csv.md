@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a JSON array of objects into Input JSON, or upload a .json file. A single object works too and gives one row.
   - Choose a delimiter and the other settings.
-  - The table appears on the right, with any warnings above it. A file above 512 KiB is converted when you select Convert to CSV.
+  - The table appears on the right, with any warnings above it.
   - Copy the text or download it. An uploaded orders.json is saved as orders.csv.
 examples:
   - title: Orders with a nested user
@@ -35,7 +35,7 @@ options:
   - name: Protect formulas (off by default)
     description: 'Adds an apostrophe in front of cells that start with =, +, - or @, which a spreadsheet could run as a formula. Negative numbers are changed as well, so use it for files that people will open, not for imports.'
   - name: Update as you type
-    description: Converts shortly after you stop typing, for input up to 512 KiB.
+    description: Converts shortly after you stop typing, for input up to 2 MB.
 errorReference:
   - code: CSV_UNSUPPORTED_SHAPE
     description: 'The input is an empty list, a single value, or a list with something other than objects in it.'
@@ -46,13 +46,13 @@ errorReference:
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object. The second value gets its own column, such as key (2).'
   - code: OUTPUT_TOO_LARGE
-    description: 'The CSV would be larger than 20 MiB or have more than 5,000 columns.'
+    description: 'The CSV would be larger than 200 MB or have more than 5,000 columns.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 2,000,000 values.'
+    description: 'The input has more than 5,000,000 values.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_INVALID_UTF8
@@ -142,12 +142,11 @@ If the JSON itself has a syntax error, the message gives the line and column. Th
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
-| CSV size | `20 MiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
+| CSV size | `200 MB` |
 | Columns | `5,000` |
 
-Input above `128 KiB` runs in a background thread for at most `30 s`.
+Input above `128 KiB` runs in a background thread for at most `2 min`.
 
 Customer exports often contain personal data. The conversion happens in your browser and the records are not sent to our servers, but the downloaded file is an ordinary unprotected file on your computer. To go the other way, use [CSV to JSON](/csv-to-json).

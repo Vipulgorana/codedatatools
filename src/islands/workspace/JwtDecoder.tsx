@@ -143,7 +143,7 @@ function JwtWorkspaceInner({
       setStatus('failed');
       setDiagnostics([]);
       setFailureMsg(
-        `The token is ${formatBytes(inputBytes)}; the limit is ${formatBytes(limits.hardBytes)}.`,
+        `The token is ${formatBytes(inputBytes)}. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }
@@ -232,7 +232,7 @@ function JwtWorkspaceInner({
     if (!skipSizeCheck && utf8ByteLength(text) > limits.hardBytes) {
       notify(
         'error',
-        `That token is larger than the ${formatBytes(limits.hardBytes)} limit and was not loaded.`,
+        `That token was not loaded. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
       );
       return;
     }

@@ -11,7 +11,7 @@ definition: |-
   It checks that the document is well formed, including namespace prefixes. It does not check it against a DTD or an XSD.
 steps:
   - Paste the document into Input XML, or upload an .xml file.
-  - The verdict appears by itself. A file above 512 KiB is checked when you select Validate XML.
+  - The verdict appears by itself.
   - If there is an error, select the line and column to jump to it.
   - Fix it and look again, because errors appear one at a time.
 examples:
@@ -74,11 +74,11 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 elements, texts and comments, or one element has more than 10,000 attributes.'
+    description: 'The file has more than 5,000,000 elements, texts and comments, or one element has more than 10,000 attributes.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -121,9 +121,9 @@ Once the file passes, you can indent it with the [XML Formatter](/xml-formatter)
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Nodes | `500,000` |
+| Nodes | `5,000,000` |
 
 Validation runs locally. The document is not sent to our servers, and no DTD or schema is downloaded.

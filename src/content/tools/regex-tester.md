@@ -38,9 +38,9 @@ errorReference:
   - code: REGEX_MATCH_LIMIT
     description: 'Only the first 1,000 matches are listed.'
   - code: REGEX_CAPTURE_LIMIT
-    description: 'The captured text of all matches together exceeds 2 MiB, usually because a group repeats most of the text for every match. Later matches are left out.'
+    description: 'The captured text of all matches together exceeds 2 MB, usually because a group repeats most of the text for every match. Later matches are left out.'
   - code: REGEX_OUTPUT_TOO_LARGE
-    description: 'The replaced text is larger than 2 MiB, so it is not shown.'
+    description: 'The replaced text is larger than 2 MB, so it is not shown.'
   - code: REGEX_UNSUPPORTED_FLAG
     description: 'The current browser does not support a selected flag, such as v in older versions.'
   - code: INPUT_TOO_LARGE

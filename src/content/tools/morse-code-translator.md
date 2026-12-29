@@ -60,8 +60,7 @@ The gap inside a letter is one dot long, between letters three, and between word
 
 | Limit | Value |
 | --- | --- |
-| Input size | `1 MiB` |
+| Input size | `1 MB` |
 | Updates as you type | Up to `256 KiB` |
-| Output preview | Up to `256 KiB` |
 
 The text is translated in your browser and not sent to our servers.

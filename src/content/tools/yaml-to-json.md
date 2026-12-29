@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste YAML into Input YAML, or upload a .yaml or .yml file.
   - Choose the JSON indentation and what to do with several documents.
-  - The JSON appears on the right. A file above 256 KiB is converted when you select Convert to JSON.
+  - The JSON appears on the right.
   - Read the warnings, then copy or download the JSON.
 examples:
   - title: An alias, a hex number and the word yes
@@ -47,13 +47,13 @@ errorReference:
   - code: YAML_DUPLICATE_KEY
     description: 'Warning. A key repeats. The JSON has its last value.'
   - code: YAML_ALIAS_LIMIT_EXCEEDED
-    description: 'The document follows more than 100 aliases, or has more than 200,000 values once they are written out.'
+    description: 'The document follows more than 100 aliases, or has more than 1,000,000 values once they are written out.'
   - code: YAML_UNSUPPORTED_TAG
     description: 'The tag is not one of the standard YAML tags.'
   - code: YAML_TAB_INDENT
     description: 'A line is indented with a tab. Use spaces.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 2 MiB.'
+    description: 'The input is larger than 10 MB.'
   - code: YAML_EMPTY_INPUT
     description: 'There is nothing here except spaces or line breaks.'
   - code: YAML_EXTRA_DOCUMENTS_IGNORED
@@ -83,7 +83,7 @@ errorReference:
   - code: YAML_EOF
     description: 'The document ended where a value was expected.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 100,000 values.'
+    description: 'The input has more than 1,000,000 values.'
 faq:
   - question: Why did my version number or ZIP code change?
     answer: 'Unquoted 012 is the number 12. Put quotes around anything that is a label rather than a quantity.'
@@ -92,7 +92,7 @@ faq:
   - question: Are custom tags supported?
     answer: 'Do not rely on application tags such as those in CloudFormation templates. They have meaning only to the program that defines them.'
   - question: Can a file with many aliases freeze the page?
-    answer: 'Expansion stops at 100 aliases and 200,000 values.'
+    answer: 'Expansion stops at 100 aliases and 1,000,000 values.'
 relatedGuideIds:
   - json-vs-yaml
   - large-numbers-in-json
@@ -128,9 +128,8 @@ To tidy the file without converting it, use the [YAML Formatter](/yaml-formatter
 
 | Limit | Value |
 | --- | --- |
-| Input size | `2 MiB` |
-| Updates as you type | Up to `256 KiB` |
-| Output preview | Up to `256 KiB` |
+| Input size | `10 MB` |
+| Updates as you type | Up to `1 MB` |
 | Nesting | `250` levels |
 
 The YAML is read in your browser and is not sent to our servers.

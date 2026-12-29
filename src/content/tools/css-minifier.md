@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste your CSS into Input CSS, or upload a .css file.
   - Leave Remove empty rules off for the first run.
-  - The short version appears on the right. For more than 512 KiB of CSS, select Minify CSS.
+  - The short version appears on the right.
   - Compare the size in the status bar, then copy the result or download it. An uploaded theme.css is saved as theme.min.css.
 examples:
   - title: A card component with a media query
@@ -43,7 +43,7 @@ options:
   - name: Remove empty rules (off by default)
     description: 'Also removes empty rules such as .old {} and the semicolon before a closing brace. A media query that ends up empty goes too. An empty @layer or @keyframes stays, because it still has an effect.'
   - name: Update as you type
-    description: Minifies shortly after you stop typing, for input up to 512 KiB.
+    description: Minifies shortly after you stop typing, for input up to 2 MB.
 errorReference:
   - code: CSS_EMPTY_INPUT
     description: 'There is nothing here except spaces or line breaks.'
@@ -58,13 +58,13 @@ errorReference:
   - code: CSS_UNCLOSED_PAREN
     description: 'A round or square bracket is not closed, or closed without being opened.'
   - code: INPUT_TOO_LARGE
-    description: 'The stylesheet is larger than 10 MiB.'
+    description: 'The stylesheet is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Blocks are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 words, numbers and signs.'
+    description: 'The input has more than 10,000,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
 faq:
   - question: What does this minifier leave alone?
     answer: 'Everything that is not a comment or a space. It keeps long color values, units on zero, repeated declarations, vendor prefixes and the order of all rules. Build tools such as Lightning CSS or cssnano go further, and they need more testing in return.'
@@ -116,10 +116,9 @@ To find a structural mistake in a long file, run it through the [CSS Formatter](
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
-Stylesheets above `128 KiB` are processed in a background thread for at most `30 s`.
+Stylesheets above `128 KiB` are processed in a background thread for at most `2 min`.
 
 The CSS stays in your browser and is not sent to our servers. The site remembers your **Update as you type** choice, not the code.

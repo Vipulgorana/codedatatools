@@ -3,10 +3,12 @@ import { useGivenText } from './hooks';
 import { compareCells, engine, type CsvViewData } from '../../engines/csv-view';
 import { buttonClass } from '../../components/ui/variants';
 import { ChooseButton } from './ImageInput';
+import { checkFileSize } from '../../workspace/files';
+import { TextOrFile, type OpenedFile } from './TextOrFile';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
 const PAGE = 100;
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 50_000_000;
 const SAMPLE =
   'id,name,city,total\n007,Ada,London,120.50\n012,Grace,New York,9\n103,Linus,Helsinki,45';
 
@@ -18,6 +20,7 @@ export function CsvViewer({ name }: { name: string; sample: string; slug: string
   const [sort, setSort] = useState<{ column: number; down: boolean }>();
   const [page, setPage] = useState(0);
   const [fileError, setFileError] = useState('');
+  const [file, setFile] = useState<OpenedFile>();
   const source = useDeferredValue(text);
 
   const result = useMemo(() => engine(source, undefined, { progress: () => undefined }), [source]);
@@ -47,14 +50,16 @@ export function CsvViewer({ name }: { name: string; sample: string; slug: string
   const current = Math.min(page, pages - 1);
 
   async function open(files: File[]) {
-    const file = files[0];
-    if (!file) return;
-    if (file.size > MAX_BYTES) return setFileError('The file is larger than 10 MiB.');
+    const chosen = files[0];
+    if (!chosen) return;
+    const problem = checkFileSize(chosen.size, MAX_BYTES);
+    if (problem) return setFileError(problem.message);
     setFileError('');
     setSort(undefined);
     setFilter('');
     setPage(0);
-    setText(await file.text());
+    setText(await chosen.text());
+    setFile({ name: chosen.name, size: chosen.size });
   }
 
   return (
@@ -65,19 +70,20 @@ export function CsvViewer({ name }: { name: string; sample: string; slug: string
       data-status={data ? 'success' : 'invalid'}
     >
       <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
-        <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-          CSV or TSV text
-          <textarea
-            value={text}
-            rows={6}
-            spellCheck={false}
-            className="resize-y rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
-            onChange={(e) => {
-              setText(e.target.value);
-              setPage(0);
-            }}
-          />
-        </label>
+        <TextOrFile
+          label="CSV or TSV text"
+          text={text}
+          file={file}
+          onText={(next) => {
+            setText(next);
+            setFile(undefined);
+            setPage(0);
+          }}
+          onClose={() => {
+            setText('');
+            setFile(undefined);
+          }}
+        />
         <div className="flex flex-wrap items-center gap-md">
           <ChooseButton
             label="Open file"

@@ -48,7 +48,7 @@ options:
     description: Show as text (default) makes tags visible instead of active. Keep in HTML output copies them, and every link address, unchanged. The preview is the same for both.
 errorReference:
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 2 MiB.'
+    description: 'The input is larger than 2 MB.'
   - code: INPUT_TOO_COMPLEX
     description: 'The document would have more than 1,000,000 elements.'
   - code: MARKDOWN_NESTING_LIMIT
@@ -101,7 +101,7 @@ To see a finished HTML page with its own styles, use the [HTML Viewer](/html-vie
 
 | Limit | Value |
 | --- | --- |
-| Input size | `2 MiB` |
+| Input size | `2 MB` |
 | Updates as you type | Up to `256 KiB`; above that, select **Update preview** |
 | Drawn preview | Up to 50,000 elements; the HTML has no such limit |
 

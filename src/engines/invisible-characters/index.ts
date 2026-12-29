@@ -16,7 +16,7 @@ export const INVISIBLE_CODES = [
   'HIDDEN_KEPT',
   'INPUT_TOO_LARGE',
 ] as const;
-export const INVISIBLE_HARD_BYTES = 10 * 1024 * 1024;
+export const INVISIBLE_HARD_BYTES = 25_000_000;
 
 const EMOJI = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u20e3#*\d]/u;
 /** Scripts whose spelling uses the joiners, such as Persian, Hindi and Sinhala. */

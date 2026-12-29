@@ -1,11 +1,12 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, EngineContext, EngineResult } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 
-export const CSS_HARD_BYTES = 10 * 1024 * 1024;
-export const CSS_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const CSS_HARD_BYTES = 25_000_000;
+export const CSS_MAX_OUTPUT_BYTES = 200_000_000;
 export const CSS_MAX_DEPTH = 2_500;
-export const CSS_MAX_TOKENS = 1_500_000;
+export const CSS_MAX_TOKENS = 10_000_000;
 
 export type CssIndentChoice = '2' | '4' | 'tab';
 
@@ -472,7 +473,7 @@ export function formatCss(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The stylesheet is larger than the 10 MiB limit.`,
+          message: `The stylesheet is larger than the ${formatBytes(CSS_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -672,7 +673,12 @@ export function formatCss(
       return {
         ok: false,
         diagnostics: [
-          errAt(input, 0, 'OUTPUT_TOO_LARGE', `The result would be larger than 20 MiB.`),
+          errAt(
+            input,
+            0,
+            'OUTPUT_TOO_LARGE',
+            `The result would be larger than ${formatBytes(CSS_MAX_OUTPUT_BYTES)}.`,
+          ),
         ],
       };
     }
@@ -699,7 +705,7 @@ export function minifyCss(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The stylesheet is larger than the 10 MiB limit.`,
+          message: `The stylesheet is larger than the ${formatBytes(CSS_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

@@ -7,14 +7,15 @@
  * - Rejects tabs in indentation, unclosed quotes/flow brackets, custom/unsafe tags,
  *   undefined/cyclic aliases, and alias bombs deterministically with exact line/col/offset.
  */
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, EngineContext } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 
-export const YAML_HARD_BYTES = 2 * 1024 * 1024;
+export const YAML_HARD_BYTES = 10_000_000;
 export const YAML_MAX_DEPTH = 250;
-export const YAML_MAX_NODES = 100_000;
+export const YAML_MAX_NODES = 1_000_000;
 export const YAML_MAX_ALIAS_EXPANSIONS = 100;
-export const YAML_MAX_EXPANDED_NODES = 200_000;
+export const YAML_MAX_EXPANDED_NODES = 1_000_000;
 
 export type ScalarStyle = 'plain' | 'single' | 'double' | 'literal' | 'folded';
 
@@ -1759,7 +1760,7 @@ export function parseYamlDocuments(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 2 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(YAML_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

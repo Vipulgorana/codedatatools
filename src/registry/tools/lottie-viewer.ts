@@ -26,9 +26,9 @@ export default {
   lastMeaningfulModified: '2026-12-26',
   privacy: 'local',
   limits: {
-    hardBytes: 10 * 1024 * 1024,
-    softBytes: 10 * 1024 * 1024,
-    workerThresholdBytes: 10 * 1024 * 1024,
+    hardBytes: 10_000_000,
+    softBytes: 10_000_000,
+    workerThresholdBytes: 10_000_000,
     timeoutMs: 5000,
   },
   engine: { module: 'lottie-read', worker: 'never' },

@@ -281,7 +281,7 @@ test.describe('input handling', () => {
   }) => {
     await open(page, '?debounce=50&soft=40');
     await setInput(page, 'x'.repeat(100));
-    await expect(page.getByText(/too large to update as you type/)).toBeVisible();
+    await expect(page.getByText(/to update the result/)).toBeVisible();
     await btn(page, /Process/).click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   });

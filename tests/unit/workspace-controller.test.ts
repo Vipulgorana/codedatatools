@@ -206,6 +206,30 @@ describe('workspace state machine', () => {
     expect(s().autoSuspended).toBe(true);
     controller.process(); // manual still works
     expect(runner.runs).toHaveLength(1);
+    expect(s().autoSuspended).toBe(false);
+  });
+
+  it('processes a large text once when it is opened or pasted, or when a setting changes', () => {
+    const { controller, runner, timers, type, s } = setup();
+    type('a'.repeat(1001));
+    controller.edit({ length: 1001, loaded: true });
+    expect(s().autoSuspended).toBe(false);
+    timers.advance(300);
+    expect(runner.runs).toHaveLength(1);
+    controller.setOptions({ escape: true });
+    timers.advance(300);
+    expect(runner.runs).toHaveLength(2);
+    type('b'.repeat(1001));
+    timers.advance(1000);
+    expect(runner.runs).toHaveLength(2);
+  });
+
+  it('starts nothing for an opened text while updating by itself is off', () => {
+    const { controller, runner, timers, type } = setup({ auto: false });
+    type('a'.repeat(1001));
+    controller.edit({ length: 1001, loaded: true });
+    timers.advance(1000);
+    expect(runner.runs).toHaveLength(0);
   });
 
   it('toggling auto on schedules a pending run; off cancels the timer', () => {

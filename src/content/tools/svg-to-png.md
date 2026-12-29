@@ -84,11 +84,11 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character pair, usually after a wrong cut.'
   - code: INPUT_TOO_LARGE
-    description: 'The file is larger than 5 MiB.'
+    description: 'The file is larger than 5 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 nodes, or its entities expand to more than 1 MiB of text.'
+    description: 'The file has more than 500,000 nodes, or its entities expand to more than 1 MB of text.'
 faq:
   - question: Which PNG size should I choose?
     answer: 'Take the size in CSS pixels at which the image will be shown and double it for sharp screens. An image shown at 200 pixels wide needs a PNG of 400 pixels. For print, multiply the width in inches by 300.'
@@ -128,7 +128,7 @@ A drawing keeps its proportions. If it is square and you need 1200 × 630, chang
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
+| Input size | `5 MB` |
 | Updates as you type | `512 KiB` |
 | Longest side of the PNG | `8,192 pixels` |
 | Pixels in total | `16,777,216` (4,096 × 4,096) |

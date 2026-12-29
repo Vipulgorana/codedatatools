@@ -30,9 +30,9 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The text is larger than 5 MiB. Encoding can make it 3 times longer.'
+    description: 'The text is larger than 50 MB. Encoding can make it 3 times longer.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: URL_FORM_SPACE_COMPONENT_ONLY
     description: 'Info. A plus sign for a space works only in Component mode. In a full URL, spaces become %20.'
 faq:
@@ -77,9 +77,8 @@ To check what a server will read, use the [URL Decoder](/url-decoder).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
-| Result | `20 MiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
+| Result | `200 MB` |
 
 Encoding happens in your browser. The address is not requested and is not sent to our servers.

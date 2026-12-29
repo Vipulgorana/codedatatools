@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste JSON into Input JSON, or upload a .json file.
   - Name the root element and the list items, and choose the XML declaration and whether @ keys become attributes.
-  - The XML appears on the right. A document above 512 KiB is converted when you select Convert to XML.
+  - The XML appears on the right.
   - Read any notice about renamed keys, then copy or download the XML.
 examples:
   - title: Text that needs escaping, and a list
@@ -42,13 +42,13 @@ errorReference:
   - code: JSON_DUPLICATE_KEY
     description: 'Warning. A key repeats in one object, so the element appears twice, in the same order.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 2,000,000 values.'
+    description: 'The input has more than 5,000,000 values.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character (an unpaired surrogate).'
   - code: INPUT_INVALID_UTF8
@@ -117,10 +117,9 @@ To check a finished document, use the [XML Validator](/xml-validator). For the o
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Generated XML | `20 MiB` |
+| Generated XML | `200 MB` |
 
 The XML is produced in your browser. Neither the JSON nor the result is sent to our servers.

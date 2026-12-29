@@ -25,10 +25,10 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 10 * 1024 * 1024,
-    softBytes: 1024 * 1024,
+    hardBytes: 50_000_000,
+    softBytes: 5_000_000,
     workerThresholdBytes: 64 * 1024,
-    timeoutMs: 30000,
+    timeoutMs: 120_000,
   },
   engine: { module: 'csv-to-sql', worker: 'threshold' },
   seo: {

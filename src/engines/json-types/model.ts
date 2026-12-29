@@ -115,7 +115,7 @@ export type ModelResult =
   { ok: true; model: Model; diagnostics: Diagnostic[] } | { ok: false; result: EngineResult };
 
 export function readModel(input: string, options: TypesOptions, ctx: EngineContext): ModelResult {
-  const parsed = parseDocuments(input, { maxDepth: 500, maxNodes: 300_000 }, ctx);
+  const parsed = parseDocuments(input, { maxDepth: 500, maxNodes: 5_000_000 }, ctx);
   if (!parsed.ok) return { ok: false, result: parsed };
   const shapes: Shape[] = [];
   const names = new Set<string>();

@@ -148,7 +148,7 @@ An edit makes the input dirty. A manual action or debounce starts processing. A 
 
 The runner creates a per-engine worker on demand. `exposeEngine` handles `run` requests and returns `progress`, `result` or `error` messages with the request’s run ID. Successful workers can be reused. Cancellation, superseding an active worker run, crashes and timeouts terminate the worker. Inline execution is synchronous. Inputs above the threshold use a worker, as do smaller inputs when only a worker binding is supplied.
 
-`src/workspace/limits.ts` owns the provisional defaults from ADR-036. The hard input limit is 20 MiB, automatic processing pauses above 1 MiB, the inline/worker threshold is 256 KiB and the worker timeout is 30 s. Debounce is 300 ms and syntax highlighting has a separate cap of 1,000,000 UTF-16 units. T2.4 benchmarks the first real engine before setting its limits.
+`src/workspace/limits.ts` owns the provisional defaults from ADR-036. The defaults are 20 MB of input, no update while typing above 1 MB, an inline/worker threshold of 256 KiB and a worker timeout of 30 s; most text tools set 25 or 50 MB and 120 s in the registry (ADR-120). Opening, pasting and changing a setting start a run at any size. Debounce is 300 ms, colors and undo stop at 50,000,000 UTF-16 units and a result is shown up to 100,000,000. T2.4 benchmarks the first real engine before setting its limits.
 
 ### 5.5 Editors
 `CodeEditor.tsx` creates a CodeMirror 6 view inside an open shadow root so its styles use constructable stylesheets under `style-src 'self'` (ADR-036). It supports plain text or JSON, line numbers, wrap, selectable read-only output and diagnostic navigation. Find and replace loads on first use, and sections fold by indentation (ADR-070). Tab moves focus between controls. `check:build` follows imports from discovery HTML to guard against editor code loading on those routes.
@@ -209,4 +209,4 @@ Conclusion: no backend, database, plugin framework or event bus is needed at any
 ## 12. Explicitly rejected / deferred
 A service worker was on this list until ADR-104. Microservices, server functions, database, CMS, i18n routing, IndexedDB, global state libraries, CSS-in-JS, component libraries (Radix/shadcn) — rejected for v1 as unnecessary weight; revisit with an ADR if a concrete need appears. Headless accessible primitives may be reconsidered for the command palette if the custom implementation fails manual a11y testing.
 
-The minifier gets its limits from its registry entry. Results above the 1 MiB preview limit remain available for export. Worker disposal, editor remount and controller cleanup release the previous session on explicit Reset.
+The minifier gets its limits from its registry entry. Results above the preview limit are shown in part and remain available for export. Worker disposal, editor remount and controller cleanup release the previous session on explicit Reset.

@@ -6,7 +6,14 @@
  * (ADR-036.) User text lives only in the CodeMirror document — never persisted or sent anywhere.
  */
 import { syntaxHighlighting } from '@codemirror/language';
-import { Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
+import {
+  Annotation,
+  Compartment,
+  EditorState,
+  Prec,
+  Transaction,
+  type Extension,
+} from '@codemirror/state';
 import {
   EditorView,
   drawSelection,
@@ -33,6 +40,9 @@ import { getLanguageExtension, type EditorLanguage } from './editor-languages';
 import { folding } from './editor-folding';
 import { setMarks, textMarks, type TextMark } from './editor-marks';
 import { cdtHighlight, cdtTheme } from './editor-theme';
+
+/** The whole text was replaced, for example by a file. */
+const loadedText = Annotation.define<boolean>();
 
 export interface EditorHandle {
   /** Document text exactly as the engine receives it (line breaks normalised to "\n"). */
@@ -64,7 +74,8 @@ export interface CodeEditorProps {
   highlightMaxChars: number;
   /** Read-only editors: the text to show (controlled from outside). */
   value?: string;
-  onChange?: (info: { length: number }) => void;
+  /** `loaded`: opened or pasted, not typed. */
+  onChange?: (info: { length: number; loaded: boolean }) => void;
   onCursor?: (pos: { line: number; column: number }) => void;
   onHistory?: (h: { canUndo: boolean; canRedo: boolean }) => void;
   onSubmit?: () => void;
@@ -148,7 +159,15 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
       EditorView.updateListener.of((update) => {
         const cb = callbacks.current;
         if (update.docChanged) {
-          cb.onChange?.({ length: update.state.doc.length });
+          cb.onChange?.({
+            length: update.state.doc.length,
+            loaded: update.transactions.some(
+              (tr) =>
+                tr.annotation(loadedText) ||
+                tr.isUserEvent('input.paste') ||
+                tr.isUserEvent('input.drop'),
+            ),
+          });
           const tooBig = update.state.doc.length > init.highlightMaxChars;
           if (tooBig !== degraded.current) {
             degraded.current = tooBig;
@@ -285,7 +304,8 @@ export function CodeEditor({ ref, ...props }: CodeEditorProps) {
           changes: { from: 0, to: view.state.doc.length, insert: text },
           selection: { anchor: 0 },
           scrollIntoView: true,
-          annotations: isolateHistory.of('full'), // never merged into the previous typing group
+          // Never merged into the previous typing group.
+          annotations: [isolateHistory.of('full'), loadedText.of(true)],
         });
       },
       applyEdits(edits) {

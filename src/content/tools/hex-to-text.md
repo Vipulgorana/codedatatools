@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Paste hex into Hex or text, upload a text file, or click Sample.
   - Keep Direction on Hex to text, or choose Text to hex for the reverse.
-  - Read the text next to the bytes. Input above 512 KiB waits for the Convert button.
+  - Read the text next to the bytes.
   - Copy or download the result.
 examples:
   - title: Hex bytes separated by spaces
@@ -30,7 +30,7 @@ options:
   - name: Invalid bytes
     description: Reports the first invalid byte as an error, or continues and marks invalid bytes with �.
   - name: Update as you type
-    description: Edits up to 512 KiB are converted as you type.
+    description: Edits up to 2 MB are converted as you type.
 errorReference:
   - code: BYTES_INVALID_DIGIT
     description: 'A character is not 0 to 9, A to F, a separator or a prefix.'
@@ -45,7 +45,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The hex result would be larger than 20 MiB.'
+    description: 'The hex result would be larger than 200 MB.'
 faq:
   - question: What is the difference between hex to text and hex to ASCII?
     answer: For the bytes 00 to 7F there is none, because UTF-8 and ASCII are the same there. ASCII has no meaning for higher bytes, and this tool reads them as UTF-8.
@@ -111,4 +111,4 @@ Two strings look the same but don't match? Convert both to hex. A no-break space
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 
-The input can be up to `10 MiB`, and the hex you get from a text up to `20 MiB`. Anything above `128 KiB` is converted in the background, where you can cancel it and where it stops after `30 s`. Nothing you paste is sent to our servers.
+The input can be up to `25 MB`, and the hex you get from a text up to `200 MB`. Anything above `128 KiB` is converted in the background, where you can cancel it and where it stops after `2 min`. Nothing you paste is sent to our servers.

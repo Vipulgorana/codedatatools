@@ -58,7 +58,7 @@ errorReference:
   - code: SQL_TABLE_TOO_WIDE
     description: 'Warning. The columns may not fit into one row of the database.'
   - code: INPUT_TOO_LARGE
-    description: 'The CSV is larger than 10 MiB.'
+    description: 'The CSV is larger than 50 MB or has more than 5,000,000 rows.'
   - code: OUTPUT_TOO_LARGE
     description: 'The SQL would be too large.'
 faq:
@@ -69,7 +69,7 @@ faq:
   - question: 'Which versions was it run on?'
     answer: 'PostgreSQL 17, MySQL 8.4, MariaDB 11, SQL Server 2022 and SQLite.'
   - question: 'How large can the file be?'
-    answer: '10 MiB. For more, the import command of the database is faster.'
+    answer: '50 MB. For more, the import command of the database is faster.'
 relatedGuideIds: [csv-too-large-for-excel]
 review:
   status: approved
@@ -91,8 +91,7 @@ Whole numbers, decimals, true and false, dates, date with time, and text. A colu
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `1 MiB` |
-| Output preview | Up to `1 MiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
 The file is converted in your browser and not sent to our servers or to any database.

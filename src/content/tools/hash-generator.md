@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste text into Text or file, or upload any file.
   - Pick the Algorithm that your checksum was published with.
-  - The hash is there as soon as the text is. For a file above 512 KiB, select Generate hash.
+  - The hash is there as soon as the text is.
   - Compare the result with the published value, or copy it.
 examples:
   - title: The text "abc"
@@ -40,7 +40,7 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The text or file is larger than 10 MiB.'
+    description: 'The text or file is larger than 50 MB.'
 faq:
   - question: Can a hash be reversed?
     answer: 'Not by calculation. Short or common inputs can still be found by hashing guesses until one matches, so a hashed phone number or password is not hidden.'
@@ -89,7 +89,7 @@ For a Subresource Integrity attribute, choose SHA-384 and Base64, then write `sh
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
 An empty file can be hashed, but an empty text box cannot. The hash is computed in your browser, and neither the text, the file nor the key is sent to our servers. Your browser remembers the algorithm and the formats, but not the key.

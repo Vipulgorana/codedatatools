@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste markup into Input HTML, or upload an .html file.
   - Choose the indentation, and set Wrap attributes at if you want long tags split.
-  - Look at the indented markup. A page above 512 KiB is formatted when you select Format HTML.
+  - Look at the indented markup.
   - Read any warnings about tags, then copy or download.
 examples:
   - title: A navigation list
@@ -32,13 +32,13 @@ errorReference:
   - code: HTML_EMPTY_INPUT
     description: 'There is nothing here except spaces or line breaks.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 1,000 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The page has more than 500,000 tags and pieces of text.'
+    description: 'The page has more than 5,000,000 tags and pieces of text.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: HTML_UNCLOSED_COMMENT
     description: 'Warning. An HTML comment is missing its closing "-->".'
   - code: HTML_UNCLOSED_RAW_ELEMENT
@@ -83,10 +83,9 @@ To see the result as a page, open it in the [HTML Viewer](/html-viewer).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `1,000` levels |
-| Nodes | `500,000` |
+| Nodes | `5,000,000` |
 
 Markup is formatted in your browser and is not sent to our servers. Scripts inside it are not executed, and linked files are not loaded.

@@ -172,8 +172,8 @@ There are pages for one kind of chart with a few more settings: [bar graphs](/ba
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `20 MB` |
+| Updates as you type | Up to `1 MB` |
 | Rows | `100,000`, and `200` for bars |
 | Columns in one chart | `8` |
 | Largest PNG | 3,840 × 2,160 in the wide shape |

@@ -4,7 +4,7 @@ import { JSON_LINES_CODE, parseDocuments } from '../json-shared/lines';
 import { JSON_SYNTAX_ERROR_CODES, JSON_WARNING_CODES } from '../json-shared/scan';
 
 export const VIEWER_MAX_DEPTH = 2_500;
-export const VIEWER_MAX_NODES = 500_000;
+export const VIEWER_MAX_NODES = 5_000_000;
 
 export const JSON_VIEWER_ERROR_CODES = [
   ...JSON_SYNTAX_ERROR_CODES,

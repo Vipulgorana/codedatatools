@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste rows into Input CSV, or upload a .csv, .tsv or UTF-8 .txt file.
   - Leave Delimiter on Auto-detect, or choose it yourself.
-  - Check the first objects on the right. A file above 512 KiB is converted when you select Convert to JSON.
+  - Check the first objects on the right.
   - Read the warnings above the result, then copy or download the JSON.
 examples:
   - title: A customer export
@@ -70,9 +70,9 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 50 MB.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The JSON would be larger than 20 MiB. Header names repeat in every object, so try Compact or Arrays.'
+    description: 'The JSON would be larger than 200 MB. Header names repeat in every object, so try Compact or Arrays.'
 faq:
   - question: Why did one of my numbers stay a string?
     answer: 'It has a leading zero or plus sign, more than 15 digits, an exponent such as 1e5, or a decimal comma. Spaces around a number also keep it a string.'
@@ -114,10 +114,9 @@ The reverse direction is [JSON to CSV](/json-to-csv).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 | Columns | `5,000` |
-| Generated JSON | `20 MiB` |
+| Generated JSON | `200 MB` |
 
 Blank lines are skipped. Rows are parsed by your browser and are not sent to our servers. Spreadsheet exports often hold names and addresses, so share the output with the same care as the file.

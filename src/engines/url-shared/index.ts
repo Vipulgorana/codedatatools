@@ -1,11 +1,12 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, EngineContext, EngineResult } from '../../workspace/contracts';
 import { firstInvalidUtf8Offset } from '../../workspace/files';
 import { firstLoneSurrogateOffset, utf8ByteLength } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 
-export const URL_ENCODE_HARD_BYTES = 5 * 1024 * 1024;
-export const URL_DECODE_HARD_BYTES = 20 * 1024 * 1024;
-export const URL_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const URL_ENCODE_HARD_BYTES = 50_000_000;
+export const URL_DECODE_HARD_BYTES = 50_000_000;
+export const URL_MAX_OUTPUT_BYTES = 200_000_000;
 
 export type UrlEncodeMode = 'component' | 'full';
 
@@ -50,7 +51,7 @@ export function encodeUrlText(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 5 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(URL_ENCODE_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,
@@ -110,7 +111,7 @@ export function encodeUrlText(
           0,
           'error',
           'OUTPUT_TOO_LARGE',
-          `The result would be larger than ${URL_MAX_OUTPUT_BYTES / 2 ** 20} MiB.`,
+          `The result would be larger than ${formatBytes(URL_MAX_OUTPUT_BYTES)}.`,
         ),
       ],
     };
@@ -136,7 +137,7 @@ export function decodeUrlText(
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 20 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(URL_DECODE_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

@@ -32,7 +32,7 @@ errorReference:
   - code: LOTTIE_ZIPPED
     description: "A .lottie file is a packed folder. Download the animation as Lottie JSON instead."
   - code: LOTTIE_TOO_LARGE
-    description: "The file is larger than 10 MiB."
+    description: "The file is larger than 10 MB."
   - code: LOTTIE_BAD_JSON
     description: "The text is not valid JSON, often because it was cut off."
   - code: LOTTIE_NOT_ANIMATION
@@ -84,7 +84,7 @@ Two things are left out here on purpose. Expressions are small programs inside t
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
+| Input size | `10 MB` |
 | Layers | `20,000` |
 | Longest side of a PNG | `8,000 px` |
 

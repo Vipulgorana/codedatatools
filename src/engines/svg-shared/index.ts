@@ -9,7 +9,7 @@ import { utf8ByteLength } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 import { parseXmlDocument, type XmlElement } from '../xml-shared/parser';
 
-export const SVG_HARD_BYTES = 5 * 1024 * 1024;
+export const SVG_HARD_BYTES = 5_000_000;
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 
@@ -404,7 +404,11 @@ export function readSvg(rawInput: string, ctx?: EngineContext): ReadSvgResult {
   }
   const source = applyEdits(input, edits);
 
-  const parsed = parseXmlDocument(source, { hardBytes: SVG_HARD_BYTES * 2 }, ctx);
+  const parsed = parseXmlDocument(
+    source,
+    { hardBytes: SVG_HARD_BYTES * 2, maxNodes: 500_000 },
+    ctx,
+  );
   if (!parsed.ok)
     return {
       ok: false,

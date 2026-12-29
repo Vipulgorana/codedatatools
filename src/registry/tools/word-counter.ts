@@ -23,10 +23,10 @@ export default {
   lastMeaningfulModified: '2026-12-24',
   privacy: 'local',
   limits: {
-    hardBytes: 10 * 1024 * 1024,
-    softBytes: 512 * 1024,
+    hardBytes: 25_000_000,
+    softBytes: 2_000_000,
     workerThresholdBytes: 128 * 1024,
-    timeoutMs: 30000,
+    timeoutMs: 120_000,
   },
   engine: { module: 'word-count', worker: 'threshold' },
   seo: {

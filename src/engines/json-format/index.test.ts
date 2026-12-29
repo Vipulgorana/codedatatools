@@ -132,20 +132,25 @@ it('enforces formatter nesting limit before exponential indentation expansion', 
   });
 });
 
-it('rejects compact expanding JSON when formatted output exceeds 20 MiB before excessive allocation', () => {
-  // 2,300 nested arrays with 4-space indent requires ~21 MiB of whitespace alone.
-  const nested = '['.repeat(2300) + '0' + ']'.repeat(2300);
+it('rejects compact expanding JSON when formatted output exceeds 200 MB before excessive allocation', () => {
+  // Each of the 41,000 zeros sits 1,250 levels deep, behind 5,000 spaces.
+  const nested = '['.repeat(1250) + '0,'.repeat(41_000) + '0' + ']'.repeat(1250);
   const deepExpand = engine(nested, { indent: '4' });
   expect(deepExpand.ok).toBe(false);
   expect(deepExpand.diagnostics[0]?.code).toBe('OUTPUT_TOO_LARGE');
 
-  // Compact array of single digits expands ~2.5×: 8.2 MiB compact exceeds 20 MiB formatted output.
-  const manyNumbers = '[' + '1,'.repeat(4_300_000) + '1]';
+  // A result of 50 million pieces still fits into one text.
+  expect(engine('[' + '1,'.repeat(20_000_000) + '1]', { indent: '2' }).output?.length).toBe(
+    20_000_001 * 5 + 2,
+  );
+
+  // A flat array of single digits grows 2.5 times: from 82 MB to more than 200 MB.
+  const manyNumbers = '[' + '1,'.repeat(41_000_000) + '1]';
   const flatExpand = engine(manyNumbers, { indent: '2' });
   expect(flatExpand.ok).toBe(false);
   expect(flatExpand.diagnostics[0]?.code).toBe('OUTPUT_TOO_LARGE');
-  expect(FORMAT_MAX_OUTPUT_BYTES).toBe(20 * 1024 * 1024);
-});
+  expect(FORMAT_MAX_OUTPUT_BYTES).toBe(200_000_000);
+}, 60_000);
 
 it('satisfies nested property invariants (idempotence, minify round-trip, JSON.parse equality, UTF-8 length)', () => {
   let seed = 9001;

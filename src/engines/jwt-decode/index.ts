@@ -6,7 +6,7 @@ import { decodeBase64Strict } from '../base64-shared';
 
 export const JWT_HARD_BYTES = 512 * 1024;
 export const JWT_MAX_JSON_DEPTH = 500;
-export const JWT_MAX_OUTPUT_BYTES = 2 * 1024 * 1024;
+export const JWT_MAX_OUTPUT_BYTES = 2_000_000;
 
 export interface JwtDecodeOptions {
   /** Unix epoch seconds used to compute human expiry delta cleanly and deterministically. */

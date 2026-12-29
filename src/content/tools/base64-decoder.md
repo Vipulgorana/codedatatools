@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the value into Input Base64, or upload a .b64 or .txt file.
   - For a value wrapped over several lines, turn on Ignore whitespace.
-  - Read the text as it appears. Input above 512 KiB waits until you select Decode Base64.
+  - Read the text as it appears.
   - Copy the text, or download the bytes.
 examples:
   - title: A small JSON value
@@ -48,7 +48,7 @@ errorReference:
   - code: BASE64_BINARY_OUTPUT
     description: 'Info. The result is a file and not text, so there is no preview. Use Download to save it.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
 faq:
   - question: Is Base64 encryption?
     answer: 'No. It has no key. A password in an HTTP Basic header is readable by anyone who sees the header.'
@@ -90,8 +90,7 @@ For a three-part token, use the [JWT Decoder](/jwt-decoder). To make Base64 from
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
 The value is decoded in your browser and is not sent to our servers. Decoded bytes are never run or shown as a page.

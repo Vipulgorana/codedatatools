@@ -41,7 +41,7 @@ errorReference:
   - code: XLSX_NO_CELLS
     description: "There are no filled cells."
   - code: INPUT_TOO_LARGE
-    description: "The file is larger than 10 MiB."
+    description: "The file is larger than 25 MB."
   - code: OUTPUT_TOO_LARGE
     description: "The sheet is too large for the browser."
 faq:
@@ -68,6 +68,6 @@ review:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
+| Input size | `25 MB` |
 
 Everything happens in your browser. Nothing you paste or drop is sent to our servers.

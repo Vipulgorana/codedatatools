@@ -20,7 +20,7 @@ export interface HashOptions {
   binaryBytes?: Uint8Array;
 }
 
-export const HASH_HARD_BYTES = 10 * 1024 * 1024;
+export const HASH_HARD_BYTES = 50_000_000;
 
 export const HASH_ERROR_CODES = [
   'INPUT_INVALID_UNICODE',

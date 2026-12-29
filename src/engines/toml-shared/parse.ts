@@ -45,7 +45,7 @@ class TomlError extends Error {
 }
 
 const MAX_DEPTH = 100;
-const MAX_VALUES = 500_000;
+const MAX_VALUES = 5_000_000;
 const INT64_MAX = 2n ** 63n - 1n;
 
 const DATE_TIME =

@@ -34,7 +34,7 @@ export interface JsonSchemaOptions {
 
 /** Checking is recursive; 500 levels already exhausted the stack before the code was optimized. */
 export const SCHEMA_MAX_DEPTH = 200;
-export const SCHEMA_MAX_NODES = 1_000_000;
+export const SCHEMA_MAX_NODES = 5_000_000;
 export const SCHEMA_MAX_ERRORS = 200;
 /** Errors kept for one option of anyOf or oneOf. */
 const MAX_OPTION_ERRORS = 5;

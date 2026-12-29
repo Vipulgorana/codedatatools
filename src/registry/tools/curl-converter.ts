@@ -25,9 +25,9 @@ export default {
   lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
-    hardBytes: 1024 * 1024,
+    hardBytes: 1_000_000,
     softBytes: 512 * 1024,
-    workerThresholdBytes: 1024 * 1024,
+    workerThresholdBytes: 1_000_000,
     timeoutMs: 10000,
   },
   engine: { module: 'curl-convert', worker: 'threshold' },

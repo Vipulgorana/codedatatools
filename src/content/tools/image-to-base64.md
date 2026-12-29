@@ -11,7 +11,7 @@ definition: |-
 steps:
   - Upload or drop an image, paste SVG code into Input image or SVG code, or click Sample.
   - Pick a format under Output as. Data URI is the default.
-  - The code appears next to the preview. An image above 512 KiB is converted when you select Convert to Base64.
+  - The code appears next to the preview.
   - Copy the result, or download it as a text file.
 examples:
   - title: A small SVG icon
@@ -24,14 +24,14 @@ options:
   - name: Output as
     description: Data URI, Base64 only, HTML <img> tag or CSS background. The image data is the same in all four.
   - name: Update as you type
-    description: A file is converted as soon as it is loaded, up to 512 KiB.
+    description: A file is converted as soon as it is loaded.
 errorReference:
   - code: IMAGE_NOT_RECOGNIZED
     description: 'The file is not a PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG image, or the pasted text is not SVG code.'
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character, often because it was cut in the middle of an emoji.'
   - code: INPUT_TOO_LARGE
-    description: 'The image is larger than 10 MiB.'
+    description: 'The image is larger than 25 MB.'
 faq:
   - question: How much larger does an image become?
     answer: About a third. Base64 writes every 3 bytes as 4 characters, and the data URI adds a short prefix. The status bar shows the exact difference for your file.
@@ -66,4 +66,4 @@ For an API field, choose **Base64 only**. The other three formats add text aroun
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 
-Images can be up to `10 MiB`. Above `128 KiB` the work runs in the background, where you can cancel it and where it stops after `30 s`. A result above `512 KiB` is too long to display, but you can still copy or download it, and images above 50 million pixels are converted without a preview. The image is not sent to our servers.
+Images can be up to `25 MB`. Above `128 KiB` the work runs in the background, where you can cancel it and where it stops after `2 min`. Images above 50 million pixels are converted without a preview. The image is not sent to our servers.

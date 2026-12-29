@@ -1,3 +1,4 @@
+import { formatBytes } from '../../workspace/format';
 import type { Engine, EngineResult } from '../../workspace/contracts';
 
 export const BASE64_PDF_CODES = [
@@ -7,7 +8,7 @@ export const BASE64_PDF_CODES = [
   'B64PDF_NOT_PDF',
 ] as const;
 type Code = (typeof BASE64_PDF_CODES)[number];
-export const MAX_CHARS = 14 * 1024 * 1024;
+export const MAX_CHARS = 25_000_000;
 
 export interface Base64PdfData {
   bytes: Uint8Array<ArrayBuffer>;
@@ -21,7 +22,8 @@ export const engine: Engine = (input): EngineResult => {
     diagnostics: [{ severity: 'error', code, message, line: 1, column: 1, offset: 0 }],
   });
   if (input.trim() === '') return fail('B64PDF_EMPTY_INPUT', 'Paste the Base64 text of a PDF.');
-  if (input.length > MAX_CHARS) return fail('B64PDF_TOO_LARGE', 'The text is larger than 14 MiB.');
+  if (input.length > MAX_CHARS)
+    return fail('B64PDF_TOO_LARGE', `The text is larger than ${formatBytes(MAX_CHARS)}.`);
   const clean = input
     .trim()
     .replace(/^data:[^,]*,/, '')

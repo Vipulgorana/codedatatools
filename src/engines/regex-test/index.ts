@@ -7,7 +7,7 @@
  *    (ReDoS) hits the hard worker termination timeout without freezing the UI thread.
  *  - Uses `new RegExp(pattern, flags)` directly — never `eval` or `new Function`.
  *  - Caps pattern length (8 KiB), test text input (512 KiB), returned match count
- *    (1,000), total captured text (2 Mi characters) and replacement preview size (2 MiB).
+ *    (1,000), total captured text (2 million characters) and replacement preview size (2 MB).
  *  - Returns named capture groups as an ordered entry list rather than a dynamic
  *    plain object so `(?<__proto__>...)` never triggers prototype key hazards.
  */
@@ -20,9 +20,9 @@ export const REGEX_SOFT_BYTES = 64 * 1024;
 export const REGEX_TIMEOUT_MS = 2500;
 export const REGEX_PATTERN_MAX_CHARS = 8192;
 export const REGEX_MAX_MATCHES = 1000;
-export const REGEX_MAX_OUTPUT_BYTES = 2 * 1024 * 1024;
+export const REGEX_MAX_OUTPUT_BYTES = 2_000_000;
 /** Captured text returned across all matches; overlapping captures can repeat the input per match. */
-export const REGEX_MAX_CAPTURE_CHARS = 2 * 1024 * 1024;
+export const REGEX_MAX_CAPTURE_CHARS = 2_000_000;
 
 const CANONICAL_FLAG_ORDER = ['g', 'i', 'm', 's', 'u', 'v', 'y'] as const;
 export type SupportedRegexFlag = (typeof CANONICAL_FLAG_ORDER)[number];
@@ -290,7 +290,7 @@ export function runRegexTest(
   const captureLimit: Diagnostic = {
     severity: 'warning',
     code: 'REGEX_CAPTURE_LIMIT',
-    message: `Showing the first ${matches.length.toLocaleString('en-US')} matches: the captured text exceeds the 2 MiB limit. Narrow your capture groups or shorten the test text.`,
+    message: `Showing the first ${matches.length.toLocaleString('en-US')} matches: the captured text exceeds the 2 MB limit. Narrow your capture groups or shorten the test text.`,
     line: 1,
     column: 1,
     offset: 0,
@@ -303,7 +303,7 @@ export function runRegexTest(
           ...captureLimit,
           severity: 'error',
           message:
-            'The first match captures more than 2 MiB of text. Narrow your capture groups or shorten the test text.',
+            'The first match captures more than 2 MB of text. Narrow your capture groups or shorten the test text.',
         },
       ],
     };
@@ -335,7 +335,7 @@ export function runRegexTest(
       diagnostics.push({
         severity: 'warning',
         code: 'REGEX_OUTPUT_TOO_LARGE',
-        message: 'Replacement preview exceeded the 2 MiB output limit and was omitted.',
+        message: 'Replacement preview exceeded the 2 MB output limit and was omitted.',
         line: 1,
         column: 1,
         offset: 0,

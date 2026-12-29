@@ -86,6 +86,6 @@ review:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
+| Input size | `25 MB` |
 
 Everything happens in your browser. Nothing you paste or drop is sent to our servers.

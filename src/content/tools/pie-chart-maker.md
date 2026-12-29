@@ -132,8 +132,8 @@ A pie also needs parts of one whole. Answers where people could tick several box
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `20 MB` |
+| Updates as you type | Up to `1 MB` |
 | Slices | `8`, including "Other" |
 | Lines in the list | `100,000` |
 

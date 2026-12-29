@@ -190,16 +190,16 @@ test('all six XML and SQL tools work under strict CSP with Limits and privacy an
     ).toEqual([]);
   }
 
-  // Verify oversized upload (>10 MiB) triggers clean resource-limit rejection on representative tool
+  // Verify oversized upload (> 25 MB) triggers clean resource-limit rejection on representative tool
   await page.goto('/xml-formatter');
   const ws = page.locator('[data-workspace]');
-  const oversized = Buffer.alloc(10 * 1024 * 1024 + 64, 0x20);
+  const oversized = Buffer.alloc(25_100_000, 0x20);
   await page.locator('input[type=file]').setInputFiles({
     name: 'huge.xml',
     mimeType: 'application/xml',
     buffer: oversized,
   });
-  await expect(ws).toContainText('limit');
+  await expect(ws).toContainText('takes files up to 25 MB');
   if (SHOTS && info.project.name === 'chromium') {
     await page.screenshot({
       path: 'playwright-report/prompt-14/xml-formatter/desktop-light-limit.png',

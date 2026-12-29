@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the JSON into Input JSON, or upload a .json file.
   - Choose 2 spaces, 4 spaces or Tab. On a phone this is under Settings.
-  - The indented JSON appears on the right. A file above 512 KiB is formatted when you select Format JSON.
+  - The indented JSON appears on the right.
   - Copy the result, or download it. An uploaded user.json is saved as user.formatted.json.
 examples:
   - title: Read an API error response
@@ -67,13 +67,13 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. The message names the first wrong byte. Save the file as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB. Split it into smaller files first.'
+    description: 'The input is larger than 50 MB. Split it into smaller files first.'
   - code: INPUT_TOO_DEEP
     description: 'The input is nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
     description: 'With Sort keys on, a document can have at most 2,000,000 values.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB. Tabs need less room than spaces, or you can split the file first.'
+    description: 'The result would be larger than 200 MB. Tabs need less room than spaces, or you can split the file first.'
 faq:
   - question: Is formatting the same as validating?
     answer: 'Formatting includes a syntax check, because broken JSON cannot be indented reliably. If you only want to know whether a document is valid, the JSON Validator also counts the objects, keys and values in it.'
@@ -135,12 +135,11 @@ Here the string ends after `5`. Write the inner quote as `\"`:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB`. Copy and Download still give you everything |
-| Formatted size | `20 MiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
+| Formatted size | `200 MB` |
 | Nesting | `2,500` levels |
 
-Above `128 KiB`, formatting moves to a background thread with a **Cancel** button and a limit of `30 s`. Above one million characters, syntax colors and undo are off.
+Above `128 KiB`, formatting moves to a background thread with a **Cancel** button and a limit of `2 min`.
 
 Responses often contain tokens or personal data. The text is formatted in your browser, is not sent to our servers and is gone when you close the page, but it stays in your clipboard after you copy it.

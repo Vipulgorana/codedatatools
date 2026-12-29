@@ -7,6 +7,8 @@ test('benchmark JSON Formatter across limits, nesting, output expansion and Unic
   test.skip(info.project.name !== 'chromium', 'Chromium CDP measurement');
   test.setTimeout(240_000);
   await page.goto('/json-formatter');
+  // An opened file is processed at once, so the measurement starts it with the button instead.
+  await page.getByLabel('Update as you type').uncheck();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -85,8 +87,8 @@ test('benchmark JSON Formatter across limits, nesting, output expansion and Unic
   await expect(page.getByRole('alert')).toContainText('2,500');
   console.log('FORMATTER_DEEP_GUARD', JSON.stringify(deepRes));
 
-  // 3. Output expansion guard (> 20 MiB formatted output stopped pre-allocation)
-  const expanding = '[' + '1,'.repeat(4_300_000) + '1]';
+  // 3. Output expansion guard (> 200 MB formatted output stopped pre-allocation)
+  const expanding = '['.repeat(1250) + '0,'.repeat(90_000) + '0' + ']'.repeat(1250);
   await page.locator('input[type=file]').setInputFiles({
     name: 'expand.json',
     mimeType: 'application/json',
@@ -95,7 +97,7 @@ test('benchmark JSON Formatter across limits, nesting, output expansion and Unic
   await expect(ws).toHaveAttribute('data-status', 'dirty', { timeout: 20_000 });
   const expandRes = await measureProcess();
   await expect(ws).toHaveAttribute('data-status', 'invalid');
-  await expect(page.getByRole('alert')).toContainText('20.0 MiB');
+  await expect(page.getByRole('alert')).toContainText('200 MB');
   console.log('FORMATTER_EXPAND_GUARD', JSON.stringify(expandRes));
 
   // 4. Unicode-heavy 4-byte emoji payload (~1 MiB)

@@ -13,7 +13,7 @@ import {
 } from '../chart-shared/theme';
 import { STOP_WORDS } from './stop-words';
 
-export const CLOUD_HARD_BYTES = 5 * 1024 * 1024;
+export const CLOUD_HARD_BYTES = 5_000_000;
 
 /** Every message this tool can give; its page explains them. */
 export const CLOUD_CODES = [

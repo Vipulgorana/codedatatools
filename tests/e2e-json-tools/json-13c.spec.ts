@@ -105,13 +105,18 @@ test('json-diff: Compare as you type pauses above the soft limit', async ({ page
   await page.goto('/json-diff');
   await expect(page.locator('[data-panel="right"] .cm-content')).toBeAttached();
   await page.getByLabel('Compare as you type').check();
-  const json = JSON.stringify({ text: 'x'.repeat(300 * 1024) });
+  const json = JSON.stringify({ text: 'x'.repeat(1_100_000) });
   for (const side of ['left', 'right']) {
     await page
       .locator(`[data-panel="${side}"] input[type=file]`)
       .setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(json) });
   }
-  const paused = page.getByText('Compare as you type is paused for these large inputs');
+  const paused = page.getByText('Large texts are not compared while you type.');
+  // Opened files are compared at once, whatever their size.
+  await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
+  await expect(paused).toHaveCount(0);
+
+  await page.locator('[data-panel="right"] .cm-content').press('Space');
   await expect(paused).toBeVisible();
   await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'dirty');
   await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();

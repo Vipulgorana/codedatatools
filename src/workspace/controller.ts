@@ -34,7 +34,7 @@ export interface RunStats {
 export interface WorkspaceState {
   status: Status;
   auto: boolean;
-  /** True when the input exceeds limits.softBytes: automatic processing is paused. */
+  /** True when a typed change to an input above limits.softBytes waits for the button. */
   autoSuspended: boolean;
   isEmpty: boolean;
   inputRevision: number;
@@ -68,8 +68,11 @@ export interface ControllerDeps {
 export interface Controller {
   getState(): WorkspaceState;
   subscribe(listener: () => void): () => void;
-  /** Call after every input change. `length` = UTF-16 length of the input. */
-  edit(info: { length: number }): void;
+  /**
+   * Call after every input change. `length` = UTF-16 length of the input. `loaded`: the text was
+   * opened or pasted, not typed, so it is processed once whatever its size is.
+   */
+  edit(info: { length: number; loaded?: boolean }): void;
   process(): void;
   cancel(): void;
   setAuto(auto: boolean): void;
@@ -134,7 +137,7 @@ export function createController(deps: ControllerDeps): Controller {
   }
 
   /** Any change that makes existing output out of date (edit, option change). */
-  function invalidate(length: number): void {
+  function invalidate(length: number, typed = false): void {
     clearTimer();
     if (activeRunId !== null) {
       activeRunId = null;
@@ -157,7 +160,7 @@ export function createController(deps: ControllerDeps): Controller {
       });
       return;
     }
-    const autoSuspended = exceeds(length, limits.softBytes);
+    const autoSuspended = typed && state.auto && exceeds(length, limits.softBytes);
     set({
       inputRevision,
       isEmpty: false,
@@ -187,7 +190,7 @@ export function createController(deps: ControllerDeps): Controller {
         progress: null,
         failure: {
           code: 'INPUT_TOO_LARGE',
-          message: `The input is ${formatBytes(inputBytes)}; the limit is ${formatBytes(limits.hardBytes)}. It was not processed.`,
+          message: `The input is ${formatBytes(inputBytes)}. This tool takes up to ${formatBytes(limits.hardBytes)}.`,
         },
       });
       return;
@@ -209,7 +212,13 @@ export function createController(deps: ControllerDeps): Controller {
       },
     });
     activeRunId = runId;
-    set({ status: 'processing', failure: null, diagnostics: [], progress: null });
+    set({
+      status: 'processing',
+      failure: null,
+      diagnostics: [],
+      progress: null,
+      autoSuspended: false,
+    });
 
     void promise.then((outcome) => {
       // Late or superseded response → ignored (delayed-response regression guard).
@@ -280,7 +289,7 @@ export function createController(deps: ControllerDeps): Controller {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    edit: ({ length }) => invalidate(length),
+    edit: ({ length, loaded }) => invalidate(length, loaded !== true),
     process,
     cancel() {
       if (state.status !== 'processing') return;
@@ -290,8 +299,8 @@ export function createController(deps: ControllerDeps): Controller {
     },
     setAuto(auto) {
       clearTimer();
-      set({ auto });
-      if (auto && state.status === 'dirty' && !state.autoSuspended) schedule();
+      set({ auto, autoSuspended: false });
+      if (auto && state.status === 'dirty') schedule();
     },
     setOptions(options) {
       state = { ...state, options };

@@ -139,8 +139,8 @@ In a stack only the lowest color starts at the same line, so only that one is ea
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `20 MB` |
+| Updates as you type | Up to `1 MB` |
 | Rows with bars | `200` |
 | Columns of numbers | `8` |
 

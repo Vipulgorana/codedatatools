@@ -74,7 +74,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 500 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 300,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Which library should I use?'
     answer: 'kotlinx.serialization is made by the Kotlin team and works on Android, iOS and the server. Moshi is a good choice in an Android project that has it already. Gson ignores Kotlin''s rules about null.'
@@ -111,8 +111,7 @@ val many = json.decodeFromString&lt;List&lt;Root&gt;&gt;(text)</code></pre>
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The sample is not sent to our servers. The kotlinx.serialization and Gson classes were compiled, and a program read a test document and wrote the same JSON back. The Moshi classes were compiled only.

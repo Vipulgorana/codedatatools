@@ -16,7 +16,7 @@ export interface DigitSystem {
 export const BINARY: DigitSystem = { name: 'binary', radix: 2, digitsPerByte: 8 };
 export const HEX: DigitSystem = { name: 'hex', radix: 16, digitsPerByte: 2 };
 
-export const BYTES_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const BYTES_MAX_OUTPUT_BYTES = 200_000_000;
 
 export interface EncodeDigitsOptions {
   separator?: 'space' | 'none' | undefined;
@@ -111,7 +111,7 @@ function prefixLength(input: string, at: number, system: DigitSystem): number {
 }
 
 /**
- * Calls `visit` for each run of digits, without building a list: 10 MiB can hold millions of runs.
+ * Calls `visit` for each run of digits, without building a list: 25 MB can hold millions of runs.
  * Returns the offset of the first unexpected character, or -1.
  */
 function visitGroups(

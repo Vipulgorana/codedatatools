@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste names or text into Input text, or upload a file.
   - Pick a style under Case style. camelCase is selected first.
-  - Every name changes at once. For text above 512 KiB, select Convert case.
+  - Every name changes at once.
   - Check acronyms and names with digits, then copy the result.
 examples:
   - title: Mixed identifiers to camelCase
@@ -32,7 +32,7 @@ errorReference:
   - code: CASE_EMPTY_INPUT
     description: 'Enter or paste text to convert.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
 faq:
   - question: Does Title Case follow a style guide?
     answer: 'Not by itself. It capitalizes each word, so you get The Lord Of The Rings. Turn on Small words lowercase for The Lord of the Rings. Style guides differ on longer words such as from and with, which keep their capital here.'
@@ -71,8 +71,7 @@ Acronyms lose their capitals in Title Case and Sentence case, because the rest o
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The conversion runs in your browser, and your text is not sent to our servers.

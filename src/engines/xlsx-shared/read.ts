@@ -10,7 +10,7 @@ export class WorkbookError extends Error {
 }
 
 /** Unpacked size of one part. Real sheets of 10 MB stay below it; a "zip bomb" does not. */
-const MAX_PART_BYTES = 200 * 1024 * 1024;
+const MAX_PART_BYTES = 200_000_000;
 
 function unzip(bytes: Uint8Array): (name: string) => string | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

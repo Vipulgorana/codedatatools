@@ -10,7 +10,7 @@ definition: |-
   Select a row to see its XPath. You can copy that path, the value, or the piece of XML behind the row.
 steps:
   - Upload an .xml file or paste the document into Input XML.
-  - The tree appears with the root element open. A file above 512 KiB is read when you select View XML tree.
+  - The tree appears with the root element open.
   - Select a row with a triangle to open or close it, or choose Open one level to go one step deeper everywhere.
   - Type in the filter box to keep only the rows whose name, value or path matches.
   - Select a row, then Copy XPath, Copy value or Copy XML.
@@ -74,11 +74,11 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 elements, texts and comments, one element has more than 10,000 attributes, or the tree has more than 500,000 rows.'
+    description: 'The file has more than 5,000,000 elements, texts and comments, one element has more than 10,000 attributes, or the tree has more than 5,000,000 rows.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -144,11 +144,11 @@ The numbers depend on the order of the document. For a script that has to surviv
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Rows | `500,000`, attributes included |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
+| Rows | `5,000,000`, attributes included |
 | Nesting | `2,500` levels |
 
-Files above `128 KiB` are read in a background thread that stops after `30 s`. A row shows at most 300 characters of a long value, and **Copy value** returns all of it.
+Files above `128 KiB` are read in a background thread that stops after `2 min`. A row shows at most 300 characters of a long value, and **Copy value** returns all of it.
 
 The document is read in your browser and is not sent to our servers. **Reset** clears the text, the tree and the filter.

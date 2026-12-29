@@ -69,9 +69,9 @@ errorReference:
   - code: TOML_EMPTY_INPUT
     description: 'There is nothing to convert.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 100 levels or 500,000 values.'
+    description: 'The file has more than 100 levels or 5,000,000 values.'
   - code: INPUT_TOO_LARGE
-    description: 'The file is larger than 5 MiB.'
+    description: 'The file is larger than 25 MB.'
 faq:
   - question: 'Which version of TOML does it read?'
     answer: '1.1, which came out in December 2025, and with it every 1.0 file. New in 1.1 are line breaks and a last comma inside { }, times without seconds, and the escapes \e and \x41. A program that only knows 1.0 will refuse those.'
@@ -112,8 +112,7 @@ review:
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The file is read in your browser and not sent to our servers. Config files can contain passwords, so take those out before you send the JSON to somebody. The reader passes all 720 files of the official TOML 1.1 test collection, the valid and the broken ones.

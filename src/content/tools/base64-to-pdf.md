@@ -21,7 +21,7 @@ errorReference:
   - code: B64PDF_EMPTY_INPUT
     description: "There is no text."
   - code: B64PDF_TOO_LARGE
-    description: "The text is larger than 14 MiB."
+    description: "The text is larger than 25 MB."
   - code: B64PDF_INVALID
     description: "The text is not complete Base64."
   - code: B64PDF_NOT_PDF

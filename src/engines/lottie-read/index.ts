@@ -19,7 +19,7 @@ export const LOTTIE_CODES = [
 ] as const;
 type Code = (typeof LOTTIE_CODES)[number];
 
-export const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_BYTES = 10_000_000;
 /** Layers to draw, counting a composition each time it is used. */
 const MAX_LAYERS = 20_000;
 const MAX_NESTING = 100;
@@ -184,7 +184,7 @@ export const engine: Engine = (input): EngineResult => {
       'This is a packed .lottie file. Download the animation as Lottie JSON and open that file.',
     );
   if (text.length > MAX_BYTES)
-    return fail('LOTTIE_TOO_LARGE', 'The animation is larger than 10 MiB.');
+    return fail('LOTTIE_TOO_LARGE', 'The animation is larger than 10 MB.');
 
   let file: unknown;
   try {

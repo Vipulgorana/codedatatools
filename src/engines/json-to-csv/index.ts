@@ -21,7 +21,7 @@ export interface JsonToCsvOptions {
 }
 
 export const CSV_MAX_DEPTH = 2_500;
-export const CSV_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const CSV_MAX_OUTPUT_BYTES = 200_000_000;
 export const CSV_MAX_COLUMNS = 5_000;
 
 export const JSON_TO_CSV_ERROR_CODES = [

@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the query into Input SQL, or upload a .sql file.
   - Choose the Dialect, and decide whether Remove comments stays on.
-  - The query on one line appears on the right. For more than 512 KiB, select Minify SQL.
+  - The query on one line appears on the right.
   - Copy the line or download it.
 examples:
   - title: A script with comments and a hint
@@ -46,13 +46,13 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The query is larger than 10 MiB.'
+    description: 'The query is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Parentheses are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The input has more than 1,500,000 words, numbers and signs.'
+    description: 'The input has more than 10,000,000 words, numbers and signs.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -93,10 +93,9 @@ To make a minified query readable again, use the [SQL Formatter](/sql-formatter)
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Parenthesis depth | `2,500` |
-| Generated SQL | `20 MiB` |
+| Generated SQL | `200 MB` |
 
 Your browser does the work. The script is not uploaded to our servers and is never run.

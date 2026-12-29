@@ -26,7 +26,7 @@ export const CSV_TO_MARKDOWN_CODES = [
   'MD_UNEVEN_ROWS',
   'INPUT_TOO_LARGE',
 ] as const;
-const HARD_BYTES = 5 * 1024 * 1024;
+const HARD_BYTES = 25_000_000;
 
 const NUMBER = /^[-+]?[$€£]?\d[\d.,\s]*\s?[%€$£]?$/;
 const cell = (text: string) =>

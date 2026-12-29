@@ -110,10 +110,10 @@ describe('UTF-8 validation (files)', () => {
     expect(checkFileSize(101, 100)).toMatchObject({
       ok: false,
       code: 'INPUT_TOO_LARGE',
-      message: 'This file is 101 B; the limit is 100 B.',
+      message: 'This file is 101 B. This tool takes files up to 100 B.',
     });
-    expect(checkFileSize(50 * 1024 * 1024, 20 * 1024 * 1024)?.message).toBe(
-      'This file is 50.0 MiB; the limit is 20.0 MiB.',
+    expect(checkFileSize(62_140_000, 50_000_000)?.message).toBe(
+      'This file is 62.1 MB. This tool takes files up to 50 MB.',
     );
   });
 });
@@ -122,7 +122,9 @@ describe('formatting', () => {
   it('formats bytes, percentages and durations', () => {
     expect(formatBytes(0)).toBe('0 B');
     expect(formatBytes(1234)).toBe('1,234 B');
-    expect(formatBytes(1024 * 1024 * 3)).toBe('3.00 MiB');
+    expect(formatBytes(999_999)).toBe('999,999 B');
+    expect(formatBytes(3_000_000)).toBe('3 MB');
+    expect(formatBytes(3_140_000)).toBe('3.14 MB');
     expect(formatPercent(21.84)).toBe('21.8%');
     expect([
       formatDuration(0.01),

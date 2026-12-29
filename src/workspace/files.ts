@@ -19,7 +19,7 @@ export function checkFileSize(size: number, hardBytes: number): FileProblem | nu
     ? {
         ok: false,
         code: 'INPUT_TOO_LARGE',
-        message: `This file is ${formatBytes(size)}; the limit is ${formatBytes(hardBytes)}.`,
+        message: `This file is ${formatBytes(size)}. This tool takes files up to ${formatBytes(hardBytes)}.`,
       }
     : null;
 }

@@ -73,7 +73,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 500 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 300,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Do I need json_serializable or freezed?'
     answer: 'Not for this code. They pay off with many classes that change often, because they write fromJson again after every change. Then you need build_runner.'
@@ -111,8 +111,7 @@ final recipe = Recipe.fromJson(
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The sample stays in your browser. The code for a test document has no findings in dart analyze, and a program that read and wrote the document gave the same JSON.

@@ -52,7 +52,7 @@ errorReference:
   - code: HTML_EMPTY_INPUT
     description: 'The input is empty or has only spaces and line breaks.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 2 MiB.'
+    description: 'The input is larger than 10 MB.'
 faq:
   - question: Why does my page look unstyled?
     answer: 'Its CSS is probably in a separate file, which is not loaded. Put the rules in a style element and preview again.'
@@ -98,6 +98,6 @@ Email programs support less CSS than browsers, so test an email in real mail cli
 
 | Limit | Value |
 | --- | --- |
-| Input size | `2 MiB` |
+| Input size | `10 MB` |
 
 The frame is drawn by your own browser. Your HTML is not saved, added to the address bar or sent to our servers, and **Clear** removes both the source and the preview.

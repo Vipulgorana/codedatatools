@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste XML into Input XML, or upload an .xml file.
   - Turn on Remove comments if the receiver does not need them.
-  - The short version appears on the right. A file above 512 KiB is processed when you select Minify XML.
+  - The short version appears on the right.
   - Compare the byte counts below the editors, then copy or download.
 examples:
   - title: An indented settings file
@@ -83,13 +83,13 @@ errorReference:
   - code: INPUT_INVALID_UTF8
     description: 'The file is not UTF-8 text. Save it as UTF-8 and upload it again.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 10 MiB.'
+    description: 'The input is larger than 25 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 elements, texts and comments, or one element has more than 10,000 attributes.'
+    description: 'The file has more than 5,000,000 elements, texts and comments, or one element has more than 10,000 attributes.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The result would be larger than 20 MiB.'
+    description: 'The result would be larger than 200 MB.'
   - code: INPUT_BOM_STRIPPED
     description: 'Info. An invisible byte order mark was removed from the start.'
 faq:
@@ -134,10 +134,9 @@ To read the result again, use the [XML Formatter](/xml-formatter).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Nesting | `2,500` levels |
-| Nodes | `500,000` |
+| Nodes | `5,000,000` |
 
 Your XML is minified on your own device and is not uploaded to our servers.

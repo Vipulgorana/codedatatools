@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste the text into Text with entities, or upload a file.
   - Turn on Attribute value rules if the text came from an attribute.
-  - The readable text appears on the right. For more than 512 KiB, select Decode entities.
+  - The readable text appears on the right.
   - Read any notices, then copy or download the text.
 examples:
   - title: A feed description
@@ -79,8 +79,7 @@ To go the other way, use the [HTML Entity Encoder](/html-entity-encoder).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `10 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
 Decoding is done locally. The text is not sent to our servers.

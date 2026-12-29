@@ -57,7 +57,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: The input is nested more than 2,500 levels deep.
   - code: INPUT_TOO_LARGE
-    description: The input is larger than 5 MiB.
+    description: The input is larger than 5 MB.
   - code: JSON_LINES
     description: Notice. The input has one JSON value per line. The lines are drawn as the items of one list.
   - code: JSON_DUPLICATE_KEY
@@ -132,7 +132,7 @@ With the keyboard, move through the rows that have boxes with `Tab`, and open or
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
+| Input size | `5 MB` |
 | Updates as you type | Up to `512 KiB` |
 | Boxes in the diagram | `400` |
 

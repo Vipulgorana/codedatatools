@@ -3,14 +3,14 @@ import { formatBytes } from '../../workspace/format';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { textLocation } from '../json-shared/location';
 
-export const XML_HARD_BYTES = 10 * 1024 * 1024;
+export const XML_HARD_BYTES = 25_000_000;
 export const XML_SOFT_BYTES = 512 * 1024;
 export const XML_WORKER_THRESHOLD_BYTES = 128 * 1024;
-export const XML_TIMEOUT_MS = 30_000;
+export const XML_TIMEOUT_MS = 120_000;
 export const XML_MAX_DEPTH = 2_500;
-export const XML_MAX_NODES = 500_000;
+export const XML_MAX_NODES = 5_000_000;
 export const XML_MAX_ATTRIBUTES = 10_000;
-export const XML_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const XML_MAX_OUTPUT_BYTES = 200_000_000;
 
 export const XML_ERROR_CODES = [
   'XML_EMPTY_INPUT',

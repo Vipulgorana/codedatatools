@@ -46,7 +46,7 @@ errorReference:
   - code: CURL_REDIRECTS
     description: 'Info. Python does not follow redirects for HEAD requests unless you ask for it.'
   - code: INPUT_TOO_LARGE
-    description: The command is longer than 1 MiB.
+    description: The command is longer than 1 MB.
 faq:
   - question: Is the request sent when I paste a command?
     answer: 'No. The command is only read as text, and nothing calls the address in it.'
@@ -88,8 +88,7 @@ If the body is hard to read, lay it out with the [JSON Formatter](/json-formatte
 
 | Limit | Value |
 | --- | --- |
-| Input size | `1 MiB` |
+| Input size | `1 MB` |
 | Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
 
 The command stays in your browser and is not sent to our servers or to the API. One command is converted at a time.

@@ -9,7 +9,7 @@ import {
   type XmlElement,
 } from '../xml-shared/parser';
 
-export const XML_VIEWER_MAX_ROWS = 500_000;
+export const XML_VIEWER_MAX_ROWS = 5_000_000;
 /** Longest text drawn in one row. Copying always uses the whole value. */
 export const XML_VIEWER_ROW_TEXT = 300;
 

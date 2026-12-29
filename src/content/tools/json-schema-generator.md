@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a typical document into Sample JSON, or upload a .json file. A sample with all optional parts gives the best result.
   - If you have several documents, put them in one list and turn on List holds samples.
-  - The schema appears on the right. For a sample above 512 KiB, select Generate schema.
+  - The schema appears on the right.
   - Read the warnings. They mark places where the sample was not enough, such as an empty list.
   - Add your own rules, then test the schema with documents that should pass and fail.
 examples:
@@ -84,11 +84,11 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The sample is nested more than 90 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The sample has more than 500,000 values.'
+    description: 'The sample has more than 5,000,000 values.'
   - code: INPUT_TOO_LARGE
-    description: 'The sample is larger than 5 MiB. A few typical documents are enough.'
+    description: 'The sample is larger than 25 MB. A few typical documents are enough.'
   - code: OUTPUT_TOO_LARGE
-    description: 'The schema would be larger than 10 MiB.'
+    description: 'The schema would be larger than 10 MB.'
 faq:
   - question: Is the generated schema ready to use?
     answer: 'Treat it as a draft. It accepts the sample, but it may be too strict for names that are sometimes missing and too loose for values that must follow a rule. Check required first.'
@@ -130,10 +130,10 @@ Then test it in the [JSON Schema Validator](/json-schema-validator). Try one doc
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | `2 MB` |
 | Nesting | `90` levels |
-| Values | `500,000` |
+| Values | `5,000,000` |
 
 The nesting limit keeps the schema within the 200 levels that the validator on this site reads.
 

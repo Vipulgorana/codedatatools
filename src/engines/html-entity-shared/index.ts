@@ -1,9 +1,10 @@
+import { formatBytes } from '../../workspace/format';
 import type { Diagnostic, EngineContext, EngineResult } from '../../workspace/contracts';
 import { textLocation } from '../json-shared/location';
 import { getWhatwgEntities } from './whatwg-entities';
 
-export const HTML_ENTITY_HARD_BYTES = 10 * 1024 * 1024;
-export const HTML_ENTITY_MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
+export const HTML_ENTITY_HARD_BYTES = 50_000_000;
+export const HTML_ENTITY_MAX_OUTPUT_BYTES = 200_000_000;
 
 export type HtmlEncodeMode = 'minimal' | 'non-ascii-numeric' | 'named';
 
@@ -181,7 +182,7 @@ export function encodeHtmlEntities(
             {
               severity: 'error',
               code: 'OUTPUT_TOO_LARGE',
-              message: `The result would be larger than ${HTML_ENTITY_MAX_OUTPUT_BYTES / 2 ** 20} MiB.`,
+              message: `The result would be larger than ${formatBytes(HTML_ENTITY_MAX_OUTPUT_BYTES)}.`,
               line: 1,
               column: 1,
               offset: 0,
@@ -206,7 +207,7 @@ export function encodeHtmlEntities(
           {
             severity: 'error',
             code: 'OUTPUT_TOO_LARGE',
-            message: `The result would be larger than ${HTML_ENTITY_MAX_OUTPUT_BYTES / 2 ** 20} MiB.`,
+            message: `The result would be larger than ${formatBytes(HTML_ENTITY_MAX_OUTPUT_BYTES)}.`,
             line: 1,
             column: 1,
             offset: 0,

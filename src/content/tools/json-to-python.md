@@ -72,7 +72,7 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document has more than 500 levels.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The document has more than 300,000 values.'
+    description: 'The document has more than 5,000,000 values.'
 faq:
   - question: 'Which one should I pick?'
     answer: 'Pydantic if the data comes from outside and could be wrong. TypedDict if you want to keep working with dictionaries and only need hints. Dataclasses for your own data, when you build the objects yourself.'
@@ -112,8 +112,7 @@ To create an object yourself with the Python name of an aliased field, add `mode
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 
 The sample is not sent to our servers. The Pydantic models were tested by loading a document and writing it again, which gave the same JSON, and the other two kinds by importing them in Python.

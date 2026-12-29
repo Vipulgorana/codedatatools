@@ -1,7 +1,8 @@
+import { formatBytes } from '../../workspace/format';
 import type { Engine, EngineContext, EngineResult } from '../../workspace/contracts';
 import { utf8ByteLength } from '../../workspace/utf8';
 
-export const WORD_COUNT_HARD_BYTES = 10 * 1024 * 1024;
+export const WORD_COUNT_HARD_BYTES = 25_000_000;
 export const READING_WPM = 200;
 
 export interface WordCountMetrics {
@@ -139,7 +140,7 @@ export const engine: Engine<Record<string, unknown> | undefined> = (
         {
           severity: 'error',
           code: 'INPUT_TOO_LARGE',
-          message: `The input is larger than the 10 MiB limit.`,
+          message: `The input is larger than the ${formatBytes(WORD_COUNT_HARD_BYTES)} limit.`,
           line: 1,
           column: 1,
           offset: 0,

@@ -144,8 +144,8 @@ Months such as `Jan`, `Feb` and `Mar` need no change. They keep the order of you
 
 | Limit | Value |
 | --- | --- |
-| Input size | `20 MiB` |
-| Updates as you type | Up to `1 MiB` |
+| Input size | `20 MB` |
+| Updates as you type | Up to `1 MB` |
 | Rows | `100,000` |
 | Lines | `8` |
 | Rows with dots | `40` |

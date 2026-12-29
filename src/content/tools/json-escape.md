@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste your text into Text, or upload a .txt file.
   - Turn on Wrap in double quotes if you need a complete string value.
-  - The escaped text appears as you type. For more than 512 KiB, select Escape JSON.
+  - The escaped text appears as you type.
   - Copy the result and paste it into your JSON.
 examples:
   - title: Quotes and a Windows path
@@ -37,7 +37,7 @@ errorReference:
   - code: INPUT_UNPAIRED_SURROGATE
     description: 'Warning. The text contains half of a character. It was written as \uXXXX, but other programs may refuse it.'
   - code: INPUT_TOO_LARGE
-    description: 'The input is larger than 5 MiB. Escaping can make a text up to 6 times longer.'
+    description: 'The input is larger than 50 MB. Escaping can make a text up to 6 times longer.'
 faq:
   - question: Which characters have to be escaped in JSON?
     answer: 'The double quote, the backslash and the control characters below U+0020, which include line breaks and tabs. Single quotes and forward slashes can stay as they are.'
@@ -109,9 +109,8 @@ To go the other way, use [JSON Unescape](/json-unescape).
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `50 MB` |
+| Updates as you type | Up to `5 MB` |
 
 Text above `128 KiB` is escaped in a background thread that you can cancel. A result too large to preview can still be copied or downloaded.
 

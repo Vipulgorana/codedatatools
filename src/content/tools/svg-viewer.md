@@ -96,11 +96,11 @@ errorReference:
   - code: INPUT_INVALID_UNICODE
     description: 'The text contains half of a character pair, usually after a wrong cut.'
   - code: INPUT_TOO_LARGE
-    description: 'The file is larger than 5 MiB.'
+    description: 'The file is larger than 5 MB.'
   - code: INPUT_TOO_DEEP
     description: 'Elements are nested more than 2,500 levels deep.'
   - code: INPUT_TOO_COMPLEX
-    description: 'The file has more than 500,000 nodes, or its entities expand to more than 1 MiB of text.'
+    description: 'The file has more than 500,000 nodes, or its entities expand to more than 1 MB of text.'
 faq:
   - question: Why is my SVG blank?
     answer: 'Common causes are white shapes on a white background, a viewBox that points away from the shapes, and sprite files whose shapes are all inside symbol elements. Change the background first, then read the warnings.'
@@ -145,7 +145,7 @@ If the SVG you want is a flowchart or a sequence diagram, the [Mermaid Editor](/
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
+| Input size | `5 MB` |
 | Updates as you type | `512 KiB` |
 
 Larger files appear after you select **Show SVG**. A DOCTYPE is not used, except for simple text entities, which some older Illustrator files need. Zoom stops when the longer side reaches 8,000 pixels.

@@ -82,11 +82,11 @@ errorReference:
   - code: INPUT_TOO_DEEP
     description: 'The document is nested deeper than 500 levels.'
   - code: INPUT_TOO_LARGE
-    description: The JSON is larger than 5 MiB.
+    description: The JSON is larger than 25 MB.
   - code: INPUT_TOO_COMPLEX
     description: The document has more than a million values.
   - code: OUTPUT_TOO_LARGE
-    description: There are more than 100,000 matches, or the result is larger than 10 MiB.
+    description: There are more than 100,000 matches, or the result is larger than 100 MB.
 faq:
   - question: Why does the result always have square brackets?
     answer: 'An expression can match any number of values, so the answer is a list, even if it holds one value or none.'
@@ -135,9 +135,8 @@ To look around a document that you don't know yet, open it in the [JSON Viewer](
 
 | Limit | Value |
 | --- | --- |
-| Input size | `5 MiB` |
-| Updates as you type | Up to `512 KiB` |
-| Output preview | Up to `512 KiB` |
+| Input size | `25 MB` |
+| Updates as you type | Up to `2 MB` |
 | Matches | `100,000` |
 
 The document is searched by your browser and is not sent to our servers. An expression that runs for more than 5 seconds is stopped. We checked the tool against the official test suite of the standard, and all of its cases pass.

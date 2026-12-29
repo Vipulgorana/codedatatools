@@ -274,7 +274,7 @@ Route `/json-minifier` · template `transform` · category `json-tools` · Stitc
 | M7 | Editors | CodeMirror 6, JSON highlighting, line numbers, wrap toggle (both), output read-only with "Read-only" badge, expand/fullscreen (Esc to exit). |
 | M8 | Copy | `navigator.clipboard.writeText(output)`; polite announcement "Copied minified JSON"; disabled when output empty or stale. |
 | M9 | Download | Blob `application/json`, filename `<uploaded-name>.min.json` or `minified.json`; disabled when empty/stale. |
-| M10 | Stats | `Input: X B`, `Output: Y B`, `Saved: Z B (p %)` — UTF-8 bytes of editor text (see 5.4); `p` one decimal; shown only for valid output. Units [P]: exact bytes with thousands separators below 1 MiB; above that `KiB`/`MiB` (1024-based, labelled unambiguously) with the exact byte count in an accessible description. |
+| M10 | Stats | `Input: X B`, `Output: Y B`, `Saved: Z B (p %)` — UTF-8 bytes of editor text (see 5.4); `p` one decimal; shown only for valid output. Units [P]: exact bytes with thousands separators below 1 MB; above that `MB` (1 MB = 1,000,000 bytes, ADR-120) with the exact byte count in an accessible description. |
 | M11 | Validation feedback | Badge (Waiting for input / Valid JSON / Invalid JSON (1 error)), error banner with message, Jump-to-location, and fix action for trailing comma (applied only on click, undoable). Duplicate-key **warning** (output still produced). |
 | M12 | Staleness | ARCHITECTURE.md §5.2 invariant. |
 | M13 | Large input | Worker above benchmarked threshold (ADR-010); determinate progress; Cancel. |

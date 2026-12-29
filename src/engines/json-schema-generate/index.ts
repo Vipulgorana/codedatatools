@@ -25,8 +25,8 @@ export interface JsonSchemaGenerateOptions {
 
 /** Each level of the sample gives two levels of schema, and the validator reads 200. */
 export const GENERATE_MAX_DEPTH = 90;
-export const GENERATE_MAX_NODES = 500_000;
-export const GENERATE_MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
+export const GENERATE_MAX_NODES = 5_000_000;
+export const GENERATE_MAX_OUTPUT_BYTES = 10_000_000;
 
 export const JSON_SCHEMA_GENERATE_CODES = [
   'SCHEMA_GEN_EMPTY_LIST',
