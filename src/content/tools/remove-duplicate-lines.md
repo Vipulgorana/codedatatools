@@ -80,6 +80,10 @@ Two lines are the same only when every character matches. These differences are 
 
 To see what changed between two versions of a list, use [Text Diff](/text-diff). To count entries or words, use the [Word Counter](/word-counter).
 
+## Compare two lists
+
+Removing repeats cleans one list. To see which lines two or three lists share, paste each one into the [Venn Diagram Maker](/venn-diagram-maker).
+
 ## Duplicate line troubleshooting
 
 **Nothing was removed.** Look for the note about spaces. Text copied from a web page or a spreadsheet often has spaces that you cannot see.

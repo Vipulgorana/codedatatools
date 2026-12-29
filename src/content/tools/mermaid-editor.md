@@ -41,9 +41,37 @@ review:
   date: 2026-12-25
 ---
 
+## Start a flowchart
+
+The first line names the kind of diagram. For a flowchart it also gives the direction: `TD` draws from the top down and `LR` from left to right.
+
+```text
+flowchart LR
+  A[Order placed] --> B{Paid?}
+  B -- Yes --> C(Ship it)
+  B -- No --> D["Send reminder (email)"]
+```
+
+| You type | You get |
+| --- | --- |
+| `A[Text]` | A box |
+| `A(Text)` | A box with round corners |
+| `A{Text}` | A diamond for a question |
+| `A --> B` | An arrow from A to B |
+| `A --- B` | A line without an arrow |
+| `-- Yes -->` | An arrow with a label |
+
+The **Example** menu also has a sequence, class, state, entity relationship and Gantt diagram to change.
+
+## Put the diagram in a README
+
+GitHub draws Mermaid by itself. Put the text between a line with three backticks and the word `mermaid` and a closing line with three backticks. For slides, email or a document that cannot read Mermaid, download a picture instead: the SVG stays sharp at any size, and the PNG has a solid background and is up to twice the drawn size.
+
 ## Syntax troubleshooting
 
 **Parse error on a line.** Check arrows and brackets. Put labels that contain brackets or quotes inside double quotes.
+
+**A flowchart breaks at a step called end.** The lowercase word `end` closes a group. Write `End` or put the label in quotes.
 
 ## Limits and privacy<span id="limits-and-resource-protection"></span>
 

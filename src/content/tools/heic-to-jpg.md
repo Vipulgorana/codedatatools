@@ -37,6 +37,21 @@ review:
   date: 2026-12-25
 ---
 
+## What changes in the copy
+
+| In the HEIC photo | In the new file |
+| --- | --- |
+| The picture | Saved as JPG at quality 92, or as PNG |
+| Date, place and camera details | Not copied |
+| File name | The same, ending in `.jpg` or `.png` |
+| A Live Photo | One still picture |
+
+The original file on your phone or computer is not touched, so keep it if you may need the date or the place later.
+
+## Before you upload to a form
+
+Many forms limit the file size or the width and height, and a phone photo is often over both. Convert it first, then use the [Image Resizer](/image-resizer) to set the pixel size or the [Image Compressor](/image-compressor) to bring the file under a size in KB.
+
 ## Conversion troubleshooting
 
 **A photo cannot be read.** Send the original file, not a preview from a chat app. Live Photos convert as one still picture.
