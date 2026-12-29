@@ -129,6 +129,10 @@ review:
 
 If a program or website does not accept SVG, make an image with [SVG to PNG](/svg-to-png). To use a small drawing in CSS or HTML without a separate file, turn it into a data URI with [Image to Base64](/image-to-base64). To indent code that is on one line, use the [XML Formatter](/xml-formatter).
 
+## Diagrams from text
+
+If the SVG you want is a flowchart or a sequence diagram, the [Mermaid Editor](/mermaid-editor) makes one from a few lines of text.
+
 ## SVG troubleshooting
 
 **The first element is not `<svg>`.** You copied a surrounding tag such as `<button>` or `<div>`. Copy only from `<svg` to `</svg>`.

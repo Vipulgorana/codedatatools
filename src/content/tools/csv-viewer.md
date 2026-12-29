@@ -45,6 +45,10 @@ review:
   date: 2026-12-25
 ---
 
+## Chart a column
+
+To draw shares of a total, copy the name column and the number column into the [Pie Chart Maker](/pie-chart-maker).
+
 ## Table troubleshooting
 
 **Everything is in one column.** The delimiter was not recognized. Comma, semicolon, tab and the vertical bar are detected.
