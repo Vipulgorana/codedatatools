@@ -473,7 +473,7 @@ function JwtWorkspaceInner({
         <div
           role="status"
           data-notice={notice?.tone}
-          className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
+          className={notice ? 'px-md py-sm text-label-md text-on-surface-secondary' : 'sr-only'}
         >
           {notice?.text}
         </div>

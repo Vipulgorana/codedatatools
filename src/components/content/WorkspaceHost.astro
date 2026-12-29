@@ -30,7 +30,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
   {template === 'generate' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
-        <span class="text-body-sm text-on-surface-muted">Loading generator…</span>
+        <span class="cdt-late text-body-sm text-on-surface-muted">Loading generator…</span>
       </div>
       <div class="min-h-[120px] rounded-md border border-border bg-surface-secondary p-md"></div>
       <div class="h-[260px] rounded-md border border-border bg-editor"></div>
@@ -39,7 +39,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
   ) : template === 'stats' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
-        <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+        <span class="cdt-late text-body-sm text-on-surface-muted">Loading workspace…</span>
       </div>
       <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div class="h-[calc(39px+min(48dvh,380px))] rounded-md border border-border bg-editor"></div>
@@ -50,7 +50,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
   ) : template === 'compare' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
-        <span class="text-body-sm text-on-surface-muted">Loading compare workspace…</span>
+        <span class="cdt-late text-body-sm text-on-surface-muted">Loading compare workspace…</span>
       </div>
       <div class="grid grid-cols-1 gap-md lg:grid-cols-2">
         <div class="rounded-md border border-border bg-editor pt-[39px]">
@@ -65,7 +65,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
   ) : template === 'form-convert' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="min-h-[104px] rounded-md border border-border bg-surface-secondary p-md">
-        <span class="text-body-sm text-on-surface-muted">Loading converter…</span>
+        <span class="cdt-late text-body-sm text-on-surface-muted">Loading converter…</span>
       </div>
       <div class="min-h-[240px] rounded-md border border-border bg-surface-secondary p-md"></div>
       <div class="min-h-[20px]"></div>
@@ -74,7 +74,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="cdt-card">
         <div class="flex min-h-[52px] items-center bg-surface-secondary p-sm">
-          <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+          <span class="cdt-late text-body-sm text-on-surface-muted">Loading workspace…</span>
         </div>
         <div class="h-[57px] bg-surface-secondary lg:hidden"></div>
         <div class="min-h-80 bg-surface"></div>
@@ -84,7 +84,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
   ) : template === 'regex' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="min-h-[84px] rounded-md border border-border bg-surface-secondary p-md">
-        <span class="text-body-sm text-on-surface-muted">Loading regex tester…</span>
+        <span class="cdt-late text-body-sm text-on-surface-muted">Loading regex tester…</span>
       </div>
       <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div class="h-[calc(39px+min(44dvh,360px))] rounded-md border border-border bg-editor"></div>
@@ -96,7 +96,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="cdt-card">
         <div class="flex min-h-[52px] items-center bg-surface-secondary p-sm">
-          <span class="text-body-sm text-on-surface-muted">Loading workspace…</span>
+          <span class="cdt-late text-body-sm text-on-surface-muted">Loading workspace…</span>
         </div>
         <div class="h-[53px] bg-surface-secondary lg:h-[41px]"></div>
         <div class="h-[57px] bg-surface-secondary lg:hidden"></div>

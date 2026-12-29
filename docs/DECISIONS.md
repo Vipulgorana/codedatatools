@@ -1271,3 +1271,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. Sizes are written in MB of 1,000,000 bytes, as macOS, phones, disks and most upload forms do, and as the PDF and image tools here already did. This replaces the KiB/MiB of `TOOLS.md` M10.
 6. A message about a file that is too large names both sizes and stays until the next action. It has no line number, "Jump to line" or "Try again", because none of them helps.
 **Consequences.** Near the limits a run can need 1 to 2 GB of memory. A phone may stop it; the page then says that the input may need more memory than the device has. JSON results above 100 MB are rare, so point 3 is seldom seen.
+
+## ADR-121 Tools start sooner — Accepted (founder, 2026-12-29: "our tools feels slow, when we land on page it takes few seconds to load the editor")
+**Context.** A tool page showed "Loading workspace…" while the browser found the code in six steps: page script, shared code, React, the tool, the editor. In Chrome with an extension that may talk to pages, the tool also waited up to one second for an answer of our extension (ADR-100).
+**Decision.**
+1. The build writes a `modulepreload` link for every script a tool needs at the start into the `<head>` of its page (`integrations/tool-preloads.mjs`). The links have low priority, so page text and styles still come first. A tool without a known script stops the build.
+2. The tool starts without the extension's answer. A selected text that arrives later starts the tool again with that text.
+3. The word "Loading" is visible only after 1.5 seconds. Before that the empty frame of the tool is enough.
+**Consequences.** Each tool page has about 30 more links in its head. Measurements are in `docs/TESTING.md §89`.

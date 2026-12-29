@@ -772,3 +772,7 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - **In Chromium on the built site** (desktop, not throttled), from choosing the file to the shown result: CSV to SQL 49 MB in 2.5 s, longest main-thread block 0.35 s; JSON Formatter 49 MB in 3.2 s, block 1.1 s; XML Formatter 24 MB in 2.9 s; JSON Viewer 24 MB in 2.1 s; JSON Diff with 12 MB on each side in 2.6 s, block 0.35 s. CSV Viewer reads the file on the main thread: 49 MB in 2.6 s, block 2.3 s; JSON Lines Viewer 49 MB blocks for 0.5 s. Typing in a 49 MB text blocks for at most 0.12 s.
 - **Automatic:** `workspace-controller.test.ts` (opened, pasted and typed text), the limits tables in `tool-content.test.ts`, and `tests/e2e/large-files.spec.ts`.
 - **Not checked:** real phones, and 50 MB files in Firefox and Safari.
+
+## 89. Start of a tool page (ADR-121, 2026-12-29)
+- Chromium with an empty cache, a local HTTP/2 server, from opening the page to the tool on the screen. At 10 Mbit/s, 80 ms delay and a processor slowed 4 times: CSV to SQL 0.95 to 0.61 s, Image Compressor 0.88 to 0.59 s. At 1.6 Mbit/s and 150 ms: 2.66 to 2.44 s and 2.12 to 1.91 s; there the page text appears about 0.4 s later in this emulation, which shares the line equally and ignores priorities.
+- **Automatic:** `tests/e2e/tool-start.spec.ts`.

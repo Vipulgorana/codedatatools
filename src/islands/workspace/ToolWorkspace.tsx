@@ -150,7 +150,8 @@ export interface ToolWorkspaceProps<O> {
   inlineEngine?: Engine<O>;
 }
 
-type Notice = { tone: 'success' | 'error' | 'info'; text: string };
+/** `quiet` is for screen readers only: the page already shows the change, such as an opened file. */
+type Notice = { tone: 'success' | 'error' | 'info' | 'quiet'; text: string };
 
 /** The part of a very long result that the editor shows, cut at the end of a line. */
 function previewOf(output: string, max: number): string {
@@ -393,7 +394,7 @@ export function ToolWorkspace<O>({
     setUploadedName(undefined);
     editorIn.current?.setText(text);
     setTab('input');
-    if (sourceName) notify('info', `Loaded ${sourceName}.`);
+    if (sourceName) notify('quiet', `Loaded ${sourceName}.`);
   }
 
   async function readFile(file: File) {
@@ -409,7 +410,7 @@ export function ToolWorkspace<O>({
         setUploadedName(file.name);
         setTab('input');
         controller.setBinaryInput(fileObj);
-        notify('info', `Loaded ${file.name} (${formatBytes(rawBytes.length)}).`);
+        notify('quiet', `Loaded ${file.name} (${formatBytes(rawBytes.length)}).`);
         return;
       }
       const decoded = decodeUtf8(rawBytes);
@@ -417,7 +418,7 @@ export function ToolWorkspace<O>({
       loadText(decoded.text, undefined, true);
       setUploadedName(file.name);
       notify(
-        'info',
+        'quiet',
         decoded.bomRemoved
           ? `Loaded ${file.name} (${formatBytes(file.size)}, byte order mark removed).`
           : `Loaded ${file.name} (${formatBytes(file.size)}).`,
@@ -810,7 +811,13 @@ export function ToolWorkspace<O>({
         <div
           role="status"
           data-notice={notice?.tone}
-          className={notice ? 'text-label-md text-on-surface-secondary' : 'sr-only'}
+          className={
+            !notice || notice.tone === 'quiet'
+              ? 'sr-only'
+              : notice.tone === 'error'
+                ? undefined
+                : 'px-md py-sm text-label-md text-on-surface-secondary'
+          }
         >
           {notice?.tone === 'error' ? <Message tone="error" title={notice.text} /> : notice?.text}
         </div>
