@@ -175,6 +175,12 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  /** Many short results stand in two columns on a wide screen, so that more of them are in view. */
+  const isShort =
+    output.ok &&
+    output.rows.length >= 6 &&
+    output.rows.every((r) => r.value.length <= 44 && !r.value.includes('\n'));
+
   return (
     <section
       aria-label={`${config.toolName} workspace`}
@@ -424,12 +430,14 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
               />
             )}
             {!output.table && (
-              <dl className="divide-y divide-border bg-editor">
+              <dl
+                className={`bg-editor *:border-b *:border-border *:last:border-b-0 ${isShort ? 'lg:grid lg:grid-cols-2 lg:gap-x-xl lg:*:nth-last-2:odd:border-b-0' : ''}`}
+              >
                 {output.rows.map((row) => (
                   <div
                     key={row.id}
                     data-result-row={row.id}
-                    className="flex flex-wrap items-center justify-between gap-sm px-md py-sm"
+                    className="flex flex-wrap items-center justify-between gap-sm px-md py-sm lg:py-xs"
                   >
                     <dt className="min-w-[min(11.5rem,100%)] text-label-md text-on-surface-secondary">
                       {row.label}

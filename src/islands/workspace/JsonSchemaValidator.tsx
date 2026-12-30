@@ -323,7 +323,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
           </label>
           <button
             type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            className={`${buttonClass('neutral', 'sm')} ml-auto`}
             onClick={() => {
               schemaRef.current?.setText(SAMPLE_SCHEMA);
               dataRef.current?.setText(SAMPLE_DATA);

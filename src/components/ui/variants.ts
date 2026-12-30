@@ -19,6 +19,13 @@ export const buttonVariants = {
   ghost:
     'bg-transparent text-on-surface-secondary hover:bg-surface-secondary hover:text-on-surface ' +
     'active:bg-surface-muted aria-pressed:bg-surface-muted aria-pressed:text-on-surface',
+  /** The useful next step after the main one. */
+  tonal:
+    'bg-primary-container text-on-primary-container border border-primary/40 hover:border-primary',
+  neutral: 'bg-surface-muted text-on-surface border border-border-strong hover:border-border-input',
+  /** Takes work away. */
+  danger:
+    'bg-error-container text-on-error-container border border-error-fg/30 hover:border-error-fg',
 } as const;
 
 /** Heights keep touch targets ≥ 32px visual / ≥ 24px hit area (WCAG 2.5.8); md is the default. */

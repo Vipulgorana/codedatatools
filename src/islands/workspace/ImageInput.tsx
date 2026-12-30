@@ -13,6 +13,7 @@ export function ChooseButton({
   onFiles,
   buttonRef,
   accept = IMAGE_ACCEPT,
+  isAgain = false,
 }: {
   label: string;
   multiple: boolean;
@@ -20,6 +21,8 @@ export function ChooseButton({
   accept?: string | undefined;
   onFiles: (files: File[]) => void;
   buttonRef?: RefObject<HTMLButtonElement | null>;
+  /** There is a file already, so another button is the next step. */
+  isAgain?: boolean;
 }) {
   const field = useRef<HTMLInputElement>(null);
   return (
@@ -27,7 +30,7 @@ export function ChooseButton({
       <button
         ref={buttonRef}
         type="button"
-        className={`${buttonClass('primary', 'md')} max-sm:grow max-[22.5rem]:px-sm`}
+        className={`${buttonClass(isAgain ? 'secondary' : 'primary', 'md')} max-sm:grow max-[22.5rem]:px-sm`}
         onClick={() => field.current?.click()}
         data-action="choose"
       >

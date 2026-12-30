@@ -13,7 +13,7 @@ steps:
   - Paste the table with names in one column and numbers in the others, or drop an Excel or CSV file.
   - Set Direction to Upright or Sideways.
   - With several columns, choose Side by side, Stacked or Shares of 100%.
-  - Set Order to Largest first for a ranking, then save the picture with Download PNG or Download SVG.
+  - Set Sort to Largest first for a ranking, then save the picture with Download PNG or Download SVG.
 examples:
   - title: A ranking with long names
     input: |
@@ -40,17 +40,17 @@ examples:
     settings:
       arrange: stacked
       yLabel: TWh
-    note: Semicolons and decimal commas come from a European spreadsheet. Several columns is Stacked, so the top of a bar shows the total.
+    note: Semicolons and decimal commas come from a European spreadsheet. Group is Stacked, so the top of a bar shows the total.
 options:
   - name: Direction
     description: Upright or Sideways. The picture grows in height when many sideways bars need room.
   - name: Title and axis names
     description: Say what is counted and in which unit. The value axis is the one with the numbers.
-  - name: Several columns
+  - name: Group
     description: Side by side, Stacked, or Shares of 100% when only the mix matters and not the size.
-  - name: Order
+  - name: Sort
     description: Largest or smallest first uses the total of a row. By name puts 9 before 10.
-  - name: Same label twice
+  - name: Repeats
     description: Add up, Average, Count rows or Keep apart. Useful for a list of single sales.
   - name: Shape and Background
     description: 960 × 540, 800 × 600 or 720 × 720 pixels before enlarging.
@@ -131,7 +131,7 @@ In a stack only the lowest color starts at the same line, so only that one is ea
 
 **Some bars have no number on them.** The numbers would overlap. Set Shape to Wide, choose Sideways, or show fewer columns.
 
-**Months are in the wrong order.** Order is set to By name, so April comes first. As in the data keeps the order of your rows.
+**Months are in the wrong order.** Sort is set to By name, so April comes first. As in the data keeps the order of your rows.
 
 **Only some of my rows are there.** Up to 200 rows get a bar. Sort by Largest first to see the ones that matter, or use the [Line Graph Maker](/line-graph-maker) for long series.
 

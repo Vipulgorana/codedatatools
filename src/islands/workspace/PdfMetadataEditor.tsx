@@ -145,6 +145,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
       hint={pdfHint(false)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         onFiles: (files) => void add(files),
         buttonRef: choose,
@@ -169,6 +170,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
       openIn={
         isOn && (
           <OpenFilesIn
+            isWide
             toolName={name}
             make={(deliver) => void save(deliver)}
             disabled={busy}

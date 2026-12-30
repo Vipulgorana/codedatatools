@@ -195,21 +195,14 @@ test('image-converter: rotation is applied and photo details are removed', async
   expect(saved.bytes.includes('Exif')).toBe(false);
 });
 
-/** One of the large choices, which on a phone are in the settings sheet. */
-async function choose(page: Page, label: string) {
-  const open = page.locator('[data-settings-open]');
-  const isPhone = await open.isVisible();
-  if (isPhone) await open.click();
-  await workspace(page).getByText(label, { exact: true }).click();
-  if (isPhone) await page.getByRole('button', { name: 'Done', exact: true }).click();
-}
+const choose = (page: Page, label: string) =>
+  workspace(page).getByText(label, { exact: true }).click();
 
 test('image-compressor: a smallest size as well as a largest', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, 'image-compressor');
-  await choose(page, 'Under a size I choose');
-  await fillSetting(page, 'Max KB', '20');
-  await fillSetting(page, 'Min KB', '10');
+  await fillSetting(page, 'Make it smaller than', '20');
+  await fillSetting(page, 'Not smaller than', '10');
   // So few pixels that the best quality alone stays below 10 KB in every browser.
   const signature = { width: 60, height: 26, left: '#ffffff', right: '#1a1a1a' };
   for (const [name, mime, type] of [
@@ -231,8 +224,8 @@ test('image-compressor: a smallest size as well as a largest', async ({ page }) 
   await add(page, file('signature.jpg', await draw(page, { ...signature, mime: 'image/jpeg' })));
   // Two plain areas take almost no space, however many pixels they have.
   await expect(rows(page)).toContainText('cannot be brought up to 10 KB');
-  await fillSetting(page, 'Min KB', '30');
-  await expect(rows(page)).toContainText('Min KB is above Max KB');
+  await fillSetting(page, 'Not smaller than', '30');
+  await expect(rows(page)).toContainText('The smallest size is above the limit');
 });
 
 test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', async ({ page }) => {
@@ -255,15 +248,14 @@ test('image-compressor: strengths, PNG colors, a size limit, nothing to gain', a
     ['200', false],
     ['20', true],
   ] as const) {
-    await choose(page, 'Under a size I choose');
-    await fillSetting(page, 'Max KB', limit);
+    await fillSetting(page, 'Make it smaller than', limit);
     const saved = await save(page);
     expect(saved.bytes.length).toBeLessThanOrEqual(Number(limit) * 1000);
     expect(saved.bytes.length).toBeGreaterThan(Number(limit) * 500);
     expect((detectImage(saved.bytes)?.width ?? 0) < 1200).toBe(smaller);
   }
   await expect(rows(page)).toContainText('fewer pixels');
-  await fillSetting(page, 'Max KB', '100000');
+  await fillSetting(page, 'Make it smaller than', '100000');
   expect((await save(page)).bytes.equals(photo)).toBe(true);
   await expect(rows(page)).toContainText('Already under the limit');
 
@@ -305,19 +297,22 @@ test('image-resizer: one side, crop, stretch, percent, no enlarging', async ({ p
   expect(await pixel(page, saved.bytes, 45, 50)).toEqual([255, 0, 0, 255]);
   expect(await pixel(page, saved.bytes, 55, 50)).toEqual([0, 0, 255, 255]);
 
-  await chooseSetting(page, 'Size', { label: 'Percent' });
-  await fillSetting(page, 'Percent', '200');
+  await fillSetting(page, 'Or in percent', '200');
+  await expect(workspace(page).getByLabel('Width', { exact: true })).toHaveValue('');
   await switchSetting(page, 'Do not enlarge', false);
   await chooseSetting(page, 'Save as', { label: 'JPEG' });
   saved = await save(page);
   expect(saved.name).toBe('wide-800x400.jpg');
   expect(detectImage(saved.bytes)).toMatchObject({ format: 'jpeg', width: 800, height: 400 });
 
-  await chooseSetting(page, 'Size', { label: 'Width and height' });
-  await fillSetting(page, 'Width', '0');
-  await fillSetting(page, 'Height', '0');
-  await expect(rows(page).getByRole('alert')).toContainText('Enter a width');
-  await expect(workspace(page)).toHaveAttribute('data-status', 'invalid');
+  // A common size fills in both sides, and an own size replaces the percentage.
+  await chooseSetting(page, 'Common size', '1080x1080');
+  await expect(workspace(page).getByLabel('Height', { exact: true })).toHaveValue('1080');
+  await expect(rows(page)).toContainText('1,080 × 1,080 px');
+  // With nothing filled in, the image keeps its size.
+  await fillSetting(page, 'Width', '');
+  await fillSetting(page, 'Height', '');
+  await expect(rows(page)).toContainText('→ 400 × 200 px');
   await checkPage(page);
 });
 

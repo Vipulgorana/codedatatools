@@ -207,8 +207,29 @@ export async function encodePdfRows(
   return { width, height, components: 3, coding: 'zlib', bytes };
 }
 
-/** A picture with smooth areas, sharp edges and a transparent corner, so that every setting shows. */
-export async function sampleImage(): Promise<File> {
+/** Photos that anyone may use for anything (CC0), listed with their makers in docs/SAMPLE_PHOTOS.md. */
+const PHOTOS = ['harbour', 'coffee', 'lighthouse'] as const;
+type Photo = (typeof PHOTOS)[number];
+let nextPhoto = -1;
+
+/** A photo to try a tool with. Tools start with different ones, and each press brings the next. */
+export async function sampleImage(wanted?: Photo): Promise<File> {
+  if (nextPhoto < 0)
+    nextPhoto = [...location.pathname].reduce((sum, c) => sum + c.charCodeAt(0), 0) % PHOTOS.length;
+  const name = wanted ?? PHOTOS[nextPhoto++ % PHOTOS.length];
+  try {
+    const response = await fetch(`/examples/photos/${name}.jpg`);
+    const blob = await response.blob();
+    if (response.ok && blob.type === 'image/jpeg')
+      return new File([blob], `${name}.jpg`, { type: 'image/jpeg' });
+  } catch {
+    // No connection: the drawn one below needs none.
+  }
+  return drawnSample();
+}
+
+/** A picture with smooth areas, sharp edges and transparent corners. */
+async function drawnSample(): Promise<File> {
   const { canvas, context } = makeCanvas(1600, 1000);
   const sky = context.createLinearGradient(0, 0, 0, 1000);
   sky.addColorStop(0, '#1e3a8a');

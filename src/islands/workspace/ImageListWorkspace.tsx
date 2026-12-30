@@ -198,7 +198,13 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
     values,
     onChange: (id: string, value: OptionValue) => change({ ...values, [id]: value }),
   };
-  const chooseText = single ? 'Choose image' : images.length ? 'Add images' : 'Choose images';
+  const chooseText = single
+    ? images.length
+      ? 'Choose another image'
+      : 'Choose image'
+    : images.length
+      ? 'Add images'
+      : 'Choose images';
   return (
     <section
       aria-label={`${config.toolName} workspace`}
@@ -214,12 +220,13 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
         >
           <ChooseButton
             label={chooseText}
+            isAgain={enough}
             multiple={!single}
             onFiles={(files) => void add(files)}
             buttonRef={choose}
           />
           <ToolbarButton
-            variant="secondary"
+            variant={made ? 'primary' : 'secondary'}
             iconOnPhone
             icon="download"
             disabled={!made}
@@ -239,11 +246,12 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           {/* On a phone it makes room for Open in. */}
           {(isDesktop || images.length === 0) && (
             <ToolbarButton
+              variant="neutral"
               iconOnPhone
               icon="image"
               onClick={() => {
                 void Promise.all(
-                  Array.from({ length: Math.max(1, config.minFiles) }, sampleImage),
+                  Array.from({ length: Math.max(1, config.minFiles) }, () => sampleImage()),
                 ).then(add);
               }}
             >
@@ -251,6 +259,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
             </ToolbarButton>
           )}
           <ToolbarButton
+            variant="danger"
             iconOnPhone
             icon="delete"
             disabled={images.length === 0}
@@ -286,7 +295,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                 {!single && (
                   <ol
                     aria-label="Images"
-                    className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto border-b border-border"
+                    className="flex max-h-72 flex-col lg:max-h-28 divide-y divide-border overflow-y-auto border-b border-border"
                   >
                     {images.map((item, index) => (
                       <li
@@ -333,7 +342,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                           ` ${formatFileSize(made.files[0]?.file.size ?? 0)}.`}
                       </p>
                     ))}
-                    <div className="flex max-h-[60vh] justify-center rounded-sm border border-border-input bg-image-checker p-sm">
+                    <div className="flex max-h-[60vh] justify-center lg:max-h-[max(14rem,calc(100dvh-29rem))] rounded-sm border border-border-input bg-image-checker p-sm">
                       <BlobPreview file={made.preview} alt="Preview of the result" />
                     </div>
                   </div>

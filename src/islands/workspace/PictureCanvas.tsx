@@ -51,7 +51,7 @@ export function PictureCanvas({
       ref={ref}
       role="img"
       aria-label={`Preview of ${picture.name}`}
-      className="block h-auto max-h-[75vh] max-w-full bg-image-checker"
+      className="block h-auto max-h-[75vh] lg:max-h-[max(15rem,calc(100dvh-18.5rem))] max-w-full bg-image-checker"
     />
   );
 }

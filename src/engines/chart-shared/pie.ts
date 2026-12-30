@@ -2,22 +2,13 @@
 import { el, figure, fitText, px, textWidth, type SvgNode } from '../svg-draw';
 import type { ChartData, Report } from './data';
 import { showValue } from './numbers';
-import {
-  drawText,
-  drawTitle,
-  EDGE,
-  inkOn,
-  LABEL_SIZE,
-  SIZES,
-  type Shape,
-  type Theme,
-} from './theme';
+import { drawText, drawTitle, EDGE, inkOn, LABEL_SIZE, type Size, type Theme } from './theme';
 
 export type SliceLabels = 'percent' | 'value' | 'names' | 'none';
 
 export interface PieOptions {
   title: string;
-  shape: Shape;
+  size: Size;
   donut: boolean;
   sliceLabels: SliceLabels;
   sort: 'none' | 'desc' | 'asc' | 'name';
@@ -103,7 +94,7 @@ export function drawPie(
   const part = shares(slices.map((p) => p.value));
   const percentText = (i: number) => `${part[i] ?? 0}%`;
 
-  const size = SIZES[options.shape];
+  const { size } = options;
   const { width, height } = size;
   const title = drawTitle(options.title, width, theme);
   const nodes: SvgNode[] = [...title.nodes];

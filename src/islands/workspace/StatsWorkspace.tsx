@@ -332,12 +332,18 @@ export function StatsWorkspace({
                 Upload
               </ToolbarButton>
               <ToolbarButton
+                variant="neutral"
                 icon="description"
                 onClick={() => editorRef.current?.setText(config.sampleInput)}
               >
                 Sample
               </ToolbarButton>
-              <ToolbarButton compact icon="delete" onClick={() => editorRef.current?.setText('')}>
+              <ToolbarButton
+                variant="danger"
+                compact
+                icon="delete"
+                onClick={() => editorRef.current?.setText('')}
+              >
                 Clear
               </ToolbarButton>
               <ToolbarButton

@@ -1,6 +1,15 @@
 /** The options of a tool: one row on a wide screen, a Settings sheet on a phone (ADR-061). */
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { buttonClass } from '../../components/ui/variants';
+import type { IconName } from '../../icons/material-symbols';
 import { Icon } from './Icon';
 
 export type OptionValue = string | number | boolean;
@@ -11,13 +20,21 @@ interface OptionBase {
   label: string;
   /** One sentence on what the option does, for people who see it for the first time. */
   hint?: string;
+  /** The tab of the side panel that holds it, for tools with more settings than fit one screen. */
+  tab?: string;
+  /** What people come to this tool to set. It comes first, and a phone shows it on the page. */
+  isMain?: boolean;
+  /** Has no effect until another option is set. It keeps its place, so that nothing jumps. */
+  isOff?: boolean;
 }
 export type SelectOption = OptionBase & {
   type: 'select';
   default: string;
-  choices: readonly { value: string; label: string; hint?: string }[];
-  /** Every choice in view with a line about it, for the one decision that matters most. */
-  cards?: boolean;
+  choices: readonly { value: string; label: string; hint?: string; icon?: IconName }[];
+  /** Every choice in view as a small button. Its hint shows on hover and focus. */
+  buttons?: boolean;
+  /** Another option decides instead, so no button is marked. */
+  isIdle?: boolean;
   /** Draws the choices side by side on wide screens. */
   segmented?: boolean;
 };
@@ -28,6 +45,14 @@ export type NumberOption = OptionBase & {
   min: number;
   max: number;
   step?: number;
+  /** Stands behind the field, for example "KB". */
+  unit?: string;
+  /** Common values, one press each. */
+  quick?: readonly number[];
+  /** 0 means "not set": the field is then empty and shows this instead. */
+  blank?: string;
+  /** Neighbours with the same heading share one row, for example width and height. */
+  heading?: string;
 };
 export type TextOption = OptionBase & {
   type: 'text';
@@ -47,68 +72,109 @@ interface OptionsProps {
 }
 
 /**
- * Explains one option. Opens on hover, focus or tap, stays open while the pointer is on the text and
- * closes with Escape (WCAG 1.4.13).
+ * Shows a short explanation next to what it wraps: on hover, on keyboard focus, and on a press of the
+ * info button. It stays open while the pointer is on the text and closes with Escape (WCAG 1.4.13).
  */
-function Hint({ id, label, text }: { id: string; label: string; text: string }) {
+function Tip({
+  id,
+  text,
+  side = 'top',
+  className = '',
+  children,
+}: {
+  id: string;
+  text: string | undefined;
+  /** `left` keeps the settings below it in view. */
+  side?: 'top' | 'left';
+  className?: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    if (!open || !tip.current) return;
+  useLayoutEffect(() => {
+    if (!open || !tip.current || !ref.current) return;
     const el = tip.current;
-    el.style.translate = ''; // CSSOM: allowed by CSP
-    const { left, right } = el.getBoundingClientRect();
-    const shift = Math.max(
-      8 - left,
-      -Math.max(0, right - document.documentElement.clientWidth + 8),
-    );
-    if (shift !== 0) el.style.translate = `${Math.round(shift)}px 0`;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
+    const at = ref.current.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const wide = document.documentElement.clientWidth;
+    const beside = side === 'left' && at.left - box.width >= 8;
+    const left = beside ? at.left - box.width : at.left + at.width / 2 - box.width / 2;
+    const above = at.top - box.height >= 8;
+    const top = beside
+      ? at.top + at.height / 2 - box.height / 2
+      : above
+        ? at.top - box.height
+        : at.bottom;
+    // CSSOM: allowed by CSP
+    el.style.left = `${Math.round(Math.max(8, Math.min(left, wide - box.width - 8)))}px`;
+    el.style.top = `${Math.round(Math.max(8, Math.min(top, window.innerHeight - box.height - 8)))}px`;
+  }, [open, side]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && close();
     const onDown = (e: PointerEvent) => {
-      if (ref.current && !e.composedPath().includes(ref.current)) setOpen(false);
+      if (ref.current && !e.composedPath().includes(ref.current)) close();
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
+    window.addEventListener('scroll', close, { capture: true, passive: true });
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('scroll', close, { capture: true });
     };
   }, [open]);
 
+  if (!text) return children;
   return (
+    // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions -- the info button inside sends the click
     <span
       ref={ref}
-      className="relative inline-flex"
+      className={`inline-flex ${className}`}
+      onClick={(e) => (e.target as Element).closest('[data-explains]') && setOpen(true)}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && setOpen(true)}
+      onBlur={() => setOpen(false)}
     >
+      {children}
+      <span ref={tip} id={id} role="tooltip" hidden={!open} className="cdt-tip">
+        <span>{text}</span>
+      </span>
+    </span>
+  );
+}
+
+/** The name of an option with an info button. Pointing at either one explains the option. */
+function Hinted({
+  id,
+  label,
+  text,
+  children,
+}: {
+  id: string;
+  label: string;
+  text: string | undefined;
+  children?: ReactNode;
+}) {
+  if (!text) return children;
+  return (
+    <Tip id={id} text={text} side={children ? 'left' : 'top'} className="items-center">
+      {children}
       <button
         type="button"
         aria-label={`About ${label}`}
         aria-describedby={id}
-        className="inline-flex size-6 pointer-coarse:size-11 cursor-help items-center justify-center rounded-full text-on-surface-secondary hover:text-on-surface"
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onClick={() => setOpen(true)}
+        className="inline-flex size-6 shrink-0 cursor-help items-center justify-center rounded-full text-on-surface-secondary hover:text-on-surface pointer-coarse:size-11"
+        data-explains
       >
         <Icon name="info" size={16} />
       </button>
-      <span
-        ref={tip}
-        id={id}
-        role="tooltip"
-        hidden={!open}
-        className="absolute top-full left-0 z-20 w-max max-w-[min(18rem,calc(100vw-2rem))] pt-xs"
-      >
-        <span className="block rounded-base border border-border-strong bg-surface px-md py-sm text-body-sm text-on-surface shadow-overlay">
-          {text}
-        </span>
-      </span>
-    </span>
+    </Tip>
   );
 }
 
@@ -122,6 +188,44 @@ export function Select({ className = '', ...props }: ComponentProps<'select'>) {
         size={18}
         className="pointer-events-none absolute right-1.5"
       />
+    </span>
+  );
+}
+
+function NumberField(props: {
+  option: NumberOption;
+  controlId: string;
+  describedBy: string | undefined;
+  value: number;
+  onChange: OptionsProps['onChange'];
+}) {
+  const { option: o, controlId, describedBy, value, onChange } = props;
+  /** Emptied to type another number: the last value counts until then. */
+  const [isEmptied, setEmptied] = useState(false);
+  const isBlank = o.blank !== undefined && value === 0;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-sm">
+      <input
+        id={controlId}
+        aria-describedby={describedBy}
+        type="number"
+        min={o.blank === undefined ? o.min : 0}
+        max={o.max}
+        step={o.step ?? 1}
+        disabled={o.isOff}
+        placeholder={o.blank}
+        className={`cdt-field font-mono tabular-nums ${o.isMain ? 'cdt-main-field' : 'w-20'}`}
+        value={isEmptied || isBlank ? '' : value}
+        onChange={(e) => {
+          const parsed = Number.parseInt(e.target.value, 10);
+          const isNone = Number.isNaN(parsed);
+          setEmptied(isNone && o.blank === undefined);
+          if (!isNone) onChange(o.id, parsed, true);
+          else if (o.blank !== undefined) onChange(o.id, 0, true);
+        }}
+        onBlur={() => setEmptied(false)}
+      />
+      {o.unit && <span className="text-label-md text-on-surface-secondary">{o.unit}</span>}
     </span>
   );
 }
@@ -140,6 +244,7 @@ function Field(props: {
       <Select
         id={controlId}
         aria-describedby={describedBy}
+        disabled={o.isOff}
         value={String(value)}
         onChange={(e) => onChange(o.id, e.target.value)}
       >
@@ -152,19 +257,12 @@ function Field(props: {
     );
   if (o.type === 'number')
     return (
-      <input
-        id={controlId}
-        aria-describedby={describedBy}
-        type="number"
-        min={o.min}
-        max={o.max}
-        step={o.step ?? 1}
-        className="cdt-field w-20 font-mono tabular-nums"
+      <NumberField
+        option={o}
+        controlId={controlId}
+        describedBy={describedBy}
         value={Number(value)}
-        onChange={(e) => {
-          const parsed = Number.parseInt(e.target.value, 10);
-          onChange(o.id, Number.isNaN(parsed) ? o.min : parsed, true);
-        }}
+        onChange={onChange}
       />
     );
   return (
@@ -217,7 +315,8 @@ function Segments({
   );
 }
 
-function Cards({
+/** Every choice as a button, with a picture above its name where there is one. */
+function Choices({
   option: o,
   value,
   onChange,
@@ -227,23 +326,121 @@ function Cards({
   onChange: OptionsProps['onChange'];
 }) {
   const name = useId();
+  const chosen = o.isIdle ? undefined : o.choices.find((c) => c.value === (value ?? o.default));
+  const hasIcons = o.choices.some((c) => c.icon);
   return (
-    <fieldset className="flex w-full min-w-0 flex-col gap-xs">
-      <legend className="pb-xs text-label-lg text-on-surface">{o.label}</legend>
-      {o.choices.map((c) => (
-        <label key={c.value} className="cdt-choice">
-          <input
-            type="radio"
-            name={name}
-            className="sr-only"
-            checked={(value ?? o.default) === c.value}
-            onChange={() => onChange(o.id, c.value)}
-          />
-          <span className="text-label-lg text-on-surface">{c.label}</span>
-          {c.hint && <span className="text-body-sm text-on-surface-secondary">{c.hint}</span>}
-        </label>
-      ))}
+    <fieldset className="flex w-full min-w-0 flex-col">
+      <legend className={hasIcons ? 'sr-only' : 'pb-sm text-label-lg text-on-surface'}>
+        {o.label}
+      </legend>
+      <div className={o.choices.length % 3 === 0 ? 'cdt-choices' : 'cdt-choices grid-cols-2!'}>
+        {o.choices.map((c) => (
+          <Tip key={c.value} id={`${name}${c.value}`} text={c.hint}>
+            <label className="cdt-choice" data-tile={c.icon ? '' : undefined}>
+              <input
+                type="radio"
+                name={name}
+                value={c.value}
+                className="sr-only"
+                aria-describedby={c.hint && `${name}${c.value}`}
+                checked={chosen === c}
+                onChange={() => onChange(o.id, c.value)}
+              />
+              {c.icon && (
+                <Icon name={c.icon} size={20} className={c.value === 'hbar' ? 'rotate-90' : ''} />
+              )}
+              {c.label}
+            </label>
+          </Tip>
+        ))}
+      </div>
+      {/* Fingers cannot point: there the chosen one is explained in words. */}
+      {chosen?.hint && (
+        <p className="pt-xs text-body-sm text-on-surface-secondary lg:pointer-fine:hidden">
+          {chosen.hint}
+        </p>
+      )}
     </fieldset>
+  );
+}
+
+/** A heading with one large field, or two that belong together, and the common values as buttons. */
+function MainNumbers({
+  options,
+  uid,
+  values,
+  onChange,
+}: Omit<OptionsProps, 'options'> & { options: readonly NumberOption[]; uid: string }) {
+  const [first] = options;
+  if (!first) return null;
+  const isPair = options.length > 1;
+  const heading = first.heading ?? first.label;
+  const field = (o: NumberOption) => (
+    <NumberField
+      option={o}
+      controlId={uid + o.id}
+      describedBy={o.hint && `${uid}${o.id}-hint`}
+      value={Number(values[o.id] ?? o.default)}
+      onChange={onChange}
+    />
+  );
+  return (
+    <div
+      className="flex flex-col gap-sm"
+      role={isPair ? 'group' : undefined}
+      aria-label={isPair ? heading : undefined}
+    >
+      {isPair ? (
+        <>
+          <span aria-hidden="true" className="text-label-lg text-on-surface">
+            {heading}
+          </span>
+          <div className="flex items-end gap-sm">
+            {options.map((o) => (
+              <span key={o.id} className="flex flex-col gap-xs">
+                <label htmlFor={uid + o.id} className="text-body-sm text-on-surface-secondary">
+                  {o.label}
+                </label>
+                {field(o)}
+              </span>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <label htmlFor={uid + first.id} className="text-label-lg text-on-surface">
+            {first.label}
+          </label>
+          <div className="flex items-center gap-sm">
+            {field(first)}
+            {first.hint && (
+              <span
+                id={`${uid}${first.id}-hint`}
+                className="text-body-sm text-on-surface-secondary"
+              >
+                {first.hint}
+              </span>
+            )}
+          </div>
+        </>
+      )}
+      {first.quick && (
+        <div role="group" aria-label={`Common values for ${heading}`} className="flex gap-xs">
+          {first.quick.map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={values[first.id] === n}
+              className="cdt-quick"
+              onClick={() => onChange(first.id, n)}
+            >
+              {n}
+              {first.unit && <span className="sr-only"> {first.unit}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -260,7 +457,7 @@ export function OptionsBar({ options, values, onChange }: OptionsProps) {
   const fields = options.filter((o) => o.type !== 'checkbox');
   const switches = options.filter((o) => o.type === 'checkbox');
   const hint = (o: OptionField) =>
-    o.hint && <Hint id={`${uid}${o.id}-hint`} label={o.label} text={o.hint} />;
+    o.hint && <Hinted id={`${uid}${o.id}-hint`} label={o.label} text={o.hint} />;
   return (
     <div
       role="group"
@@ -269,9 +466,7 @@ export function OptionsBar({ options, values, onChange }: OptionsProps) {
       data-options
     >
       {fields.map((o) =>
-        o.type === 'select' && o.cards ? (
-          <Cards key={o.id} option={o} value={values[o.id]} onChange={onChange} />
-        ) : o.type === 'select' && o.segmented ? (
+        o.type === 'select' && o.segmented ? (
           <span key={o.id} className="inline-flex max-w-full items-center gap-sm">
             <Segments option={o} value={values[o.id]} onChange={onChange} />
             {hint(o)}
@@ -318,8 +513,9 @@ export function OptionsBar({ options, values, onChange }: OptionsProps) {
 }
 
 /**
- * Wide screens, from three options: a column joined to the editors, one option under the other with its
- * explanation. `fitEditors`: as tall as the editors beside it, and scrolls when it holds more.
+ * Wide screens, from three options: a column joined to the editors, one option under the other.
+ * `fitEditors`: as tall as the editors beside it. Tools with many settings sort them into tabs, so
+ * that none is below the screen.
  */
 export function OptionsPanel({
   options,
@@ -327,36 +523,101 @@ export function OptionsPanel({
   onChange,
   onReset,
   fitEditors = false,
-}: OptionsProps & { onReset: () => void; fitEditors?: boolean }) {
+  extra,
+}: OptionsProps & {
+  onReset: () => void;
+  fitEditors?: boolean;
+  /** Settings that depend on the visitor's data, at the start of one of the tabs. */
+  extra?: { tab: string; node: ReactNode } | undefined;
+}) {
   const uid = useId();
-  const fields = options.filter((o) => o.type !== 'checkbox');
-  const switches = options.filter((o) => o.type === 'checkbox');
-  const hintText = (o: OptionField) =>
-    o.hint && (
-      <span id={`${uid}${o.id}-hint`} className="text-body-sm text-on-surface-secondary">
-        {o.hint}
-      </span>
-    );
+  const tabs = [...new Set(options.flatMap((o) => o.tab ?? []))];
+  const [chosen, setChosen] = useState(tabs[0]);
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const shown = options.filter((o) => o.tab === undefined || o.tab === chosen);
+  const fields = shown.filter((o) => o.type !== 'checkbox');
+  const switches = shown.filter((o) => o.type === 'checkbox');
+  const name = (o: OptionField) => (
+    <Hinted id={`${uid}${o.id}-hint`} label={o.label} text={o.hint}>
+      <label htmlFor={uid + o.id} className="text-label-md text-on-surface">
+        {o.label}
+      </label>
+    </Hinted>
+  );
+  const move = (from: string, key: string) => {
+    const i = tabs.indexOf(from);
+    const to =
+      key === 'ArrowRight'
+        ? tabs[(i + 1) % tabs.length]
+        : key === 'ArrowLeft'
+          ? tabs[(i + tabs.length - 1) % tabs.length]
+          : key === 'Home'
+            ? tabs[0]
+            : key === 'End'
+              ? tabs.at(-1)
+              : undefined;
+    if (to === undefined) return false;
+    setChosen(to);
+    refs.current[to]?.focus();
+    return true;
+  };
   return (
     <div role="group" aria-label="Options" className="cdt-panel" data-options>
-      <div className="flex min-h-control-md items-center gap-xs border-b border-border bg-surface-secondary py-xs pr-xs pl-md">
-        <Icon name="tune" size={16} className="text-on-surface-secondary" />
-        <span className="flex-1 text-label-md text-on-surface">Settings</span>
-        <ResetOptions options={options} values={values} onReset={onReset} />
+      <div className="flex min-h-control-md items-center gap-xs border-b border-border bg-surface-secondary pr-xs pl-md">
+        {tabs.length > 1 ? (
+          <div role="tablist" aria-label="Settings" className="-ml-sm flex flex-1 self-stretch">
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                ref={(el) => {
+                  refs.current[tab] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${uid}tab-${tab}`}
+                aria-selected={tab === chosen}
+                aria-controls={`${uid}panel`}
+                tabIndex={tab === chosen ? 0 : -1}
+                className="cdt-tab"
+                onClick={() => setChosen(tab)}
+                onKeyDown={(e) => move(tab, e.key) && e.preventDefault()}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <>
+            <Icon name="tune" size={16} className="text-on-surface-secondary" />
+            <span className="flex-1 text-label-md text-on-surface">Settings</span>
+          </>
+        )}
+        <ResetOptions options={options} values={values} onReset={onReset} short={tabs.length > 3} />
       </div>
-      <div className="relative flex-1">
+      <div
+        className="relative flex-1"
+        {...(tabs.length > 1 && {
+          id: `${uid}panel`,
+          role: 'tabpanel',
+          'aria-labelledby': `${uid}tab-${chosen}`,
+        })}
+      >
         <div className={`flex flex-col ${fitEditors ? 'absolute inset-0 overflow-y-auto' : ''}`}>
-          <div className="flex flex-col gap-sm p-md">
-            {fields.map((o) => (
-              <div key={o.id} className="flex flex-col gap-xs">
+          {extra && extra.tab === chosen && (
+            <div className="border-b border-border p-md empty:hidden">{extra.node}</div>
+          )}
+          <div className="flex flex-col gap-sm p-md empty:hidden">
+            {fields.map((o) =>
+              o.type === 'select' && o.buttons ? (
+                <Choices key={o.id} option={o} value={values[o.id]} onChange={onChange} />
+              ) : (
                 <div
+                  key={o.id}
                   className={
                     isWide(o) ? 'flex flex-col gap-xs' : 'flex items-center justify-between gap-sm'
                   }
                 >
-                  <label htmlFor={uid + o.id} className="text-label-md text-on-surface">
-                    {o.label}
-                  </label>
+                  {name(o)}
                   <Field
                     option={o}
                     controlId={uid + o.id}
@@ -365,31 +626,25 @@ export function OptionsPanel({
                     onChange={onChange}
                   />
                 </div>
-                {hintText(o)}
-              </div>
-            ))}
+              ),
+            )}
           </div>
           {switches.length > 0 && (
             <div
-              className={`flex flex-col gap-md p-md ${fields.length > 0 ? 'border-t border-border' : ''}`}
+              className={`flex flex-col gap-sm p-md ${fields.length > 0 ? 'border-t border-border' : ''}`}
             >
               {switches.map((o) => (
-                <div key={o.id} className="flex flex-col">
-                  <span className="flex items-center justify-between gap-md">
-                    <label htmlFor={uid + o.id} className="text-label-md text-on-surface">
-                      {o.label}
-                    </label>
-                    <input
-                      id={uid + o.id}
-                      type="checkbox"
-                      className="cdt-switch"
-                      aria-describedby={o.hint && `${uid}${o.id}-hint`}
-                      checked={(values[o.id] ?? o.default) === true}
-                      onChange={(e) => onChange(o.id, e.target.checked)}
-                    />
-                  </span>
-                  {hintText(o)}
-                </div>
+                <span key={o.id} className="flex min-h-6 items-center justify-between gap-sm">
+                  {name(o)}
+                  <input
+                    id={uid + o.id}
+                    type="checkbox"
+                    className="cdt-switch"
+                    aria-describedby={o.hint && `${uid}${o.id}-hint`}
+                    checked={(values[o.id] ?? o.default) === true}
+                    onChange={(e) => onChange(o.id, e.target.checked)}
+                  />
+                </span>
               ))}
             </div>
           )}
@@ -399,51 +654,87 @@ export function OptionsPanel({
   );
 }
 
-/** The phone version: one option per line, with its explanation in view. */
-export function OptionsList({ options, values, onChange }: OptionsProps) {
+/** Neighbours with the same heading become one row. */
+function rowsOf(options: readonly OptionField[]): (OptionField | NumberOption[])[] {
+  const rows: (OptionField | NumberOption[])[] = [];
+  for (const o of options) {
+    const last = rows.at(-1);
+    if (o.type !== 'number' || !o.isMain) rows.push(o);
+    else if (Array.isArray(last) && o.heading && last[0]?.heading === o.heading) last.push(o);
+    else rows.push([o]);
+  }
+  return rows;
+}
+
+/**
+ * One option per line. On a phone its explanation is in view; `compact`, for the column of a file
+ * tool on a wide screen, opens it from the info button instead, so that all options fit the screen.
+ */
+export function OptionsList({
+  options,
+  values,
+  onChange,
+  compact = false,
+}: OptionsProps & { compact?: boolean }) {
   const uid = useId();
   return (
     <div className="flex flex-col divide-y divide-border" data-options>
-      {options.map((o) => {
-        const hint = o.hint && (
-          <span id={`${uid}${o.id}-hint`} className="text-body-sm text-on-surface-secondary">
-            {o.hint}
-          </span>
-        );
-        const row = 'flex items-center justify-between gap-md px-md py-sm';
-        const text = 'flex min-w-0 flex-col text-label-lg text-on-surface';
-        if (o.type === 'select' && o.cards)
+      {rowsOf(options).map((o) => {
+        if (Array.isArray(o))
           return (
-            <div key={o.id} className="px-md py-sm">
-              <Cards option={o} value={values[o.id]} onChange={onChange} />
+            <div key={o[0]?.id} className="px-md py-md">
+              <MainNumbers options={o} uid={uid} values={values} onChange={onChange} />
             </div>
           );
+        if (o.type === 'select' && o.buttons)
+          return (
+            <div key={o.id} className="px-md py-md">
+              <Choices option={o} value={values[o.id]} onChange={onChange} />
+            </div>
+          );
+        const hintId = `${uid}${o.id}-hint`;
+        const label = <label htmlFor={uid + o.id}>{o.label}</label>;
+        const name = compact ? (
+          <span className="flex min-w-0 items-center text-label-lg text-on-surface">
+            {o.hint ? (
+              <Hinted id={hintId} label={o.label} text={o.hint}>
+                {label}
+              </Hinted>
+            ) : (
+              label
+            )}
+          </span>
+        ) : (
+          <span className="flex min-w-0 flex-1 basis-28 flex-col text-label-lg text-on-surface">
+            {label}
+            {o.hint && (
+              <span id={hintId} className="text-body-sm text-on-surface-secondary">
+                {o.hint}
+              </span>
+            )}
+          </span>
+        );
+        const row = `flex items-center justify-between gap-md px-md ${compact && options.length > 6 ? 'py-xs' : 'py-sm'}`;
         return o.type === 'checkbox' ? (
           <div key={o.id} className={row}>
-            <span className={text}>
-              <label htmlFor={uid + o.id}>{o.label}</label>
-              {hint}
-            </span>
+            {name}
             <input
               id={uid + o.id}
               type="checkbox"
               className="cdt-switch"
-              aria-describedby={o.hint && `${uid}${o.id}-hint`}
+              aria-describedby={o.hint && hintId}
               checked={(values[o.id] ?? o.default) === true}
               onChange={(e) => onChange(o.id, e.target.checked)}
             />
           </div>
         ) : (
           // A control too wide to sit beside its name moves below it instead of covering it.
-          <div key={o.id} className={`${row} flex-wrap`}>
-            <span className={`${text} flex-1 basis-28`}>
-              <label htmlFor={uid + o.id}>{o.label}</label>
-              {hint}
-            </span>
+          <div key={o.id} className={`${row} flex-wrap ${compact ? 'gap-y-xs' : ''}`}>
+            {name}
             <Field
               option={o}
               controlId={uid + o.id}
-              describedBy={o.hint && `${uid}${o.id}-hint`}
+              describedBy={o.hint && hintId}
               value={values[o.id]}
               onChange={onChange}
             />
@@ -459,7 +750,8 @@ export function ResetOptions({
   options,
   values,
   onReset,
-}: Omit<OptionsProps, 'onChange'> & { onReset: () => void }) {
+  short = false,
+}: Omit<OptionsProps, 'onChange'> & { onReset: () => void; short?: boolean }) {
   const changed = options.some((o) => (values[o.id] ?? o.default) !== o.default);
   return (
     <button
@@ -471,7 +763,8 @@ export function ResetOptions({
       }}
     >
       <Icon name="restart_alt" size={16} />
-      Reset<span className="sr-only"> options</span>
+      <span className={short ? 'sr-only' : undefined}>Reset</span>
+      <span className="sr-only"> options</span>
       {!changed && (
         <span className="sr-only"> (unavailable: all options are at their default)</span>
       )}
@@ -485,7 +778,7 @@ function summaryOf(o: OptionField, value: OptionValue): string | undefined {
   if (o.type === 'select') return o.choices.find((c) => c.value === value)?.label;
   // In the number fields, 0 means "no limit" or "follows the other side", and reads like a mistake.
   if (!value || value === '0') return undefined;
-  return `${o.label} ${value}`;
+  return `${o.label} ${value}${o.type === 'number' && o.unit ? ` ${o.unit}` : ''}`;
 }
 
 /**

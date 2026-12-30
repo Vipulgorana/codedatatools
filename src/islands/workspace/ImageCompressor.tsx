@@ -54,46 +54,53 @@ export function ImageCompressor({ name }: { name: string }) {
     icon: 'compress',
     maxBytes: imageCompressor.limits.hardBytes,
     zipName: 'compressed-images',
+    // A limit replaces the quality, and choosing a quality removes the limit.
+    adjust: (values, changed) => (changed === 'strength' ? { ...values, limit: 0 } : values),
     options: (values) => [
+      {
+        type: 'number',
+        id: 'limit',
+        label: 'Make it smaller than',
+        hint: 'Type the limit your form gives.',
+        default: 0,
+        min: 0,
+        max: 100_000,
+        blank: 'e.g. 100',
+        unit: 'KB',
+        quick: [20, 50, 100, 200, 500],
+        isMain: true,
+      },
       {
         type: 'select',
         id: 'strength',
-        label: 'How small?',
-        cards: true,
+        label: 'Or pick a quality',
+        buttons: true,
+        isMain: true,
+        isIdle: Number(values['limit']) > 0,
         default: 'medium',
         choices: [
           { value: 'light', label: 'Best looking', hint: 'Larger file' },
           { value: 'medium', label: 'Balanced', hint: 'Good for most uses' },
           { value: 'strong', label: 'Smallest', hint: 'Some loss you may notice' },
-          { value: 'size', label: 'Under a size I choose', hint: 'For upload forms, in KB' },
         ],
       },
-      ...(values['strength'] === 'size'
-        ? [
-            {
-              type: 'number' as const,
-              id: 'target',
-              label: 'Max KB',
-              hint: 'The largest file you accept.',
-              default: 200,
-              min: 1,
-              max: 100_000,
-            },
-            {
-              type: 'number' as const,
-              id: 'least',
-              label: 'Min KB',
-              hint: 'The smallest file the form accepts. Leave 0 if it names none.',
-              default: 0,
-              min: 0,
-              max: 100_000,
-            },
-          ]
-        : []),
+      {
+        type: 'number',
+        id: 'least',
+        label: 'Not smaller than',
+        hint: 'Only if your form also names a smallest size. It works together with the limit above.',
+        default: 0,
+        min: 0,
+        max: 100_000,
+        blank: 'None',
+        unit: 'KB',
+        isOff: !(Number(values['limit']) > 0),
+      },
       {
         type: 'select',
         id: 'format',
         label: 'Save as',
+        hint: 'WebP files are often the smallest, but not every form accepts them.',
         default: 'same',
         choices: [
           { value: 'same', label: 'Same format' },
@@ -109,10 +116,11 @@ export function ImageCompressor({ name }: { name: string }) {
           ? defaultOutput(info.format, canWriteWebp())
           : (values['format'] as OutputFormat);
       const range =
-        values['strength'] === 'size'
-          ? sizeRange(Number(values['least']), Number(values['target']))
+        Number(values['limit']) > 0
+          ? sizeRange(Number(values['least']), Number(values['limit']))
           : undefined;
-      if (range === null) throw new ImageProblem('Min KB is above Max KB. Swap the two numbers.');
+      if (range === null)
+        throw new ImageProblem('The smallest size is above the limit. Swap the two numbers.');
       const full = { width: image.naturalWidth, height: image.naturalHeight };
       const keep = (reason: string) => ({ file: original, name: file, ...full, notes: [reason] });
       if (
@@ -141,7 +149,7 @@ export function ImageCompressor({ name }: { name: string }) {
         if ('problem' in best)
           throw new ImageProblem(
             best.problem === 'too-large'
-              ? `This image cannot be made smaller than ${values['target']} KB here. Choose a larger limit.`
+              ? `This image cannot be made smaller than ${values['limit']} KB here. Choose a larger limit.`
               : best.problem === 'too-small'
                 ? `This image cannot be brought up to ${values['least']} KB here. Start from a larger picture, or save it as another format.`
                 : 'No version of this image falls between the two sizes. Leave more room between them.',
@@ -161,7 +169,7 @@ export function ImageCompressor({ name }: { name: string }) {
             ? ['The image also has fewer pixels, because lower quality alone was not enough.']
             : made.width > full.width
               ? [
-                  'The image has more pixels now, because the best quality alone was below Min KB. It shows no more detail than before.',
+                  'The image has more pixels now, because the best quality alone was below your smallest size. It shows no more detail than before.',
                 ]
               : [],
       };

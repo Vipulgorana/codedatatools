@@ -115,6 +115,7 @@ export function GifCompressor({ name }: { name: string; sample: string; slug: st
       hint={{ icon: 'gif_box', title: 'Drop a GIF here', text: 'You can also paste one.' }}
       choose={{
         label: 'Choose GIF',
+        again: 'Choose another GIF',
         accept: 'image/gif,.gif',
         onFiles: (files) => setFile(files[0]),
       }}

@@ -64,6 +64,8 @@ export interface PdfBatchConfig {
   zipName: string;
   /** May depend on the values, for example to hide a field that has no effect. */
   options: (values: PdfValues) => readonly OptionField[];
+  /** What else changes with one setting, for example a limit that replaces a strength. */
+  adjust?: (values: PdfValues, changed: string) => PdfValues;
   process: (job: PdfJob) => Promise<MadePdf>;
   /** What the visitor has to do before the tool can start, for example type a password. */
   waitsFor?: (values: PdfValues) => string | null;
@@ -180,11 +182,16 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
     if (files.length > room)
       setNotice(`Up to ${MAX_FILES} files fit in the list. The others were left out.`);
     setReading((n) => n + 1);
+    let isShown = false;
     for (const file of files.slice(0, room)) {
       let source = await readSource(file, MAX_PDF_BYTES);
       if (source.isLocked && password) source = await openSource(source, password);
       setSources((s) => [...s, source]);
-      if (isOpen(source)) setSelected((id) => id ?? source.id);
+      // The one that was just chosen is the one to look at. Of several, the first.
+      if (isOpen(source) && !isShown) {
+        isShown = true;
+        setSelected(source.id);
+      }
     }
     setReading((n) => n - 1);
   }
@@ -221,7 +228,8 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
     values,
     onChange: (id: string, value: OptionValue) => {
       setSaid('');
-      change({ ...values, [id]: value });
+      const next = { ...values, [id]: value };
+      change(config.adjust?.(next, id) ?? next);
     },
   };
   const files = made.flatMap((m) => m.files);
@@ -257,6 +265,7 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
       hint={pdfHint(true)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         multiple: true,
         onFiles: (list) => void add(list),
@@ -293,6 +302,7 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
       openIn={
         open.length > 0 && (
           <OpenFilesIn
+            isWide
             toolName={config.toolName}
             files={files}
             disabled={status !== 'success'}
@@ -308,10 +318,7 @@ export function PdfBatchWorkspace({ config }: { config: PdfBatchConfig }) {
       }
       settings={{ ...optionProps, onReset }}
     >
-      <ul
-        aria-label="Files"
-        className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto border-b border-border"
-      >
+      <ul aria-label="Files" className="cdt-studio-files order-last">
         {sources.map((source) => (
           <Row
             key={source.id}
@@ -364,29 +371,30 @@ function Row(props: {
       className={`flex flex-wrap items-center gap-x-md gap-y-xs px-md py-sm ${props.isSelected ? 'bg-surface-secondary' : ''}`}
       data-pdf-row
     >
-      <div className="flex min-w-[min(100%,14rem)] flex-1 flex-col gap-xs">
+      <div className="flex min-w-0 flex-1 basis-56 flex-wrap items-baseline gap-x-sm">
         <span className="text-label-lg wrap-anywhere text-on-surface">{source.name}</span>
         <span className="text-body-sm text-on-surface-secondary">
           {source.view && `${pageCount(source.view)}, `}
           {source.bytes.length > 0 && formatFileSize(source.bytes.length)}
         </span>
         {problem && !isPending && (
-          <span className="text-body-sm text-error-fg" role="alert">
+          <span className="basis-full text-body-sm text-error-fg" role="alert">
             {problem}
           </span>
         )}
         {source.isLocked && (
-          <>
+          <div className="flex basis-full flex-col gap-xs">
             {!problem && (
               <span className="text-body-sm text-on-surface">
                 This PDF is locked. Type its password to open it.
               </span>
             )}
             <PasswordForm source={source} onSubmit={props.onPassword} />
-          </>
+          </div>
         )}
         {source.view && (isPending || made || waiting) && (
           <span className="text-body-sm text-on-surface" data-pdf-result>
+            {!waiting && <span aria-hidden="true">→ </span>}
             {waiting ??
               (isPending || !made
                 ? progress && progress.total > 1
@@ -414,7 +422,7 @@ function Row(props: {
             Show
           </button>
         )}
-        {made && !isPending && (
+        {made && !isPending && props.canSelect && (
           <button
             type="button"
             className={buttonClass('ghost', 'sm')}
@@ -514,13 +522,13 @@ function Preview({ source, result }: { source: OpenPdf; result: Result | undefin
           tabIndex={0}
           aria-label="Text of the PDF"
           role="region"
-          className="h-96 overflow-auto rounded-sm border border-border-input bg-editor p-md font-mono text-mono-sm wrap-anywhere whitespace-pre-wrap text-on-surface"
+          className="h-96 overflow-auto lg:h-48 lg:grow rounded-sm border border-border-input bg-editor p-md font-mono text-mono-sm wrap-anywhere whitespace-pre-wrap text-on-surface"
           data-pdf-text
         >
           {text}
         </pre>
       ) : (
-        <div className="flex h-96 items-center justify-center rounded-lg bg-surface-secondary p-sm sm:h-[min(56dvh,40rem)]">
+        <div className="cdt-studio-picture m-0!" data-solid>
           {!isOriginal && made.preview === 'images' && file ? (
             <BlobPreview file={file.blob} alt={file.name} />
           ) : (

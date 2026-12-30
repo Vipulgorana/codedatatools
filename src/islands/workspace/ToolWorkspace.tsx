@@ -35,6 +35,7 @@ import {
   Message,
   PanelTabs,
   SelectionNote,
+  SettingsToggle,
   SplitSeparator,
   StaleBadge,
   StatusRegion,
@@ -65,6 +66,10 @@ export interface ViewSettings {
   change: (values: Record<string, unknown>) => void;
   /** The view shows an older result. */
   stale: boolean;
+  /** Settings are in a column beside the view, or can be shown there. */
+  hasPanel: boolean;
+  /** That column is put away to make the view wider. */
+  isWide: boolean;
 }
 
 export interface WorkspaceConfig {
@@ -97,6 +102,10 @@ export interface WorkspaceConfig {
     textLabel: string;
     regionLabel: string;
     render: (data: unknown, uploadedName: string | undefined, settings: ViewSettings) => ReactNode;
+    /** Buttons in the header of the output, once there is a result. */
+    toolbar?: (data: unknown, settings: ViewSettings) => ReactNode;
+    /** Settings that come from the data, in a tab of the settings column. */
+    panel?: { tab: string; render: (data: unknown, settings: ViewSettings) => ReactNode };
     /** The view has its own export buttons, so the text output and its buttons are not offered. */
     ownExport?: boolean;
     /** Offered only when the engine returned `data`. */
@@ -282,6 +291,7 @@ export function ToolWorkspace<O>({
     config.options.length >= PANEL_FROM ? Math.max(config.split ?? 50, 50) : (config.split ?? 50),
   );
   const [inputAway, setInputAway] = useState(false);
+  const [settingsAway, setSettingsAway] = useState(false);
   const [tab, setTab] = useState<PanelId>('input');
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -529,7 +539,7 @@ export function ToolWorkspace<O>({
   const editorHeight = expanded
     ? 'h-[min(85dvh,1000px)]'
     : config.tall
-      ? 'h-[min(70dvh,560px)] lg:h-[clamp(320px,100dvh-340px,760px)]'
+      ? 'cdt-editor-h cdt-tall-h'
       : 'cdt-editor-h';
   const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
@@ -561,28 +571,32 @@ export function ToolWorkspace<O>({
     </>
   );
   // Many settings would stretch over several loose rows, so they get a column of their own (ADR-119).
-  const hasPanel = isDesktop && config.options.length >= PANEL_FROM;
-  const hasBar = hasOptions && isDesktop && !hasPanel;
+  const canHide = isDesktop && config.options.length >= PANEL_FROM;
+  const hasPanel = canHide && !settingsAway;
+  const hasBar = hasOptions && isDesktop && !canHide;
+  const viewSettings: ViewSettings = {
+    values: viewValues,
+    change: changeViewValues,
+    stale,
+    hasPanel: canHide,
+    isWide: canHide && settingsAway,
+  };
   const changed = config.options.some((o) => optionValues[o.id] !== o.default);
   const inputButtons = (
     <>
       <ToolbarButton
         icon="content_paste"
-        variant={inputIsEmpty ? 'primary' : 'ghost'}
+        variant={inputIsEmpty ? 'primary' : 'secondary'}
         onClick={() => void paste()}
       >
         Paste
       </ToolbarButton>
-      <ToolbarButton
-        icon="upload"
-        variant={inputIsEmpty ? 'secondary' : 'ghost'}
-        onClick={() => fileRef.current?.click()}
-      >
+      <ToolbarButton icon="upload" variant="secondary" onClick={() => fileRef.current?.click()}>
         Open a file
       </ToolbarButton>
       <ToolbarButton
         icon="description"
-        variant={inputIsEmpty ? 'secondary' : 'ghost'}
+        variant="neutral"
         onClick={() => loadText(config.sampleInput)}
       >
         Sample
@@ -672,6 +686,17 @@ export function ToolWorkspace<O>({
               />
               <span>Update as you type</span>
             </label>
+          )}
+          {canHide && (
+            <span className="ml-auto">
+              <SettingsToggle
+                isHidden={settingsAway}
+                onToggle={() => {
+                  setSettingsAway(!settingsAway);
+                  setSplit(settingsAway ? Math.max(config.split ?? 50, 50) : (config.split ?? 50));
+                }}
+              />
+            </span>
           )}
           {hasBar && changed && (
             <span className="ml-auto">
@@ -907,6 +932,7 @@ export function ToolWorkspace<O>({
                   <ToolbarButton
                     compact
                     icon="delete"
+                    variant="danger"
                     onClick={() => {
                       const hadBinary = clearBinaryFile();
                       setUploadedName(undefined);
@@ -920,7 +946,7 @@ export function ToolWorkspace<O>({
                   </ToolbarButton>
                 )}
                 <Disclosure
-                  variant="ghost"
+                  variant="secondary"
                   panelClassName="right-0 flex w-52 flex-col items-stretch p-xs"
                   label={
                     <>
@@ -1075,10 +1101,14 @@ export function ToolWorkspace<O>({
                     {inputAway ? 'Edit data' : 'Hide data'}
                   </ToolbarButton>
                 )}
-                {!idle && (
+                {!idle &&
+                  view?.toolbar &&
+                  (state.outputData ?? null) !== null &&
+                  view.toolbar(state.outputData, viewSettings)}
+                {!idle && !view?.toolbar && (
                   <>
                     <Disclosure
-                      variant="ghost"
+                      variant="secondary"
                       panelClassName="right-0 flex max-h-80 w-56 flex-col items-stretch overflow-y-auto p-xs"
                       label={
                         <>
@@ -1230,11 +1260,7 @@ export function ToolWorkspace<O>({
                         </p>
                       )
                     ) : (
-                      view.render(state.outputData, uploadedName, {
-                        values: viewValues,
-                        change: changeViewValues,
-                        stale,
-                      })
+                      view.render(state.outputData, uploadedName, viewSettings)
                     )}
                   </div>
                 ) : config.outputMode === 'report' ? (
@@ -1295,6 +1321,14 @@ export function ToolWorkspace<O>({
             <OptionsPanel
               {...optionProps}
               fitEditors
+              extra={
+                view?.panel && (state.outputData ?? null) !== null
+                  ? {
+                      tab: view.panel.tab,
+                      node: view.panel.render(state.outputData, viewSettings),
+                    }
+                  : undefined
+              }
               onReset={() => {
                 resetOptions();
                 focusMainAction(); // the button goes away

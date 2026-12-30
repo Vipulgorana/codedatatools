@@ -11,7 +11,7 @@ definition: |-
   Images only get smaller unless you turn off Do not enlarge. A bigger version has more pixels but no more detail, so it just looks soft.
 steps:
   - Choose, drop or paste one or more images.
-  - Enter a Width, a Height or both, or pick another entry under Size.
+  - Enter a Width, a Height or both. You can also pick a common size or type a percentage.
   - If the shape doesn't match, use Proportions to decide whether the image is fitted inside, cropped or stretched.
   - Download one image, or all of them in a ZIP file. The new size becomes part of the file name.
 examples:
@@ -28,17 +28,21 @@ examples:
     shown: Icon of 64 × 64 px, Width set to 512
     note: Nothing changes while Do not enlarge is on. If you really need the larger file, turn it off.
 options:
-  - name: Size
-    description: Width and height, Percent, or a common size. With width and height, 0 means that this side follows from the other.
+  - name: New size
+    description: Width and Height in pixels. A side that you leave empty follows from the other.
+  - name: Common size
+    description: Fills in the width and height, for example for a square post or a Full HD screen.
+  - name: Or in percent
+    description: 50 makes both sides half as long. It takes the place of the width and height.
   - name: Proportions
-    description: Fit inside keeps the whole image, so one side may end up shorter. Fill and crop gives you the exact size and cuts off what doesn't fit. Stretch also gives the exact size, but distorts the image.
+    description: Matters once both sides are set. Fit inside keeps the whole image, so one side may end up shorter. Fill and crop gives you the exact size and cuts off what doesn't fit. Stretch also gives the exact size, but distorts the image.
   - name: Save as
     description: The same format, JPEG, PNG or WebP. GIF, BMP and ICO files become PNG.
   - name: Do not enlarge
     description: Leaves images alone if they are already smaller than the size you chose.
 errorReference:
   - code: RESIZE_NO_SIZE
-    description: Width and height are both 0.
+    description: There is neither a width, a height nor a percentage.
   - code: RESIZE_TOO_LARGE
     description: The result would have more than 50 million pixels or a side above 16,384 pixels.
 faq:

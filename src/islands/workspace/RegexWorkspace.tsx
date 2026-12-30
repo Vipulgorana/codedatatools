@@ -605,6 +605,7 @@ export function RegexWorkspace({
                 Upload
               </ToolbarButton>
               <ToolbarButton
+                variant="neutral"
                 icon="description"
                 onClick={() => {
                   editorRef.current?.setText(config.sampleInput);
@@ -614,7 +615,7 @@ export function RegexWorkspace({
               >
                 Sample
               </ToolbarButton>
-              <ToolbarButton compact icon="delete" onClick={handleClear}>
+              <ToolbarButton variant="danger" compact icon="delete" onClick={handleClear}>
                 Clear
               </ToolbarButton>
               <ToolbarButton
@@ -627,7 +628,7 @@ export function RegexWorkspace({
               </ToolbarButton>
             </div>
 
-            <div className="h-[min(48dvh,360px)] min-w-0">
+            <div className="h-[min(48dvh,360px)] lg:h-[clamp(11rem,calc(100dvh-29rem),360px)] min-w-0">
               <CodeEditor
                 ref={editorRef}
                 label="Test text"
@@ -707,7 +708,7 @@ export function RegexWorkspace({
               aria-label="Matches and capture groups"
               // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
               tabIndex={0} // scrollable, so it needs keyboard access
-              className={`h-[min(48dvh,360px)] overflow-auto bg-surface p-sm ${stale ? 'grayscale' : ''}`}
+              className={`h-[min(48dvh,360px)] lg:h-[clamp(11rem,calc(100dvh-29rem),360px)] overflow-auto bg-surface p-sm ${stale ? 'grayscale' : ''}`}
             >
               {!data ? (
                 <p className="p-sm text-body-sm text-on-surface-secondary">
@@ -805,7 +806,10 @@ export function RegexWorkspace({
         </div>
 
         {enableReplace && data?.replacedText !== undefined && (
-          <div className="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md">
+          <div
+            className="flex flex-col gap-xs rounded-md border border-border bg-surface-secondary p-md"
+            data-result-row
+          >
             <div className="flex flex-wrap items-center justify-between gap-sm">
               <span className="text-label-md text-on-surface">Replacement preview</span>
               <ToolbarButton

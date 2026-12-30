@@ -10,7 +10,7 @@ import {
   vennResult,
   type Region,
 } from '../../engines/venn-diagram';
-import { FigureActions, FigureCanvas } from './FigureView';
+import { FigureActions, FigureCanvas, groundOf } from './FigureView';
 import { BarSelect } from './OptionsBar';
 import { Message, WorkspaceFooter } from './parts';
 
@@ -163,7 +163,7 @@ export function VennDiagramMaker({ name, sample }: { name: string; sample: strin
             <span className="ml-auto flex gap-xs">
               <button
                 type="button"
-                className={buttonClass('ghost', 'sm')}
+                className={buttonClass('neutral', 'sm')}
                 onClick={() => {
                   setMode('lists');
                   setCircles(fromSample(sample));
@@ -171,55 +171,65 @@ export function VennDiagramMaker({ name, sample }: { name: string; sample: strin
               >
                 Sample
               </button>
-              <button type="button" className={buttonClass('ghost', 'sm')} onClick={clear}>
+              <button type="button" className={buttonClass('danger', 'sm')} onClick={clear}>
                 Clear
               </button>
             </span>
           </div>
 
-          {circles.map((c, i) => (
-            <fieldset key={i} className="flex flex-col gap-xs">
-              <legend className="sr-only">Circle {i + 1}</legend>
-              <div className="flex items-end gap-sm">
-                <div className="flex min-w-0 flex-1 flex-col gap-xs">
-                  <label htmlFor={`${id}n${i}`} className="text-label-md text-on-surface-secondary">
-                    Name of circle {i + 1}
-                  </label>
+          <div
+            className={`grid gap-md ${circles.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}
+          >
+            {circles.map((c, i) => (
+              <fieldset key={i} className="flex flex-col gap-xs">
+                <legend className="sr-only">Circle {i + 1}</legend>
+                <div className="flex items-end gap-sm">
+                  <div className="flex min-w-0 flex-1 flex-col gap-xs">
+                    <label
+                      htmlFor={`${id}n${i}`}
+                      className="text-label-md text-on-surface-secondary"
+                    >
+                      Name of circle {i + 1}
+                    </label>
+                    <input
+                      id={`${id}n${i}`}
+                      type="text"
+                      autoComplete="off"
+                      className={small}
+                      value={c.name}
+                      onChange={(e) => change(i, { name: e.target.value })}
+                    />
+                  </div>
                   <input
-                    id={`${id}n${i}`}
-                    type="text"
-                    autoComplete="off"
-                    className={small}
-                    value={c.name}
-                    onChange={(e) => change(i, { name: e.target.value })}
+                    type="color"
+                    aria-label={`Color of circle ${i + 1}`}
+                    title={`Color of circle ${i + 1}`}
+                    className="h-control-md w-12 shrink-0 cursor-pointer rounded-base border border-border-input bg-surface p-xs"
+                    value={c.color}
+                    onChange={(e) => change(i, { color: e.target.value })}
                   />
                 </div>
-                <input
-                  type="color"
-                  aria-label={`Color of circle ${i + 1}`}
-                  title={`Color of circle ${i + 1}`}
-                  className="h-control-md w-12 shrink-0 cursor-pointer rounded-base border border-border-input bg-surface p-xs"
-                  value={c.color}
-                  onChange={(e) => change(i, { color: e.target.value })}
-                />
-              </div>
-              {mode === 'lists' && (
-                <>
-                  <label htmlFor={`${id}t${i}`} className="text-label-md text-on-surface-secondary">
-                    List of circle {i + 1}, one item per line
-                  </label>
-                  <textarea
-                    id={`${id}t${i}`}
-                    rows={circles.length === 3 ? 4 : 6}
-                    spellCheck={false}
-                    className={`${fieldClass} resize-y`}
-                    value={c.text}
-                    onChange={(e) => change(i, { text: e.target.value })}
-                  />
-                </>
-              )}
-            </fieldset>
-          ))}
+                {mode === 'lists' && (
+                  <>
+                    <label
+                      htmlFor={`${id}t${i}`}
+                      className="text-label-md text-on-surface-secondary"
+                    >
+                      List of circle {i + 1}, one item per line
+                    </label>
+                    <textarea
+                      id={`${id}t${i}`}
+                      rows={6}
+                      spellCheck={false}
+                      className={`${fieldClass} resize-y`}
+                      value={c.text}
+                      onChange={(e) => change(i, { text: e.target.value })}
+                    />
+                  </>
+                )}
+              </fieldset>
+            ))}
+          </div>
 
           {mode === 'numbers' && (
             <div className="grid grid-cols-2 gap-sm" data-numbers>
@@ -306,8 +316,13 @@ export function VennDiagramMaker({ name, sample }: { name: string; sample: strin
         >
           {drawn ? (
             <>
-              <FigureActions figure={drawn.result} ready />
-              <div className="overflow-hidden rounded-sm border border-border bg-image-checker">
+              <div className="relative flex flex-wrap items-center gap-xs">
+                <FigureActions figure={drawn.result} ready />
+              </div>
+              <div
+                className="overflow-hidden rounded-sm border border-border bg-image-checker"
+                style={{ background: groundOf(drawn.result) }} // CSSOM: allowed by CSP
+              >
                 <FigureCanvas
                   figure={drawn.result}
                   fluid

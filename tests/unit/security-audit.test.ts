@@ -222,7 +222,7 @@ describe('Prompt 20 — privacy', () => {
     expect(loaders).toEqual(['src/client/analytics.ts']);
   });
 
-  it('has three network calls, all to our own host: the search index, the country (ADR-066) and the page of the next tool (ADR-073)', () => {
+  it('has four network calls, all to our own host: the search index, the country (ADR-066), the page of the next tool (ADR-073) and a sample photo (ADR-122)', () => {
     const callers = source
       .filter((f) =>
         /\bfetch\(|XMLHttpRequest\(|sendBeacon|new WebSocket|new EventSource|importScripts/.test(
@@ -236,7 +236,10 @@ describe('Prompt 20 — privacy', () => {
       'src/client/tool-page.ts',
       // Only writes the word into the code for the user. The next check covers what it runs.
       'src/engines/curl-convert/generate.ts',
+      'src/islands/workspace/imageCanvas.ts',
     ]);
+    const photos = readFileSync('src/islands/workspace/imageCanvas.ts', 'utf8');
+    expect(photos.match(/\bfetch\([^)]*\)/g)).toEqual(['fetch(`/examples/photos/${name}.jpg`)']);
     const generator = readFileSync('src/engines/curl-convert/generate.ts', 'utf8');
     const calls = generator.match(/.*\bfetch\(.*/g) ?? [];
     for (const line of calls) expect(line).toMatch(/^\s*\??\s*`const response = await fetch\(\$\{/);

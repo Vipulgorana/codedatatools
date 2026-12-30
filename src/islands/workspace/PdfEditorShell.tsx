@@ -134,6 +134,7 @@ export function PdfEditorShell(props: {
       hint={pdfHint(false)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         onFiles: (files) => void editor.add(files),
         buttonRef: choose,
@@ -162,6 +163,7 @@ export function PdfEditorShell(props: {
       openIn={
         view && (
           <OpenFilesIn
+            isWide
             toolName={props.name}
             make={props.onSave}
             disabled={!!busy || waitsFor !== null}

@@ -310,3 +310,6 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## Larger files and clearer messages (branch `claude/project-thread-0ilbfo`)
 - **Built for the preview (2026-12-29):** most text tools take 25 or 50 MB in place of 2 to 10, show the whole result and update by themselves after a file is opened. ADR-120, `docs/TESTING.md §88`. Production needs the founder.
+
+## Tool controls in view on a laptop (branch `claude/project-thread-imwq82`)
+- **Built for the preview (2026-12-30):** the controls of every tool fit a window of 1366 × 637. Own values first, common values as buttons, chart settings in tabs, Hide settings, "Choose another …" beside Download, photos as samples, explanations on hover. ADR-122, `docs/DESIGN.md §5.6a`, `docs/TESTING.md §90`. Production needs the founder.

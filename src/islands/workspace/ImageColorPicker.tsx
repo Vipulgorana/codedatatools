@@ -134,18 +134,21 @@ export function ImageColorPicker({ name }: { name: string }) {
           className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
         >
           <ChooseButton
-            label="Choose image"
+            label={picture ? 'Choose another image' : 'Choose image'}
+            isAgain={picture !== null}
             multiple={false}
             onFiles={(files) => void add(files)}
             buttonRef={choose}
           />
           <ToolbarButton
+            variant="neutral"
             icon="image"
             onClick={() => void sampleImage().then((file) => add([file]))}
           >
             Sample
           </ToolbarButton>
           <ToolbarButton
+            variant="danger"
             iconOnPhone
             icon="delete"
             disabled={!picture && !problem}

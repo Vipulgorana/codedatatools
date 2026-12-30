@@ -3,7 +3,7 @@ headings:
   definition: Why a PDF is large
   steps: How to make a PDF smaller
   examples: What happens to an image in the PDF
-  options: Compression levels and size limit
+  options: Size limit and strength
 showExampleSizes: false
 definition: |-
   It's almost always the images. A phone photo or a scan has far more pixels than you see on the page, and this page reduces them and saves them as JPEG. Text and drawings stay sharp at every setting.
@@ -11,7 +11,7 @@ definition: |-
   A PDF that holds only text is usually small already, and there is little to gain.
 steps:
   - Choose one or more PDFs.
-  - Pick Light, Medium or Strong. Or enter the limit of an upload form under Max KB.
+  - Type the limit of the upload form under Make it smaller than. Without a limit, pick Light, Medium or Strong.
   - Compare Result and Original on the pages with photos and small print.
   - Select Download.
 examples:
@@ -30,10 +30,10 @@ examples:
     shown: The same photo, Strong
     note: Fine on a phone, but soft in print.
 options:
-  - name: Compression
+  - name: Make it smaller than
+    description: The largest file you accept in KB, with 1 KB as 1,000 bytes. Stronger settings are tried one after the other until the file fits. Leave it empty if there is no limit.
+  - name: Or pick a strength
     description: "Light keeps images at up to 220 dpi, Medium at 150 dpi and Strong at 96 dpi. The JPEG quality also goes down with each step."
-  - name: Max KB
-    description: The largest file you accept, with 1 KB as 1,000 bytes. Stronger settings are tried one after the other until the file fits. 0 turns the limit off.
   - name: Pages as pictures if needed
     description: The last resort when a limit can't be met otherwise. Every page becomes one JPEG image.
 errorReference:
@@ -41,7 +41,7 @@ errorReference:
     description: The compression is not Light, Medium or Strong.
 faq:
   - question: How do I get a PDF under 200 KB?
-    answer: Enter 200 under Max KB. If the images alone aren't enough and the box under it is ticked, the pages are turned into pictures. For a PDF with many pages even that can fail, so send fewer pages.
+    answer: Type 200 under Make it smaller than. If the images alone aren't enough and the box under it is ticked, the pages are turned into pictures. For a PDF with many pages even that can fail, so send fewer pages.
   - question: Why did my file stay the same?
     answer: The compressed version would have been larger, so you get your original back. That happens with PDFs that are all text and with scans that were compressed hard before.
   - question: Can I still search the text afterwards?

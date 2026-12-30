@@ -176,6 +176,7 @@ export function PdfMerger({ name }: { name: string }) {
       openIn={
         open.length > 0 && (
           <OpenFilesIn
+            isWide
             toolName={name}
             make={(deliver) => void merge(deliver)}
             disabled={!canMerge || busy}

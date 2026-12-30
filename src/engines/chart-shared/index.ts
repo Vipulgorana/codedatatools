@@ -12,9 +12,9 @@ import {
 } from './data';
 import { drawChart, summary, type DrawOptions } from './draw';
 import { showValue } from './numbers';
-import { drawPie, type SliceLabels } from './pie';
+import { drawPie, type Slice, type SliceLabels } from './pie';
 import { locate, readTable } from './table';
-import { themeFor, type Background, type Shape } from './theme';
+import { SIZES, themeFor, type Background, type Shape, type Size } from './theme';
 
 export const CHART_HARD_BYTES = 20_000_000;
 const MAX_ROWS = 100_000;
@@ -34,6 +34,8 @@ export interface ChartOptions {
   header?: 'auto' | 'yes' | 'no';
   sheet?: string;
   shape?: Shape;
+  /** The room on the page, when it is wider than the shape. Only for looking at: downloads keep the shape. */
+  screen?: Size;
   background?: Background;
   showValues?: boolean;
   arrange?: DrawOptions['arrange'];
@@ -53,6 +55,8 @@ export interface ChartResult {
   /** The same picture, and invisible areas that carry the values for the page. */
   tree: SvgNode;
   hits: SvgNode[];
+  /** The same data drawn for the room on the page. */
+  screen?: Pick<ChartResult, 'tree' | 'hits'>;
   name: string;
   columns: ColumnInfo[];
   labelColumn: string;
@@ -102,38 +106,33 @@ export function chartEngine(
       return color && /^#[0-9a-f]{6}$/i.test(color) ? color : undefined;
     };
     const colorOf = (s: Series) => picked(s.name) ?? theme.colors[s.color] ?? theme.other;
-    const shape = options.shape ?? 'wide';
     const title = options.title ?? '';
-    ctx.progress(2, 3);
-    let chart: SvgNode;
-    let hits: SvgNode[];
-    let colored: ChartResult['colored'];
-    if (options.type === 'pie') {
-      const drawn = drawPie(
-        data,
-        {
-          title,
-          shape,
-          donut: options.donut ?? false,
-          sliceLabels: options.sliceLabels ?? 'percent',
-          sort: options.sort ?? 'desc',
-        },
-        theme,
-        picked,
-        report,
-      );
-      if (!drawn) return { ok: false, diagnostics };
-      ({ chart, hits } = drawn);
-      colored = drawn.slices.map(({ name, color }) => ({ name, color }));
-    } else {
-      ({ chart, hits } = drawChart(
+    const draw = (
+      size: Size,
+      say: Report,
+    ): { chart: SvgNode; hits: SvgNode[]; slices?: Slice[] } | null => {
+      if (options.type === 'pie')
+        return drawPie(
+          data,
+          {
+            title,
+            size,
+            donut: options.donut ?? false,
+            sliceLabels: options.sliceLabels ?? 'percent',
+            sort: options.sort ?? 'desc',
+          },
+          theme,
+          picked,
+          say,
+        );
+      return drawChart(
         data,
         {
           type: options.type,
           title,
           xLabel: options.xLabel ?? '',
           yLabel: options.yLabel ?? '',
-          shape,
+          size,
           showValues: options.showValues ?? false,
           arrange: options.arrange ?? 'grouped',
           sort: options.sort ?? 'none',
@@ -144,11 +143,19 @@ export function chartEngine(
         },
         theme,
         colorOf,
-        report,
-      ));
-      if (diagnostics.some((d) => d.severity === 'error')) return { ok: false, diagnostics };
-      colored = data.series.map((s) => ({ name: s.name, color: colorOf(s) }));
-    }
+        say,
+      );
+    };
+    ctx.progress(2, 3);
+    const drawn = draw(SIZES[options.shape ?? 'wide'], report);
+    if (!drawn || diagnostics.some((d) => d.severity === 'error'))
+      return { ok: false, diagnostics };
+    const { chart, hits } = drawn;
+    const colored: ChartResult['colored'] =
+      drawn.slices?.map(({ name, color }) => ({ name, color })) ??
+      data.series.map((s) => ({ name: s.name, color: colorOf(s) }));
+    // The notes belong to the picture that is downloaded, so this drawing says nothing.
+    const shown = options.screen && draw(options.screen, () => undefined);
     const rows = data.labels.slice(0, TABLE_ROWS).map((label, i) => [
       label || '(empty)',
       ...data.series.map((s) => {
@@ -161,6 +168,7 @@ export function chartEngine(
       svg: svgText(chart),
       tree: chart,
       hits,
+      ...(shown && { screen: { tree: shown.chart, hits: shown.hits } }),
       name: title.trim() || summary(data),
       columns: found.info,
       labelColumn: found.labelColumn,

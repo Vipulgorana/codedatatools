@@ -170,10 +170,18 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
               <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
                 Upload
               </ToolbarButton>
-              <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
+              <ToolbarButton
+                variant="neutral"
+                icon="description"
+                onClick={() => editorRef.current?.setText(sample)}
+              >
                 Sample
               </ToolbarButton>
-              <ToolbarButton icon="delete" onClick={() => editorRef.current?.setText('')}>
+              <ToolbarButton
+                variant="danger"
+                icon="delete"
+                onClick={() => editorRef.current?.setText('')}
+              >
                 Clear
               </ToolbarButton>
               <ToolbarButton icon="wrap_text" pressed={wrap} onClick={() => setWrap((w) => !w)}>

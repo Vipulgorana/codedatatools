@@ -125,13 +125,14 @@ export function PictureEditorShell(props: {
           className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
         >
           <ChooseButton
-            label="Choose image"
+            label={picture ? 'Choose another image' : 'Choose image'}
+            isAgain={picture !== null}
             multiple={false}
             onFiles={(files) => void editor.open(files)}
             buttonRef={choose}
           />
           <ToolbarButton
-            variant="secondary"
+            variant={picture && !waitsFor ? 'primary' : 'secondary'}
             iconOnPhone
             icon="download"
             disabled={!picture || !!waitsFor || editor.isBusy}
@@ -150,6 +151,7 @@ export function PictureEditorShell(props: {
           )}
           {picture ? (
             <ToolbarButton
+              variant="danger"
               iconOnPhone
               icon="delete"
               onClick={() => {
@@ -161,11 +163,12 @@ export function PictureEditorShell(props: {
             </ToolbarButton>
           ) : (
             <ToolbarButton
+              variant="neutral"
               iconOnPhone
               icon="image"
               onClick={() => void sampleImage().then((file) => editor.open([file]))}
             >
-              Sample
+              Try a sample
             </ToolbarButton>
           )}
         </div>

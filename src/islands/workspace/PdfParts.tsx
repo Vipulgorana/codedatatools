@@ -172,7 +172,7 @@ export function PageCanvas(props: {
         : { 'aria-hidden': 'true' as const })}
       width={Math.round(side * 0.7)}
       height={side}
-      className={`max-h-full max-w-full border border-border-strong bg-white ${props.className ?? ''}`}
+      className={`max-h-full min-h-0 max-w-full border border-border-strong bg-white ${props.className ?? ''}`}
       data-page-canvas
     />
   );

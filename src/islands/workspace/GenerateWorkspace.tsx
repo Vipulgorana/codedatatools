@@ -213,6 +213,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
 
           <ToolbarButton
             iconOnPhone
+            variant="danger"
             icon="delete"
             disabled={items.length === 0 && !errorMsg}
             reason="output already cleared"
@@ -281,7 +282,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
               ) : (
                 <ul
                   aria-label={config.outputLabel}
-                  className="flex max-h-[360px] flex-col divide-y divide-border overflow-y-auto"
+                  className="flex max-h-[360px] flex-col lg:max-h-[max(180px,calc(100dvh-23.5rem))] divide-y divide-border overflow-y-auto"
                 >
                   {items.map((item, idx) => (
                     <li

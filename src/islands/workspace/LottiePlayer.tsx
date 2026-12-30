@@ -162,7 +162,7 @@ export function LottiePlayer({
         ref={stage}
         role="img"
         aria-label={info.name ? `Animation: ${info.name}` : 'Your animation'}
-        className={`h-[min(56dvh,460px)] overflow-hidden rounded-md border border-border p-sm ${BACKGROUNDS[background].className}`}
+        className={`h-[min(56dvh,460px)] lg:h-[clamp(11rem,calc(100dvh-25rem),460px)] overflow-hidden rounded-md border border-border p-sm ${BACKGROUNDS[background].className}`}
         data-stage
       />
       <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
