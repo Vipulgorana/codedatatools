@@ -98,10 +98,11 @@ export function ZipMaker({ name }: { name: string }) {
           >
             Download ZIP
           </ToolbarButton>
-          <ToolbarButton iconOnPhone icon="description" onClick={sample}>
+          <ToolbarButton variant="neutral" iconOnPhone icon="description" onClick={sample}>
             Sample
           </ToolbarButton>
           <ToolbarButton
+            variant="danger"
             iconOnPhone
             icon="delete"
             disabled={entries.length === 0}

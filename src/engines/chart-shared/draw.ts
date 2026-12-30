@@ -10,8 +10,7 @@ import {
   EDGE,
   inkOn,
   LABEL_SIZE,
-  SIZES,
-  type Shape,
+  type Size,
   type Theme,
 } from './theme';
 
@@ -20,7 +19,7 @@ export interface DrawOptions {
   title: string;
   xLabel: string;
   yLabel: string;
-  shape: Shape;
+  size: Size;
   showValues: boolean;
   arrange: 'grouped' | 'stacked' | 'percent';
   sort: 'none' | 'desc' | 'asc' | 'name';
@@ -207,7 +206,7 @@ export function drawChart(
       (v) => !log || v > 0,
     ) ?? range;
 
-  const size = { ...SIZES[options.shape] };
+  const size = { ...options.size };
   if (flat) {
     const perRow = stacked ? 24 : Math.max(24, series.length * 12 + 10);
     size.height = Math.max(size.height, n * perRow + 150);

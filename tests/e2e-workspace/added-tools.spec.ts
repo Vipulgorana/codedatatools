@@ -34,9 +34,9 @@ for (const [slug, name, download] of TOOLS)
   });
 
 const PICTURES: [slug: string, name: string, download: RegExp][] = [
-  ['add-border-to-image', 'Add Border to Image', /^sample-border\.png$/],
-  ['make-background-transparent', 'Transparent Background Maker', /^sample-transparent\.png$/],
-  ['meme-maker', 'Meme Maker', /^sample-text\.png$/],
+  ['add-border-to-image', 'Add Border to Image', /^\w+-border\.jpg$/],
+  ['make-background-transparent', 'Transparent Background Maker', /^\w+-transparent\.png$/],
+  ['meme-maker', 'Meme Maker', /^\w+-text\.(jpg|png)$/],
   ['zip-maker', 'ZIP File Maker', /^files\.zip$/],
 ];
 
@@ -44,7 +44,7 @@ for (const [slug, name, download] of PICTURES)
   test(`${name}: the sample gives a file, and the page is accessible`, async ({ page }) => {
     await page.goto(`/${slug}`);
     const workspace = page.locator('[data-workspace]');
-    await workspace.getByRole('button', { name: 'Sample', exact: true }).click();
+    await workspace.getByRole('button', { name: /sample$/i }).click();
     await expect(workspace).toHaveAttribute('data-status', 'success');
     const started = page.waitForEvent('download');
     await workspace.getByRole('button', { name: /^Download( ZIP)?$/ }).click();

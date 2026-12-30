@@ -143,6 +143,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
       }}
       choose={{
         label: 'Choose video',
+        again: 'Choose another video',
         accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v',
         onFiles: open,
       }}
@@ -228,7 +229,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
             playsInline
             preload="auto"
             aria-label={`Video: ${source.name}`}
-            className={`w-full rounded-lg bg-black ${made ? 'max-h-60' : 'max-h-[min(56dvh,30rem)]'}`}
+            className={`w-full rounded-lg bg-black ${made ? 'max-h-60 lg:max-h-40' : 'max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-26rem),30rem)]'}`}
             onLoadedMetadata={(e) => {
               const length = e.currentTarget.duration;
               setDuration(length);

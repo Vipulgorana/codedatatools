@@ -1279,3 +1279,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The tool starts without the extension's answer. A selected text that arrives later starts the tool again with that text.
 3. The word "Loading" is visible only after 1.5 seconds. Before that the empty frame of the tool is enough.
 **Consequences.** Each tool page has about 30 more links in its head. Measurements are in `docs/TESTING.md §89`.
+
+## ADR-122 Every control of a tool fits a laptop screen — Accepted (founder, 2026-12-30: "majority of tool features are hidden under the scroll")
+**Context.** On a 1366 × 768 laptop at 100 % about 637 px of the page are visible. With the sample open, 48 of 176 tools had something below that line, among them the size limit of Image Compressor. A visitor did not find how to open another image.
+**Decision.**
+1. The tool card fits the window; pictures, charts and editors shrink to the room that is left. A test opens every published tool at that size and fails if a control is below. Lists of results are the exception.
+2. A value of one's own comes first, common values are buttons, and "Choose another …" stands beside Download.
+3. H1 and description share one line on wide screens. Markup and words of the page stay.
+4. Settings of charts are in tabs and can be hidden. The engine then draws the chart twice (`screen`): once for the page and once in the chosen shape for downloads, so a file does not depend on the window.
+5. Buttons with different jobs have different colours. Choices explain themselves on hover and focus.
+6. The sample of the image tools is a photo from `public/examples/photos/`. Tools start with different ones. It is loaded from our own host when somebody asks for it; without a connection a drawn picture takes its place.
+**Alternatives.** A smaller page zoom would make text hard to read. A sticky bar with the main button would still hide the settings.
+**Consequences.** Addresses, titles, headings and structured data do not change. Help texts use the new names of the settings. The photos are CC0; sources are in `docs/SAMPLE_PHOTOS.md`.

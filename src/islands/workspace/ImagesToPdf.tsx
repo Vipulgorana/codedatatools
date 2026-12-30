@@ -270,6 +270,7 @@ export function ImagesToPdf({ name }: { name: string }) {
       }
       openIn={
         <OpenFilesIn
+          isWide
           toolName={name}
           make={(deliver) => void create(deliver)}
           disabled={busy}

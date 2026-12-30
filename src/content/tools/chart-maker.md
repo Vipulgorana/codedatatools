@@ -43,7 +43,7 @@ examples:
       type: scatter
       xLabel: Area in m²
       yLabel: Rent per month
-    note: Chart is set to Scatter plot. The first column of numbers goes on the horizontal axis.
+    note: Chart is set to Scatter. The first column of numbers goes on the horizontal axis.
   - title: An answer from an API
     input: |
       {
@@ -57,17 +57,17 @@ examples:
     settings:
       type: hbar
       arrange: stacked
-    note: The rows were found inside "data", and the fields in "users" became two columns. Chart is Bars, Several columns is Stacked.
+    note: The rows were found inside "data", and the fields in "users" became two columns. Chart is Bars, Group is Stacked.
 options:
   - name: Chart
-    description: Columns, Bars, Line, Area, Pie or Scatter plot.
+    description: Columns, Bars, Line, Area, Pie or Scatter.
   - name: Title and axis names
     description: Optional texts in the picture. The first axis is the one with the labels.
-  - name: Several columns
+  - name: Group
     description: Side by side, stacked on each other, or as shares of 100%. For columns, bars and areas.
-  - name: Order
+  - name: Sort
     description: As in the data, by size or by name. For columns, bars and pies.
-  - name: Same label twice
+  - name: Repeats
     description: Rows with the same label are added up. You can also average or count them, or keep them apart.
   - name: Shape and Background
     description: 960 × 540, 800 × 600 or 720 × 720 pixels before enlarging, on white, transparent or dark.

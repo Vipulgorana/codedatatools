@@ -185,7 +185,12 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
         title: 'Drop a video here',
         text: 'The new video is made while the old one plays, so a 2 minute video takes 2 minutes. Keep this tab open.',
       }}
-      choose={{ label: 'Choose video', accept: 'video/*,.mp4,.mov,.webm,.mkv', onFiles: open }}
+      choose={{
+        label: 'Choose video',
+        again: 'Choose another video',
+        accept: 'video/*,.mp4,.mov,.webm,.mkv',
+        onFiles: open,
+      }}
       onClear={() => {
         run.current?.abort();
         setSource(undefined);
@@ -272,7 +277,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
             controls
             playsInline
             aria-label={made ? made.name : source.name}
-            className="max-h-[min(56dvh,30rem)] w-full rounded-lg bg-black"
+            className="max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-26rem),30rem)] w-full rounded-lg bg-black"
           />
         </div>
       )}

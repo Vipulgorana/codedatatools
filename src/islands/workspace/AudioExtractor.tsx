@@ -59,6 +59,7 @@ export function AudioExtractor({ name }: { name: string; sample: string; slug: s
       }}
       choose={{
         label: 'Choose video',
+        again: 'Choose another video',
         accept: 'video/*,.mp4,.mov,.webm,.mkv',
         onFiles: (files) => void open(files),
       }}

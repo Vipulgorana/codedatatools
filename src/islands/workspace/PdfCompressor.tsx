@@ -34,28 +34,46 @@ async function asPictures(job: PdfJob, maxBytes: number): Promise<Blob> {
   return best as Blob;
 }
 
+const LEVEL_HINTS: Record<Level, string> = {
+  light: 'Images stay close to the original. Text stays sharp.',
+  medium: 'Good for most uses. Text stays sharp.',
+  strong: 'Smallest file. Images lose detail, text stays sharp.',
+};
+
 export function PdfCompressor({ name }: { name: string }) {
   const config: PdfBatchConfig = {
     toolName: name,
     toolId: 'compress-pdf',
     zipName: 'compressed-pdfs',
+    // A limit replaces the strength, and choosing a strength removes the limit.
+    adjust: (values, changed) => (changed === 'level' ? { ...values, target: 0 } : values),
     options: (values) => [
-      {
-        type: 'select',
-        id: 'level',
-        label: 'Compression',
-        hint: 'How much detail the images may lose. Text stays sharp.',
-        default: 'medium',
-        choices: Object.entries(LEVELS).map(([value, { label }]) => ({ value, label })),
-      },
       {
         type: 'number',
         id: 'target',
-        label: 'Max KB',
-        hint: 'The largest file you accept, for example for an upload form. It replaces the setting above. 0 means no limit.',
+        label: 'Make it smaller than',
+        hint: 'Type the limit your form gives.',
         default: 0,
         min: 0,
         max: 100_000,
+        blank: 'e.g. 500',
+        unit: 'KB',
+        quick: [100, 200, 500, 1000, 2000],
+        isMain: true,
+      },
+      {
+        type: 'select',
+        id: 'level',
+        label: 'Or pick a strength',
+        buttons: true,
+        isMain: true,
+        isIdle: Number(values['target']) > 0,
+        default: 'medium',
+        choices: Object.entries(LEVELS).map(([value, { label }]) => ({
+          value,
+          label,
+          hint: LEVEL_HINTS[value as Level],
+        })),
       },
       ...(Number(values['target']) > 0
         ? [

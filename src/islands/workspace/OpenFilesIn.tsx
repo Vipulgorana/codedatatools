@@ -18,6 +18,8 @@ interface Common {
   disabled?: boolean;
   /** Why it cannot be used yet. */
   reason?: string;
+  /** In a side column there is room for the whole name. */
+  isWide?: boolean;
 }
 /** Either the files are there already, or `make` makes one and gives it to `deliver`. */
 type Props = Common &
@@ -40,27 +42,34 @@ export function OpenFilesIn(props: Props) {
     if ('files' in props) send(props.files.map(({ blob, name }) => asFile(blob, name)));
     else props.make((blob, name) => send([asFile(blob, name)]));
   }
+  const label = props.isWide ? (
+    'Open in another tool'
+  ) : (
+    <span className="max-[24.375rem]:sr-only">Open in</span>
+  );
   if (props.disabled)
     return (
-      <ToolbarButton
-        icon="arrow_forward"
-        variant="secondary"
-        onClick={() => undefined}
-        disabled
-        reason={props.reason ?? 'no result yet'}
-      >
-        <span className="max-[24.375rem]:sr-only">Open in</span>
-      </ToolbarButton>
+      <span data-open-in className="inline-flex">
+        <ToolbarButton
+          icon="arrow_forward"
+          variant="tonal"
+          onClick={() => undefined}
+          disabled
+          reason={props.reason ?? 'no result yet'}
+        >
+          {label}
+        </ToolbarButton>
+      </span>
     );
   return (
     <>
       <Disclosure
-        variant="secondary"
-        panelClassName="left-0 flex max-h-80 w-60 flex-col overflow-y-auto p-xs"
+        variant="tonal"
+        panelClassName={`left-0 flex max-h-80 flex-col overflow-y-auto p-xs w-60`}
         label={
           <>
             <Icon name="arrow_forward" size={16} />
-            <span className="max-[24.375rem]:sr-only">Open in</span>
+            {label}
           </>
         }
       >

@@ -6,32 +6,46 @@ type Label = string | RegExp;
 export const settingControl = (page: Page, label: Label) =>
   page.locator('[data-workspace] :is(select, input)').and(page.getByLabel(label));
 
-/** Runs `change` with the settings in view: already so on a wide screen, in a sheet on a phone. */
-async function inSettings(page: Page, change: () => Promise<unknown>) {
+/** The radio buttons of a setting whose choices are all in view. */
+const choicesOf = (page: Page, label: Label) =>
+  page.locator('[data-workspace]').getByRole('group', { name: label }).locator('input[type=radio]');
+
+/**
+ * Runs `change` with the setting in view: on the page, in one of the tabs of the side panel, or on a
+ * phone in the sheet, where only the main ones are on the page.
+ */
+export async function inSettings(page: Page, label: Label, change: () => Promise<unknown>) {
   await expect(page.locator('[data-workspace]')).toBeVisible();
+  const setting = settingControl(page, label).or(choicesOf(page, label)).first();
   const open = page.locator('[data-settings-open]');
-  const isPhone = await open.isVisible();
+  const isPhone = (await open.isVisible()) && !(await setting.isVisible());
   if (isPhone) await open.click();
+  for (const tab of await page.locator('[data-options] [role=tab]').all()) {
+    if (await setting.count()) break;
+    await tab.click();
+  }
   await change();
   if (isPhone) await page.getByRole('button', { name: 'Done', exact: true }).click();
 }
 
 export const chooseSetting = (page: Page, label: Label, value: string | { label: string }) =>
-  inSettings(page, async () => {
-    // A few short choices are drawn side by side on a wide screen.
-    const segment = page
+  inSettings(page, label, async () => {
+    // Short choices are drawn as buttons. The label is what a visitor presses, and the click waits
+    // until the sheet has stopped moving.
+    const choice = page
       .locator('[data-workspace]')
       .getByRole('group', { name: label })
-      .locator(`input[type=radio][value="${String(value)}"]`);
-    if (await segment.count()) await segment.check({ force: true });
+      .locator('label')
+      .filter({ has: page.locator(`input[type=radio][value="${String(value)}"]`) });
+    if (await choice.count()) await choice.click();
     else await settingControl(page, label).selectOption(value);
   });
 
 export const switchSetting = (page: Page, label: Label, on = true) =>
-  inSettings(page, () => settingControl(page, label).setChecked(on));
+  inSettings(page, label, () => settingControl(page, label).setChecked(on));
 
 export const fillSetting = (page: Page, label: Label, value: string) =>
-  inSettings(page, () => settingControl(page, label).fill(value));
+  inSettings(page, label, () => settingControl(page, label).fill(value));
 
 /** Empties the workspace and its undo history. */
 export async function clearAll(page: Page) {

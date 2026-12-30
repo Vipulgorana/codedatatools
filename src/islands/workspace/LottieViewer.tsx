@@ -94,7 +94,8 @@ export function LottieViewer({ name, sample }: { name: string; sample: string; s
         <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">
           <div className="flex flex-wrap items-center gap-sm">
             <ChooseButton
-              label="Choose animation"
+              label={info ? 'Choose another animation' : 'Choose animation'}
+              isAgain={info !== undefined}
               multiple={false}
               accept=".json,.lottie,application/json"
               onFiles={(files) => void openFile(files[0])}
@@ -102,13 +103,17 @@ export function LottieViewer({ name, sample }: { name: string; sample: string; s
             <ToolbarButton icon="content_paste" onClick={() => void paste()}>
               Paste
             </ToolbarButton>
-            <ToolbarButton icon="description" onClick={() => open(sample, 'sample')}>
+            <ToolbarButton
+              variant="neutral"
+              icon="description"
+              onClick={() => open(sample, 'sample')}
+            >
               Sample
             </ToolbarButton>
+            <p className="text-body-sm text-on-surface-secondary">
+              Or drop a Lottie .json file here.
+            </p>
           </div>
-          <p className="text-body-sm text-on-surface-secondary">
-            Or drop a Lottie .json file here.
-          </p>
         </div>
       </DropArea>
       <p role="status" className="text-body-sm text-on-surface-secondary empty:sr-only">

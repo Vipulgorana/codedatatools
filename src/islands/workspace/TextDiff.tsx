@@ -483,7 +483,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
           <button
             type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            className={`${buttonClass('neutral', 'sm')} ml-auto`}
             data-accent
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);

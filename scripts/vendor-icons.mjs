@@ -104,6 +104,8 @@ const ICONS = [
   'stop_circle',
   'volume_up',
   'bar_chart',
+  'area_chart',
+  'scatter_plot',
   'pie_chart',
   'show_chart',
   'join_inner',

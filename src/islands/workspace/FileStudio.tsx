@@ -3,7 +3,7 @@
  * the one next step on top, the file on the left, the settings on the right. The settings are there
  * before a file is, so nothing moves when it arrives.
  */
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { IconName } from '../../icons/material-symbols';
 import { useMediaQuery } from './hooks';
 import { ChooseButton, DropArea, FileHint } from './ImageInput';
@@ -14,7 +14,7 @@ import {
   type OptionField,
   type OptionValue,
 } from './OptionsBar';
-import { StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import { SettingsToggle, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 interface Settings {
   options: readonly OptionField[];
@@ -89,6 +89,10 @@ export function FileStudio(props: Props) {
 
   const hasSettings = settings !== undefined && settings.options.length > 0;
   const hasSide = hasSettings || controls !== undefined;
+  const [isWanted, setWanted] = useState(false);
+  // Only settings can be put away: the tools of an editor are the work itself.
+  const canHide = isDesktop && !isEmpty && hasSettings && controls === undefined;
+  const isHidden = canHide && isWanted;
   const chooseButton = (
     <ChooseButton
       label={isEmpty ? choose.label : (choose.again ?? choose.label)}
@@ -99,23 +103,28 @@ export function FileStudio(props: Props) {
     />
   );
   const sample = props.onSample && (
-    <ToolbarButton icon="description" onClick={props.onSample}>
-      Sample
+    <ToolbarButton icon="description" variant="neutral" onClick={props.onSample}>
+      Try a sample
     </ToolbarButton>
   );
   const actions = !isEmpty && (
     <div role="group" aria-label={props.actionsLabel} className="cdt-studio-actions">
-      {chooseButton}
-      {props.openIn}
-      {props.sampleStays && isDesktop && sample}
-      <ToolbarButton icon="delete" disabled={props.isBusy ?? false} onClick={props.onClear}>
+      {props.sampleStays && sample}
+      <ToolbarButton
+        icon="delete"
+        variant="danger"
+        disabled={props.isBusy ?? false}
+        onClick={props.onClear}
+      >
         Clear
       </ToolbarButton>
+      {props.openIn}
     </div>
   );
   const hasChanged =
     hasSettings && settings.options.some((o) => (settings.values[o.id] ?? o.default) !== o.default);
-  const side = hasSide && (isDesktop || !isEmpty || hasSettings) && (
+  const onPage = settings?.options.filter((o) => o.isMain) ?? [];
+  const side = hasSide && !isHidden && (isDesktop || !isEmpty || hasSettings) && (
     <div className="cdt-studio-side">
       <div className="cdt-studio-fixed">
         <div className="cdt-studio-options">
@@ -127,7 +136,7 @@ export function FileStudio(props: Props) {
           {hasSettings &&
             (isDesktop || settings.isOnPage ? (
               <div role="group" aria-label="Options">
-                <OptionsList {...settings} />
+                <OptionsList {...settings} compact={isDesktop} />
                 {hasChanged && !settings.isOnPage && (
                   <span className="block px-xs pb-xs">
                     <ResetOptions
@@ -142,7 +151,19 @@ export function FileStudio(props: Props) {
                 )}
               </div>
             ) : (
-              <SettingsSheet {...settings} />
+              <>
+                {onPage.length > 0 && (
+                  <div role="group" aria-label="Main options" className="border-b border-border">
+                    <OptionsList {...settings} options={onPage} />
+                  </div>
+                )}
+                {onPage.length < settings.options.length && (
+                  <SettingsSheet
+                    {...settings}
+                    options={settings.options.filter((o) => !o.isMain)}
+                  />
+                )}
+              </>
             ))}
         </div>
         {actions}
@@ -167,7 +188,7 @@ export function FileStudio(props: Props) {
       <div
         className="cdt-studio"
         data-empty={isEmpty || undefined}
-        data-single={!hasSide || undefined}
+        data-single={!hasSide || isHidden || undefined}
       >
         <div className="cdt-studio-stage">
           {props.messages}
@@ -186,9 +207,11 @@ export function FileStudio(props: Props) {
                   </div>
                 )}
               </div>
-              <span className="cdt-studio-main max-sm:flex max-sm:basis-full max-sm:*:grow">
-                {props.main}
-              </span>
+              {chooseButton}
+              <span className="cdt-studio-main">{props.main}</span>
+              {canHide && (
+                <SettingsToggle short isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
+              )}
               {!hasSide && actions}
             </div>
           )}

@@ -25,7 +25,9 @@ async function visit(page: Page, path: string) {
 test('a used tool works again without a connection', async ({ page, context }) => {
   for (const slug of ['json-formatter', 'image-resizer']) {
     await visit(page, `/${slug}`);
-    await workspace(page).getByRole('button', { name: 'Sample', exact: true }).click();
+    await workspace(page)
+      .getByRole('button', { name: /^(Try a )?sample$/i })
+      .click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
   }
   await context.setOffline(true);
@@ -35,7 +37,9 @@ test('a used tool works again without a connection', async ({ page, context }) =
   ] as const) {
     await page.goto(`/${slug}?utm_source=x`);
     await expect(heading(page, name)).toBeVisible();
-    await workspace(page).getByRole('button', { name: 'Sample', exact: true }).click();
+    await workspace(page)
+      .getByRole('button', { name: /^(Try a )?sample$/i })
+      .click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
   }
   await page.goto('/');

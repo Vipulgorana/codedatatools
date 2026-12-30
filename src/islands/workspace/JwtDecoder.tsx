@@ -532,10 +532,11 @@ function JwtWorkspaceInner({
               <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
                 Upload
               </ToolbarButton>
-              <ToolbarButton icon="description" onClick={() => loadText(sample)}>
+              <ToolbarButton variant="neutral" icon="description" onClick={() => loadText(sample)}>
                 Sample
               </ToolbarButton>
               <ToolbarButton
+                variant="danger"
                 compact
                 icon="delete"
                 onClick={() => {

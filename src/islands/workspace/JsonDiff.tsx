@@ -602,7 +602,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           </button>
           <button
             type="button"
-            className={buttonClass('secondary', 'sm')}
+            className={buttonClass('neutral', 'sm')}
             data-accent
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);

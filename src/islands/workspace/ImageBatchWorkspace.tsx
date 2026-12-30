@@ -3,7 +3,7 @@
  * ADR-062). Files are handled one after the other, and again when a setting changes. The original
  * files stay in memory only.
  */
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import {
   describeChange,
@@ -28,7 +28,7 @@ import {
   type OptionField,
   type OptionValue,
 } from './OptionsBar';
-import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
+import { Announcer, Message, SettingsToggle, ToolbarButton, WorkspaceFooter } from './parts';
 
 export type ImageValues = Record<string, OptionValue>;
 
@@ -56,6 +56,8 @@ export interface ImageBatchConfig {
   zipName: string;
   /** May depend on the values, for example to hide a field that has no effect. */
   options: (values: ImageValues) => readonly OptionField[];
+  /** What else changes with one setting, for example a size that replaces a percentage. */
+  adjust?: (values: ImageValues, changed: string) => ImageValues;
   process: (job: ImageJob) => Promise<MadeImage>;
   /** A picture that shows this tool better than the common sample does. */
   sample?: () => Promise<File>;
@@ -186,6 +188,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     const room = MAX_IMAGE_FILES - sources.length;
     if (files.length > room)
       setNotice(`Up to ${MAX_IMAGE_FILES} images fit in the list. The others were left out.`);
+    let isShown = false;
     for (const file of files.slice(0, room)) {
       const source: Source = {
         id: nextId.current++,
@@ -200,7 +203,11 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       // The first image moves the button from the box to the column; focus goes with it.
       if (choose.current && document.activeElement === choose.current) refocus.current = true;
       setSources((s) => [...s, source]);
-      if (source.read) setSelected((id) => id ?? source.id);
+      // The one that was just chosen is the one to look at. Of several, the first.
+      if (source.read && !isShown) {
+        isShown = true;
+        setSelected(source.id);
+      }
     }
   }
   function remove(id: number) {
@@ -241,13 +248,18 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const onChange = (id: string, value: OptionValue) => {
     setSaid('');
     typing.current = options.find((o) => o.id === id)?.type === 'number';
-    change({ ...values, [id]: value });
+    const next = { ...values, [id]: value };
+    change(config.adjust?.(next, id) ?? next);
   };
   const onReset = () => {
     typing.current = false;
     change(defaultsOf(config));
   };
+  const [isWanted, setWanted] = useState(false);
+  const canHide = isDesktop && sources.length > 0 && options.length > 0;
+  const isHidden = canHide && isWanted;
   const optionProps = { options, values, onChange };
+  const onPage = options.filter((o) => o.isMain);
   const waiting = made.length === 0 ? 'no image yet' : 'the images are being made';
   const shown = readable.find((s) => s.id === selected);
   const empty = sources.length === 0;
@@ -269,7 +281,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
 
   const chooseButton = (
     <ChooseButton
-      label="Choose images"
+      label={empty ? 'Choose images' : 'Choose another image'}
       multiple
       onFiles={(files) => void add(files)}
       buttonRef={choose}
@@ -278,9 +290,10 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const sampleButton = (
     <ToolbarButton
       icon="image"
-      onClick={() => void (config.sample ?? sampleImage)().then((file) => add([file]))}
+      variant="neutral"
+      onClick={() => void (config.sample?.() ?? sampleImage()).then((file) => add([file]))}
     >
-      Sample
+      Try a sample
     </ToolbarButton>
   );
 
@@ -291,7 +304,11 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       data-workspace
       data-status={status}
     >
-      <div className="cdt-studio" data-empty={empty || undefined}>
+      <div
+        className="cdt-studio"
+        data-empty={empty || undefined}
+        data-single={isHidden || undefined}
+      >
         <div className="cdt-studio-stage">
           {notice && <Message tone="warning" role="alert" title={notice} />}
           <Announcer message={said} />
@@ -305,6 +322,14 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   </span>
                 )}
               </p>
+              {shown?.read && (
+                <PreviewSwitch
+                  modes={modesOf(shown.read, results[shown.id])}
+                  mode={preview}
+                  setMode={setPreview}
+                />
+              )}
+              {chooseButton}
               <span className="cdt-studio-main">
                 <ToolbarButton
                   variant="secondary"
@@ -316,6 +341,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
                 </ToolbarButton>
               </span>
+              {canHide && (
+                <SettingsToggle short isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
+              )}
               {pending.length > 0 && (
                 <progress aria-label="Making the images" className="h-1 w-full accent-primary" />
               )}
@@ -339,13 +367,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                     original={shown.read}
                     result={results[shown.id]}
                     mode={preview}
-                    setMode={setPreview}
                   />
                 )}
-                <ul
-                  aria-label="Images"
-                  className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto"
-                >
+                <ul aria-label="Images" className="cdt-studio-files">
                   {sources.map((source) => (
                     <Row
                       key={source.id}
@@ -363,52 +387,72 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
             )}
           </DropArea>
         </div>
-        <div className="cdt-studio-side">
-          {/* First, so that they stay where they are when images arrive. */}
-          {options.length > 0 &&
-            (isDesktop || options.some((o) => o.type === 'select' && o.cards) ? (
-              <div role="group" aria-label="Options" className="cdt-studio-options">
-                <OptionsList {...optionProps} />
-                {options.some((o) => values[o.id] !== o.default) && (
-                  <span className="px-xs">
-                    <ResetOptions
-                      options={options}
-                      values={values}
-                      onReset={() => {
-                        onReset();
-                        choose.current?.focus(); // the button goes away
-                      }}
-                    />
-                  </span>
+        {!isHidden && (
+          <div className="cdt-studio-side">
+            {/* First, so that they stay where they are when images arrive. */}
+            {options.length > 0 && (
+              <div className="cdt-studio-options">
+                {isDesktop ? (
+                  <div role="group" aria-label="Options">
+                    <OptionsList {...optionProps} compact />
+                    {options.some((o) => values[o.id] !== o.default) && (
+                      <span className="block px-xs">
+                        <ResetOptions
+                          options={options}
+                          values={values}
+                          onReset={() => {
+                            onReset();
+                            choose.current?.focus(); // the button goes away
+                          }}
+                        />
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {onPage.length > 0 && (
+                      <div
+                        role="group"
+                        aria-label="Main options"
+                        className="border-b border-border"
+                      >
+                        <OptionsList {...optionProps} options={onPage} />
+                      </div>
+                    )}
+                    {onPage.length < options.length && (
+                      <SettingsSheet
+                        {...optionProps}
+                        options={options.filter((o) => !o.isMain)}
+                        onReset={onReset}
+                      />
+                    )}
+                  </>
                 )}
               </div>
-            ) : (
-              <div className="cdt-studio-options">
-                <SettingsSheet {...optionProps} onReset={onReset} />
-              </div>
-            ))}
-          <div role="group" aria-label="Image actions" className="cdt-studio-actions">
-            {!empty && chooseButton}
-            {readable.length > 0 && (
-              <OpenFilesIn
-                toolName={config.toolName}
-                files={made.map((m) => ({ blob: m.file, name: m.name }))}
-                disabled={status !== 'success'}
-                reason={waiting}
-              />
             )}
-            {/* On a phone it makes room for Open in. */}
-            {!empty && isDesktop && sampleButton}
-            <ToolbarButton
-              icon="delete"
-              disabled={empty}
-              reason="the list is empty"
-              onClick={clear}
-            >
-              Clear
-            </ToolbarButton>
+            <div role="group" aria-label="Image actions" className="cdt-studio-actions">
+              {!empty && sampleButton}
+              <ToolbarButton
+                icon="delete"
+                variant="danger"
+                disabled={empty}
+                reason="the list is empty"
+                onClick={clear}
+              >
+                Clear
+              </ToolbarButton>
+              {readable.length > 0 && (
+                <OpenFilesIn
+                  isWide
+                  toolName={config.toolName}
+                  files={made.map((m) => ({ blob: m.file, name: m.name }))}
+                  disabled={status !== 'success'}
+                  reason={waiting}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
@@ -438,26 +482,27 @@ function Row(props: {
       className={`flex flex-wrap items-center gap-x-md gap-y-xs px-md py-sm ${props.isSelected ? 'bg-surface-secondary' : ''}`}
       data-image-row
     >
-      <div className="flex min-w-[min(100%,14rem)] flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-56 flex-wrap items-baseline gap-x-sm">
         <span className="text-label-lg wrap-anywhere text-on-surface">{source.name}</span>
         <span className="text-body-sm text-on-surface-secondary">
           {info && `${describeImage(info)}, `}
           {formatFileSize(source.size)}
         </span>
         {problem && !isPending ? (
-          <span className="text-body-sm text-error-fg" role="alert">
+          <span className="basis-full text-body-sm text-error-fg" role="alert">
             {problem}
           </span>
         ) : (
           <span className="text-body-sm text-on-surface" data-image-result>
+            <span aria-hidden="true">→ </span>
             {isPending || !made
               ? 'Working…'
-              : `${made.name}: ${pixels(made.width, made.height)}, ${formatFileSize(made.file.size)} (${describeChange(source.size, made.file.size)})`}
+              : `${pixels(made.width, made.height)}, ${formatFileSize(made.file.size)} (${describeChange(source.size, made.file.size)})`}
           </span>
         )}
         {!isPending &&
           made?.notes?.map((note) => (
-            <span key={note} className="text-body-sm text-on-surface-secondary">
+            <span key={note} className="basis-full text-body-sm text-on-surface-secondary">
               {note}
             </span>
           ))}
@@ -474,7 +519,7 @@ function Row(props: {
             Show
           </button>
         )}
-        {made && !isPending && (
+        {made && !isPending && props.canSelect && (
           <button
             type="button"
             className={buttonClass('ghost', 'sm')}
@@ -497,54 +542,78 @@ function Row(props: {
   );
 }
 
-function Compare(props: {
-  name: string;
-  original: ReadImage;
-  result: Result | undefined;
-  mode: PreviewMode;
-  setMode: (mode: PreviewMode) => void;
-}) {
-  const { original, result, mode, setMode } = props;
+const MODES: Record<PreviewMode, string> = {
+  result: 'Result',
+  original: 'Original',
+  compare: 'Before / after',
+};
+
+/** A divider only makes sense when both pictures have the same proportions (not after a crop). */
+function modesOf(original: ReadImage, result: Result | undefined): PreviewMode[] {
   const made = result && 'made' in result ? result.made : null;
-  const isOriginal = mode === 'original' || !made;
-  // A divider only makes sense when both pictures have the same proportions (not after a crop).
   const width = original.info.width ?? 0;
   const height = original.info.height ?? 0;
   const comparable =
     made !== null &&
     width > 0 &&
     Math.abs(made.width * height - made.height * width) <= 0.01 * made.width * height;
-  const shown = mode === 'compare' && !comparable ? 'result' : mode;
-  const button = (label: string, value: PreviewMode): ReactNode => (
-    <button type="button" aria-pressed={shown === value} onClick={() => setMode(value)}>
-      {label}
-    </button>
-  );
+  return comparable ? ['result', 'original', 'compare'] : ['result', 'original'];
+}
+
+function PreviewSwitch(props: {
+  modes: readonly PreviewMode[];
+  mode: PreviewMode;
+  setMode: (mode: PreviewMode) => void;
+}) {
+  const { modes, setMode } = props;
+  const shown = modes.includes(props.mode) ? props.mode : 'result';
   return (
-    <div className="flex flex-1 flex-col gap-sm p-md">
-      <div role="group" aria-label="Preview" className="cdt-segmented">
-        {button('Result', 'result')}
-        {button('Original', 'original')}
-        {comparable && button('Before / after', 'compare')}
-      </div>
-      <div className="flex h-64 flex-col items-center justify-center gap-sm rounded-lg bg-image-checker p-sm sm:h-[min(56dvh,30rem)]">
-        {shown === 'compare' && made ? (
-          <BeforeAfter
-            key={made.name}
-            before={original.file}
-            after={made.file}
-            beforeAlt={`Original: ${props.name}`}
-            afterAlt={`Result: ${made.name}`}
-            width={made.width}
-            height={made.height}
-          />
-        ) : (
-          <BlobPreview
-            file={isOriginal ? original.file : made.file}
-            alt={isOriginal ? `Original: ${props.name}` : `Result: ${made.name}`}
-          />
-        )}
-      </div>
+    <div role="group" aria-label="Preview" className="cdt-segmented">
+      {modes.map((mode) => (
+        <button
+          key={mode}
+          type="button"
+          aria-pressed={shown === mode}
+          onClick={() => setMode(mode)}
+        >
+          {MODES[mode]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Compare(props: {
+  name: string;
+  original: ReadImage;
+  result: Result | undefined;
+  mode: PreviewMode;
+}) {
+  const { original, result, mode } = props;
+  const made = result && 'made' in result ? result.made : null;
+  const isOriginal = mode === 'original' || !made;
+  const isCompare = mode === 'compare' && modesOf(original, result).includes('compare');
+  // Squares mean "transparent", so a photo stands on plain gray.
+  const isSolid =
+    original.info.format === 'jpeg' && (made?.file.type ?? 'image/jpeg') === 'image/jpeg';
+  return (
+    <div className="cdt-studio-picture" data-solid={isSolid || undefined}>
+      {isCompare && made ? (
+        <BeforeAfter
+          key={made.name}
+          before={original.file}
+          after={made.file}
+          beforeAlt={`Original: ${props.name}`}
+          afterAlt={`Result: ${made.name}`}
+          width={made.width}
+          height={made.height}
+        />
+      ) : (
+        <BlobPreview
+          file={isOriginal ? original.file : made.file}
+          alt={isOriginal ? `Original: ${props.name}` : `Result: ${made.name}`}
+        />
+      )}
     </div>
   );
 }

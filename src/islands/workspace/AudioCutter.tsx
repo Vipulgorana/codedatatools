@@ -131,6 +131,7 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
       }}
       choose={{
         label: 'Choose audio',
+        again: 'Choose another audio file',
         accept: 'audio/*,.mp3,.wav,.m4a,.ogg,.flac',
         onFiles: (files) => void open(files),
       }}

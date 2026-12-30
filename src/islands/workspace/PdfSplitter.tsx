@@ -168,6 +168,7 @@ export function PdfSplitter({ name }: { name: string }) {
       hint={pdfHint(false)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         onFiles: (files) => void add(files),
         buttonRef: choose,

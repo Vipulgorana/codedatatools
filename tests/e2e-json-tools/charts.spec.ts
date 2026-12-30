@@ -62,6 +62,9 @@ test('chart-maker: columns, colors, kinds of chart, PNG and SVG', async ({ page 
   await fillSetting(page, 'Title', 'Sales <b>2025</b>');
   await expect(figure(page).locator('text', { hasText: 'Sales <b>2025</b>' })).toBeVisible();
 
+  // On a wide screen the colors are in a tab of the settings, on a phone below the chart.
+  const style = ws(page).getByRole('tab', { name: 'Style' });
+  if (await style.isVisible()) await style.click();
   const columns = ws(page).locator('[data-columns]');
   await columns.getByLabel('Color of Shop').fill('#aa00aa');
   await columns.getByRole('checkbox', { name: 'Online' }).uncheck();
@@ -126,7 +129,7 @@ test('pie, bar and line graph makers', async ({ page }) => {
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await draw(page, 'bar-graph-maker', SHOPS);
-  await chooseSetting(page, 'Several columns', 'percent');
+  await chooseSetting(page, 'Group', 'percent');
   await expect(figure(page).getByText('33.3%', { exact: true })).toBeVisible();
   await narrowAndAccessible(page);
 
@@ -162,7 +165,7 @@ test('word-cloud-generator: words out, back and in another place', async ({ page
   await expect(words).toHaveText(['river', 'bridge', 'boat']);
   // The largest word stays in the middle; the others move.
   const place = await words.nth(1).getAttribute('y');
-  await ws(page).getByRole('button', { name: 'New arrangement' }).click();
+  await ws(page).getByRole('button', { name: 'Shuffle' }).click();
   await expect(words.nth(1)).not.toHaveAttribute('y', String(place));
   await ws(page).getByRole('button', { name: 'Leave out bridge' }).click();
   await expect(words).toHaveText(['river', 'boat']);

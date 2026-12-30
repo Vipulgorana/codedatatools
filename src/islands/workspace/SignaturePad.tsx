@@ -83,7 +83,14 @@ export function SignaturePad(props: {
   const [problem, setProblem] = useState('');
   const pad = useRef<HTMLCanvasElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const group = useRef<HTMLDivElement>(null);
   const line = useRef<{ pointer: number; points: Point[]; time: number } | null>(null);
+
+  // On a phone the field opens below the buttons, partly outside the screen.
+  // Braces: Chrome returns a promise here, which React would take for a clean-up function.
+  useEffect(() => {
+    group.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
 
   function paint(all: readonly (readonly Point[])[]) {
     const context = pad.current?.getContext('2d');
@@ -144,6 +151,7 @@ export function SignaturePad(props: {
     );
   return (
     <div
+      ref={group}
       role="group"
       aria-label="New signature"
       className="flex w-full max-w-[42rem] flex-col gap-sm"

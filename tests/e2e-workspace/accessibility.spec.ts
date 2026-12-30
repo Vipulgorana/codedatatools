@@ -123,7 +123,7 @@ const mainAction = (page: Page) => workspace(page).locator('[data-action="proces
 async function runSample(page: Page, id: string): Promise<void> {
   await page.goto(`/${id}`);
   await expect(workspace(page)).toBeVisible();
-  const sample = workspace(page).getByRole('button', { name: /^Sample/ });
+  const sample = workspace(page).getByRole('button', { name: /^(Try a )?sample$/i });
   if (await sample.count()) await sample.first().click();
   // It has no example, because it would only teach a password.
   if (id === 'bcrypt-generator') await workspace(page).getByLabel('Password').first().fill('tide');

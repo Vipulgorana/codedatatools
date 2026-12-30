@@ -158,7 +158,7 @@ export function PdfCropper({ name }: { name: string }) {
               page={page}
               side={1200}
               label={`Page ${page}`}
-              className="block max-h-[75vh]!"
+              className="block max-h-[75vh]! lg:max-h-[max(20rem,calc(100dvh-15rem))]!"
             />
           </BoxStage>
           <p className="text-center text-body-sm text-on-surface" data-crop-size>

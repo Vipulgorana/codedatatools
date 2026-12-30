@@ -267,6 +267,7 @@ export function PdfOrganizer({ name }: { name: string }) {
         openIn={
           pages.length > 0 && (
             <OpenFilesIn
+              isWide
               toolName={name}
               make={(deliver) => void save(deliver)}
               disabled={busy}

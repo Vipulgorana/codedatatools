@@ -118,10 +118,10 @@ test('compress-pdf: smaller images, and a size limit', async ({ page, browserNam
   await workspace(page).getByRole('button', { name: 'Sample' }).click();
   await ready(page);
   await expect(page.locator('[data-pdf-result]')).toContainText('% smaller');
-  const { name, bytes } = await save(page, browserName, 'Download the result');
+  const { name, bytes } = await save(page, browserName, 'Download');
   expect(name).toBe('trip-report-compressed.pdf');
   expect((await readPdf(bytes)).text[0]).toContain('Trip report');
-  await fillSetting(page, 'Max KB', '5');
+  await fillSetting(page, 'Make it smaller than', '5');
   await expect(rows(page)).toContainText('above your limit of 5 KB', { timeout: 30_000 });
 
   // Images for printing stay as they are, so only pictures of the whole pages meet this limit.
@@ -133,9 +133,9 @@ test('compress-pdf: smaller images, and a size limit', async ({ page, browserNam
       mimeType: 'application/pdf',
       buffer: Buffer.from(await makePrintPdf()),
     });
-  await fillSetting(page, 'Max KB', '100');
+  await fillSetting(page, 'Make it smaller than', '100');
   await expect(rows(page)).toContainText('The pages are pictures now', { timeout: 30_000 });
-  const small = await save(page, browserName, 'Download the result');
+  const small = await save(page, browserName, 'Download');
   expect(small.bytes.length).toBeLessThan(100_000);
   expect((await readPdf(small.bytes)).text).toEqual(['']);
 });
@@ -165,7 +165,7 @@ test('protect-pdf and unlock-pdf: a password goes on and off again', async ({
   await expect(rows(page)).toContainText('Type a password first.');
   await fillSetting(page, 'Password', 'maple-orbit');
   await ready(page);
-  const locked = await save(page, browserName, 'Download the result');
+  const locked = await save(page, browserName, 'Download');
   expect(locked.name).toBe('pay-protected.pdf');
   await expect(readPdf(locked.bytes)).rejects.toThrow(/password/i);
   expect((await readPdf(locked.bytes, 'maple-orbit')).text).toEqual(['Pay page 1']);
@@ -182,7 +182,7 @@ test('protect-pdf and unlock-pdf: a password goes on and off again', async ({
   await password.fill('maple-orbit');
   await password.press('Enter');
   await ready(page);
-  const free = await save(page, browserName, 'Download the result');
+  const free = await save(page, browserName, 'Download');
   expect(free.name).toBe('pay-unlocked.pdf');
   expect((await readPdf(free.bytes)).text).toEqual(['Pay page 1']);
 });
@@ -198,7 +198,7 @@ test('page numbers, watermark and rotation: settings change the preview and the 
   await fillSetting(page, 'Start with', '2');
   await ready(page);
   await expect(rows(page)).toContainText('2 pages numbered');
-  const numbered = await save(page, browserName, 'Download the result');
+  const numbered = await save(page, browserName, 'Download');
   expect(numbered.name).toBe('book-numbered.pdf');
   expect((await readPdf(numbered.bytes)).text).toEqual([
     'B page 1',
@@ -214,7 +214,7 @@ test('page numbers, watermark and rotation: settings change the preview and the 
   await fillSetting(page, 'Pages', '1');
   await ready(page);
   await expect(rows(page)).toContainText('Watermark on 1 page');
-  const picture = await save(page, browserName, 'Download the result');
+  const picture = await save(page, browserName, 'Download');
   expect((await readPdf(picture.bytes)).text).toEqual(['B page 1', 'B page 2']);
   expect(picture.bytes.toString('latin1')).toContain('/SMask');
 
@@ -222,7 +222,7 @@ test('page numbers, watermark and rotation: settings change the preview and the 
   await chooseSetting(page, 'Which', 'even');
   await chooseSetting(page, 'Turn', '270');
   await ready(page);
-  const turned = await save(page, browserName, 'Download the result');
+  const turned = await save(page, browserName, 'Download');
   expect((await readPdf(turned.bytes)).rotation).toEqual([0, 270, 0]);
 });
 
@@ -233,7 +233,7 @@ test('flatten-pdf and pdf-pages-per-sheet: fields become text, pages share a she
   await open(page, 'flatten-pdf', ['form.pdf', await makePdf('F', 5)]);
   await ready(page);
   await expect(rows(page)).toContainText('5 form fields');
-  const flat = await readPdf((await save(page, browserName, 'Download the result')).bytes);
+  const flat = await readPdf((await save(page, browserName, 'Download')).bytes);
   expect(flat.fields).toEqual({});
   expect(flat.text[4]).toBe('F page 5F value 5');
 
@@ -242,7 +242,7 @@ test('flatten-pdf and pdf-pages-per-sheet: fields become text, pages share a she
   await ready(page);
   await expect(rows(page)).toContainText('5 pages on 2 sheets');
   await expect(workspace(page)).toContainText('Page 1 of 2');
-  const sheets = await readPdf((await save(page, browserName, 'Download the result')).bytes);
+  const sheets = await readPdf((await save(page, browserName, 'Download')).bytes);
   expect(sheets.text).toHaveLength(2);
   expect(sheets.text[1]).toContain('F page 5');
 });
@@ -263,7 +263,7 @@ test('extract-images-from-pdf and pdf-to-text', async ({ page, browserName }) =>
   await ready(page);
   await expect(rows(page)).toContainText('1 image');
   // Printing colors are converted by the browser.
-  const image = await save(page, browserName, 'Download the result');
+  const image = await save(page, browserName, 'Download');
   expect(image.name).toBe('print-page-1-image-1.png');
   expect([image.bytes.readUInt32BE(16), image.bytes.readUInt32BE(20)]).toEqual([300, 300]);
   await open(page, 'extract-images-from-pdf', ['text.pdf', await makePdf('T', 1)]);
@@ -272,7 +272,7 @@ test('extract-images-from-pdf and pdf-to-text', async ({ page, browserName }) =>
   await open(page, 'pdf-to-text', ['text.pdf', await makePdf('T', 3)]);
   await fillSetting(page, 'Pages', '2-3');
   await ready(page);
-  const text = await save(page, browserName, 'Download the result');
+  const text = await save(page, browserName, 'Download');
   expect(text.name).toBe('text.txt');
   expect(text.bytes.toString('utf8').trim()).toBe('T page 2\n\nT page 3');
 });
@@ -346,6 +346,7 @@ test('sign-pdf: a drawn signature, a text and the same on every page', async ({
   await open(page, 'sign-pdf', ['deal.pdf', await makePdf('D', 2)]);
   await page.getByRole('button', { name: 'Add signature' }).click();
   const pad = page.getByRole('img', { name: 'Field for the signature' });
+  await expect(pad).toBeInViewport({ ratio: 1 });
   const frame = await pad.boundingBox();
   if (!frame) throw new Error('no pad');
   await page.mouse.move(frame.x + 60, frame.y + 90);
@@ -396,7 +397,7 @@ test('redact-pdf: found and drawn boxes take the text out of the file', async ({
 
 const LAPTOP = { width: 1366, height: 650 };
 for (const [slug, setting, main] of [
-  ['compress-pdf', 'Max KB', 'Download'],
+  ['compress-pdf', 'Make it smaller than', 'Download'],
   ['split-pdf', 'Split', 'Download PDF'],
   ['organize-pdf', 'Select pages by number', 'Download PDF'],
   ['redact-pdf', 'Cover every', 'Download PDF'],
@@ -430,7 +431,7 @@ test('a target size can be typed key by key after a first result', async ({ page
   await page.goto('/compress-pdf');
   await workspace(page).getByRole('button', { name: 'Sample' }).click();
   await ready(page);
-  const target = workspace(page).getByLabel('Max KB', { exact: true });
+  const target = workspace(page).getByLabel('Make it smaller than', { exact: true });
   await target.selectText();
   // Slow enough for the tool to start again between two keys.
   await target.pressSequentially('500', { delay: 150 });
@@ -440,7 +441,7 @@ test('a target size can be typed key by key after a first result', async ({ page
 
 test('the settings of a phone stay open while the PDF is being read', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('/compress-pdf');
+  await page.goto('/pdf-to-jpg');
   await page.locator('[data-settings-open]').click();
   const sheet = page.getByRole('dialog', { name: 'Settings' });
   await expect(sheet).toBeVisible();

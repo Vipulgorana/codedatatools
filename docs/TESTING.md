@@ -777,3 +777,9 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 ## 89. Start of a tool page (ADR-121, 2026-12-29)
 - Chromium with an empty cache, a local HTTP/2 server, from opening the page to the tool on the screen. At 10 Mbit/s, 80 ms delay and a processor slowed 4 times: CSV to SQL 0.95 to 0.61 s, Image Compressor 0.88 to 0.59 s. At 1.6 Mbit/s and 150 ms: 2.66 to 2.44 s and 2.12 to 1.91 s; there the page text appears about 0.4 s later in this emulation, which shares the line equally and ignores priorities.
 - **Automatic:** `tests/e2e/tool-start.spec.ts`.
+
+## 90. Controls on a laptop screen (ADR-122, 2026-12-30)
+- **Automatic:** `tests/e2e-workspace/laptop-fit.spec.ts` opens every published tool at 1366 × 637, empty and with its sample, and lists each button, field and dropdown below the window. Rows of results (`data-result-row` and the lists named in the test) may be below. `chart-shared/index.test.ts` checks that the drawing for the page does not change the downloads.
+- The security audit test allows one more request: the sample photo, at a fixed address on our own host.
+- **By hand:** six video tools with a short clip at the same size; nothing was below.
+- **Not covered:** a real iPhone.

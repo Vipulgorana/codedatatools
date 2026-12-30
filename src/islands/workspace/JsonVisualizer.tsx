@@ -66,7 +66,7 @@ function GraphView({ data, settings }: { data: GraphResult; settings: ViewSettin
   };
 
   return (
-    <div className="flex h-full min-h-[26rem] flex-col gap-md">
+    <div className="flex h-full min-h-[26rem] flex-col lg:min-h-0 gap-md">
       <div className="flex flex-wrap items-center gap-sm">
         <span className="mr-auto text-body-md text-on-surface" data-graph-info>
           {data.boxes.toLocaleString('en-US')} of {data.total.toLocaleString('en-US')} boxes open
