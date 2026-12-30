@@ -346,6 +346,7 @@ test('sign-pdf: a drawn signature, a text and the same on every page', async ({
   await open(page, 'sign-pdf', ['deal.pdf', await makePdf('D', 2)]);
   await page.getByRole('button', { name: 'Add signature' }).click();
   const pad = page.getByRole('img', { name: 'Field for the signature' });
+  await expect(pad).toBeInViewport({ ratio: 1 });
   const frame = await pad.boundingBox();
   if (!frame) throw new Error('no pad');
   await page.mouse.move(frame.x + 60, frame.y + 90);

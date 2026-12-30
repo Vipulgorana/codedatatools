@@ -51,7 +51,7 @@ function RegionList({ region }: { region: Region }) {
           <button
             type="button"
             className={buttonClass('ghost', 'sm')}
-            aria-label={`Copy the list ${region.label}`}
+            aria-label={note ? `${note}: ${region.label}` : `Copy the list ${region.label}`}
             onClick={() => void copy()}
           >
             {note || 'Copy'}

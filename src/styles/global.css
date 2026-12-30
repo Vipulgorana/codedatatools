@@ -797,6 +797,15 @@ body:has(.cdt-sheet[open]) {
 .cdt-studio-side .cdt-studio-actions > [data-open-in] {
   flex-basis: 100%;
 }
+/* Without a sample button, two buttons share one line on a phone. */
+@media (max-width: 1023px) {
+  .cdt-studio-side .cdt-studio-actions > :first-child:nth-last-child(2) {
+    flex: 0 1 30%;
+  }
+  .cdt-studio-side .cdt-studio-actions > :first-child + :last-child {
+    flex: 1 1 60%;
+  }
+}
 /* What came out, and the one next step, above the picture: in view without scrolling. */
 .cdt-studio-result {
   display: flex;
