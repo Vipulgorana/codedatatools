@@ -10,6 +10,7 @@ import { IMAGE_ACCEPT } from './imageCanvas';
 /** The button and its hidden file field. */
 export function ChooseButton({
   label,
+  shortLabel,
   multiple,
   onFiles,
   buttonRef,
@@ -17,6 +18,8 @@ export function ChooseButton({
   isAgain = false,
 }: {
   label: string;
+  /** Its first words, shown alone on a phone. Screen readers still get all of them. */
+  shortLabel?: string | undefined;
   multiple: boolean;
   /** File types for the dialog of the browser. */
   accept?: string | undefined;
@@ -36,7 +39,14 @@ export function ChooseButton({
         data-action="choose"
       >
         <Icon name="upload" size={18} />
-        {label}
+        {shortLabel ? (
+          <span>
+            {shortLabel}
+            <span className="max-sm:sr-only">{label.slice(shortLabel.length)}</span>
+          </span>
+        ) : (
+          label
+        )}
       </button>
       <input
         ref={field}

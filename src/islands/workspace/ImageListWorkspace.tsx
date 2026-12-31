@@ -223,7 +223,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
         <div
           role="group"
           aria-label="Image actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+          className="cdt-card-actions flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
         >
           <ChooseButton
             label={chooseText}
@@ -311,7 +311,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                 {!single && (
                   <ol
                     aria-label="Images"
-                    className="flex max-h-72 flex-col lg:max-h-28 divide-y divide-border overflow-y-auto border-b border-border"
+                    className="flex max-h-34 flex-col lg:max-h-28 divide-y divide-border overflow-y-auto border-b border-border"
                   >
                     {images.map((item, index) => (
                       <li
@@ -344,6 +344,20 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                     ))}
                   </ol>
                 )}
+                {/* On a phone nothing can be dropped, and Add images stays at the top. */}
+                {!single && images.length < config.maxFiles && (
+                  <div className="border-b border-border p-sm max-sm:hidden">
+                    <button
+                      type="button"
+                      className="cdt-add-more"
+                      onClick={() => choose.current?.click()}
+                      data-add-more
+                    >
+                      <Icon name="upload" size={18} />
+                      Drop more images here, or click to add
+                    </button>
+                  </div>
+                )}
                 {!enough && (
                   <p className="p-md text-body-sm text-on-surface-secondary">
                     Add at least {config.minFiles} images.
@@ -358,7 +372,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                           ` ${formatFileSize(made.files[0]?.file.size ?? 0)}.`}
                       </p>
                     ))}
-                    <div className="flex max-h-[60vh] justify-center lg:max-h-[max(14rem,calc(100dvh-29rem))] rounded-sm border border-border-input bg-image-checker p-sm">
+                    <div className="flex max-h-[60vh] justify-center lg:max-h-[max(11rem,calc(100dvh-32.5rem))] rounded-sm border border-border-input bg-image-checker p-sm">
                       <BlobPreview file={made.preview} alt="Preview of the result" />
                     </div>
                   </div>

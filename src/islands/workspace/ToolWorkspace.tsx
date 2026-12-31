@@ -1225,7 +1225,9 @@ export function ToolWorkspace<O>({
                       <Icon name="description" size={16} />
                       Try a sample
                     </button>
-                    <NoUpload />
+                    <span className="pt-sm">
+                      <NoUpload />
+                    </span>
                   </div>
                 )}
                 {binaryOutputData ? (

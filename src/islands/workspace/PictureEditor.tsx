@@ -122,10 +122,11 @@ export function PictureEditorShell(props: {
         <div
           role="group"
           aria-label="Image actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+          className="cdt-card-actions flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
         >
           <ChooseButton
             label={picture ? 'Choose another image' : 'Choose image'}
+            shortLabel={picture ? 'Choose another' : undefined}
             isAgain={picture !== null}
             multiple={false}
             onFiles={(files) => void editor.open(files)}

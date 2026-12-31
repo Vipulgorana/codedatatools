@@ -234,7 +234,7 @@ export function FileStudio(props: Props) {
                 <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sample}
-                  <div className="flex basis-full justify-center pt-xs">
+                  <div className="flex basis-full justify-center pt-sm">
                     <NoUpload />
                   </div>
                 </div>

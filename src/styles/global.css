@@ -1022,7 +1022,7 @@ body:has(.cdt-sheet[open]) {
   .cdt-studio {
     min-height: clamp(26rem, 100dvh - var(--cdt-tool-top), 46rem);
   }
-  .cdt-studio[data-low] {
+  .cdt-studio[data-low]:not([data-empty]) {
     min-height: 26rem;
   }
   .cdt-studio-files {
@@ -1248,7 +1248,7 @@ body:has(.cdt-sheet[open]) {
   flex: 1;
   min-height: 2rem;
   cursor: pointer;
-  border: 1px solid var(--cdt-border-strong);
+  border: 1px solid var(--cdt-border-input);
   border-radius: var(--radius-base);
   background-color: var(--cdt-surface);
   color: var(--cdt-on-surface);
@@ -2096,7 +2096,7 @@ html:not(.js) [data-workspace-mount] {
   justify-content: center;
   border: 0;
   background: none;
-  padding: 0 var(--spacing-md) var(--spacing-md);
+  padding: 0 var(--spacing-md) var(--spacing-lg);
 }
 .cdt-card[data-empty] > [role='group']:first-child > [aria-disabled='true'] {
   display: none;
@@ -2169,12 +2169,45 @@ html:not(.js) [data-workspace-mount] {
     height: 300px;
   }
 }
-/* On a phone the four buttons share one row. */
+/* On a phone the four buttons share one row and stay in view above a long list or picture. */
 @media (max-width: 639px) {
-  .cdt-card[data-sided]:not([data-empty]) > [role='group']:first-child [data-action='choose'] {
+  .cdt-card:not([data-empty]) > .cdt-card-actions {
+    position: sticky;
+    top: 56px;
+    z-index: 10;
+    gap: 6px;
+  }
+  .cdt-card:not([data-empty]) > .cdt-card-actions [data-action='choose'] {
     padding-inline: var(--spacing-sm);
   }
-  .cdt-card[data-sided]:not([data-empty]) > [role='group']:first-child [data-action='choose'] svg {
+  .cdt-card:not([data-empty]) > .cdt-card-actions [data-action='choose'] svg {
     display: none;
   }
+  html:has(.cdt-card:not([data-empty]) > .cdt-card-actions) {
+    scroll-padding-top: 130px;
+  }
+}
+@media (max-width: 639px) and (max-height: 480px) {
+  .cdt-card:not([data-empty]) > .cdt-card-actions {
+    position: static;
+  }
+}
+/* What is left of the drop zone once there are images. */
+.cdt-add-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  width: 100%;
+  min-height: 40px;
+  border: 1px dashed var(--cdt-border-input);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--cdt-primary) 4%, var(--cdt-surface));
+  color: var(--cdt-on-surface-secondary);
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+.cdt-add-more:hover {
+  border-color: var(--cdt-primary);
+  color: var(--cdt-primary);
 }

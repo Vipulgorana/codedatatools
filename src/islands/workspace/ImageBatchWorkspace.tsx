@@ -362,7 +362,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                 <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sampleButton}
-                  <div className="flex basis-full justify-center pt-xs">
+                  <div className="flex basis-full justify-center pt-sm">
                     <NoUpload />
                   </div>
                 </div>
