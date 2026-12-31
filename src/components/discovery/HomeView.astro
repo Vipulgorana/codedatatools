@@ -5,7 +5,7 @@
  * With an empty catalogue an honest empty state replaces listings.
  */
 import type { Registry } from '../../registry/types';
-import { homeData } from '../../layout/discovery';
+import { HOME_PICKS, HOME_TABS, homeData } from '../../layout/discovery';
 import EmptyState from './EmptyState.astro';
 import GuideList, { type GuideSummary } from './GuideList.astro';
 import Icon from '../ui/Icon.astro';
@@ -31,6 +31,13 @@ const HOME_GUIDES = [
   ['image-formats', 'The same photo and the same screenshot, measured in several formats.'],
   ['uuid-v4-vs-v7', 'One million rows in PostgreSQL: v7 loaded in about half the time.'],
 ] as const;
+/** The order of the tabs above. */
+const order = HOME_TABS.flatMap((t) => t.categories);
+const picked = HOME_PICKS.map(([id]) => id);
+const rank = (id: string) => (picked.includes(id) ? picked.indexOf(id) : picked.length);
+const groups = data.groups
+  .toSorted((a, b) => order.indexOf(a.category.id) - order.indexOf(b.category.id))
+  .map((g) => ({ ...g, tools: g.tools.toSorted((a, b) => rank(a.id) - rank(b.id)) }));
 const chosenGuides = guides.length
   ? HOME_GUIDES.map(([slug, line]) => {
       const guide = guides.find((g) => g.slug === slug);
@@ -74,6 +81,16 @@ const toolRowClass =
         </kbd>
       </a>
     )}
+    <p class="mt-md text-body-sm text-on-surface-secondary" data-home-new>
+      New here?{' '}
+      <a
+        href="/image-compressor#sample"
+        class="font-medium text-primary underline underline-offset-2"
+      >
+        See a photo get smaller
+      </a>
+      in one click.
+    </p>
   </div>
   {data.picks.length > 0 && (
     <>
@@ -83,6 +100,11 @@ const toolRowClass =
         data-home-tabs
       >
         <ul class="mx-lg flex w-max min-w-[calc(100%-2*var(--spacing-lg))] gap-xl border-b border-border lg:mx-xl lg:min-w-[calc(100%-2*var(--spacing-xl))] lg:gap-[28px]">
+          <li class="cdt-js-only -mb-px" hidden data-home-yours>
+            <a href="/" class={tabClass} data-home-tab="yours">
+              Your tools
+            </a>
+          </li>
           <li class="cdt-js-only -mb-px">
             <a href="/" class={tabClass} aria-current="true" data-home-tab="">
               Our picks
@@ -131,6 +153,40 @@ const toolRowClass =
   )}
 </section>
 
+{data.total > 0 && (
+  <section
+    class="mt-xl grid gap-x-3xl gap-y-lg rounded-lg bg-surface-secondary p-lg md:mt-2xl md:p-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center"
+    aria-labelledby="private-title"
+  >
+    <div class="flex flex-col gap-xs">
+      <h2 id="private-title" class="text-title-lg text-on-surface">
+        Nothing is uploaded. You can check.
+      </h2>
+      <p class="text-body-md text-on-surface-secondary">
+        Your own browser does the work, not a server. That is why the tools also run without
+        internet.
+      </p>
+    </div>
+    <ol class="grid gap-md sm:grid-cols-3">
+      {[
+        ['Open a tool', 'Try it once with the sample.'],
+        ['Turn off your internet', 'Wi-Fi, cable or mobile data.'],
+        ['Use your own file', 'It still works.'],
+      ].map(([title, text], i) => (
+        <li class="flex gap-sm">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-on-surface text-label-sm text-surface">
+            {i + 1}
+          </span>
+          <span>
+            <span class="block text-label-lg text-on-surface">{title}</span>
+            <span class="block text-body-sm text-on-surface-secondary">{text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
 {data.total === 0 ? (
   <EmptyState title="Tools are being prepared">
     <p>
@@ -145,8 +201,8 @@ const toolRowClass =
     id="categories"
   >
     <SectionHeading id="all-tools-title">All tools</SectionHeading>
-    <div class="border-t border-border">
-      {data.groups.map(({ category, tools }) => (
+    <div class="cdt-home-groups border-t border-border">
+      {groups.map(({ category, tools }) => (
         <details open class="group border-b border-border" data-home-category={category.id}>
           <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-md rounded-base hover:text-primary [&::-webkit-details-marker]:hidden">
             <h3 class="text-title-lg">{category.name}</h3>
@@ -169,7 +225,15 @@ const toolRowClass =
                 </li>
               ))}
             </ul>
-            <p class="mt-sm">
+            <p class="mt-sm flex flex-wrap items-center gap-lg">
+              {tools.length > 6 && (
+                <button
+                  type="button"
+                  class="cdt-home-more text-label-md text-primary hover:underline"
+                >
+                  Show all {tools.length}
+                </button>
+              )}
               <TextLink href={`/${category.id}`} variant="action" class="text-label-md">
                 About {category.name}
               </TextLink>

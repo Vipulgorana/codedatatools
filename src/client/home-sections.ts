@@ -8,6 +8,12 @@ export function initHomeSections(): void {
     for (const group of document.querySelectorAll<HTMLDetailsElement>('[data-home-category]'))
       group.open = false;
 
+  for (const button of document.querySelectorAll('.cdt-home-more'))
+    button.addEventListener('click', () => {
+      button.closest('details')?.toggleAttribute('data-all', true);
+      button.remove();
+    });
+
   // The header shows its search only once the one of the page has scrolled away.
   const hero = document.querySelector('[data-hero-search]');
   const field = document.querySelector<HTMLElement>('[data-header-search]');

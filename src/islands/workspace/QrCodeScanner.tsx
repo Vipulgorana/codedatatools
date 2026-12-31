@@ -70,6 +70,7 @@ export function QrCodeScanner({ name }: { name: string; sample: string; slug: st
 
   return (
     <FileStudio
+      onSample={() => undefined}
       name={name}
       status={error ? 'invalid' : data ? 'success' : 'empty'}
       isEmpty={!picture}

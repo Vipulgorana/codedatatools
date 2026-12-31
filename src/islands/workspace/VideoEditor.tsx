@@ -171,6 +171,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const saved = made && source ? Math.round((1 - made.file.size / source.size) * 100) : 0;
   return (
     <FileStudio
+      onSample={() => undefined}
       name={name}
       status={
         busy

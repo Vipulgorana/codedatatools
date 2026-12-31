@@ -2,9 +2,15 @@
  * The tabs of the homepage show the tools of a category in place (ADR-105).
  * Without JavaScript they are links to the category pages, and they stay links for a new tab.
  */
+import { readFavorites, readRecent } from '../lib/prefs';
 import { loadIndex } from './index-loader';
 
 const key = (tab: HTMLElement) => (tab.textContent ?? '').trim().toLowerCase().replace(/\W+/g, '-');
+
+/** Favorites first, then the tools used last. Both are kept in this browser only. */
+const ownIds = () => [
+  ...new Set([...readFavorites(localStorage), ...readRecent(localStorage).map((r) => r.id)]),
+];
 
 export function initHomeTiles(): void {
   const list = document.querySelector<HTMLElement>('[data-home-tiles]');
@@ -24,9 +30,12 @@ export function initHomeTiles(): void {
     let tiles = picks;
     if (names.length) {
       const { tools } = await loadIndex();
-      const chosen = tools
-        .filter((t) => names.includes(t.categoryLabel))
-        .map((t) => ({ ...t, slug: t.path.slice(1) }));
+      const own = names[0] === 'yours' ? ownIds() : undefined;
+      const chosen = (
+        own
+          ? own.flatMap((id) => tools.find((t) => t.path === `/${id}`) ?? [])
+          : tools.filter((t) => names.includes(t.categoryLabel))
+      ).map((t) => ({ ...t, slug: t.path.slice(1) }));
       // The tools of the first view come first here too, with the same words.
       tiles = [
         ...picks.filter((li) => chosen.some((t) => lines.get(t.slug) === li)),
@@ -73,6 +82,15 @@ export function initHomeTiles(): void {
       );
       show(tab).catch(() => location.assign(tab.href));
     });
+
+  // Who has used tools before finds them first.
+  const yours = document.querySelector<HTMLElement>('[data-home-yours]');
+  const own = yours?.querySelector<HTMLAnchorElement>('a');
+  if (yours && own && ownIds().length > 2) {
+    yours.hidden = false;
+    document.querySelector('[data-home-new]')?.remove();
+    show(own).catch(() => undefined);
+  }
 
   const wanted = location.hash.slice(1);
   const from = wanted ? tabs.find((tab) => key(tab) === wanted) : undefined;

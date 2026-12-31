@@ -94,6 +94,7 @@ export function HeicToJpg({ name }: { name: string; sample: string; slug: string
   const isReady = done.length > 0 && !busy;
   return (
     <FileStudio
+      onSample={() => undefined}
       name={name}
       status={busy ? 'running' : done.length ? 'success' : rows.length ? 'invalid' : 'empty'}
       isEmpty={rows.length === 0 && !busy}
@@ -101,7 +102,7 @@ export function HeicToJpg({ name }: { name: string; sample: string; slug: string
       hint={{
         icon: 'image',
         title: 'Drop HEIC photos here',
-        text: 'Up to 30 photos at a time. They stay on your device.',
+        text: 'Up to 30 photos at a time.',
       }}
       choose={{
         label: 'Choose HEIC photos',

@@ -1223,6 +1223,10 @@ export function ToolWorkspace<O>({
                     >
                       Try an example
                     </button>
+                    <p className="mt-sm inline-flex items-center gap-xs text-body-sm text-on-surface-secondary">
+                      <Icon name="lock" size={16} />
+                      No upload. Stays on your device.
+                    </p>
                   </div>
                 )}
                 {binaryOutputData ? (

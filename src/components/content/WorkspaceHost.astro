@@ -19,6 +19,13 @@ interface Props {
 const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
 ---
 
+<noscript>
+  <div class="mt-md rounded-lg border border-border-strong bg-surface-secondary p-lg text-body-md text-on-surface">
+    <strong>This tool needs JavaScript.</strong> It works inside your browser instead of on a
+    server, so your files stay with you. Turn JavaScript on in the browser settings and reload the
+    page.
+  </div>
+</noscript>
 <div
   data-workspace-mount
   data-tool-id={id}
@@ -39,7 +46,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
   ) : template === 'stats' ? (
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="flex min-h-[52px] items-center rounded-md border border-border bg-surface-secondary p-sm">
-        <span class="cdt-late text-body-sm text-on-surface-muted">Loading workspace…</span>
+        <span class="cdt-late text-body-sm text-on-surface-muted">Getting the tool ready…</span>
       </div>
       <div class="grid grid-cols-1 gap-md lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div class="h-[calc(39px+min(48dvh,380px))] rounded-md border border-border bg-editor"></div>
@@ -74,7 +81,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="cdt-card">
         <div class="flex min-h-[52px] items-center bg-surface-secondary p-sm">
-          <span class="cdt-late text-body-sm text-on-surface-muted">Loading workspace…</span>
+          <span class="cdt-late text-body-sm text-on-surface-muted">Getting the tool ready…</span>
         </div>
         <div class="h-[57px] bg-surface-secondary lg:hidden"></div>
         <div class="min-h-80 bg-surface"></div>
@@ -96,7 +103,7 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
     <div class="flex flex-col gap-md" aria-hidden="true">
       <div class="cdt-card">
         <div class="flex min-h-[52px] items-center bg-surface-secondary p-sm">
-          <span class="cdt-late text-body-sm text-on-surface-muted">Loading workspace…</span>
+          <span class="cdt-late text-body-sm text-on-surface-muted">Getting the tool ready…</span>
         </div>
         <div class="h-[53px] bg-surface-secondary lg:h-[41px]"></div>
         <div class="h-[57px] bg-surface-secondary lg:hidden"></div>
@@ -108,7 +115,6 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
     </div>
   )}
 </div>
-<noscript>Enable JavaScript to use the editors.</noscript>
 <script>
   import { startWorkspace } from '../../client/tool-page';
   startWorkspace();

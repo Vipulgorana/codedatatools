@@ -2031,3 +2031,46 @@ html.js .cdt-mobile-nav:not([data-open]) {
     display: none;
   }
 }
+
+/* The categories of the homepage side by side, each with its first six tools. */
+@media (min-width: 768px) {
+  html.js .cdt-home-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: var(--spacing-xl);
+    border-top: 0;
+  }
+  html.js .cdt-home-groups > details {
+    border-bottom: 0;
+  }
+  html.js .cdt-home-groups summary {
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--cdt-border-strong);
+    border-radius: 0;
+  }
+  html.js .cdt-home-groups > details ul {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  html.js .cdt-home-groups > details > div {
+    padding-bottom: var(--spacing-md);
+  }
+  html.js .cdt-home-groups > details:not([data-all]) li:nth-child(n + 7) {
+    display: none;
+  }
+  html.js .cdt-home-groups summary svg {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .cdt-home-more {
+    display: none;
+  }
+}
+html:not(.js) .cdt-home-more {
+  display: none;
+}
+/* Without JavaScript the message is there instead of an empty frame. */
+html:not(.js) [data-workspace-mount] {
+  display: none;
+}
