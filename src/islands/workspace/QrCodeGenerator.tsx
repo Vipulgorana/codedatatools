@@ -14,6 +14,7 @@ import {
   type WifiAccess,
   type WifiSecurity,
 } from '../../engines/qr-code';
+import { copyPicture, saveBlob } from '../../workspace/deliver';
 import { Select } from './OptionsBar';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 
@@ -30,17 +31,6 @@ const SIZES = [256, 512, 1024, 2048];
 const MARGINS = [0, 1, 2, 4];
 const NO_WIFI: WifiAccess = { ssid: '', password: '', security: 'WPA', hidden: false };
 const NO_CONTACT: Contact = { first: '', last: '', company: '', phone: '', email: '', website: '' };
-
-function save(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function Field(props: { label: string; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -141,19 +131,19 @@ export function QrCodeGenerator({ name }: { name: string; sample: string; slug: 
   const savePng = async () => {
     const blob = await drawPng();
     if (!blob) return setNote('Your browser could not make the PNG. Try a smaller size, or SVG.');
-    save(blob, 'qr-code.png');
+    saveBlob(blob, 'qr-code.png');
     setNote('Downloaded qr-code.png.');
   };
   const saveSvg = () => {
     if (!data) return;
-    save(new Blob([qrSvg(data, { ...look, size })], { type: 'image/svg+xml' }), 'qr-code.svg');
+    saveBlob(new Blob([qrSvg(data, { ...look, size })], { type: 'image/svg+xml' }), 'qr-code.svg');
     setNote('Downloaded qr-code.svg.');
   };
   const copyPng = async () => {
     try {
       const blob = await drawPng();
       if (!blob) throw new Error('no PNG');
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      await copyPicture(blob);
       setNote('Copied the picture.');
     } catch {
       setNote('Copying was blocked by the browser. Use Download PNG.');

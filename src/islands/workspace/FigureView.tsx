@@ -18,6 +18,7 @@ import {
 import { canvasBlob } from '../../lib/canvas-blob';
 import type { SvgNode } from '../../engines/svg-draw';
 import { MAX_PNG_PIXELS, MAX_PNG_SIDE } from '../../engines/svg-to-png';
+import { copyPicture, saveBlob } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { loadSvgImage } from './ImagePreview';
 import { Select } from './OptionsBar';
@@ -218,17 +219,6 @@ const fileName = (name: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'picture';
 
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 /** Download and copy buttons for a drawing. */
 export function FigureActions({
   figure,
@@ -293,7 +283,7 @@ export function FigureActions({
   const copyPng = async () => {
     try {
       // Safari wants the promise, not the finished picture, or it forgets that a button was pressed.
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': makePng() })]);
+      await copyPicture(makePng());
       setNote('Copied the picture.');
     } catch {
       setNote('Copying was blocked by the browser. Use Download PNG.');

@@ -10,6 +10,7 @@ import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { formatBytes } from '../../workspace/format';
 import { PROVISIONAL_LIMITS } from '../../workspace/limits';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { readClipboard } from '../../workspace/deliver';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { HtmlPreviewFrame, type PreviewWidth } from './HtmlPreviewFrame';
 import { useDarkMode } from './hooks';
@@ -80,7 +81,7 @@ export function HtmlViewer({ name, sample }: { name: string; sample: string }) {
 
   async function handlePaste() {
     try {
-      editorRef.current?.setText(await navigator.clipboard.readText());
+      editorRef.current?.setText(await readClipboard());
     } catch {
       setError('The browser did not allow reading the clipboard. Paste with the keyboard instead.');
     }

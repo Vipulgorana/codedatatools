@@ -11,6 +11,7 @@ import { formatBytes } from '../../workspace/format';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, readClipboard, saveBlob } from '../../workspace/deliver';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useHandover } from './hooks';
 import { Icon } from './Icon';
@@ -193,7 +194,7 @@ export function StatsWorkspace({
   async function handlePaste() {
     if (!navigator.clipboard?.readText) return;
     try {
-      const clip = await navigator.clipboard.readText();
+      const clip = await readClipboard();
       editorRef.current?.setText(clip);
     } catch {
       setErrorMsg('Clipboard read permission denied.');
@@ -203,7 +204,7 @@ export function StatsWorkspace({
   async function handleCopy() {
     if (!summaryText || !navigator.clipboard?.writeText) return;
     try {
-      await navigator.clipboard.writeText(summaryText);
+      await copyToClipboard(summaryText);
       setCopyNote('Copied summary');
     } catch {
       setCopyNote('Clipboard unavailable.');
@@ -213,12 +214,7 @@ export function StatsWorkspace({
   function handleDownload() {
     if (!jsonText) return;
     const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = config.downloadName;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(blob, config.downloadName);
   }
 
   // Counts stay visible after an edit, so they must say when they are out of date.

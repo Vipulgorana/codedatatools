@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { canvasBlob } from '../../lib/canvas-blob';
 import { engine } from '../../engines/mermaid-source';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
+import { setInputSource } from '../../workspace/tool-use';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { BarSelect } from './OptionsBar';
 import { Announcer, Message, WorkspaceFooter } from './parts';
@@ -136,7 +137,9 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
           value=""
           onChange={(value) => {
             const sample = SAMPLES[value as keyof typeof SAMPLES];
-            if (sample) setText(sample.text);
+            if (!sample) return;
+            setInputSource('sample');
+            setText(sample.text);
           }}
         >
           <option value="">Choose…</option>

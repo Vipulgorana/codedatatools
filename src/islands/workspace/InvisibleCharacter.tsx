@@ -7,6 +7,7 @@ import {
   type BlankCharacter,
 } from '../../engines/blank-characters';
 import { codePointLabel } from '../../engines/invisible-shared/characters';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
@@ -21,7 +22,7 @@ export function InvisibleCharacter({ name }: { name: string; sample: string; slu
 
   const copy = async (character: BlankCharacter) => {
     try {
-      await navigator.clipboard.writeText(String.fromCodePoint(character.code).repeat(times));
+      await copyToClipboard(String.fromCodePoint(character.code).repeat(times));
       setCopied(character.code);
       setNote(`Copied ${times === 1 ? '' : `${times} × `}${character.name}.`);
     } catch {

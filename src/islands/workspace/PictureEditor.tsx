@@ -1,6 +1,7 @@
 /** One image with boxes on it, for cropping and for hiding parts (ADR-086). */
 import { useRef, useState, type ReactNode } from 'react';
 import { defaultOutput, outputName, type OutputFormat } from '../../engines/image-output';
+import { saveBlob } from '../../workspace/deliver';
 import { useProvidedFiles } from './hooks';
 import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import {
@@ -11,7 +12,6 @@ import {
   ImageProblem,
   readImage,
   sampleImage,
-  saveBlob,
   type ReadImage,
 } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';

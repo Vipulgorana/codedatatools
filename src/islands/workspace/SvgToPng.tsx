@@ -11,6 +11,7 @@ import {
 } from '../../engines/svg-to-png';
 import svgToPng from '../../registry/tools/svg-to-png';
 import { formatBytes } from '../../workspace/format';
+import { copyPicture, saveBlob } from '../../workspace/deliver';
 import { loadSvgImage } from './ImagePreview';
 import { ToolbarButton } from './parts';
 import { ToolWorkspace, type WorkspaceConfig } from './ToolWorkspace';
@@ -115,20 +116,14 @@ function PngResult(props: {
   };
   const save = () => {
     if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${name}-${width}x${height}.png`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNote(`Downloaded ${link.download}.`);
+    const file = `${name}-${width}x${height}.png`;
+    saveBlob(blob, file);
+    setNote(`Downloaded ${file}.`);
   };
   const copy = async () => {
     if (!blob) return;
     try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      await copyPicture(blob);
       setNote('Copied the PNG to the clipboard.');
     } catch {
       setNote('Copying was blocked by the browser. Use Download PNG.');

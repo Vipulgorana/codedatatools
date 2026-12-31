@@ -10,6 +10,7 @@ import {
   vennResult,
   type Region,
 } from '../../engines/venn-diagram';
+import { copyToClipboard } from '../../workspace/deliver';
 import { FigureActions, FigureCanvas, groundOf } from './FigureView';
 import { BarSelect } from './OptionsBar';
 import { Message, WorkspaceFooter } from './parts';
@@ -34,7 +35,7 @@ function RegionList({ region }: { region: Region }) {
   const [note, setNote] = useState('');
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(region.items.join('\n'));
+      await copyToClipboard(region.items.join('\n'));
       setNote('Copied');
     } catch {
       setNote('Blocked by the browser');

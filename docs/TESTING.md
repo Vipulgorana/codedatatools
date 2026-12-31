@@ -793,3 +793,9 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - **Automatic:** `tests/e2e-workspace/calm-layout.spec.ts` compares height, button and privacy line of seven empty tools, opens seven new samples, adds an image from the row below the list, scrolls a collage on a phone, and checks the focus after hiding the settings. `home.spec.ts` covers "Show all", "Your tools" and the line for new visitors. The security audit test allows one more request: the sample files, at fixed addresses on our own host.
 - **Measured in Chromium** on all 176 tools at 1366 × 637 and 360 × 640: the privacy line is 16 px below the buttons wherever it stands under them. Contrast in the dark theme: outline buttons 5.3:1. Privacy strip: at least 8.7:1 in light and 12.3:1 in dark.
 - **Not covered:** a real phone, and the video and sound samples in Safari.
+
+## 93. Counting when a tool gives a result (2026-12-31)
+
+- **Rules:** `tests/unit/tool-use.test.ts`: the listed tools exist, none is a tool without analytics, and no workspace uses the clipboard or a download link of its own.
+- **Browser:** `tests/e2e/analytics.spec.ts`: copying the result of an opened file sends one event with the tool's ID and address and nothing else; a sample, a no and the sensitive tools send none; JSON Diff counts when the differences of the visitor's own documents are shown.
+- **Not covered:** the figures in Google Analytics. After the release, look for `tool_result` in Realtime, and register `tool` as an event-scoped custom dimension there, or the reports cannot show it.
