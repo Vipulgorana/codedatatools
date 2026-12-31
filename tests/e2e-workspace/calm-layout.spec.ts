@@ -108,3 +108,16 @@ test('the list of next tools stays after another quality is chosen', async ({ pa
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   await expect(next).toBeVisible();
 });
+
+test('on a phone the size limit stands above the picture', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/image-compressor');
+  await workspace(page).getByRole('button', { name: 'Try a sample' }).click();
+  await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+  const main = workspace(page).getByRole('group', { name: 'Main options' });
+  await expect(main).toHaveCount(1);
+  await expect(main.getByText('Make it smaller than')).toBeInViewport();
+  await main.getByRole('button', { name: /^20\s*KB$/ }).click();
+  await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+  await expect(main.getByRole('spinbutton')).toHaveValue('20');
+});

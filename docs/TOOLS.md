@@ -89,7 +89,7 @@ Complexity: **S** ≤2 dev-days incl. tests+docs, **M** 3–5, **L** 6–10 (est
 CSV to JSON and JSON to CSV are listed here too.
 | Tool | Template | Cx | Engine | Notes |
 |---|---|---|---|---|
-| CSV to Excel | transform | M | in-house writer (ADR-078) | Values that would lose digits stay text; ISO dates only; formulas are written as text |
+| CSV to Excel | transform | M | in-house writer (ADR-078) | Values that would lose digits, and whole numbers of 12 or more digits, stay text; ISO dates only; formulas are written as text |
 | Excel to CSV | transform | M | in-house reader (ADR-078) | One sheet at a time; stored values, dates as ISO 8601; no .xls, no passwords |
 
 ### Charts (`/chart-tools`)
