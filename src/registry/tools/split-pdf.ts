@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['merge-pdf', 'organize-pdf', 'pdf-to-jpg', 'compress-pdf'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 100_000_000,

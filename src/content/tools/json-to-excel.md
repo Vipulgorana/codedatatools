@@ -80,7 +80,7 @@ faq:
     answer: 'They are written as JSON text in one cell.'
   - question: 'Does it open in Google Sheets?'
     answer: 'The file is a standard .xlsx, which Sheets and LibreOffice open too.'
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

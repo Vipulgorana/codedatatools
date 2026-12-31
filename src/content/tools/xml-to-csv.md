@@ -87,7 +87,7 @@ faq:
     answer: "They stay in one cell as JSON text."
   - question: "Does the XML get uploaded?"
     answer: "No. It is read in your browser."
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

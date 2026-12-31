@@ -3,7 +3,7 @@ title: How JSON minification preserves data
 description: How much smaller minified JSON gets before and after gzip, which spaces can go, and why JSON.parse with JSON.stringify can change your numbers.
 topic: data
 datePublished: 2026-12-15
-dateModified: 2026-12-24
+dateModified: 2026-12-25
 status: published
 review:
   status: approved

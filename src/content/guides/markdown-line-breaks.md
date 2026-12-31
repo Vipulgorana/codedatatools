@@ -3,13 +3,16 @@ title: 'Markdown line breaks that work everywhere'
 description: Why a new line disappears in Markdown, four ways to force a break, what works in tables and lists, and where GitHub and MkDocs show the same text differently.
 topic: text
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [markdown-viewer]
+relatedToolIds:
+  - markdown-viewer
+  - html-to-markdown
+  - markdown-to-pdf
 ---
 
 A single new line in Markdown is only a space. Leave an empty line to start a new paragraph. For a break inside a paragraph, end the line with a backslash or two spaces, or write `<br>`.

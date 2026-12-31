@@ -33,7 +33,7 @@ faq:
     answer: "That is how the first letters of every PDF, %PDF-, are written in Base64."
   - question: "Can it repair a cut-off file?"
     answer: "No. Copy the whole text."
-relatedGuideIds: []
+relatedGuideIds: [base64-is-not-encryption]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

@@ -1317,3 +1317,11 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 8. Share copies the link on a computer and opens the share sheet on a phone. It still passes on the address only, as the Privacy Policy says.
 **Alternatives.** Counters of users, "popular this week" and ratings were suggested in the reviews. We have no data for them, so they are not shown.
 **Consequences.** Addresses, titles, H1, descriptions and structured data do not change. The first visit stays as light as before: samples load on request.
+
+## ADR-125 Last-changed dates return to the sitemap — Accepted (founder, 2026-12-31)
+
+**Context.** The site was about a week old in Search Console and many pages were crawled but not indexed. Many pages had changed since Google first fetched them, and the sitemap (ADR-072) did not say which.
+
+**Decision.** Tool, guide and site page entries carry `<lastmod>`, taken from the date each page already records. Home, directory and category pages record none and carry none. Tool and guide dates were set from git history on 2026-12-31. `changefreq` and `priority` stay out. This replaces the `<loc>`-only rule of ADR-072; its grouping and order stay.
+
+**Consequences.** A page change must move its date in the same commit, or the date stops being true. A date that moves without a real change is just as wrong. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).

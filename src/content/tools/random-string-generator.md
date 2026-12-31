@@ -62,6 +62,21 @@ review:
 
 For account passwords, use the [Password Generator](/password-generator), which can require several character types.
 
+## A 64 character string, with or without special characters
+
+Set **Length** to 64. The characters you allow decide how strong it is.
+
+| Characters | Count | Bits in 64 characters |
+| --- | --- | --- |
+| Hex | 16 | 256 |
+| Letters and digits | 62 | 381 |
+| URL-safe | 64 | 384 |
+| Letters, digits and signs | 94 | 419 |
+
+For special characters, choose **Custom alphabet** and type every character you allow, letters and digits included. Leave out quotes, backslashes and spaces if the string goes into a configuration file or a shell command.
+
+On a command line, `openssl rand -hex 32` also gives 64 hex characters.
+
 ## Generator troubleshooting
 
 **Low-entropy warning.** The string is easy to guess by trying values. Make it longer or use a larger set.

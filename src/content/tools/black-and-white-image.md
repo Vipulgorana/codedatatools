@@ -56,7 +56,7 @@ faq:
     answer: They are equally bright to the eye. A chart that depends on red and green can become unreadable, so check it before you print.
   - question: Is this right for passport or ID photos?
     answer: Only if the office asks for a gray photo. Many now require color, so read their rules first.
-relatedGuideIds: []
+relatedGuideIds: [image-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

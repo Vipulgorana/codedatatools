@@ -3,13 +3,21 @@ title: 'Photo, signature or PDF size limits in forms'
 description: 'A form wants a 20 to 50 KB photo and a signature above 10 KB. We resized both as asked, and both came out too small. Settings that work, with our file sizes.'
 topic: files
 datePublished: 2026-12-25
-dateModified: 2026-12-28
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-25
-relatedToolIds: [image-resizer, image-compressor, compress-pdf, signature-maker, passport-photo-maker, heic-to-jpg]
+relatedToolIds:
+  - image-resizer
+  - image-compressor
+  - compress-pdf
+  - signature-maker
+  - passport-photo-maker
+  - heic-to-jpg
+  - data-size-converter
+  - crop-image
 ---
 
 Look for three rules on the form: the shape in pixels, the largest size in KB and the smallest size in KB. Crop and resize the picture first, and set the KB limit last. The smallest size is the rule that people miss, because a picture can be too small as well.

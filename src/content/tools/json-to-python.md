@@ -82,7 +82,7 @@ faq:
     answer: 'Root(**data) works for flat data. Nested objects stay dictionaries that way, so use Pydantic, or a package such as dacite.'
   - question: 'Does it work with Pydantic 1?'
     answer: 'Mostly. The classes are the same, but version 1 loads with Root.parse_raw(text) and not with model_validate_json.'
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

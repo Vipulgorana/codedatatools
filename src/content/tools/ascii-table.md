@@ -31,7 +31,7 @@ faq:
     answer: 'They steer a device or mark structure. Line feed, carriage return and tab are the ones still in daily use.'
   - question: 'Why do line endings differ?'
     answer: 'Windows ends a line with carriage return and line feed, Linux and macOS with line feed alone.'
-relatedGuideIds: []
+relatedGuideIds: [garbled-characters]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

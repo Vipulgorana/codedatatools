@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['unix-timestamp-converter', 'regex-tester'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,

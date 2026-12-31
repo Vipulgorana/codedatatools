@@ -3,7 +3,7 @@ title: 'bcrypt: which cost, and the 72 byte limit'
 description: We gave six bcrypt programs a password that was wrong after character 72. Four let it in. How to handle long passwords, and the time each cost takes.
 topic: security
 datePublished: 2026-12-25
-dateModified: 2026-12-25
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['lorem-ipsum-generator', 'random-string-generator', 'remove-duplicate-lines'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 65536,

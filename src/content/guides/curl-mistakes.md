@@ -3,13 +3,17 @@ title: 'Common curl mistakes: JSON, quotes, redirects'
 description: Why the server says 415 or gets an empty body although your curl command looks right. Each case with what the server really received.
 topic: time
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [curl-converter, url-encoder, json-formatter]
+relatedToolIds:
+  - curl-converter
+  - url-encoder
+  - json-formatter
+  - http-status-codes
 ---
 
 When an API refuses a request that looks right, the server usually got something else than you typed. We sent each command below to a small server that prints what arrives. We used curl 8.5 and Bash. The most common mistake comes first.

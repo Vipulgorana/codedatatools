@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-unescape', 'url-encoder', 'html-entity-encoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

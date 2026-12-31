@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['uuid-generator', 'unix-timestamp-converter', 'jwt-decoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 65536,

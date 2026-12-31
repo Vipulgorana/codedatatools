@@ -3,7 +3,7 @@ title: 'Invisible characters: how to find and remove them'
 description: Two texts look the same but don't match, or a copied command fails. See which hidden characters cause it, which ones trim() removes, and how to find them.
 topic: text
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

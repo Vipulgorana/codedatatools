@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['unlock-pdf', 'password-generator', 'merge-pdf', 'organize-pdf'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
     hardBytes: 100_000_000,

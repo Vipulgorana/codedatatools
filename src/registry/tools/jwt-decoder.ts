@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['base64-decoder', 'json-formatter', 'json-validator'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
     hardBytes: 512 * 1024,

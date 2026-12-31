@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['image-color-picker', 'watermark-image', 'image-compressor', 'image-converter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

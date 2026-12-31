@@ -99,6 +99,16 @@ Two strings look the same but don't match? Convert both to hex. A no-break space
 
 `486921`, `48 69 21`, `48:69:21`, `0x48, 0x69` and `\x48\x69` all work, and so do most other separators. If you copy from a hex dump, take only the hex part. The offsets on the left and the text column on the right are not removed.
 
+## Translate hex to English: a worked message
+
+A hexadecimal to plain text translation goes one byte at a time. Here is `54 68 61 6e 6b 20 79 6f 75 21`:
+
+| Hex | `54` | `68` | `61` | `6e` | `6b` | `20` | `79` | `6f` | `75` | `21` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Text | T | h | a | n | k | space | y | o | u | ! |
+
+Hex is not a language, so nothing is translated in meaning: the bytes are only written out as the characters they stand for.
+
 ## Hex decoding troubleshooting
 
 **A group has 1 digit.** Some programs drop a leading zero. Write `0A` instead of `A`.
