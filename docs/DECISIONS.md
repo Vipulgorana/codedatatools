@@ -1314,6 +1314,6 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 5. Collage Maker, Merge Images, Split Image and GIF Maker have their settings at the side. More images can be dropped below the list; on phones the main buttons stay in view.
 6. Compress Video takes its limit like the other compressors: a field with common values below it.
 7. The homepage shows six tools per category, a "Your tools" tab from the favorites and the history of this browser, and a strip that explains how to check that nothing is uploaded.
-8. Share copies the link on a computer and opens the share sheet on a phone.
+8. Share copies the link on a computer and opens the share sheet on a phone. It still passes on the address only, as the Privacy Policy says.
 **Alternatives.** Counters of users, "popular this week" and ratings were suggested in the reviews. We have no data for them, so they are not shown.
 **Consequences.** Addresses, titles, H1, descriptions and structured data do not change. The first visit stays as light as before: samples load on request.

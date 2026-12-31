@@ -17,13 +17,13 @@ test.describe('discovery pages — published catalogue', () => {
   }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free Online Developer Tools');
-    await expect(page.getByText('Your files stay on your device.')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Your files stay on your device.')).toBeVisible();
     await expect(page.locator('[data-empty-state]:visible')).toHaveCount(0);
     const groups = page.locator('[data-home-category]');
     await expect(groups).toHaveCount(CATEGORY_COUNT);
     await expect(groups.locator('h3')).toHaveCount(CATEGORY_COUNT);
     await expect(groups.locator('p a')).toHaveCount(CATEGORY_COUNT);
-    await expect(groups.first().locator('p a')).toHaveAttribute('href', '/json-tools');
+    await expect(groups.first().locator('p a')).toHaveAttribute('href', '/pdf-tools');
     const tools = await groups
       .locator('li a')
       .evaluateAll((all) => all.map((a) => a.getAttribute('href')));
@@ -34,7 +34,7 @@ test.describe('discovery pages — published catalogue', () => {
     await expect(page.getByText(/217|popular/i)).toHaveCount(0);
     await expectRobotsTag(page);
     await expect(page.locator('footer')).toContainText(
-      'Free online tools for code, text and data.',
+      'Free tools for PDFs, photos, data and code.',
     );
   });
 

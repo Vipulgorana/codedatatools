@@ -9,7 +9,7 @@ export function initShareButton(): void {
     try {
       // The share sheet is for phones and tablets. On a computer a copied link is what helps.
       if (matchMedia('(pointer: coarse)').matches && navigator.share) {
-        await navigator.share({ title: document.title, url });
+        await navigator.share({ url });
         status.textContent = 'Link shared.';
       } else {
         await navigator.clipboard.writeText(url);

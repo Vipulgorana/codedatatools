@@ -3,14 +3,16 @@
  * Without JavaScript they are links to the category pages, and they stay links for a new tab.
  */
 import { readFavorites, readRecent } from '../lib/prefs';
+import { storage } from './dom';
 import { loadIndex } from './index-loader';
 
 const key = (tab: HTMLElement) => (tab.textContent ?? '').trim().toLowerCase().replace(/\W+/g, '-');
 
 /** Favorites first, then the tools used last. Both are kept in this browser only. */
-const ownIds = () => [
-  ...new Set([...readFavorites(localStorage), ...readRecent(localStorage).map((r) => r.id)]),
-];
+const ownIds = () => {
+  const kept = storage(); // none when the browser blocks it
+  return [...new Set([...readFavorites(kept), ...readRecent(kept).map((r) => r.id)])];
+};
 
 export function initHomeTiles(): void {
   const list = document.querySelector<HTMLElement>('[data-home-tiles]');

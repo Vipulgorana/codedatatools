@@ -158,6 +158,12 @@ for (const native of [true, false])
       const shared: unknown[] = [];
       Object.assign(window, { __shared: shared });
       const record = async (data: unknown) => void shared.push(data);
+      // The share menu is for touch screens; a computer copies the link (ADR-124).
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (query) =>
+        query === '(pointer: coarse)'
+          ? (Object.assign(new EventTarget(), { matches: hasShare }) as MediaQueryList)
+          : real(query);
       Object.defineProperty(navigator, 'share', { value: hasShare ? record : undefined });
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: record } });
     }, native);
