@@ -108,7 +108,7 @@ export function ImageCropper({ name }: { name: string }) {
                   />
                 </span>
               ))}
-              <span className="self-center text-body-sm text-on-surface-secondary">px</span>
+              <span className="hidden self-center text-body-sm text-on-surface-secondary sm:inline">px</span>
             </span>
           </>
         ) : null
