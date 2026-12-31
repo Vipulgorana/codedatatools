@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['json-minifier', 'json-validator', 'json-viewer', 'json-visualizer'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

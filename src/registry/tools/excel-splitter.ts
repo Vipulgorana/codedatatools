@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['csv-splitter', 'excel-to-csv', 'csv-to-excel', 'excel-to-xml'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-27',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

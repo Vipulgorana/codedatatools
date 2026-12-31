@@ -84,7 +84,7 @@ faq:
     answer: 'They stay a String. Turn them into an Instant where you need one, for example with Instant.parse(placedAt).'
   - question: 'Why do some fields have = null?'
     answer: 'They were missing in part of the sample. Without a default value, kotlinx.serialization stops with an error if the field isn''t there.'
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

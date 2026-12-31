@@ -52,7 +52,7 @@ faq:
     answer: 'Yes. Its bold and italic styles are read, and its outer wrapper is not treated as bold.'
   - question: 'Is every page converted cleanly?'
     answer: 'Menus and footers come along as text. Paste only the part you need for a tidy result.'
-relatedGuideIds: []
+relatedGuideIds: [markdown-line-breaks]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

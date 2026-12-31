@@ -3,13 +3,24 @@ title: 'JPEG, PNG, WebP or AVIF: which one to use'
 description: Choose an image format for photos, screenshots, logos and email, see what each one loses, and avoid the conversions that make a file larger.
 topic: images
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [image-converter, image-compressor, image-resizer, svg-to-png, png-to-ico, heic-to-jpg]
+relatedToolIds:
+  - image-converter
+  - image-compressor
+  - image-resizer
+  - svg-to-png
+  - png-to-ico
+  - heic-to-jpg
+  - merge-images
+  - collage-maker
+  - black-and-white-image
+  - rotate-image
+  - extract-images-from-pdf
 ---
 
 On a website, use WebP or AVIF for photos and SVG for logos and icons. If the file has to open everywhere, such as in an email or an old program, use JPEG for photos and PNG for everything with text or sharp edges.

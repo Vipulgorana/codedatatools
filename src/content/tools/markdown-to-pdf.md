@@ -31,7 +31,7 @@ faq:
     answer: "No. Images are named but not loaded, so nothing is fetched."
   - question: "Is HTML in my text run?"
     answer: "No. It is shown as text."
-relatedGuideIds: []
+relatedGuideIds: [markdown-line-breaks]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

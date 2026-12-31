@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['video-to-gif', 'gif-maker', 'image-compressor'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 30000000,

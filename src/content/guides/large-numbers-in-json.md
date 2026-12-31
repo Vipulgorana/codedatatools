@@ -3,7 +3,7 @@ title: Why large numbers change in JSON
 description: Long IDs can lose their last digits when JavaScript reads JSON. See where the limit is, which languages round, and how to keep every digit.
 topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
@@ -27,6 +27,12 @@ relatedToolIds:
   - number-base-converter
   - xml-to-json
   - yaml-to-json
+  - json-to-excel
+  - json-to-dart
+  - json-to-kotlin
+  - json-to-python
+  - json-to-rust
+  - json-to-toml
 ---
 
 JSON itself does not limit the size of a number. The program that reads it often does. JavaScript is exact for whole numbers up to 9007199254740991, which has 16 digits. `JSON.parse` rounds most longer IDs, and it does so without an error:

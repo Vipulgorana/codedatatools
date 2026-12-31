@@ -3,7 +3,7 @@ title: 'Single quotes, double quotes and backticks in SQL'
 description: 'See which quotes PostgreSQL, MySQL, SQL Server and SQLite use for text and for names, and fix errors such as column "London" does not exist.'
 topic: code
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

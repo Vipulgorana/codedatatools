@@ -36,7 +36,7 @@ faq:
     answer: "Yes. The whole block is repeated."
   - question: "Should I use this to send many messages?"
     answer: "Flooding other people with text breaks the rules of most services."
-relatedGuideIds: []
+relatedGuideIds: [character-count]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

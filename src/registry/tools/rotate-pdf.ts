@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['organize-pdf', 'split-pdf', 'merge-pdf', 'pdf-pages-per-sheet', 'crop-pdf'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 100_000_000,

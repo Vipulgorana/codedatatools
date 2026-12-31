@@ -3,7 +3,7 @@ title: 'JSON Lines (JSONL): when it beats a JSON array'
 description: What a .jsonl file is, why JSON.parse fails on it, how to convert it both ways, and how much memory it saved in a test with 500,000 records.
 topic: data
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

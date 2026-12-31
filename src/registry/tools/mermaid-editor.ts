@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['markdown-viewer', 'markdown-to-pdf', 'svg-to-png'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 20000,

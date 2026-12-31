@@ -16,7 +16,7 @@ export default {
   relatedToolIds: ['text-diff', 'json-formatter', 'json-viewer'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

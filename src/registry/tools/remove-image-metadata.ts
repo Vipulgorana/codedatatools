@@ -24,7 +24,7 @@ export default {
   relatedToolIds: ['change-image-dpi', 'image-converter', 'image-compressor', 'edit-pdf-metadata'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

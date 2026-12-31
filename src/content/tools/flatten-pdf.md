@@ -42,7 +42,7 @@ faq:
     answer: It prevents changes by accident. A person with a PDF editor can still change a page. Add a digital signature if changes have to be noticed.
   - question: Does it make the file smaller?
     answer: A little, because the description of the fields goes away. Use Compress PDF if size is the problem.
-relatedGuideIds: []
+relatedGuideIds: [signature-on-pdf]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

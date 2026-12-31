@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['random-string-generator', 'password-generator', 'uuid-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 65536,

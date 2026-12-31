@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['protect-pdf', 'compress-pdf', 'watermark-pdf', 'edit-pdf-metadata'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 100_000_000,

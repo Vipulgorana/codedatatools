@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['split-image', 'images-to-pdf', 'image-resizer', 'gif-maker', 'collage-maker'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

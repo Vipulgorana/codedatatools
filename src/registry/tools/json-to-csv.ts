@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['csv-to-json', 'json-to-xml', 'json-to-yaml', 'json-formatter', 'json-to-excel'],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

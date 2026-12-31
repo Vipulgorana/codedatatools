@@ -21,7 +21,7 @@ export default {
   ],
   featured: true,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 64 * 1024,

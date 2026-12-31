@@ -218,14 +218,17 @@ describe('SEO rules (built-output checker)', () => {
     ).toMatch(/lists https:\/\/codedatatools.com\/tools, which is not an indexable/);
   });
 
-  it('allows only <loc> in a sitemap entry, once per page and in the documented order', () => {
+  it('allows only <loc> and a dated <lastmod> in a sitemap entry, once per page and in the documented order', () => {
     const entry = (path: string) => `<url><loc>https://codedatatools.com${path}</loc></url>`;
     const sitemap = (from: string, to: string) =>
       run(mutate('sitemap.xml', (s) => s.replace(from, to)));
     for (const tag of ['lastmod', 'changefreq', 'priority'])
       expect(sitemap('</loc></url>', `</loc><${tag}>1</${tag}></url>`), tag).toMatch(
-        /entry holds more than its <loc>/,
+        /entry holds more than <loc>/,
       );
+    expect(sitemap('</loc></url>', '</loc><lastmod>2026-12-31</lastmod></url>')).not.toMatch(
+      /entry holds more/,
+    );
     expect(sitemap(entry('/tools'), entry('/tools') + entry('/tools'))).toMatch(/URL twice/);
     expect(
       sitemap(

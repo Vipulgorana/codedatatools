@@ -29,7 +29,7 @@ faq:
     answer: "The one on the opposite side of the wheel, 180 degrees away."
   - question: "Is transparency kept?"
     answer: "No. Palettes are built from the solid color."
-relatedGuideIds: []
+relatedGuideIds: [css-color-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

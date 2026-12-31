@@ -24,7 +24,7 @@ export default {
   relatedToolIds: ['image-compressor', 'split-pdf', 'merge-pdf', 'pdf-to-jpg', 'zip-maker'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 100_000_000,

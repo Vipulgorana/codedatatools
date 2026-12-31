@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['jwt-decoder', 'unix-timestamp-converter', 'base64-encoder', 'hash-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 256 * 1024,

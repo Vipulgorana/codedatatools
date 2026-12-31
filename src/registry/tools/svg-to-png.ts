@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['svg-viewer', 'image-to-base64', 'base64-to-image', 'image-converter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 5_000_000,

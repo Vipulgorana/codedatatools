@@ -36,7 +36,7 @@ faq:
     answer: "The middle is kept. Crop the photo first if something important is near an edge."
   - question: "Are the photos uploaded?"
     answer: "No. The collage is drawn in your browser."
-relatedGuideIds: []
+relatedGuideIds: [image-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

@@ -352,6 +352,18 @@ const GUIDE_CAPTURES = {
     run: 'Decode JWT',
     result: 'Decoded token',
   },
+  'json-formatters-compared': {
+    tool: 'json-formatter',
+    input: '{"id":918376628608843776,"price":12.50,"big":1e400,"name":"a","name":"b"}',
+    run: 'Format JSON',
+    result: 'Formatted JSON',
+  },
+  'check-file-not-uploaded': {
+    tool: 'image-compressor',
+    files: ['public/examples/compress-original.webp'],
+    selector: '[data-workspace]',
+    narrow: 460,
+  },
   'large-numbers-in-json': {
     tool: 'json-formatter',
     input:

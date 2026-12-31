@@ -65,7 +65,7 @@ faq:
     answer: "The sample holds different types there, only null, or a number too large for 64 bits."
   - question: "Are dates converted?"
     answer: "No. A date stays a String, so that the code needs no date crate."
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

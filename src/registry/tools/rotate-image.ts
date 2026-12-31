@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['image-resizer', 'black-and-white-image', 'rotate-pdf', 'image-converter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

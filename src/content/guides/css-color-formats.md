@@ -3,13 +3,18 @@ title: 'HEX, RGB, HSL or OKLCH: which color format to use'
 description: The same color in four CSS formats, what each one is good at, why HSL lightness misleads, and how to build shades that stay readable.
 topic: images
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [color-converter, image-color-picker]
+relatedToolIds:
+  - color-converter
+  - image-color-picker
+  - color-contrast-checker
+  - color-palette-generator
+  - css-gradient-generator
 ---
 
 Use HEX to pass a color from one place to another. Use OKLCH when you build a palette or need a lighter shade. RGB is for programs that ask for three numbers, and HSL is still fine for a quick change by hand.

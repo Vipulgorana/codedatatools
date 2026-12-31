@@ -3,7 +3,7 @@ title: 'MD5, SHA-1 or SHA-256: which hash to use'
 description: Two texts with the same MD5 to try yourself, measured speeds that may surprise you, and which hash fits files, passwords, API signatures and caches.
 topic: security
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-25
 status: published
 review:
   status: approved

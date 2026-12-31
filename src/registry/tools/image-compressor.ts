@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['image-resizer', 'image-converter', 'images-to-pdf', 'svg-to-png', 'zip-maker'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-28',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,
