@@ -37,10 +37,8 @@ Automated tests miss things. If a tool gives you a wrong answer, or is hard to u
 
 The pages are generated with [Astro](https://astro.build/). The tools use [React](https://react.dev/), with [CodeMirror](https://codemirror.net/) for the text editors, and the styling is built on [Tailwind CSS](https://tailwindcss.com/). The fonts are [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/). The icons come from [Material Symbols](https://fonts.google.com/icons).
 
-## <span id="who-runs-it"></span>Who runs the site
+## <span id="who-runs-it"></span>About the project
 
-CodeDataTools is an independent project, not a registered company. One person runs it and pays for the domain and the hosting.
-
-The tools are free, there is nothing to buy, and the site is ad-free.
+CodeDataTools is an independent project, not a registered company. The tools are free, there is nothing to buy, and the site is ad-free.
 
 Bug reports, corrections and requests for new tools are welcome. The [Contact page](/contact) has the addresses, and its bug report link opens an email with the questions already in it.
