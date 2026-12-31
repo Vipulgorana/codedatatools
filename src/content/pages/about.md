@@ -2,11 +2,11 @@
 title: About CodeDataTools
 description: 'CodeDataTools is a free set of online tools for JSON, XML, YAML, SQL, CSV, encoded text and more. How the tools work and how they are tested.'
 lead: CodeDataTools is a free set of online tools for working with code, text and data. Use it to format JSON, check why an XML file won't parse, decode a token, compare two files or generate a password. You don't need an account.
-dateModified: 2026-12-23
+dateModified: 2026-12-31
 review:
   status: approved
   reviewer: Founder
-  date: 2026-12-23
+  date: 2026-12-31
 ---
 
 ## How the site works
@@ -37,6 +37,8 @@ Automated tests miss things. If a tool gives you a wrong answer, or is hard to u
 
 The pages are generated with [Astro](https://astro.build/). The tools use [React](https://react.dev/), with [CodeMirror](https://codemirror.net/) for the text editors, and the styling is built on [Tailwind CSS](https://tailwindcss.com/). The fonts are [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/). The icons come from [Material Symbols](https://fonts.google.com/icons).
 
-## <span id="who-runs-it"></span>Get in touch
+## <span id="who-runs-it"></span>About the project
 
-CodeDataTools is an independent project, not a registered company. Bug reports, corrections and requests for new tools are welcome, and the [Contact page](/contact) has the addresses.
+CodeDataTools is an independent project, not a registered company. It is developed by a small group of developers who focus on a clean, ad-free interface and on privacy. The tools are free and there is nothing to buy.
+
+Bug reports, corrections and requests for new tools are welcome. The [Contact page](/contact) has the addresses, and its bug report link opens an email with the questions already in it.
