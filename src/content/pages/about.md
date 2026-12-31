@@ -6,7 +6,7 @@ dateModified: 2026-12-31
 review:
   status: approved
   reviewer: Founder
-  date: 2026-12-23
+  date: 2026-12-31
 ---
 
 ## How the site works
@@ -41,6 +41,6 @@ The pages are generated with [Astro](https://astro.build/). The tools use [React
 
 CodeDataTools is an independent project, not a registered company. One person runs it and pays for the domain and the hosting.
 
-The tools are free and there is nothing to buy. There are no ads on the site at the moment.
+The tools are free, there is nothing to buy, and the site is ad-free.
 
 Bug reports, corrections and requests for new tools are welcome. The [Contact page](/contact) has the addresses, and its bug report link opens an email with the questions already in it.
