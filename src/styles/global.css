@@ -780,30 +780,133 @@ body:has(.cdt-sheet[open]) {
   padding: var(--spacing-md);
 }
 /* Upwards: below is the end of the screen. */
-.cdt-studio-side .cdt-studio-actions > details > div {
+.cdt-studio-side .cdt-studio-actions details > div {
   top: auto;
   bottom: calc(100% + 4px);
   width: 100%;
 }
 /* Equal halves, and the next tool across the whole width below them. */
-.cdt-studio-side .cdt-studio-actions > :is(button, details) {
+.cdt-studio-side .cdt-studio-actions > button {
   flex: 1 1 40%;
 }
 .cdt-studio-side .cdt-studio-actions :is(button, summary):not(details div button) {
   width: 100%;
   min-height: 38px;
 }
-.cdt-studio-side .cdt-studio-actions > details,
-.cdt-studio-side .cdt-studio-actions > [data-open-in] {
+.cdt-studio-side .cdt-studio-actions :is(details, [data-open-in]) {
   flex-basis: 100%;
 }
 /* Without a sample button, two buttons share one line on a phone. */
 @media (max-width: 1023px) {
-  .cdt-studio-side .cdt-studio-actions > :first-child:nth-last-child(2) {
+  .cdt-studio-side .cdt-studio-actions > :first-child:has(+ .cdt-next) {
     flex: 0 1 30%;
   }
-  .cdt-studio-side .cdt-studio-actions > :first-child + :last-child {
+  .cdt-studio-side .cdt-studio-actions > :first-child + .cdt-next > :is(details, [data-open-in]) {
     flex: 1 1 60%;
+  }
+}
+/* The tools that can go on with the file: a button, and a list where the column has room for it. */
+.cdt-next {
+  display: contents;
+}
+.cdt-next-list {
+  display: none;
+}
+.cdt-next-tool {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  border-bottom: 1px solid var(--cdt-border);
+  color: var(--cdt-on-surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.cdt-next-tool:hover {
+  background-color: var(--cdt-surface-secondary);
+  color: var(--cdt-primary);
+}
+.cdt-next-tool:disabled {
+  cursor: default;
+  color: var(--cdt-on-surface-secondary);
+}
+@media (min-width: 1024px) {
+  .cdt-studio-side .cdt-studio-actions {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(38px, 1fr);
+  }
+  .cdt-studio-side
+    .cdt-studio-actions
+    > :is(:only-child, :first-child:has(+ .cdt-next), .cdt-next, p) {
+    grid-column: 1 / -1;
+  }
+  .cdt-studio-side .cdt-studio-actions > button {
+    align-self: start;
+  }
+  .cdt-studio-side .cdt-next,
+  .cdt-panel .cdt-next {
+    container: next / size;
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+  .cdt-panel .cdt-next {
+    flex-basis: 0;
+    padding-inline: var(--spacing-md);
+  }
+  .cdt-panel .cdt-next-list {
+    border-top: 1px solid var(--cdt-border);
+  }
+  /* A heading, three tools and the button. One more tool for every 36 px. */
+  @container next (min-height: 200px) {
+    .cdt-next-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding-top: var(--spacing-sm);
+    }
+    .cdt-next-list > :nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @container next (min-height: 236px) {
+    .cdt-next-list > :nth-child(5) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 272px) {
+    .cdt-next-list > :nth-child(6) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 308px) {
+    .cdt-next-list > :nth-child(7) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 344px) {
+    .cdt-next-list > :nth-child(8) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 380px) {
+    .cdt-next-list > :nth-child(9) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 416px) {
+    .cdt-next-list > :nth-child(10) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 452px) {
+    .cdt-next-list > :nth-child(11) {
+      display: flex;
+    }
   }
 }
 /* What came out, and the one next step, above the picture: in view without scrolling. */
@@ -892,11 +995,11 @@ body:has(.cdt-sheet[open]) {
   .cdt-studio {
     min-height: clamp(26rem, 100dvh - var(--cdt-tool-top), 46rem);
   }
+  .cdt-studio[data-low] {
+    min-height: 26rem;
+  }
   .cdt-studio-files {
     max-height: 8.5rem;
-  }
-  .cdt-studio-side .cdt-studio-actions {
-    margin-top: auto;
   }
 }
 /* In the middle of the strip, like the buttons beside it. */
@@ -933,8 +1036,22 @@ body:has(.cdt-sheet[open]) {
   justify-content: center;
 }
 /* Beside a long column of settings the button would otherwise end up below the screen. */
-.cdt-studio[data-empty] [data-file-hint] {
-  max-height: 300px;
+@media (max-height: 839.98px) {
+  .cdt-studio[data-empty] [data-file-hint] {
+    max-height: 300px;
+  }
+}
+@media (min-height: 840px) {
+  .cdt-studio[data-empty] [data-file-hint] {
+    flex: none;
+  }
+  .cdt-studio[data-empty] [data-file-hint],
+  .cdt-studio[data-empty] [data-file-hint] + div {
+    margin-block: auto 0;
+  }
+  .cdt-studio[data-empty] [data-file-hint] + div {
+    margin-block: 0 auto;
+  }
 }
 .cdt-studio[data-empty] [data-action='choose'] {
   min-height: 48px;

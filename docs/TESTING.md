@@ -783,3 +783,8 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - The security audit test allows one more request: the sample photo, at a fixed address on our own host.
 - **By hand:** six video tools with a short clip at the same size; nothing was below.
 - **Not covered:** a real iPhone.
+
+## 91. Settings column on a big screen (ADR-123, 2026-12-31)
+- **Automatic:** `tests/e2e-workspace/big-screen.spec.ts` opens every image and PDF tool with its sample at 1920 × 919 and fails when two things in the settings column are 80 px or more apart. It also sends a picture and a video on to a listed tool. `open-in.test.ts` covers the video tools.
+- **By hand:** 113 tools at 1920 × 919 with their sample; phone, laptop and dark theme for the changed ones.
+- **Not covered:** a real iPhone, and screens above 1920 px.

@@ -14,7 +14,7 @@ import {
 import { describeImage, type ImageInfo } from '../../engines/image-shared';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
-import { useMediaQuery, useProvidedFiles } from './hooks';
+import { useMediaQuery, useProvidedFiles, useRoomy } from './hooks';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint } from './ImageInput';
@@ -109,6 +109,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
   const choose = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isRoomy = useRoomy();
 
   const options = config.options(values);
   const key = JSON.stringify(options.map((o) => values[o.id] ?? o.default));
@@ -394,7 +395,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               <div className="cdt-studio-options">
                 {isDesktop ? (
                   <div role="group" aria-label="Options">
-                    <OptionsList {...optionProps} compact />
+                    <OptionsList {...optionProps} compact={!isRoomy} />
                     {options.some((o) => values[o.id] !== o.default) && (
                       <span className="block px-xs">
                         <ResetOptions

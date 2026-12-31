@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { IconName } from '../../icons/material-symbols';
-import { useMediaQuery } from './hooks';
+import { useMediaQuery, useRoomy } from './hooks';
 import { ChooseButton, DropArea, FileHint } from './ImageInput';
 import {
   OptionsList,
@@ -56,6 +56,8 @@ interface Props {
   /** The one next step. */
   main: ReactNode;
   openIn?: ReactNode;
+  /** A sound has no picture that would fill a tall card. */
+  isLow?: boolean;
   messages?: ReactNode;
   settings?: Settings;
   /** Tools of its own that take the place of settings. A phone shows them once there is a file. */
@@ -66,6 +68,7 @@ interface Props {
 export function FileStudio(props: Props) {
   const { isEmpty, choose, settings, controls, progress } = props;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isRoomy = useRoomy();
   const ownButton = useRef<HTMLButtonElement>(null);
   const button = choose.buttonRef ?? ownButton;
   const root = useRef<HTMLElement>(null);
@@ -136,7 +139,7 @@ export function FileStudio(props: Props) {
           {hasSettings &&
             (isDesktop || settings.isOnPage ? (
               <div role="group" aria-label="Options">
-                <OptionsList {...settings} compact={isDesktop} />
+                <OptionsList {...settings} compact={isDesktop && !isRoomy} />
                 {hasChanged && !settings.isOnPage && (
                   <span className="block px-xs pb-xs">
                     <ResetOptions
@@ -187,6 +190,7 @@ export function FileStudio(props: Props) {
     >
       <div
         className="cdt-studio"
+        data-low={props.isLow || undefined}
         data-empty={isEmpty || undefined}
         data-single={!hasSide || isHidden || undefined}
       >

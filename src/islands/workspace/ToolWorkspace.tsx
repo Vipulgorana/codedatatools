@@ -29,6 +29,7 @@ import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
+import { NextTools } from './OpenFilesIn';
 import {
   Disclosure,
   focusMainAction,
@@ -1321,6 +1322,18 @@ export function ToolWorkspace<O>({
             <OptionsPanel
               {...optionProps}
               fitEditors
+              next={
+                targets.length > 1 &&
+                !ownExport &&
+                state.output && (
+                  <NextTools
+                    title="Continue with this result in"
+                    targets={targets}
+                    disabled={!copyable}
+                    onOpen={openIn}
+                  />
+                )
+              }
               extra={
                 view?.panel && (state.outputData ?? null) !== null
                   ? {

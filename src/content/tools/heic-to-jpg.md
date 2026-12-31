@@ -7,8 +7,8 @@ headings:
 showExampleSizes: false
 definition: "iPhones save photos as HEIC, which takes less room than JPG. Many websites, forms and older computers cannot open it. This tool makes a JPG or PNG copy and leaves the original alone.\n\nThe first photo takes a moment longer, because the decoder has to load."
 steps:
-  - "Pick JPG or PNG."
   - "Choose or drop up to 30 photos."
+  - "Pick JPG or PNG. The photos are converted again when you change it."
   - "Download each one, or all of them as a ZIP file."
 examples:
   - title: "A photo from an iPhone"

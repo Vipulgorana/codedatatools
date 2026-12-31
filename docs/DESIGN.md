@@ -240,6 +240,8 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Many settings** are split into tabs (`tab`), and kinds of drawing are buttons with a picture. Short choices are buttons (`buttons`), not dropdowns. A choice with a `hint` explains itself on hover and focus.
 - **Hide settings** exists wherever a side panel takes width from a result. A chart is then drawn again for the wider space; its downloads keep the chosen shape.
 
+**Big screens [founder 2026-12-31, ADR-123].** From 1024 × 840 px explanations of settings are in view. Clear follows the settings; the room below is a list of next tools (`NextTools`), never a hole. `big-screen.spec.ts` measures it.
+
 ### 5.6b Compared documents [founder-approved 2026-12-24, ADR-068]
 - After **Compare** the result takes the place of the editors. **Edit** brings them back.
 - Every kind of difference has a sign, a row color and a filter: `−` only in left (error), `+` only in right (success), `T` type changed (primary), `~` value changed (warning). The changed part of a line has a stronger mark, underlined in forced colors.

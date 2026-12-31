@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
+import { useRoomy } from './hooks';
 import { Icon } from './Icon';
 
 export type OptionValue = string | number | boolean;
@@ -356,7 +357,7 @@ function Choices({
       </div>
       {/* Fingers cannot point: there the chosen one is explained in words. */}
       {chosen?.hint && (
-        <p className="pt-xs text-body-sm text-on-surface-secondary lg:pointer-fine:hidden">
+        <p className="pt-xs text-body-sm text-on-surface-secondary [@media(min-width:1024px)_and_(max-height:839.98px)_and_(pointer:fine)]:hidden">
           {chosen.hint}
         </p>
       )}
@@ -524,11 +525,14 @@ export function OptionsPanel({
   onReset,
   fitEditors = false,
   extra,
+  next,
 }: OptionsProps & {
   onReset: () => void;
   fitEditors?: boolean;
   /** Settings that depend on the visitor's data, at the start of one of the tabs. */
   extra?: { tab: string; node: ReactNode } | undefined;
+  /** Shown below the settings where there is room. */
+  next?: ReactNode;
 }) {
   const uid = useId();
   const tabs = [...new Set(options.flatMap((o) => o.tab ?? []))];
@@ -537,8 +541,17 @@ export function OptionsPanel({
   const shown = options.filter((o) => o.tab === undefined || o.tab === chosen);
   const fields = shown.filter((o) => o.type !== 'checkbox');
   const switches = shown.filter((o) => o.type === 'checkbox');
+  const isRoomy = useRoomy();
+  /** The explanation in view, below the setting. */
+  const hint = (o: OptionField) =>
+    isRoomy &&
+    o.hint && (
+      <p id={`${uid}${o.id}-hint`} className="text-body-sm text-on-surface-secondary">
+        {o.hint}
+      </p>
+    );
   const name = (o: OptionField) => (
-    <Hinted id={`${uid}${o.id}-hint`} label={o.label} text={o.hint}>
+    <Hinted id={`${uid}${o.id}-hint`} label={o.label} text={isRoomy ? undefined : o.hint}>
       <label htmlFor={uid + o.id} className="text-label-md text-on-surface">
         {o.label}
       </label>
@@ -611,20 +624,24 @@ export function OptionsPanel({
               o.type === 'select' && o.buttons ? (
                 <Choices key={o.id} option={o} value={values[o.id]} onChange={onChange} />
               ) : (
-                <div
-                  key={o.id}
-                  className={
-                    isWide(o) ? 'flex flex-col gap-xs' : 'flex items-center justify-between gap-sm'
-                  }
-                >
-                  {name(o)}
-                  <Field
-                    option={o}
-                    controlId={uid + o.id}
-                    describedBy={o.hint && `${uid}${o.id}-hint`}
-                    value={values[o.id]}
-                    onChange={onChange}
-                  />
+                <div key={o.id} className="flex flex-col gap-xs">
+                  <div
+                    className={
+                      isWide(o)
+                        ? 'flex flex-col gap-xs'
+                        : 'flex items-center justify-between gap-sm'
+                    }
+                  >
+                    {name(o)}
+                    <Field
+                      option={o}
+                      controlId={uid + o.id}
+                      describedBy={o.hint && `${uid}${o.id}-hint`}
+                      value={values[o.id]}
+                      onChange={onChange}
+                    />
+                  </div>
+                  {hint(o)}
                 </div>
               ),
             )}
@@ -634,20 +651,24 @@ export function OptionsPanel({
               className={`flex flex-col gap-sm p-md ${fields.length > 0 ? 'border-t border-border' : ''}`}
             >
               {switches.map((o) => (
-                <span key={o.id} className="flex min-h-6 items-center justify-between gap-sm">
-                  {name(o)}
-                  <input
-                    id={uid + o.id}
-                    type="checkbox"
-                    className="cdt-switch"
-                    aria-describedby={o.hint && `${uid}${o.id}-hint`}
-                    checked={(values[o.id] ?? o.default) === true}
-                    onChange={(e) => onChange(o.id, e.target.checked)}
-                  />
-                </span>
+                <div key={o.id} className="flex flex-col gap-xs">
+                  <span className="flex min-h-6 items-center justify-between gap-sm">
+                    {name(o)}
+                    <input
+                      id={uid + o.id}
+                      type="checkbox"
+                      className="cdt-switch"
+                      aria-describedby={o.hint && `${uid}${o.id}-hint`}
+                      checked={(values[o.id] ?? o.default) === true}
+                      onChange={(e) => onChange(o.id, e.target.checked)}
+                    />
+                  </span>
+                  {hint(o)}
+                </div>
               ))}
             </div>
           )}
+          {next && <div className="cdt-next">{next}</div>}
         </div>
       </div>
     </div>

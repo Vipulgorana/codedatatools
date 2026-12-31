@@ -60,7 +60,9 @@ describe('open a result in another tool (ADR-073)', () => {
   });
 
   it('knows every tool that takes or makes image and PDF files', () => {
-    const files = registry.tools.filter((t) => t.template === 'image').map((t) => t.id);
+    const files = registry.tools
+      .filter((t) => t.template === 'image' || t.primaryCategory === 'video-tools')
+      .map((t) => t.id);
     expect(Object.keys(FILE_TOOLS).sort()).toEqual(files.sort());
   });
 
