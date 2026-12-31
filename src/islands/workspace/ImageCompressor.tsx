@@ -88,7 +88,7 @@ export function ImageCompressor({ name }: { name: string }) {
         type: 'number',
         id: 'least',
         label: 'Not smaller than',
-        hint: 'Only if your form also names a smallest size. It works together with the limit above.',
+        hint: 'Only if your form names a smallest size too.',
         default: 0,
         min: 0,
         max: 100_000,
@@ -100,7 +100,7 @@ export function ImageCompressor({ name }: { name: string }) {
         type: 'select',
         id: 'format',
         label: 'Save as',
-        hint: 'WebP files are often the smallest, but not every form accepts them.',
+        hint: 'WebP is usually the smallest.',
         default: 'same',
         choices: [
           { value: 'same', label: 'Same format' },

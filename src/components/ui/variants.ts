@@ -22,7 +22,8 @@ export const buttonVariants = {
   /** The useful next step after the main one. */
   tonal:
     'bg-primary-container text-on-primary-container border border-primary/40 hover:border-primary',
-  neutral: 'bg-surface-muted text-on-surface border border-border-strong hover:border-border-input',
+  neutral:
+    'bg-surface-muted text-on-surface border border-border-input hover:border-on-surface-secondary',
   /** Takes work away. */
   danger:
     'bg-error-container text-on-error-container border border-error-fg/30 hover:border-error-fg',

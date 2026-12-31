@@ -82,7 +82,10 @@ export function OpenFilesIn(props: Props) {
       menu
     );
   const label = props.isWide ? (
-    'Open in another tool'
+    <>
+      <span className="cdt-next-alone">Open in another tool</span>
+      <span className="cdt-next-more">More tools</span>
+    </>
   ) : (
     <span className="max-[24.375rem]:sr-only">Open in</span>
   );

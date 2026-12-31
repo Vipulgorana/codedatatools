@@ -29,6 +29,7 @@ import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
+import { NoUpload } from './ImageInput';
 import { NextTools } from './OpenFilesIn';
 import {
   Disclosure,
@@ -1213,7 +1214,7 @@ export function ToolWorkspace<O>({
                     </span>
                     <p className="text-label-lg text-on-surface">{config.outputPlaceholder}</p>
                     <p className="text-body-sm text-on-surface-secondary">
-                      Paste or open a file, or try an example.
+                      Paste or open a file, or try a sample.
                     </p>
                     <button
                       type="button"
@@ -1221,8 +1222,12 @@ export function ToolWorkspace<O>({
                       data-accent
                       onClick={() => loadText(config.sampleInput)}
                     >
-                      Try an example
+                      <Icon name="description" size={16} />
+                      Try a sample
                     </button>
+                    <span className="pt-sm">
+                      <NoUpload />
+                    </span>
                   </div>
                 )}
                 {binaryOutputData ? (

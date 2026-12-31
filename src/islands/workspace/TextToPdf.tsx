@@ -7,6 +7,16 @@ import { ChooseButton } from './ImageInput';
 import { Select } from './OptionsBar';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
+const SAMPLE = `Meeting notes, 3 March
+
+Present: Ana, Ben, Chloe
+
+1. The new price list is ready. Ben sends it to the shops on Friday.
+2. The stand at the spring fair is booked for two days.
+3. Chloe asks the printer for 500 flyers.
+
+Next meeting: 17 March, 10:00`;
+
 export function TextToPdf({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState('');
   useGivenText(text, setText);
@@ -90,6 +100,7 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
       <div className="flex flex-wrap items-end gap-md">
         <ChooseButton
           label="Open text file"
+          isAgain={!empty}
           multiple={false}
           accept=".txt,.md,.log,.csv,text/plain"
           onFiles={(files) =>
@@ -119,7 +130,7 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
         <Message tone="error" role="alert" title={result.diagnostics[0]?.message ?? ''} />
       )}
       {failed && <Message tone="error" role="alert" title={failed} />}
-      <div>
+      <div className="flex flex-wrap gap-sm">
         <button
           type="button"
           className={buttonClass('primary', 'md')}
@@ -128,6 +139,14 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
         >
           <Icon name="download" size={18} />
           Download PDF
+        </button>
+        <button
+          type="button"
+          className={buttonClass('neutral', 'md')}
+          onClick={() => setText(SAMPLE)}
+        >
+          <Icon name="description" size={18} />
+          Try a sample
         </button>
       </div>
       <p className="text-label-sm text-primary">{note}</p>

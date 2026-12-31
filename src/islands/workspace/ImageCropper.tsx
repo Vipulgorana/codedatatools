@@ -88,12 +88,16 @@ export function ImageCropper({ name }: { name: string }) {
                 </option>
               ))}
             </BarSelect>
-            <span role="group" aria-label="Frame, in pixels" className="flex flex-wrap gap-sm">
+            <span
+              role="group"
+              aria-label="Frame, in pixels"
+              className="flex flex-wrap gap-sm max-sm:grid max-sm:w-full max-sm:grid-cols-2"
+            >
               {(Object.entries(SIDES) as [Side, string][]).map(([side, label]) => (
                 <span key={side} className="inline-flex items-center gap-xs">
                   <label
                     htmlFor={`${id}-${side}`}
-                    className="text-label-md text-on-surface-secondary"
+                    className="text-label-md text-on-surface-secondary max-sm:w-12"
                   >
                     {label}
                   </label>
@@ -108,7 +112,9 @@ export function ImageCropper({ name }: { name: string }) {
                   />
                 </span>
               ))}
-              <span className="self-center text-body-sm text-on-surface-secondary">px</span>
+              <span className="hidden self-center text-body-sm text-on-surface-secondary sm:inline">
+                px
+              </span>
             </span>
           </>
         ) : null

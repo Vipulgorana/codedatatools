@@ -10,7 +10,7 @@ import { buttonClass } from '../../components/ui/variants';
 import { averageColor, colorRows, hexOf, mainColors, type Rgba } from '../../engines/image-colors';
 import imageColorPicker from '../../registry/tools/image-color-picker';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import { drawImage, freeCanvas, ImageProblem, readImage, sampleImage } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';
 import { Select } from './OptionsBar';
@@ -127,7 +127,7 @@ export function ImageColorPicker({ name }: { name: string }) {
       data-workspace
       data-status={problem ? 'invalid' : picture ? 'success' : 'empty'}
     >
-      <div className="cdt-card">
+      <div className="cdt-card" data-empty={!picture || undefined}>
         <div
           role="group"
           aria-label="Image actions"
@@ -145,7 +145,7 @@ export function ImageColorPicker({ name }: { name: string }) {
             icon="image"
             onClick={() => void sampleImage().then((file) => add([file]))}
           >
-            Sample
+            {picture ? 'Sample' : 'Try a sample'}
           </ToolbarButton>
           <ToolbarButton
             variant="danger"
@@ -176,7 +176,7 @@ export function ImageColorPicker({ name }: { name: string }) {
                 onPick={(at) => pick(readArea(picture, at, area))}
               />
             ) : (
-              <DropHint several={false} choose />
+              <DropHint several={false} />
             )}
           </DropArea>
           {picture && color && (
@@ -247,6 +247,7 @@ export function ImageColorPicker({ name }: { name: string }) {
             </div>
           )}
         </div>
+        {!picture && <NoUpload />}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

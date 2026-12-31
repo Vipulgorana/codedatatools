@@ -120,11 +120,27 @@ test.beforeEach(({ page }) => startManual(page));
 const workspace = (page: Page) => page.locator('[data-workspace]');
 const mainAction = (page: Page) => workspace(page).locator('[data-action="process"]');
 
+const OWN_FILE = new Set([
+  'extract-audio-from-video',
+  'mute-video',
+  'trim-video',
+  'resize-video',
+  'compress-video',
+  'video-to-gif',
+  'gif-compressor',
+  'audio-cutter',
+  'qr-code-scanner',
+  'heic-to-jpg',
+  'base64-to-pdf',
+  'text-to-pdf',
+]);
+
 async function runSample(page: Page, id: string): Promise<void> {
   await page.goto(`/${id}`);
   await expect(workspace(page)).toBeVisible();
   const sample = workspace(page).getByRole('button', { name: /^(Try a )?sample$/i });
-  if (await sample.count()) await sample.first().click();
+  // These get a shorter file below. The sample would arrive after it.
+  if (!OWN_FILE.has(id) && (await sample.count())) await sample.first().click();
   // It has no example, because it would only teach a password.
   if (id === 'bcrypt-generator') await workspace(page).getByLabel('Password').first().fill('tide');
   // It starts empty on purpose.
@@ -144,7 +160,8 @@ async function runSample(page: Page, id: string): Promise<void> {
   if (id === 'compress-video') await file('tests/fixtures/clip-sound.webm');
   if (['mute-video', 'trim-video', 'resize-video', 'compress-video'].includes(id)) {
     // Too small a video to halve in megabytes, so the size is typed.
-    if (id === 'compress-video') await workspace(page).getByLabel('Wanted size (MB)').fill('0.04');
+    if (id === 'compress-video')
+      await workspace(page).getByRole('spinbutton', { name: 'Make it smaller than' }).fill('0.04');
     await mainAction(page).click();
   }
   if (id === 'gif-compressor') await file('tests/fixtures/moving.gif');
