@@ -122,7 +122,7 @@ export function ZipMaker({ name }: { name: string }) {
                 choose="Browse for files"
                 icon="compress"
                 title="Drop files here"
-                text="Any kind of file works. They stay on your device."
+                text="Any kind of file works."
               />
             ) : (
               <div className="flex flex-col gap-sm p-md">

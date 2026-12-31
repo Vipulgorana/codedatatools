@@ -125,6 +125,14 @@ export function DropArea({
 }
 
 /** The empty state of a tool that takes files. */
+/** The same words in the same place on every empty tool. */
+export const NoUpload = () => (
+  <p className="mt-xs inline-flex items-center gap-xs rounded-full bg-success-container px-md py-xs text-body-sm text-on-success-container">
+    <Icon name="lock" size={16} />
+    No upload. Stays on your device.
+  </p>
+);
+
 export function FileHint(props: {
   icon: IconName;
   title: string;
@@ -142,10 +150,7 @@ export function FileHint(props: {
       </span>
       <p className="text-title-md text-on-surface">{props.title}</p>
       <p className="text-body-sm text-on-surface-secondary">{props.text}</p>
-      <p className="mt-xs inline-flex items-center gap-xs rounded-full bg-success-container px-md py-xs text-body-sm text-on-success-container">
-        <Icon name="lock" size={16} />
-        No upload. Stays on your device.
-      </p>
+      <NoUpload />
       {props.choose && (
         // For the pointer only: keyboards and screen readers have the button in the toolbar.
         <button

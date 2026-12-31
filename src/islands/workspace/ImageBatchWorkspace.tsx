@@ -288,12 +288,16 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       buttonRef={choose}
     />
   );
+  const trySample = () => void (config.sample?.() ?? sampleImage()).then((file) => add([file]));
+  // The homepage links to a tool that is already at work.
+  const startWithSample = useEffectEvent(trySample);
+  useEffect(() => {
+    if (location.hash !== '#sample') return;
+    history.replaceState(history.state, '', location.pathname);
+    startWithSample();
+  }, []);
   const sampleButton = (
-    <ToolbarButton
-      icon="image"
-      variant="neutral"
-      onClick={() => void (config.sample?.() ?? sampleImage()).then((file) => add([file]))}
-    >
+    <ToolbarButton icon="image" variant="neutral" onClick={trySample}>
       Try a sample
     </ToolbarButton>
   );

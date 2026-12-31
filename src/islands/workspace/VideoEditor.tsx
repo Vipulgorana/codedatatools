@@ -5,6 +5,7 @@ import { formatFileSize } from '../../engines/image-output';
 import { pickType, planVideo, type VideoMode, WIDTHS } from '../../engines/video-edit';
 import { buttonClass } from '../../components/ui/variants';
 import { OpenFilesIn } from './OpenFilesIn';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
@@ -171,7 +172,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const saved = made && source ? Math.round((1 - made.file.size / source.size) * 100) : 0;
   return (
     <FileStudio
-      onSample={() => undefined}
+      onSample={() => void openSample('video', open, setError)}
       name={name}
       status={
         busy
@@ -299,7 +300,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
             controls
             playsInline
             aria-label={made ? made.name : source.name}
-            className="max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-26rem),30rem)] w-full rounded-lg bg-black"
+            className="max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-19rem),38rem)] mx-auto w-full rounded-lg bg-black lg:w-auto lg:max-w-full"
           />
         </div>
       )}

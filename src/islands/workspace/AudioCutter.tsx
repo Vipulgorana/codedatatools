@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { encodeWav, readTime, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { saveBlob } from './imageCanvas';
 import type { OptionField } from './OptionsBar';
@@ -120,6 +121,7 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
 
   return (
     <FileStudio
+      onSample={() => void openSample('sound', (files) => void open(files), setError)}
       name={name}
       status={busy ? 'running' : range ? 'success' : error || audio ? 'invalid' : 'empty'}
       isLow

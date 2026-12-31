@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import jsQR from 'jsqr';
 import { engine, type QrReadData } from '../../engines/qr-read';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { ImageProblem, readImage } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
@@ -70,7 +71,7 @@ export function QrCodeScanner({ name }: { name: string; sample: string; slug: st
 
   return (
     <FileStudio
-      onSample={() => undefined}
+      onSample={() => void openSample('qr', (files) => void open(files), setError)}
       name={name}
       status={error ? 'invalid' : data ? 'success' : 'empty'}
       isEmpty={!picture}

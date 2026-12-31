@@ -29,6 +29,7 @@ import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
+import { NoUpload } from './ImageInput';
 import { NextTools } from './OpenFilesIn';
 import {
   Disclosure,
@@ -1223,10 +1224,7 @@ export function ToolWorkspace<O>({
                     >
                       Try an example
                     </button>
-                    <p className="mt-sm inline-flex items-center gap-xs text-body-sm text-on-surface-secondary">
-                      <Icon name="lock" size={16} />
-                      No upload. Stays on your device.
-                    </p>
+                    <NoUpload />
                   </div>
                 )}
                 {binaryOutputData ? (

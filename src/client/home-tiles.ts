@@ -24,6 +24,20 @@ export function initHomeTiles(): void {
   );
   let latest = 0;
 
+  function tileOf(t: { slug: string; path: string; name: string; description: string }) {
+    const li = sample?.cloneNode(true) as HTMLElement;
+    const link = li.querySelector('a');
+    const picture = li.querySelector('use');
+    const name = li.querySelector('[data-tile-name]');
+    const line = li.querySelector('[data-tile-line]');
+    link?.setAttribute('href', t.path);
+    link?.setAttribute('data-home-tile', t.slug);
+    picture?.setAttribute('href', `${picture.getAttribute('href')?.split('#')[0] ?? ''}#${t.slug}`);
+    if (name) name.textContent = t.name;
+    if (line) line.textContent = t.description;
+    return li;
+  }
+
   async function show(tab: HTMLAnchorElement): Promise<void> {
     const mine = ++latest;
     const names = (tab.dataset['homeTab'] ?? '').split('|').filter(Boolean);
@@ -37,27 +51,12 @@ export function initHomeTiles(): void {
           : tools.filter((t) => names.includes(t.categoryLabel))
       ).map((t) => ({ ...t, slug: t.path.slice(1) }));
       // The tools of the first view come first here too, with the same words.
-      tiles = [
-        ...picks.filter((li) => chosen.some((t) => lines.get(t.slug) === li)),
-        ...chosen
-          .filter((t) => !lines.has(t.slug))
-          .map((t) => {
-            const li = sample?.cloneNode(true) as HTMLElement;
-            const link = li.querySelector('a');
-            const picture = li.querySelector('use');
-            const name = li.querySelector('[data-tile-name]');
-            const line = li.querySelector('[data-tile-line]');
-            link?.setAttribute('href', t.path);
-            link?.setAttribute('data-home-tile', t.slug);
-            picture?.setAttribute(
-              'href',
-              `${picture.getAttribute('href')?.split('#')[0] ?? ''}#${t.slug}`,
-            );
-            if (name) name.textContent = t.name;
-            if (line) line.textContent = t.description;
-            return li;
-          }),
-      ];
+      tiles = own
+        ? chosen.map((t) => lines.get(t.slug) ?? tileOf(t))
+        : [
+            ...picks.filter((li) => chosen.some((t) => lines.get(t.slug) === li)),
+            ...chosen.filter((t) => !lines.has(t.slug)).map(tileOf),
+          ];
     }
     if (mine !== latest || !list || !status) return;
     const label = (tab.textContent ?? '').trim();
@@ -86,10 +85,11 @@ export function initHomeTiles(): void {
   // Who has used tools before finds them first.
   const yours = document.querySelector<HTMLElement>('[data-home-yours]');
   const own = yours?.querySelector<HTMLAnchorElement>('a');
-  if (yours && own && ownIds().length > 2) {
+  if (yours && own && ownIds().length) {
     yours.hidden = false;
     document.querySelector('[data-home-new]')?.remove();
-    show(own).catch(() => undefined);
+    // One tool is not yet a list to start from: then the tab is only offered.
+    if (ownIds().length > 2) show(own).catch(() => undefined);
   }
 
   const wanted = location.hash.slice(1);
