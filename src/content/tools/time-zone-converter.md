@@ -43,6 +43,24 @@ review:
   date: 2026-12-25
 ---
 
+## Why the difference changes
+
+At 12:00 in London in 2026:
+
+| Date | New York | India |
+| --- | --- | --- |
+| 15 January | 07:00 | 17:30 |
+| 15 March | 08:00 | 17:30 |
+| 15 July | 07:00 | 16:30 |
+| 28 October | 08:00 | 17:30 |
+| 15 November | 07:00 | 17:30 |
+
+The United States changes its clocks on 8 March and 1 November 2026, Britain on 29 March and 25 October. In the weeks between, London and New York are four hours apart instead of five. India does not change its clocks.
+
+## Planning a repeating meeting
+
+A weekly meeting is fixed in one zone. Check a date on each side of the clock changes, so that people in other countries know when their local time moves.
+
 ## Time zone troubleshooting
 
 **Times that happen twice.** When clocks go back, one hour is shown twice. The tool takes the first one and tells you.

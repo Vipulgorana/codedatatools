@@ -36,6 +36,26 @@ review:
   date: 2026-12-25
 ---
 
+## The styles
+
+Typing `Ada 2026` gives results like these.
+
+| Style | Result | Digits change |
+| --- | --- | --- |
+| Bold | 𝐀𝐝𝐚 𝟐𝟎𝟐𝟔 | Yes |
+| Italic | 𝐴𝑑𝑎 2026 | No |
+| Script | 𝒜𝒹𝒶 2026 | No |
+| Fraktur | 𝔄𝔡𝔞 2026 | No |
+| Double struck | 𝔸𝕕𝕒 𝟚𝟘𝟚𝟞 | Yes |
+| Monospace | 𝙰𝚍𝚊 𝟸𝟶𝟸𝟼 | Yes |
+| Circled | Ⓐⓓⓐ 2026 | No |
+
+There are also bold italic, bold script, sans serif, wide, small capitals, underlined, struck through and upside down.
+
+## Where to take care
+
+A search may not match styled letters with plain ones, so do not style a username, a hashtag or a word people should find. Count limits may count one styled letter as two characters.
+
 ## Fancy text troubleshooting
 
 **A site removes the style.** Some sites convert these characters back or refuse them in names. That is their rule, not an error in the text.

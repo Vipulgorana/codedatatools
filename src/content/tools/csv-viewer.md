@@ -49,6 +49,10 @@ review:
 
 To draw shares of a total, copy the name column and the number column into the [Pie Chart Maker](/pie-chart-maker).
 
+## Why look before opening in a spreadsheet
+
+A spreadsheet may change values while it opens a CSV file: a code such as `007` loses its zeros, a long order number is rounded after 15 digits, and some text is read as a date. This viewer shows the characters as they are in the file, so you can tell whether a problem is in the data or happened later.
+
 ## Table troubleshooting
 
 **Everything is in one column.** The delimiter was not recognized. Comma, semicolon, tab and the vertical bar are detected.

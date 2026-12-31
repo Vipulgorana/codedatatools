@@ -38,6 +38,21 @@ review:
   date: 2026-12-25
 ---
 
+## Settings in the print window
+
+The page is made by your browser, so its print window decides how the PDF looks:
+
+- **Destination or printer:** choose Save as PDF.
+- **Paper size:** A4 or Letter, whichever your reader uses.
+- **Headers and footers:** turn them off to remove the date and address.
+- **Scale:** lower it if a wide table or a long line of code is cut off.
+
+The preview is printed with black text on white, so colored text does not carry into the file.
+
+## This tool or Text to PDF
+
+Use this page when you want headings, lists and tables, or a script such as Hindi or Arabic. Use [Text to PDF](/text-to-pdf) when you have plain text and want the file at once, without the print window.
+
 ## Printing troubleshooting
 
 **The PDF has a date or address at the edges.** Turn off headers and footers in the print window.

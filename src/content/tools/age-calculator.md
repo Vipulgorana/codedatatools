@@ -43,6 +43,22 @@ review:
   date: 2026-12-25
 ---
 
+## A worked example
+
+Someone born on 14 May 1990 is, on 1 January 2026:
+
+| Row | Result |
+| --- | --- |
+| Age | 35 years, 7 months, 18 days |
+| In months | 427 months |
+| In days | 13,016 days |
+| Born on a | Monday |
+| Next birthday | Thursday 14 May 2026, turning 36 |
+
+## Age on a form's closing date
+
+Application forms often ask for your age on a fixed day, not today. Enter that day in **Age on**, then compare the years with the lower and upper limit in the notice. Read how the notice words the limit, because being born on the boundary date can count either way.
+
 ## Age troubleshooting
 
 **Months of different length.** A month after 31 January ends on the last day of February. The days that remain are counted from there.
