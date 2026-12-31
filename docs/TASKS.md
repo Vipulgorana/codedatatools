@@ -313,3 +313,4 @@ Parallelisable (if a second person or founder time is available): content writin
 
 ## Tool controls in view on a laptop (branch `claude/project-thread-imwq82`)
 - **Built for the preview (2026-12-30):** the controls of every tool fit a window of 1366 × 637. Own values first, common values as buttons, chart settings in tabs, Hide settings, "Choose another …" beside Download, photos as samples, explanations on hover. ADR-122, `docs/DESIGN.md §5.6a`, `docs/TESTING.md §90`. Production needs the founder.
+- **Big screens (2026-12-31):** no holes in the settings column, next tools in view, video tools hand their file on, HEIC to JPG and QR Code Scanner in the common card. ADR-123, `docs/TESTING.md §91`. Built for the preview; production needs the founder.

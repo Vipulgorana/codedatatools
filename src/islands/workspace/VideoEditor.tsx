@@ -4,7 +4,9 @@ import { showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
 import { pickType, planVideo, type VideoMode, WIDTHS } from '../../engines/video-edit';
 import { buttonClass } from '../../components/ui/variants';
+import { OpenFilesIn } from './OpenFilesIn';
 import { FileStudio } from './FileStudio';
+import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { saveBlob } from './imageCanvas';
 import type { OptionField } from './OptionsBar';
@@ -60,6 +62,7 @@ const halfSize = (bytes: number) => {
 };
 
 interface Source {
+  file: File;
   url: string;
   name: string;
   size: number;
@@ -75,6 +78,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const [error, setError] = useState('');
   const [share, setShare] = useState<number | null>(null);
   const run = useRef<AbortController | null>(null);
+  useProvidedFiles(() => (source ? [source.file] : []));
 
   useEffect(() => () => void (source && URL.revokeObjectURL(source.url)), [source]);
   useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
@@ -99,6 +103,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
     const ready = () => {
       if (!Number.isFinite(video.duration) || !video.videoWidth) return fail();
       setSource({
+        file,
         url,
         name: file.name,
         size: file.size,
@@ -191,6 +196,22 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
         accept: 'video/*,.mp4,.mov,.webm,.mkv',
         onFiles: open,
       }}
+      // The new video once there is one, before that the opened one.
+      openIn={
+        source && (
+          <OpenFilesIn
+            isWide
+            toolName={name}
+            files={[
+              made
+                ? { blob: made.file, name: made.name }
+                : { blob: source.file, name: source.name },
+            ]}
+            disabled={busy}
+            reason="the video is still being made"
+          />
+        )
+      }
       onClear={() => {
         run.current?.abort();
         setSource(undefined);

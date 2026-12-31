@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import jsQR from 'jsqr';
 import { engine, type QrReadData } from '../../engines/qr-read';
-import { buttonClass } from '../../components/ui/variants';
-import { Icon } from './Icon';
-import { ChooseButton, DropArea } from './ImageInput';
+import { FileStudio } from './FileStudio';
 import { ImageProblem, readImage } from './imageCanvas';
-import { loadRasterImage } from './ImagePreview';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import { BlobPreview, loadRasterImage } from './ImagePreview';
+import { Announcer, Message, ToolbarButton } from './parts';
 
 /** Longer sides than this are scaled down, which also helps to find a code in a large photo. */
 const SIZES = [1600, 1000, 600];
 const MAX_BYTES = 20_000_000;
 
-async function decode(file: File): Promise<string | null> {
-  // Only files whose bytes are a picture are given to the browser to draw.
-  const image = await loadRasterImage((await readImage(file, MAX_BYTES)).file);
+async function decode(picture: Blob): Promise<string | null> {
+  const image = await loadRasterImage(picture);
   for (const size of SIZES) {
     const scale = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
@@ -34,17 +31,22 @@ async function decode(file: File): Promise<string | null> {
 
 export function QrCodeScanner({ name }: { name: string; sample: string; slug: string }) {
   const [data, setData] = useState<QrReadData>();
+  const [picture, setPicture] = useState<Blob>();
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
 
   async function open(files: File[]) {
     const file = files[0];
     if (!file) return;
+    setPicture(undefined);
     setData(undefined);
     setError('');
     setNote('');
     try {
-      const text = await decode(file);
+      // Only files whose bytes are a picture are given to the browser to draw.
+      const { file: safe } = await readImage(file, MAX_BYTES);
+      const text = await decode(safe);
+      setPicture(safe);
       if (text === null) return setError('No QR code was found. Try a sharper or closer picture.');
       const result = engine(text, undefined, { progress: () => undefined });
       if (!result.ok) return setError(result.diagnostics[0]?.message ?? 'The code is empty.');
@@ -59,55 +61,74 @@ export function QrCodeScanner({ name }: { name: string; sample: string; slug: st
     }
   }
 
+  function copy() {
+    navigator.clipboard.writeText(data?.rows.at(-1)?.value ?? '').then(
+      () => setNote('Copied the text'),
+      () => setNote('Clipboard unavailable in this browser context.'),
+    );
+  }
+
   return (
-    <section
-      aria-label={`${name} workspace`}
-      className="flex flex-col gap-md"
-      data-workspace
-      data-status={error ? 'invalid' : data ? 'success' : 'empty'}
+    <FileStudio
+      name={name}
+      status={error ? 'invalid' : data ? 'success' : 'empty'}
+      isEmpty={!picture}
+      isLow
+      actionsLabel="Picture actions"
+      hint={{
+        icon: 'image',
+        title: 'Drop a picture with a QR code here',
+        text: 'You can also paste a screenshot from the clipboard.',
+      }}
+      choose={{
+        label: 'Choose picture',
+        again: 'Choose another picture',
+        onFiles: (files) => void open(files),
+      }}
+      onClear={() => {
+        setPicture(undefined);
+        setData(undefined);
+        setError('');
+        setNote('');
+      }}
+      headline={data ? note || 'QR code read' : 'No QR code'}
+      main={
+        <ToolbarButton
+          variant="secondary"
+          icon="content_copy"
+          disabled={!data}
+          reason="no code was read"
+          onClick={copy}
+        >
+          Copy text
+        </ToolbarButton>
+      }
+      messages={
+        <>
+          {error && <Message tone="error" role="alert" title={error} />}
+          <Announcer message={note} />
+        </>
+      }
     >
-      <DropArea compact onFiles={(files) => void open(files)}>
-        <div className="flex flex-col items-start gap-sm rounded-md border border-border bg-surface-secondary p-md">
-          <ChooseButton label="Choose picture" multiple={false} onFiles={(f) => void open(f)} />
-          <p className="text-body-sm text-on-surface-secondary">
-            Or drop or paste a photo or screenshot that shows a QR code.
-          </p>
-        </div>
-      </DropArea>
-      {error && <Message tone="error" role="alert" title={error} />}
-      {data && (
-        <dl className="divide-y divide-border rounded-md border border-border bg-editor">
-          {data.rows.map((row) => (
-            <div key={row.id} data-result-row={row.id} className="flex flex-col gap-xs px-md py-sm">
-              <dt className="text-label-md text-on-surface-secondary">{row.label}</dt>
-              <dd className="text-body-sm break-all whitespace-pre-wrap text-on-editor select-all">
-                {row.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {data && (
-        <div>
-          <button
-            type="button"
-            className={buttonClass('secondary', 'md')}
-            onClick={() => {
-              const text = data.rows.at(-1)?.value ?? '';
-              navigator.clipboard.writeText(text).then(
-                () => setNote('Copied the text'),
-                () => setNote('Clipboard unavailable in this browser context.'),
-              );
-            }}
-          >
-            <Icon name="content_copy" size={18} />
-            Copy text
-          </button>
-        </div>
-      )}
-      <p className="text-label-sm text-primary">{note}</p>
-      <Announcer message={note} />
-      <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
-    </section>
+      <div className="grid flex-1 gap-md p-md lg:grid-cols-2">
+        {picture && (
+          <div className="flex h-64 items-center justify-center rounded-lg bg-surface-muted p-sm lg:h-80">
+            <BlobPreview file={picture} alt="The chosen picture" />
+          </div>
+        )}
+        {data && (
+          <dl className="divide-y divide-border">
+            {data.rows.map((row) => (
+              <div key={row.id} data-result-row={row.id} className="flex flex-col gap-xs py-sm">
+                <dt className="text-label-md text-on-surface-secondary">{row.label}</dt>
+                <dd className="text-body-md break-all whitespace-pre-wrap text-on-surface select-all">
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </FileStudio>
   );
 }

@@ -122,6 +122,7 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
     <FileStudio
       name={name}
       status={busy ? 'running' : range ? 'success' : error || audio ? 'invalid' : 'empty'}
+      isLow
       isEmpty={!busy && !audio}
       actionsLabel="Audio actions"
       hint={{

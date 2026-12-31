@@ -161,8 +161,10 @@ test('heic-to-jpg: converts under the site security policy', async ({ page }) =>
   await page.goto('/heic-to-jpg');
   await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/sample.heic');
   const download = page.waitForEvent('download');
-  await workspace(page).getByRole('button', { name: 'Download sample.jpg' }).click();
+  await workspace(page).getByRole('button', { name: 'Download', exact: true }).click();
   expect((await download).suggestedFilename()).toBe('sample.jpg');
+  await workspace(page).getByText('PNG', { exact: true }).click();
+  await expect(workspace(page).locator('[data-heic-row]')).toContainText('sample.png');
   await accessible(page);
 });
 

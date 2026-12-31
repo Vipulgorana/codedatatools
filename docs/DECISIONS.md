@@ -1291,3 +1291,15 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. The sample of the image tools is a photo from `public/examples/photos/`. Tools start with different ones. It is loaded from our own host when somebody asks for it; without a connection a drawn picture takes its place.
 **Alternatives.** A smaller page zoom would make text hard to read. A sticky bar with the main button would still hide the settings.
 **Consequences.** Addresses, titles, headings and structured data do not change. Help texts use the new names of the settings. The photos are CC0; sources are in `docs/SAMPLE_PHOTOS.md`.
+
+## ADR-123 Big screens: no holes in the settings column — Accepted (founder, 2026-12-31: "on bigger sizes it show to much gap", "check for all tools, improve ui/ux accross all sites")
+**Context.** ADR-122 fitted the tools to a laptop. On a 1920 × 919 window the settings column of 38 image, PDF and video tools then had 260 to 640 px of nothing between the settings and Clear, and 23 text and chart tools had 340 to 440 px of nothing below their settings.
+**Decision.**
+1. Clear follows the settings directly. The room below lists up to ten tools that can go on with the file, as many as fit (a CSS container query); "Open in another tool" below them keeps the whole list. Text tools with a side panel show the same list for their result.
+2. From 1024 × 840 px the explanation of a setting is in view below it instead of behind the info button (`useRoomy`).
+3. The video tools hand their file on too: Compress, Trim, Resize and Mute Video give and take videos, Video to GIF and Extract Audio take them. Split PDF hands on its file when it makes only one.
+4. Charts stand at the top of their panel on such screens, with the table of values open below.
+5. HEIC to JPG and QR Code Scanner use the same card as the other file tools. A new choice of JPG or PNG converts the photos again.
+6. Tools for sounds and QR codes have a lower card, because nothing in them would fill a tall one.
+**Alternatives.** A lower card on every tool would make pictures and pages smaller than the screen allows.
+**Consequences.** Addresses, titles, headings and structured data do not change. The start page, All Tools, categories and guides were looked at on a phone, a laptop and a big screen and stay as they are; All Tools keeps no jump list (ADR-077).

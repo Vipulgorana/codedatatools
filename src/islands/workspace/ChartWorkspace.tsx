@@ -5,6 +5,7 @@ import { NO_LABELS } from '../../engines/chart-shared/data';
 import type { Engine } from '../../workspace/contracts';
 import type { ToolDefinition } from '../../registry/types';
 import { FigureActions, FigureCanvas, groundOf } from './FigureView';
+import { useRoomy } from './hooks';
 import { Select } from './OptionsBar';
 import {
   ToolWorkspace,
@@ -163,6 +164,7 @@ function ChartView({
       observer.disconnect();
     };
   }, [isWide]);
+  const isRoomy = useRoomy();
   const onScreen = (isWide && data.screen) || data;
   return (
     <div className="flex flex-col gap-md lg:h-full">
@@ -173,7 +175,7 @@ function ChartView({
         // Wider than a phone, so that its text stays readable; it must scroll by keyboard too.
         // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
         tabIndex={0}
-        className="overflow-x-auto rounded-sm border border-border bg-image-checker lg:min-h-0 lg:flex-1 lg:shrink-0 lg:basis-[calc(100%-3.75rem)] lg:overflow-hidden"
+        className={`overflow-x-auto rounded-sm border border-border bg-image-checker lg:min-h-0 lg:shrink-0 lg:overflow-hidden ${isRoomy && !isWide ? 'max-h-[calc(100%-3.75rem)]' : 'lg:flex-1 lg:basis-[calc(100%-3.75rem)]'}`}
         style={{ background: groundOf(data) }} // CSSOM: allowed by CSP
       >
         <FigureCanvas figure={{ ...data, ...onScreen }} label={text} fills />
@@ -189,7 +191,11 @@ function ChartView({
           scatter={type === 'scatter'}
         />
       )}
-      <details className="shrink-0 rounded-sm border border-border" data-chart-table>
+      <details
+        open={isRoomy && !isWide}
+        className={`rounded-sm border border-border ${isRoomy && !isWide ? 'min-h-12 overflow-y-auto' : 'shrink-0'}`}
+        data-chart-table
+      >
         <summary className="min-h-control cursor-pointer px-md py-sm text-label-md">
           Show the values as a table
         </summary>
