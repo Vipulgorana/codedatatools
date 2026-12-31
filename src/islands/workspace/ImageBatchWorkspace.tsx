@@ -68,6 +68,8 @@ export interface ImageBatchConfig {
   process: (job: ImageJob) => Promise<MadeImage>;
   /** A picture that shows this tool better than the common sample does. */
   sample?: () => Promise<File>;
+  /** On a phone the main options stand above the picture, so nobody downloads before seeing them. */
+  mainFirst?: boolean;
 }
 
 interface Source {
@@ -309,6 +311,13 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
     </ToolbarButton>
   );
 
+  const mainOptions = onPage.length > 0 && (
+    <div role="group" aria-label="Main options" className="border-b border-border">
+      <OptionsList {...optionProps} options={onPage} />
+    </div>
+  );
+  const mainAbove = config.mainFirst === true && !isDesktop && !empty;
+
   return (
     <section
       aria-label={`${config.toolName} workspace`}
@@ -361,6 +370,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               )}
             </div>
           )}
+          {mainAbove && mainOptions}
           <DropArea onFiles={(files) => void add(files)}>
             {empty ? (
               <>
@@ -428,15 +438,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   </div>
                 ) : (
                   <>
-                    {onPage.length > 0 && (
-                      <div
-                        role="group"
-                        aria-label="Main options"
-                        className="border-b border-border"
-                      >
-                        <OptionsList {...optionProps} options={onPage} />
-                      </div>
-                    )}
+                    {!mainAbove && mainOptions}
                     {onPage.length < options.length && (
                       <SettingsSheet
                         {...optionProps}

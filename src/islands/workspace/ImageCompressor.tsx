@@ -54,6 +54,7 @@ export function ImageCompressor({ name }: { name: string }) {
     icon: 'compress',
     maxBytes: imageCompressor.limits.hardBytes,
     zipName: 'compressed-images',
+    mainFirst: true,
     // A limit replaces the quality, and choosing a quality removes the limit.
     adjust: (values, changed) => (changed === 'strength' ? { ...values, limit: 0 } : values),
     options: (values) => [
