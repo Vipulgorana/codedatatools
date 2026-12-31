@@ -27,12 +27,12 @@ It holds a long ID, a price with a final zero, a number too large for JavaScript
 
 ## What we saw on 31 December 2026
 
-| Formatter | Long ID | `12.50` | `1e400` |
-| --- | --- | --- | --- |
-| [jsonformatter.org](https://jsonformatter.org), Format / Beautify | `918376628608843800` | `12.5` | `null` |
-| [codebeautify.org](https://codebeautify.org/jsonviewer) JSON Viewer, Beautify | `918376628608843800` | `12.5` | `null` |
-| [jsoneditoronline.org](https://jsoneditoronline.org), format | Unchanged | Unchanged | Unchanged |
-| [JSON Formatter](/json-formatter) on this site | Unchanged | Unchanged | Unchanged |
+| Formatter and button | ID, `12.50`, `1e400` came out as |
+| --- | --- |
+| [jsonformatter.org](https://jsonformatter.org), Format / Beautify | `918376628608843800`, `12.5`, `null` |
+| [codebeautify.org](https://codebeautify.org/jsonviewer) JSON Viewer, Beautify | `918376628608843800`, `12.5`, `null` |
+| [jsoneditoronline.org](https://jsoneditoronline.org), format | All unchanged |
+| [JSON Formatter](/json-formatter) on this site | All unchanged |
 
 The key used twice was handled in three ways:
 
