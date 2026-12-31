@@ -39,6 +39,6 @@ The pages are generated with [Astro](https://astro.build/). The tools use [React
 
 ## <span id="who-runs-it"></span>About the project
 
-CodeDataTools is an independent project, not a registered company. It focuses on a clean, ad-free interface and on privacy. The tools are free and there is nothing to buy.
+CodeDataTools is an independent project, not a registered company. It is developed by a small group of developers who focus on a clean, ad-free interface and on privacy. The tools are free and there is nothing to buy.
 
 Bug reports, corrections and requests for new tools are welcome. The [Contact page](/contact) has the addresses, and its bug report link opens an email with the questions already in it.
