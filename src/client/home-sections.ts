@@ -10,8 +10,11 @@ export function initHomeSections(): void {
 
   for (const button of document.querySelectorAll('.cdt-home-more'))
     button.addEventListener('click', () => {
-      button.closest('details')?.toggleAttribute('data-all', true);
+      const group = button.closest('details');
+      group?.toggleAttribute('data-all', true);
       button.remove();
+      // The button is gone, so the keyboard goes on with the first tool it brought.
+      group?.querySelector<HTMLElement>('li:nth-child(7) a')?.focus({ preventScroll: true });
     });
 
   // The header shows its search only once the one of the page has scrolled away.

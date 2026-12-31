@@ -135,7 +135,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
     <FileStudio
       onSample={() => void openSample('video', open, setError)}
       name={name}
-      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : source ? 'ready' : 'empty'}
       isEmpty={!source}
       actionsLabel="Video actions"
       hint={{

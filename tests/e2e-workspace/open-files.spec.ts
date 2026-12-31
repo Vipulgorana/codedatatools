@@ -16,6 +16,7 @@ async function sample(page: Page, slug: string): Promise<void> {
   await page.goto(`/${slug}`);
   await workspace(page)
     .getByRole('button', { name: /^(Try a )?sample$/i })
+    .first()
     .click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
 }
@@ -144,6 +145,7 @@ test('the menu works when a pressed button gets no focus, as in Safari', async (
   await page.goto('/json-formatter');
   await workspace(page)
     .getByRole('button', { name: /^(Try a )?sample$/i })
+    .first()
     .click();
   await page.locator('[data-action="process"]').click(); // on a phone this shows the result
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');

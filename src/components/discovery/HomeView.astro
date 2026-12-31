@@ -232,6 +232,7 @@ const toolRowClass =
                   class="cdt-home-more text-label-md text-primary hover:underline"
                 >
                   Show all {tools.length}
+                  <span class="sr-only">{category.name}</span>
                 </button>
               )}
               <TextLink href={`/${category.id}`} variant="action" class="text-label-md">

@@ -15,7 +15,13 @@ import {
   type OptionField,
   type OptionValue,
 } from './OptionsBar';
-import { SettingsToggle, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  toggleSettings,
+  SettingsToggle,
+  StatusRegion,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 interface Settings {
   options: readonly OptionField[];
@@ -151,7 +157,8 @@ export function FileStudio(props: Props) {
                         type="button"
                         className={buttonClass('ghost', 'sm')}
                         aria-label="Hide settings"
-                        onClick={() => setWanted(true)}
+                        data-settings-hide
+                        onClick={(e) => toggleSettings(e.currentTarget, () => setWanted(true))}
                       >
                         Hide
                       </button>

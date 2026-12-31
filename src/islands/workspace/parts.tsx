@@ -1,4 +1,5 @@
 /** Small presentational pieces of the workspace (no processing logic). */
+import { flushSync } from 'react-dom';
 import {
   useEffect,
   useRef,
@@ -489,6 +490,18 @@ export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: strin
   );
 }
 
+/**
+ * Hides or shows the settings. The pressed button goes away with them, so the focus moves to the
+ * one that brings them back.
+ */
+export function toggleSettings(button: HTMLElement, toggle: () => void) {
+  const workspace = button.closest('[data-workspace]');
+  flushSync(toggle);
+  workspace
+    ?.querySelector<HTMLElement>(':is([data-settings-hide], [data-settings-show])')
+    ?.focus({ preventScroll: true });
+}
+
 /** Gives the picture, the chart or the text the width of the settings beside it. */
 export function SettingsToggle(props: {
   isHidden: boolean;
@@ -501,8 +514,9 @@ export function SettingsToggle(props: {
       type="button"
       className={buttonClass('secondary', 'sm')}
       aria-label={isHidden ? 'Show settings' : 'Hide settings'}
+      data-settings-show={isHidden || undefined}
       title={props.short && !isHidden ? 'Hide settings' : undefined}
-      onClick={props.onToggle}
+      onClick={(e) => toggleSettings(e.currentTarget, props.onToggle)}
     >
       <Icon name="tune" size={16} />
       {(isHidden || !props.short) && (isHidden ? 'Show settings' : 'Hide settings')}

@@ -1303,3 +1303,17 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 6. Tools for sounds and QR codes have a lower card, because nothing in them would fill a tall one.
 **Alternatives.** A lower card on every tool would make pictures and pages smaller than the screen allows.
 **Consequences.** Addresses, titles, headings and structured data do not change. The start page, All Tools, categories and guides were looked at on a phone, a laptop and a big screen and stay as they are; All Tools keeps no jump list (ADR-077).
+
+## ADR-124 One calm look for every tool, and a sample in each — Accepted (founder, 2026-12-31: "You can treat these screens as the locked reference", "implement and deploy all changes")
+**Context.** On the preview of ADR-123 the list of next tools vanished when another quality was chosen, because the Reset row took its room, and buttons had different heights. The founder then reviewed screens in five rounds before anything was built for release.
+**Decision.**
+1. The settings panel has a fixed head with Reset and Hide. Nothing below it moves.
+2. Empty file tools share one height and one order: hint, main button, sample, privacy line. The "Browse" button of ADR-118 goes; the main button is in the middle now.
+3. Every file tool has a sample. Videos, a sound, a GIF, a HEIC photo and a QR code are in `public/examples/files/` and are loaded from our own host when somebody asks for them.
+4. The privacy line is "No upload. Stays on your device." on every tool.
+5. Collage Maker, Merge Images, Split Image and GIF Maker have their settings at the side. More images can be dropped below the list; on phones the main buttons stay in view.
+6. Compress Video takes its limit like the other compressors: a field with common values below it.
+7. The homepage shows six tools per category, a "Your tools" tab from the favorites and the history of this browser, and a strip that explains how to check that nothing is uploaded.
+8. Share copies the link on a computer and opens the share sheet on a phone.
+**Alternatives.** Counters of users, "popular this week" and ratings were suggested in the reviews. We have no data for them, so they are not shown.
+**Consequences.** Addresses, titles, H1, descriptions and structured data do not change. The first visit stays as light as before: samples load on request.

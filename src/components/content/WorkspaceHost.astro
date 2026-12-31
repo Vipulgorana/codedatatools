@@ -26,7 +26,10 @@ const { id, name, slug, sample, template = 'transform', openIn } = Astro.props;
     page.
   </div>
 </noscript>
+{/* A link to #sample opens an image tool with its sample. The page stays at its top. */}
 <div
+  id={template === 'image' ? 'sample' : undefined}
+  class={template === 'image' ? 'scroll-mt-[480px]' : undefined}
   data-workspace-mount
   data-tool-id={id}
   data-name={name}

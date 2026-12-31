@@ -28,7 +28,14 @@ import {
   type OptionField,
   type OptionValue,
 } from './OptionsBar';
-import { Announcer, Message, SettingsToggle, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  Announcer,
+  Message,
+  toggleSettings,
+  SettingsToggle,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 export type ImageValues = Record<string, OptionValue>;
 
@@ -410,7 +417,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                           type="button"
                           className={buttonClass('ghost', 'sm')}
                           aria-label="Hide settings"
-                          onClick={() => setWanted(true)}
+                          data-settings-hide
+                          onClick={(e) => toggleSettings(e.currentTarget, () => setWanted(true))}
                         >
                           Hide
                         </button>
