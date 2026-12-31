@@ -4,6 +4,7 @@ import { buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { takeFiles } from '../../workspace/handover';
 import { Icon } from './Icon';
+import { LOCAL_PROCESSING_NOTE } from './parts';
 import { IMAGE_ACCEPT } from './imageCanvas';
 
 /** The button and its hidden file field. */
@@ -125,21 +126,18 @@ export function DropArea({
 }
 
 /** The empty state of a tool that takes files. */
-/** The same words in the same place on every empty tool. */
+/** The same words in the same place, below the buttons, on every empty tool. */
 export const NoUpload = () => (
-  <p className="mt-xs inline-flex items-center gap-xs rounded-full bg-success-container px-md py-xs text-body-sm text-on-success-container">
+  <p
+    data-no-upload
+    className="inline-flex items-center gap-xs rounded-full bg-success-container px-md py-xs text-body-sm text-on-success-container"
+  >
     <Icon name="lock" size={16} />
-    No upload. Stays on your device.
+    {LOCAL_PROCESSING_NOTE}
   </p>
 );
 
-export function FileHint(props: {
-  icon: IconName;
-  title: string;
-  text: string;
-  /** Words for a button in the middle of the box, a second way to the toolbar's file button. */
-  choose?: string;
-}) {
+export function FileHint(props: { icon: IconName; title: string; text: string }) {
   return (
     <div
       className="flex flex-1 flex-col items-center justify-center gap-sm p-xl text-center"
@@ -150,32 +148,12 @@ export function FileHint(props: {
       </span>
       <p className="text-title-md text-on-surface">{props.title}</p>
       <p className="text-body-sm text-on-surface-secondary">{props.text}</p>
-      <NoUpload />
-      {props.choose && (
-        // For the pointer only: keyboards and screen readers have the button in the toolbar.
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          data-drop-choose
-          className={`${buttonClass('primary', 'md')} mt-sm min-h-12 px-xl`}
-          onClick={(e) =>
-            e.currentTarget
-              .closest('[data-workspace]')
-              ?.querySelector<HTMLInputElement>('input[type="file"]')
-              ?.click()
-          }
-        >
-          {props.choose}
-        </button>
-      )}
     </div>
   );
 }
 
-export const DropHint = ({ several, choose }: { several: boolean; choose?: boolean }) => (
+export const DropHint = ({ several }: { several: boolean }) => (
   <FileHint
-    {...(choose && { choose: several ? 'Browse for images' : 'Browse for an image' })}
     icon="image"
     title={several ? 'Drop images here' : 'Drop an image here'}
     text="You can also paste one from the clipboard. PNG, JPEG, WebP, GIF, AVIF, BMP and ICO work."

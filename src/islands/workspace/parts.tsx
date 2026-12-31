@@ -466,13 +466,14 @@ export function PanelTabs(props: {
   );
 }
 
-const LOCAL_PROCESSING_NOTE = 'Runs in your browser. Your input is not uploaded to our servers.';
+/** The same words everywhere. An empty tool has them in its middle, so not twice (global.css). */
+export const LOCAL_PROCESSING_NOTE = 'No upload. Stays on your device.';
 
 /** Shared workspace footer displaying local-only privacy notice and in-page data-handling anchor. */
 export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: string | undefined }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-secondary">
-      <p className="inline-flex items-center gap-xs">
+      <p className="inline-flex items-center gap-xs" data-local-note>
         <Icon name="lock" size={16} />
         {LOCAL_PROCESSING_NOTE}
       </p>

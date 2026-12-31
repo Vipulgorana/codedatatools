@@ -4,7 +4,7 @@ import { describeChange, formatFileSize } from '../../engines/image-output';
 import { MAX_ZIP_FILES, MAX_ZIP_INPUT, packZip, tooLarge, zipName } from '../../engines/zip-make';
 import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, FileHint } from './ImageInput';
+import { ChooseButton, DropArea, FileHint, NoUpload } from './ImageInput';
 import { saveBlob } from './imageCanvas';
 import { asFile } from './OpenFilesIn';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
@@ -82,7 +82,7 @@ export function ZipMaker({ name }: { name: string }) {
       data-workspace
       data-status={status}
     >
-      <div className="cdt-card">
+      <div className="cdt-card" data-empty={entries.length === 0 || undefined}>
         <div
           role="group"
           aria-label="File actions"
@@ -99,7 +99,7 @@ export function ZipMaker({ name }: { name: string }) {
             Download ZIP
           </ToolbarButton>
           <ToolbarButton variant="neutral" iconOnPhone icon="description" onClick={sample}>
-            Sample
+            {entries.length === 0 ? 'Try a sample' : 'Sample'}
           </ToolbarButton>
           <ToolbarButton
             variant="danger"
@@ -118,12 +118,7 @@ export function ZipMaker({ name }: { name: string }) {
           <Announcer message={busy ? 'Making the ZIP file' : ''} />
           <DropArea onFiles={add}>
             {entries.length === 0 ? (
-              <FileHint
-                choose="Browse for files"
-                icon="compress"
-                title="Drop files here"
-                text="Any kind of file works."
-              />
+              <FileHint icon="compress" title="Drop files here" text="Any kind of file works." />
             ) : (
               <div className="flex flex-col gap-sm p-md">
                 <label className="flex flex-col gap-xs text-label-lg text-on-surface sm:max-w-80">
@@ -173,6 +168,7 @@ export function ZipMaker({ name }: { name: string }) {
             )}
           </DropArea>
         </div>
+        {entries.length === 0 && <NoUpload />}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

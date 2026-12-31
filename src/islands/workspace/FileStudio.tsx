@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import type { IconName } from '../../icons/material-symbols';
 import { useMediaQuery, useRoomy } from './hooks';
 import { buttonClass } from '../../components/ui/variants';
-import { ChooseButton, DropArea, FileHint } from './ImageInput';
+import { ChooseButton, DropArea, FileHint, NoUpload } from './ImageInput';
 import {
   OptionsList,
   ResetOptions,
@@ -234,6 +234,9 @@ export function FileStudio(props: Props) {
                 <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sample}
+                  <div className="flex basis-full justify-center pt-xs">
+                    <NoUpload />
+                  </div>
                 </div>
               </div>
             )}

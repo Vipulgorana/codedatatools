@@ -2074,3 +2074,43 @@ html:not(.js) .cdt-home-more {
 html:not(.js) [data-workspace-mount] {
   display: none;
 }
+
+/* The middle of an empty tool says it already. On a phone the text tools hide that part. */
+[data-workspace]:has(:is(.cdt-studio, .cdt-card[data-empty]) [data-no-upload]) [data-local-note] {
+  visibility: hidden;
+}
+@media (min-width: 1024px) {
+  [data-workspace]:has([data-no-upload]) [data-local-note] {
+    visibility: hidden;
+  }
+}
+/* An empty image editor looks like the other file tools: the hint, the buttons, the privacy line. */
+.cdt-card[data-empty] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background-color: color-mix(in srgb, var(--cdt-primary) 4%, var(--cdt-surface));
+}
+.cdt-card[data-empty] > [role='group']:first-child {
+  order: 2;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0 var(--spacing-md) var(--spacing-md);
+}
+.cdt-card[data-empty] > [role='group']:first-child > [aria-disabled='true'] {
+  display: none;
+}
+.cdt-card[data-empty] > [role='group']:first-child [data-action='choose'] {
+  min-height: 48px;
+  padding-inline: var(--spacing-xl);
+  font-size: var(--text-body-lg);
+}
+.cdt-card[data-empty] > [data-no-upload] {
+  order: 3;
+  align-self: center;
+  margin-bottom: var(--spacing-xl);
+}
+.cdt-card[data-empty] > :not([role='group'], [data-no-upload]) {
+  border-top: 0;
+}

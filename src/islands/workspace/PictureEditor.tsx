@@ -2,7 +2,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { defaultOutput, outputName, type OutputFormat } from '../../engines/image-output';
 import { useProvidedFiles } from './hooks';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import {
   canWriteWebp,
   drawImage,
@@ -118,7 +118,7 @@ export function PictureEditorShell(props: {
       data-workspace
       data-status={editor.isBusy ? 'running' : picture ? 'success' : problem ? 'invalid' : 'empty'}
     >
-      <div className="cdt-card">
+      <div className="cdt-card" data-empty={!picture || undefined}>
         <div
           role="group"
           aria-label="Image actions"
@@ -185,10 +185,11 @@ export function PictureEditorShell(props: {
             {picture ? (
               <div className="flex flex-col gap-sm p-md">{props.children(picture)}</div>
             ) : (
-              <DropHint several={false} choose />
+              <DropHint several={false} />
             )}
           </DropArea>
         </div>
+        {!picture && <NoUpload />}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

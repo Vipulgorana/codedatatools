@@ -17,7 +17,7 @@ import type { IconName } from '../../icons/material-symbols';
 import { useMediaQuery, useProvidedFiles, useRoomy } from './hooks';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
 import { BeforeAfter, BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
@@ -362,6 +362,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                 <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sampleButton}
+                  <div className="flex basis-full justify-center pt-xs">
+                    <NoUpload />
+                  </div>
                 </div>
               </>
             ) : (

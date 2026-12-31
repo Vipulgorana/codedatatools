@@ -46,12 +46,18 @@ const OPTIONS: Record<VideoMode, readonly OptionField[]> = {
   ],
   compress: [
     {
-      type: 'text',
+      type: 'number',
       id: 'target',
-      label: 'Wanted size (MB)',
-      default: '',
-      short: true,
-      isDecimal: true,
+      label: 'Make it smaller than',
+      hint: 'Type the limit of your mail or chat app.',
+      default: 0,
+      min: 0,
+      max: 500,
+      step: 0.01,
+      blank: 'e.g. 10',
+      unit: 'MB',
+      isMain: true,
+      quick: [8, 16, 25, 50, 100],
     },
   ],
 };
@@ -282,11 +288,11 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
       }
       settings={{
         options: OPTIONS[mode],
-        values: fields,
+        values: { ...fields, target: Number(fields.target) },
         onChange: (key, value) => {
           run.current?.abort(); // it would not have the new choice
           setMade(undefined);
-          setFields({ ...fields, [key]: String(value) });
+          setFields({ ...fields, [key]: value ? String(value) : '' });
         },
         onReset: () => setFields(START),
         isOnPage: true,

@@ -85,11 +85,16 @@ export function initHomeTiles(): void {
   // Who has used tools before finds them first.
   const yours = document.querySelector<HTMLElement>('[data-home-yours]');
   const own = yours?.querySelector<HTMLAnchorElement>('a');
-  if (yours && own && ownIds().length) {
+  const known = new Set(
+    [...document.querySelectorAll('[data-home-category] a')].map((a) => a.getAttribute('href')),
+  );
+  const mine = ownIds().filter((id) => known.has(`/${id}`));
+  // Nothing used yet, or the storage was cleared: the page starts with our picks.
+  if (yours && own && mine.length) {
     yours.hidden = false;
     document.querySelector('[data-home-new]')?.remove();
     // One tool is not yet a list to start from: then the tab is only offered.
-    if (ownIds().length > 2) show(own).catch(() => undefined);
+    if (mine.length > 2) show(own).catch(() => undefined);
   }
 
   const wanted = location.hash.slice(1);

@@ -7,7 +7,7 @@ import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { useMediaQuery, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
@@ -212,7 +212,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
       data-workspace
       data-status={status}
     >
-      <div className="cdt-card">
+      <div className="cdt-card" data-empty={images.length === 0 || undefined}>
         <div
           role="group"
           aria-label="Image actions"
@@ -255,7 +255,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                 ).then(add);
               }}
             >
-              Sample
+              {images.length === 0 ? 'Try a sample' : 'Sample'}
             </ToolbarButton>
           )}
           <ToolbarButton
@@ -289,7 +289,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           )}
           <DropArea onFiles={(files) => void add(files)}>
             {images.length === 0 ? (
-              <DropHint several={!single} choose />
+              <DropHint several={!single} />
             ) : (
               <>
                 {!single && (
@@ -351,6 +351,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
             )}
           </DropArea>
         </div>
+        {images.length === 0 && <NoUpload />}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

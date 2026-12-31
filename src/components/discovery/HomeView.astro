@@ -155,12 +155,12 @@ const toolRowClass =
 
 {data.total > 0 && (
   <section
-    class="mt-2xl grid gap-x-3xl gap-y-lg rounded-lg bg-surface-secondary p-lg md:mt-3xl md:p-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center"
+    class="mt-2xl grid gap-x-3xl gap-y-lg rounded-lg bg-success-container px-lg py-lg md:mt-3xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center"
     aria-labelledby="private-title"
   >
     <div class="flex flex-col gap-xs">
       <h2 id="private-title" class="text-title-lg text-on-surface">
-        Nothing is uploaded. You can check.
+        No upload. Check it yourself.
       </h2>
       <p class="text-body-md text-on-surface-secondary">
         Your own browser does the work, not a server. That is why the tools also run without
@@ -174,7 +174,7 @@ const toolRowClass =
         ['Use your own file', 'It still works.'],
       ].map(([title, text], i) => (
         <li class="flex gap-sm">
-          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-on-surface text-label-sm text-surface">
+          <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-on-success-container text-label-sm text-success-container">
             {i + 1}
           </span>
           <span>
@@ -196,7 +196,7 @@ const toolRowClass =
   </EmptyState>
 ) : (
   <section
-    class="mt-2xl flex flex-col gap-lg md:mt-3xl"
+    class="mt-2xl flex flex-col gap-lg border-t border-border-strong pt-2xl md:mt-3xl"
     aria-labelledby="all-tools-title"
     id="categories"
   >

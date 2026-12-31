@@ -1214,7 +1214,7 @@ export function ToolWorkspace<O>({
                     </span>
                     <p className="text-label-lg text-on-surface">{config.outputPlaceholder}</p>
                     <p className="text-body-sm text-on-surface-secondary">
-                      Paste or open a file, or try an example.
+                      Paste or open a file, or try a sample.
                     </p>
                     <button
                       type="button"
@@ -1222,7 +1222,8 @@ export function ToolWorkspace<O>({
                       data-accent
                       onClick={() => loadText(config.sampleInput)}
                     >
-                      Try an example
+                      <Icon name="description" size={16} />
+                      Try a sample
                     </button>
                     <NoUpload />
                   </div>

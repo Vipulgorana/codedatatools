@@ -201,8 +201,8 @@ function NumberField(props: {
   onChange: OptionsProps['onChange'];
 }) {
   const { option: o, controlId, describedBy, value, onChange } = props;
-  /** Emptied to type another number: the last value counts until then. */
-  const [isEmptied, setEmptied] = useState(false);
+  /** What is being typed, for example "0." or nothing: the last whole number counts until then. */
+  const [typed, setTyped] = useState<string>();
   const isBlank = o.blank !== undefined && value === 0;
   return (
     <span className="inline-flex shrink-0 items-center gap-sm">
@@ -216,15 +216,19 @@ function NumberField(props: {
         disabled={o.isOff}
         placeholder={o.blank}
         className={`cdt-field font-mono tabular-nums ${o.isMain ? 'cdt-main-field' : 'w-20'}`}
-        value={isEmptied || isBlank ? '' : value}
+        value={typed ?? (isBlank ? '' : value)}
         onChange={(e) => {
-          const parsed = Number.parseInt(e.target.value, 10);
+          const parsed =
+            (o.step ?? 1) < 1
+              ? Number.parseFloat(e.target.value)
+              : Number.parseInt(e.target.value, 10);
           const isNone = Number.isNaN(parsed);
-          setEmptied(isNone && o.blank === undefined);
+          if (isNone || (o.step ?? 1) < 1) setTyped(e.target.value);
+          else setTyped(undefined);
           if (!isNone) onChange(o.id, parsed, true);
           else if (o.blank !== undefined) onChange(o.id, 0, true);
         }}
-        onBlur={() => setEmptied(false)}
+        onBlur={() => setTyped(undefined)}
       />
       {o.unit && <span className="text-label-md text-on-surface-secondary">{o.unit}</span>}
     </span>
