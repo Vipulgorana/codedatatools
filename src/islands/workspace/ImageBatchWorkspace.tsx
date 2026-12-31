@@ -17,7 +17,7 @@ import type { IconName } from '../../icons/material-symbols';
 import { useMediaQuery, useProvidedFiles, useRoomy } from './hooks';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
 import { BeforeAfter, BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
@@ -28,7 +28,14 @@ import {
   type OptionField,
   type OptionValue,
 } from './OptionsBar';
-import { Announcer, Message, SettingsToggle, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  Announcer,
+  Message,
+  toggleSettings,
+  SettingsToggle,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 export type ImageValues = Record<string, OptionValue>;
 
@@ -288,12 +295,16 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       buttonRef={choose}
     />
   );
+  const trySample = () => void (config.sample?.() ?? sampleImage()).then((file) => add([file]));
+  // The homepage links to a tool that is already at work.
+  const startWithSample = useEffectEvent(trySample);
+  useEffect(() => {
+    if (location.hash !== '#sample') return;
+    history.replaceState(history.state, '', location.pathname);
+    startWithSample();
+  }, []);
   const sampleButton = (
-    <ToolbarButton
-      icon="image"
-      variant="neutral"
-      onClick={() => void (config.sample?.() ?? sampleImage()).then((file) => add([file]))}
-    >
+    <ToolbarButton icon="image" variant="neutral" onClick={trySample}>
       Try a sample
     </ToolbarButton>
   );
@@ -315,7 +326,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
           <Announcer message={said} />
           {!empty && (
             <div className="cdt-studio-result" data-working={pending.length > 0 || undefined}>
-              <p className="flex min-w-0 flex-1 flex-col">
+              <p className="flex min-w-36 flex-col">
                 <span className="text-headline-md text-on-surface">{headline}</span>
                 {made.length > 0 && pending.length === 0 && (
                   <span className="text-body-sm text-on-surface-secondary">
@@ -342,8 +353,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
                 </ToolbarButton>
               </span>
-              {canHide && (
-                <SettingsToggle short isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
+              {isHidden && (
+                <SettingsToggle isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
               )}
               {pending.length > 0 && (
                 <progress aria-label="Making the images" className="h-1 w-full accent-primary" />
@@ -358,6 +369,9 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                 <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sampleButton}
+                  <div className="flex basis-full justify-center pt-sm">
+                    <NoUpload />
+                  </div>
                 </div>
               </>
             ) : (
@@ -395,19 +409,22 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               <div className="cdt-studio-options">
                 {isDesktop ? (
                   <div role="group" aria-label="Options">
+                    <div className="cdt-studio-head">
+                      <h2 className="flex-1 text-label-lg text-on-surface">Settings</h2>
+                      <ResetOptions options={options} values={values} onReset={onReset} />
+                      {canHide && (
+                        <button
+                          type="button"
+                          className={buttonClass('ghost', 'sm')}
+                          aria-label="Hide settings"
+                          data-settings-hide
+                          onClick={(e) => toggleSettings(e.currentTarget, () => setWanted(true))}
+                        >
+                          Hide
+                        </button>
+                      )}
+                    </div>
                     <OptionsList {...optionProps} compact={!isRoomy} />
-                    {options.some((o) => values[o.id] !== o.default) && (
-                      <span className="block px-xs">
-                        <ResetOptions
-                          options={options}
-                          values={values}
-                          onReset={() => {
-                            onReset();
-                            choose.current?.focus(); // the button goes away
-                          }}
-                        />
-                      </span>
-                    )}
                   </div>
                 ) : (
                   <>

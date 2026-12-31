@@ -5,6 +5,7 @@ import { formatFileSize } from '../../engines/image-output';
 import { pickType, planVideo, type VideoMode, WIDTHS } from '../../engines/video-edit';
 import { buttonClass } from '../../components/ui/variants';
 import { OpenFilesIn } from './OpenFilesIn';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
@@ -45,12 +46,18 @@ const OPTIONS: Record<VideoMode, readonly OptionField[]> = {
   ],
   compress: [
     {
-      type: 'text',
+      type: 'number',
       id: 'target',
-      label: 'Wanted size (MB)',
-      default: '',
-      short: true,
-      isDecimal: true,
+      label: 'Make it smaller than',
+      hint: 'Type the limit of your mail or chat app.',
+      default: 0,
+      min: 0,
+      max: 500,
+      step: 0.01,
+      blank: 'e.g. 10',
+      unit: 'MB',
+      isMain: true,
+      quick: [8, 16, 25, 50, 100],
     },
   ],
 };
@@ -171,6 +178,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const saved = made && source ? Math.round((1 - made.file.size / source.size) * 100) : 0;
   return (
     <FileStudio
+      onSample={() => void openSample('video', open, setError)}
       name={name}
       status={
         busy
@@ -280,11 +288,11 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
       }
       settings={{
         options: OPTIONS[mode],
-        values: fields,
+        values: { ...fields, target: Number(fields.target) },
         onChange: (key, value) => {
           run.current?.abort(); // it would not have the new choice
           setMade(undefined);
-          setFields({ ...fields, [key]: String(value) });
+          setFields({ ...fields, [key]: value ? String(value) : '' });
         },
         onReset: () => setFields(START),
         isOnPage: true,
@@ -298,7 +306,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
             controls
             playsInline
             aria-label={made ? made.name : source.name}
-            className="max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-26rem),30rem)] w-full rounded-lg bg-black"
+            className="max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-19rem),38rem)] mx-auto w-full rounded-lg bg-black lg:w-auto lg:max-w-full"
           />
         </div>
       )}

@@ -6,7 +6,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { IconName } from '../../icons/material-symbols';
 import { useMediaQuery, useRoomy } from './hooks';
-import { ChooseButton, DropArea, FileHint } from './ImageInput';
+import { buttonClass } from '../../components/ui/variants';
+import { ChooseButton, DropArea, FileHint, NoUpload } from './ImageInput';
 import {
   OptionsList,
   ResetOptions,
@@ -14,7 +15,13 @@ import {
   type OptionField,
   type OptionValue,
 } from './OptionsBar';
-import { SettingsToggle, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
+import {
+  toggleSettings,
+  SettingsToggle,
+  StatusRegion,
+  ToolbarButton,
+  WorkspaceFooter,
+} from './parts';
 
 interface Settings {
   options: readonly OptionField[];
@@ -124,8 +131,6 @@ export function FileStudio(props: Props) {
       {props.openIn}
     </div>
   );
-  const hasChanged =
-    hasSettings && settings.options.some((o) => (settings.values[o.id] ?? o.default) !== o.default);
   const onPage = settings?.options.filter((o) => o.isMain) ?? [];
   const side = hasSide && !isHidden && (isDesktop || !isEmpty || hasSettings) && (
     <div className="cdt-studio-side">
@@ -139,19 +144,28 @@ export function FileStudio(props: Props) {
           {hasSettings &&
             (isDesktop || settings.isOnPage ? (
               <div role="group" aria-label="Options">
-                <OptionsList {...settings} compact={isDesktop && !isRoomy} />
-                {hasChanged && !settings.isOnPage && (
-                  <span className="block px-xs pb-xs">
+                {isDesktop && (
+                  <div className="cdt-studio-head">
+                    <h2 className="flex-1 text-label-lg text-on-surface">Settings</h2>
                     <ResetOptions
                       options={settings.options}
                       values={settings.values}
-                      onReset={() => {
-                        settings.onReset();
-                        button.current?.focus(); // the button goes away
-                      }}
+                      onReset={settings.onReset}
                     />
-                  </span>
+                    {canHide && (
+                      <button
+                        type="button"
+                        className={buttonClass('ghost', 'sm')}
+                        aria-label="Hide settings"
+                        data-settings-hide
+                        onClick={(e) => toggleSettings(e.currentTarget, () => setWanted(true))}
+                      >
+                        Hide
+                      </button>
+                    )}
+                  </div>
                 )}
+                <OptionsList {...settings} compact={isDesktop && !isRoomy} />
               </div>
             ) : (
               <>
@@ -213,8 +227,8 @@ export function FileStudio(props: Props) {
               </div>
               {chooseButton}
               <span className="cdt-studio-main">{props.main}</span>
-              {canHide && (
-                <SettingsToggle short isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
+              {isHidden && (
+                <SettingsToggle isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
               )}
               {!hasSide && actions}
             </div>
@@ -227,6 +241,9 @@ export function FileStudio(props: Props) {
                 <div className="flex flex-wrap items-center justify-center gap-sm px-md pb-lg">
                   {chooseButton}
                   {sample}
+                  <div className="flex basis-full justify-center pt-sm">
+                    <NoUpload />
+                  </div>
                 </div>
               </div>
             )}

@@ -788,3 +788,8 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 - **Automatic:** `tests/e2e-workspace/big-screen.spec.ts` opens every image and PDF tool with its sample at 1920 × 919 and fails when two things in the settings column are 80 px or more apart. It also sends a picture and a video on to a listed tool. `open-in.test.ts` covers the video tools.
 - **By hand:** 113 tools at 1920 × 919 with their sample; phone, laptop and dark theme for the changed ones.
 - **Not covered:** a real iPhone, and screens above 1920 px.
+
+## 92. One look for all tools (ADR-124, 2026-12-31)
+- **Automatic:** `tests/e2e-workspace/calm-layout.spec.ts` compares height, button and privacy line of seven empty tools, opens seven new samples, adds an image from the row below the list, scrolls a collage on a phone, and checks the focus after hiding the settings. `home.spec.ts` covers "Show all", "Your tools" and the line for new visitors. The security audit test allows one more request: the sample files, at fixed addresses on our own host.
+- **Measured in Chromium** on all 176 tools at 1366 × 637 and 360 × 640: the privacy line is 16 px below the buttons wherever it stands under them. Contrast in the dark theme: outline buttons 5.3:1. Privacy strip: at least 8.7:1 in light and 12.3:1 in dark.
+- **Not covered:** a real phone, and the video and sound samples in Safari.

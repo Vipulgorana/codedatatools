@@ -5,6 +5,16 @@ import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
+/** The sample PDF of the other tools, as Base64. */
+async function sampleText(): Promise<string> {
+  const { samplePdf } = await import('./pdfFiles');
+  const bytes = new Uint8Array(await (await samplePdf()).arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192)
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(binary);
+}
+
 export function Base64ToPdf({ name }: { name: string; sample: string; slug: string }) {
   const [text, setText] = useState('');
   useGivenText(text, setText);
@@ -56,6 +66,14 @@ export function Base64ToPdf({ name }: { name: string; sample: string; slug: stri
         >
           <Icon name="download" size={18} />
           Download PDF
+        </button>
+        <button
+          type="button"
+          className={buttonClass('neutral', 'md')}
+          onClick={() => void sampleText().then(setText)}
+        >
+          <Icon name="description" size={18} />
+          Try a sample
         </button>
         <button type="button" className={buttonClass('ghost', 'md')} onClick={() => setText('')}>
           Clear
