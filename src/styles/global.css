@@ -2109,8 +2109,72 @@ html:not(.js) [data-workspace-mount] {
 .cdt-card[data-empty] > [data-no-upload] {
   order: 3;
   align-self: center;
+  border-radius: 999px;
   margin-bottom: var(--spacing-xl);
 }
 .cdt-card[data-empty] > :not([role='group'], [data-no-upload]) {
   border-top: 0;
+}
+
+/* As tall as the other file tools, with the hint in the middle. */
+@media (min-width: 1024px) {
+  .cdt-card[data-empty],
+  .cdt-card[data-sided] {
+    min-height: clamp(26rem, 100dvh - var(--cdt-tool-top), 46rem);
+  }
+  .cdt-card[data-empty] {
+    justify-content: center;
+  }
+  .cdt-card[data-empty] .cdt-stack {
+    flex: none;
+  }
+  /* The settings beside the pictures, like in the other image tools. */
+  .cdt-card[data-sided] {
+    position: relative;
+    padding-right: 320px;
+  }
+  .cdt-card[data-sided] > .cdt-card-side {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 320px;
+    border-left: 1px solid var(--cdt-border);
+    border-radius: 0 13px 13px 0;
+    background-color: var(--cdt-surface);
+  }
+}
+@media (max-width: 1023px) {
+  .cdt-card-side {
+    background-color: var(--cdt-surface-secondary);
+  }
+  /* On a phone the settings come after the buttons. */
+  .cdt-card[data-empty] > .cdt-card-side {
+    order: 4;
+  }
+}
+@media (min-width: 1024px) {
+  .cdt-card[data-empty] :has(> [data-file-hint]) {
+    min-height: 0;
+  }
+  .cdt-card[data-empty] > [data-no-upload] {
+    margin-bottom: var(--spacing-lg);
+  }
+}
+@media (min-width: 1024px) and (max-height: 839.98px) {
+  .cdt-card[data-empty] {
+    justify-content: flex-start;
+  }
+  .cdt-card[data-empty] [data-file-hint] {
+    flex: none;
+    height: 300px;
+  }
+}
+/* On a phone the four buttons share one row. */
+@media (max-width: 639px) {
+  .cdt-card[data-sided]:not([data-empty]) > [role='group']:first-child [data-action='choose'] {
+    padding-inline: var(--spacing-sm);
+  }
+  .cdt-card[data-sided]:not([data-empty]) > [role='group']:first-child [data-action='choose'] svg {
+    display: none;
+  }
 }

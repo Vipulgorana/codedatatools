@@ -5,13 +5,19 @@ import { formatFileSize, uniqueNames } from '../../engines/image-output';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { useMediaQuery, useProvidedFiles } from './hooks';
+import { useMediaQuery, useRoomy, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import { ImageProblem, readImage, sampleImage, saveBlob } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
-import { OptionsBar, SettingsSheet, type OptionField, type OptionValue } from './OptionsBar';
+import {
+  OptionsList,
+  ResetOptions,
+  SettingsSheet,
+  type OptionField,
+  type OptionValue,
+} from './OptionsBar';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface ListImage {
@@ -87,6 +93,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
   const nextId = useRef(1);
   const choose = useRef<HTMLButtonElement>(null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isRoomy = useRoomy();
   const single = config.maxFiles === 1;
 
   const options = config.options(values);
@@ -212,7 +219,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
       data-workspace
       data-status={status}
     >
-      <div className="cdt-card" data-empty={images.length === 0 || undefined}>
+      <div className="cdt-card" data-sided data-empty={images.length === 0 || undefined}>
         <div
           role="group"
           aria-label="Image actions"
@@ -227,7 +234,6 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           />
           <ToolbarButton
             variant={made ? 'primary' : 'secondary'}
-            iconOnPhone
             icon="download"
             disabled={!made}
             reason={enough ? 'it is being made' : 'not enough images yet'}
@@ -247,7 +253,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           {(isDesktop || images.length === 0) && (
             <ToolbarButton
               variant="neutral"
-              iconOnPhone
+              iconOnPhone={images.length > 0}
               icon="image"
               onClick={() => {
                 void Promise.all(
@@ -269,9 +275,19 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
             Clear
           </ToolbarButton>
         </div>
-        <div className="bg-surface-secondary">
+        <div className="cdt-card-side">
           {isDesktop ? (
-            <OptionsBar {...optionProps} />
+            <div role="group" aria-label="Options">
+              <div className="cdt-studio-head">
+                <h2 className="flex-1 text-label-lg text-on-surface">Settings</h2>
+                <ResetOptions
+                  options={optionProps.options}
+                  values={optionProps.values}
+                  onReset={() => change(defaultsOf(config))}
+                />
+              </div>
+              <OptionsList {...optionProps} compact={!isRoomy} />
+            </div>
           ) : (
             <SettingsSheet {...optionProps} onReset={() => change(defaultsOf(config))} />
           )}

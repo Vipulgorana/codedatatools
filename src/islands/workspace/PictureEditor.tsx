@@ -133,7 +133,6 @@ export function PictureEditorShell(props: {
           />
           <ToolbarButton
             variant={picture && !waitsFor ? 'primary' : 'secondary'}
-            iconOnPhone
             icon="download"
             disabled={!picture || !!waitsFor || editor.isBusy}
             reason={waitsFor ?? 'no image yet'}
@@ -164,7 +163,6 @@ export function PictureEditorShell(props: {
           ) : (
             <ToolbarButton
               variant="neutral"
-              iconOnPhone
               icon="image"
               onClick={() => void sampleImage().then((file) => editor.open([file]))}
             >

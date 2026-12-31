@@ -98,7 +98,12 @@ export function ZipMaker({ name }: { name: string }) {
           >
             Download ZIP
           </ToolbarButton>
-          <ToolbarButton variant="neutral" iconOnPhone icon="description" onClick={sample}>
+          <ToolbarButton
+            variant="neutral"
+            iconOnPhone={entries.length > 0}
+            icon="description"
+            onClick={sample}
+          >
             {entries.length === 0 ? 'Try a sample' : 'Sample'}
           </ToolbarButton>
           <ToolbarButton
