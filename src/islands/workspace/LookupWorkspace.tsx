@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { buttonClass, fieldClass } from '../../components/ui/variants';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { Announcer, WorkspaceFooter } from './parts';
 
@@ -35,7 +36,7 @@ export function LookupWorkspace<Row>({ config }: { config: LookupConfig<Row> }) 
   const copy = async (row: Row) => {
     const { text, label } = config.copy(row);
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       setCopied(config.rowId(row));
       setNote(`Copied ${label}.`);
     } catch {

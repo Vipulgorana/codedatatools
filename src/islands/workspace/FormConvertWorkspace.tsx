@@ -8,6 +8,7 @@ import { buttonClass } from '../../components/ui/variants';
 import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import type { Handover } from '../../workspace/handover';
+import { copyToClipboard, saveBlob } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { useHandover } from './hooks';
 import {
@@ -154,7 +155,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   async function copyText(text: string, id: string, note: string) {
     if (!navigator.clipboard?.writeText) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       setCopiedId(id);
       setCopyNote(note);
     } catch {
@@ -167,12 +168,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
     const blob = new Blob([JSON.stringify(output.jsonPayload, null, 2) + '\n'], {
       type: 'application/json;charset=utf-8',
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = config.downloadName;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(blob, config.downloadName);
   }
 
   /** Many short results stand in two columns on a wide screen, so that more of them are in view. */

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { saveBlob } from '../../workspace/deliver';
 import { useGivenText } from './hooks';
 import { engine, type TextPdfOptions } from '../../engines/text-pdf';
 import { buttonClass } from '../../components/ui/variants';
@@ -38,14 +39,7 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
       // The PDF library is large, so it loads only when a file is made.
       const { writeTextPdf } = await import('../../engines/text-pdf/write');
       const { bytes, pages } = await writeTextPdf(text, options);
-      const url = URL.createObjectURL(
-        new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'text.pdf';
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveBlob(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }), 'text.pdf');
       setNote(`Downloaded text.pdf, ${pages} page${pages === 1 ? '' : 's'}.`);
     } catch {
       setFailed('The PDF could not be made.');

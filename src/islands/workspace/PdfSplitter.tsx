@@ -10,8 +10,8 @@ import {
 } from '../../engines/pdf-shared';
 import { partName, planSplit, SPLITS, type SplitMode } from '../../engines/pdf-split';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
-import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import type { OptionField, OptionValue } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';

@@ -5,10 +5,11 @@ import { formatFileSize, uniqueNames } from '../../engines/image-output';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { saveBlob } from '../../workspace/deliver';
 import { useMediaQuery, useRoomy, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
-import { ImageProblem, readImage, sampleImage, saveBlob } from './imageCanvas';
+import { ImageProblem, readImage, sampleImage } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
 import {

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { encodeWav, readTime, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
+import { saveBlob } from '../../workspace/deliver';
 import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
-import { saveBlob } from './imageCanvas';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';
 

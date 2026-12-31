@@ -9,6 +9,7 @@ import {
 import { buttonClass } from '../../components/ui/variants';
 import { averageColor, colorRows, hexOf, mainColors, type Rgba } from '../../engines/image-colors';
 import imageColorPicker from '../../registry/tools/image-color-picker';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import { drawImage, freeCanvas, ImageProblem, readImage, sampleImage } from './imageCanvas';
@@ -107,7 +108,7 @@ export function ImageColorPicker({ name }: { name: string }) {
   }
   const copy = async (text: string, note: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       setSaid(`Copied ${note}`);
     } catch {
       setSaid('Copying was blocked by the browser.');

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { engine, type PaletteData } from '../../engines/color-palette';
 import { randomIntBelow, createCryptoUint32Source } from '../../engines/random-shared';
 import { buttonClass } from '../../components/ui/variants';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 
@@ -15,7 +16,7 @@ export function ColorPaletteGenerator({ name }: { name: string; sample: string; 
 
   async function copy(value: string) {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyToClipboard(value);
       setNote(`Copied ${value}`);
     } catch {
       setNote('Clipboard unavailable in this browser context.');

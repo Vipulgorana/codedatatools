@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { printedWidth } from '../../engines/signature';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import { OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 import { type Signature, SignaturePad, SignaturePicture } from './SignaturePad';

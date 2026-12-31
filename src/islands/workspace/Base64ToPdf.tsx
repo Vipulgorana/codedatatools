@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { saveBlob } from '../../workspace/deliver';
 import { useGivenText } from './hooks';
 import { engine, type Base64PdfData } from '../../engines/base64-pdf';
 import { buttonClass } from '../../components/ui/variants';
@@ -55,12 +56,7 @@ export function Base64ToPdf({ name }: { name: string; sample: string; slug: stri
           disabled={!data}
           onClick={() => {
             if (!data) return;
-            const url = URL.createObjectURL(new Blob([data.bytes], { type: 'application/pdf' }));
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'document.pdf';
-            link.click();
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            saveBlob(new Blob([data.bytes], { type: 'application/pdf' }), 'document.pdf');
             setNote('Downloaded document.pdf.');
           }}
         >

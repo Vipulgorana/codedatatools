@@ -22,6 +22,49 @@ export const NO_ANALYTICS_TOOL_IDS: readonly string[] = [
 ];
 
 /**
+ * Tools whose result is read on the page. Here a shown result counts as a use (ADR-126); everywhere
+ * else the visitor has to copy it, download it or pass it on.
+ */
+export const RESULT_ON_PAGE_TOOL_IDS: readonly string[] = [
+  'age-calculator',
+  'ascii-table',
+  'aspect-ratio-calculator',
+  'chmod-calculator',
+  'color-contrast-checker',
+  'color-converter',
+  'cron-expression-parser',
+  'csv-viewer',
+  'data-size-converter',
+  'date-calculator',
+  'hex-calculator',
+  'http-status-codes',
+  'invisible-character-detector',
+  'json-diff',
+  'json-schema-validator',
+  'json-validator',
+  'json-viewer',
+  'json-visualizer',
+  'jsonl-viewer',
+  'jsonpath-tester',
+  'lottie-viewer',
+  'number-base-converter',
+  'px-to-rem',
+  'qr-code-scanner',
+  'regex-tester',
+  'roman-numeral-converter',
+  'subnet-calculator',
+  'svg-viewer',
+  'text-diff',
+  'time-zone-converter',
+  'unix-timestamp-converter',
+  'uuid-decoder',
+  'word-counter',
+  'xml-validator',
+  'xml-viewer',
+  'yaml-validator',
+];
+
+/**
  * Where visitors are asked before analytics starts (founder, 2026-12-24): the EEA, the UK and
  * Switzerland, with the territories that have their own country code and the same kind of rules.
  * Review this list when a consent law starts elsewhere, for example India's in May 2027.

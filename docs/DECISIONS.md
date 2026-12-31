@@ -654,7 +654,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. Where a visitor is asked, nothing is requested from Google before a yes ("basic" consent mode). Global Privacy Control counts as a no everywhere. A yes lasts 180 days in `cdt:consent`, and so do the analytics cookies. A no stays.
 4. **Privacy choices** in the footer reopens the question. A no stops the loaded script with Google's `ga-disable` property and deletes the `_ga` cookies.
 5. Analytics never runs on HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator, Random String Generator and the 404 page. The policy in `_headers` blocks Google's script on the five tools too.
-6. The code reports page views only: canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
+6. The code reports page views (and, since ADR-126, that a tool gave a result): canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
 7. It runs only on `codedatatools.com`, so previews, tests and local builds are not counted.
 8. The settings live in `src/analytics/config.ts`. A production deploy with the placeholder ID stops.
 
@@ -1325,3 +1325,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Decision.** Tool, guide and site page entries carry `<lastmod>`, taken from the date each page already records. Home, directory and category pages record none and carry none. Tool and guide dates were set from git history on 2026-12-31. `changefreq` and `priority` stay out. This replaces the `<loc>`-only rule of ADR-072; its grouping and order stay.
 
 **Consequences.** A page change must move its date in the same commit, or the date stops being true. A date that moves without a real change is just as wrong. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
+
+## ADR-126 Counting when a tool gives a result — Accepted (founder, 2026-12-31: "Yes, on the preview first", then "Looks fine you can deploy" after reading the changed Privacy text)
+
+**Context.** Google Analytics reports page visits (ADR-066). A visit does not show whether the tool worked for the visitor, so we cannot tell which tools help and which need work.
+
+**Decision.**
+1. One new event, `tool_result`, with the ID of the tool and the canonical address of its page. No input, result, file name, size, setting or error.
+2. It is sent when a result is copied or downloaded with the tool's own button, or passed on to another tool. For the tools in `RESULT_ON_PAGE_TOOL_IDS`, whose answer is read on the page, it is enough that the visitor's own input gave a result.
+3. Our samples do not count. A tool counts once each time it is opened.
+4. The rules of ADR-066 stay: production host only, after consent where it is required, off after a no, never on the tools in `NO_ANALYTICS_TOOL_IDS`.
+5. Copying and downloading go through `src/workspace/deliver.ts`, so a new tool is counted without extra work. A test stops a workspace from going around it.
+6. Nothing new is stored in the browser. Return visits can be read from the cohort report in Google Analytics.
+
+**Alternatives.** Google's enhanced measurement can report downloads and forms by itself, but it sends file names and link addresses. A date of first use in the browser would answer the same question as the cohort report and would be one more thing to store.
+
+**Consequences.** The figures are too low: a result that is selected and copied with the keyboard is not seen, and neither is anyone who declined. A tool that opens with an example in it, such as a chart maker, counts when that example is downloaded. The Privacy Policy and the banner say that the name of the tool is sent.

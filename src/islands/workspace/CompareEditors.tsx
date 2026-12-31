@@ -2,6 +2,7 @@
  * Shared two-panel compare editor pair reused by `JsonDiff` and `TextDiff` (`template: 'compare'`).
  */
 import { useState, type RefObject } from 'react';
+import { readClipboard } from '../../workspace/deliver';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { ToolbarButton } from './parts';
@@ -64,7 +65,7 @@ export function CompareEditors(props: CompareEditorsProps) {
 
   async function paste(into: RefObject<EditorHandle | null>) {
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await readClipboard();
       if (text) into.current?.setText(text);
       setBlocked(false);
     } catch {

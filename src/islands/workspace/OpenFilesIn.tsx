@@ -2,8 +2,9 @@
 import { useState, type ReactNode } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import { getTargets, openInTool, type OpenTarget } from '../../workspace/handover';
+import { saveBlob } from '../../workspace/deliver';
+import { resultTaken } from '../../workspace/tool-use';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import { Disclosure, ToolbarButton } from './parts';
 
 /** Where a finished file goes: to the downloads, or to the next tool. */
@@ -59,6 +60,7 @@ export function OpenFilesIn(props: Props) {
   function open(target: OpenTarget) {
     setProblem('');
     const send = (files: readonly File[]) => {
+      resultTaken();
       openInTool(target.slug, { texts: [], files, from: props.toolName }).catch(() =>
         setProblem(`${target.name} could not be opened. Check your connection and try again.`),
       );
