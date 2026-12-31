@@ -20,7 +20,7 @@ export default {
   relatedToolIds: ['word-counter', 'text-diff', 'remove-duplicate-lines', 'fancy-text-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

@@ -3,7 +3,7 @@ title: 'CSV too large for Excel: how to open it'
 description: 'Excel stops at 1,048,576 rows and drops the rest if you save. How to see all rows, split the file safely, and what to use for millions of them.'
 topic: data
 datePublished: 2026-12-28
-dateModified: 2026-12-28
+dateModified: 2026-12-29
 status: published
 review:
   status: approved

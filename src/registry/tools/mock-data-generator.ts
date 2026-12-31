@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-schema-generator', 'json-formatter', 'json-to-csv', 'uuid-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-27',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 1_000_000,

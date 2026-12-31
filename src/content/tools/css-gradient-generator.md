@@ -41,7 +41,7 @@ faq:
     answer: 'Yes, but check the contrast against the lightest and darkest part.'
   - question: 'Does it animate?'
     answer: 'Gradients do not blend between each other by default. Moving background-position is the usual way.'
-relatedGuideIds: []
+relatedGuideIds: [css-color-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
@@ -51,6 +51,26 @@ review:
 ## Where to use it
 
 Put the rule on the element that needs the color. A gradient is an image, so use background or background-image, not background-color.
+
+## Directions
+
+| You write | The colors run |
+| --- | --- |
+| `0deg` or `to top` | Bottom to top |
+| `90deg` or `to right` | Left to right |
+| `180deg` or `to bottom` | Top to bottom, which is the default |
+| `to bottom right` | Into the bottom right corner, whatever the shape of the box |
+
+## Patterns to copy
+
+| Effect | CSS |
+| --- | --- |
+| Two halves with a sharp edge | `linear-gradient(90deg, #0f766e 50%, #facc15 50%)` |
+| Fade to see-through | `linear-gradient(180deg, #111827, transparent)` |
+| Stripes | `repeating-linear-gradient(45deg, #111827 0 10px, #374151 10px 20px)` |
+| Color wheel | `conic-gradient(red, yellow, lime, aqua, blue, magenta, red)` |
+
+Put each one after `background:`.
 
 ## Gradient troubleshooting
 

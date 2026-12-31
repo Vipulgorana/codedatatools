@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['color-converter', 'image-resizer', 'image-converter', 'svg-viewer'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-25',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

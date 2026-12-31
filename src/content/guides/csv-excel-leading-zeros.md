@@ -3,7 +3,7 @@ title: 'Open a CSV in Excel without losing zeros'
 description: Excel turns 01234 into 1234, long IDs into 7.2E+18 and SEP1 into a date. How to open a CSV as text, and how to check whether the file is still intact.
 topic: data
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-28
 status: published
 review:
   status: approved

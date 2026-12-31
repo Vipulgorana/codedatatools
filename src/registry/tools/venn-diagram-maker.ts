@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['word-cloud-generator', 'chart-maker', 'remove-duplicate-lines', 'text-diff'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 1_000_000,

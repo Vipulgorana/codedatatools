@@ -33,7 +33,7 @@ faq:
     answer: 'Cloudflare uses them for trouble between its network and your server. They are marked as not standard.'
   - question: 'Which redirect keeps search rankings?'
     answer: 'Search engines treat 301 and 308 as permanent moves.'
-relatedGuideIds: []
+relatedGuideIds: [curl-mistakes]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

@@ -3,13 +3,16 @@ title: 'QR codes with a logo: how much can you cover?'
 description: We covered, shrank and recolored QR codes until two readers failed. See how large a logo can be, why the border matters and how to size a print.
 topic: images
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [qr-code-generator, svg-to-png]
+relatedToolIds:
+  - qr-code-generator
+  - svg-to-png
+  - qr-code-scanner
 ---
 
 Keep a logo in the middle below a quarter of the width of the code, and choose the highest error correction. Leave a plain border of four squares, print dark on light, and test the final print with two phones. Most codes that don't scan break one of these rules.

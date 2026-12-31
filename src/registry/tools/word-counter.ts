@@ -20,7 +20,7 @@ export default {
   ],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

@@ -149,21 +149,36 @@ export function infoPage(entry: CollectionEntry<'pages'>): PageSeo {
   return { ...seo, breadcrumb, jsonLd: [breadcrumbList(breadcrumb)] };
 }
 
+export interface SitemapEntry {
+  url: string;
+  /** Day of the last significant change. Left out where the page has no recorded date. */
+  lastmod?: string;
+}
+
 /**
- * Canonical URLs of the indexable pages, grouped (ADR-072): core pages, categories in registry order,
- * tools and guides alphabetically by URL, then the site and legal pages.
+ * The indexable pages, grouped (ADR-072): core pages, categories in registry order, tools and
+ * guides alphabetically by URL, then the site and legal pages.
  */
-export async function sitemapUrls(): Promise<string[]> {
-  const urls = (pages: PageSeo[]) =>
-    pages.flatMap((p) => (p.indexable && p.canonical ? [p.canonical] : []));
+export async function sitemapEntries(): Promise<SitemapEntry[]> {
+  const entries = (pages: (readonly [PageSeo, (string | undefined)?])[]): SitemapEntry[] =>
+    pages.flatMap(([p, lastmod]) =>
+      p.indexable && p.canonical ? [{ url: p.canonical, ...(lastmod ? { lastmod } : {}) }] : [],
+    );
+  const byUrl = (a: SitemapEntry, b: SitemapEntry) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
   const guides = await publishedGuides();
   const info = await Promise.all(INFO_PAGE_IDS.map(infoEntry));
   return [
-    ...urls([homePage(), directoryPage(), ...(guides.length ? [await guidesIndexPage()] : [])]),
-    ...urls(getPublishedCategories(registry).map((c) => categoryPage(c.id))),
-    ...urls(getPublishedTools(registry).map(toolPage)).sort(),
-    ...urls(guides.map(guidePage)).sort(),
-    ...urls(info.map(infoPage)),
+    ...entries(
+      [homePage(), directoryPage(), ...(guides.length ? [await guidesIndexPage()] : [])].map(
+        (p) => [p] as const,
+      ),
+    ),
+    ...entries(getPublishedCategories(registry).map((c) => [categoryPage(c.id)] as const)),
+    ...entries(
+      getPublishedTools(registry).map((tool) => [toolPage(tool), tool.lastMeaningfulModified]),
+    ).sort(byUrl),
+    ...entries(guides.map((g) => [guidePage(g), g.data.dateModified])).sort(byUrl),
+    ...entries(info.map((i) => [infoPage(i), i.data.dateModified])),
   ];
 }
 

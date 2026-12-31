@@ -3,13 +3,19 @@ title: 'Why is my PDF so large, and how to shrink it'
 description: The same page took 9 KB as text and 3.2 MB as a scan. See what fills a PDF, with our measurements, and the settings that shrink it before you compress.
 topic: pdf
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [compress-pdf, organize-pdf, images-to-pdf, image-resizer]
+relatedToolIds:
+  - compress-pdf
+  - organize-pdf
+  - images-to-pdf
+  - image-resizer
+  - merge-pdf
+  - split-pdf
 ---
 
 Images fill a PDF, not pages of text. A page of text needs about 10 KB, and one photo can need a thousand times as much. So look for the photos and scans first. The best place to make them smaller is the document or scanner that the PDF comes from. If you only have the PDF, compress it.

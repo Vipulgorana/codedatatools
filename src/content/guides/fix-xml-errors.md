@@ -3,13 +3,21 @@ title: 'How to fix common XML errors'
 description: Find out what an XML error message means and how to fix it, from unescaped ampersands and unclosed tags to text before the XML declaration.
 topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [xml-validator, xml-formatter, xml-viewer, xml-to-json, xml-minifier]
+relatedToolIds:
+  - xml-validator
+  - xml-formatter
+  - xml-viewer
+  - xml-to-json
+  - xml-minifier
+  - excel-to-xml
+  - xml-to-csv
+  - xml-to-excel
 ---
 
 An XML parser stops at the first error, and everything after it is unread. So fix the first message, then check again. The position is where the parser noticed the problem. The cause can be earlier, for example at a tag that was never closed.

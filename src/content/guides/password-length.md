@@ -3,7 +3,7 @@ title: 'How long should a password be?'
 description: What NIST recommends for password length, how much each extra character adds, and why length helps more than swapping letters for symbols.
 topic: security
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-28
 status: published
 review:
   status: approved

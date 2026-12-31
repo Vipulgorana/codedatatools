@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['bar-graph-maker', 'line-graph-maker', 'pie-chart-maker', 'csv-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-30',
   privacy: 'local',
   limits: {
     hardBytes: 20_000_000,

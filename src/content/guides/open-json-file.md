@@ -3,7 +3,7 @@ title: 'How to open and view a JSON file'
 description: Open a .json file with a text editor, a browser, a tree viewer or Excel, see what each one is good for, and learn what to do when it will not open.
 topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-26
+dateModified: 2026-12-29
 status: published
 # Published on the founder's standing permission of 2026-12-23. He has not read this text yet.
 review:

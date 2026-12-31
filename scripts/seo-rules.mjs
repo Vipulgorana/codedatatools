@@ -306,8 +306,8 @@ export function checkSeo(files, ctx) {
   else {
     const locs = all(/<loc>([^<]+)<\/loc>/g, sitemap).map((m) => decode(m[1]));
     for (const m of all(/<url>([\s\S]*?)<\/url>/g, sitemap))
-      if (!/^\s*<loc>[^<]+<\/loc>\s*$/.test(m[1]))
-        err('sitemap.xml', `entry holds more than its <loc>: ${m[1].trim()}`);
+      if (!/^\s*<loc>[^<]+<\/loc>\s*(<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>\s*)?$/.test(m[1]))
+        err('sitemap.xml', `entry holds more than <loc> and a dated <lastmod>: ${m[1].trim()}`);
     if (new Set(locs).size !== locs.length) err('sitemap.xml', 'lists a URL twice');
     const sorted = sitemapOrder(locs, ctx.publishedToolSlugs);
     const wrong = locs.findIndex((loc, i) => loc !== sorted[i]);

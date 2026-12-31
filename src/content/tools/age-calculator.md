@@ -36,7 +36,7 @@ faq:
     answer: "No. It stays on the page until you close it."
   - question: "How old will I be on a future date?"
     answer: "Set that date in Age on. It may be any day after the date of birth."
-relatedGuideIds: []
+relatedGuideIds: [date-off-by-one-day]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

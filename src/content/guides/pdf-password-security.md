@@ -3,7 +3,7 @@ title: 'How safe is a password on a PDF?'
 description: A PDF password can be strong or worthless. We tried out every birth date in seconds, and removed a printing ban without any password. What to do instead.
 topic: pdf
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-25
 status: published
 review:
   status: approved

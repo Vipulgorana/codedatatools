@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['markdown-viewer', 'html-to-markdown', 'excel-to-csv', 'csv-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

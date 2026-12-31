@@ -39,7 +39,7 @@ faq:
     answer: 'The time assumes the full speed all the way. Wi-Fi, the server and other devices take their share.'
   - question: 'Which unit should I use in a program?'
     answer: 'Say what you mean: kB and MB for thousands, KiB and MiB for 1024.'
-relatedGuideIds: []
+relatedGuideIds: [upload-size-limits]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

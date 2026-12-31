@@ -92,6 +92,7 @@ relatedGuideIds:
   - json-minification
   - json-vs-yaml
   - curl-mistakes
+  - json-formatters-compared
 review:
   status: approved
   reviewer: Founder
@@ -114,6 +115,10 @@ Before you commit a formatted file, check which indentation the project uses. Ch
 - **Text inside strings.** A line break written as `\n` is not turned into a real one, so a long log message or an embedded JSON string stays on one line. Use [JSON Unescape](/json-unescape) to read it.
 
 Outside strings, all spacing is replaced. If you format the result again with the same setting, nothing changes.
+
+## Formatting JSON from the command line
+
+`jq . file.json` and `python3 -m json.tool file.json` both indent a file. Given `{"price":12.50,"big":1e400}`, jq 1.7 keeps `12.50`, while Python writes `12.5` and turns the large number into `Infinity`, which is not valid JSON. If a key is used twice, both commands keep only the last value without a warning.
 
 ## Troubleshooting: JSON that cannot be formatted
 

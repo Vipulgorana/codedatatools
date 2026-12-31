@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['binary-translator', 'number-base-converter', 'base64-decoder', 'url-decoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

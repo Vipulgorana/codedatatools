@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['json-formatter', 'url-decoder', 'base64-encoder', 'http-status-codes'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 1_000_000,

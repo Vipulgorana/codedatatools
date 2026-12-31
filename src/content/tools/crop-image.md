@@ -47,7 +47,7 @@ faq:
     answer: Yes. It isn't hidden in the new file. Your original stays as it was.
   - question: Can I enlarge the result?
     answer: Cropping doesn't add pixels. Image Resizer can scale it, without adding detail.
-relatedGuideIds: []
+relatedGuideIds: [upload-size-limits]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

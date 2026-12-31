@@ -44,7 +44,7 @@ faq:
     answer: Yes. The words come from a text that is about two thousand years old, and you don't have to credit us.
   - question: Will placeholder text hurt a live site?
     answer: It can. Search engines may index it, and visitors will think the page is unfinished. Search your project for “lorem” before you publish.
-relatedGuideIds: []
+relatedGuideIds: [character-count]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
