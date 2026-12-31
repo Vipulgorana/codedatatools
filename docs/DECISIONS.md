@@ -1326,7 +1326,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** A page change must move its date in the same commit, or the date stops being true. A date that moves without a real change is just as wrong. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
 
-## ADR-126 Counting when a tool gives a result — Accepted for the preview (founder, 2026-12-31: "Yes, on the preview first"; the Privacy text and the release still need approval)
+## ADR-126 Counting when a tool gives a result — Accepted (founder, 2026-12-31: "Yes, on the preview first", then "Looks fine you can deploy" after reading the changed Privacy text)
 
 **Context.** Google Analytics reports page visits (ADR-066). A visit does not show whether the tool worked for the visitor, so we cannot tell which tools help and which need work.
 
