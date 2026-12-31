@@ -311,12 +311,12 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                 {!single && (
                   <ol
                     aria-label="Images"
-                    className="flex max-h-34 flex-col lg:max-h-28 divide-y divide-border overflow-y-auto border-b border-border"
+                    className="flex max-h-36 flex-col lg:max-h-28 divide-y divide-border overflow-y-auto border-b border-border"
                   >
                     {images.map((item, index) => (
                       <li
                         key={item.id}
-                        className="flex items-center gap-sm px-md py-xs"
+                        className="flex items-center gap-sm px-md py-xs max-sm:py-0"
                         data-image-row
                       >
                         <span className="font-mono text-mono-sm">{index + 1}.</span>

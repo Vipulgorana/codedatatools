@@ -83,7 +83,7 @@
 
   --cdt-border: light-dark(#e2e8f0, #263244); /* [R] structural/decorative only */
   --cdt-border-strong: light-dark(#cbd5e1, #334155); /* [R] structural/decorative only */
-  --cdt-border-input: light-dark(#768599, #64748b); /* [C] form-control boundary ≥3:1 */
+  --cdt-border-input: light-dark(#768599, #7c8ba3); /* [C] form-control boundary ≥3:1 */
 
   /* Status: *-fg for text/icons (≥4.5:1), containers [R] for banners/badges. */
   --cdt-success-fg: light-dark(#15803d, #4ade80); /* [R] light · [C] dark */
