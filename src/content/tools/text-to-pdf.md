@@ -45,6 +45,17 @@ review:
   date: 2026-12-25
 ---
 
+## How the page is laid out
+
+| Setting | Value |
+| --- | --- |
+| Margins | 56 points, about 2 cm, on every side |
+| Line spacing | 1.4 times the letter size |
+| Long lines | Wrapped at a space |
+| Tabs | Four spaces |
+
+For code, logs or columns lined up with spaces, choose Courier, where every character is equally wide. For letters and notes, Helvetica or Times fit more words on a line.
+
 ## Character troubleshooting
 
 **A character is refused.** Replace emoji and symbols outside Western European text, or use Markdown to PDF.

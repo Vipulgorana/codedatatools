@@ -42,6 +42,20 @@ review:
   date: 2026-12-25
 ---
 
+## Sizes in pixels at 300 DPI
+
+Online forms often ask for pixels instead of millimeters.
+
+| Print size | Pixels | Copies on a 6 × 4 inch print |
+| --- | --- | --- |
+| 25 × 35 mm | 295 × 413 | 12 |
+| 33 × 48 mm | 390 × 567 | 8 |
+| 35 × 45 mm | 413 × 531 | 8 |
+| 50 × 70 mm | 591 × 827 | 2 |
+| 2 × 2 inch | 600 × 600 | 2 |
+
+If a form also limits the file size in KB, make the photo here and then bring it under the limit with the [Image Compressor](/image-compressor).
+
 ## Printing troubleshooting
 
 **The printed photo has the wrong size.** The printer scaled it. Turn off any fit or fill option.
