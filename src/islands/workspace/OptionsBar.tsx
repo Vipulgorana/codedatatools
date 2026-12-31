@@ -412,17 +412,15 @@ function MainNumbers({
           <label htmlFor={uid + first.id} className="text-label-lg text-on-surface">
             {first.label}
           </label>
-          <div className="flex items-center gap-sm">
-            {field(first)}
-            {first.hint && (
-              <span
-                id={`${uid}${first.id}-hint`}
-                className="text-body-sm text-on-surface-secondary"
-              >
-                {first.hint}
-              </span>
-            )}
-          </div>
+          {first.hint && (
+            <span
+              id={`${uid}${first.id}-hint`}
+              className="-mt-xs text-body-sm text-on-surface-secondary"
+            >
+              {first.hint}
+            </span>
+          )}
+          <div className="cdt-main-row flex items-center">{field(first)}</div>
         </>
       )}
       {first.quick && (
@@ -728,14 +726,14 @@ export function OptionsList({
         ) : (
           <span className="flex min-w-0 flex-1 basis-28 flex-col text-label-lg text-on-surface">
             {label}
-            {o.hint && (
-              <span id={hintId} className="text-body-sm text-on-surface-secondary">
-                {o.hint}
-              </span>
-            )}
           </span>
         );
-        const row = `flex items-center justify-between gap-md px-md ${compact && options.length > 6 ? 'py-xs' : 'py-sm'}`;
+        const below = !compact && o.hint && (
+          <span id={hintId} className="basis-full text-body-sm text-on-surface-secondary">
+            {o.hint}
+          </span>
+        );
+        const row = `flex flex-wrap items-center justify-between gap-x-md gap-y-xs px-md ${compact && options.length > 6 ? 'py-xs' : 'py-sm'}`;
         return o.type === 'checkbox' ? (
           <div key={o.id} className={row}>
             {name}
@@ -747,6 +745,7 @@ export function OptionsList({
               checked={(values[o.id] ?? o.default) === true}
               onChange={(e) => onChange(o.id, e.target.checked)}
             />
+            {below}
           </div>
         ) : (
           // A control too wide to sit beside its name moves below it instead of covering it.
@@ -759,6 +758,7 @@ export function OptionsList({
               value={values[o.id]}
               onChange={onChange}
             />
+            {below}
           </div>
         );
       })}

@@ -315,7 +315,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
           <Announcer message={said} />
           {!empty && (
             <div className="cdt-studio-result" data-working={pending.length > 0 || undefined}>
-              <p className="flex min-w-0 flex-1 flex-col">
+              <p className="flex min-w-36 flex-col">
                 <span className="text-headline-md text-on-surface">{headline}</span>
                 {made.length > 0 && pending.length === 0 && (
                   <span className="text-body-sm text-on-surface-secondary">
@@ -342,8 +342,8 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   {made.length > 1 ? 'Download all (ZIP)' : 'Download'}
                 </ToolbarButton>
               </span>
-              {canHide && (
-                <SettingsToggle short isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
+              {isHidden && (
+                <SettingsToggle isHidden={isHidden} onToggle={() => setWanted(!isHidden)} />
               )}
               {pending.length > 0 && (
                 <progress aria-label="Making the images" className="h-1 w-full accent-primary" />
@@ -395,19 +395,21 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               <div className="cdt-studio-options">
                 {isDesktop ? (
                   <div role="group" aria-label="Options">
+                    <div className="cdt-studio-head">
+                      <h2 className="flex-1 text-label-lg text-on-surface">Settings</h2>
+                      <ResetOptions options={options} values={values} onReset={onReset} />
+                      {canHide && (
+                        <button
+                          type="button"
+                          className={buttonClass('ghost', 'sm')}
+                          aria-label="Hide settings"
+                          onClick={() => setWanted(true)}
+                        >
+                          Hide
+                        </button>
+                      )}
+                    </div>
                     <OptionsList {...optionProps} compact={!isRoomy} />
-                    {options.some((o) => values[o.id] !== o.default) && (
-                      <span className="block px-xs">
-                        <ResetOptions
-                          options={options}
-                          values={values}
-                          onReset={() => {
-                            onReset();
-                            choose.current?.focus(); // the button goes away
-                          }}
-                        />
-                      </span>
-                    )}
                   </div>
                 ) : (
                   <>

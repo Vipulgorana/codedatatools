@@ -791,7 +791,7 @@ body:has(.cdt-sheet[open]) {
 }
 .cdt-studio-side .cdt-studio-actions :is(button, summary):not(details div button) {
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
 }
 .cdt-studio-side .cdt-studio-actions :is(details, [data-open-in]) {
   flex-basis: 100%;
@@ -812,16 +812,28 @@ body:has(.cdt-sheet[open]) {
 .cdt-next-list {
   display: none;
 }
+.cdt-next-more {
+  display: none;
+}
+.cdt-next-list > p {
+  padding-bottom: 6px;
+}
 .cdt-next-tool {
   display: flex;
-  flex: none;
+  flex: 1 0 36px;
   align-items: center;
   justify-content: space-between;
-  height: 36px;
-  border-bottom: 1px solid var(--cdt-border);
+  max-height: 46px;
+  border: 1px solid var(--cdt-border-strong);
+  border-top-width: 0;
+  padding-inline: var(--spacing-md);
   color: var(--cdt-on-surface);
   font-size: 0.875rem;
   cursor: pointer;
+}
+.cdt-next-list > p + .cdt-next-tool {
+  border-top-width: 1px;
+  border-radius: var(--radius-base) var(--radius-base) 0 0;
 }
 .cdt-next-tool:hover {
   background-color: var(--cdt-surface-secondary);
@@ -836,7 +848,7 @@ body:has(.cdt-sheet[open]) {
     display: grid;
     flex: 1;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto minmax(38px, 1fr);
+    grid-template-rows: auto minmax(36px, 1fr);
   }
   .cdt-studio-side
     .cdt-studio-actions
@@ -861,50 +873,65 @@ body:has(.cdt-sheet[open]) {
   .cdt-panel .cdt-next-list {
     border-top: 1px solid var(--cdt-border);
   }
-  /* A heading, three tools and the button. One more tool for every 36 px. */
-  @container next (min-height: 200px) {
+  /* A heading, the button, and one tool for every 36 px between them. */
+  @container next (min-height: 116px) {
     .cdt-next-list {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 0;
-      padding-top: var(--spacing-sm);
     }
-    .cdt-next-list > :nth-child(n + 5) {
+    .cdt-next-alone {
+      display: none;
+    }
+    .cdt-next-more {
+      display: inline;
+    }
+    .cdt-next-tool:nth-child(n + 3) {
       display: none;
     }
   }
-  @container next (min-height: 236px) {
-    .cdt-next-list > :nth-child(5) {
+  @container next (min-height: 152px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(3) {
       display: flex;
     }
   }
-  @container next (min-height: 272px) {
-    .cdt-next-list > :nth-child(6) {
+  @container next (min-height: 188px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(4) {
       display: flex;
     }
   }
-  @container next (min-height: 308px) {
-    .cdt-next-list > :nth-child(7) {
+  @container next (min-height: 224px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(5) {
       display: flex;
     }
   }
-  @container next (min-height: 344px) {
-    .cdt-next-list > :nth-child(8) {
+  @container next (min-height: 260px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(6) {
       display: flex;
     }
   }
-  @container next (min-height: 380px) {
-    .cdt-next-list > :nth-child(9) {
+  @container next (min-height: 296px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(7) {
       display: flex;
     }
   }
-  @container next (min-height: 416px) {
-    .cdt-next-list > :nth-child(10) {
+  @container next (min-height: 332px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(8) {
       display: flex;
     }
   }
-  @container next (min-height: 452px) {
-    .cdt-next-list > :nth-child(11) {
+  @container next (min-height: 368px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(9) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 404px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(10) {
+      display: flex;
+    }
+  }
+  @container next (min-height: 440px) {
+    .cdt-next-list > .cdt-next-tool:nth-child(11) {
       display: flex;
     }
   }
@@ -1002,18 +1029,51 @@ body:has(.cdt-sheet[open]) {
     max-height: 8.5rem;
   }
 }
-/* In the middle of the strip, like the buttons beside it. */
+/* Beside the result it switches. The buttons stand at the other end, all of one height. */
 .cdt-studio-result > .cdt-segmented {
   align-self: center;
+  margin-inline-end: auto;
+}
+.cdt-studio-result > :is(button, .cdt-segmented) {
+  min-height: 40px;
+}
+.cdt-studio-result > .cdt-segmented > button {
+  min-height: 34px;
+}
+.cdt-studio-head {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--cdt-border);
+  padding-inline: var(--spacing-md) var(--spacing-xs);
+}
+@media (min-width: 1024px) and (max-height: 839.98px) {
+  .cdt-studio-head {
+    min-height: 34px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 840px) {
+  .cdt-studio-head {
+    min-height: 58px;
+  }
+}
+@media (min-width: 1024px) {
+  .cdt-studio-options :is(.cdt-field, .cdt-main-field, .cdt-quick) {
+    height: 36px;
+    min-height: 36px;
+  }
+  .cdt-studio-options .cdt-main-row > span,
+  .cdt-studio-options .cdt-main-row .cdt-main-field {
+    width: 100%;
+  }
 }
 .cdt-studio-main > button {
   justify-content: center;
-  min-height: 44px;
+  min-height: 40px;
   padding-inline: var(--spacing-xl);
   border-color: var(--cdt-primary);
   background-color: var(--cdt-primary);
   color: var(--cdt-on-primary);
-  font-size: var(--text-body-lg);
 }
 .cdt-studio-main > button:hover {
   background-color: var(--cdt-primary-hover);
