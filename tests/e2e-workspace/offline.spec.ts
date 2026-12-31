@@ -27,6 +27,7 @@ test('a used tool works again without a connection', async ({ page, context }) =
     await visit(page, `/${slug}`);
     await workspace(page)
       .getByRole('button', { name: /^(Try a )?sample$/i })
+      .first()
       .click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
   }
@@ -39,6 +40,7 @@ test('a used tool works again without a connection', async ({ page, context }) =
     await expect(heading(page, name)).toBeVisible();
     await workspace(page)
       .getByRole('button', { name: /^(Try a )?sample$/i })
+      .first()
       .click();
     await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
   }

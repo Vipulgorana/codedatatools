@@ -28,16 +28,16 @@ test.describe('on a laptop screen', () => {
     await expect(page.locator('[data-action="choose"]')).toBeInViewport();
   });
 
-  test('the empty box of a picture tool opens the file dialog too', async ({ page }) => {
+  test('the button of an empty picture tool opens the file dialog', async ({ page }) => {
     await page.goto('/crop-image');
     const chooser = page.waitForEvent('filechooser');
-    await page.locator('[data-drop-choose]').click();
+    await page.locator('[data-action="choose"]').click();
     await chooser;
   });
 
-  test('a result view that is still empty offers an example', async ({ page }) => {
+  test('a result view that is still empty offers a sample', async ({ page }) => {
     await page.goto('/json-validator');
-    await page.getByRole('button', { name: 'Try an example' }).click();
+    await page.getByRole('button', { name: 'Try a sample' }).click();
     await expect(page.getByText('Valid JSON', { exact: true }).first()).toBeVisible();
   });
 

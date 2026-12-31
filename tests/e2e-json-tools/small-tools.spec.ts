@@ -184,9 +184,7 @@ test('passport-photo-maker: photo and print sheet', async ({ page }) => {
 
 test('collage-maker: makes a picture from the sample images', async ({ page }) => {
   await page.goto('/collage-maker');
-  await workspace(page)
-    .getByRole('button', { name: /^Sample/ })
-    .click();
+  await workspace(page).getByRole('button', { name: 'Try a sample' }).click();
   await expect(workspace(page)).toContainText('One picture of 2000 × 2000 px');
   await accessible(page);
 });

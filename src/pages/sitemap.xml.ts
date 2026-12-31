@@ -6,7 +6,7 @@ const escapeXml = (s: string) =>
 
 /**
  * Indexable canonical pages only, each with its <loc> and, where one is recorded, its <lastmod>
- * (SEO.md §6, ADR-072, ADR-124).
+ * (SEO.md §6, ADR-072, ADR-125).
  */
 export const GET: APIRoute = async () => {
   const urls = (await sitemapEntries())

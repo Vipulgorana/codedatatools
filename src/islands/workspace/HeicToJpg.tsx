@@ -4,6 +4,7 @@ import { buildZip } from '../../engines/zip-store';
 import { formatFileSize, uniqueNames } from '../../engines/image-output';
 import { buttonClass } from '../../components/ui/variants';
 import { Icon } from './Icon';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { BlobPreview } from './ImagePreview';
 import { saveBlob } from './imageCanvas';
@@ -94,6 +95,7 @@ export function HeicToJpg({ name }: { name: string; sample: string; slug: string
   const isReady = done.length > 0 && !busy;
   return (
     <FileStudio
+      onSample={() => void openSample('heic', (files) => void open(files), setNote)}
       name={name}
       status={busy ? 'running' : done.length ? 'success' : rows.length ? 'invalid' : 'empty'}
       isEmpty={rows.length === 0 && !busy}
@@ -101,7 +103,7 @@ export function HeicToJpg({ name }: { name: string; sample: string; slug: string
       hint={{
         icon: 'image',
         title: 'Drop HEIC photos here',
-        text: 'Up to 30 photos at a time. They stay on your device.',
+        text: 'Up to 30 photos at a time.',
       }}
       choose={{
         label: 'Choose HEIC photos',

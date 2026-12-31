@@ -242,6 +242,13 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 
 **Big screens [founder 2026-12-31, ADR-123].** From 1024 × 840 px explanations of settings are in view. Clear follows the settings; the room below is a list of next tools (`NextTools`), never a hole. `big-screen.spec.ts` measures it.
 
+**One look for empty and filled tools [founder 2026-12-31, ADR-124].**
+- **Empty:** hint, main button with "Try a sample" beside it, privacy line 16 px below. Every file tool has the same height and the button in the same place (`calm-layout.spec.ts`).
+- **Settings panel:** 320 px, with a fixed head that holds "Settings", Reset and Hide, so nothing below moves when a value changes.
+- **Lists of images:** a dashed "Drop more images here" row stays below the list. On phones the row with Add images and Download is sticky, and list rows have no padding of their own.
+- **Outlines** of buttons and fields use `border-input`, also for `neutral` buttons and the common values.
+- **Homepage:** six tools per category with "Show all", PDF and images first, "Your tools" for returning visitors, the privacy strip with three steps to check it.
+
 ### 5.6b Compared documents [founder-approved 2026-12-24, ADR-068]
 - After **Compare** the result takes the place of the editors. **Edit** brings them back.
 - Every kind of difference has a sign, a row color and a filter: `−` only in left (error), `+` only in right (success), `T` type changed (primary), `~` value changed (warning). The changed part of a line has a stronger mark, underlined in forced colors.
@@ -312,7 +319,7 @@ Category: breadcrumb, H1, an introduction in plain words, tool rows (under `h2` 
 | Token | Retrieved | Implemented | Result |
 |---|---|---|---|
 | `on-surface-secondary` (light) | `#64748B` (4.34:1 on surface-muted) | `#5F6F86` [C] | 4.67–5.12:1 on all surfaces |
-| `border-input` (new, form-control boundary) | `#CBD5E1` / `#334155` used in Stitch inputs | light `#768599`, dark `#64748B` [C] | ≥3.43:1 / ≥3.07:1 on all surfaces incl. editor |
+| `border-input` (new, form-control boundary) | `#CBD5E1` / `#334155` used in Stitch inputs | light `#768599`, dark `#7C8BA3` [C] (brighter since ADR-124) | ≥3.43:1 / ≥3.07:1 on all surfaces incl. editor |
 | `warning-fg` (new, warning text/icons) | `#D97706` (3.19:1 as text) | light `#B45309`, dark `#FBBF24` [C] | ≥4.58:1 / ≥8.76:1 |
 | `error-fg` (new) | `#DC2626` (4.41:1 on surface-muted; 3.03–3.98:1 in dark) | light `#B91C1C`, dark `#F87171` [C] | ≥5.91:1 / ≥5.29:1 |
 | `success-fg` (new) | `#15803D` (2.92–3.83:1 in dark) | light `#15803D` [R], dark `#4ADE80` [C] | ≥4.58:1 / ≥8.40:1 |

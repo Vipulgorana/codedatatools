@@ -79,7 +79,7 @@ Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH vis
 ## 6. Privacy claims (approved wording)
 | Context | Wording |
 |---|---|
-| Tool page, no third-party scripts | "Runs in your browser. Your input is not uploaded to our servers." (ADR-080; before: "Processed locally in your browser.") |
+| Tool page, no third-party scripts | "No upload. Stays on your device." (ADR-124; before: "Runs in your browser. Your input is not uploaded to our servers.", ADR-080). It is about the text or file in the tool; a tool that sends anything must not show it. |
 | Tool page with third-party scripts present | "Processed locally in your browser. We do not upload your input. Third-party scripts for advertising run on this page; see our Privacy Policy." |
 | Tool page where Google Analytics can run (ADR-066) | The first wording above stays, because it is still true. The banner and the Privacy Policy name Google and say that its script could technically read the page. |
 | Never | "100% private", "your data never leaves your device", "secure", "encrypted" (unless true and specific) |

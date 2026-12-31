@@ -73,7 +73,7 @@ for (const [slug, button, download] of VIDEOS)
     if (slug === 'compress-video') {
       // The field gets a suggestion once the video is read.
       await expect(workspace.locator('video')).toBeVisible();
-      await workspace.getByLabel('Wanted size (MB)').fill('0.04');
+      await workspace.getByRole('spinbutton', { name: 'Make it smaller than' }).fill('0.04');
     }
     if (button) await workspace.getByRole('button', { name: button }).click();
     await expect(workspace).toHaveAttribute('data-status', 'success', { timeout: 15_000 });

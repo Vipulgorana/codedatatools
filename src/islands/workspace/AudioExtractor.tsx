@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { encodeWav, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { saveBlob } from './imageCanvas';
 import { OpenFilesIn } from './OpenFilesIn';
@@ -49,6 +50,7 @@ export function AudioExtractor({ name }: { name: string; sample: string; slug: s
 
   return (
     <FileStudio
+      onSample={() => void openSample('video', (files) => void open(files), setError)}
       name={name}
       status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
       isLow
