@@ -36,6 +36,18 @@ review:
   date: 2026-12-25
 ---
 
+## Key code and printed letter
+
+The code names the position of a key. The letter it types depends on the layout set in your system. On a French AZERTY keyboard the key with the code `KeyQ` types `a`.
+
+The same digit can come from two places, and the test keeps them apart: `Digit1` is in the top row and `Numpad1` is on the number pad. Left and right Shift, Ctrl, Alt and Meta are told apart in the same way.
+
+## Before you decide a key is broken
+
+- Close programs that use global shortcuts, which can take a key before the browser sees it.
+- On a laptop, try the key with and without `Fn`.
+- Test the key in a second program. If it fails everywhere, try another USB port or charge a wireless keyboard.
+
 ## Keyboard troubleshooting
 
 **Several keys at once do not all light.** Many keyboards can report only a few keys together. This is called ghosting.

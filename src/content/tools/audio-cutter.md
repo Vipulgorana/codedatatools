@@ -41,6 +41,18 @@ review:
   date: 2026-12-25
 ---
 
+## How large the WAV file is
+
+The part is written at 44.1 kHz with 16 bits per sample.
+
+| Length | Mono | Stereo |
+| --- | --- | --- |
+| 30 seconds | 2.6 MB | 5.3 MB |
+| 1 minute | 5.3 MB | 10.6 MB |
+| 5 minutes | 26.5 MB | 52.9 MB |
+
+A WAV file is larger than the MP3 it came from. If a site or phone needs another format, convert the WAV in an audio program.
+
 ## Audio troubleshooting
 
 **The file cannot be read.** Which formats work depends on the browser. MP3 and WAV work everywhere.

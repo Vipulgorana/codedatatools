@@ -46,6 +46,22 @@ review:
   date: 2026-12-25
 ---
 
+## Operators
+
+| Type | It does | Result in decimal |
+| --- | --- | --- |
+| `(0x10 + 2) * 3` | Parentheses first | 54 |
+| `7 / 2` | Divides and drops the remainder | 3 |
+| `17 % 5` | Remainder | 2 |
+| `0xF0 \| 0x0F` | OR: bits in either number | 255 |
+| `0xFF ^ 0x0F` | XOR: bits that differ | 240 |
+| `0x100 >> 4` | Shift right | 16 |
+| `~0` | NOT: flips every bit | -1 |
+
+## Where hex turns up
+
+Color values such as `#FF8800`, memory addresses, file signatures and permission masks are written in hex, because one hex digit stands for exactly four bits.
+
 ## Calculation troubleshooting
 
 **Order of operations.** Parentheses first, then multiply, divide and remainder, then add and subtract, then shifts, then AND, XOR and OR.
