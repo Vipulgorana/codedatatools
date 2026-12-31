@@ -7,8 +7,8 @@ highlights:
   items:
     - icon: error
       title: A bug
-      text: A tool gave a wrong result, showed a confusing error or stopped responding.
-      href: mailto:support@codedatatools.com?subject=Bug%20report
+      text: A tool gave a wrong result, showed a confusing error or stopped responding. The email opens with the questions we need answered.
+      href: mailto:support@codedatatools.com?subject=Bug%20report&body=Tool%3A%0D%0AOptions%20you%20changed%3A%0D%0ABrowser%20and%20version%3A%0D%0AOperating%20system%3A%0D%0A%0D%0AWhat%20you%20did%3A%0D%0A%0D%0AWhat%20you%20expected%3A%0D%0A%0D%0AWhat%20you%20got%20instead%20(copy%20the%20error%20message%20if%20there%20was%20one)%3A%0D%0A%0D%0APlease%20leave%20out%20passwords%2C%20tokens%20and%20customer%20data.
     - icon: code
       title: A new tool or a correction
       text: Tell us what you need the tool to do, or which page has the mistake.
@@ -21,7 +21,7 @@ highlights:
       title: Your personal data
       text: Ask for a copy of what we hold about you, or have it corrected or deleted.
       href: mailto:support@codedatatools.com?subject=Privacy%20request
-dateModified: 2026-12-23
+dateModified: 2026-12-31
 review:
   status: approved
   reviewer: Founder
