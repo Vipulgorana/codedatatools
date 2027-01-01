@@ -1375,3 +1375,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Context.** The homepage title still said "Free Online Developer Tools" and its description named only developer jobs, while the headline (ADR-128) and the tools cover PDF, images, spreadsheets and video too. Sites that list the address copy the title and description.
 **Decision.** The title is "Free PDF, Image, Excel and JSON Tools | CodeDataTools". The description is "Free online tools for PDF, images, Excel, CSV, JSON and code. No sign-up, and your files stay on your device." This replaces the parts of ADR-112 and ADR-128 that kept the old title.
 **Consequences.** The headline, addresses and structured data types do not change. "Developer Tools" stays in the title of `/tools`. Search engines may take days to show the new text.
+
+## ADR-130 Keep Wrangler at 4.176.0 for now — Accepted (agent, 2027-01-01)
+**Context.** Since the update to Wrangler 4.177.0, every CI run had between 9 and 39 browser tests fail on a request with `net::ERR_TOO_MANY_RETRIES` from the local test server, and some failed twice and stopped the run. Runs on 4.176.0 had none.
+**Decision.** Pin `wrangler` to 4.176.0, the version in use before. No test is skipped or changed.
+**Consequences.** Try a newer Wrangler on a branch and read the CI log for `ERR_TOO_MANY_RETRIES` before merging it. The update is a development tool only; no site code changes.
