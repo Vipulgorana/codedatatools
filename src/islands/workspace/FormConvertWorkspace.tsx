@@ -563,7 +563,6 @@ function Answer({
                 >
                   {shown}
                 </span>
-                {isHero && hero?.small && <span className="sr-only">{hero.small}</span>}
                 <button
                   type="button"
                   className={buttonClass('ghost', 'sm')}
@@ -574,9 +573,7 @@ function Answer({
                 </button>
               </dd>
               {isHero && hero?.small && (
-                <dd aria-hidden="true" className="text-xl text-on-surface-secondary">
-                  {hero.small}
-                </dd>
+                <dd className="text-xl text-on-surface-secondary">{hero.small}</dd>
               )}
               {isHero && hero?.sentence && (
                 <dd className="pt-xs text-body-md text-on-surface-secondary">{hero.sentence}</dd>

@@ -17,6 +17,7 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
   const config: FormConvertConfig = {
     toolName: name,
     resultHeading: 'What the expression means',
+    stacked: true,
     selectionField: 'expression',
     fields: [
       {

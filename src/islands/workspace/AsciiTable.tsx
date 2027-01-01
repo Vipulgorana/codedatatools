@@ -154,11 +154,11 @@ export function AsciiTable({ name }: { name: string; sample: string; slug: strin
                     type="button"
                     className="flex w-full cursor-pointer flex-col items-center rounded-sm border border-border py-0.5 text-on-surface hover:bg-surface-secondary aria-pressed:border-primary aria-pressed:bg-primary-container"
                     aria-pressed={r.code === detail.code}
-                    aria-label={`${r.char} ${r.code}, ${r.name}`}
                     onClick={() => setChosen(r.code)}
                   >
                     <b className="font-mono text-body-md">{r.char}</b>
                     <span className="text-label-sm text-on-surface-secondary">{r.code}</span>
+                    <span className="sr-only">, {r.name}</span>
                   </button>
                 </li>
               ))}
@@ -208,7 +208,7 @@ export function AsciiTable({ name }: { name: string; sample: string; slug: strin
               <button
                 type="button"
                 className={buttonClass('secondary', 'sm')}
-                aria-label={`Copy ${signCopy(detail).label}`}
+                aria-label={`Copy sign, ${signCopy(detail).label}`}
                 onClick={() => void copy('sign', signCopy(detail).text, signCopy(detail).label)}
               >
                 <Icon name={copied === 'sign' ? 'check_circle' : 'content_copy'} size={16} />
