@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { canvasBlob } from '../../lib/canvas-blob';
 import { engine } from '../../engines/mermaid-source';
 import { buttonClass } from '../../components/ui/variants';
-import { saveBlob } from '../../workspace/deliver';
+import { copyPicture, saveBlob } from '../../workspace/deliver';
 import { setInputSource } from '../../workspace/tool-use';
 import { Icon } from './Icon';
-import { BlobPreview, loadRasterImage } from './ImagePreview';
+import { loadRasterImage, SvgCanvas } from './ImagePreview';
 import { BarSelect } from './OptionsBar';
-import { Announcer, Message, WorkspaceFooter } from './parts';
+import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 
 const SAMPLES = {
   flowchart: {
@@ -37,6 +37,7 @@ const SAMPLES = {
 } as const;
 
 interface Drawing {
+  markup: string;
   svg: Blob;
   width: number;
   height: number;
@@ -67,6 +68,7 @@ async function draw(text: string, theme: 'default' | 'neutral' | 'dark'): Promis
   root.removeAttribute('style');
   const markup = new XMLSerializer().serializeToString(root);
   return {
+    markup,
     svg: new Blob([markup], { type: 'image/svg+xml' }),
     width: Math.ceil(width),
     height: Math.ceil(height),
@@ -83,6 +85,7 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
     let current = true;
     // Waits for a pause in typing.
     const timer = window.setTimeout(() => {
+      if (text.trim() === '') return setResult({});
       const checked = engine(text, undefined, { progress: () => undefined });
       if (!checked.ok) return setResult({ error: checked.diagnostics[0]?.message ?? '' });
       draw(text, theme).then(
@@ -103,33 +106,67 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
 
   const { drawing, error } = result;
 
-  async function png({ svg, width, height }: Drawing) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [large, setLarge] = useState(false);
+  useEffect(() => {
+    if (large) dialog.current?.showModal();
+  }, [large]);
+
+  async function picture({ svg, width, height }: Drawing): Promise<Blob> {
+    const image = await loadRasterImage(svg);
+    const scale = Math.min(2, 8000 / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('no canvas');
+    context.fillStyle = theme === 'dark' ? '#1f2020' : '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await canvasBlob(canvas);
+    if (!blob) throw new Error('no picture');
+    return blob;
+  }
+
+  async function png(made: Drawing) {
     try {
-      const image = await loadRasterImage(svg);
-      const scale = Math.min(2, 8000 / Math.max(width, height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      context.fillStyle = theme === 'dark' ? '#1f2020' : '#ffffff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await canvasBlob(canvas);
-      if (!blob) return;
-      saveBlob(blob, 'diagram.png');
+      saveBlob(await picture(made), 'diagram.png');
       setNote('Downloaded diagram.png.');
     } catch {
       setNote('Your browser could not make a PNG. Download the SVG instead.');
     }
   }
 
+  async function copy(made: Drawing) {
+    try {
+      await copyPicture(picture(made));
+      setNote('Copied the picture.');
+    } catch {
+      setNote('Your browser blocked copying the picture. Download the PNG instead.');
+    }
+  }
+
+  const canvas = (made: Drawing, enlarge?: ReactNode) => (
+    <SvgCanvas
+      markup={made.markup}
+      width={made.width}
+      height={made.height}
+      alt="Preview of the diagram"
+      initialBackdrop={theme === 'dark' ? 'black' : 'white'}
+      // A new theme brings its own ground.
+      key={theme === 'dark' ? 'dark' : 'light'}
+      extra={enlarge}
+    />
+  );
+
   return (
     <section
       aria-label={`${name} workspace`}
       className="flex flex-col gap-md"
       data-workspace
-      data-status={drawing ? 'success' : error ? 'invalid' : 'running'}
+      data-status={
+        drawing ? 'success' : error ? 'invalid' : text.trim() === '' ? 'empty' : 'running'
+      }
     >
       <div className="overflow-hidden rounded-md border border-border-strong bg-surface">
         <div className="flex flex-wrap items-center gap-sm border-b border-border bg-surface-secondary px-md py-sm">
@@ -154,6 +191,39 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
           >
             <Icon name="download" size={16} />
             Download SVG
+          </button>
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            disabled={!drawing}
+            onClick={() => drawing && void copy(drawing)}
+          >
+            <Icon name="content_copy" size={16} />
+            Copy picture
+          </button>
+          <button
+            type="button"
+            className={buttonClass('neutral', 'sm')}
+            onClick={() => {
+              setInputSource('sample');
+              setText(SAMPLES.flowchart.text);
+              setNote('');
+            }}
+          >
+            <Icon name="description" size={16} />
+            Sample
+          </button>
+          <button
+            type="button"
+            className={buttonClass('danger', 'sm')}
+            onClick={() => {
+              setText('');
+              setResult({});
+              setNote('');
+            }}
+          >
+            <Icon name="delete" size={16} />
+            Clear
           </button>
           <span className="flex-1" />
           <BarSelect
@@ -204,14 +274,43 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
                 <pre className="font-mono text-mono-sm whitespace-pre-wrap">{error}</pre>
               </Message>
             )}
-            {drawing && (
-              <div className="cdt-drawing flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-md">
-                <BlobPreview file={drawing.svg} alt="Preview of the diagram" />
+            {drawing ? (
+              <div className="cdt-drawing flex min-h-0 flex-1 flex-col gap-xs">
+                {canvas(
+                  drawing,
+                  <ToolbarButton
+                    icon="fullscreen"
+                    variant="secondary"
+                    onClick={() => setLarge(true)}
+                  >
+                    Enlarge
+                  </ToolbarButton>,
+                )}
               </div>
+            ) : (
+              !error &&
+              text.trim() === '' && (
+                <p className="text-body-sm text-on-surface-secondary">Your diagram shows here.</p>
+              )
             )}
           </div>
         </div>
       </div>
+      {large && drawing && (
+        <dialog
+          ref={dialog}
+          aria-label="Large view of the diagram"
+          className="m-auto flex h-[94dvh] w-[96vw] max-w-none flex-col gap-sm rounded-md border border-border-strong bg-surface p-md text-on-surface"
+          onClose={() => setLarge(false)}
+        >
+          <div className="flex justify-end">
+            <ToolbarButton icon="close" variant="secondary" onClick={() => dialog.current?.close()}>
+              Close
+            </ToolbarButton>
+          </div>
+          {canvas(drawing)}
+        </dialog>
+      )}
       {note && <p className="text-label-sm text-primary">{note}</p>}
       <Announcer message={note} />
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

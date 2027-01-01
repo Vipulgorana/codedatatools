@@ -8,7 +8,7 @@ showExampleSizes: false
 definition: "The tool draws your Markdown as a formatted page and hands it to the print function of your browser, where you save it as a PDF. Text stays selectable, and any script your device can show will print."
 steps:
   - "Paste your Markdown or open a .md file."
-  - "Check the preview."
+  - "Check the preview and choose A4 or US Letter."
   - "Select Save as PDF, then choose Save as PDF as the printer."
 examples:
   - title: "Headings and a list"

@@ -1358,6 +1358,8 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 
 **Consequences.** Data saved as JSON from these tools needs Copy all instead. CSV downloads from the two viewers put an apostrophe before a cell a spreadsheet would run as a formula. Supersedes the layouts these tools had under ADR-124 only; its other rules stay.
 
+**Follow-up, 2027-01-01.** Mermaid zoom, Enlarge, Copy picture, Sample and Clear, and the paper size of Markdown to PDF (an `@page` rule in a constructed style sheet, which the content policy allows; Safari keeps its own choice) were on the drawn screens and came after the first release. The phone title rule of the first release did not work, because `Button` dropped attributes on links; it does now.
+
 ## ADR-128 Help new visitors finish a job — Accepted (founder, 2027-01-01: "Appove all 5", after screens)
 **Context.** A review found the site strong for people who know which tool they need and weak for new visitors. On the live site "fix broken json" and "sign a document" found nothing, an error never named the tool that repairs it, the next tools were hidden in a menu, and on a phone the Compare button of JSON Diff left the screen at the second editor.
 **Decision.**

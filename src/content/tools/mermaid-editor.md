@@ -9,7 +9,7 @@ definition: "Mermaid turns a few lines of text into a diagram, so it can be kept
 steps:
   - "Type or paste Mermaid text, or pick an example."
   - "Fix anything the error message points to."
-  - "Download the PNG or SVG."
+  - "Download the PNG or SVG, or copy the picture. Enlarge shows it over the whole window."
 examples:
   - title: "A small flowchart"
     input: "flowchart LR\n  Idea --> Draft --> Publish"

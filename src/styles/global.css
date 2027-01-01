@@ -2291,10 +2291,6 @@ html:not(.js) [data-workspace-mount] {
 }
 
 /* Text beside its drawing, both in view on a laptop (ADR-127). */
-.cdt-drawing img {
-  max-width: 100%;
-  max-height: 100%;
-}
 @media (min-width: 1024px) {
   .cdt-two-panes {
     height: clamp(20rem, calc(100dvh - 17rem), 40rem);

@@ -6,6 +6,7 @@ import { DocCard, paneTextClass } from './DocCard';
 import { Icon } from './Icon';
 import { ChooseButton } from './ImageInput';
 import { MarkdownPreview } from './MarkdownPreview';
+import { BarSelect } from './OptionsBar';
 import { Message, WorkspaceFooter } from './parts';
 
 const SAMPLE =
@@ -17,6 +18,17 @@ export function MarkdownToPdf({ name }: { name: string; sample: string; slug: st
   const source = useDeferredValue(text);
   const result = useMemo(() => engine(source, {}, { progress: () => undefined }), [source]);
   const data = result.ok ? (result.data as MarkdownData) : undefined;
+
+  const [paper, setPaper] = useState<'A4' | 'letter'>('A4');
+  // The page size of the printout. A constructed sheet is allowed by the Content Security Policy.
+  useEffect(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`@page { size: ${paper} }`);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    return () => {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet);
+    };
+  }, [paper]);
 
   // The print rules in global.css apply only while this tool is open.
   useEffect(() => {
@@ -65,6 +77,15 @@ export function MarkdownToPdf({ name }: { name: string; sample: string; slug: st
             >
               Clear
             </button>
+            <span className="flex-1" />
+            <BarSelect
+              label="Paper"
+              value={paper}
+              onChange={(value) => setPaper(value as typeof paper)}
+            >
+              <option value="A4">A4</option>
+              <option value="letter">US Letter</option>
+            </BarSelect>
           </>
         }
         leftTitle="Markdown"
