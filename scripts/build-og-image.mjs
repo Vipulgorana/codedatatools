@@ -358,6 +358,12 @@ const GUIDE_CAPTURES = {
     run: 'Format JSON',
     result: 'Formatted JSON',
   },
+  'csv-to-excel-converters-compared': {
+    tool: 'csv-to-excel',
+    input: 'sku,ean_barcode,upc_barcode,zip,price\n00417,8901234567894,036000291452,01234,12.50',
+    selector: '[data-workspace]',
+    narrow: true,
+  },
   'check-file-not-uploaded': {
     tool: 'image-compressor',
     files: ['public/examples/compress-original.webp'],

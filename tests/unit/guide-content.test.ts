@@ -1037,6 +1037,17 @@ describe('csv-excel-leading-zeros', () => {
   });
 });
 
+describe('csv-to-excel-converters-compared', () => {
+  it('is right about what our converter does with the test file', async () => {
+    const body = await guide('csv-to-excel-converters-compared');
+    const csv = /```csv\n([\s\S]*?)\n```/.exec(body)?.[1] ?? '';
+    const sheet = toExcel(`${csv}\n`, undefined, ctx);
+    const kept = sheet.diagnostics.find((d) => d.code === 'XLSX_KEPT_AS_TEXT');
+    // Every column but the quantity and the price.
+    expect(kept?.message).toMatch(/^7 values/);
+  });
+});
+
 describe('markdown-line-breaks', () => {
   const html = (text: string) => renderMarkdown(text, undefined, ctx).output ?? '';
 
