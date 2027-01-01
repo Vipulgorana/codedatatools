@@ -246,7 +246,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       });
   }
 
-  function runCompare(used: Record<string, OptionValue> = options) {
+  function runCompare(used: Record<string, OptionValue> = options, keepEditors = false) {
     window.clearTimeout(timerRef.current);
     setAutoPaused(false);
     const leftText = leftRef.current?.getText() ?? '';
@@ -322,7 +322,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           }),
         );
         setStatus('success');
-        setEditing(false);
+        if (!keepEditors) setEditing(false);
         comparedRef.current = { payload, options: used };
         if (exportAs === 'patch') makePatch();
       });
@@ -349,10 +349,11 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     window.clearTimeout(timerRef.current);
     if (isTyping || typeof DEFAULTS[id] === 'string')
       timerRef.current = window.setTimeout(
-        () => runCompare(next),
+        () => runCompare(next, isPhone),
         isTyping ? limits.debounceMs : 0,
       );
-    else runCompare(next);
+    // On a phone the open settings sheet must not give way to the result.
+    else runCompare(next, isPhone);
   }
 
   function swapSides() {
@@ -658,7 +659,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               onReset={() => {
                 setOptions(DEFAULTS);
                 rememberOptions(diffTool.id, OPTIONS, DEFAULTS);
-                if (status === 'success') runCompare(DEFAULTS);
+                if (status === 'success') runCompare(DEFAULTS, true);
               }}
             >
               <div className="flex justify-between border-b border-border px-md py-sm">
