@@ -620,7 +620,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             className={`${buttonClass('secondary', 'sm')} ml-auto ${resultOnly ? 'max-sm:hidden' : ''}`}
             onClick={swapSides}
           >
-            <Icon name="swap_horiz" size={16} />
+            <Icon name="swap_horiz" size={16} className="max-sm:hidden" />
             Swap sides
           </button>
           <button

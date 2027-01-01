@@ -47,7 +47,8 @@ export function NextSteps({
         <button
           key={target.slug}
           type="button"
-          className={buttonClass('secondary', 'sm')}
+          className={buttonClass('neutral', 'sm')}
+          data-accent
           title={`Open in ${target.name}`}
           onClick={() => onOpen(target)}
         >
@@ -57,6 +58,7 @@ export function NextSteps({
       {targets.length > shown.length && (
         <Disclosure
           variant="ghost"
+          className="text-primary [&>summary]:text-primary"
           panelClassName="right-0 bottom-full flex max-h-80 w-56 flex-col items-stretch overflow-y-auto p-xs max-lg:right-auto max-lg:left-0"
           label="More tools"
         >
