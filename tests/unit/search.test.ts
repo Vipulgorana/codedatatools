@@ -8,6 +8,7 @@ import {
   type SearchRecord,
 } from '../../src/lib/search';
 import { buildSearchIndex } from '../../src/search/index-data';
+import { COMMON_JOBS, TASKS } from '../../src/search/tasks';
 import { fixtureRegistry } from '../../src/dev/fixture-registry';
 import { registry } from '../../src/registry';
 import { PUBLISHED_COUNT, TOOL_COUNT } from '../support/catalogue';
@@ -207,5 +208,32 @@ describe('search index payload', () => {
     const idx = buildSearchIndex(fixtureRegistry());
     const hits = search(prepare(idx.tools), 'compress json');
     expect(hits[0]?.record.id).toBe('json-minifier');
+  });
+});
+
+describe('everyday words for a job (ADR-127)', () => {
+  const index = buildSearchIndex(registry);
+  const prepared = prepare(index.tools);
+  const first = (query: string) => search(prepared, query).map((h) => h.record.id);
+
+  it.each([
+    ['fix broken json', 'json-repair'],
+    ['broken json', 'json-repair'],
+    ['my json has an error', 'json-repair'],
+    ['photo under 50kb', 'image-compressor'],
+    ['sign a document', 'sign-pdf'],
+  ])('“%s” finds %s first', (query, id) => {
+    expect(first(query)[0]).toBe(id);
+  });
+
+  it('does not put the other direction of a conversion first', () => {
+    expect(first('excel to json')[0]).not.toBe('json-to-excel');
+    expect(first('json to excel')[0]).toBe('json-to-excel');
+  });
+
+  it('names only published tools in tasks and common jobs', () => {
+    const ids = new Set(index.tools.map((t) => t.id));
+    for (const id of [...TASKS.flatMap((t) => t.tools), ...COMMON_JOBS.map((j) => j.tool)])
+      expect(ids, id).toContain(id);
   });
 });

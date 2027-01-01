@@ -536,6 +536,50 @@
   .cdt-compare-bar > :has(select) {
     grid-column: 1 / -1;
   }
+  /* JSON Diff: Swap, Sample and Reset share one row. */
+  .cdt-compare-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Original and Changed, above the one editor that a phone shows (ADR-127). */
+.cdt-side-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--cdt-surface-muted);
+}
+.cdt-side-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--cdt-on-surface-secondary);
+  cursor: pointer;
+}
+.cdt-side-tabs button[aria-pressed='true'] {
+  border-color: var(--cdt-border-strong);
+  background-color: var(--cdt-surface);
+  color: var(--cdt-on-surface);
+}
+.cdt-side-tabs button > span[aria-hidden] {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.cdt-side-tabs button > span[data-done] {
+  border-color: var(--cdt-success-fg);
+  color: var(--cdt-success-fg);
 }
 
 /* ---------- Settings sheet on phones ---------- */
@@ -1880,6 +1924,10 @@ html.js .cdt-mobile-nav:not([data-open]) {
 }
 .cdt-option[aria-selected='true'] span {
   color: inherit;
+}
+.cdt-option-chip {
+  border: 1px solid var(--cdt-border-strong);
+  justify-content: center;
 }
 .cdt-mark {
   background: transparent;

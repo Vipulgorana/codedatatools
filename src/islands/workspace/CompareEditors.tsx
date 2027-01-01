@@ -29,6 +29,8 @@ export interface CompareEditorsProps {
   onUpload: (target: 'left' | 'right', file: File | undefined) => void;
   onChange: (info: { length: number; loaded: boolean }) => void;
   onSubmit: () => void;
+  /** Shows one side at a time, as tabs above say which one (ADR-127). */
+  only?: 'left' | 'right' | undefined;
   /** Out of view, but still holding text and undo history. */
   hidden?: boolean;
   /** Marks the line of an error. */
@@ -82,11 +84,13 @@ export function CompareEditors(props: CompareEditorsProps) {
         {blocked && 'The browser blocked the clipboard. Press Ctrl/⌘+V in the editor instead.'}
       </p>
       <div
-        className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
+        className={`@container flex min-w-0 flex-col rounded-md border border-border bg-editor ${props.only === 'right' ? 'hidden' : ''}`}
         data-panel="left"
       >
         <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-          <span className="mr-auto text-label-md text-on-surface">{leftLabel}</span>
+          <span className={props.only ? 'sr-only' : 'mr-auto text-label-md text-on-surface'}>
+            {leftLabel}
+          </span>
           <input
             ref={leftFileRef}
             type="file"
@@ -123,11 +127,13 @@ export function CompareEditors(props: CompareEditorsProps) {
       </div>
 
       <div
-        className="@container flex min-w-0 flex-col rounded-md border border-border bg-editor"
+        className={`@container flex min-w-0 flex-col rounded-md border border-border bg-editor ${props.only === 'left' ? 'hidden' : ''}`}
         data-panel="right"
       >
         <div className="flex flex-wrap items-center gap-xs rounded-t-md border-b border-border bg-surface-secondary px-sm py-xs">
-          <span className="mr-auto text-label-md text-on-surface">{rightLabel}</span>
+          <span className={props.only ? 'sr-only' : 'mr-auto text-label-md text-on-surface'}>
+            {rightLabel}
+          </span>
           <input
             ref={rightFileRef}
             type="file"

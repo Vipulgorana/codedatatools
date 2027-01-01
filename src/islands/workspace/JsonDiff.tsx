@@ -182,6 +182,9 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   const rowsRef = useRef<DiffRowsHandle>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const isPhone = useMediaQuery('(max-width: 639px)');
+  /** A phone shows one of the two texts at a time. */
+  const [side, setSide] = useState<'left' | 'right'>('left');
+  const [filled, setFilled] = useState({ left: false, right: false });
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const runner = useMemo(
@@ -201,6 +204,16 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   );
 
   useEffect(() => () => runner.dispose(), [runner]);
+
+  /** Returns which side has text, and moves on to the empty side after a text arrives at once. */
+  function noteTexts(arrivedAtOnce: boolean) {
+    const now = {
+      left: Boolean(leftRef.current?.getText().trim()),
+      right: Boolean(rightRef.current?.getText().trim()),
+    };
+    setFilled((before) => (before.left === now.left && before.right === now.right ? before : now));
+    if (arrivedAtOnce && now.left && !filled.left && !now.right) setSide('right');
+  }
 
   function clearResult() {
     setEntries([]);
@@ -250,6 +263,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       clearResult();
       setDiagnostics([]);
       setErrorMsg('Provide JSON in both Left and Right editors before comparing.');
+      setSide(leftText.trim() ? 'right' : 'left');
       return;
     }
     const totalBytes = utf8ByteLength(leftText) + utf8ByteLength(rightText);
@@ -285,6 +299,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         const res = outcome.result;
         setDiagnostics(res.diagnostics);
         if (!res.ok || !res.output) {
+          setSide(res.diagnostics[0]?.message.startsWith('Right') ? 'right' : 'left');
           setStatus('invalid');
           clearResult();
           setErrorMsg(res.diagnostics[0]?.message ?? 'Invalid JSON input.');
@@ -512,12 +527,34 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     );
   }
 
-  function edit(side: 'left' | 'right') {
+  function edit(which: 'left' | 'right') {
     // Shows the editor at once, so that it has the focus before the next key press.
-    flushSync(() => setEditing(true));
-    (side === 'left' ? leftRef : rightRef).current?.focus();
+    flushSync(() => {
+      setEditing(true);
+      setSide(which);
+    });
+    (which === 'left' ? leftRef : rightRef).current?.focus();
   }
 
+  const autoToggle = (
+    <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
+      <input
+        type="checkbox"
+        className="cdt-switch"
+        checked={auto}
+        onChange={(e) => {
+          setAuto(e.target.checked);
+          if (!e.target.checked) setAutoPaused(false);
+          try {
+            localStorage.setItem(AUTO_KEY, String(e.target.checked));
+          } catch {
+            /* ignore storage restrictions */
+          }
+        }}
+      />
+      <span>Compare as you type</span>
+    </label>
+  );
   const optionProps = {
     options: OPTIONS.filter((o) => o.id !== 'listField' || options['listMode'] === 'field'),
     values: options,
@@ -528,6 +565,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
     ...(options['listMode'] === 'position' ? [] : ['list order']),
   ];
   const showEditors = editing || auto || !summary;
+  /** On a phone the differences take the place of everything but the Compare button. */
+  const resultOnly = isPhone && !showEditors;
   const firstError = errorMsg ? diagnostics.find((d) => d.severity === 'error') : undefined;
   const errorSide = firstError?.message.startsWith('Right') ? 'right' : 'left';
   const warnings = diagnostics.filter((d) => d.severity !== 'error');
@@ -546,11 +585,11 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         <div
           role="group"
           aria-label="Comparison controls"
-          className="cdt-compare-bar flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
+          className="cdt-compare-bar cdt-compare-three flex flex-wrap items-center gap-sm rounded-md border border-border bg-surface-secondary p-sm"
         >
           <button
             type="button"
-            className={buttonClass('primary', 'md')}
+            className={`${buttonClass('primary', 'md')} ${isPhone && !(filled.left && filled.right) ? 'opacity-60' : ''}`}
             title="Ctrl or ⌘ + Enter"
             onClick={() => {
               if (status === 'processing') return;
@@ -575,26 +614,10 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               Cancel
             </button>
           )}
-          <label className="inline-flex min-h-control cursor-pointer items-center gap-sm rounded-base border border-border-input bg-surface px-md text-label-md text-on-surface select-none">
-            <input
-              type="checkbox"
-              className="cdt-switch"
-              checked={auto}
-              onChange={(e) => {
-                setAuto(e.target.checked);
-                if (!e.target.checked) setAutoPaused(false);
-                try {
-                  localStorage.setItem(AUTO_KEY, String(e.target.checked));
-                } catch {
-                  /* ignore storage restrictions */
-                }
-              }}
-            />
-            <span>Compare as you type</span>
-          </label>
+          {!isPhone && autoToggle}
           <button
             type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            className={`${buttonClass('secondary', 'sm')} ml-auto ${resultOnly ? 'max-sm:hidden' : ''}`}
             onClick={swapSides}
           >
             <Icon name="swap_horiz" size={16} />
@@ -602,7 +625,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           </button>
           <button
             type="button"
-            className={buttonClass('neutral', 'sm')}
+            className={`${buttonClass('neutral', 'sm')} ${resultOnly ? 'max-sm:hidden' : ''}`}
             data-accent
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);
@@ -612,6 +635,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
             Sample
           </button>
           <ResetButton
+            className={resultOnly ? 'max-sm:hidden' : undefined}
             onClick={() => {
               runner.cancel();
               clearResult();
@@ -619,6 +643,8 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               setErrorMsg(null);
               setStatus('empty');
               setAutoPaused(false);
+              setSide('left');
+              setFilled({ left: false, right: false });
               setSession((s) => s + 1);
               focusMainAction();
             }}
@@ -626,14 +652,20 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
         </div>
 
         {isPhone ? (
-          <SettingsSheet
-            {...optionProps}
-            onReset={() => {
-              setOptions(DEFAULTS);
-              rememberOptions(diffTool.id, OPTIONS, DEFAULTS);
-              if (status === 'success') runCompare(DEFAULTS);
-            }}
-          />
+          <div className={resultOnly ? 'max-sm:hidden' : undefined}>
+            <SettingsSheet
+              {...optionProps}
+              onReset={() => {
+                setOptions(DEFAULTS);
+                rememberOptions(diffTool.id, OPTIONS, DEFAULTS);
+                if (status === 'success') runCompare(DEFAULTS);
+              }}
+            >
+              <div className="flex justify-between border-b border-border px-md py-sm">
+                {autoToggle}
+              </div>
+            </SettingsSheet>
+          </div>
         ) : (
           <OptionsBar {...optionProps} />
         )}
@@ -686,6 +718,29 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
               .join(' ')}
           </Message>
         )}
+        {isPhone && showEditors && (
+          <div role="group" aria-label="Text shown" className="cdt-side-tabs">
+            {(['left', 'right'] as const).map((which, i) => (
+              <button
+                key={which}
+                type="button"
+                aria-pressed={side === which}
+                onClick={() => setSide(which)}
+              >
+                <span aria-hidden="true" data-done={filled[which] || undefined}>
+                  {filled[which] ? '✓' : i + 1}
+                </span>
+                {which === 'left' ? 'Original' : 'Changed'}
+                <span className="sr-only">{filled[which] ? ', added' : ', empty'}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {isPhone && showEditors && side === 'right' && filled.left && !filled.right && (
+          <p className="bg-primary-container px-md py-sm text-label-lg text-on-primary-container">
+            Now add the changed version.
+          </p>
+        )}
         <CompareEditors
           hidden={!showEditors}
           leftRef={leftRef}
@@ -705,7 +760,11 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           highlightMaxChars={limits.highlightMaxChars}
           onToggleWrap={() => setWrap((w) => !w)}
           onUpload={(target, file) => void handleFileUpload(target, file)}
-          onChange={(info) => scheduleIfAuto(info.loaded)}
+          only={isPhone ? side : undefined}
+          onChange={(info) => {
+            noteTexts(info.loaded);
+            scheduleIfAuto(info.loaded);
+          }}
           onSubmit={() => runCompare()}
           leftErrorOffset={firstError && errorSide === 'left' ? firstError.offset : undefined}
           rightErrorOffset={firstError && errorSide === 'right' ? firstError.offset : undefined}

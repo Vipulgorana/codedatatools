@@ -24,6 +24,8 @@ export interface SearchRecord {
   categories: readonly string[];
   /** Left out unless true. Featured tools win a tie, so "json" lists the main JSON tools first. */
   featured?: boolean;
+  /** Everyday words for the job, each with the tool's place among those that do it (ADR-127). */
+  tasks?: readonly { phrase: string; place: number }[];
 }
 
 export interface SearchHit<T extends SearchRecord = SearchRecord> {
@@ -187,6 +189,28 @@ function scoreLoose<T extends SearchRecord>(
   return best;
 }
 
+/** A job in everyday words. It ranks below every match of the name and above a category match. */
+function scoreTask<T extends SearchRecord>(
+  p: Prepared<T>,
+  qs: readonly string[],
+): SearchHit<T> | null {
+  // "a" and "50kb" are left out; two words at least, or "json" would count as a job.
+  const kept = qs.filter((t) => !FILLER.has(t) && !AMOUNT.test(t));
+  const asked = kept.length >= 2 ? kept : qs;
+  if (asked.length < 2) return null;
+  const places = (p.record.tasks ?? [])
+    .filter((task) => allPrefix(asked, words(task.phrase)))
+    .map((task) => task.place);
+  return places.length ? { record: p.record, score: 65 - Math.min(...places) } : null;
+}
+
+/** "Excel to JSON" asks for one direction; a name with the other one goes last. */
+function isBackwards(name: string, query: string): boolean {
+  const asked = /(?:^| )([a-z0-9]+) to ([a-z0-9]+)(?: |$)/.exec(query);
+  const [, from, to] = asked ?? [];
+  return from !== to && from !== undefined && ` ${name} `.includes(` ${to} to ${from} `);
+}
+
 export function search<T extends SearchRecord>(
   prepared: readonly Prepared<T>[],
   query: string,
@@ -197,7 +221,13 @@ export function search<T extends SearchRecord>(
   const collect = (score: (p: Prepared<T>) => SearchHit<T> | null | undefined) =>
     prepared.flatMap((p) => score(p) ?? []);
 
-  let hits = collect((p) => scoreOne(p, all.join(' '), all));
+  const whole = all.join(' ');
+  let hits = collect((p) => {
+    const named = scoreOne(p, whole, all);
+    const task = scoreTask(p, all);
+    const hit = task && task.score > (named?.score ?? 0) ? task : named;
+    return hit && isBackwards(p.name, whole) ? { ...hit, score: 1 } : hit;
+  });
   const kept = all.filter((t) => !FILLER.has(t) && !AMOUNT.test(t));
   if (hits.length === 0 && kept.length > 0 && kept.length < all.length)
     hits = collect((p) => scoreOne(p, kept.join(' '), kept));

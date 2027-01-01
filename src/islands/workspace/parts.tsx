@@ -66,9 +66,13 @@ export function ToolbarButton(props: {
 }
 
 /** Starts over with an empty workspace, at the end of its action bar. */
-export function ResetButton({ onClick }: { onClick: () => void }) {
+export function ResetButton(props: { onClick: () => void; className?: string | undefined }) {
   return (
-    <button type="button" className={`${buttonClass('ghost', 'sm')} ml-auto`} onClick={onClick}>
+    <button
+      type="button"
+      className={`${buttonClass('ghost', 'sm')} ml-auto ${props.className ?? ''}`}
+      onClick={props.onClick}
+    >
       <Icon name="restart_alt" size={16} />
       Reset
     </button>
