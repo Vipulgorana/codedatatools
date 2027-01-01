@@ -16,6 +16,7 @@ import {
 } from '../../engines/pdf-images';
 import { plainJpeg } from '../../engines/pdf-images/jpeg';
 import imagesToPdf from '../../registry/tools/images-to-pdf';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { asFile, type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
@@ -30,7 +31,6 @@ import {
   ImageProblem,
   readImage,
   sampleImage,
-  saveBlob,
   type ReadImage,
 } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';

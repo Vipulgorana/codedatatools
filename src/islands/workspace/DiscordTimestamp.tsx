@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { buttonClass, fieldClass } from '../../components/ui/variants';
 import { engine, localInput, type DiscordData } from '../../engines/discord-timestamp';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { Announcer, Message, WorkspaceFooter } from './parts';
 import { TimeZoneField } from './TimeZoneField';
@@ -38,7 +39,7 @@ export function DiscordTimestamp({ name }: { name: string; sample: string; slug:
 
   const copy = async (code: string) => {
     try {
-      await navigator.clipboard.writeText(code);
+      await copyToClipboard(code);
       setCopied(code);
       setNote(`Copied ${code}`);
     } catch {

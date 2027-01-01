@@ -3,13 +3,17 @@ title: 'Why a JavaScript date is one day off'
 description: new Date('2026-03-05') shows March 4 in New York and toISOString() loses a day in Berlin. See which strings are read as UTC and how to keep the day.
 topic: time
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [unix-timestamp-converter, time-zone-converter]
+relatedToolIds:
+  - unix-timestamp-converter
+  - time-zone-converter
+  - age-calculator
+  - date-calculator
 ---
 
 `new Date('2026-03-05')` means midnight in UTC, not midnight where you are. In New York that is still the evening of March 4, so the page shows the day before. In Berlin or Mumbai the same line looks correct, which is why the bug often comes from a user on another continent.

@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['url-decoder', 'base64-encoder', 'json-escape'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

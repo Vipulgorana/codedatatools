@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '../e2e/fixtures';
 
@@ -34,19 +33,16 @@ test('subnet-calculator: IPv4, IPv6, dividing, copy, download, errors, 320 px an
   await address.fill('2001:db8:abcd:12::1/48');
   await expect(row('expanded')).toHaveText('2001:0db8:abcd:0000:0000:0000:0000:0000');
   await expect(row('broadcast')).toHaveCount(0);
-  const waiting = page.waitForEvent('download');
-  await ws.getByRole('button', { name: 'Download JSON' }).click();
-  const file = await (await waiting).path();
-  expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({
-    version: 6,
-    details: { '/64 networks inside': '65,536' },
-    networks: [
-      '2001:db8:abcd::/50',
-      '2001:db8:abcd:4000::/50',
-      '2001:db8:abcd:8000::/50',
-      '2001:db8:abcd:c000::/50',
-    ],
-  });
+  // The JSON download went when the answer became the main thing on the page (ADR-127).
+  await expect(ws.getByRole('button', { name: 'Download JSON' })).toHaveCount(0);
+  for (const text of [
+    '65,536',
+    '2001:db8:abcd::/50',
+    '2001:db8:abcd:4000::/50',
+    '2001:db8:abcd:8000::/50',
+    '2001:db8:abcd:c000::/50',
+  ])
+    await expect(ws).toContainText(text);
 
   await page.setViewportSize({ width: 320, height: 700 });
   expect(

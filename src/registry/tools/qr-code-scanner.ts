@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['qr-code-generator', 'barcode-generator', 'url-decoder'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 2_000_0000,

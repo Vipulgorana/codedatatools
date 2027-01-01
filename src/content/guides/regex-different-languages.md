@@ -3,7 +3,7 @@ title: 'Why a regex works in one language but not another'
 description: The same patterns tested in JavaScript, Python, Go, PHP and Java, which parts differ, and how one short pattern can freeze a server.
 topic: text
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

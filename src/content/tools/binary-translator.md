@@ -68,6 +68,26 @@ Puzzles, geocaches and school exercises write binary in all sorts of ways. Space
 
 Groups of 7 digits are read as 7-bit ASCII, which older material often uses. Groups of 4 are refused, because they could be halves of a byte or shortened numbers.
 
+## Capital letters in binary
+
+| Letter | Code | Letter | Code |
+| --- | --- | --- | --- |
+| A | `01000001` | N | `01001110` |
+| B | `01000010` | O | `01001111` |
+| C | `01000011` | P | `01010000` |
+| D | `01000100` | Q | `01010001` |
+| E | `01000101` | R | `01010010` |
+| F | `01000110` | S | `01010011` |
+| G | `01000111` | T | `01010100` |
+| H | `01001000` | U | `01010101` |
+| I | `01001001` | V | `01010110` |
+| J | `01001010` | W | `01010111` |
+| K | `01001011` | X | `01011000` |
+| L | `01001100` | Y | `01011001` |
+| M | `01001101` | Z | `01011010` |
+
+A small letter has the same code as its capital except for the third digit from the left: `A` is `01000001` and `a` is `01100001`. A space is `00100000`.
+
 ## Binary translation troubleshooting
 
 **A group has the wrong length.** A digit probably got lost when copying. The message points to the first incomplete group.

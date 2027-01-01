@@ -2,11 +2,11 @@
 title: Privacy Policy
 description: 'What CodeDataTools does with your data: tools run in your browser, Cloudflare hosts the site, and you can turn Google Analytics off.'
 lead: The tools on this site run in your browser, and the text and files you use with them are not uploaded to our servers. Cloudflare, which hosts the site, does see some technical information when you visit, such as your IP address and the page you asked for. We use Google Analytics to count visits, and you can turn it off.
-dateModified: 2026-12-25
+dateModified: 2026-12-31
 review:
   status: approved
   reviewer: Founder
-  date: 2026-12-24
+  date: 2026-12-31
 ---
 
 ## <span id="what-you-put-in-a-tool"></span>What you put into a tool
@@ -20,7 +20,7 @@ Tools read your clipboard only when you use a paste command and write to it only
 We can't recover your input or output for you, because the site doesn't save either. Other software might, though:
 
 - Browser extensions that have access to this site can read what is on the page.
-- While [Google Analytics](#google-analytics) is on, Google's script runs in the page. We set it up to report page visits, not what you type, but a script in a page is technically able to read it.
+- While [Google Analytics](#google-analytics) is on, Google's script runs in the page. We set it up to report page visits and which tools gave a result, not what you type, but a script in a page is technically able to read it.
 - Copied text can stay on the clipboard, in clipboard history, or on other devices that share your clipboard.
 - Downloaded files stay on your device until you delete them.
 - Your browser or operating system may keep page data in memory or on disk, for example to restore a tab.
@@ -88,7 +88,7 @@ Cloudflare's network is worldwide, so your request may be handled outside your c
 
 ## Google Analytics
 
-We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to see which pages people visit and how they find the site.
+We use [Google Analytics](https://marketingplatform.google.com/about/analytics/) to see which pages people visit, how they find the site and which tools give them a result.
 
 **You can turn it off with "Privacy choices" at the bottom of the page.** Select **Decline** there, and analytics stops at once and its cookies are deleted from your browser. If your browser sends a [Global Privacy Control](https://globalprivacycontrol.org/) signal, analytics is off from the start.
 
@@ -98,6 +98,7 @@ While analytics is on, Google receives:
 
 - the address and title of the page you are on, and the page or website you came from;
 - when you visit and roughly how long you stay;
+- the name of a tool when it has given you a result, for example when you copy or download it. What you put in and what came out are not sent;
 - your browser, operating system, device type, screen size and language;
 - your IP address, which Google uses to work out your approximate location. Google says that Analytics [does not log or store IP addresses](https://support.google.com/analytics/answer/12017362) of visitors in the EU, Switzerland and the UK.
 

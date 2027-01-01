@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['round-image-corners', 'image-resizer', 'watermark-image', 'collage-maker'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-27',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

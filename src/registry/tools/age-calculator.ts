@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['date-calculator', 'unix-timestamp-converter', 'time-zone-converter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 65536,

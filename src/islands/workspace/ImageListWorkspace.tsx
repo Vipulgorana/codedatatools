@@ -5,10 +5,11 @@ import { formatFileSize, uniqueNames } from '../../engines/image-output';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { saveBlob } from '../../workspace/deliver';
 import { useMediaQuery, useRoomy, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
-import { ImageProblem, readImage, sampleImage, saveBlob } from './imageCanvas';
+import { ImageProblem, readImage, sampleImage } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
 import {
@@ -308,54 +309,52 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
               <DropHint several={!single} />
             ) : (
               <>
+                {/* Short chips in a row leave the height to the result (ADR-127). */}
                 {!single && (
-                  <ol
-                    aria-label="Images"
-                    className="flex max-h-36 flex-col lg:max-h-28 divide-y divide-border overflow-y-auto border-b border-border"
-                  >
-                    {images.map((item, index) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center gap-sm px-md py-xs max-sm:py-0"
-                        data-image-row
+                  <div className="flex max-h-36 flex-wrap items-center gap-sm overflow-y-auto border-b border-border p-sm lg:max-h-28">
+                    <ol aria-label="Images" className="contents">
+                      {images.map((item, index) => (
+                        <li
+                          key={item.id}
+                          className="flex max-w-full items-center gap-xs rounded-base border border-border-input bg-surface pl-sm"
+                          data-image-row
+                        >
+                          <span className="font-mono text-mono-sm">{index + 1}.</span>
+                          <span className="max-w-40 truncate text-body-sm" title={item.name}>
+                            {item.name}
+                          </span>
+                          <RowButton
+                            label={`Move ${item.name} earlier`}
+                            icon="arrow_back"
+                            isOff={index === 0}
+                            onClick={() => move(index, -1)}
+                          />
+                          <RowButton
+                            label={`Move ${item.name} later`}
+                            icon="arrow_forward"
+                            isOff={index === images.length - 1}
+                            onClick={() => move(index, 1)}
+                          />
+                          <RowButton
+                            label={`Remove ${item.name}`}
+                            icon="close"
+                            onClick={() => remove(item.id)}
+                          />
+                        </li>
+                      ))}
+                    </ol>
+                    {/* On a phone nothing can be dropped, and Add images stays at the top. */}
+                    {images.length < config.maxFiles && (
+                      <button
+                        type="button"
+                        className="cdt-add-more max-sm:hidden"
+                        onClick={() => choose.current?.click()}
+                        data-add-more
                       >
-                        <span className="font-mono text-mono-sm">{index + 1}.</span>
-                        <span className="min-w-0 flex-1 truncate text-body-sm" title={item.name}>
-                          {item.name}
-                        </span>
-                        <RowButton
-                          label={`Move ${item.name} earlier`}
-                          icon="arrow_back"
-                          isOff={index === 0}
-                          onClick={() => move(index, -1)}
-                        />
-                        <RowButton
-                          label={`Move ${item.name} later`}
-                          icon="arrow_forward"
-                          isOff={index === images.length - 1}
-                          onClick={() => move(index, 1)}
-                        />
-                        <RowButton
-                          label={`Remove ${item.name}`}
-                          icon="close"
-                          onClick={() => remove(item.id)}
-                        />
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {/* On a phone nothing can be dropped, and Add images stays at the top. */}
-                {!single && images.length < config.maxFiles && (
-                  <div className="border-b border-border p-sm max-sm:hidden">
-                    <button
-                      type="button"
-                      className="cdt-add-more"
-                      onClick={() => choose.current?.click()}
-                      data-add-more
-                    >
-                      <Icon name="upload" size={18} />
-                      Drop more images here, or click to add
-                    </button>
+                        <Icon name="upload" size={18} />
+                        Add more
+                      </button>
+                    )}
                   </div>
                 )}
                 {!enough && (
@@ -372,7 +371,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                           ` ${formatFileSize(made.files[0]?.file.size ?? 0)}.`}
                       </p>
                     ))}
-                    <div className="flex max-h-[60vh] justify-center lg:max-h-[max(11rem,calc(100dvh-32.5rem))] rounded-sm border border-border-input bg-image-checker p-sm">
+                    <div className="cdt-made flex justify-center rounded-sm border border-border-input bg-image-checker p-sm">
                       <BlobPreview file={made.preview} alt="Preview of the result" />
                     </div>
                   </div>

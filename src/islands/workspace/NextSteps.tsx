@@ -1,4 +1,4 @@
-/** The next tools for a result, in sight under it; the menu "More" has them too (ADR-127). */
+/** The next tools for a result, in sight under it; the menu "More" has them too (ADR-128). */
 import { buttonClass } from '../../components/ui/variants';
 import type { OpenTarget } from '../../workspace/handover';
 import { Disclosure } from './parts';

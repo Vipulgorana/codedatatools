@@ -47,7 +47,7 @@ faq:
     answer: You're asked for the password when you add it. The merged PDF has none, so set a new one with Protect PDF if you need it.
   - question: Is a signed PDF still signed after merging?
     answer: No. A digital signature covers one exact file, and any change breaks it. Keep the signed original and send it as a file of its own.
-relatedGuideIds: []
+relatedGuideIds: [pdf-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

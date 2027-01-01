@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['json-viewer', 'json-formatter', 'svg-viewer', 'gif-maker'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-26',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 10_000_000,

@@ -3,7 +3,7 @@ title: 'JSON vs YAML: differences and when to use each'
 description: Compare JSON and YAML with the same data in both, see which values YAML reads differently than you expect, and decide which format fits your file.
 topic: data
 datePublished: 2026-12-23
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

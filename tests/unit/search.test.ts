@@ -211,7 +211,7 @@ describe('search index payload', () => {
   });
 });
 
-describe('everyday words for a job (ADR-127)', () => {
+describe('everyday words for a job (ADR-128)', () => {
   const index = buildSearchIndex(registry);
   const prepared = prepare(index.tools);
   const first = (query: string) => search(prepared, query).map((h) => h.record.id);

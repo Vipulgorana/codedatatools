@@ -81,7 +81,8 @@ review:
 `1250`, `-3.5` and `0.75` do. These stay text, because Excel would change them or could mean something else:
 
 - a leading zero or plus sign, as in `02139` or `+49301234567`
-- more than 15 digits, which is all that Excel keeps
+- whole numbers of 12 or more digits, such as barcodes and tracking numbers, which Excel shows like 8.9E+12
+- more than 15 digits in any number, which is all that Excel keeps
 - an exponent such as `1E5`, which is often a part number
 - thousands separators, percent signs and currencies
 

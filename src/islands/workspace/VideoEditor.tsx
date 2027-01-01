@@ -4,12 +4,12 @@ import { showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
 import { pickType, planVideo, type VideoMode, WIDTHS } from '../../engines/video-edit';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
 import { OpenFilesIn } from './OpenFilesIn';
 import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message } from './parts';
 import { recordVideo } from './recordVideo';
@@ -49,7 +49,7 @@ const OPTIONS: Record<VideoMode, readonly OptionField[]> = {
       type: 'number',
       id: 'target',
       label: 'Make it smaller than',
-      hint: 'Type the limit of your mail or chat app.',
+      hint: 'Where will you send it? Pick one, or type your limit.',
       default: 0,
       min: 0,
       max: 500,
@@ -57,7 +57,6 @@ const OPTIONS: Record<VideoMode, readonly OptionField[]> = {
       blank: 'e.g. 10',
       unit: 'MB',
       isMain: true,
-      quick: [8, 16, 25, 50, 100],
     },
   ],
 };
@@ -67,6 +66,15 @@ const halfSize = (bytes: number) => {
   const half = bytes / 2e6;
   return String(half >= 2 ? Math.round(half) : Math.max(0.01, Math.round(half * 100) / 100));
 };
+
+/** Discord takes 20 MB without payment; a mail grows on the way, so Gmail's 25 MB holds about 18. */
+const places = (bytes: number | undefined) => [
+  { value: 20, title: 'Discord', note: 'up to 20 MB' },
+  { value: 18, title: 'Email', note: 'up to 18 MB' },
+  ...(bytes
+    ? [{ value: Number(halfSize(bytes)), title: 'Half the size', note: `${halfSize(bytes)} MB` }]
+    : []),
+];
 
 interface Source {
   file: File;
@@ -287,7 +295,12 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
         </>
       }
       settings={{
-        options: OPTIONS[mode],
+        options:
+          mode === 'compress'
+            ? OPTIONS[mode].map((o) =>
+                o.type === 'number' ? { ...o, tiles: places(source?.size) } : o,
+              )
+            : OPTIONS[mode],
         values: { ...fields, target: Number(fields.target) },
         onChange: (key, value) => {
           run.current?.abort(); // it would not have the new choice

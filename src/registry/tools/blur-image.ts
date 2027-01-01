@@ -23,7 +23,7 @@ export default {
   relatedToolIds: ['remove-image-metadata', 'crop-image', 'redact-pdf', 'watermark-image'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

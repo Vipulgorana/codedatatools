@@ -95,6 +95,17 @@ jq -Rs . notes.txt</code></pre>
 
 Better still, build the object and convert it as a whole, as in `JSON.stringify({ query: text })`. Then no quote can be forgotten.
 
+## Escaping quotes and backslashes
+
+These two cause most broken JSON strings.
+
+| Text | Escaped for JSON |
+| --- | --- |
+| `He said "hi"` | `He said \"hi\"` |
+| `C:\temp\new` | `C:\\temp\\new` |
+
+A single quote needs no escape, and `\'` is not valid JSON. To check a string you have escaped by hand, paste it with its outer quotes into the [JSON Validator](/json-validator).
+
 ## Escape troubleshooting
 
 **The file is invalid after pasting.** Check for a missing or doubled quote at each end of the value. The [JSON Validator](/json-validator) shows the line and column.

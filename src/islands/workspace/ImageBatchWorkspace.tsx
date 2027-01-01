@@ -14,11 +14,13 @@ import {
 import { describeImage, type ImageInfo } from '../../engines/image-shared';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
+import { saveBlob } from '../../workspace/deliver';
+import { setInputSource } from '../../workspace/tool-use';
 import { useMediaQuery, useProvidedFiles, useRoomy } from './hooks';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
-import { ImageProblem, readImage, sampleImage, saveBlob, type ReadImage } from './imageCanvas';
+import { ImageProblem, readImage, sampleImage, type ReadImage } from './imageCanvas';
 import { BeforeAfter, BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
 import {
@@ -68,6 +70,8 @@ export interface ImageBatchConfig {
   process: (job: ImageJob) => Promise<MadeImage>;
   /** A picture that shows this tool better than the common sample does. */
   sample?: () => Promise<File>;
+  /** On a phone the main options stand above the picture, so nobody downloads before seeing them. */
+  mainFirst?: boolean;
 }
 
 interface Source {
@@ -295,7 +299,10 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       buttonRef={choose}
     />
   );
-  const trySample = () => void (config.sample?.() ?? sampleImage()).then((file) => add([file]));
+  const trySample = () => {
+    setInputSource('sample');
+    void (config.sample?.() ?? sampleImage()).then((file) => add([file]));
+  };
   // The homepage links to a tool that is already at work.
   const startWithSample = useEffectEvent(trySample);
   useEffect(() => {
@@ -308,6 +315,13 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
       Try a sample
     </ToolbarButton>
   );
+
+  const mainOptions = onPage.length > 0 && (
+    <div role="group" aria-label="Main options" className="border-b border-border">
+      <OptionsList {...optionProps} options={onPage} />
+    </div>
+  );
+  const mainAbove = config.mainFirst === true && !isDesktop && !empty;
 
   return (
     <section
@@ -361,6 +375,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
               )}
             </div>
           )}
+          {mainAbove && mainOptions}
           <DropArea onFiles={(files) => void add(files)}>
             {empty ? (
               <>
@@ -428,15 +443,7 @@ export function ImageBatchWorkspace({ config }: { config: ImageBatchConfig }) {
                   </div>
                 ) : (
                   <>
-                    {onPage.length > 0 && (
-                      <div
-                        role="group"
-                        aria-label="Main options"
-                        className="border-b border-border"
-                      >
-                        <OptionsList {...optionProps} options={onPage} />
-                      </div>
-                    )}
+                    {!mainAbove && mainOptions}
                     {onPage.length < options.length && (
                       <SettingsSheet
                         {...optionProps}

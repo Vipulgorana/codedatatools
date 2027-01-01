@@ -109,6 +109,10 @@ review:
 
 Once the file passes, you can indent it with the [XML Formatter](/xml-formatter) or turn it into JSON with [XML to JSON](/xml-to-json).
 
+## Checking XML from the command line
+
+On Linux and macOS, `xmllint --noout file.xml` prints nothing when the file is well formed. Otherwise it names the line, for example `parser error : Opening and ending tag mismatch`. It can report more than one error for one mistake, so fix the first and run it again.
+
 ## Validator troubleshooting
 
 **The column points at a place that looks correct.** The mistake is often earlier: an unclosed tag is noticed only when a different closing tag arrives.

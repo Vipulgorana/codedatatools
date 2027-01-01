@@ -654,7 +654,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. Where a visitor is asked, nothing is requested from Google before a yes ("basic" consent mode). Global Privacy Control counts as a no everywhere. A yes lasts 180 days in `cdt:consent`, and so do the analytics cookies. A no stays.
 4. **Privacy choices** in the footer reopens the question. A no stops the loaded script with Google's `ga-disable` property and deletes the `_ga` cookies.
 5. Analytics never runs on HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator, Random String Generator and the 404 page. The policy in `_headers` blocks Google's script on the five tools too.
-6. The code reports page views only: canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
+6. The code reports page views (and, since ADR-126, that a tool gave a result): canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
 7. It runs only on `codedatatools.com`, so previews, tests and local builds are not counted.
 8. The settings live in `src/analytics/config.ts`. A production deploy with the placeholder ID stops.
 
@@ -1318,7 +1318,47 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Counters of users, "popular this week" and ratings were suggested in the reviews. We have no data for them, so they are not shown.
 **Consequences.** Addresses, titles, H1, descriptions and structured data do not change. The first visit stays as light as before: samples load on request.
 
-## ADR-127 Help new visitors finish a job — Accepted (founder, 2027-01-01: "Appove all 5", after screens)
+## ADR-125 Last-changed dates return to the sitemap — Accepted (founder, 2026-12-31)
+
+**Context.** The site was about a week old in Search Console and many pages were crawled but not indexed. Many pages had changed since Google first fetched them, and the sitemap (ADR-072) did not say which.
+
+**Decision.** Tool, guide and site page entries carry `<lastmod>`, taken from the date each page already records. Home, directory and category pages record none and carry none. Tool and guide dates were set from git history on 2026-12-31. `changefreq` and `priority` stay out. This replaces the `<loc>`-only rule of ADR-072; its grouping and order stay.
+
+**Consequences.** A page change must move its date in the same commit, or the date stops being true. A date that moves without a real change is just as wrong. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
+
+## ADR-126 Counting when a tool gives a result — Accepted (founder, 2026-12-31: "Yes, on the preview first", then "Looks fine you can deploy" after reading the changed Privacy text)
+
+**Context.** Google Analytics reports page visits (ADR-066). A visit does not show whether the tool worked for the visitor, so we cannot tell which tools help and which need work.
+
+**Decision.**
+1. One new event, `tool_result`, with the ID of the tool and the canonical address of its page. No input, result, file name, size, setting or error.
+2. It is sent when a result is copied or downloaded with the tool's own button, or passed on to another tool. For the tools in `RESULT_ON_PAGE_TOOL_IDS`, whose answer is read on the page, it is enough that the visitor's own input gave a result.
+3. Our samples do not count. A tool counts once each time it is opened.
+4. The rules of ADR-066 stay: production host only, after consent where it is required, off after a no, never on the tools in `NO_ANALYTICS_TOOL_IDS`.
+5. Copying and downloading go through `src/workspace/deliver.ts`, so a new tool is counted without extra work. A test stops a workspace from going around it.
+6. Nothing new is stored in the browser. Return visits can be read from the cohort report in Google Analytics.
+
+**Alternatives.** Google's enhanced measurement can report downloads and forms by itself, but it sends file names and link addresses. A date of first use in the browser would answer the same question as the cohort report and would be one more thing to store.
+
+**Consequences.** The figures are too low: a result that is selected and copied with the keyboard is not seen, and neither is anyone who declined. A tool that opens with an example in it, such as a chart maker, counts when that example is downloaded. The Privacy Policy and the banner say that the name of the tool is sent.
+
+## ADR-127 The answer is the biggest thing on the page — Accepted (founder, 2027-01-01: "Approve all, build them" on the drawn screens, then "deploy once ready")
+
+**Context.** The founder found the calculators and small tools hard to use. A check of all 176 tools showed the same faults: the answer as small as every other row, a Calculate button although results are live, up to 15 Copy buttons, fields that do not apply, titles pushed under the buttons on eight phone pages, and a few tools whose result was below the screen or very small.
+
+**Decision.**
+1. Form tools are one card: what is typed on the left, the answer on the right, its first value large and the rest as facts. No Calculate button (Random Number keeps "Pick again"). Download JSON is gone from these tools; Copy all stays.
+2. A field shows only when it applies. Dates are typed as day, month and year. Short choices are buttons.
+3. Where a picture explains the answer, the tool draws one: age, password strength, Roman parts, ratio frames, city hours, permission boxes, the ASCII grid.
+4. Text that becomes something to look at (Mermaid, CSV, JSONL, Base64 to PDF, Markdown to PDF, Text to PDF) is one card with the text left and the result right (`DocCard`). PDF previews draw the real file with pdf.js.
+5. The image list tools use short file chips, which leaves the height to the result.
+6. Signature Maker: every line counts at once, so "Use signature" is gone; red ink and three thicknesses are new.
+
+**Alternatives.** A separate design for each of the 21 form tools would have cost far more to keep alike.
+
+**Consequences.** Data saved as JSON from these tools needs Copy all instead. CSV downloads from the two viewers put an apostrophe before a cell a spreadsheet would run as a formula. Supersedes the layouts these tools had under ADR-124 only; its other rules stay.
+
+## ADR-128 Help new visitors finish a job — Accepted (founder, 2027-01-01: "Appove all 5", after screens)
 **Context.** A review found the site strong for people who know which tool they need and weak for new visitors. On the live site "fix broken json" and "sign a document" found nothing, an error never named the tool that repairs it, the next tools were hidden in a menu, and on a phone the Compare button of JSON Diff left the screen at the second editor.
 **Decision.**
 1. Search knows everyday words for a job (`src/search/tasks.ts`). A conversion asked in one direction does not put the other direction first. With nothing typed and no history it offers common jobs; with no match it offers groups of tools.

@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import { describeChange, formatFileSize } from '../../engines/image-output';
 import { MAX_ZIP_FILES, MAX_ZIP_INPUT, packZip, tooLarge, zipName } from '../../engines/zip-make';
+import { saveBlob } from '../../workspace/deliver';
 import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
 import { ChooseButton, DropArea, FileHint, NoUpload } from './ImageInput';
-import { saveBlob } from './imageCanvas';
 import { asFile } from './OpenFilesIn';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 

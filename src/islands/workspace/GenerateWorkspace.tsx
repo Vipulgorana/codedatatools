@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { copyToClipboard, saveBlob } from '../../workspace/deliver';
 import { useMediaQuery } from './hooks';
 import { Icon } from './Icon';
 import {
@@ -118,7 +119,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
   async function copyText(text: string, label: string, rowIdx: number | null) {
     if (!navigator.clipboard?.writeText) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       setCopiedRow(rowIdx);
       setCopyFeedback(label);
     } catch {
@@ -131,12 +132,7 @@ export function GenerateWorkspace({ config }: { config: GenerateWorkspaceConfig 
   function handleDownload() {
     if (items.length === 0) return;
     const blob = new Blob([totalText + '\n'], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = config.downloadName;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(blob, config.downloadName);
   }
 
   function handleClear() {

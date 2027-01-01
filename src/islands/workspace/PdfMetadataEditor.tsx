@@ -9,9 +9,9 @@ import {
   type PdfDetails,
 } from '../../engines/pdf-metadata';
 import { baseName, MAX_PDF_BYTES, plural } from '../../engines/pdf-shared';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
-import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';

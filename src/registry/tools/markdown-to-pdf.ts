@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['markdown-viewer', 'text-to-pdf', 'html-to-markdown'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 2_000_000,

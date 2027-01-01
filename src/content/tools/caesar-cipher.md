@@ -36,7 +36,7 @@ faq:
     answer: "No. Only A to Z move."
   - question: "Is this encryption?"
     answer: "Not in any useful sense. There are only 25 possible shifts."
-relatedGuideIds: []
+relatedGuideIds: [base64-is-not-encryption]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

@@ -53,7 +53,7 @@ faq:
     answer: It probably uses the same fonts and images as the others, and they have to be in every file. Compress PDF may help.
   - question: Can I cut a page in half?
     answer: No, this page works with whole pages.
-relatedGuideIds: []
+relatedGuideIds: [pdf-file-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

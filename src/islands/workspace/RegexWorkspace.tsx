@@ -18,6 +18,7 @@ import { formatBytes, formatDuration } from '../../workspace/format';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, readClipboard, saveBlob } from '../../workspace/deliver';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode } from './hooks';
 import { Icon } from './Icon';
@@ -237,7 +238,7 @@ export function RegexWorkspace({
       return;
     }
     try {
-      await navigator.clipboard.writeText(val);
+      await copyToClipboard(val);
       notifyCopy(`${label} copied`);
     } catch {
       notifyCopy('The browser blocked copying');
@@ -250,7 +251,7 @@ export function RegexWorkspace({
       return;
     }
     try {
-      const txt = await navigator.clipboard.readText();
+      const txt = await readClipboard();
       editorRef.current?.setText(txt);
       setInputBytes(utf8ByteLength(txt));
       scheduleAuto({ text: txt });
@@ -272,12 +273,7 @@ export function RegexWorkspace({
     const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], {
       type: 'application/json;charset=utf-8',
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'regex-matches.json';
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(blob, 'regex-matches.json');
   }
 
   async function handleFile(file: File | undefined) {

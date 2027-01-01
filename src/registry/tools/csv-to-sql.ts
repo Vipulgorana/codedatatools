@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['sql-formatter', 'csv-to-json', 'excel-to-csv', 'csv-to-markdown'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

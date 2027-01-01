@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['chart-maker', 'bar-graph-maker', 'csv-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 20_000_000,

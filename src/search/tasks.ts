@@ -1,5 +1,5 @@
 /**
- * Everyday words for a job, and the jobs the search offers before anything is typed (ADR-127).
+ * Everyday words for a job, and the jobs the search offers before anything is typed (ADR-128).
  * Tool IDs only; names and links come from the registry.
  */
 

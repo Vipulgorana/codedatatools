@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { saveBlob } from '../../workspace/deliver';
 import { useGivenText } from './hooks';
 import { engine, type TextPdfOptions } from '../../engines/text-pdf';
 import { buttonClass } from '../../components/ui/variants';
+import { DocCard, paneTextClass, PdfPagePreview } from './DocCard';
 import { Icon } from './Icon';
 import { ChooseButton } from './ImageInput';
 import { Select } from './OptionsBar';
@@ -31,6 +33,27 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
   const result = engine(text, options, { progress: () => undefined });
   const empty = text.trim() === '';
 
+  // The preview is the real file, made a moment after typing stops.
+  const [preview, setPreview] = useState<{ bytes: Uint8Array<ArrayBuffer>; pages: number }>();
+  const { page, font, size } = options;
+  const ready = result.ok;
+  useEffect(() => {
+    if (!ready) return;
+    let current = true;
+    const timer = window.setTimeout(() => {
+      void import('../../engines/text-pdf/write')
+        .then(({ writeTextPdf }) => writeTextPdf(text, { page, font, size }))
+        .then(({ bytes, pages }) => {
+          if (current) setPreview({ bytes: new Uint8Array(bytes), pages });
+        })
+        .catch(() => current && setPreview(undefined));
+    }, 500);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [ready, text, page, font, size]);
+
   async function download() {
     setBusy(true);
     setFailed('');
@@ -38,14 +61,7 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
       // The PDF library is large, so it loads only when a file is made.
       const { writeTextPdf } = await import('../../engines/text-pdf/write');
       const { bytes, pages } = await writeTextPdf(text, options);
-      const url = URL.createObjectURL(
-        new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'text.pdf';
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveBlob(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }), 'text.pdf');
       setNote(`Downloaded text.pdf, ${pages} page${pages === 1 ? '' : 's'}.`);
     } catch {
       setFailed('The PDF could not be made.');
@@ -59,7 +75,7 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
     label: string,
     choices: [Required<TextPdfOptions>[K], string][],
   ) => (
-    <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
+    <label className="flex items-center gap-xs text-label-md text-on-surface-secondary">
       {label}
       <Select
         className="min-h-control-md"
@@ -85,70 +101,105 @@ export function TextToPdf({ name }: { name: string; sample: string; slug: string
       data-workspace
       data-status={result.ok ? 'success' : empty ? 'empty' : 'invalid'}
     >
-      <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-        Your text
-        <textarea
-          value={text}
-          rows={12}
-          className="resize-y rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
-          onChange={(e) => {
-            setText(e.target.value);
-            setNote('');
-          }}
-        />
-      </label>
-      <div className="flex flex-wrap items-end gap-md">
-        <ChooseButton
-          label="Open text file"
-          isAgain={!empty}
-          multiple={false}
-          accept=".txt,.md,.log,.csv,text/plain"
-          onFiles={(files) =>
-            void files[0]?.text().then((t) => {
-              setText(t.slice(0, 500_001));
+      <DocCard
+        actions={
+          <>
+            <button
+              type="button"
+              className={buttonClass('primary', 'sm')}
+              disabled={!result.ok || busy}
+              onClick={() => void download()}
+            >
+              <Icon name="download" size={16} />
+              Download PDF
+            </button>
+            <ChooseButton
+              label="Open text file"
+              isAgain
+              multiple={false}
+              accept=".txt,.md,.log,.csv,text/plain"
+              onFiles={(files) =>
+                void files[0]?.text().then((t) => {
+                  setText(t.slice(0, 500_001));
+                  setNote('');
+                })
+              }
+            />
+            <button
+              type="button"
+              className={buttonClass('neutral', 'sm')}
+              onClick={() => setText(SAMPLE)}
+            >
+              <Icon name="description" size={16} />
+              Try a sample
+            </button>
+            <button
+              type="button"
+              className={buttonClass('danger', 'sm')}
+              onClick={() => {
+                setText('');
+                setNote('');
+              }}
+            >
+              Clear
+            </button>
+            <span className="flex-1" />
+            {select('page', 'Paper', [
+              ['a4', 'A4'],
+              ['letter', 'US Letter'],
+            ])}
+            {select('font', 'Font', [
+              ['sans', 'Helvetica'],
+              ['serif', 'Times'],
+              ['mono', 'Courier'],
+            ])}
+            {select('size', 'Size', [
+              [9, '9 pt'],
+              [11, '11 pt'],
+              [13, '13 pt'],
+              [16, '16 pt'],
+            ])}
+          </>
+        }
+        leftTitle="Your text"
+        left={
+          <textarea
+            aria-label="Your text"
+            value={text}
+            rows={12}
+            className={paneTextClass.replace('font-mono ', '')}
+            onChange={(e) => {
+              setText(e.target.value);
               setNote('');
-            })
-          }
-        />
-        {select('page', 'Paper', [
-          ['a4', 'A4'],
-          ['letter', 'US Letter'],
-        ])}
-        {select('font', 'Font', [
-          ['sans', 'Helvetica'],
-          ['serif', 'Times'],
-          ['mono', 'Courier'],
-        ])}
-        {select('size', 'Size', [
-          [9, '9 pt'],
-          [11, '11 pt'],
-          [13, '13 pt'],
-          [16, '16 pt'],
-        ])}
-      </div>
-      {!result.ok && !empty && (
-        <Message tone="error" role="alert" title={result.diagnostics[0]?.message ?? ''} />
-      )}
-      {failed && <Message tone="error" role="alert" title={failed} />}
-      <div className="flex flex-wrap gap-sm">
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          disabled={!result.ok || busy}
-          onClick={() => void download()}
-        >
-          <Icon name="download" size={18} />
-          Download PDF
-        </button>
-        <button
-          type="button"
-          className={buttonClass('neutral', 'md')}
-          onClick={() => setText(SAMPLE)}
-        >
-          <Icon name="description" size={18} />
-          Try a sample
-        </button>
-      </div>
+            }}
+          />
+        }
+        rightTitle="What the PDF looks like"
+        rightNote={
+          result.ok && preview ? (
+            <span>
+              {preview.pages} page{preview.pages === 1 ? '' : 's'}
+            </span>
+          ) : undefined
+        }
+        right={
+          <>
+            {!result.ok && !empty && (
+              <Message tone="error" role="alert" title={result.diagnostics[0]?.message ?? ''} />
+            )}
+            {failed && <Message tone="error" role="alert" title={failed} />}
+            {result.ok && preview ? (
+              <PdfPagePreview bytes={preview.bytes} />
+            ) : (
+              empty && (
+                <p className="text-body-sm text-on-surface-secondary">
+                  Your first page shows here.
+                </p>
+              )
+            )}
+          </>
+        }
+      />
       <p className="text-label-sm text-primary">{note}</p>
       <Announcer message={note} />
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />

@@ -22,7 +22,7 @@ export default {
   relatedToolIds: ['json-to-toml', 'yaml-to-json', 'json-formatter', 'yaml-validator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

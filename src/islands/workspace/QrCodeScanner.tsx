@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import jsQR from 'jsqr';
 import { engine, type QrReadData } from '../../engines/qr-read';
+import { copyToClipboard } from '../../workspace/deliver';
 import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { ImageProblem, readImage } from './imageCanvas';
@@ -63,7 +64,7 @@ export function QrCodeScanner({ name }: { name: string; sample: string; slug: st
   }
 
   function copy() {
-    navigator.clipboard.writeText(data?.rows.at(-1)?.value ?? '').then(
+    copyToClipboard(data?.rows.at(-1)?.value ?? '').then(
       () => setNote('Copied the text'),
       () => setNote('Clipboard unavailable in this browser context.'),
     );

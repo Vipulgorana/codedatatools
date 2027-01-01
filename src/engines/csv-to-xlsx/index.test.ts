@@ -44,6 +44,12 @@ describe('types', () => {
     ])
       expect(xml).toContain(`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${text}<`);
   });
+  it('keeps barcodes and tracking numbers as text, which Excel would show like 8.9E+12', () => {
+    const csv =
+      'barcode,upc,tracking,units,rate\n8901234567894,036000291452,784512369854,12345678901,1234567890.125';
+    const types = convert(csv).preview[1]?.map((cell) => cell.type);
+    expect(types).toEqual(['text', 'text', 'text', 'number', 'number']);
+  });
   it('leaves dates that do not exist, and dates before March 1900, as text', () => {
     const { preview } = convert('d\n2025-02-30\n1900-02-28\n1900-03-01\n03/11/2025');
     expect(preview.slice(1).map((r) => r[0]?.type)).toEqual(['text', 'text', 'date', 'text']);

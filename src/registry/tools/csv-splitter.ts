@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['excel-splitter', 'csv-viewer', 'csv-to-excel', 'csv-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-27',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 100_000_000,

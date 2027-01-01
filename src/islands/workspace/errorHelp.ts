@@ -1,4 +1,4 @@
-/** What a JSON tool can offer beside an error: a repair, or the tool for what was pasted (ADR-127). */
+/** What a JSON tool can offer beside an error: a repair, or the tool for what was pasted (ADR-128). */
 import { useEffect, useState } from 'react';
 import { detectText } from '../../lib/detect';
 

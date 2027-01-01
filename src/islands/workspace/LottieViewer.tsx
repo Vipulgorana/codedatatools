@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { engine, MAX_BYTES, type LottieInfo } from '../../engines/lottie-read';
 import type { Diagnostic } from '../../workspace/contracts';
+import { readClipboard } from '../../workspace/deliver';
 import { useHandover } from './hooks';
 import { ChooseButton, DropArea } from './ImageInput';
 import { LottiePlayer } from './LottiePlayer';
@@ -60,7 +61,7 @@ export function LottieViewer({ name, sample }: { name: string; sample: string; s
 
   async function paste() {
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await readClipboard();
       if (text.trim()) open(text);
       else setNotice('The clipboard is empty.');
     } catch {

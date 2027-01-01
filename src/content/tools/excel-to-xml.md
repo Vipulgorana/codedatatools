@@ -51,7 +51,7 @@ faq:
     answer: "No. It writes one element per column. Rename the elements to match what you need."
   - question: "Is the spreadsheet sent anywhere?"
     answer: "No. It is read in your browser."
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

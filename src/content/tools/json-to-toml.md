@@ -77,7 +77,7 @@ faq:
     answer: 'Give it a name first: {"items": [ … ]}. TOML can''t start with a list.'
   - question: 'Which TOML version is the result?'
     answer: 'It is valid in 1.0 and in 1.1, so older programs can read it too.'
-relatedGuideIds: []
+relatedGuideIds: [large-numbers-in-json]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

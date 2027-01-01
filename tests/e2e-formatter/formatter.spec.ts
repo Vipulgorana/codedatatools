@@ -53,6 +53,7 @@ test('draft candidate, strict CSP, indentation options, errors, limits, reset an
     'Indentation and key order',
     'Reading a large response',
     'What formatting does not change',
+    'Formatting JSON from the command line',
     'Troubleshooting: JSON that cannot be formatted',
     'Limits and privacy',
     'Frequently asked questions',

@@ -186,6 +186,14 @@ describe('About and Contact: shared facts', () => {
     const addresses = (id: string) => [...new Set(page(id).match(/[\w.]+@[\w.]+\.com/g))].sort();
     expect(addresses('contact')).toEqual(addresses('privacy'));
   });
+
+  it('the bug report link opens an email with questions and the warning about private data', () => {
+    const link = /href: (mailto:\S+subject=Bug\S+)/.exec(page('contact'))?.[1] ?? '';
+    const body = new URL(link).searchParams.get('body') ?? '';
+    for (const question of ['Tool:', 'Browser and version:', 'What you expected:'])
+      expect(body.split('\r\n')).toContain(question);
+    expect(body).toContain('Please leave out passwords, tokens and customer data.');
+  });
 });
 
 describe('All four pages', () => {

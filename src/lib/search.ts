@@ -24,7 +24,7 @@ export interface SearchRecord {
   categories: readonly string[];
   /** Left out unless true. Featured tools win a tie, so "json" lists the main JSON tools first. */
   featured?: boolean;
-  /** Everyday words for the job, each with the tool's place among those that do it (ADR-127). */
+  /** Everyday words for the job, each with the tool's place among those that do it (ADR-128). */
   tasks?: readonly { phrase: string; place: number }[];
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { buttonClass } from '../../components/ui/variants';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 
 export interface PartRow {
@@ -12,7 +13,7 @@ export function PartsTable({ groups }: { groups: { title?: string; rows: readonl
   const [copied, setCopied] = useState('');
   async function copy(id: string, value: string) {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyToClipboard(value);
       setCopied(id);
     } catch {
       setCopied('');

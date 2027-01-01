@@ -16,6 +16,8 @@ export function TextOrFile(props: {
   file: OpenedFile | undefined;
   onText: (text: string) => void;
   onClose: () => void;
+  /** Takes the height of its pane. */
+  fill?: boolean;
 }) {
   const { file } = props;
   if (file && file.size > TEXT_BOX_MAX)
@@ -30,13 +32,15 @@ export function TextOrFile(props: {
       </div>
     );
   return (
-    <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
+    <label
+      className={`flex flex-col gap-xs text-label-md text-on-surface-secondary ${props.fill ? 'min-h-0 flex-1' : ''}`}
+    >
       {props.label}
       <textarea
         value={props.text}
         rows={6}
         spellCheck={false}
-        className="resize-y rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
+        className={`rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface ${props.fill ? 'min-h-40 flex-1 resize-none' : 'resize-y'}`}
         onChange={(e) => props.onText(e.target.value)}
       />
     </label>

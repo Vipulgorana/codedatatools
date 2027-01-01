@@ -43,7 +43,8 @@ faq:
     answer: Not into the copy. Your original file is not changed.
   - question: What about HEIC photos from an iPhone?
     answer: This page can't read them. HEIC to JPG makes a JPEG without the place, camera and date.
-relatedGuideIds: []
+relatedGuideIds:
+  - check-file-not-uploaded
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

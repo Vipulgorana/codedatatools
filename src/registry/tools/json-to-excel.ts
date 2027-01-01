@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['json-to-csv', 'csv-to-excel', 'excel-to-csv', 'json-formatter'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

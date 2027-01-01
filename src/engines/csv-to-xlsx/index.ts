@@ -63,6 +63,11 @@ export const CSV_TO_XLSX_CODES = [
 
 /** Excel keeps 15 digits and changes the rest to zeros, so longer numbers are written as text. */
 const MAX_DIGITS = 15;
+/**
+ * A whole number of 12 or more digits is shown as 8.90123E+12, and Excel writes that into the file
+ * when somebody saves it as CSV again. They are barcodes and tracking numbers, not amounts.
+ */
+const MAX_WHOLE_DIGITS = 11;
 const NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
 const NUMBER_LIKE = /^[-+]?\d[\d.]*$/;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
@@ -95,7 +100,8 @@ function isoSerial(match: RegExpExecArray): number | null {
 /** Files with semicolons come from countries that write 3,5 and not 3.5. */
 function readCell(text: string, decimalComma: boolean): Cell {
   const number = decimalComma ? text.replace(/^(-?\d+),(\d+)$/, '$1.$2') : text;
-  if (NUMBER.test(number) && number.replace(/[-.]/g, '').length <= MAX_DIGITS)
+  const digits = number.replace(/[-.]/g, '').length;
+  if (NUMBER.test(number) && digits <= (number.includes('.') ? MAX_DIGITS : MAX_WHOLE_DIGITS))
     return { type: 'number', text: number };
   const match = ISO_DATE.exec(text);
   const serial = match && isoSerial(match);
@@ -279,7 +285,7 @@ export const engine: Engine<CsvToXlsxOptions | undefined> = (input, options, ctx
       at(
         'info',
         'XLSX_KEPT_AS_TEXT',
-        `${keptAsText === 1 ? 'One value' : `${keptAsText.toLocaleString('en-US')} values`} such as ${keptExample.slice(0, 40)} would lose digits as a number, so Excel gets ${keptAsText === 1 ? 'it' : 'them'} as text.`,
+        `${keptAsText === 1 ? 'One value' : `${keptAsText.toLocaleString('en-US')} values`} such as ${keptExample.slice(0, 40)} would lose digits or be shown like 8.9E+12 as a number, so Excel gets ${keptAsText === 1 ? 'it' : 'them'} as text.`,
         firstKept,
       ),
     );

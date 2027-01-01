@@ -16,6 +16,7 @@ import { formatBytes, formatDuration } from '../../workspace/format';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard } from '../../workspace/deliver';
 import { type EditorHandle } from './CodeEditor';
 import { CompareEditors } from './CompareEditors';
 import { useDarkMode } from './hooks';
@@ -220,7 +221,7 @@ export function JsonSchemaValidator({ name }: { name: string; sample: string; sl
 
   async function copyReport() {
     try {
-      await navigator.clipboard.writeText(reportText);
+      await copyToClipboard(reportText);
       setCopied('done');
     } catch {
       setCopied('blocked');

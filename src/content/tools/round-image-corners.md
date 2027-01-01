@@ -52,7 +52,7 @@ faq:
     answer: The circle is taken from the middle. Crop the photo to a square around the head first, for example with Crop Image.
   - question: Do I need a round picture for social networks?
     answer: Usually not. They cut your square picture themselves, and a round one can get an ugly edge.
-relatedGuideIds: []
+relatedGuideIds: [white-background-logo]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

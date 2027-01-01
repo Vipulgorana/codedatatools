@@ -1,5 +1,5 @@
 /** Makes a signature as a see-through picture: drawn here, or taken from a photo of paper. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { inkBox, liftInk } from '../../engines/pdf-place';
 import { toPixels } from '../../workspace/boxes';
 import { encodeCanvas, IMAGE_ACCEPT, readImage } from './imageCanvas';
@@ -30,7 +30,8 @@ export function SignaturePicture({ picture }: { picture: HTMLCanvasElement }) {
 }
 const WIDTH = 1200;
 const HEIGHT = 420;
-export const PENS = { '#0f172a': 'Black', '#1d3fb8': 'Blue' } as const;
+export const PENS = { '#0f172a': 'Black', '#1d3fb8': 'Blue', '#b91c1c': 'Red' } as const;
+const THICKNESS = { Thin: 0.6, Normal: 1, Thick: 1.7 } as const;
 const MAX_PHOTO_BYTES = 30_000_000;
 
 interface Point {
@@ -77,10 +78,13 @@ export function SignaturePad(props: {
   onDone: (signature: Signature) => void;
   onCancel: () => void;
   onProblem: (error: unknown) => void;
+  /** For the Signature Maker: every line counts at once, so there is no button to use it. */
+  live?: { actions: ReactNode; onChange: (signature: Signature | null) => void };
 }) {
   const [strokes, setStrokes] = useState<readonly (readonly Point[])[]>([]);
   const [pen, setPen] = useState<keyof typeof PENS>('#0f172a');
   const [problem, setProblem] = useState('');
+  const [thickness, setThickness] = useState<keyof typeof THICKNESS>('Normal');
   const pad = useRef<HTMLCanvasElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const group = useRef<HTMLDivElement>(null);
@@ -130,8 +134,9 @@ export function SignaturePad(props: {
     const way = last ? Math.hypot(x - last.x, y - last.y) : 0;
     if (last && way < 2) return;
     const speed = way / Math.max(1, e.timeStamp - now.time);
-    const wanted = Math.max(4, 10 - speed * 1.4);
-    now.points.push({ x, y, width: last ? last.width * 0.7 + wanted * 0.3 : 8 });
+    const scale = THICKNESS[thickness];
+    const wanted = Math.max(4, 10 - speed * 1.4) * scale;
+    now.points.push({ x, y, width: last ? last.width * 0.7 + wanted * 0.3 : 8 * scale });
     now.time = e.timeStamp;
     paint([...strokes, now.points]);
   }
@@ -149,14 +154,70 @@ export function SignaturePad(props: {
       },
       (error: unknown) => props.onProblem(error),
     );
+  // A new line, a line taken back or another ink makes the picture again.
+  const report = useEffectEvent(() => {
+    const canvas = pad.current;
+    if (!props.live || !canvas) return;
+    const { onChange } = props.live;
+    void finish(canvas).then(onChange, props.onProblem);
+  });
+  useEffect(() => report(), [strokes, pen]);
+
+  const ink = (
+    <BarSelect label="Ink" value={pen} onChange={(value) => setPen(value as keyof typeof PENS)}>
+      {Object.entries(PENS).map(([color, label]) => (
+        <option key={color} value={color}>
+          {label}
+        </option>
+      ))}
+    </BarSelect>
+  );
+  const undo = (
+    <ToolbarButton
+      icon="undo"
+      disabled={strokes.length === 0}
+      reason="the field is empty"
+      onClick={() => setStrokes(strokes.slice(0, -1))}
+    >
+      Undo line
+    </ToolbarButton>
+  );
+  const photo = (
+    <ToolbarButton icon="upload" onClick={() => field.current?.click()}>
+      Use a photo
+    </ToolbarButton>
+  );
   return (
     <div
       ref={group}
       role="group"
       aria-label="New signature"
-      className="flex w-full max-w-[42rem] flex-col gap-sm"
+      className={`flex w-full flex-col gap-sm ${props.live ? 'max-w-[52rem]' : 'max-w-[42rem]'}`}
       data-signature-pad
     >
+      {props.live && (
+        <div className="flex flex-wrap items-center gap-sm">
+          {props.live.actions}
+          {photo}
+          {undo}
+          <ToolbarButton variant="danger" icon="delete" onClick={props.onCancel}>
+            Clear
+          </ToolbarButton>
+          <span className="flex-1" />
+          {ink}
+          <BarSelect
+            label="Thickness"
+            value={thickness}
+            onChange={(value) => setThickness(value as keyof typeof THICKNESS)}
+          >
+            {Object.keys(THICKNESS).map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </BarSelect>
+        </div>
+      )}
       <p className="text-body-sm text-on-surface">
         Sign here with your finger, a pen or the mouse. A photo of your signature on white paper
         works too.
@@ -187,51 +248,38 @@ export function SignaturePad(props: {
           {problem}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-sm">
-        <ToolbarButton
-          variant="secondary"
-          icon="check_circle"
-          disabled={strokes.length === 0}
-          reason="the field is empty"
-          onClick={() => pad.current && void use(finish(pad.current))}
-        >
-          Use signature
-        </ToolbarButton>
-        <ToolbarButton
-          icon="undo"
-          disabled={strokes.length === 0}
-          reason="the field is empty"
-          onClick={() => setStrokes(strokes.slice(0, -1))}
-        >
-          Undo line
-        </ToolbarButton>
-        <ToolbarButton icon="upload" onClick={() => field.current?.click()}>
-          Use a photo
-        </ToolbarButton>
-        <input
-          ref={field}
-          type="file"
-          accept={IMAGE_ACCEPT}
-          className="sr-only"
-          tabIndex={-1}
-          aria-label="Photo of a signature"
-          onChange={(e) => {
-            const [file] = e.target.files ?? [];
-            if (file) void use(fromPhoto(file));
-            e.target.value = '';
-          }}
-        />
-        <BarSelect label="Ink" value={pen} onChange={(value) => setPen(value as keyof typeof PENS)}>
-          {Object.entries(PENS).map(([color, label]) => (
-            <option key={color} value={color}>
-              {label}
-            </option>
-          ))}
-        </BarSelect>
-        <ToolbarButton icon="close" onClick={props.onCancel}>
-          Cancel
-        </ToolbarButton>
-      </div>
+      {!props.live && (
+        <div className="flex flex-wrap items-center gap-sm">
+          <ToolbarButton
+            variant="secondary"
+            icon="check_circle"
+            disabled={strokes.length === 0}
+            reason="the field is empty"
+            onClick={() => pad.current && void use(finish(pad.current))}
+          >
+            Use signature
+          </ToolbarButton>
+          {undo}
+          {photo}
+          {ink}
+          <ToolbarButton icon="close" onClick={props.onCancel}>
+            Cancel
+          </ToolbarButton>
+        </div>
+      )}
+      <input
+        ref={field}
+        type="file"
+        accept={IMAGE_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Photo of a signature"
+        onChange={(e) => {
+          const [file] = e.target.files ?? [];
+          if (file) void use(fromPhoto(file));
+          e.target.value = '';
+        }}
+      />
     </div>
   );
 }

@@ -24,6 +24,8 @@ import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { getTargets, openInTool, type Handover, type OpenTarget } from '../../workspace/handover';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, readClipboard, saveBlob } from '../../workspace/deliver';
+import { resultTaken } from '../../workspace/tool-use';
 import { AnimationHint } from './AnimationHint';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useErrorHelp } from './errorHelp';
@@ -384,6 +386,7 @@ export function ToolWorkspace<O>({
   function openIn(target: OpenTarget) {
     if (!copyable || state.output === null) return;
     notify('info', `Opening ${target.name}…`);
+    resultTaken();
     openInTool(target.slug, { texts: [state.output], from: config.toolName }).catch(() =>
       notify('error', `${target.name} could not be opened. Check your connection and try again.`),
     );
@@ -462,7 +465,7 @@ export function ToolWorkspace<O>({
 
   async function paste() {
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await readClipboard();
       if (!text) return notify('info', 'The clipboard is empty.');
       loadText(text);
     } catch {
@@ -476,7 +479,7 @@ export function ToolWorkspace<O>({
   async function copy() {
     if (!copyable || state.output === null) return;
     try {
-      await navigator.clipboard.writeText(state.output);
+      await copyToClipboard(state.output);
       notify('success', 'Copied the output to the clipboard.');
     } catch {
       notify('error', 'Copying was blocked by the browser. Select the output and press Ctrl/⌘+C.');
@@ -494,24 +497,18 @@ export function ToolWorkspace<O>({
         ? new Blob([state.output], { type: config.downloadMime })
         : null;
     if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
     const fallbackName = binaryOutputData
       ? (config.binaryDownloadName ?? 'decoded.bin')
       : config.downloadName;
     const uploadedSuffix = binaryOutputData
       ? config.binaryDownloadUploadedSuffix
       : config.downloadUploadedSuffix;
-    a.download =
+    const name =
       (uploadedName && uploadedSuffix
         ? uploadedName.replace(/\.[^.]+$/i, '') + uploadedSuffix
         : fallbackName) + (fileType ? `.${fileType.extension}` : '');
-    document.body.append(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify('success', `Downloaded ${a.download}.`);
+    saveBlob(blob, name);
+    notify('success', `Downloaded ${name}.`);
   }
 
   function runNow() {

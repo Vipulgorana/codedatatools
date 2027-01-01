@@ -105,7 +105,7 @@ faq:
     answer: "No, one table per file. Convert each part on its own."
   - question: "Do you receive a copy of the XML?"
     answer: "No. The workbook is made in your browser."
-relatedGuideIds: []
+relatedGuideIds: [fix-xml-errors]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

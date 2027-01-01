@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['xml-formatter', 'xml-validator', 'xml-to-json'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-23',
+  lastMeaningfulModified: '2026-12-29',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

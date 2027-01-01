@@ -63,6 +63,7 @@ const commands = (page: Page) =>
       Array.from(c),
     ),
   );
+const results = async (page: Page) => (await commands(page)).filter((c) => c[0] === 'event');
 const settled = (page: Page) => page.waitForLoadState('networkidle');
 
 test('nothing is loaded from Google before an answer, or after a no', async ({
@@ -127,9 +128,78 @@ test('after a yes, pages are reported without tool input or unknown parameters',
   expect(JSON.stringify(sent)).not.toContain('CANARY');
   expect(outside.join(' ')).not.toContain('CANARY');
 
+  // Taking the result reports the name of the tool, once, and nothing else (ADR-126).
+  await context.grantPermissions(['clipboard-write']);
+  const copy = page.getByRole('button', { name: 'Copy', exact: true }).first();
+  await copy.click();
+  await copy.click();
+  await expect.poll(() => results(page)).toHaveLength(1);
+  expect(await results(page)).toEqual([
+    ['event', 'tool_result', { tool: 'json-formatter', page_location: `${SITE}/json-formatter` }],
+  ]);
+  expect(JSON.stringify(await commands(page))).not.toContain('CANARY');
+
   await page.goto(`${SITE}/guides`);
   await expect.poll(() => outside.length).toBe(4);
   await expect(banner(page)).toHaveCount(0);
+});
+
+test.describe('a result counts', () => {
+  test.use({ country: 'IN' });
+
+  test('not for our sample, then once the visitor has typed something', async ({
+    page,
+    context,
+    outside,
+  }) => {
+    await context.grantPermissions(['clipboard-write']);
+    await page.goto(`${SITE}/json-formatter`);
+    await expect.poll(() => outside.length).toBe(2);
+    await page
+      .getByRole('button', { name: /^(Try a )?sample$/i })
+      .first()
+      .click();
+    await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
+    const copy = page.getByRole('button', { name: 'Copy', exact: true }).first();
+    await copy.click();
+    await expect(page.getByText('Copied the output to the clipboard.').first()).toBeAttached();
+    expect(await results(page)).toEqual([]);
+
+    await page.locator('.cm-content').first().fill('{"marker":"CANARY"}');
+    await page.locator('[data-action="process"]:visible').first().click();
+    await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
+    await copy.click();
+    await expect.poll(() => results(page)).toHaveLength(1);
+    expect(JSON.stringify(await commands(page))).not.toContain('CANARY');
+  });
+
+  test('when it is shown, in a tool with nothing to take away', async ({ page, outside }) => {
+    await page.goto(`${SITE}/json-diff`);
+    await expect.poll(() => outside.length).toBe(2);
+    await page.locator('.cm-content').nth(0).fill('{"a":"CANARY"}');
+    await page.locator('.cm-content').nth(1).fill('{"a":2}');
+    await page.locator('[data-action="process"]:visible').first().click();
+    await expect
+      .poll(() => results(page))
+      .toEqual([
+        ['event', 'tool_result', { tool: 'json-diff', page_location: `${SITE}/json-diff` }],
+      ]);
+  });
+
+  test('not after a no', async ({ page, context, outside }) => {
+    await context.grantPermissions(['clipboard-write']);
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'cdt:consent',
+        JSON.stringify({ v: 1, analytics: false, t: Date.now() }),
+      ),
+    );
+    await page.goto(`${SITE}/uuid-generator`);
+    await settled(page);
+    await page.getByRole('button', { name: /^Copy/ }).first().click();
+    expect(await results(page)).toEqual([]);
+    expect(outside).toEqual([]);
+  });
 });
 
 test('the policy lets the page reach Google Analytics and no other company', async ({

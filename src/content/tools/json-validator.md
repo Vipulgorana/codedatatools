@@ -71,6 +71,7 @@ relatedGuideIds:
   - fix-invalid-json
   - large-numbers-in-json
   - json-lines
+  - json-formatters-compared
 review:
   status: approved
   reviewer: Founder
@@ -90,6 +91,15 @@ The reported position is where the text stopped making sense. The mistake itself
 | `This number is followed by a character that does not belong to it.` | A number with a leading zero, such as `01234` |
 | `A string cannot contain a real line break, tab or other control character.` | A real line break or tab inside a string |
 | `The text ends before the JSON is complete.` | A bracket that is never closed, or a file that was cut off |
+
+## Checking a file from the command line
+
+| Command | Prints nothing bad when | Watch out for |
+| --- | --- | --- |
+| `jq empty file.json` | the file parses | jq 1.7 reads `NaN` and turns it into `null` |
+| `python3 -m json.tool file.json > /dev/null` | the file parses | Python accepts `NaN` and `Infinity` |
+
+Neither `NaN` nor `Infinity` is valid JSON, so a file can pass these commands and still be refused by another program. This page reports both as errors.
 
 ## Troubleshooting examples
 

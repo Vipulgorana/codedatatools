@@ -3,7 +3,7 @@ title: 'A4 size in pixels: 96, 150, 200 and 300 dpi'
 description: Pixel sizes of A4, A5, A3, US Letter and Legal for screen and print, how text looks at each one, and why changing the dpi number alone does nothing.
 topic: images
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

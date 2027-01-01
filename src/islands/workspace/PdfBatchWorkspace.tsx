@@ -9,10 +9,10 @@ import { describeChange, formatFileSize, uniqueNames } from '../../engines/image
 import { MAX_PDF_BYTES } from '../../engines/pdf-shared';
 import { buildZip } from '../../engines/zip-store';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import { BlobPreview } from './ImagePreview';
 import { OpenFilesIn } from './OpenFilesIn';
 import type { OptionField, OptionValue } from './OptionsBar';

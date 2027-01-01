@@ -1,4 +1,4 @@
-/** Help for a first visit (ADR-127): everyday words, the fix beside an error, next steps. */
+/** Help for a first visit (ADR-128): everyday words, the fix beside an error, next steps. */
 import { expect, test, type Page } from '@playwright/test';
 
 const input = (page: Page) => page.getByRole('textbox', { name: 'Input JSON' });

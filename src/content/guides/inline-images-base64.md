@@ -3,7 +3,7 @@ title: 'When to put an image into a page as Base64'
 description: Base64 makes an image a third larger, but compression takes most of that back. See what we measured for photos, icons and CSS files, and when to inline.
 topic: images
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { canvasBlob } from '../../lib/canvas-blob';
 import { engine, type BarcodeData, type BarcodeFormat } from '../../engines/barcode';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { Select } from './OptionsBar';
 import { Announcer, Message, WorkspaceFooter } from './parts';
@@ -22,15 +23,6 @@ function barRects({ modules, quiet }: BarcodeData) {
     x: (quiet + m.index) * MODULE,
     width: m[0].length * MODULE,
   }));
-}
-
-function save(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function BarcodeGenerator({ name }: { name: string; sample: string; slug: string }) {
@@ -68,7 +60,7 @@ export function BarcodeGenerator({ name }: { name: string; sample: string; slug:
     context.fillText(d.text, width / 2, HEIGHT + 20);
     void canvasBlob(canvas).then((blob) => {
       if (!blob) return;
-      save(blob, 'barcode.png');
+      saveBlob(blob, 'barcode.png');
       setNote('Downloaded barcode.png.');
     });
   }
@@ -156,7 +148,7 @@ export function BarcodeGenerator({ name }: { name: string; sample: string; slug:
               type="button"
               className={buttonClass('secondary', 'md')}
               onClick={() => {
-                save(new Blob([svg(data)], { type: 'image/svg+xml' }), 'barcode.svg');
+                saveBlob(new Blob([svg(data)], { type: 'image/svg+xml' }), 'barcode.svg');
                 setNote('Downloaded barcode.svg.');
               }}
             >
