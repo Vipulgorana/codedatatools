@@ -16,10 +16,7 @@ const OTHER_BASES = Array.from({ length: MAX_BASE - MIN_BASE + 1 }, (_, i) => i 
 export function NumberBaseConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert number',
-    processIcon: 'swap_horiz',
     resultHeading: 'The same number in each base',
-    downloadName: 'number-bases.json',
     fields: [
       {
         type: 'text',
@@ -82,10 +79,6 @@ export function NumberBaseConverter({ name }: { name: string; sample: string; sl
         info: data.notes.join(' '),
         rows: data.rows.map((row) => ({ ...row, monospace: true })),
         // Strings, because a JSON number would lose digits in most programs.
-        jsonPayload: {
-          inputBase: data.inputBase,
-          values: Object.fromEntries(data.rows.map((row) => [row.label, row.value])),
-        },
       };
     },
   };

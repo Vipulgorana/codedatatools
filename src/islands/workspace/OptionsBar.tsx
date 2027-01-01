@@ -50,6 +50,8 @@ export type NumberOption = OptionBase & {
   unit?: string;
   /** Common values, one press each. */
   quick?: readonly number[];
+  /** Common values that say what they are for, as larger buttons. */
+  tiles?: readonly { value: number; title: string; note: string }[];
   /** 0 means "not set": the field is then empty and shows this instead. */
   blank?: string;
   /** Neighbours with the same heading share one row, for example width and height. */
@@ -426,6 +428,26 @@ function MainNumbers({
           )}
           <div className="cdt-main-row flex items-center">{field(first)}</div>
         </>
+      )}
+      {first.tiles && (
+        <div
+          role="group"
+          aria-label={`Common values for ${heading}`}
+          className="grid grid-cols-2 gap-xs"
+        >
+          {first.tiles.map((tile) => (
+            <button
+              key={tile.title}
+              type="button"
+              aria-pressed={values[first.id] === tile.value}
+              className="flex cursor-pointer flex-col items-start rounded-base border border-border-input bg-surface px-sm py-xs text-left text-on-surface hover:bg-surface-secondary aria-pressed:border-primary aria-pressed:bg-primary-container"
+              onClick={() => onChange(first.id, tile.value)}
+            >
+              <b className="text-label-md">{tile.title}</b>
+              <span className="text-body-sm text-on-surface-secondary">{tile.note}</span>
+            </button>
+          ))}
+        </div>
       )}
       {first.quick && (
         <div role="group" aria-label={`Common values for ${heading}`} className="flex gap-xs">

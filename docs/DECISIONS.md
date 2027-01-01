@@ -1341,3 +1341,19 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** Google's enhanced measurement can report downloads and forms by itself, but it sends file names and link addresses. A date of first use in the browser would answer the same question as the cohort report and would be one more thing to store.
 
 **Consequences.** The figures are too low: a result that is selected and copied with the keyboard is not seen, and neither is anyone who declined. A tool that opens with an example in it, such as a chart maker, counts when that example is downloaded. The Privacy Policy and the banner say that the name of the tool is sent.
+
+## ADR-127 The answer is the biggest thing on the page — Accepted (founder, 2027-01-01: "Approve all, build them" on the drawn screens, then "deploy once ready")
+
+**Context.** The founder found the calculators and small tools hard to use. A check of all 176 tools showed the same faults: the answer as small as every other row, a Calculate button although results are live, up to 15 Copy buttons, fields that do not apply, titles pushed under the buttons on eight phone pages, and a few tools whose result was below the screen or very small.
+
+**Decision.**
+1. Form tools are one card: what is typed on the left, the answer on the right, its first value large and the rest as facts. No Calculate button (Random Number keeps "Pick again"). Download JSON is gone from these tools; Copy all stays.
+2. A field shows only when it applies. Dates are typed as day, month and year. Short choices are buttons.
+3. Where a picture explains the answer, the tool draws one: age, password strength, Roman parts, ratio frames, city hours, permission boxes, the ASCII grid.
+4. Text that becomes something to look at (Mermaid, CSV, JSONL, Base64 to PDF, Markdown to PDF, Text to PDF) is one card with the text left and the result right (`DocCard`). PDF previews draw the real file with pdf.js.
+5. The image list tools use short file chips, which leaves the height to the result.
+6. Signature Maker: every line counts at once, so "Use signature" is gone; red ink and three thicknesses are new.
+
+**Alternatives.** A separate design for each of the 21 form tools would have cost far more to keep alike.
+
+**Consequences.** Data saved as JSON from these tools needs Copy all instead. CSV downloads from the two viewers put an apostrophe before a cell a spreadsheet would run as a formula. Supersedes the layouts these tools had under ADR-124 only; its other rules stay.

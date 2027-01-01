@@ -9,7 +9,7 @@ definition: "The difference between two cities is not fixed, because countries c
 steps:
   - "Enter the date and time."
   - "Choose the zone the time belongs to."
-  - "Choose up to three zones to compare."
+  - "Add the cities to compare. Select a block, or move the slider, to try another time."
 examples:
   - title: "A meeting in July"
     input: "2026-07-01 12:00 Europe/London to Asia/Kolkata, America/New_York"
@@ -20,7 +20,7 @@ examples:
 options:
   - name: "From"
     description: "The zone the date and time are written in."
-  - name: "To"
+  - name: "Add a city"
     description: "The zones to show. UTC is always listed."
 errorReference:
   - code: ZONE_EMPTY_INPUT
