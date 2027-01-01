@@ -26,7 +26,7 @@ const classes = [buttonClass(variant, size), className];
 ---
 
 {href ? (
-  <a href={href} class:list={classes}>
+  <a href={href} class:list={classes} {...(rest as Record<string, unknown>)}>
     {icon && <Icon name={icon} size={18} />}
     <slot />
   </a>

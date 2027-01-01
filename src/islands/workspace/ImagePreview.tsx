@@ -2,7 +2,7 @@
  * The only place where user image bytes are drawn (ADR-051, SECURITY.md §3). ESLint bans <img> in
  * every other island. An <img> runs no scripts and loads no other files, also for SVG.
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { encodeBase64Bytes } from '../../engines/base64-shared';
 import {
   describeImage,
@@ -121,15 +121,22 @@ export function SvgCanvas({
   markup,
   width,
   height,
+  alt = 'Your SVG',
+  initialBackdrop = 'checker',
+  extra,
 }: {
   markup: string;
   width: number;
   height: number;
+  alt?: string;
+  initialBackdrop?: Backdrop;
+  /** More buttons beside the zoom. */
+  extra?: ReactNode;
 }) {
   const image = useRef<HTMLImageElement>(null);
   /** null fits the drawing into the panel. */
   const [chosenZoom, setZoom] = useState<number | null>(null);
-  const [backdrop, setBackdrop] = useState<Backdrop>('checker');
+  const [backdrop, setBackdrop] = useState<Backdrop>(initialBackdrop);
   const [failedMarkup, setFailedMarkup] = useState<string | null>(null);
   const failed = failedMarkup === markup;
   const src = useMemo(() => svgAddress(markup), [markup]);
@@ -156,6 +163,7 @@ export function SvgCanvas({
         <ToolbarButton icon="zoom_in" variant="secondary" onClick={larger}>
           Larger
         </ToolbarButton>
+        {extra}
         <ToolbarButton
           icon="fit_screen"
           variant="secondary"
@@ -195,7 +203,7 @@ export function SvgCanvas({
           <img
             ref={image}
             src={src}
-            alt="Your SVG"
+            alt={alt}
             {...(zoom !== null && {
               width: Math.max(1, Math.round(width * zoom)),
               height: Math.max(1, Math.round(height * zoom)),

@@ -530,7 +530,9 @@ function Answer({
               ? 'text-body-lg font-semibold'
               : shown.length > 16
                 ? 'text-2xl leading-tight font-semibold sm:text-3xl'
-                : 'text-4xl leading-tight font-semibold sm:text-5xl';
+                : shown.length > 12
+                  ? 'text-3xl leading-tight font-semibold sm:text-5xl'
+                  : 'text-4xl leading-tight font-semibold sm:text-5xl';
           const tone =
             isHero && hero?.tone
               ? hero.tone === 'good'

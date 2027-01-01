@@ -329,3 +329,14 @@ test('taking the file away leaves an empty search, and Escape returns to the sea
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-hero-search]')).toBeFocused();
 });
+
+// A long name used to run under the buttons beside it.
+for (const slug of ['base64-decoder', 'html-entity-encoder', 'image-to-base64', 'url-decoder'])
+  test(`${slug}: on a phone the name keeps a line of its own`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    await page.goto(`/${slug}`);
+    const name = await page.locator('h1').boundingBox();
+    const other = await page.locator('[data-switch-tool]').boundingBox();
+    if (!name || !other) throw new Error('no name or switch link');
+    expect(name.y + name.height).toBeLessThanOrEqual(other.y);
+  });

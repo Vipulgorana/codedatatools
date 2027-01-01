@@ -252,3 +252,29 @@ test('mermaid-editor: draws every example and saves it', async ({ page }) => {
   await workspace(page).getByLabel('Diagram text').fill('flowchart TD\n  A -->');
   await expect(workspace(page).getByRole('alert')).toBeVisible();
 });
+
+test('mermaid-editor: enlarges and clears the diagram', async ({ page }) => {
+  await page.goto('/mermaid-editor');
+  await expect(workspace(page).getByRole('img', { name: 'Preview of the diagram' })).toBeVisible();
+  await workspace(page).getByRole('button', { name: 'Larger' }).click();
+  await workspace(page).getByRole('button', { name: 'Enlarge' }).click();
+  const large = page.getByRole('dialog', { name: 'Large view of the diagram' });
+  await expect(large.getByRole('img', { name: 'Preview of the diagram' })).toBeVisible();
+  await large.getByRole('button', { name: 'Close' }).click();
+  await expect(large).toHaveCount(0);
+  await workspace(page).getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(workspace(page)).toHaveAttribute('data-status', 'empty');
+  await workspace(page).getByRole('button', { name: 'Sample', exact: true }).click();
+  await expect(workspace(page)).toHaveAttribute('data-status', 'success');
+});
+
+test('markdown-to-pdf: the chosen paper is the size of the printout', async ({ page }) => {
+  await page.goto('/markdown-to-pdf');
+  const pageRule = () =>
+    page.evaluate(() =>
+      document.adoptedStyleSheets.flatMap((s) => [...s.cssRules].map((r) => r.cssText)).join(),
+    );
+  await expect.poll(pageRule).toContain('a4');
+  await workspace(page).getByLabel('Paper').selectOption('letter');
+  await expect.poll(pageRule).toContain('letter');
+});

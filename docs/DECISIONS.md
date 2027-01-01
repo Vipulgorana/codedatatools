@@ -1357,3 +1357,5 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Alternatives.** A separate design for each of the 21 form tools would have cost far more to keep alike.
 
 **Consequences.** Data saved as JSON from these tools needs Copy all instead. CSV downloads from the two viewers put an apostrophe before a cell a spreadsheet would run as a formula. Supersedes the layouts these tools had under ADR-124 only; its other rules stay.
+
+**Follow-up, 2027-01-01.** Mermaid zoom, Enlarge, Copy picture, Sample and Clear, and the paper size of Markdown to PDF (an `@page` rule in a constructed style sheet, which the content policy allows; Safari keeps its own choice) were on the drawn screens and came after the first release. The phone title rule of the first release did not work, because `Button` dropped attributes on links; it does now.
