@@ -8,8 +8,8 @@ showExampleSizes: false
 definition: "This tool makes a picture of your handwritten signature with no background, so it can sit on a line in a letter or form.\n\nA picture of a signature is not a certificate-based digital signature. Whether it is accepted depends on who receives the document."
 steps:
   - "Sign in the field, or choose a photo of your signature on white paper."
-  - "Select Use signature."
-  - "Download the PNG."
+  - "Pick an ink colour and a line thickness if you like."
+  - "Select Download PNG."
 examples:
   - title: "A wide signature"
     input: "size=900x300"

@@ -4,10 +4,7 @@ import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorks
 export function HexCalculator({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Calculate',
-    processIcon: 'code',
     resultHeading: 'Result',
-    downloadName: 'calculation.json',
     fields: [
       {
         type: 'text',
@@ -41,7 +38,6 @@ export function HexCalculator({ name }: { name: string; sample: string; slug: st
       return {
         ok: true,
         rows: data.rows.map((row) => ({ ...row, monospace: true })),
-        jsonPayload: Object.fromEntries(data.rows.map((row) => [row.id, row.value])),
       };
     },
   };

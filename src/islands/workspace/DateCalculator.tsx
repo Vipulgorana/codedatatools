@@ -1,34 +1,40 @@
 import { engine, type DateData } from '../../engines/date-calculator';
+import { longDay, todayIso } from './answer-parts';
 import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorkspace';
-
-function today(): string {
-  const now = new Date();
-  const two = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-}
 
 export function DateCalculator({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Calculate',
-    processIcon: 'calendar_today',
     resultHeading: 'Result',
-    downloadName: 'dates.json',
     fields: [
       {
         type: 'select',
         id: 'mode',
         label: 'Calculate',
         default: 'between',
+        buttons: true,
         choices: [
-          { value: 'between', label: 'Days between two dates' },
-          { value: '+', label: 'Add to a date' },
-          { value: '-', label: 'Subtract from a date' },
+          { value: 'between', label: 'Days between' },
+          { value: '+', label: 'Add' },
+          { value: '-', label: 'Subtract' },
         ],
       },
-      { type: 'date', id: 'start', label: 'Start date', default: today() },
-      { type: 'date', id: 'end', label: 'End date (for days between)', default: today() },
-      { type: 'text', id: 'amount', label: 'Amount (to add or subtract)', default: '30 days' },
+      { type: 'date', id: 'start', label: 'Start date', default: todayIso() },
+      {
+        type: 'date',
+        id: 'end',
+        label: 'End date',
+        default: todayIso(),
+        showWhen: (values) => values['mode'] === 'between',
+      },
+      {
+        type: 'text',
+        id: 'amount',
+        label: 'Amount',
+        default: '30 days',
+        hint: 'Such as 90 days, or 1 year 2 months.',
+        showWhen: (values) => values['mode'] !== 'between',
+      },
     ],
     convert: (values) => {
       const { mode, start, end, amount } = values;
@@ -44,7 +50,13 @@ export function DateCalculator({ name }: { name: string; sample: string; slug: s
       return {
         ok: true,
         rows: data.rows,
-        jsonPayload: Object.fromEntries(data.rows.map((row) => [row.label, row.value])),
+        hero:
+          mode === 'between'
+            ? { sentence: `from ${longDay(String(start))} to ${longDay(String(end))}` }
+            : {
+                value: longDay(data.rows[0]?.value ?? ''),
+                sentence: `${amount} ${mode === '+' ? 'after' : 'before'} ${longDay(String(start))}`,
+              },
       };
     },
   };

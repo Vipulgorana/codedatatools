@@ -1,5 +1,4 @@
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
 import { expect, test } from '../e2e/fixtures';
 
 test('color-converter: formats, pickers, contrast, errors, 320 px and axe', async ({ page }) => {
@@ -37,10 +36,8 @@ test('color-converter: formats, pickers, contrast, errors, 320 px and axe', asyn
 
   await color.fill('oklch(70% 0.3 150)');
   await expect(ws).toContainText('outside sRGB');
-  const waiting = page.waitForEvent('download');
-  await ws.getByRole('button', { name: 'Download JSON' }).click();
-  const file = JSON.parse(readFileSync(await (await waiting).path(), 'utf8')) as { hex: string };
-  expect(file.hex).toMatch(/^#[\da-f]{6}$/);
+  await expect(ws.getByRole('button', { name: 'Download JSON' })).toHaveCount(0);
+  await expect(ws.locator('[data-result-row="hex"] dd > span')).toHaveText(/^#[\da-f]{6}$/);
 
   await color.fill('rgb(1 2');
   await expect(page.getByRole('alert')).toContainText('closing bracket');

@@ -16,10 +16,7 @@ const isQuartz = (values: FormValues) => values['dialect'] === 'quartz';
 export function CronParser({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Explain cron',
-    processIcon: 'schedule',
     resultHeading: 'What the expression means',
-    downloadName: 'cron-schedule.json',
     selectionField: 'expression',
     fields: [
       {
@@ -119,7 +116,6 @@ export function CronParser({ name }: { name: string; sample: string; slug: strin
         ],
         listTitle: `Next runs (${d.timeZone})`,
         listItems: d.nextRuns,
-        jsonPayload: d,
       };
     },
   };

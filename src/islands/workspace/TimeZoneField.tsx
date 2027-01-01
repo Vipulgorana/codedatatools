@@ -8,6 +8,8 @@ export function TimeZoneField(props: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Shown while nothing is chosen. */
+  placeholder?: string;
 }) {
   const [choices] = useState(zoneChoices);
   /** What is being typed; absent while the list is closed. */
@@ -72,7 +74,7 @@ export function TimeZoneField(props: {
           spellCheck={false}
           className="min-h-control-md w-full rounded-base border border-border-input bg-surface py-xs pr-xl pl-md text-body-sm text-on-surface"
           value={query ?? chosen?.label ?? props.value}
-          placeholder={isOpen ? 'Search city or region' : undefined}
+          placeholder={isOpen ? 'Search city or region' : props.placeholder}
           onClick={open}
           onFocus={open}
           onBlur={() => setQuery(undefined)}

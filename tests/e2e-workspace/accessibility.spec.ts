@@ -182,7 +182,6 @@ async function sign(page: Page) {
   await page.mouse.down();
   await page.mouse.move(box.x + 140, box.y + 60, { steps: 8 });
   await page.mouse.up();
-  await workspace(page).getByRole('button', { name: 'Use signature' }).click();
 }
 
 async function violations(page: Page): Promise<string[]> {

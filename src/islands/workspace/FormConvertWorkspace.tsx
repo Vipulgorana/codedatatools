@@ -8,7 +8,7 @@ import { buttonClass } from '../../components/ui/variants';
 import type { StatusTone } from '../../components/ui/variants';
 import type { IconName } from '../../icons/material-symbols';
 import type { Handover } from '../../workspace/handover';
-import { copyToClipboard, saveBlob } from '../../workspace/deliver';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { useHandover } from './hooks';
 import {
@@ -21,8 +21,14 @@ import {
 } from './parts';
 import { Select } from './OptionsBar';
 import { TimeZoneField } from './TimeZoneField';
+import { Choices, DateField, inputClass } from './answer-parts';
 
-export type FormFieldSpec =
+export type FormFieldSpec = {
+  /** Left out while it has no effect on the answer. */
+  showWhen?: (values: FormValues) => boolean;
+  /** One sentence under the field. */
+  hint?: string;
+} & (
   | {
       type: 'text';
       id: string;
@@ -44,6 +50,8 @@ export type FormFieldSpec =
       choices: readonly { value: string; label: string }[];
       /** Other fields that change with this choice. */
       onChoose?: (values: FormValues) => FormValues;
+      /** All choices in view, as buttons, where there are only a few short ones. */
+      buttons?: boolean;
     }
   | { type: 'zone'; id: string; label: string; default: string }
   | { type: 'date'; id: string; label: string; default: string }
@@ -54,7 +62,8 @@ export type FormFieldSpec =
       default: number;
       min: number;
       max: number;
-    };
+    }
+);
 
 export type FormValues = Record<string, string | number>;
 
@@ -82,7 +91,20 @@ export interface FormConvertOutput {
   /** Adds the list to "Copy all". */
   copyList?: boolean;
   info?: string;
-  jsonPayload: unknown;
+  /** The answer, drawn large. Without it the first row is the answer. */
+  hero?: {
+    row?: string;
+    /** Shown instead of the row's value. */
+    value?: string | undefined;
+    /** The smaller rest of the answer, on the same line. */
+    small?: string | undefined;
+    sentence?: string | undefined;
+    tone?: 'good' | 'bad' | undefined;
+  };
+  /** The tool's own drawing of the whole answer, in place of the rows. */
+  answer?: ReactNode | ((set: (patch: FormValues) => void) => ReactNode);
+  /** A drawing of the answer, between it and the other rows. It may change fields with `set`. */
+  visual?: ReactNode | ((set: (patch: FormValues) => void) => ReactNode);
 }
 
 export interface FormConvertError {
@@ -94,16 +116,21 @@ export interface FormConvertError {
 
 export interface FormConvertConfig {
   toolName: string;
-  processLabel: string;
-  processIcon: IconName;
+  /** A main button, only where pressing it does something that typing does not. */
+  process?: { label: string; icon: IconName };
   resultHeading: string;
-  downloadName: string;
   fields: readonly FormFieldSpec[];
   /** The field that takes a text selected on another page (ADR-100) or given on the homepage. */
   selectionField?: string;
   convert: (values: FormValues) => FormConvertOutput | FormConvertError;
-  /** Extra controls between the fields and the buttons. `set` changes fields like typing does. */
+  /** Extra controls below the fields. `set` changes fields like typing does. */
   extra?: (values: FormValues, set: (patch: FormValues) => void) => ReactNode;
+  /** Controls above the fields. */
+  lead?: (values: FormValues, set: (patch: FormValues) => void) => ReactNode;
+  /** The tool's own controls, in place of the fields above. */
+  form?: (values: FormValues, set: (patch: FormValues) => void) => ReactNode;
+  /** What was typed above the answer, not beside it, for an answer that needs the width. */
+  stacked?: boolean;
 }
 
 function tableToTsv(table: FormConvertTable): string {
@@ -132,6 +159,7 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
   const [asked, setAsked] = useState(false);
   const [selection, setSelection] = useState<Handover['selection']>();
 
+  const set = (patch: FormValues) => evaluate({ ...values, ...patch });
   const selectionField = config.selectionField;
   const focusSelectionField = () =>
     selectionField && document.getElementById(`fc-${selectionField}`)?.focus();
@@ -163,20 +191,6 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
     }
   }
 
-  function handleDownload() {
-    if (!output.ok) return;
-    const blob = new Blob([JSON.stringify(output.jsonPayload, null, 2) + '\n'], {
-      type: 'application/json;charset=utf-8',
-    });
-    saveBlob(blob, config.downloadName);
-  }
-
-  /** Many short results stand in two columns on a wide screen, so that more of them are in view. */
-  const isShort =
-    output.ok &&
-    output.rows.length >= 6 &&
-    output.rows.every((r) => r.value.length <= 44 && !r.value.includes('\n'));
-
   return (
     <section
       aria-label={`${config.toolName} workspace`}
@@ -184,314 +198,401 @@ export function FormConvertWorkspace({ config }: { config: FormConvertConfig }) 
       data-workspace
       data-status={output.ok ? 'success' : 'invalid'}
     >
-      <form
-        className="flex flex-col gap-md rounded-md border border-border bg-surface-secondary p-md"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setAsked(true);
-          evaluate(values);
-        }}
+      <div
+        className={`cdt-answer rounded-md border border-border-strong bg-surface ${config.stacked ? '' : 'lg:grid lg:grid-cols-[23.75rem_minmax(0,1fr)]'}`}
       >
-        {selectionField && (
-          <SelectionNote
-            selection={selection}
-            isEmpty={values[selectionField] === ''}
-            onClear={() => {
-              evaluate({ ...values, [selectionField]: '' });
-              focusSelectionField();
-            }}
-          />
-        )}
-        <div className="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3">
-          {config.fields.map((field) => {
-            const val = values[field.id] ?? field.default;
-            if (field.type === 'text') {
-              const controlClass = `min-h-control-md min-w-[min(100%,14rem)] flex-1 rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface ${
-                field.monospace ? 'font-mono' : ''
-              }`;
-              return (
-                <div
-                  key={field.id}
-                  // One column of the grid unless the field needs more, so that the edges line up.
-                  className={`flex flex-col gap-xs ${
-                    field.multiline
-                      ? 'sm:col-span-2 lg:col-span-3'
-                      : field.presets
-                        ? 'sm:col-span-2 lg:col-span-2'
-                        : ''
-                  }`}
-                >
-                  <label
-                    htmlFor={`fc-${field.id}`}
-                    className="text-label-md text-on-surface-secondary"
-                  >
-                    {typeof field.label === 'string' ? field.label : field.label(values)}
-                  </label>
-                  <div className={`flex flex-wrap gap-xs ${field.multiline ? 'items-start' : ''}`}>
-                    {field.multiline ? (
-                      <textarea
-                        id={`fc-${field.id}`}
-                        value={String(val)}
-                        placeholder={field.placeholder}
-                        rows={Math.min(Math.max(String(val).split('\n').length, 2), 10)}
-                        spellCheck={false}
-                        className={`${controlClass} resize-y`}
-                        onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
-                      />
-                    ) : (
-                      <input
-                        id={`fc-${field.id}`}
-                        type={field.secret && !revealed ? 'password' : 'text'}
-                        autoComplete={field.secret ? 'off' : undefined}
-                        spellCheck={field.secret ? false : undefined}
-                        value={String(val)}
-                        placeholder={field.placeholder}
-                        className={controlClass}
-                        onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
-                      />
-                    )}
-                    {field.secret && (
-                      <button
-                        type="button"
-                        className={buttonClass('secondary', 'sm')}
-                        aria-pressed={revealed}
-                        onClick={() => setRevealed(!revealed)}
+        <form
+          className={`cdt-answer-in flex min-w-0 flex-col gap-md p-md lg:p-lg ${config.stacked ? 'border-b border-border' : 'lg:border-r lg:border-border'}`}
+          onSubmit={(e) => {
+            e.preventDefault();
+            setAsked(true);
+            evaluate(values);
+          }}
+        >
+          {selectionField && (
+            <SelectionNote
+              selection={selection}
+              isEmpty={values[selectionField] === ''}
+              onClear={() => {
+                evaluate({ ...values, [selectionField]: '' });
+                focusSelectionField();
+              }}
+            />
+          )}
+          {config.lead?.(values, set)}
+          {config.form?.(values, set)}
+          {!config.form && (
+            <div
+              className={
+                config.stacked
+                  ? 'grid gap-md sm:grid-cols-2 lg:grid-cols-4'
+                  : 'flex flex-col gap-md'
+              }
+            >
+              {config.fields.map((field) => {
+                if (field.showWhen && !field.showWhen(values)) return null;
+                const val = values[field.id] ?? field.default;
+                if (field.type === 'text') {
+                  const controlClass = `${inputClass} flex-1 basis-40 ${field.monospace ? 'font-mono' : ''}`;
+                  return (
+                    <div key={field.id} className="flex min-w-0 flex-col gap-xs">
+                      <label
+                        htmlFor={`fc-${field.id}`}
+                        className="text-label-md text-on-surface-secondary"
                       >
-                        Show
-                      </button>
-                    )}
-                    {field.presets?.map((p) => (
-                      <button
-                        key={p.label}
-                        type="button"
-                        className={buttonClass('secondary', 'sm')}
-                        onClick={() => {
-                          const next = typeof p.value === 'function' ? p.value() : p.value;
-                          evaluate({ ...values, [field.id]: next });
+                        {typeof field.label === 'string' ? field.label : field.label(values)}
+                      </label>
+                      <div
+                        className={`flex flex-wrap gap-xs ${field.multiline ? 'items-start' : ''}`}
+                      >
+                        {field.multiline ? (
+                          <textarea
+                            id={`fc-${field.id}`}
+                            value={String(val)}
+                            placeholder={field.placeholder}
+                            rows={Math.min(Math.max(String(val).split('\n').length, 2), 10)}
+                            spellCheck={false}
+                            className={`${controlClass} resize-y`}
+                            onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                          />
+                        ) : (
+                          <input
+                            id={`fc-${field.id}`}
+                            type={field.secret && !revealed ? 'password' : 'text'}
+                            autoComplete={field.secret ? 'off' : undefined}
+                            spellCheck={field.secret ? false : undefined}
+                            value={String(val)}
+                            placeholder={field.placeholder}
+                            className={controlClass}
+                            onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
+                          />
+                        )}
+                        {field.secret && (
+                          <button
+                            type="button"
+                            className={buttonClass('secondary', 'sm')}
+                            aria-pressed={revealed}
+                            onClick={() => setRevealed(!revealed)}
+                          >
+                            Show
+                          </button>
+                        )}
+                        {field.presets?.map((p) => (
+                          <button
+                            key={p.label}
+                            type="button"
+                            className={buttonClass('secondary', 'sm')}
+                            onClick={() => {
+                              const next = typeof p.value === 'function' ? p.value() : p.value;
+                              evaluate({ ...values, [field.id]: next });
+                            }}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                      {field.hint && (
+                        <p className="text-body-sm text-on-surface-secondary">{field.hint}</p>
+                      )}
+                    </div>
+                  );
+                }
+                if (field.type === 'zone') {
+                  return (
+                    <TimeZoneField
+                      key={field.id}
+                      id={`fc-${field.id}`}
+                      label={field.label}
+                      value={String(val)}
+                      onChange={(value) => evaluate({ ...values, [field.id]: value })}
+                    />
+                  );
+                }
+                if (field.type === 'date') {
+                  return (
+                    <DateField
+                      key={field.id}
+                      id={`fc-${field.id}`}
+                      label={field.label}
+                      value={String(val)}
+                      onChange={(value) => evaluate({ ...values, [field.id]: value })}
+                    />
+                  );
+                }
+                if (field.type === 'select') {
+                  if (field.buttons)
+                    return (
+                      <Choices
+                        key={field.id}
+                        label={field.label}
+                        value={String(val)}
+                        choices={field.choices}
+                        onChoose={(value) => {
+                          const next = { ...values, [field.id]: value };
+                          evaluate({ ...next, ...field.onChoose?.(next) });
+                        }}
+                      />
+                    );
+                  return (
+                    <label
+                      key={field.id}
+                      htmlFor={`fc-${field.id}`}
+                      className="flex flex-col gap-xs text-label-md text-on-surface"
+                    >
+                      <span className="text-on-surface-secondary">{field.label}</span>
+                      <Select
+                        id={`fc-${field.id}`}
+                        className="min-h-control-md w-full"
+                        value={String(val)}
+                        onChange={(e) => {
+                          const next = { ...values, [field.id]: e.target.value };
+                          evaluate({ ...next, ...field.onChoose?.(next) });
                         }}
                       >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            }
-            if (field.type === 'zone') {
-              return (
-                <TimeZoneField
-                  key={field.id}
-                  id={`fc-${field.id}`}
-                  label={field.label}
-                  value={String(val)}
-                  onChange={(value) => evaluate({ ...values, [field.id]: value })}
-                />
-              );
-            }
-            if (field.type === 'date') {
-              return (
-                <label
-                  key={field.id}
-                  htmlFor={`fc-${field.id}`}
-                  className="flex flex-col gap-xs text-label-md text-on-surface"
-                >
-                  <span className="text-on-surface-secondary">{field.label}</span>
-                  <input
-                    id={`fc-${field.id}`}
-                    type="date"
-                    className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs text-body-sm text-on-surface"
-                    value={String(val)}
-                    onChange={(e) => evaluate({ ...values, [field.id]: e.target.value })}
-                  />
-                </label>
-              );
-            }
-            if (field.type === 'select') {
-              return (
-                <label
-                  key={field.id}
-                  htmlFor={`fc-${field.id}`}
-                  className="flex flex-col gap-xs text-label-md text-on-surface"
-                >
-                  <span className="text-on-surface-secondary">{field.label}</span>
-                  <Select
-                    id={`fc-${field.id}`}
-                    className="min-h-control-md w-full"
-                    value={String(val)}
-                    onChange={(e) => {
-                      const next = { ...values, [field.id]: e.target.value };
-                      evaluate({ ...next, ...field.onChoose?.(next) });
-                    }}
+                        {field.choices.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </label>
+                  );
+                }
+                return (
+                  <label
+                    key={field.id}
+                    htmlFor={`fc-${field.id}`}
+                    className="flex flex-col gap-xs text-label-md text-on-surface"
                   >
-                    {field.choices.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </Select>
-                </label>
-              );
-            }
-            return (
-              <label
-                key={field.id}
-                htmlFor={`fc-${field.id}`}
-                className="flex flex-col gap-xs text-label-md text-on-surface"
-              >
-                <span className="text-on-surface-secondary">{field.label}</span>
-                <input
-                  id={`fc-${field.id}`}
-                  type="number"
-                  min={field.min}
-                  max={field.max}
-                  className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface tabular-nums"
-                  value={Number(val)}
-                  onChange={(e) => {
-                    const parsed = Number.parseInt(e.target.value, 10);
-                    evaluate({
-                      ...values,
-                      [field.id]: Number.isNaN(parsed) ? field.min : parsed,
-                    });
-                  }}
-                />
-              </label>
-            );
-          })}
-        </div>
-
-        {config.extra?.(values, (patch) => evaluate({ ...values, ...patch }))}
-
-        <div className="flex flex-wrap items-center gap-sm">
-          <button type="submit" className={buttonClass('primary', 'md')} data-action="process">
-            <Icon name={config.processIcon} size={18} />
-            {config.processLabel}
-          </button>
-
-          <ToolbarButton
-            icon="content_copy"
-            disabled={!output.ok}
-            reason="invalid input"
-            onClick={() => {
-              if (!output.ok) return;
-              const summary = output.table
-                ? tableToTsv(output.table)
-                : [
-                    ...output.rows.map((r) => `${r.label}: ${r.value}`),
-                    ...(output.copyList && output.listItems?.length
-                      ? ['', ...output.listItems]
-                      : []),
-                  ].join('\n');
-              void copyText(summary, '__all__', 'Copied all results');
-            }}
-          >
-            Copy all
-          </ToolbarButton>
-
-          <ToolbarButton
-            icon="download"
-            disabled={!output.ok}
-            reason="invalid input"
-            onClick={handleDownload}
-          >
-            Download JSON
-          </ToolbarButton>
-
-          <ResetButton onClick={() => evaluate(buildDefaults(config.fields))} />
-        </div>
-      </form>
-
-      <Announcer
-        message={output.ok ? (copyNote ?? ['Valid', output.info].filter(Boolean).join('. ')) : ''}
-      />
-      {!output.ok ? (
-        output.quiet && !asked ? null : (
-          <Message tone="error" role="alert" title={output.message} />
-        )
-      ) : (
-        <div className="flex flex-col gap-md" data-panel="output">
-          {output.info && <Message tone={output.infoTone ?? 'info'} title={output.info} />}
-
-          <div className="rounded-md border border-border bg-surface-secondary">
-            <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border px-md py-xs">
-              <span className="text-label-md text-on-surface">{config.resultHeading}</span>
-              {copyNote && <span className="text-label-sm text-primary">{copyNote}</span>}
+                    <span className="text-on-surface-secondary">{field.label}</span>
+                    <input
+                      id={`fc-${field.id}`}
+                      type="number"
+                      min={field.min}
+                      max={field.max}
+                      className="min-h-control-md rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface tabular-nums"
+                      value={Number(val)}
+                      onChange={(e) => {
+                        const parsed = Number.parseInt(e.target.value, 10);
+                        evaluate({
+                          ...values,
+                          [field.id]: Number.isNaN(parsed) ? field.min : parsed,
+                        });
+                      }}
+                    />
+                  </label>
+                );
+              })}
             </div>
+          )}
 
-            {output.table && (
-              <ResultTable
-                table={output.table}
-                label={config.resultHeading}
-                copiedId={copiedId}
-                onCopy={(text, id, note) => void copyText(text, id, note)}
-              />
-            )}
-            {!output.table && (
-              <dl
-                className={`bg-editor *:border-b *:border-border *:last:border-b-0 ${isShort ? 'lg:grid lg:grid-cols-2 lg:gap-x-xl lg:*:nth-last-2:odd:border-b-0' : ''}`}
+          {config.extra?.(values, set)}
+
+          <div className="flex flex-wrap items-center gap-sm">
+            {config.process && (
+              <button
+                type="submit"
+                className={`${buttonClass('primary', 'md')} flex-1`}
+                data-action="process"
               >
-                {output.rows.map((row) => (
-                  <div
-                    key={row.id}
-                    data-result-row={row.id}
-                    className="flex flex-wrap items-center justify-between gap-sm px-md py-sm lg:py-xs"
-                  >
-                    <dt className="min-w-[min(11.5rem,100%)] text-label-md text-on-surface-secondary">
-                      {row.label}
-                    </dt>
-                    <dd className="flex min-w-0 flex-1 basis-44 flex-wrap items-center justify-between gap-sm">
-                      <span
-                        // A long result scrolls, and the keyboard has to reach it (WCAG 2.1.1).
-                        {...(row.value.includes('\n')
-                          ? { tabIndex: 0, role: 'region', 'aria-label': row.label }
-                          : {})}
-                        className={`min-w-0 flex-1 text-body-sm text-on-editor select-all ${
-                          row.monospace ? 'font-mono [overflow-wrap:anywhere]' : 'break-words'
-                        } ${
-                          row.value.includes('\n')
-                            ? 'max-h-64 overflow-y-auto whitespace-pre-wrap'
-                            : ''
-                        }`}
-                      >
-                        {row.value}
-                      </span>
-                      <button
-                        type="button"
-                        className={buttonClass('ghost', 'sm')}
-                        aria-label={`${copiedId === row.id ? 'Copied' : 'Copy'} ${row.label}`}
-                        onClick={() => void copyText(row.value, row.id, `Copied ${row.label}`)}
-                      >
-                        <Icon
-                          name={copiedId === row.id ? 'check_circle' : 'content_copy'}
-                          size={16}
-                        />
-                        <span>{copiedId === row.id ? 'Copied' : 'Copy'}</span>
-                      </button>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+                <Icon name={config.process.icon} size={18} />
+                {config.process.label}
+              </button>
             )}
+            <ResetButton onClick={() => evaluate(buildDefaults(config.fields))} />
           </div>
+        </form>
 
-          {output.listItems && output.listItems.length > 0 && (
-            <div className="rounded-md border border-border bg-surface-secondary">
-              <div className="border-b border-border px-md py-xs text-label-md text-on-surface">
-                {output.listTitle ?? 'Next runs'}
+        <div className="cdt-answer-out flex min-w-0 flex-col gap-md p-md lg:p-lg">
+          <Announcer
+            message={
+              output.ok ? (copyNote ?? ['Valid', output.info].filter(Boolean).join('. ')) : ''
+            }
+          />
+          {!output.ok ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-sm">
+                <h2 className="text-label-md text-on-surface-secondary">{config.resultHeading}</h2>
+                <ToolbarButton
+                  icon="content_copy"
+                  variant="secondary"
+                  disabled
+                  reason="there is no result"
+                  onClick={() => undefined}
+                >
+                  Copy all
+                </ToolbarButton>
               </div>
-              <ol className="divide-y divide-border bg-editor px-md py-xs font-mono text-mono-sm text-on-editor">
-                {output.listItems.map((item, idx) => (
-                  <li key={`${idx}-${item}`} className="py-xs [overflow-wrap:anywhere]">
-                    {item}
-                  </li>
-                ))}
-              </ol>
+              {output.quiet && !asked ? (
+                <p className="text-body-md text-on-surface-secondary">{output.message}</p>
+              ) : (
+                <Message tone="error" role="alert" title={output.message} />
+              )}
+            </>
+          ) : (
+            <div className="flex flex-col gap-md" data-panel="output">
+              {output.info && <Message tone={output.infoTone ?? 'info'} title={output.info} />}
+              <div className="flex flex-wrap items-center justify-between gap-sm">
+                <h2 className="text-label-md text-on-surface-secondary">{config.resultHeading}</h2>
+                <ToolbarButton
+                  icon="content_copy"
+                  variant="secondary"
+                  onClick={() => {
+                    const summary = output.table
+                      ? tableToTsv(output.table)
+                      : [
+                          ...output.rows.map((r) => `${r.label}: ${r.value}`),
+                          ...(output.copyList && output.listItems?.length
+                            ? ['', ...output.listItems]
+                            : []),
+                        ].join('\n');
+                    void copyText(summary, '__all__', 'Copied all results');
+                  }}
+                >
+                  {copiedId === '__all__' ? 'Copied' : 'Copy all'}
+                </ToolbarButton>
+              </div>
+
+              {output.table ? (
+                <ResultTable
+                  table={output.table}
+                  label={config.resultHeading}
+                  copiedId={copiedId}
+                  onCopy={(text, id, note) => void copyText(text, id, note)}
+                />
+              ) : output.answer ? (
+                typeof output.answer === 'function' ? (
+                  output.answer(set)
+                ) : (
+                  output.answer
+                )
+              ) : (
+                <Answer
+                  output={output}
+                  set={set}
+                  copiedId={copiedId}
+                  onCopy={(text, id, note) => void copyText(text, id, note)}
+                />
+              )}
+
+              {output.listItems && output.listItems.length > 0 && (
+                <div className="rounded-md border border-border bg-surface">
+                  <div className="border-b border-border px-md py-xs text-label-md text-on-surface">
+                    {output.listTitle ?? 'Next runs'}
+                  </div>
+                  <ol className="divide-y divide-border px-md py-xs font-mono text-mono-sm text-on-editor">
+                    {output.listItems.map((item, idx) => (
+                      <li key={`${idx}-${item}`} className="py-xs [overflow-wrap:anywhere]">
+                        {item}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {copyNote && <span className="text-label-sm text-primary">{copyNote}</span>}
             </div>
           )}
         </div>
-      )}
+      </div>
 
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
+  );
+}
+
+/** The answer large, then every other row as a small fact with its own copy button. */
+function Answer({
+  output,
+  set,
+  copiedId,
+  onCopy,
+}: {
+  output: FormConvertOutput;
+  set: (patch: FormValues) => void;
+  copiedId: string | null;
+  onCopy: (text: string, id: string, note: string) => void;
+}) {
+  const { hero, rows } = output;
+  const first = rows.find((row) => row.id === hero?.row) ?? rows[0];
+  if (!first) return null;
+  const ordered = [first, ...rows.filter((row) => row !== first)];
+  const visual = typeof output.visual === 'function' ? output.visual(set) : output.visual;
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-x-lg xl:grid-cols-3">
+        {ordered.map((row) => {
+          const isHero = row === first;
+          const shown = (isHero && hero?.value) || row.value;
+          const lines = shown.includes('\n');
+          const size = !isHero
+            ? 'text-body-md font-semibold'
+            : lines || shown.length > 40
+              ? 'text-body-lg font-semibold'
+              : shown.length > 16
+                ? 'text-2xl leading-tight font-semibold sm:text-3xl'
+                : 'text-4xl leading-tight font-semibold sm:text-5xl';
+          const tone =
+            isHero && hero?.tone
+              ? hero.tone === 'good'
+                ? 'text-success-fg'
+                : 'text-error-fg'
+              : 'text-on-editor';
+          const cell = (
+            <div
+              key={row.id}
+              data-result-row={row.id}
+              data-hero={isHero ? '' : undefined}
+              className={`flex min-w-0 flex-col ${
+                isHero
+                  ? 'col-span-full pb-md'
+                  : `border-t border-border-strong py-sm ${lines || row.value.length > 26 ? 'col-span-full xl:col-span-2' : ''}`
+              }`}
+            >
+              <dt className={isHero ? 'sr-only' : 'order-2 text-body-sm text-on-surface-secondary'}>
+                {row.label}
+              </dt>
+              <dd className="flex min-w-0 items-start justify-between gap-xs">
+                <span
+                  // A long result scrolls, and the keyboard has to reach it (WCAG 2.1.1).
+                  {...(lines ? { tabIndex: 0, role: 'region', 'aria-label': row.label } : {})}
+                  className={`min-w-0 select-all ${isHero && !lines ? '' : 'flex-1'} ${size} ${tone} ${
+                    row.monospace && !(isHero && hero?.value)
+                      ? 'font-mono [overflow-wrap:anywhere]'
+                      : 'break-words'
+                  } ${lines ? 'max-h-64 overflow-y-auto whitespace-pre-wrap' : ''}`}
+                >
+                  {shown}
+                </span>
+                {isHero && hero?.small && <span className="sr-only">{hero.small}</span>}
+                <button
+                  type="button"
+                  className={buttonClass('ghost', 'sm')}
+                  aria-label={`${copiedId === row.id ? 'Copied' : 'Copy'} ${row.label}`}
+                  onClick={() => onCopy(row.value, row.id, `Copied ${row.label}`)}
+                >
+                  <Icon name={copiedId === row.id ? 'check_circle' : 'content_copy'} size={16} />
+                </button>
+              </dd>
+              {isHero && hero?.small && (
+                <dd aria-hidden="true" className="text-xl text-on-surface-secondary">
+                  {hero.small}
+                </dd>
+              )}
+              {isHero && hero?.sentence && (
+                <dd className="pt-xs text-body-md text-on-surface-secondary">{hero.sentence}</dd>
+              )}
+              {/* Wrapped, so that `dd > span` stays the value alone. */}
+              {isHero && visual && (
+                <dd className="pt-md">
+                  <div>{visual}</div>
+                </dd>
+              )}
+            </div>
+          );
+          return cell;
+        })}
+      </dl>
+    </>
   );
 }
 
