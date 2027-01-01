@@ -4,9 +4,12 @@ import { showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
 import { pickType, planVideo, type VideoMode, WIDTHS } from '../../engines/video-edit';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
+import { OpenFilesIn } from './OpenFilesIn';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
+import { useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message } from './parts';
 import { recordVideo } from './recordVideo';
@@ -43,12 +46,17 @@ const OPTIONS: Record<VideoMode, readonly OptionField[]> = {
   ],
   compress: [
     {
-      type: 'text',
+      type: 'number',
       id: 'target',
-      label: 'Wanted size (MB)',
-      default: '',
-      short: true,
-      isDecimal: true,
+      label: 'Make it smaller than',
+      hint: 'Where will you send it? Pick one, or type your limit.',
+      default: 0,
+      min: 0,
+      max: 500,
+      step: 0.01,
+      blank: 'e.g. 10',
+      unit: 'MB',
+      isMain: true,
     },
   ],
 };
@@ -59,7 +67,17 @@ const halfSize = (bytes: number) => {
   return String(half >= 2 ? Math.round(half) : Math.max(0.01, Math.round(half * 100) / 100));
 };
 
+/** Discord takes 20 MB without payment; a mail grows on the way, so Gmail's 25 MB holds about 18. */
+const places = (bytes: number | undefined) => [
+  { value: 20, title: 'Discord', note: 'up to 20 MB' },
+  { value: 18, title: 'Email', note: 'up to 18 MB' },
+  ...(bytes
+    ? [{ value: Number(halfSize(bytes)), title: 'Half the size', note: `${halfSize(bytes)} MB` }]
+    : []),
+];
+
 interface Source {
+  file: File;
   url: string;
   name: string;
   size: number;
@@ -75,6 +93,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const [error, setError] = useState('');
   const [share, setShare] = useState<number | null>(null);
   const run = useRef<AbortController | null>(null);
+  useProvidedFiles(() => (source ? [source.file] : []));
 
   useEffect(() => () => void (source && URL.revokeObjectURL(source.url)), [source]);
   useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
@@ -99,6 +118,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
     const ready = () => {
       if (!Number.isFinite(video.duration) || !video.videoWidth) return fail();
       setSource({
+        file,
         url,
         name: file.name,
         size: file.size,
@@ -166,6 +186,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
   const saved = made && source ? Math.round((1 - made.file.size / source.size) * 100) : 0;
   return (
     <FileStudio
+      onSample={() => void openSample('video', open, setError)}
       name={name}
       status={
         busy
@@ -185,7 +206,28 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
         title: 'Drop a video here',
         text: 'The new video is made while the old one plays, so a 2 minute video takes 2 minutes. Keep this tab open.',
       }}
-      choose={{ label: 'Choose video', accept: 'video/*,.mp4,.mov,.webm,.mkv', onFiles: open }}
+      choose={{
+        label: 'Choose video',
+        again: 'Choose another video',
+        accept: 'video/*,.mp4,.mov,.webm,.mkv',
+        onFiles: open,
+      }}
+      // The new video once there is one, before that the opened one.
+      openIn={
+        source && (
+          <OpenFilesIn
+            isWide
+            toolName={name}
+            files={[
+              made
+                ? { blob: made.file, name: made.name }
+                : { blob: source.file, name: source.name },
+            ]}
+            disabled={busy}
+            reason="the video is still being made"
+          />
+        )
+      }
       onClear={() => {
         run.current?.abort();
         setSource(undefined);
@@ -253,12 +295,17 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
         </>
       }
       settings={{
-        options: OPTIONS[mode],
-        values: fields,
+        options:
+          mode === 'compress'
+            ? OPTIONS[mode].map((o) =>
+                o.type === 'number' ? { ...o, tiles: places(source?.size) } : o,
+              )
+            : OPTIONS[mode],
+        values: { ...fields, target: Number(fields.target) },
         onChange: (key, value) => {
           run.current?.abort(); // it would not have the new choice
           setMade(undefined);
-          setFields({ ...fields, [key]: String(value) });
+          setFields({ ...fields, [key]: value ? String(value) : '' });
         },
         onReset: () => setFields(START),
         isOnPage: true,
@@ -272,7 +319,7 @@ function VideoEditor({ name, mode }: { name: string; mode: VideoMode }) {
             controls
             playsInline
             aria-label={made ? made.name : source.name}
-            className="max-h-[min(56dvh,30rem)] w-full rounded-lg bg-black"
+            className="max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-19rem),38rem)] mx-auto w-full rounded-lg bg-black lg:w-auto lg:max-w-full"
           />
         </div>
       )}

@@ -36,6 +36,21 @@ review:
   date: 2026-12-25
 ---
 
+## Length and variety in numbers
+
+Time to try every possibility at 10 billion guesses a second, for passwords chosen at random:
+
+| Characters used | 8 long | 12 long | 16 long |
+| --- | --- | --- | --- |
+| Small letters | 21 seconds | 110 days | about 138,000 years |
+| Letters and digits | 6 hours | about 10,000 years | far longer |
+
+These figures hold only for random passwords. A name followed by a year is found long before every possibility has been tried.
+
+## What helps most
+
+Use a different password for every site and keep them in a password manager. Where a site offers two-step sign-in or passkeys, turn it on, because a stolen password alone is then not enough.
+
 ## Strength troubleshooting
 
 **A passphrase is rated by letters.** Real attackers may guess whole words, so a phrase of dictionary words is weaker than the number suggests.

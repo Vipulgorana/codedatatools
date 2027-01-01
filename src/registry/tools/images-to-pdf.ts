@@ -25,7 +25,7 @@ export default {
   relatedToolIds: ['merge-pdf', 'compress-pdf', 'image-resizer', 'image-compressor'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-24',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 50_000_000,

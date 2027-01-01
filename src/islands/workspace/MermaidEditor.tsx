@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { canvasBlob } from '../../lib/canvas-blob';
 import { engine } from '../../engines/mermaid-source';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
+import { setInputSource } from '../../workspace/tool-use';
 import { Icon } from './Icon';
-import { saveBlob } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { BarSelect } from './OptionsBar';
 import { Announcer, Message, WorkspaceFooter } from './parts';
@@ -130,79 +131,88 @@ export function MermaidEditor({ name }: { name: string; sample: string; slug: st
       data-workspace
       data-status={drawing ? 'success' : error ? 'invalid' : 'running'}
     >
-      <div className="flex flex-wrap items-center gap-md rounded-md border border-border bg-surface-secondary p-md">
-        <BarSelect
-          label="Example"
-          value=""
-          onChange={(value) => {
-            const sample = SAMPLES[value as keyof typeof SAMPLES];
-            if (sample) setText(sample.text);
-          }}
-        >
-          <option value="">Choose…</option>
-          {Object.entries(SAMPLES).map(([value, { label }]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </BarSelect>
-        <BarSelect
-          label="Theme"
-          value={theme}
-          onChange={(value) => setTheme(value as typeof theme)}
-        >
-          <option value="default">Default</option>
-          <option value="neutral">Black and white</option>
-          <option value="dark">Dark</option>
-        </BarSelect>
-      </div>
-      <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-        Diagram text
-        <textarea
-          value={text}
-          rows={10}
-          spellCheck={false}
-          className="resize-y rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
-          onChange={(e) => {
-            setText(e.target.value);
-            setNote('');
-          }}
-        />
-      </label>
-      {error && (
-        <Message tone="error" role="alert" title="The diagram could not be drawn.">
-          <pre className="font-mono text-mono-sm whitespace-pre-wrap">{error}</pre>
-        </Message>
-      )}
-      {drawing && (
-        <>
-          <div className="flex justify-center overflow-hidden rounded-md border border-border bg-white p-md">
-            <BlobPreview file={drawing.svg} alt="Preview of the diagram" />
-          </div>
-          <div className="flex flex-wrap gap-sm">
-            <button
-              type="button"
-              className={buttonClass('primary', 'md')}
-              onClick={() => void png(drawing)}
-            >
-              <Icon name="download" size={18} />
-              Download PNG
-            </button>
-            <button
-              type="button"
-              className={buttonClass('secondary', 'md')}
-              onClick={() => {
-                saveBlob(drawing.svg, 'diagram.svg');
-                setNote('Downloaded diagram.svg.');
+      <div className="overflow-hidden rounded-md border border-border-strong bg-surface">
+        <div className="flex flex-wrap items-center gap-sm border-b border-border bg-surface-secondary px-md py-sm">
+          <button
+            type="button"
+            className={buttonClass('primary', 'sm')}
+            disabled={!drawing}
+            onClick={() => drawing && void png(drawing)}
+          >
+            <Icon name="download" size={16} />
+            Download PNG
+          </button>
+          <button
+            type="button"
+            className={buttonClass('secondary', 'sm')}
+            disabled={!drawing}
+            onClick={() => {
+              if (!drawing) return;
+              saveBlob(drawing.svg, 'diagram.svg');
+              setNote('Downloaded diagram.svg.');
+            }}
+          >
+            <Icon name="download" size={16} />
+            Download SVG
+          </button>
+          <span className="flex-1" />
+          <BarSelect
+            label="Example"
+            value=""
+            onChange={(value) => {
+              const sample = SAMPLES[value as keyof typeof SAMPLES];
+              if (!sample) return;
+              setInputSource('sample');
+              setText(sample.text);
+            }}
+          >
+            <option value="">Choose…</option>
+            {Object.entries(SAMPLES).map(([value, { label }]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </BarSelect>
+          <BarSelect
+            label="Theme"
+            value={theme}
+            onChange={(value) => setTheme(value as typeof theme)}
+          >
+            <option value="default">Default</option>
+            <option value="neutral">Black and white</option>
+            <option value="dark">Dark</option>
+          </BarSelect>
+        </div>
+        {/* On a phone the drawing comes first; it is what a change is judged by. */}
+        <div className="cdt-two-panes flex flex-col-reverse lg:grid lg:grid-cols-[2fr_3fr]">
+          <label className="flex min-w-0 flex-col gap-xs p-md text-label-md text-on-surface-secondary">
+            Diagram text
+            <textarea
+              value={text}
+              rows={10}
+              spellCheck={false}
+              className="min-h-48 flex-1 resize-none rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
+              onChange={(e) => {
+                setText(e.target.value);
+                setNote('');
               }}
-            >
-              <Icon name="download" size={18} />
-              Download SVG
-            </button>
+            />
+          </label>
+          <div className="flex min-h-0 min-w-0 flex-col gap-sm border-border p-md max-lg:border-b lg:border-l">
+            {error && (
+              <Message tone="error" role="alert" title="The diagram could not be drawn.">
+                <pre className="font-mono text-mono-sm whitespace-pre-wrap">{error}</pre>
+              </Message>
+            )}
+            {drawing && (
+              <div className="cdt-drawing flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-md">
+                <BlobPreview file={drawing.svg} alt="Preview of the diagram" />
+              </div>
+            )}
           </div>
-        </>
-      )}
-      <p className="text-label-sm text-primary">{note}</p>
+        </div>
+      </div>
+      {note && <p className="text-label-sm text-primary">{note}</p>}
       <Announcer message={note} />
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

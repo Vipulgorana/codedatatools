@@ -5,6 +5,7 @@
 import {
   createElement,
   memo,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -17,10 +18,19 @@ import {
 import { canvasBlob } from '../../lib/canvas-blob';
 import type { SvgNode } from '../../engines/svg-draw';
 import { MAX_PNG_PIXELS, MAX_PNG_SIDE } from '../../engines/svg-to-png';
+import { copyPicture, saveBlob } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { loadSvgImage } from './ImagePreview';
 import { Select } from './OptionsBar';
 import { Disclosure, ToolbarButton } from './parts';
+
+/** What the drawing stands on, so that the space around it belongs to it. Undefined: transparent. */
+export const groundOf = ({ tree }: Pick<Figure, 'tree'>): string | undefined => {
+  const first = tree.children.find((c) => typeof c !== 'string' && c.tag === 'rect');
+  return typeof first === 'object' && first.attrs.width === tree.attrs.width
+    ? String(first.attrs.fill)
+    : undefined;
+};
 
 export interface Figure {
   svg: string;
@@ -92,6 +102,7 @@ export function FigureCanvas({
   label,
   zoom,
   fluid,
+  fills,
   onPress,
 }: {
   figure: Figure;
@@ -99,6 +110,8 @@ export function FigureCanvas({
   zoom?: number;
   /** Readable in any width, so it needs no scrolling on phones. */
   fluid?: boolean;
+  /** On a wide screen as large as the box around it allows. */
+  fills?: boolean;
   /** For areas with `data-path`: they become buttons. */
   onPress?: (path: string) => void;
 }) {
@@ -140,7 +153,7 @@ export function FigureCanvas({
   return (
     <div
       ref={box}
-      className={`relative ${zoom ? 'w-max' : fluid ? '' : 'max-lg:min-w-[34rem]'}`}
+      className={`relative ${zoom ? 'w-max' : fluid ? '' : 'max-lg:min-w-[34rem]'} ${fills ? 'lg:h-full' : ''}`}
       onPointerLeave={() => setOver(null)}
     >
       <svg
@@ -150,7 +163,11 @@ export function FigureCanvas({
         fontFamily="Arial, Helvetica, sans-serif"
         // On a wide screen the drawing is no taller than what shows without scrolling.
         className={
-          zoom ? 'block max-w-none' : 'block h-auto w-full lg:max-h-[max(240px,calc(100dvh-400px))]'
+          zoom
+            ? 'block max-w-none'
+            : fills
+              ? 'block h-auto w-full lg:h-full'
+              : 'block h-auto w-full lg:max-h-[max(240px,calc(100dvh-400px))]'
         }
         {...(zoom && { width: width * zoom, height: height * zoom })}
         onPointerMove={follow}
@@ -202,31 +219,28 @@ const fileName = (name: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'picture';
 
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 /** Download and copy buttons for a drawing. */
 export function FigureActions({
   figure,
   ready,
   menu,
+  extra,
 }: {
   figure: Figure;
   ready: boolean;
   /** One "Save picture" button that opens the choices, instead of all of them in a row. */
   menu?: boolean;
+  /** More entries for the menu. */
+  extra?: ReactNode;
 }) {
   const id = useId();
   const [scale, setScale] = useState(2);
   const [note, setNote] = useState('');
+  useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => setNote(''), 6000);
+    return () => window.clearTimeout(timer);
+  }, [note]);
   const width = Number(figure.tree.attrs.width);
   const height = Number(figure.tree.attrs.height);
   const largest = Math.min(
@@ -269,7 +283,7 @@ export function FigureActions({
   const copyPng = async () => {
     try {
       // Safari wants the promise, not the finished picture, or it forgets that a button was pressed.
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': makePng() })]);
+      await copyPicture(makePng());
       setNote('Copied the picture.');
     } catch {
       setNote('Copying was blocked by the browser. Use Download PNG.');
@@ -280,28 +294,20 @@ export function FigureActions({
     setNote(`Downloaded ${name}.svg.`);
   };
   const reason = 'the picture is out of date';
-  const choices = (
-    <div
-      className={menu ? 'flex flex-col items-stretch gap-xs' : 'flex flex-wrap items-center gap-sm'}
+  const download = (type: string, save: () => void, variant: 'primary' | 'secondary') => (
+    <ToolbarButton
+      icon="download"
+      variant={variant}
+      onClick={save}
+      disabled={!ready}
+      reason={reason}
     >
-      <ToolbarButton
-        icon="download"
-        variant="secondary"
-        onClick={() => void savePng()}
-        disabled={!ready}
-        reason={reason}
-      >
-        Download PNG
-      </ToolbarButton>
-      <ToolbarButton
-        icon="download"
-        variant="secondary"
-        onClick={saveSvg}
-        disabled={!ready}
-        reason={reason}
-      >
-        Download SVG
-      </ToolbarButton>
+      Download {type}
+    </ToolbarButton>
+  );
+  const png = () => void savePng();
+  const more = (
+    <>
       <ToolbarButton
         icon="content_copy"
         onClick={() => void copyPng()}
@@ -310,7 +316,7 @@ export function FigureActions({
       >
         Copy PNG
       </ToolbarButton>
-      <span className="inline-flex max-w-full items-center gap-xs">
+      <span className="flex max-w-full items-center justify-between gap-xs px-sm">
         <label htmlFor={id} className="text-label-md">
           PNG size
         </label>
@@ -322,10 +328,15 @@ export function FigureActions({
           ))}
         </Select>
       </span>
-      <span role="status" className="text-body-sm text-on-surface-secondary">
-        {note}
-      </span>
-    </div>
+    </>
+  );
+  const status = (
+    <span
+      role="status"
+      className={menu ? 'text-body-sm text-on-surface-secondary' : note ? 'cdt-figure-note' : ''}
+    >
+      {note}
+    </span>
   );
   return menu ? (
     <Disclosure
@@ -338,9 +349,31 @@ export function FigureActions({
         </>
       }
     >
-      {choices}
+      <div className="flex flex-col items-stretch gap-xs">
+        {download('PNG', png, 'secondary')}
+        {download('SVG', saveSvg, 'secondary')}
+        {more}
+        {status}
+      </div>
     </Disclosure>
   ) : (
-    choices
+    <>
+      {download('PNG', png, 'primary')}
+      {download('SVG', saveSvg, 'secondary')}
+      <Disclosure
+        variant="secondary"
+        panelClassName="right-0 flex w-72 flex-col items-stretch gap-xs p-sm"
+        label={
+          <>
+            <Icon name="keyboard_arrow_down" size={16} />
+            More
+          </>
+        }
+      >
+        {more}
+        {extra}
+      </Disclosure>
+      {status}
+    </>
   );
 }

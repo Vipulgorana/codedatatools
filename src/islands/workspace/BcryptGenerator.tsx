@@ -10,6 +10,7 @@ import {
 } from '../../engines/bcrypt';
 import { formatDuration } from '../../workspace/format';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Select } from './OptionsBar';
 import { Announcer, Message, ToolbarButton, WorkspaceFooter } from './parts';
 
@@ -92,7 +93,7 @@ export function BcryptGenerator({ name }: { name: string; sample: string; slug: 
   const check = () => void run('check', known, { hash });
   const copy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       setNote('Copied the hash.');
     } catch {
       setNote('Your browser blocked copying. Select the hash and copy it by hand.');

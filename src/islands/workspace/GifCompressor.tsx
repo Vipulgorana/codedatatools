@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { GifProblem, shrinkGif, type ShrinkOptions } from '../../engines/gif-shrink';
 import type { ShrinkRequest } from '../../engines/gif-shrink/worker';
 import { describeChange } from '../../engines/image-output';
+import { saveBlob } from '../../workspace/deliver';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
-import { saveBlob } from './imageCanvas';
 import { BlobPreview } from './ImagePreview';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';
@@ -108,6 +109,13 @@ export function GifCompressor({ name }: { name: string; sample: string; slug: st
   const change = file && blob ? describeChange(file.size, blob.size) : '';
   return (
     <FileStudio
+      onSample={() =>
+        void openSample(
+          'gif',
+          (files) => setFile(files[0]),
+          (error) => setResult({ error }),
+        )
+      }
       name={name}
       status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
       isEmpty={!file}
@@ -115,6 +123,7 @@ export function GifCompressor({ name }: { name: string; sample: string; slug: st
       hint={{ icon: 'gif_box', title: 'Drop a GIF here', text: 'You can also paste one.' }}
       choose={{
         label: 'Choose GIF',
+        again: 'Choose another GIF',
         accept: 'image/gif,.gif',
         onFiles: (files) => setFile(files[0]),
       }}

@@ -11,9 +11,9 @@ import {
   parsePages,
   plural,
 } from '../../engines/pdf-shared';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
-import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, ToolbarButton } from './parts';
 import { PDF_ACCEPT, pdfBlob, pdfMessage, runPdf, samplePdf } from './pdfFiles';
@@ -267,6 +267,7 @@ export function PdfOrganizer({ name }: { name: string }) {
         openIn={
           pages.length > 0 && (
             <OpenFilesIn
+              isWide
               toolName={name}
               make={(deliver) => void save(deliver)}
               disabled={busy}

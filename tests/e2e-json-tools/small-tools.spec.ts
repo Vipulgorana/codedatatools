@@ -38,7 +38,7 @@ for (const [id, input, expected] of [
   });
 
 for (const [id, field, input, expected] of [
-  ['roman-numeral-converter', 'Number or Roman numeral', '2024', 'MMXXIV'],
+  ['roman-numeral-converter', 'Number', '2024', 'MMXXIV'],
   ['data-size-converter', 'Size', '2', '2,000,000,000,000 B'],
   ['color-contrast-checker', 'Text color', '#000000', '21:1'],
 ] as const)
@@ -161,8 +161,10 @@ test('heic-to-jpg: converts under the site security policy', async ({ page }) =>
   await page.goto('/heic-to-jpg');
   await workspace(page).locator('input[type="file"]').setInputFiles('tests/fixtures/sample.heic');
   const download = page.waitForEvent('download');
-  await workspace(page).getByRole('button', { name: 'Download sample.jpg' }).click();
+  await workspace(page).getByRole('button', { name: 'Download', exact: true }).click();
   expect((await download).suggestedFilename()).toBe('sample.jpg');
+  await workspace(page).getByText('PNG', { exact: true }).click();
+  await expect(workspace(page).locator('[data-heic-row]')).toContainText('sample.png');
   await accessible(page);
 });
 
@@ -182,9 +184,7 @@ test('passport-photo-maker: photo and print sheet', async ({ page }) => {
 
 test('collage-maker: makes a picture from the sample images', async ({ page }) => {
   await page.goto('/collage-maker');
-  await workspace(page)
-    .getByRole('button', { name: /^Sample/ })
-    .click();
+  await workspace(page).getByRole('button', { name: 'Try a sample' }).click();
   await expect(workspace(page)).toContainText('One picture of 2000 × 2000 px');
   await accessible(page);
 });
@@ -197,7 +197,6 @@ test('signature-maker: draws and downloads', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(box.x + 140, box.y + 60, { steps: 8 });
   await page.mouse.up();
-  await workspace(page).getByRole('button', { name: 'Use signature' }).click();
   const download = page.waitForEvent('download');
   await workspace(page).getByRole('button', { name: 'Download PNG' }).click();
   expect((await download).suggestedFilename()).toBe('signature.png');

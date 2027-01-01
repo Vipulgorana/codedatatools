@@ -66,7 +66,7 @@ Policy:
 |---|---|
 | Launch (R0–R2) | **None.** No analytics, no ads, no tag manager (ADR-011, ADR-012). Ended for analytics by ADR-066. |
 | Ads (R3) | Allowed on tool pages and guide articles (ADR-012 option b, accepted 2026-12-22), with accurate disclosure and the §6 wording for pages with third-party scripts. The ad script can read editor contents. |
-| Analytics (ADR-066) | GA4, after consent in the EEA, the UK and Switzerland, on every page except the five tools in `NO_ANALYTICS_TOOL_IDS` and the 404 page. Page views only; no custom events. An event added later may carry only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`) and a size **bucket**, never content. |
+| Analytics (ADR-066) | GA4, after consent in the EEA, the UK and Switzerland, on every page except the five tools in `NO_ANALYTICS_TOOL_IDS` and the 404 page. Page views, and since ADR-126 one event, `tool_result`, that carries only the tool's ID and the address of the page. Another event added later may carry only `tool_id`, `action` (`process`, `copy`, `download`, `error_code`) and a size **bucket**, never content. |
 
 Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH visitors, a Google-certified CMP is required for personalised ads, and non-personalised ads still use cookies that need consent where local law requires it. Checked 2026-12-22 (ADS_RESEARCH.md); check again before R3.
 
@@ -79,7 +79,7 @@ Consent: if personalised ads or non-essential cookies are used for EEA/UK/CH vis
 ## 6. Privacy claims (approved wording)
 | Context | Wording |
 |---|---|
-| Tool page, no third-party scripts | "Runs in your browser. Your input is not uploaded to our servers." (ADR-080; before: "Processed locally in your browser.") |
+| Tool page, no third-party scripts | "No upload. Stays on your device." (ADR-124; before: "Runs in your browser. Your input is not uploaded to our servers.", ADR-080). It is about the text or file in the tool; a tool that sends anything must not show it. |
 | Tool page with third-party scripts present | "Processed locally in your browser. We do not upload your input. Third-party scripts for advertising run on this page; see our Privacy Policy." |
 | Tool page where Google Analytics can run (ADR-066) | The first wording above stays, because it is still true. The banner and the Privacy Policy name Google and say that its script could technically read the page. |
 | Never | "100% private", "your data never leaves your device", "secure", "encrypted" (unless true and specific) |

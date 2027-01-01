@@ -17,9 +17,11 @@ import {
   type Handover,
   type OpenTarget,
 } from '../workspace/handover';
+import { setInputSource } from '../workspace/tool-use';
 import { TOOL_OPENED_EVENT } from './analytics';
 import { takeSelection } from './extension';
 import { recordToolVisit } from './favorites';
+import { watchToolUse } from './tool-use';
 
 const HOST = '[data-workspace-mount]';
 /** The parts of <head> that describe one page. */
@@ -81,6 +83,7 @@ async function show(
   // The editors stay where they were on the screen.
   if (given?.from) window.scrollBy(0, nextHost.getBoundingClientRect().top - top);
 
+  if (!given?.texts?.some(Boolean) && !given?.files?.length) setInputSource('none');
   offer(given);
   start();
   shownPath = path;
@@ -95,6 +98,7 @@ let isReady = false;
 function follow(): void {
   if (isReady) return;
   isReady = true;
+  watchToolUse();
   shownPath = window.location.pathname;
   step = stepOf(window.history.state);
 
@@ -130,7 +134,10 @@ export function startWorkspace(): void {
 async function begin(host: HTMLElement): Promise<void> {
   const mine = request;
   let given: Handover | undefined;
-  const selection = takeSelection().then((answer) => (given = answer));
+  const selection = takeSelection().then((answer) => {
+    if (answer) setInputSource('own');
+    return (given = answer);
+  });
   const start = await prepare(host);
   if (mine !== request) return;
   offer(given);
@@ -144,6 +151,7 @@ async function begin(host: HTMLElement): Promise<void> {
 /** Opens a tool from a page without one, such as the homepage. Back loads that page again. */
 export async function openFromHere(slug: string, given: Handover): Promise<void> {
   follow();
+  setInputSource('own');
   await openInTool(slug, given);
   window.scrollTo(0, 0);
   document.getElementById('main')?.focus({ preventScroll: true });

@@ -16,11 +16,13 @@ const OPTIONS: readonly OptionSpec[] = [
   {
     type: 'select',
     id: 'type',
+    tab: 'Chart',
     label: 'Direction',
+    buttons: true,
     default: 'bar',
     choices: [
-      { value: 'bar', label: 'Upright' },
-      { value: 'hbar', label: 'Sideways' },
+      { value: 'bar', label: 'Upright', icon: 'bar_chart' },
+      { value: 'hbar', label: 'Sideways', icon: 'bar_chart', hint: 'Good for long names' },
     ],
   },
   ...chartTexts,
@@ -30,7 +32,7 @@ const OPTIONS: readonly OptionSpec[] = [
   combineOption,
   ...lookOptions(),
   ...readOptions,
-  { type: 'checkbox', id: 'showValues', label: 'Show values', default: true },
+  { type: 'checkbox', id: 'showValues', tab: 'Text', label: 'Show values', default: true },
 ];
 
 export function BarGraphMaker({ name, sample }: { name: string; sample: string }) {

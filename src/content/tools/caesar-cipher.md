@@ -36,12 +36,26 @@ faq:
     answer: "No. Only A to Z move."
   - question: "Is this encryption?"
     answer: "Not in any useful sense. There are only 25 possible shifts."
-relatedGuideIds: []
+relatedGuideIds: [base64-is-not-encryption]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-25
 ---
+
+## A worked example
+
+With a shift of 3, each letter moves three places and the end of the alphabet wraps to the start: `X` becomes `A`.
+
+| Plain | `H` | `E` | `L` | `L` | `O` |
+| --- | --- | --- | --- | --- | --- |
+| Shifted by 3 | `K` | `H` | `O` | `O` | `R` |
+
+To read it back, choose **Decrypt** with the same shift, or encrypt again with 23, because 3 and 23 add up to 26.
+
+## How to find an unknown shift
+
+Read the list of all shifts and look for real words. In a long text you can also count letters: in English the most common letter is usually the one that stands for `E`. Short texts may not follow that pattern.
 
 ## Cipher troubleshooting
 

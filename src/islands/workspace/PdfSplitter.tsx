@@ -10,7 +10,9 @@ import {
 } from '../../engines/pdf-shared';
 import { partName, planSplit, SPLITS, type SplitMode } from '../../engines/pdf-split';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
+import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import type { OptionField, OptionValue } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';
 import { saveFiles } from './PdfBatchWorkspace';
@@ -115,7 +117,7 @@ export function PdfSplitter({ name }: { name: string }) {
     if (!chosen.delete(page)) chosen.add(page);
     change({ ...values, pages: describePages([...chosen].sort((a, b) => a - b)) });
   }
-  async function split() {
+  async function split(deliver: Deliver = saveBlob) {
     if (!source || !plan?.ok || busy) return;
     const stop = new AbortController();
     run.current = stop;
@@ -136,6 +138,11 @@ export function PdfSplitter({ name }: { name: string }) {
         name: partName(base, parts[i] ?? [], count),
         blob: pdfBlob(f),
       }));
+      const [first] = made;
+      if (!isDownload(deliver)) {
+        if (first) deliver(first.blob, first.name);
+        return;
+      }
       await saveFiles(made, `${base}-split`);
       const size = made.reduce((sum, f) => sum + f.blob.size, 0);
       setSaid(
@@ -168,6 +175,7 @@ export function PdfSplitter({ name }: { name: string }) {
       hint={pdfHint(false)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         onFiles: (files) => void add(files),
         buttonRef: choose,
@@ -203,6 +211,18 @@ export function PdfSplitter({ name }: { name: string }) {
         >
           {parts.length > 1 ? `Download ${parts.length} files` : 'Download PDF'}
         </ToolbarButton>
+      }
+      openIn={
+        // The next tool starts with one file.
+        parts.length === 1 && (
+          <OpenFilesIn
+            isWide
+            toolName={name}
+            make={(deliver) => void split(deliver)}
+            disabled={busy}
+            reason="the PDF is being made"
+          />
+        )
       }
       messages={
         <>

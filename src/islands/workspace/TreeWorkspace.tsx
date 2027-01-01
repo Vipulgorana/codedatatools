@@ -12,6 +12,7 @@ import { badgeTones, buttonClass } from '../../components/ui/variants';
 import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, readClipboard } from '../../workspace/deliver';
 import { AnimationHint } from './AnimationHint';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
@@ -403,7 +404,7 @@ export function TreeWorkspace<T extends PackedTree>({
 
   async function paste() {
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await readClipboard();
       if (text) editorRef.current?.setText(text);
       else setNotice('The clipboard is empty.');
     } catch {
@@ -415,7 +416,7 @@ export function TreeWorkspace<T extends PackedTree>({
 
   async function copyText(text: string, label: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       setNotice(`Copied ${label}.`);
     } catch {
       setNotice('The browser blocked copying.');
@@ -583,10 +584,19 @@ export function TreeWorkspace<T extends PackedTree>({
               <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
                 Upload
               </ToolbarButton>
-              <ToolbarButton icon="description" onClick={() => editorRef.current?.setText(sample)}>
+              <ToolbarButton
+                variant="neutral"
+                icon="description"
+                onClick={() => editorRef.current?.setText(sample)}
+              >
                 Sample
               </ToolbarButton>
-              <ToolbarButton compact icon="delete" onClick={() => editorRef.current?.setText('')}>
+              <ToolbarButton
+                variant="danger"
+                compact
+                icon="delete"
+                onClick={() => editorRef.current?.setText('')}
+              >
                 Clear
               </ToolbarButton>
               <ToolbarButton

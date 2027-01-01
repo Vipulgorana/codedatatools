@@ -37,6 +37,7 @@ test('a tab shows its tools in place, and coming back keeps it', async ({ page }
 test('every tab has pictures, no axe findings and no sideways scrolling', async ({ page }) => {
   await page.goto('/');
   const names = await page.locator('[data-home-tab]').allInnerTexts();
+  expect(names.shift()?.trim()).toBe('Your tools'); // hidden until a tool was used
   expect(names).toHaveLength(11);
   for (const name of names) {
     await tab(page, name.trim()).click();
@@ -94,4 +95,39 @@ test('categories are open on a wide screen and closed on a phone', async ({ page
   await group.locator('summary').click();
   await expect(group.getByRole('link', { name: 'JSON Minifier' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('a category shows six tools, then all of them', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const group = page.locator('[data-home-category="json-tools"]');
+  const links = group.locator('li a');
+  const all = await links.count();
+  await expect(links.filter({ visible: true })).toHaveCount(6);
+  await group.getByRole('button', { name: `Show all ${all} JSON Tools` }).press('Enter');
+  await expect(links.filter({ visible: true })).toHaveCount(all);
+  await expect(links.nth(6)).toBeFocused();
+});
+
+test('who has used tools before finds them first', async ({ page }) => {
+  await page.goto('/');
+  await expect(tab(page, 'Your tools')).toBeHidden();
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'cdt:favorites',
+      JSON.stringify({ v: 1, ids: ['json-formatter', 'image-compressor', 'compress-pdf'] }),
+    ),
+  );
+  await page.reload();
+  await expect(tab(page, 'Your tools')).toHaveAttribute('aria-current', 'true');
+  await expect(tiles(page)).toHaveCount(3);
+  await tab(page, 'Our picks').click();
+  await expect(tiles(page)).toHaveCount(20);
+});
+
+test('the line for new visitors opens a tool with its sample', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-home-new] a').click();
+  await expect(page).toHaveURL(/image-compressor/);
+  await expect(page.locator('[data-workspace]').first()).toHaveAttribute('data-status', 'success');
 });

@@ -9,7 +9,7 @@ definition: "Logs, exports and training data often come as JSON Lines: a complet
 steps:
   - "Open a file or paste the lines."
   - "Scan the table, or type in the filter."
-  - "Turn on Invalid lines only to see what to fix."
+  - "Turn on Invalid lines only to see what to fix. Download as CSV saves the good records."
 examples:
   - title: "Two log records"
     input: "{\"level\":\"info\",\"ms\":12}\n{\"level\":\"error\",\"ms\":870}"

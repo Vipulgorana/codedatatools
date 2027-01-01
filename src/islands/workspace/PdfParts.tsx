@@ -66,7 +66,7 @@ export function useClosing(sources: readonly PdfSource[]): void {
 export const pdfHint = (several: boolean) => ({
   icon: 'picture_as_pdf' as const,
   title: several ? 'Drop PDF files here' : 'Drop a PDF here',
-  text: 'The file is opened on your device.',
+  text: 'Scans work too.',
 });
 
 /** Why a PDF is not open: a problem, or a password that nobody has typed yet. */
@@ -172,7 +172,7 @@ export function PageCanvas(props: {
         : { 'aria-hidden': 'true' as const })}
       width={Math.round(side * 0.7)}
       height={side}
-      className={`max-h-full max-w-full border border-border-strong bg-white ${props.className ?? ''}`}
+      className={`max-h-full min-h-0 max-w-full border border-border-strong bg-white ${props.className ?? ''}`}
       data-page-canvas
     />
   );

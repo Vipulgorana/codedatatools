@@ -3,7 +3,7 @@ import { buttonClass } from '../../components/ui/variants';
 import { engine, type CloudResult } from '../../engines/word-cloud';
 import definition from '../../registry/tools/word-cloud-generator';
 import { lookOptions } from './ChartWorkspace';
-import { FigureActions, FigureCanvas } from './FigureView';
+import { FigureActions, FigureCanvas, groundOf } from './FigureView';
 import { ToolbarButton } from './parts';
 import { ToolWorkspace, type ViewSettings, type WorkspaceConfig } from './ToolWorkspace';
 
@@ -11,22 +11,19 @@ const ROWS = 50;
 
 function CloudView({ data, settings }: { data: CloudResult; settings: ViewSettings }) {
   const removed = (settings.values.removed as readonly string[] | undefined) ?? [];
-  const seed = Number(settings.values.seed ?? 0);
   const rows = data.words.slice(0, ROWS);
   return (
-    <div className="flex flex-col gap-md">
-      <div className="overflow-hidden rounded-sm border border-border bg-image-checker">
+    <div className="flex flex-col gap-md lg:h-full">
+      <div
+        className="overflow-hidden rounded-sm border border-border bg-image-checker lg:min-h-0 lg:flex-1 lg:shrink-0 lg:basis-[calc(100%-3.75rem)]"
+        style={{ background: groundOf(data) }} // CSSOM: allowed by CSP
+      >
         <FigureCanvas
           figure={data}
           fluid
+          fills
           label={`Word cloud of ${data.shown} words. The list below has the words and their counts.`}
         />
-      </div>
-      <div className="flex flex-wrap items-center gap-sm">
-        <FigureActions figure={data} ready={!settings.stale} />
-        <ToolbarButton icon="shuffle" onClick={() => settings.change({ seed: seed + 1 })}>
-          New arrangement
-        </ToolbarButton>
       </div>
       <div className="flex flex-col gap-sm" data-cloud-words>
         <div className="flex flex-wrap items-center justify-between gap-sm">
@@ -85,8 +82,20 @@ export function WordCloudGenerator({ name, sample }: { name: string; sample: str
     outputView: {
       label: 'Cloud',
       textLabel: 'Words',
-      regionLabel: 'Word cloud, downloads and words',
+      regionLabel: 'Word cloud and words',
       ownExport: true,
+      toolbar: (data, settings) => (
+        <>
+          <ToolbarButton
+            icon="shuffle"
+            variant="secondary"
+            onClick={() => settings.change({ seed: Number(settings.values.seed ?? 0) + 1 })}
+          >
+            Shuffle
+          </ToolbarButton>
+          <FigureActions figure={data as CloudResult} ready={!settings.stale} />
+        </>
+      ),
       render: (data, _, settings) => <CloudView data={data as CloudResult} settings={settings} />,
     },
     processLabel: 'Make word cloud',
@@ -102,6 +111,7 @@ export function WordCloudGenerator({ name, sample }: { name: string; sample: str
       {
         type: 'select',
         id: 'most',
+        tab: 'Words',
         label: 'Words at most',
         default: '100',
         choices: ['25', '50', '100', '150', '250'].map((value) => ({ value, label: value })),
@@ -109,6 +119,7 @@ export function WordCloudGenerator({ name, sample }: { name: string; sample: str
       {
         type: 'select',
         id: 'palette',
+        tab: 'Style',
         label: 'Colors',
         default: 'mixed',
         choices: [
@@ -120,6 +131,7 @@ export function WordCloudGenerator({ name, sample }: { name: string; sample: str
       {
         type: 'select',
         id: 'direction',
+        tab: 'Style',
         label: 'Turned words',
         default: 'some',
         choices: [
@@ -129,10 +141,18 @@ export function WordCloudGenerator({ name, sample }: { name: string; sample: str
         ],
       },
       ...lookOptions(),
-      { type: 'text', id: 'title', label: 'Title', default: '', placeholder: 'No title' },
+      {
+        type: 'text',
+        id: 'title',
+        tab: 'Style',
+        label: 'Title',
+        default: '',
+        placeholder: 'No title',
+      },
       {
         type: 'text',
         id: 'leaveOut',
+        tab: 'Words',
         label: 'Leave out',
         hint: 'Words separated by commas or spaces.',
         default: '',
@@ -140,11 +160,12 @@ export function WordCloudGenerator({ name, sample }: { name: string; sample: str
       {
         type: 'checkbox',
         id: 'skipCommon',
+        tab: 'Words',
         label: 'Skip common words',
         hint: 'Such as "the" and "and", in English, German, Spanish and French.',
         default: true,
       },
-      { type: 'checkbox', id: 'numbers', label: 'Count numbers', default: false },
+      { type: 'checkbox', id: 'numbers', tab: 'Words', label: 'Count numbers', default: false },
     ],
   };
   return (

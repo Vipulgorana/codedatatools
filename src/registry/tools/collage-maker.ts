@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['merge-images', 'crop-image', 'image-compressor', 'add-border-to-image'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 50000000,

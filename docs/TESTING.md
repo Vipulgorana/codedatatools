@@ -777,3 +777,25 @@ The video tools are tested in Chromium with `tests/fixtures/clip-sound.webm`. No
 ## 89. Start of a tool page (ADR-121, 2026-12-29)
 - Chromium with an empty cache, a local HTTP/2 server, from opening the page to the tool on the screen. At 10 Mbit/s, 80 ms delay and a processor slowed 4 times: CSV to SQL 0.95 to 0.61 s, Image Compressor 0.88 to 0.59 s. At 1.6 Mbit/s and 150 ms: 2.66 to 2.44 s and 2.12 to 1.91 s; there the page text appears about 0.4 s later in this emulation, which shares the line equally and ignores priorities.
 - **Automatic:** `tests/e2e/tool-start.spec.ts`.
+
+## 90. Controls on a laptop screen (ADR-122, 2026-12-30)
+- **Automatic:** `tests/e2e-workspace/laptop-fit.spec.ts` opens every published tool at 1366 × 637, empty and with its sample, and lists each button, field and dropdown below the window. Rows of results (`data-result-row` and the lists named in the test) may be below. `chart-shared/index.test.ts` checks that the drawing for the page does not change the downloads.
+- The security audit test allows one more request: the sample photo, at a fixed address on our own host.
+- **By hand:** six video tools with a short clip at the same size; nothing was below.
+- **Not covered:** a real iPhone.
+
+## 91. Settings column on a big screen (ADR-123, 2026-12-31)
+- **Automatic:** `tests/e2e-workspace/big-screen.spec.ts` opens every image and PDF tool with its sample at 1920 × 919 and fails when two things in the settings column are 80 px or more apart. It also sends a picture and a video on to a listed tool. `open-in.test.ts` covers the video tools.
+- **By hand:** 113 tools at 1920 × 919 with their sample; phone, laptop and dark theme for the changed ones.
+- **Not covered:** a real iPhone, and screens above 1920 px.
+
+## 92. One look for all tools (ADR-124, 2026-12-31)
+- **Automatic:** `tests/e2e-workspace/calm-layout.spec.ts` compares height, button and privacy line of seven empty tools, opens seven new samples, adds an image from the row below the list, scrolls a collage on a phone, and checks the focus after hiding the settings. `home.spec.ts` covers "Show all", "Your tools" and the line for new visitors. The security audit test allows one more request: the sample files, at fixed addresses on our own host.
+- **Measured in Chromium** on all 176 tools at 1366 × 637 and 360 × 640: the privacy line is 16 px below the buttons wherever it stands under them. Contrast in the dark theme: outline buttons 5.3:1. Privacy strip: at least 8.7:1 in light and 12.3:1 in dark.
+- **Not covered:** a real phone, and the video and sound samples in Safari.
+
+## 93. Counting when a tool gives a result (2026-12-31)
+
+- **Rules:** `tests/unit/tool-use.test.ts`: the listed tools exist, none is a tool without analytics, and no workspace uses the clipboard or a download link of its own.
+- **Browser:** `tests/e2e/analytics.spec.ts`: copying the result of an opened file sends one event with the tool's ID and address and nothing else; a sample, a no and the sensitive tools send none; JSON Diff counts when the differences of the visitor's own documents are shown.
+- **Not covered:** the figures in Google Analytics. After the release, look for `tool_result` in Realtime, and register `tool` as an event-scoped custom dimension there, or the reports cannot show it.

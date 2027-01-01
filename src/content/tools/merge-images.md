@@ -54,7 +54,7 @@ faq:
     answer: No, they are placed next to each other. A panorama needs software that finds matching points.
   - question: Why is the file so big?
     answer: PNG keeps every pixel, which is heavy for photos. Choose JPEG.
-relatedGuideIds: []
+relatedGuideIds: [image-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

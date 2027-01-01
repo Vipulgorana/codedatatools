@@ -27,7 +27,7 @@ faq:
     answer: "The tool cannot tell. Look at the site name before you visit it."
   - question: "Can it read barcodes on products?"
     answer: "No, only QR codes."
-relatedGuideIds: []
+relatedGuideIds: [qr-code-logo-size]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

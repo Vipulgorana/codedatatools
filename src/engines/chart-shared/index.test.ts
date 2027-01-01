@@ -313,6 +313,19 @@ describe('pie', () => {
   });
 });
 
+it('draws the chart a second time for the room on the page', () => {
+  const screen = { width: 1000, height: 420 };
+  for (const type of ['bar', 'pie'] as const) {
+    const plain = run('k,n\na,1\nb,2', { type }).chart;
+    const { chart } = run('k,n\na,1\nb,2', { type, screen });
+    expect(plain.screen).toBeUndefined();
+    // Downloads do not depend on the size of somebody's screen.
+    expect(chart.svg).toBe(plain.svg);
+    expect(chart.screen?.tree.attrs.viewBox).toBe('0 0 1000 420');
+    expect(chart.screen?.hits).toHaveLength(chart.hits.length);
+  }
+});
+
 it('lists every message code for the pages', () => {
   const dir = 'src/engines/chart-shared';
   const source = readdirSync(dir)

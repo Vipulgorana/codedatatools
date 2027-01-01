@@ -16,15 +16,17 @@ const OPTIONS: readonly OptionSpec[] = [
   {
     type: 'select',
     id: 'type',
+    tab: 'Chart',
     label: 'Chart',
+    buttons: true,
     default: 'bar',
     choices: [
-      { value: 'bar', label: 'Columns' },
-      { value: 'hbar', label: 'Bars' },
-      { value: 'line', label: 'Line' },
-      { value: 'area', label: 'Area' },
-      { value: 'pie', label: 'Pie' },
-      { value: 'scatter', label: 'Scatter plot' },
+      { value: 'bar', label: 'Columns', icon: 'bar_chart', hint: 'Compare amounts' },
+      { value: 'hbar', label: 'Bars', icon: 'bar_chart', hint: 'Good for long names' },
+      { value: 'line', label: 'Line', icon: 'show_chart', hint: 'Changes over time' },
+      { value: 'area', label: 'Area', icon: 'area_chart', hint: 'A total over time' },
+      { value: 'pie', label: 'Pie', icon: 'pie_chart', hint: 'Shares of a whole' },
+      { value: 'scatter', label: 'Scatter', icon: 'scatter_plot', hint: 'How two numbers relate' },
     ],
   },
   ...chartTexts,
@@ -34,7 +36,7 @@ const OPTIONS: readonly OptionSpec[] = [
   combineOption,
   ...lookOptions(),
   ...readOptions,
-  { type: 'checkbox', id: 'showValues', label: 'Show values', default: false },
+  { type: 'checkbox', id: 'showValues', tab: 'Text', label: 'Show values', default: false },
 ];
 
 export function ChartMaker({ name, sample }: { name: string; sample: string }) {

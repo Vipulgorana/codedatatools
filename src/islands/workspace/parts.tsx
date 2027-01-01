@@ -1,4 +1,5 @@
 /** Small presentational pieces of the workspace (no processing logic). */
+import { flushSync } from 'react-dom';
 import {
   useEffect,
   useRef,
@@ -15,6 +16,7 @@ import {
   badgeTones,
   buttonClass,
   statusTones,
+  type ButtonVariant,
   type StatusTone,
 } from '../../components/ui/variants';
 import { Icon } from './Icon';
@@ -27,7 +29,7 @@ export function ToolbarButton(props: {
   /** Why the button is unavailable (announced to assistive tech). */
   reason?: string;
   pressed?: boolean;
-  variant?: 'ghost' | 'secondary' | 'primary';
+  variant?: ButtonVariant;
   /** Icon only at 1024–1279 px, where two panels leave no room for every label. */
   compact?: boolean;
   /** Icon only below 640 px, where the main actions share one row. */
@@ -256,7 +258,7 @@ const VIEWPORT_MARGIN = 8;
  */
 export function Disclosure(props: {
   label: ReactNode;
-  variant: 'secondary' | 'ghost';
+  variant: ButtonVariant;
   className?: string;
   panelClassName: string;
   children: ReactNode;
@@ -465,13 +467,14 @@ export function PanelTabs(props: {
   );
 }
 
-const LOCAL_PROCESSING_NOTE = 'Runs in your browser. Your input is not uploaded to our servers.';
+/** The same words everywhere. An empty tool has them in its middle, so not twice (global.css). */
+export const LOCAL_PROCESSING_NOTE = 'No upload. Stays on your device.';
 
 /** Shared workspace footer displaying local-only privacy notice and in-page data-handling anchor. */
 export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: string | undefined }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-secondary">
-      <p className="inline-flex items-center gap-xs">
+      <p className="inline-flex items-center gap-xs" data-local-note>
         <Icon name="lock" size={16} />
         {LOCAL_PROCESSING_NOTE}
       </p>
@@ -484,5 +487,39 @@ export function WorkspaceFooter({ dataHandlingHref }: { dataHandlingHref?: strin
         </a>
       )}
     </div>
+  );
+}
+
+/**
+ * Hides or shows the settings. The pressed button goes away with them, so the focus moves to the
+ * one that brings them back.
+ */
+export function toggleSettings(button: HTMLElement, toggle: () => void) {
+  const workspace = button.closest('[data-workspace]');
+  flushSync(toggle);
+  workspace
+    ?.querySelector<HTMLElement>(':is([data-settings-hide], [data-settings-show])')
+    ?.focus({ preventScroll: true });
+}
+
+/** Gives the picture, the chart or the text the width of the settings beside it. */
+export function SettingsToggle(props: {
+  isHidden: boolean;
+  onToggle: () => void;
+  short?: boolean;
+}) {
+  const { isHidden } = props;
+  return (
+    <button
+      type="button"
+      className={buttonClass('secondary', 'sm')}
+      aria-label={isHidden ? 'Show settings' : 'Hide settings'}
+      data-settings-show={isHidden || undefined}
+      title={props.short && !isHidden ? 'Hide settings' : undefined}
+      onClick={(e) => toggleSettings(e.currentTarget, props.onToggle)}
+    >
+      <Icon name="tune" size={16} />
+      {(isHidden || !props.short) && (isHidden ? 'Show settings' : 'Hide settings')}
+    </button>
   );
 }

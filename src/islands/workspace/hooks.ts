@@ -18,6 +18,9 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
+/** A big screen, where the explanations of settings fit beside them (ADR-123). */
+export const useRoomy = () => useMediaQuery('(min-width: 1024px) and (min-height: 840px)');
+
 function isDark(): boolean {
   return document.documentElement.classList.contains('dark');
 }

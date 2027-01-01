@@ -1,8 +1,9 @@
 /** One image with boxes on it, for cropping and for hiding parts (ADR-086). */
 import { useRef, useState, type ReactNode } from 'react';
 import { defaultOutput, outputName, type OutputFormat } from '../../engines/image-output';
+import { saveBlob } from '../../workspace/deliver';
 import { useProvidedFiles } from './hooks';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
 import {
   canWriteWebp,
   drawImage,
@@ -11,7 +12,6 @@ import {
   ImageProblem,
   readImage,
   sampleImage,
-  saveBlob,
   type ReadImage,
 } from './imageCanvas';
 import { loadRasterImage } from './ImagePreview';
@@ -118,21 +118,22 @@ export function PictureEditorShell(props: {
       data-workspace
       data-status={editor.isBusy ? 'running' : picture ? 'success' : problem ? 'invalid' : 'empty'}
     >
-      <div className="cdt-card">
+      <div className="cdt-card" data-empty={!picture || undefined}>
         <div
           role="group"
           aria-label="Image actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+          className="cdt-card-actions flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
         >
           <ChooseButton
-            label="Choose image"
+            label={picture ? 'Choose another image' : 'Choose image'}
+            shortLabel={picture ? 'Choose another' : undefined}
+            isAgain={picture !== null}
             multiple={false}
             onFiles={(files) => void editor.open(files)}
             buttonRef={choose}
           />
           <ToolbarButton
-            variant="secondary"
-            iconOnPhone
+            variant={picture && !waitsFor ? 'primary' : 'secondary'}
             icon="download"
             disabled={!picture || !!waitsFor || editor.isBusy}
             reason={waitsFor ?? 'no image yet'}
@@ -150,6 +151,7 @@ export function PictureEditorShell(props: {
           )}
           {picture ? (
             <ToolbarButton
+              variant="danger"
               iconOnPhone
               icon="delete"
               onClick={() => {
@@ -161,11 +163,11 @@ export function PictureEditorShell(props: {
             </ToolbarButton>
           ) : (
             <ToolbarButton
-              iconOnPhone
+              variant="neutral"
               icon="image"
               onClick={() => void sampleImage().then((file) => editor.open([file]))}
             >
-              Sample
+              Try a sample
             </ToolbarButton>
           )}
         </div>
@@ -182,10 +184,11 @@ export function PictureEditorShell(props: {
             {picture ? (
               <div className="flex flex-col gap-sm p-md">{props.children(picture)}</div>
             ) : (
-              <DropHint several={false} choose />
+              <DropHint several={false} />
             )}
           </DropArea>
         </div>
+        {!picture && <NoUpload />}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

@@ -4,10 +4,7 @@ import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorks
 export function SubnetCalculator({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Calculate',
-    processIcon: 'lan',
     resultHeading: 'Network details',
-    downloadName: 'subnet.json',
     fields: [
       {
         type: 'text',
@@ -41,11 +38,6 @@ export function SubnetCalculator({ name }: { name: string; sample: string; slug:
         listTitle: `Divided into ${data.parts.length} networks`,
         listItems: data.parts,
         copyList: true,
-        jsonPayload: {
-          version: data.version,
-          details: Object.fromEntries(data.rows.map((row) => [row.label, row.value])),
-          ...(data.parts.length ? { networks: data.parts } : {}),
-        },
       };
     },
   };

@@ -10,6 +10,7 @@ import {
   type UnixTimestampOptions,
   type UnixTimestampData,
 } from '../../engines/unix-timestamp';
+import { Choices } from './answer-parts';
 import {
   FormConvertWorkspace,
   type FormConvertConfig,
@@ -47,17 +48,36 @@ function convertLines(
         ...(item.ok ? {} : { error: item.message }),
       })),
     },
-    jsonPayload: data,
   };
+}
+
+/** "15 November 2023, 3:43:20 am", or the row's own text for a year Intl cannot draw. */
+function readable(ms: number, timeZone: string, part: 'moment' | 'weekday'): string {
+  try {
+    return new Intl.DateTimeFormat(
+      'en-GB',
+      part === 'weekday'
+        ? { timeZone, weekday: 'long' }
+        : {
+            timeZone,
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+          },
+    ).format(ms);
+  } catch {
+    return '';
+  }
 }
 
 export function UnixTimestampConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert timestamp',
-    processIcon: 'schedule',
     resultHeading: 'The same moment in each format',
-    downloadName: 'timestamp.json',
     selectionField: 'value',
     fields: [
       {
@@ -91,7 +111,7 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
         type: 'zone',
         id: 'timeZone',
         label: 'Time zone',
-        default: 'UTC',
+        default: Intl.DateTimeFormat().resolvedOptions().timeZone,
       },
       {
         type: 'select',
@@ -105,6 +125,32 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
         ],
       },
     ],
+    lead: (values, set) => {
+      const isDate = /\d[-/:]\d/.test(String(values['value']));
+      return (
+        <Choices
+          label="Which way round"
+          hideLabel
+          value={isDate ? 'date' : 'number'}
+          choices={[
+            { value: 'number', label: 'Number to date' },
+            { value: 'date', label: 'Date to number' },
+          ]}
+          // Starts from this moment, which is then typed over.
+          onChoose={(way) => {
+            const now = new Date();
+            set({
+              value:
+                way === 'date'
+                  ? now.toISOString().replace(/\.\d+Z$/, 'Z')
+                  : String(Math.floor(now.getTime() / 1000)),
+              unit: 'auto',
+              day: 'exact',
+            });
+          }}
+        />
+      );
+    },
     convert: (vals) => {
       const input = String(vals['value'] ?? '');
       const unit = String(vals['unit'] ?? 'auto') as TimestampUnitMode;
@@ -116,8 +162,17 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
         return { ok: false, message: res.diagnostics[0]?.message ?? 'Invalid timestamp.' };
       }
       const d = res.data as UnixTimestampData;
+      const fromDate = d.detectedMode === 'date-string';
+      const moment = readable(d.epochMs, d.timeZone, 'moment');
       return {
         ok: true,
+        hero: fromDate
+          ? { row: 'epochSeconds', sentence: `Unix seconds for ${moment} in ${d.timeZone}.` }
+          : {
+              row: 'zonedFormatted',
+              ...(moment && { value: moment }),
+              sentence: `${readable(d.epochMs, d.timeZone, 'weekday')}, in ${d.timeZone}. That is ${d.relativeTime}.`,
+            },
         info: `${dayPrefix(day, d.timeZone)}Read as ${d.detectedMode === 'date-string' ? 'a date' : d.detectedMode}.${d.note ? ` ${d.note}` : ''}`,
         rows: [
           { id: 'isoUtc', label: 'ISO 8601 (UTC)', value: d.isoUtc, monospace: true },
@@ -148,7 +203,6 @@ export function UnixTimestampConverter({ name }: { name: string; sample: string;
           },
           { id: 'relativeTime', label: 'Relative time', value: d.relativeTime },
         ],
-        jsonPayload: d,
       };
     },
   };

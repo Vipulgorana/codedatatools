@@ -7,21 +7,24 @@ export function initShareButton(): void {
     const label = share.querySelector<HTMLElement>('[data-share-label]');
     if (!status || !url) return;
     try {
-      if (navigator.share) {
+      // The share sheet is for phones and tablets. On a computer a copied link is what helps.
+      if (matchMedia('(pointer: coarse)').matches && navigator.share) {
         await navigator.share({ url });
-        status.textContent = 'Shared canonical page link.';
+        status.textContent = 'Link shared.';
       } else {
         await navigator.clipboard.writeText(url);
-        status.textContent = 'Canonical page link copied.';
+        status.textContent = 'Link copied.';
         if (label) {
-          label.textContent = 'Copied';
+          label.textContent = 'Link copied';
           window.setTimeout(() => {
             label.textContent = 'Share';
           }, 2500);
         }
       }
-    } catch {
-      status.textContent = `Copy failed. Canonical URL: ${url}`;
+    } catch (error) {
+      // Closing the share sheet is not a mistake.
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      status.textContent = `The link could not be copied: ${url}`;
     }
   });
 }

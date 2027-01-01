@@ -18,6 +18,7 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, saveBlob } from '../../workspace/deliver';
 import { CompareEditors } from './CompareEditors';
 import type { EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
@@ -261,7 +262,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   async function handleCopyDiff() {
     if (!unifiedOutput || !navigator.clipboard?.writeText) return;
     try {
-      await navigator.clipboard.writeText(unifiedOutput);
+      await copyToClipboard(unifiedOutput);
       setCopyNote('Copied diff');
     } catch {
       setCopyNote('Clipboard unavailable.');
@@ -271,12 +272,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
   function handleDownloadDiff() {
     if (!unifiedOutput) return;
     const blob = new Blob([unifiedOutput + '\n'], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'changes.diff';
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(blob, 'changes.diff');
   }
 
   const rows = diffData?.sideRows ?? NO_ROWS;
@@ -483,7 +479,7 @@ export function TextDiff({ name }: { name: string; sample: string; slug: string 
 
           <button
             type="button"
-            className={`${buttonClass('secondary', 'sm')} ml-auto`}
+            className={`${buttonClass('neutral', 'sm')} ml-auto`}
             data-accent
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);

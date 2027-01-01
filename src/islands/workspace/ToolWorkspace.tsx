@@ -24,17 +24,22 @@ import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { getTargets, openInTool, type Handover, type OpenTarget } from '../../workspace/handover';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, readClipboard, saveBlob } from '../../workspace/deliver';
+import { resultTaken } from '../../workspace/tool-use';
 import { AnimationHint } from './AnimationHint';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
+import { NoUpload } from './ImageInput';
+import { NextTools } from './OpenFilesIn';
 import {
   Disclosure,
   focusMainAction,
   Message,
   PanelTabs,
   SelectionNote,
+  SettingsToggle,
   SplitSeparator,
   StaleBadge,
   StatusRegion,
@@ -65,6 +70,10 @@ export interface ViewSettings {
   change: (values: Record<string, unknown>) => void;
   /** The view shows an older result. */
   stale: boolean;
+  /** Settings are in a column beside the view, or can be shown there. */
+  hasPanel: boolean;
+  /** That column is put away to make the view wider. */
+  isWide: boolean;
 }
 
 export interface WorkspaceConfig {
@@ -97,6 +106,10 @@ export interface WorkspaceConfig {
     textLabel: string;
     regionLabel: string;
     render: (data: unknown, uploadedName: string | undefined, settings: ViewSettings) => ReactNode;
+    /** Buttons in the header of the output, once there is a result. */
+    toolbar?: (data: unknown, settings: ViewSettings) => ReactNode;
+    /** Settings that come from the data, in a tab of the settings column. */
+    panel?: { tab: string; render: (data: unknown, settings: ViewSettings) => ReactNode };
     /** The view has its own export buttons, so the text output and its buttons are not offered. */
     ownExport?: boolean;
     /** Offered only when the engine returned `data`. */
@@ -282,6 +295,7 @@ export function ToolWorkspace<O>({
     config.options.length >= PANEL_FROM ? Math.max(config.split ?? 50, 50) : (config.split ?? 50),
   );
   const [inputAway, setInputAway] = useState(false);
+  const [settingsAway, setSettingsAway] = useState(false);
   const [tab, setTab] = useState<PanelId>('input');
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -370,6 +384,7 @@ export function ToolWorkspace<O>({
   function openIn(target: OpenTarget) {
     if (!copyable || state.output === null) return;
     notify('info', `Opening ${target.name}…`);
+    resultTaken();
     openInTool(target.slug, { texts: [state.output], from: config.toolName }).catch(() =>
       notify('error', `${target.name} could not be opened. Check your connection and try again.`),
     );
@@ -430,7 +445,7 @@ export function ToolWorkspace<O>({
 
   async function paste() {
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await readClipboard();
       if (!text) return notify('info', 'The clipboard is empty.');
       loadText(text);
     } catch {
@@ -444,7 +459,7 @@ export function ToolWorkspace<O>({
   async function copy() {
     if (!copyable || state.output === null) return;
     try {
-      await navigator.clipboard.writeText(state.output);
+      await copyToClipboard(state.output);
       notify('success', 'Copied the output to the clipboard.');
     } catch {
       notify('error', 'Copying was blocked by the browser. Select the output and press Ctrl/⌘+C.');
@@ -462,24 +477,18 @@ export function ToolWorkspace<O>({
         ? new Blob([state.output], { type: config.downloadMime })
         : null;
     if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
     const fallbackName = binaryOutputData
       ? (config.binaryDownloadName ?? 'decoded.bin')
       : config.downloadName;
     const uploadedSuffix = binaryOutputData
       ? config.binaryDownloadUploadedSuffix
       : config.downloadUploadedSuffix;
-    a.download =
+    const name =
       (uploadedName && uploadedSuffix
         ? uploadedName.replace(/\.[^.]+$/i, '') + uploadedSuffix
         : fallbackName) + (fileType ? `.${fileType.extension}` : '');
-    document.body.append(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify('success', `Downloaded ${a.download}.`);
+    saveBlob(blob, name);
+    notify('success', `Downloaded ${name}.`);
   }
 
   function runNow() {
@@ -529,7 +538,7 @@ export function ToolWorkspace<O>({
   const editorHeight = expanded
     ? 'h-[min(85dvh,1000px)]'
     : config.tall
-      ? 'h-[min(70dvh,560px)] lg:h-[clamp(320px,100dvh-340px,760px)]'
+      ? 'cdt-editor-h cdt-tall-h'
       : 'cdt-editor-h';
   const panelBase = '@container flex min-w-0 flex-col rounded-md border border-border bg-editor';
   const hideInactive = (id: PanelId) => (tab === id ? '' : 'max-lg:hidden');
@@ -561,28 +570,32 @@ export function ToolWorkspace<O>({
     </>
   );
   // Many settings would stretch over several loose rows, so they get a column of their own (ADR-119).
-  const hasPanel = isDesktop && config.options.length >= PANEL_FROM;
-  const hasBar = hasOptions && isDesktop && !hasPanel;
+  const canHide = isDesktop && config.options.length >= PANEL_FROM;
+  const hasPanel = canHide && !settingsAway;
+  const hasBar = hasOptions && isDesktop && !canHide;
+  const viewSettings: ViewSettings = {
+    values: viewValues,
+    change: changeViewValues,
+    stale,
+    hasPanel: canHide,
+    isWide: canHide && settingsAway,
+  };
   const changed = config.options.some((o) => optionValues[o.id] !== o.default);
   const inputButtons = (
     <>
       <ToolbarButton
         icon="content_paste"
-        variant={inputIsEmpty ? 'primary' : 'ghost'}
+        variant={inputIsEmpty ? 'primary' : 'secondary'}
         onClick={() => void paste()}
       >
         Paste
       </ToolbarButton>
-      <ToolbarButton
-        icon="upload"
-        variant={inputIsEmpty ? 'secondary' : 'ghost'}
-        onClick={() => fileRef.current?.click()}
-      >
+      <ToolbarButton icon="upload" variant="secondary" onClick={() => fileRef.current?.click()}>
         Open a file
       </ToolbarButton>
       <ToolbarButton
         icon="description"
-        variant={inputIsEmpty ? 'secondary' : 'ghost'}
+        variant="neutral"
         onClick={() => loadText(config.sampleInput)}
       >
         Sample
@@ -672,6 +685,17 @@ export function ToolWorkspace<O>({
               />
               <span>Update as you type</span>
             </label>
+          )}
+          {canHide && (
+            <span className="ml-auto">
+              <SettingsToggle
+                isHidden={settingsAway}
+                onToggle={() => {
+                  setSettingsAway(!settingsAway);
+                  setSplit(settingsAway ? Math.max(config.split ?? 50, 50) : (config.split ?? 50));
+                }}
+              />
+            </span>
           )}
           {hasBar && changed && (
             <span className="ml-auto">
@@ -907,6 +931,7 @@ export function ToolWorkspace<O>({
                   <ToolbarButton
                     compact
                     icon="delete"
+                    variant="danger"
                     onClick={() => {
                       const hadBinary = clearBinaryFile();
                       setUploadedName(undefined);
@@ -920,7 +945,7 @@ export function ToolWorkspace<O>({
                   </ToolbarButton>
                 )}
                 <Disclosure
-                  variant="ghost"
+                  variant="secondary"
                   panelClassName="right-0 flex w-52 flex-col items-stretch p-xs"
                   label={
                     <>
@@ -1075,10 +1100,14 @@ export function ToolWorkspace<O>({
                     {inputAway ? 'Edit data' : 'Hide data'}
                   </ToolbarButton>
                 )}
-                {!idle && (
+                {!idle &&
+                  view?.toolbar &&
+                  (state.outputData ?? null) !== null &&
+                  view.toolbar(state.outputData, viewSettings)}
+                {!idle && !view?.toolbar && (
                   <>
                     <Disclosure
-                      variant="ghost"
+                      variant="secondary"
                       panelClassName="right-0 flex max-h-80 w-56 flex-col items-stretch overflow-y-auto p-xs"
                       label={
                         <>
@@ -1182,7 +1211,7 @@ export function ToolWorkspace<O>({
                     </span>
                     <p className="text-label-lg text-on-surface">{config.outputPlaceholder}</p>
                     <p className="text-body-sm text-on-surface-secondary">
-                      Paste or open a file, or try an example.
+                      Paste or open a file, or try a sample.
                     </p>
                     <button
                       type="button"
@@ -1190,8 +1219,12 @@ export function ToolWorkspace<O>({
                       data-accent
                       onClick={() => loadText(config.sampleInput)}
                     >
-                      Try an example
+                      <Icon name="description" size={16} />
+                      Try a sample
                     </button>
+                    <span className="pt-sm">
+                      <NoUpload />
+                    </span>
                   </div>
                 )}
                 {binaryOutputData ? (
@@ -1230,11 +1263,7 @@ export function ToolWorkspace<O>({
                         </p>
                       )
                     ) : (
-                      view.render(state.outputData, uploadedName, {
-                        values: viewValues,
-                        change: changeViewValues,
-                        stale,
-                      })
+                      view.render(state.outputData, uploadedName, viewSettings)
                     )}
                   </div>
                 ) : config.outputMode === 'report' ? (
@@ -1295,6 +1324,26 @@ export function ToolWorkspace<O>({
             <OptionsPanel
               {...optionProps}
               fitEditors
+              next={
+                targets.length > 1 &&
+                !ownExport &&
+                state.output && (
+                  <NextTools
+                    title="Continue with this result in"
+                    targets={targets}
+                    disabled={!copyable}
+                    onOpen={openIn}
+                  />
+                )
+              }
+              extra={
+                view?.panel && (state.outputData ?? null) !== null
+                  ? {
+                      tab: view.panel.tab,
+                      node: view.panel.render(state.outputData, viewSettings),
+                    }
+                  : undefined
+              }
               onReset={() => {
                 resetOptions();
                 focusMainAction(); // the button goes away

@@ -4,10 +4,7 @@ import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorks
 export function TextRepeater({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Repeat',
-    processIcon: 'content_copy',
     resultHeading: 'Result',
-    downloadName: 'repeated.json',
     fields: [
       { type: 'text', id: 'text', label: 'Text to repeat', default: 'Hello', multiline: true },
       { type: 'number', id: 'times', label: 'Times', default: 10, min: 1, max: 100_000 },
@@ -39,7 +36,6 @@ export function TextRepeater({ name }: { name: string; sample: string; slug: str
       return {
         ok: true,
         rows: [{ id: 'result', label: 'Repeated text', value: text }],
-        jsonPayload: { text },
       };
     },
   };

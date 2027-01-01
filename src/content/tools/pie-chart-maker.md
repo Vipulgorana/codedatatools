@@ -49,9 +49,9 @@ options:
     description: Stands above the pie. Empty leaves it out.
   - name: On the slices
     description: Percentages, values, names with percentages around the pie, or nothing. With the names outside there is no list beside the pie.
-  - name: Order
+  - name: Sort
     description: Largest first is easiest to read. As in the data suits answers with their own order, such as "never" to "always".
-  - name: Same label twice
+  - name: Repeats
     description: Lines with the same name are added up. Choose Count rows to count them.
   - name: Shape and Background
     description: 800 × 600, 960 × 540 or 720 × 720 pixels before enlarging. Transparent fits on a colored slide.

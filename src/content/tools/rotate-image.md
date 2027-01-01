@@ -52,7 +52,7 @@ faq:
     answer: Phones often save a photo sideways, with a note to turn it. Some programs ignore that note. Here the note is applied, and the new file really is upright.
   - question: How do I find the right angle for a horizon?
     answer: Start with 1 or 2 degrees and look at the preview. If the left end is too low, turn to the right, otherwise use a minus.
-relatedGuideIds: []
+relatedGuideIds: [image-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

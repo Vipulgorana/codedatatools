@@ -243,9 +243,8 @@ test('Unix Timestamp Converter handles microseconds, day boundaries and several 
   await expect(row('line-3')).toContainText('2023-11-14T22:13:20.123456Z');
   await expect(page.getByRole('button', { name: 'Copy Unix seconds column' })).toBeVisible();
 
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download JSON' }).click();
-  expect((await download).suggestedFilename()).toBe('timestamp.json');
+  // The JSON download left with the plain result list (ADR-127).
+  await expect(page.getByRole('button', { name: 'Download JSON' })).toHaveCount(0);
 
   // The table scrolls inside its own region, so the page stays within a narrow screen.
   await page.setViewportSize({ width: 320, height: 700 });

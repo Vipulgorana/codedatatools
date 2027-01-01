@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { encodeWav, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
+import { saveBlob } from '../../workspace/deliver';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
-import { saveBlob } from './imageCanvas';
+import { OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, ToolbarButton } from './parts';
 
 const MAX_BYTES = 300_000_000;
@@ -48,8 +50,10 @@ export function AudioExtractor({ name }: { name: string; sample: string; slug: s
 
   return (
     <FileStudio
+      onSample={() => void openSample('video', (files) => void open(files), setError)}
       name={name}
       status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+      isLow
       isEmpty={!busy && !made}
       actionsLabel="Video actions"
       hint={{
@@ -59,9 +63,19 @@ export function AudioExtractor({ name }: { name: string; sample: string; slug: s
       }}
       choose={{
         label: 'Choose video',
+        again: 'Choose another video',
         accept: 'video/*,.mp4,.mov,.webm,.mkv',
         onFiles: (files) => void open(files),
       }}
+      openIn={
+        made && (
+          <OpenFilesIn
+            toolName={name}
+            files={[{ blob: made.file, name: made.name }]}
+            disabled={busy}
+          />
+        )
+      }
       onClear={() => {
         setMade(undefined);
         setError('');

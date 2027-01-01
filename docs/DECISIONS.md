@@ -654,7 +654,7 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 3. Where a visitor is asked, nothing is requested from Google before a yes ("basic" consent mode). Global Privacy Control counts as a no everywhere. A yes lasts 180 days in `cdt:consent`, and so do the analytics cookies. A no stays.
 4. **Privacy choices** in the footer reopens the question. A no stops the loaded script with Google's `ga-disable` property and deletes the `_ga` cookies.
 5. Analytics never runs on HTML Viewer, Markdown Viewer, JWT Decoder, Password Generator, Random String Generator and the 404 page. The policy in `_headers` blocks Google's script on the five tools too.
-6. The code reports page views only: canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
+6. The code reports page views (and, since ADR-126, that a tool gave a result): canonical address, `utm_` labels made of plain characters, title, and a referrer without its query. Google signals and ad personalisation are off.
 7. It runs only on `codedatatools.com`, so previews, tests and local builds are not counted.
 8. The settings live in `src/analytics/config.ts`. A production deploy with the placeholder ID stops.
 
@@ -1279,3 +1279,81 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 2. The tool starts without the extension's answer. A selected text that arrives later starts the tool again with that text.
 3. The word "Loading" is visible only after 1.5 seconds. Before that the empty frame of the tool is enough.
 **Consequences.** Each tool page has about 30 more links in its head. Measurements are in `docs/TESTING.md §89`.
+
+## ADR-122 Every control of a tool fits a laptop screen — Accepted (founder, 2026-12-30: "majority of tool features are hidden under the scroll")
+**Context.** On a 1366 × 768 laptop at 100 % about 637 px of the page are visible. With the sample open, 48 of 176 tools had something below that line, among them the size limit of Image Compressor. A visitor did not find how to open another image.
+**Decision.**
+1. The tool card fits the window; pictures, charts and editors shrink to the room that is left. A test opens every published tool at that size and fails if a control is below. Lists of results are the exception.
+2. A value of one's own comes first, common values are buttons, and "Choose another …" stands beside Download.
+3. H1 and description share one line on wide screens. Markup and words of the page stay.
+4. Settings of charts are in tabs and can be hidden. The engine then draws the chart twice (`screen`): once for the page and once in the chosen shape for downloads, so a file does not depend on the window.
+5. Buttons with different jobs have different colours. Choices explain themselves on hover and focus.
+6. The sample of the image tools is a photo from `public/examples/photos/`. Tools start with different ones. It is loaded from our own host when somebody asks for it; without a connection a drawn picture takes its place.
+**Alternatives.** A smaller page zoom would make text hard to read. A sticky bar with the main button would still hide the settings.
+**Consequences.** Addresses, titles, headings and structured data do not change. Help texts use the new names of the settings. The photos are CC0; sources are in `docs/SAMPLE_PHOTOS.md`.
+
+## ADR-123 Big screens: no holes in the settings column — Accepted (founder, 2026-12-31: "on bigger sizes it show to much gap", "check for all tools, improve ui/ux accross all sites")
+**Context.** ADR-122 fitted the tools to a laptop. On a 1920 × 919 window the settings column of 38 image, PDF and video tools then had 260 to 640 px of nothing between the settings and Clear, and 23 text and chart tools had 340 to 440 px of nothing below their settings.
+**Decision.**
+1. Clear follows the settings directly. The room below lists up to ten tools that can go on with the file, as many as fit (a CSS container query); "Open in another tool" below them keeps the whole list. Text tools with a side panel show the same list for their result.
+2. From 1024 × 840 px the explanation of a setting is in view below it instead of behind the info button (`useRoomy`).
+3. The video tools hand their file on too: Compress, Trim, Resize and Mute Video give and take videos, Video to GIF and Extract Audio take them. Split PDF hands on its file when it makes only one.
+4. Charts stand at the top of their panel on such screens, with the table of values open below.
+5. HEIC to JPG and QR Code Scanner use the same card as the other file tools. A new choice of JPG or PNG converts the photos again.
+6. Tools for sounds and QR codes have a lower card, because nothing in them would fill a tall one.
+**Alternatives.** A lower card on every tool would make pictures and pages smaller than the screen allows.
+**Consequences.** Addresses, titles, headings and structured data do not change. The start page, All Tools, categories and guides were looked at on a phone, a laptop and a big screen and stay as they are; All Tools keeps no jump list (ADR-077).
+
+## ADR-124 One calm look for every tool, and a sample in each — Accepted (founder, 2026-12-31: "You can treat these screens as the locked reference", "implement and deploy all changes")
+**Context.** On the preview of ADR-123 the list of next tools vanished when another quality was chosen, because the Reset row took its room, and buttons had different heights. The founder then reviewed screens in five rounds before anything was built for release.
+**Decision.**
+1. The settings panel has a fixed head with Reset and Hide. Nothing below it moves.
+2. Empty file tools share one height and one order: hint, main button, sample, privacy line. The "Browse" button of ADR-118 goes; the main button is in the middle now.
+3. Every file tool has a sample. Videos, a sound, a GIF, a HEIC photo and a QR code are in `public/examples/files/` and are loaded from our own host when somebody asks for them.
+4. The privacy line is "No upload. Stays on your device." on every tool.
+5. Collage Maker, Merge Images, Split Image and GIF Maker have their settings at the side. More images can be dropped below the list; on phones the main buttons stay in view.
+6. Compress Video takes its limit like the other compressors: a field with common values below it.
+7. The homepage shows six tools per category, a "Your tools" tab from the favorites and the history of this browser, and a strip that explains how to check that nothing is uploaded.
+8. Share copies the link on a computer and opens the share sheet on a phone. It still passes on the address only, as the Privacy Policy says.
+**Alternatives.** Counters of users, "popular this week" and ratings were suggested in the reviews. We have no data for them, so they are not shown.
+**Consequences.** Addresses, titles, H1, descriptions and structured data do not change. The first visit stays as light as before: samples load on request.
+
+## ADR-125 Last-changed dates return to the sitemap — Accepted (founder, 2026-12-31)
+
+**Context.** The site was about a week old in Search Console and many pages were crawled but not indexed. Many pages had changed since Google first fetched them, and the sitemap (ADR-072) did not say which.
+
+**Decision.** Tool, guide and site page entries carry `<lastmod>`, taken from the date each page already records. Home, directory and category pages record none and carry none. Tool and guide dates were set from git history on 2026-12-31. `changefreq` and `priority` stay out. This replaces the `<loc>`-only rule of ADR-072; its grouping and order stay.
+
+**Consequences.** A page change must move its date in the same commit, or the date stops being true. A date that moves without a real change is just as wrong. Source: [Google, build a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
+
+## ADR-126 Counting when a tool gives a result — Accepted (founder, 2026-12-31: "Yes, on the preview first", then "Looks fine you can deploy" after reading the changed Privacy text)
+
+**Context.** Google Analytics reports page visits (ADR-066). A visit does not show whether the tool worked for the visitor, so we cannot tell which tools help and which need work.
+
+**Decision.**
+1. One new event, `tool_result`, with the ID of the tool and the canonical address of its page. No input, result, file name, size, setting or error.
+2. It is sent when a result is copied or downloaded with the tool's own button, or passed on to another tool. For the tools in `RESULT_ON_PAGE_TOOL_IDS`, whose answer is read on the page, it is enough that the visitor's own input gave a result.
+3. Our samples do not count. A tool counts once each time it is opened.
+4. The rules of ADR-066 stay: production host only, after consent where it is required, off after a no, never on the tools in `NO_ANALYTICS_TOOL_IDS`.
+5. Copying and downloading go through `src/workspace/deliver.ts`, so a new tool is counted without extra work. A test stops a workspace from going around it.
+6. Nothing new is stored in the browser. Return visits can be read from the cohort report in Google Analytics.
+
+**Alternatives.** Google's enhanced measurement can report downloads and forms by itself, but it sends file names and link addresses. A date of first use in the browser would answer the same question as the cohort report and would be one more thing to store.
+
+**Consequences.** The figures are too low: a result that is selected and copied with the keyboard is not seen, and neither is anyone who declined. A tool that opens with an example in it, such as a chart maker, counts when that example is downloaded. The Privacy Policy and the banner say that the name of the tool is sent.
+
+## ADR-127 The answer is the biggest thing on the page — Accepted (founder, 2027-01-01: "Approve all, build them" on the drawn screens, then "deploy once ready")
+
+**Context.** The founder found the calculators and small tools hard to use. A check of all 176 tools showed the same faults: the answer as small as every other row, a Calculate button although results are live, up to 15 Copy buttons, fields that do not apply, titles pushed under the buttons on eight phone pages, and a few tools whose result was below the screen or very small.
+
+**Decision.**
+1. Form tools are one card: what is typed on the left, the answer on the right, its first value large and the rest as facts. No Calculate button (Random Number keeps "Pick again"). Download JSON is gone from these tools; Copy all stays.
+2. A field shows only when it applies. Dates are typed as day, month and year. Short choices are buttons.
+3. Where a picture explains the answer, the tool draws one: age, password strength, Roman parts, ratio frames, city hours, permission boxes, the ASCII grid.
+4. Text that becomes something to look at (Mermaid, CSV, JSONL, Base64 to PDF, Markdown to PDF, Text to PDF) is one card with the text left and the result right (`DocCard`). PDF previews draw the real file with pdf.js.
+5. The image list tools use short file chips, which leaves the height to the result.
+6. Signature Maker: every line counts at once, so "Use signature" is gone; red ink and three thicknesses are new.
+
+**Alternatives.** A separate design for each of the 21 form tools would have cost far more to keep alike.
+
+**Consequences.** Data saved as JSON from these tools needs Copy all instead. CSV downloads from the two viewers put an apostrophe before a cell a spreadsheet would run as a formula. Supersedes the layouts these tools had under ADR-124 only; its other rules stay.

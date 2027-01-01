@@ -31,7 +31,7 @@ faq:
     answer: Some programs cut large images into bands before they save a PDF. The page puts them together, but the file has only the strips. PDF to JPG gives you the whole picture.
   - question: Are the images free to use?
     answer: Being able to take them out doesn't give you the rights to them. Ask the publisher before you use a photo that isn't yours.
-relatedGuideIds: []
+relatedGuideIds: [image-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet

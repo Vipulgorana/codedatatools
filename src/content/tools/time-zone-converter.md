@@ -9,7 +9,7 @@ definition: "The difference between two cities is not fixed, because countries c
 steps:
   - "Enter the date and time."
   - "Choose the zone the time belongs to."
-  - "Choose up to three zones to compare."
+  - "Add the cities to compare. Select a block, or move the slider, to try another time."
 examples:
   - title: "A meeting in July"
     input: "2026-07-01 12:00 Europe/London to Asia/Kolkata, America/New_York"
@@ -20,7 +20,7 @@ examples:
 options:
   - name: "From"
     description: "The zone the date and time are written in."
-  - name: "To"
+  - name: "Add a city"
     description: "The zones to show. UTC is always listed."
 errorReference:
   - code: ZONE_EMPTY_INPUT
@@ -42,6 +42,24 @@ review:
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-25
 ---
+
+## Why the difference changes
+
+At 12:00 in London in 2026:
+
+| Date | New York | India |
+| --- | --- | --- |
+| 15 January | 07:00 | 17:30 |
+| 15 March | 08:00 | 17:30 |
+| 15 July | 07:00 | 16:30 |
+| 28 October | 08:00 | 17:30 |
+| 15 November | 07:00 | 17:30 |
+
+The United States changes its clocks on 8 March and 1 November 2026, Britain on 29 March and 25 October. In the weeks between, London and New York are four hours apart instead of five. India does not change its clocks.
+
+## Planning a repeating meeting
+
+A weekly meeting is fixed in one zone. Check a date on each side of the clock changes, so that people in other countries know when their local time moves.
 
 ## Time zone troubleshooting
 

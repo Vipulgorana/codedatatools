@@ -4,10 +4,7 @@ import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorks
 export function CaesarCipher({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert',
-    processIcon: 'key',
     resultHeading: 'Result',
-    downloadName: 'caesar.json',
     fields: [
       { type: 'text', id: 'text', label: 'Text', default: 'Hello, World!', multiline: true },
       { type: 'number', id: 'shift', label: 'Shift (13 is ROT13)', default: 13, min: 0, max: 25 },
@@ -36,7 +33,6 @@ export function CaesarCipher({ name }: { name: string; sample: string; slug: str
         rows: [{ id: 'result', label: 'Result', value: text, monospace: true }],
         listTitle: 'Every shift, to decrypt a text whose shift you do not know',
         listItems: all.map((a) => `${a.shift}: ${a.text}`),
-        jsonPayload: { text },
       };
     },
   };

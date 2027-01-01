@@ -12,7 +12,7 @@ definition: |-
 steps:
   - Paste a text, or upload a .txt or .md file.
   - Select a word in the list under the picture to leave it out.
-  - Select New arrangement until you like how the words stand.
+  - Select Shuffle until you like how the words stand.
   - Choose the colors and the shape, then save the picture with Download PNG or Download SVG.
 examples:
   - title: A famous speech

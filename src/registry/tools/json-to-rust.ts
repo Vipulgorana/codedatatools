@@ -21,7 +21,7 @@ export default {
   relatedToolIds: ['json-to-go', 'json-to-typescript', 'json-to-kotlin', 'json-schema-generator'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-27',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

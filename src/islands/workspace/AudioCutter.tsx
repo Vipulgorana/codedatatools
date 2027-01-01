@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { encodeWav, readTime, showTime } from '../../engines/audio-cut';
 import { formatFileSize } from '../../engines/image-output';
+import { saveBlob } from '../../workspace/deliver';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
-import { saveBlob } from './imageCanvas';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';
 
@@ -120,8 +121,10 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
 
   return (
     <FileStudio
+      onSample={() => void openSample('sound', (files) => void open(files), setError)}
       name={name}
       status={busy ? 'running' : range ? 'success' : error || audio ? 'invalid' : 'empty'}
+      isLow
       isEmpty={!busy && !audio}
       actionsLabel="Audio actions"
       hint={{
@@ -131,6 +134,7 @@ export function AudioCutter({ name }: { name: string; sample: string; slug: stri
       }}
       choose={{
         label: 'Choose audio',
+        again: 'Choose another audio file',
         accept: 'audio/*,.mp3,.wav,.m4a,.ogg,.flac',
         onFiles: (files) => void open(files),
       }}

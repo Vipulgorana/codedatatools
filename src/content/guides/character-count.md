@@ -3,13 +3,17 @@ title: 'Why character counts differ from place to place'
 description: One emoji can be 1, 2, 5, 8 or 18 characters long. See what browsers, databases, SMS and X count, and how to keep a text inside a limit.
 topic: text
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [word-counter, hex-to-text]
+relatedToolIds:
+  - word-counter
+  - hex-to-text
+  - text-repeater
+  - lorem-ipsum-generator
 ---
 
 For plain English text, every program counts the same. The numbers drift apart with accents, emoji and many Asian languages, because "character" can mean four different things. Find out which one your limit uses before you trust a counter.

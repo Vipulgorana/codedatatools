@@ -41,12 +41,24 @@ faq:
     answer: "Months and years are added first, then weeks and days."
   - question: "Can the second date be the earlier one?"
     answer: "Yes. The tool puts them in order before it counts."
-relatedGuideIds: []
+relatedGuideIds: [date-off-by-one-day]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-25
 ---
+
+## Worked examples
+
+| Question | Result |
+| --- | --- |
+| 90 days after 15 January 2026 | Wednesday 15 April 2026 |
+| One month after 31 January 2026 | 28 February 2026 |
+| One month before 31 March 2026 | 28 February 2026 |
+| Days from 1 January to 31 December 2026 | 364, or 365 counting both |
+| Monday to Friday days in that span | 260 |
+
+A month is not a fixed number of days. If a contract says 30 days, add days; if it says one month, add a month.
 
 ## Date troubleshooting
 

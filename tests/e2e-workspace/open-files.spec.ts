@@ -10,11 +10,14 @@ const DOT = Buffer.from(
 const workspace = (page: Page) => page.locator('[data-workspace]').first();
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
-const menu = (page: Page) => workspace(page).locator('summary', { hasText: /Open in|More/ });
+const menu = (page: Page) => workspace(page).locator('summary', { hasText: /^\s*(Open in|More)/ });
 
 async function sample(page: Page, slug: string): Promise<void> {
   await page.goto(`/${slug}`);
-  await workspace(page).getByRole('button', { name: 'Sample', exact: true }).click();
+  await workspace(page)
+    .getByRole('button', { name: /^(Try a )?sample$/i })
+    .first()
+    .click();
   await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
 }
 
@@ -78,7 +81,7 @@ test('a cropped image goes on, and the menu is accessible', async ({ page }) => 
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
   await page.keyboard.press('Escape');
   await openIn(page, 'Image Compressor');
-  await expect(page.locator('[data-image-row]')).toContainText('sample-cropped.png');
+  await expect(page.locator('[data-image-row]')).toContainText(/\w+-cropped\.jpg/);
 });
 
 test('a tool that cannot be loaded says so and keeps the files', async ({ page, context }) => {
@@ -140,7 +143,10 @@ test('the menu works when a pressed button gets no focus, as in Safari', async (
   await expect(page.locator('[data-pdf-row]')).toHaveCount(1);
 
   await page.goto('/json-formatter');
-  await workspace(page).getByRole('button', { name: 'Sample', exact: true }).click();
+  await workspace(page)
+    .getByRole('button', { name: /^(Try a )?sample$/i })
+    .first()
+    .click();
   await page.locator('[data-action="process"]').click(); // on a phone this shows the result
   await expect(workspace(page)).toHaveAttribute('data-status', 'success');
   await openIn(page, 'JSON Minifier');

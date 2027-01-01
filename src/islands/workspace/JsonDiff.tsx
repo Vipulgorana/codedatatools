@@ -18,6 +18,7 @@ import { checkFileSize, decodeUtf8 } from '../../workspace/files';
 import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
 import { utf8ByteLength } from '../../workspace/utf8';
+import { copyToClipboard, saveBlob } from '../../workspace/deliver';
 import { CompareEditors } from './CompareEditors';
 import { type EditorHandle } from './CodeEditor';
 import { DiffFilters, DiffHeads, DiffSteps, ViewSwitch, type DiffTone } from './DiffControls';
@@ -447,7 +448,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
   async function copyExport() {
     if (exportText === null) return;
     try {
-      await navigator.clipboard.writeText(exportText);
+      await copyToClipboard(exportText);
       setExportNote(exportAs === 'patch' ? 'Copied JSON Patch' : 'Copied report');
     } catch {
       setExportNote('Copying is not available here. Use Download.');
@@ -460,12 +461,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
       exportAs === 'patch'
         ? ['changes.patch.json', 'application/json-patch+json']
         : ['json-differences.txt', 'text/plain;charset=utf-8'];
-    const url = URL.createObjectURL(new Blob([exportText + '\n'], { type }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveBlob(new Blob([exportText + '\n'], { type }), name);
   }
 
   function showEntry(index: number) {
@@ -602,7 +598,7 @@ export function JsonDiff({ name }: { name: string; sample: string; slug: string 
           </button>
           <button
             type="button"
-            className={buttonClass('secondary', 'sm')}
+            className={buttonClass('neutral', 'sm')}
             data-accent
             onClick={() => {
               leftRef.current?.setText(SAMPLE_LEFT);

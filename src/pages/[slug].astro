@@ -120,7 +120,13 @@ const exampleOutput = exampleModule
   >
     <Fragment slot="actions">
       {switchLink && (
-        <Button variant="secondary" size="sm" icon="swap_horiz" href={switchLink.href}>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="swap_horiz"
+          href={switchLink.href}
+          data-switch-tool
+        >
           {switchLink.label}
         </Button>
       )}

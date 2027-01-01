@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['base64-to-image', 'base64-decoder', 'pdf-to-text'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-25',
+  lastMeaningfulModified: '2026-12-31',
   privacy: 'local',
   limits: {
     hardBytes: 25_000_000,

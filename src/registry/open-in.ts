@@ -30,7 +30,7 @@ const ONE_CHART: readonly string[] = ['pie-chart-maker', 'bar-graph-maker', 'lin
 
 const TEXT_DIFF = 'text-diff';
 
-type FileKind = 'image' | 'pdf' | 'gif';
+type FileKind = 'image' | 'pdf' | 'gif' | 'video' | 'audio';
 interface FileTool {
   /** Files it can start with. Left out where opening a result makes no sense, such as Unlock PDF. */
   takes?: FileKind;
@@ -41,6 +41,7 @@ interface FileTool {
 }
 const image: FileTool = { takes: 'image', makes: 'image' };
 const pdf: FileTool = { takes: 'pdf', makes: 'pdf' };
+const video: FileTool = { takes: 'video', makes: 'video', single: true };
 
 /** `io` only says "binary" for files, so the kind stands here (ADR-102). */
 export const FILE_TOOLS: Readonly<Record<string, FileTool>> = {
@@ -68,7 +69,7 @@ export const FILE_TOOLS: Readonly<Record<string, FileTool>> = {
   'round-image-corners': image,
   'signature-maker': { makes: 'image' },
   'split-image': { ...image, single: true },
-  'video-to-gif': { makes: 'gif' },
+  'video-to-gif': { takes: 'video', makes: 'gif', single: true },
   'watermark-image': image,
 
   'add-page-numbers-to-pdf': pdf,
@@ -90,6 +91,13 @@ export const FILE_TOOLS: Readonly<Record<string, FileTool>> = {
   'split-pdf': pdf,
   'unlock-pdf': { makes: 'pdf' },
   'watermark-pdf': pdf,
+
+  'audio-cutter': { takes: 'audio', single: true },
+  'compress-video': video,
+  'extract-audio-from-video': { takes: 'video', makes: 'audio', single: true },
+  'mute-video': video,
+  'resize-video': video,
+  'trim-video': video,
 };
 
 /** Related tools first, in their order, then the others by name. */

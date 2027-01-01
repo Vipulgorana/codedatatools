@@ -3,13 +3,16 @@ title: 'Is a signature picture on a PDF enough?'
 description: We took a drawn signature back out of a PDF with one command, and added text to a digitally signed file. What each kind of signature proves.
 topic: pdf
 datePublished: 2026-12-25
-dateModified: 2026-12-25
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-25
-relatedToolIds: [sign-pdf, protect-pdf]
+relatedToolIds:
+  - sign-pdf
+  - protect-pdf
+  - flatten-pdf
 ---
 
 For a delivery note, a permission slip or most everyday agreements, a picture of your signature is what people expect. It shows that you meant to sign. It does not prove that you did, and it does not show whether the document was changed later. A digital signature with a certificate can do both.

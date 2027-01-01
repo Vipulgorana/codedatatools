@@ -18,7 +18,7 @@ test.describe('on a laptop screen', () => {
     await workspace.getByRole('button', { name: 'Sample', exact: true }).click();
     const chart = workspace.locator('[data-figure]');
     await expect(chart).toBeInViewport({ ratio: 0.9 });
-    const panel = workspace.getByLabel('Name of the value axis');
+    const panel = workspace.getByLabel('Group', { exact: true });
     const edge = await chart.evaluate((el) => el.getBoundingClientRect().right);
     expect(await panel.evaluate((el) => el.getBoundingClientRect().left)).toBeGreaterThan(edge - 1);
   });
@@ -28,16 +28,16 @@ test.describe('on a laptop screen', () => {
     await expect(page.locator('[data-action="choose"]')).toBeInViewport();
   });
 
-  test('the empty box of a picture tool opens the file dialog too', async ({ page }) => {
+  test('the button of an empty picture tool opens the file dialog', async ({ page }) => {
     await page.goto('/crop-image');
     const chooser = page.waitForEvent('filechooser');
-    await page.locator('[data-drop-choose]').click();
+    await page.locator('[data-action="choose"]').click();
     await chooser;
   });
 
-  test('a result view that is still empty offers an example', async ({ page }) => {
+  test('a result view that is still empty offers a sample', async ({ page }) => {
     await page.goto('/json-validator');
-    await page.getByRole('button', { name: 'Try an example' }).click();
+    await page.getByRole('button', { name: 'Try a sample' }).click();
     await expect(page.getByText('Valid JSON', { exact: true }).first()).toBeVisible();
   });
 
@@ -53,7 +53,7 @@ test.describe('on a laptop screen', () => {
 
 test('a compressed image can be compared with the original', async ({ page }) => {
   await page.goto('/image-compressor');
-  await page.getByRole('button', { name: /^Sample/ }).click();
+  await page.getByRole('button', { name: 'Try a sample' }).click();
   await page.getByRole('button', { name: 'Before / after' }).click();
   await expect(page.locator('[data-before-after] img')).toHaveCount(2);
   const divider = page.getByRole('slider', { name: 'Divider between before and after' });
@@ -85,7 +85,7 @@ test('the arrow keys step through differences, but not while writing', async ({ 
 test('going back to an earlier image setting shows its result again', async ({ page }) => {
   await page.goto('/image-compressor');
   const workspace = page.locator('[data-workspace]');
-  await workspace.getByRole('button', { name: /^Sample/ }).click();
+  await workspace.getByRole('button', { name: 'Try a sample' }).click();
   const result = workspace.locator('[data-image-result]');
   await expect(workspace).toHaveAttribute('data-status', 'success');
   const first = await result.innerText();

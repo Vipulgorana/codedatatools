@@ -62,7 +62,11 @@ export function themeFor(background: Background): Theme {
   };
 }
 
-export const SIZES: Record<Shape, { width: number; height: number }> = {
+export interface Size {
+  width: number;
+  height: number;
+}
+export const SIZES: Record<Shape, Size> = {
   wide: { width: 960, height: 540 },
   standard: { width: 800, height: 600 },
   square: { width: 720, height: 720 },

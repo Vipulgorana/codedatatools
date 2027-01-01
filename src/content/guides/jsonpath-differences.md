@@ -3,7 +3,7 @@ title: 'JSONPath differences between programs'
 description: The same JSONPath can work in one program and return nothing in another. We ran the same ones in six of them and list the forms that work widely.
 topic: data
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

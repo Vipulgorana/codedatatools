@@ -11,7 +11,7 @@ definition: |-
   The smaller the number, the softer the picture. At low rates the width is reduced too, which looks better than a blocky large frame.
 steps:
   - Choose or drop a video.
-  - Type the Wanted size in MB.
+  - Pick where you will send it, or type your limit in MB.
   - Press Compress video and wait for as long as the video lasts.
   - Check the size and the picture, then download.
 examples:

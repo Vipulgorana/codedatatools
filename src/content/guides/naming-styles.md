@@ -3,7 +3,7 @@ title: 'camelCase or snake_case? Where the choice matters'
 description: Which naming style each language expects, and the places where a capital letter gets lost, such as PostgreSQL columns, data attributes and Go structs.
 topic: code
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

@@ -10,6 +10,8 @@ On 2026-12-23 the founder asked for all four pages to follow comparable tool sit
 
 On 2026-12-24 the founder approved the Google Analytics text in `/privacy` (ADR-066, PR 89) after reading the changed passages. That is not a legal review and not approval of a production deploy.
 
+On 2026-12-31 the founder approved the text about counting when a tool gives a result (ADR-126, PR 179) and its release, after reading the changed sentences: "Looks fine you can deploy". That is not a legal review.
+
 ## Facts supplied by the founder (2026-12-22)
 
 The name and country are kept here for the legal review. Since 2026-12-23 the pages do not show them.

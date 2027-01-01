@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatFileSize } from '../../engines/image-output';
 import { MAX_PDF_BYTES } from '../../engines/pdf-shared';
 import type { PdfTask } from '../../engines/pdf-tasks';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
-import { saveBlob } from './imageCanvas';
 import { useProvidedFiles } from './hooks';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import { Announcer, Message, ToolbarButton } from './parts';
@@ -134,6 +134,7 @@ export function PdfEditorShell(props: {
       hint={pdfHint(false)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         onFiles: (files) => void editor.add(files),
         buttonRef: choose,
@@ -162,6 +163,7 @@ export function PdfEditorShell(props: {
       openIn={
         view && (
           <OpenFilesIn
+            isWide
             toolName={props.name}
             make={props.onSave}
             disabled={!!busy || waitsFor !== null}

@@ -3,13 +3,18 @@ title: 'Why text shows â€™ or Ã© and how to fix it'
 description: Find out which characters are behind â€™, Ã© and �, whether the text can still be saved, and how to repair a web page, a CSV file or a MySQL table.
 topic: text
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-24
-relatedToolIds: [hex-to-text, binary-translator, csv-to-json, json-to-csv]
+relatedToolIds:
+  - hex-to-text
+  - binary-translator
+  - csv-to-json
+  - json-to-csv
+  - ascii-table
 ---
 
 The text was saved as UTF-8 and then read as Windows-1252, an older encoding with one byte for each character. The letter é takes two bytes in UTF-8, so it comes out as two characters: `Ã©`. The bytes are usually still fine. Read them as UTF-8 and the text is back.

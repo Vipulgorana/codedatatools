@@ -4,9 +4,11 @@ import type { GifRequest } from '../../engines/gif-encode/worker';
 import { planFrames } from '../../engines/video-gif';
 import { formatFileSize } from '../../engines/image-output';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
+import { openSample } from './sampleFiles';
 import { FileStudio } from './FileStudio';
 import { Icon } from './Icon';
-import { makeCanvas, saveBlob } from './imageCanvas';
+import { makeCanvas } from './imageCanvas';
 import { OpenFilesIn } from './OpenFilesIn';
 import { BlobPreview } from './ImagePreview';
 import type { OptionField } from './OptionsBar';
@@ -132,8 +134,9 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
 
   return (
     <FileStudio
+      onSample={() => void openSample('video', open, setError)}
       name={name}
-      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : 'empty'}
+      status={busy ? 'running' : made ? 'success' : error ? 'invalid' : source ? 'ready' : 'empty'}
       isEmpty={!source}
       actionsLabel="Video actions"
       hint={{
@@ -143,6 +146,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
       }}
       choose={{
         label: 'Choose video',
+        again: 'Choose another video',
         accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v',
         onFiles: open,
       }}
@@ -228,7 +232,7 @@ export function VideoToGif({ name }: { name: string; sample: string; slug: strin
             playsInline
             preload="auto"
             aria-label={`Video: ${source.name}`}
-            className={`w-full rounded-lg bg-black ${made ? 'max-h-60' : 'max-h-[min(56dvh,30rem)]'}`}
+            className={`mx-auto w-full rounded-lg bg-black lg:w-auto lg:max-w-full ${made ? 'max-h-60 lg:max-h-40' : 'max-h-[min(56dvh,30rem)] lg:max-h-[clamp(11rem,calc(100dvh-19rem),38rem)]'}`}
             onLoadedMetadata={(e) => {
               const length = e.currentTarget.duration;
               setDuration(length);

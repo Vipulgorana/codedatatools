@@ -1,10 +1,11 @@
 /** Chart Maker, Pie Chart Maker, Bar Graph Maker and Line Graph Maker share this workspace (ADR-095). */
-import { useId, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import type { ChartOptions, ChartResult } from '../../engines/chart-shared';
 import { NO_LABELS } from '../../engines/chart-shared/data';
 import type { Engine } from '../../workspace/contracts';
 import type { ToolDefinition } from '../../registry/types';
-import { FigureActions, FigureCanvas } from './FigureView';
+import { FigureActions, FigureCanvas, groundOf } from './FigureView';
+import { useRoomy } from './hooks';
 import { Select } from './OptionsBar';
 import {
   ToolWorkspace,
@@ -134,24 +135,67 @@ function ChartView({
     data.name,
     `${table.total} rows. The values are in the table below the chart.`,
   ].join('. ');
+  const room = useRef<HTMLDivElement>(null);
+  const sent = useRef('');
+  const { isWide } = settings;
+  const change = useEffectEvent((screen: { width: number; height: number } | undefined) => {
+    const key = JSON.stringify(screen ?? null);
+    if (key === (sent.current || 'null')) return;
+    sent.current = key;
+    settings.change({ screen });
+  });
+  // With the settings hidden the chart is drawn for the wider space, not only shown larger.
+  useEffect(() => {
+    const box = room.current;
+    if (!isWide || !box) return change(undefined);
+    let timer = 0;
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const width = Math.round(box.clientWidth);
+        const height = Math.round(box.clientHeight);
+        if (width > 0 && height > 0)
+          change({ width: Math.max(480, width), height: Math.max(280, height) });
+      }, 120);
+    });
+    observer.observe(box);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [isWide]);
+  const isRoomy = useRoomy();
+  const onScreen = (isWide && data.screen) || data;
   return (
-    <div className="flex flex-col gap-md">
+    <div className="flex flex-col gap-md lg:h-full">
       <div
+        ref={room}
         role="region"
         aria-label="Chart"
         // Wider than a phone, so that its text stays readable; it must scroll by keyboard too.
         // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
         tabIndex={0}
-        className="overflow-x-auto rounded-sm border border-border bg-image-checker"
+        className={`overflow-x-auto rounded-sm border border-border bg-image-checker lg:min-h-0 lg:shrink-0 lg:overflow-hidden ${isRoomy && !isWide ? 'max-h-[calc(100%-3.75rem)]' : 'lg:flex-1 lg:basis-[calc(100%-3.75rem)]'}`}
+        style={{ background: groundOf(data) }} // CSSOM: allowed by CSP
       >
-        <FigureCanvas figure={data} label={text} />
+        <FigureCanvas figure={{ ...data, ...onScreen }} label={text} fills />
       </div>
       <p className="text-body-sm text-on-surface-secondary sm:hidden">
         Swipe sideways to see the whole chart.
       </p>
-      <FigureActions figure={data} ready={!settings.stale} />
-      <Columns data={data} settings={settings} pie={type === 'pie'} scatter={type === 'scatter'} />
-      <details className="rounded-sm border border-border" data-chart-table>
+      {!settings.hasPanel && (
+        <Columns
+          data={data}
+          settings={settings}
+          pie={type === 'pie'}
+          scatter={type === 'scatter'}
+        />
+      )}
+      <details
+        open={isRoomy && !isWide}
+        className={`rounded-sm border border-border ${isRoomy && !isWide ? 'min-h-12 overflow-y-auto' : 'shrink-0'}`}
+        data-chart-table
+      >
         <summary className="min-h-control cursor-pointer px-md py-sm text-label-md">
           Show the values as a table
         </summary>
@@ -200,17 +244,19 @@ function ChartView({
 }
 
 export const chartTexts: readonly OptionSpec[] = [
-  { type: 'text', id: 'title', label: 'Title', default: '', placeholder: 'No title' },
+  { type: 'text', id: 'title', tab: 'Text', label: 'Title', default: '', placeholder: 'No title' },
 ];
 export const axisTexts: readonly OptionSpec[] = [
-  { type: 'text', id: 'xLabel', label: 'Name of the label axis', default: '' },
-  { type: 'text', id: 'yLabel', label: 'Name of the value axis', default: '' },
+  { type: 'text', id: 'xLabel', tab: 'Text', label: 'Name of the label axis', default: '' },
+  { type: 'text', id: 'yLabel', tab: 'Text', label: 'Name of the value axis', default: '' },
 ];
 export const lookOptions = (shape: 'wide' | 'standard' = 'wide'): readonly OptionSpec[] => [
   {
     type: 'select',
     id: 'shape',
+    tab: 'Style',
     label: 'Shape',
+    hint: 'The proportions of the picture you download.',
     default: shape,
     choices: [
       { value: 'wide', label: 'Wide (16:9)' },
@@ -221,6 +267,7 @@ export const lookOptions = (shape: 'wide' | 'standard' = 'wide'): readonly Optio
   {
     type: 'select',
     id: 'background',
+    tab: 'Style',
     label: 'Background',
     default: 'white',
     choices: [
@@ -234,7 +281,9 @@ export const readOptions: readonly OptionSpec[] = [
   {
     type: 'select',
     id: 'header',
+    tab: 'Data',
     label: 'First row',
+    hint: 'Whether the first row holds the names of the columns or already a value.',
     default: 'auto',
     choices: [
       { value: 'auto', label: 'Detect' },
@@ -245,6 +294,7 @@ export const readOptions: readonly OptionSpec[] = [
   {
     type: 'text',
     id: 'sheet',
+    tab: 'Data',
     label: 'Sheet of an Excel file',
     default: '',
     placeholder: 'First sheet',
@@ -253,7 +303,9 @@ export const readOptions: readonly OptionSpec[] = [
 export const sortOption = (initial: 'none' | 'desc'): OptionSpec => ({
   type: 'select',
   id: 'sort',
-  label: 'Order',
+  tab: 'Chart',
+  label: 'Sort',
+  hint: 'The order of the bars or slices.',
   default: initial,
   choices: [
     { value: 'none', label: 'As in the data' },
@@ -265,7 +317,9 @@ export const sortOption = (initial: 'none' | 'desc'): OptionSpec => ({
 export const combineOption: OptionSpec = {
   type: 'select',
   id: 'combine',
-  label: 'Same label twice',
+  tab: 'Chart',
+  label: 'Repeats',
+  hint: 'What happens when the same label is in several rows.',
   default: 'sum',
   choices: [
     { value: 'sum', label: 'Add up' },
@@ -277,7 +331,9 @@ export const combineOption: OptionSpec = {
 export const arrangeOption: OptionSpec = {
   type: 'select',
   id: 'arrange',
-  label: 'Several columns',
+  tab: 'Chart',
+  label: 'Group',
+  hint: 'How several columns of numbers share one label.',
   default: 'grouped',
   choices: [
     { value: 'grouped', label: 'Side by side' },
@@ -318,8 +374,20 @@ export function ChartWorkspace(props: {
     outputView: {
       label: 'Chart',
       textLabel: 'Table',
-      regionLabel: 'Chart, downloads and columns',
+      regionLabel: 'Chart and values',
       ownExport: true,
+      toolbar: (data, { stale }) => <FigureActions figure={data as ChartResult} ready={!stale} />,
+      panel: {
+        tab: 'Style',
+        render: (data, settings) => (
+          <Columns
+            data={data as ChartResult}
+            settings={settings}
+            pie={(type ?? (data as ChartResult).type) === 'pie'}
+            scatter={(data as ChartResult).type === 'scatter'}
+          />
+        ),
+      },
       render: (data, _, settings) => (
         <ChartView
           data={data as ChartResult}

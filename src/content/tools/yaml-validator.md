@@ -125,6 +125,14 @@ review:
 
 The country code of Norway is the best known case: a list of countries with `no` in it turns into a list with `false`. A port mapping such as `22:22` is read in base 60, which is why Compose files put ports in quotes.
 
+## Checking YAML from the command line
+
+With Python and the PyYAML package installed:
+
+<pre tabindex="0"><code>python3 -c "import yaml; yaml.safe_load(open('file.yaml'))"</code></pre>
+
+It prints nothing when the file loads and names the line when it does not. PyYAML follows the older YAML 1.1 rules, where an unquoted `yes` or `no` is read as true or false.
+
 ## YAML troubleshooting
 
 **The error is on a line that looks right.** Look at the line before it. A missing quote or bracket is often noticed only later.

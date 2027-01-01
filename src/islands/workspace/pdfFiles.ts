@@ -137,7 +137,7 @@ export async function samplePdf({
   password,
   form,
 }: { password?: string | undefined; form?: boolean | undefined } = {}): Promise<File> {
-  const image = await loadRasterImage(await sampleImage());
+  const image = await loadRasterImage(await sampleImage('harbour'));
   const canvas = drawImage(image, { width: 1600, height: 1000, fill: '#ffffff' });
   const photo = await encodeCanvas(canvas, 'jpeg', 0.92);
   freeCanvas(canvas);

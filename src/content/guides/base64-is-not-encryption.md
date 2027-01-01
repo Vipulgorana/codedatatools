@@ -3,13 +3,18 @@ title: Why Base64 is not encryption
 description: Base64 hides a password from a quick glance, not from a person who wants it. See where this goes wrong and what to use in its place.
 topic: security
 datePublished: 2026-12-23
-dateModified: 2026-12-23
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Founder
   date: 2026-12-23
-relatedToolIds: [base64-decoder, base64-encoder, jwt-decoder]
+relatedToolIds:
+  - base64-decoder
+  - base64-encoder
+  - jwt-decoder
+  - base64-to-pdf
+  - caesar-cipher
 ---
 
 Base64 has no key. Whoever has the text can turn it back into the original with one command, so it keeps nothing secret.

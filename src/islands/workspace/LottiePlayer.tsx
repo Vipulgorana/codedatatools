@@ -5,8 +5,9 @@ import { describeLottie, type LottieInfo } from '../../engines/lottie-read';
 import { frameScales, frameSize } from '../../engines/lottie-read/frame';
 import { canvasBlob } from '../../lib/canvas-blob';
 import { buttonClass } from '../../components/ui/variants';
+import { saveBlob } from '../../workspace/deliver';
 import { Icon } from './Icon';
-import { freeCanvas, makeCanvas, saveBlob } from './imageCanvas';
+import { freeCanvas, makeCanvas } from './imageCanvas';
 import { loadSvgImage } from './ImagePreview';
 import { BarSelect, Select } from './OptionsBar';
 import { Announcer, Message } from './parts';
@@ -162,7 +163,7 @@ export function LottiePlayer({
         ref={stage}
         role="img"
         aria-label={info.name ? `Animation: ${info.name}` : 'Your animation'}
-        className={`h-[min(56dvh,460px)] overflow-hidden rounded-md border border-border p-sm ${BACKGROUNDS[background].className}`}
+        className={`h-[min(56dvh,460px)] lg:h-[clamp(11rem,calc(100dvh-25rem),460px)] overflow-hidden rounded-md border border-border p-sm ${BACKGROUNDS[background].className}`}
         data-stage
       />
       <div className="flex flex-col gap-sm rounded-md border border-border bg-surface-secondary p-md">

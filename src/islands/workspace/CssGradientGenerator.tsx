@@ -8,6 +8,7 @@ import {
   type GradientKind,
   type GradientStop,
 } from '../../engines/css-gradient';
+import { copyToClipboard } from '../../workspace/deliver';
 import { Icon } from './Icon';
 import { Select } from './OptionsBar';
 import { Announcer, ResetButton, ToolbarButton, WorkspaceFooter } from './parts';
@@ -45,7 +46,7 @@ export function CssGradientGenerator({ name }: { name: string; sample: string; s
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(css);
+      await copyToClipboard(css);
       setNote('Copied');
     } catch {
       setNote('Your browser blocked copying. Select the CSS and copy it yourself.');

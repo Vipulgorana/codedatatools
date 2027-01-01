@@ -39,7 +39,7 @@ faq:
     answer: 'No. The guidelines leave inactive controls and pure decoration out.'
   - question: 'Is AA enough?'
     answer: 'AA is what most laws and contracts ask for. AAA is a stricter level for text that must be read easily.'
-relatedGuideIds: []
+relatedGuideIds: [css-color-formats]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
@@ -49,6 +49,23 @@ review:
 ## Ratios to remember
 
 Black on white is 21:1 and two equal colors are 1:1. Normal text needs 4.5:1 at AA, large text and the borders of controls 3:1.
+
+## The levels
+
+| What is measured | AA | AAA |
+| --- | --- | --- |
+| Normal text | 4.5:1 | 7:1 |
+| Large text | 3:1 | 4.5:1 |
+| Icons and borders of controls | 3:1 | None |
+
+## Grays on white
+
+| Gray | Ratio | Passes at AA for |
+| --- | --- | --- |
+| `#595959` | 7:1 | All text, also at AAA |
+| `#767676` | 4.54:1 | All text |
+| `#777777` | 4.47:1 | Large text only |
+| `#949494` | 3.03:1 | Large text only |
 
 ## Contrast troubleshooting
 

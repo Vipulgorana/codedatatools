@@ -15,7 +15,7 @@ export default {
   relatedToolIds: ['audio-cutter', 'mute-video', 'trim-video', 'video-to-gif'],
   featured: false,
   status: 'published',
-  lastMeaningfulModified: '2026-12-27',
+  lastMeaningfulModified: '2026-12-28',
   privacy: 'local',
   limits: {
     hardBytes: 300_000_000,

@@ -5,13 +5,20 @@ import { formatFileSize, uniqueNames } from '../../engines/image-output';
 import { buildZip } from '../../engines/zip-store';
 import type { IconName } from '../../icons/material-symbols';
 import { recallOptions, rememberOptions } from '../../workspace/remembered-options';
-import { useMediaQuery, useProvidedFiles } from './hooks';
+import { saveBlob } from '../../workspace/deliver';
+import { useMediaQuery, useRoomy, useProvidedFiles } from './hooks';
 import { Icon } from './Icon';
-import { ChooseButton, DropArea, DropHint } from './ImageInput';
-import { ImageProblem, readImage, sampleImage, saveBlob } from './imageCanvas';
+import { ChooseButton, DropArea, DropHint, NoUpload } from './ImageInput';
+import { ImageProblem, readImage, sampleImage } from './imageCanvas';
 import { BlobPreview, loadRasterImage } from './ImagePreview';
 import { asFile, OpenFilesIn } from './OpenFilesIn';
-import { OptionsBar, SettingsSheet, type OptionField, type OptionValue } from './OptionsBar';
+import {
+  OptionsList,
+  ResetOptions,
+  SettingsSheet,
+  type OptionField,
+  type OptionValue,
+} from './OptionsBar';
 import { Announcer, Message, StatusRegion, ToolbarButton, WorkspaceFooter } from './parts';
 
 export interface ListImage {
@@ -87,6 +94,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
   const nextId = useRef(1);
   const choose = useRef<HTMLButtonElement>(null);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const isRoomy = useRoomy();
   const single = config.maxFiles === 1;
 
   const options = config.options(values);
@@ -198,7 +206,13 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
     values,
     onChange: (id: string, value: OptionValue) => change({ ...values, [id]: value }),
   };
-  const chooseText = single ? 'Choose image' : images.length ? 'Add images' : 'Choose images';
+  const chooseText = single
+    ? images.length
+      ? 'Choose another image'
+      : 'Choose image'
+    : images.length
+      ? 'Add images'
+      : 'Choose images';
   return (
     <section
       aria-label={`${config.toolName} workspace`}
@@ -206,21 +220,21 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
       data-workspace
       data-status={status}
     >
-      <div className="cdt-card">
+      <div className="cdt-card" data-sided data-empty={images.length === 0 || undefined}>
         <div
           role="group"
           aria-label="Image actions"
-          className="flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
+          className="cdt-card-actions flex flex-wrap items-center gap-sm bg-surface-secondary p-sm"
         >
           <ChooseButton
             label={chooseText}
+            isAgain={enough}
             multiple={!single}
             onFiles={(files) => void add(files)}
             buttonRef={choose}
           />
           <ToolbarButton
-            variant="secondary"
-            iconOnPhone
+            variant={made ? 'primary' : 'secondary'}
             icon="download"
             disabled={!made}
             reason={enough ? 'it is being made' : 'not enough images yet'}
@@ -239,18 +253,20 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           {/* On a phone it makes room for Open in. */}
           {(isDesktop || images.length === 0) && (
             <ToolbarButton
-              iconOnPhone
+              variant="neutral"
+              iconOnPhone={images.length > 0}
               icon="image"
               onClick={() => {
                 void Promise.all(
-                  Array.from({ length: Math.max(1, config.minFiles) }, sampleImage),
+                  Array.from({ length: Math.max(1, config.minFiles) }, () => sampleImage()),
                 ).then(add);
               }}
             >
-              Sample
+              {images.length === 0 ? 'Try a sample' : 'Sample'}
             </ToolbarButton>
           )}
           <ToolbarButton
+            variant="danger"
             iconOnPhone
             icon="delete"
             disabled={images.length === 0}
@@ -260,9 +276,19 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
             Clear
           </ToolbarButton>
         </div>
-        <div className="bg-surface-secondary">
+        <div className="cdt-card-side">
           {isDesktop ? (
-            <OptionsBar {...optionProps} />
+            <div role="group" aria-label="Options">
+              <div className="cdt-studio-head">
+                <h2 className="flex-1 text-label-lg text-on-surface">Settings</h2>
+                <ResetOptions
+                  options={optionProps.options}
+                  values={optionProps.values}
+                  onReset={() => change(defaultsOf(config))}
+                />
+              </div>
+              <OptionsList {...optionProps} compact={!isRoomy} />
+            </div>
           ) : (
             <SettingsSheet {...optionProps} onReset={() => change(defaultsOf(config))} />
           )}
@@ -280,44 +306,56 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
           )}
           <DropArea onFiles={(files) => void add(files)}>
             {images.length === 0 ? (
-              <DropHint several={!single} choose />
+              <DropHint several={!single} />
             ) : (
               <>
+                {/* Short chips in a row leave the height to the result (ADR-127). */}
                 {!single && (
-                  <ol
-                    aria-label="Images"
-                    className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto border-b border-border"
-                  >
-                    {images.map((item, index) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center gap-sm px-md py-xs"
-                        data-image-row
+                  <div className="flex max-h-36 flex-wrap items-center gap-sm overflow-y-auto border-b border-border p-sm lg:max-h-28">
+                    <ol aria-label="Images" className="contents">
+                      {images.map((item, index) => (
+                        <li
+                          key={item.id}
+                          className="flex max-w-full items-center gap-xs rounded-base border border-border-input bg-surface pl-sm"
+                          data-image-row
+                        >
+                          <span className="font-mono text-mono-sm">{index + 1}.</span>
+                          <span className="max-w-40 truncate text-body-sm" title={item.name}>
+                            {item.name}
+                          </span>
+                          <RowButton
+                            label={`Move ${item.name} earlier`}
+                            icon="arrow_back"
+                            isOff={index === 0}
+                            onClick={() => move(index, -1)}
+                          />
+                          <RowButton
+                            label={`Move ${item.name} later`}
+                            icon="arrow_forward"
+                            isOff={index === images.length - 1}
+                            onClick={() => move(index, 1)}
+                          />
+                          <RowButton
+                            label={`Remove ${item.name}`}
+                            icon="close"
+                            onClick={() => remove(item.id)}
+                          />
+                        </li>
+                      ))}
+                    </ol>
+                    {/* On a phone nothing can be dropped, and Add images stays at the top. */}
+                    {images.length < config.maxFiles && (
+                      <button
+                        type="button"
+                        className="cdt-add-more max-sm:hidden"
+                        onClick={() => choose.current?.click()}
+                        data-add-more
                       >
-                        <span className="font-mono text-mono-sm">{index + 1}.</span>
-                        <span className="min-w-0 flex-1 truncate text-body-sm" title={item.name}>
-                          {item.name}
-                        </span>
-                        <RowButton
-                          label={`Move ${item.name} earlier`}
-                          icon="arrow_back"
-                          isOff={index === 0}
-                          onClick={() => move(index, -1)}
-                        />
-                        <RowButton
-                          label={`Move ${item.name} later`}
-                          icon="arrow_forward"
-                          isOff={index === images.length - 1}
-                          onClick={() => move(index, 1)}
-                        />
-                        <RowButton
-                          label={`Remove ${item.name}`}
-                          icon="close"
-                          onClick={() => remove(item.id)}
-                        />
-                      </li>
-                    ))}
-                  </ol>
+                        <Icon name="upload" size={18} />
+                        Add more
+                      </button>
+                    )}
+                  </div>
                 )}
                 {!enough && (
                   <p className="p-md text-body-sm text-on-surface-secondary">
@@ -333,7 +371,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
                           ` ${formatFileSize(made.files[0]?.file.size ?? 0)}.`}
                       </p>
                     ))}
-                    <div className="flex max-h-[60vh] justify-center rounded-sm border border-border-input bg-image-checker p-sm">
+                    <div className="cdt-made flex justify-center rounded-sm border border-border-input bg-image-checker p-sm">
                       <BlobPreview file={made.preview} alt="Preview of the result" />
                     </div>
                   </div>
@@ -342,6 +380,7 @@ export function ImageListWorkspace({ config }: { config: ImageListConfig }) {
             )}
           </DropArea>
         </div>
+        {images.length === 0 && <NoUpload />}
       </div>
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>

@@ -3,13 +3,19 @@ title: 'Remove the white box around a logo'
 description: 'A logo saved as JPEG always has a background. How to make the white see-through, get rid of the pale rim, and keep it from coming back.'
 topic: images
 datePublished: 2026-12-28
-dateModified: 2026-12-28
+dateModified: 2026-12-31
 status: published
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
   date: 2026-12-28
-relatedToolIds: [make-background-transparent, image-converter, signature-maker, png-to-ico, svg-to-png]
+relatedToolIds:
+  - make-background-transparent
+  - image-converter
+  - signature-maker
+  - png-to-ico
+  - svg-to-png
+  - round-image-corners
 ---
 
 The white box is part of the picture. JPEG can't store see-through areas, so every logo saved as JPEG gets a background, usually a white one. Ask for the original first, best as SVG or as PNG with transparency. If nobody has it, remove the white and save the logo as PNG.

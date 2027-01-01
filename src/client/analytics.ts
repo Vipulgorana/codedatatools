@@ -15,6 +15,7 @@ import {
   writeConsent,
 } from '../lib/consent';
 import { CLEARED_EVENT } from '../lib/prefs';
+import { TOOL_USED_EVENT } from '../workspace/tool-use';
 import { el, storage } from './dom';
 
 type AnalyticsWindow = Window & { dataLayer?: unknown[] } & Record<`ga-disable-${string}`, boolean>;
@@ -149,7 +150,7 @@ export function initAnalytics(): void {
       el(
         'p',
         {},
-        'It shows us which pages people use. Google sets cookies and receives the page address, details about your browser and your approximate location. We do not send what you put into a tool. ',
+        'It shows us which pages people use and which tools gave them a result. Google sets cookies and receives the page address, details about your browser and your approximate location. We do not send what you put into a tool. ',
         el('a', { href: '/privacy#google-analytics' }, 'Privacy Policy'),
       ),
       el('div', { class: 'cdt-consent-actions' }, button('Decline', false), button('Allow', true)),
@@ -169,6 +170,16 @@ export function initAnalytics(): void {
     gtag('event', 'page_view', {
       page_location: reportedLocation(next, ''),
       page_title: document.title,
+    });
+  });
+
+  // The name of the tool and nothing else: the event carries no input, result or file name (ADR-126).
+  window.addEventListener(TOOL_USED_EVENT, (e) => {
+    const here = config.dataset.canonical;
+    if (!loaded || !here || consent() !== true) return;
+    gtag('event', 'tool_result', {
+      tool: (e as CustomEvent<string>).detail,
+      page_location: reportedLocation(here, ''),
     });
   });
 

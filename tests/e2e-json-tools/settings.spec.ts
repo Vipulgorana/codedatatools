@@ -18,6 +18,7 @@ test('four or more options stand beside the editors', async ({ page }) => {
     await page.goto('/csv-to-json');
     const options = page.getByRole('group', { name: 'Options' });
     await expect(options.getByLabel('Header row', { exact: true })).toBeChecked();
+    await options.getByText('Header row', { exact: true }).hover();
     await expect(options.getByText('The first row holds')).toBeVisible();
     const [panel, editors] = [
       await options.boundingBox(),

@@ -9,9 +9,9 @@ import {
   type PdfDetails,
 } from '../../engines/pdf-metadata';
 import { baseName, MAX_PDF_BYTES, plural } from '../../engines/pdf-shared';
+import { saveBlob } from '../../workspace/deliver';
 import { FileStudio } from './FileStudio';
 import { useProvidedFiles } from './hooks';
-import { saveBlob } from './imageCanvas';
 import { type Deliver, isDownload, OpenFilesIn } from './OpenFilesIn';
 import type { OptionField } from './OptionsBar';
 import { Announcer, Message, ToolbarButton } from './parts';
@@ -145,6 +145,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
       hint={pdfHint(false)}
       choose={{
         label: 'Choose PDF',
+        again: 'Choose another PDF',
         accept: PDF_ACCEPT,
         onFiles: (files) => void add(files),
         buttonRef: choose,
@@ -169,6 +170,7 @@ export function PdfMetadataEditor({ name }: { name: string }) {
       openIn={
         isOn && (
           <OpenFilesIn
+            isWide
             toolName={name}
             make={(deliver) => void save(deliver)}
             disabled={busy}

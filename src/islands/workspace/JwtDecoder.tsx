@@ -10,6 +10,7 @@ import { PROVISIONAL_LIMITS, type WorkspaceLimits } from '../../workspace/limits
 import { createRunner, fromWebWorker } from '../../workspace/runner';
 import { utf8ByteLength } from '../../workspace/utf8';
 import { badgeTones, buttonClass } from '../../components/ui/variants';
+import { copyToClipboard, readClipboard, saveBlob } from '../../workspace/deliver';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
 import { useDarkMode, useHandover, useMediaQuery } from './hooks';
 import { Icon } from './Icon';
@@ -268,7 +269,7 @@ function JwtWorkspaceInner({
 
   async function paste() {
     try {
-      const text = await navigator.clipboard.readText();
+      const text = await readClipboard();
       if (!text) return notify('info', 'The clipboard is empty.');
       loadText(text);
     } catch {
@@ -281,7 +282,7 @@ function JwtWorkspaceInner({
 
   async function copyText(text: string, label: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyToClipboard(text);
       notify('success', `Copied ${label} to the clipboard.`);
     } catch {
       notify('error', 'Copying was blocked by the browser.');
@@ -290,15 +291,8 @@ function JwtWorkspaceInner({
 
   function download() {
     if (!exportable || output === null) return;
-    const url = URL.createObjectURL(new Blob([output], { type: 'text/plain;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'decoded-jwt.txt';
-    document.body.append(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify('success', `Downloaded ${a.download}.`);
+    saveBlob(new Blob([output], { type: 'text/plain;charset=utf-8' }), 'decoded-jwt.txt');
+    notify('success', 'Downloaded decoded-jwt.txt.');
   }
 
   const badge = (() => {
@@ -532,10 +526,11 @@ function JwtWorkspaceInner({
               <ToolbarButton icon="upload" onClick={() => fileRef.current?.click()}>
                 Upload
               </ToolbarButton>
-              <ToolbarButton icon="description" onClick={() => loadText(sample)}>
+              <ToolbarButton variant="neutral" icon="description" onClick={() => loadText(sample)}>
                 Sample
               </ToolbarButton>
               <ToolbarButton
+                variant="danger"
                 compact
                 icon="delete"
                 onClick={() => {

@@ -31,7 +31,7 @@ faq:
     answer: 'They steer a device or mark structure. Line feed, carriage return and tab are the ones still in daily use.'
   - question: 'Why do line endings differ?'
     answer: 'Windows ends a line with carriage return and line feed, Linux and macOS with line feed alone.'
-relatedGuideIds: []
+relatedGuideIds: [garbled-characters]
 review:
   status: approved
   reviewer: Standing permission, text not read by the founder yet
@@ -41,6 +41,29 @@ review:
 ## Patterns in the numbers
 
 A capital letter and its small letter differ by 32, which is a single bit. The digit 0 is at 48, so the value of a digit is its code minus 48.
+
+## The ranges at a glance
+
+| Decimal | Hex | What is there |
+| --- | --- | --- |
+| `0` to `31` | `00` to `1F` | Control codes |
+| `32` | `20` | Space |
+| `48` to `57` | `30` to `39` | Digits `0` to `9` |
+| `65` to `90` | `41` to `5A` | Capital letters `A` to `Z` |
+| `97` to `122` | `61` to `7A` | Small letters `a` to `z` |
+| `127` | `7F` | Delete |
+
+The gaps between these ranges hold punctuation and signs.
+
+## Control codes you still meet
+
+| Code | Name | Written as | Where it shows up |
+| --- | --- | --- | --- |
+| `0` | Null | `\0` | Ends a string in C |
+| `9` | Horizontal tab | `\t` | Columns and indentation |
+| `10` | Line feed | `\n` | Ends a line |
+| `13` | Carriage return | `\r` | Comes before line feed on Windows |
+| `27` | Escape | | Starts terminal color codes |
 
 ## Code troubleshooting
 

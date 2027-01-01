@@ -3,7 +3,7 @@ title: 'CIDR cheat sheet: subnet masks and sizes'
 description: A table from /8 to /32 with masks and host counts, how to find where a block starts, what AWS, Azure and Google Cloud keep, and ranges to avoid.
 topic: time
 datePublished: 2026-12-24
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 status: published
 review:
   status: approved

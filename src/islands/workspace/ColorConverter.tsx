@@ -57,10 +57,7 @@ function ColorPreview({ values, set }: { values: FormValues; set: (patch: FormVa
 export function ColorConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert color',
-    processIcon: 'colorize',
     resultHeading: 'The same color in each format',
-    downloadName: 'color.json',
     selectionField: 'color',
     fields: [
       {
@@ -100,7 +97,6 @@ export function ColorConverter({ name }: { name: string; sample: string; slug: s
         ok: true,
         info: data.notes.join(' '),
         rows: data.rows.map((row) => ({ ...row, monospace: row.id !== 'wcag' })),
-        jsonPayload: Object.fromEntries(data.rows.map((row) => [row.id, row.value])),
       };
     },
   };

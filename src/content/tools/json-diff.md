@@ -101,6 +101,7 @@ faq:
 relatedGuideIds:
   - large-numbers-in-json
   - fix-invalid-json
+  - json-formatters-compared
 review:
   status: approved
   reviewer: Founder
@@ -131,6 +132,14 @@ On a phone both documents share one column, with the old line above the new one.
 `$` is the whole document. Positions in a list are those of the left document, or of the right one for items that are only there. `$.env.LOG` is a field, and `$.queue[0]` is the first item of an array. Keys with spaces or hyphens are written as `$["x-id"]`.
 
 If a key occurs twice in one object, the second one is compared separately and appears as `$["port (2)"]`. You also get a warning, because most programs read only one of them.
+
+## Comparing two JSON files from the command line
+
+In a Bash shell with jq:
+
+<pre tabindex="0"><code>diff <(jq -S . old.json) <(jq -S . new.json)</code></pre>
+
+`jq -S` sorts the keys, so a different key order is not reported. The result is still a line by line comparison: one item added near the start of a list shows as many changed lines.
 
 ## Troubleshooting a comparison
 
