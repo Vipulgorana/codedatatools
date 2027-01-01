@@ -67,22 +67,18 @@ test('JSON Diff on a phone shows one text at a time', async ({ page, isMobile })
     return;
   }
   await expect(page.locator('[data-panel="right"]')).toBeHidden();
-  await page
-    .locator('[data-panel="left"] input[type=file]')
-    .setInputFiles({
-      name: 'a.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('{"a":1}'),
-    });
+  await page.locator('[data-panel="left"] input[type=file]').setInputFiles({
+    name: 'a.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"a":1}'),
+  });
   await expect(page.getByText('Now add the changed version.')).toBeVisible();
   await expect(page.locator('[data-panel="left"]')).toBeHidden();
-  await page
-    .locator('[data-panel="right"] input[type=file]')
-    .setInputFiles({
-      name: 'b.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('{"a":2}'),
-    });
+  await page.locator('[data-panel="right"] input[type=file]').setInputFiles({
+    name: 'b.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"a":2}'),
+  });
   await tabs.getByRole('button', { name: /Original/ }).click();
   await expect(page.locator('[data-panel="left"]')).toBeVisible();
   await page.getByRole('button', { name: 'Compare JSON', exact: true }).click();
