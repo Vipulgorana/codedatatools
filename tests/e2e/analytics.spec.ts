@@ -177,6 +177,9 @@ test.describe('a result counts', () => {
     await page.goto(`${SITE}/json-diff`);
     await expect.poll(() => outside.length).toBe(2);
     await page.locator('.cm-content').nth(0).fill('{"a":"CANARY"}');
+    // A phone shows one of the two texts at a time.
+    if ((page.viewportSize()?.width ?? 0) < 640)
+      await page.getByRole('button', { name: /^Changed/ }).click();
     await page.locator('.cm-content').nth(1).fill('{"a":2}');
     await page.locator('[data-action="process"]:visible').first().click();
     await expect
