@@ -58,11 +58,11 @@ const toolRowClass =
   data-fitting={JSON.stringify(fittingTools(registry))}
 >
   <div class="flex flex-col items-center text-center">
-    <h1 id="home-title" class="text-display-mobile md:text-display">
-      Free Online Developer Tools
+    <h1 id="home-title" class="text-display-mobile text-balance md:text-display">
+      Free Online Tools for PDF, Images, Data and Code
     </h1>
     <p class="mt-md text-body-lg text-on-surface-secondary md:text-title-lg md:font-normal">
-      PDFs, photos, spreadsheets, JSON and code. Your files stay on your device.
+      No sign-up, and your files stay on your device.
     </p>
     {data.total > 0 && (
       <a
@@ -72,7 +72,9 @@ const toolRowClass =
         class="mt-xl flex h-14 w-full max-w-[640px] items-center gap-md rounded-lg border border-border-input bg-surface px-lg text-left text-body-lg text-on-surface-muted shadow-[0_2px_10px_rgb(15_23_42/0.07)] hover:border-on-surface-muted md:h-16"
       >
         <Icon name="search" size={20} />
-        <span class="flex-1 truncate">Search {data.total} tools...</span>
+        <span class="flex-1 truncate">
+          <span class="max-sm:hidden">What do you need to do? </span>Try “photo under 50 KB”
+        </span>
         <kbd
           class="hidden rounded-sm border border-border bg-surface-secondary px-xs font-mono text-mono-sm lg:pointer-fine:inline"
           data-shortcut-hint
@@ -81,15 +83,28 @@ const toolRowClass =
         </kbd>
       </a>
     )}
-    <p class="mt-md text-body-sm text-on-surface-secondary" data-home-new>
-      New here?{' '}
-      <a
-        href="/image-compressor#sample"
-        class="font-medium text-primary underline underline-offset-2"
-      >
-        See a photo get smaller
-      </a>{' '}
-      in one click.
+    <p
+      class="mt-md flex flex-wrap items-center justify-center gap-x-sm text-body-sm text-on-surface-secondary"
+      data-home-new
+    >
+      <img
+        src="/examples/photos/coffee-thumb.jpg"
+        alt=""
+        width="42"
+        height="32"
+        loading="lazy"
+        class="h-8 w-[42px] rounded-sm object-cover"
+      />
+      <span>
+        New here?{' '}
+        <a
+          href="/image-compressor#sample"
+          class="font-medium text-primary underline underline-offset-2"
+        >
+          See a photo get smaller
+        </a>
+      </span>
+      <span class="max-sm:hidden">194 KB to 104 KB, in one click</span>
     </p>
   </div>
   {data.picks.length > 0 && (

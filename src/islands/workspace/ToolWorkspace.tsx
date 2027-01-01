@@ -28,6 +28,8 @@ import { copyToClipboard, readClipboard, saveBlob } from '../../workspace/delive
 import { resultTaken } from '../../workspace/tool-use';
 import { AnimationHint } from './AnimationHint';
 import { CodeEditor, type EditorHandle } from './CodeEditor';
+import { useErrorHelp } from './errorHelp';
+import { NextSteps } from './NextSteps';
 import type { EditorLanguage } from './editor-languages';
 import { useDarkMode, useHandover, useMediaQuery, useWorkspaceState } from './hooks';
 import { Icon } from './Icon';
@@ -387,6 +389,24 @@ export function ToolWorkspace<O>({
     resultTaken();
     openInTool(target.slug, { texts: [state.output], from: config.toolName }).catch(() =>
       notify('error', `${target.name} could not be opened. Check your connection and try again.`),
+    );
+  }
+
+  const hasNextSteps =
+    state.status === 'success' && !stale && copyable && !ownExport && targets.length > 0;
+  const isJson = config.language === 'json' && !config.languageForOptions;
+  const help = useErrorHelp(
+    isJson && state.status === 'invalid' && firstError && !TOO_LARGE.has(firstError.code)
+      ? state.diagnostics
+      : null,
+    () => editorIn.current?.getText() ?? '',
+    toolIdOf(config) ?? '',
+  );
+
+  function takeTo(slug: string) {
+    const text = editorIn.current?.getText() ?? '';
+    openInTool(slug, { texts: [text] }).catch(() =>
+      notify('error', 'That tool could not be opened. Check your connection and try again.'),
     );
   }
 
@@ -777,11 +797,21 @@ export function ToolWorkspace<O>({
             title={
               TOO_LARGE.has(firstError.code)
                 ? 'This is too large for the tool'
-                : `Error at line ${firstError.line}, column ${firstError.column}`
+                : (help?.title ?? `Error at line ${firstError.line}, column ${firstError.column}`)
             }
             actions={
               <>
-                {!TOO_LARGE.has(firstError.code) && (
+                {help?.actions.map((action, i) => (
+                  <button
+                    key={action.slug}
+                    type="button"
+                    className={buttonClass(i === 0 ? 'primary' : 'secondary', 'sm')}
+                    onClick={() => takeTo(action.slug)}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+                {!TOO_LARGE.has(firstError.code) && !help?.title && (
                   <button
                     type="button"
                     className={buttonClass('secondary', 'sm')}
@@ -790,7 +820,7 @@ export function ToolWorkspace<O>({
                     Jump to line {firstError.line}, col {firstError.column}
                   </button>
                 )}
-                {firstError.fix && (
+                {firstError.fix && !help?.title && (
                   <button
                     type="button"
                     className={buttonClass('secondary', 'sm')}
@@ -802,7 +832,7 @@ export function ToolWorkspace<O>({
               </>
             }
           >
-            {firstError.message}
+            {help?.message ?? firstError.message}
           </Message>
         )}
         {state.status === 'failed' && state.failure && (
@@ -1421,9 +1451,12 @@ export function ToolWorkspace<O>({
             )}
           </dl>
           {!state.isEmpty && (
-            <span className="ml-auto font-mono text-mono-sm" data-cursor>
+            <span className={`font-mono text-mono-sm ${hasNextSteps ? '' : 'ml-auto'}`} data-cursor>
               Ln {cursor.line}, Col {cursor.column}
             </span>
+          )}
+          {hasNextSteps && (
+            <NextSteps toolId={toolIdOf(config) ?? ''} targets={targets} onOpen={openIn} />
           )}
         </div>
       </div>

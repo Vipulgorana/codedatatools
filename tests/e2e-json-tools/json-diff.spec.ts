@@ -133,6 +133,9 @@ test('matches list items by id, ignores a field, swaps sides and exports', async
   await page.getByRole('button', { name: 'Download', exact: true }).click();
   expect((await download).suggestedFilename()).toBe('changes.patch.json');
 
+  // On a phone the differences take the place of "Swap sides"; "Edit JSON" brings it back.
+  if ((page.viewportSize()?.width ?? 0) < 640)
+    await page.getByRole('button', { name: 'Edit JSON' }).click();
   await page.getByRole('button', { name: 'Swap sides' }).click();
   await expect(row(page, 'removed').first()).toBeVisible();
   await expect(row(page, 'added')).toHaveCount(0);

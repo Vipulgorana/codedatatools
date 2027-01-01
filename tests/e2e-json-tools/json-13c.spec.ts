@@ -79,8 +79,12 @@ test('json-diff: two independent editors, structural comparison, step navigation
   await expect(ws.locator('[data-diff-results]')).toContainText('$.precision');
 
   const settings = page.locator('[data-settings-open]');
-  const phone = await settings.isVisible();
-  if (phone) await settings.click();
+  // On a phone the differences take the place of the settings; "Edit JSON" brings them back.
+  const phone = (page.viewportSize()?.width ?? 0) < 640;
+  if (phone) {
+    await page.getByRole('button', { name: 'Edit JSON' }).click();
+    await settings.click();
+  }
   await page.getByLabel('Numbers', { exact: true }).selectOption('numeric-value');
   if (phone) await page.getByRole('button', { name: 'Done' }).click();
   await expect(ws.locator('[data-diff-results]')).not.toContainText('$.precision');
@@ -104,7 +108,11 @@ test('json-diff: Compare as you type pauses above the soft limit', async ({ page
   await startManual(page);
   await page.goto('/json-diff');
   await expect(page.locator('[data-panel="right"] .cm-content')).toBeAttached();
+  // On a phone the switch is among the settings.
+  const phone = (page.viewportSize()?.width ?? 0) < 640;
+  if (phone) await page.locator('[data-settings-open]').click();
   await page.getByLabel('Compare as you type').check();
+  if (phone) await page.getByRole('button', { name: 'Done' }).click();
   const json = JSON.stringify({ text: 'x'.repeat(1_100_000) });
   for (const side of ['left', 'right']) {
     await page

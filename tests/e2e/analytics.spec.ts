@@ -165,7 +165,12 @@ test.describe('a result counts', () => {
     await expect(page.getByText('Copied the output to the clipboard.').first()).toBeAttached();
     expect(await results(page)).toEqual([]);
 
-    await page.locator('.cm-content').first().fill('{"marker":"CANARY"}');
+    // Select all with the keyboard first: on a phone, `fill` alone can add to the sample
+    // instead of replacing it.
+    const input = page.locator('.cm-content').first();
+    await input.click();
+    await input.press('ControlOrMeta+a');
+    await page.keyboard.insertText('{"marker":"CANARY"}');
     await page.locator('[data-action="process"]:visible').first().click();
     await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
     await copy.click();
@@ -177,6 +182,9 @@ test.describe('a result counts', () => {
     await page.goto(`${SITE}/json-diff`);
     await expect.poll(() => outside.length).toBe(2);
     await page.locator('.cm-content').nth(0).fill('{"a":"CANARY"}');
+    // A phone shows one of the two texts at a time.
+    if ((page.viewportSize()?.width ?? 0) < 640)
+      await page.getByRole('button', { name: /^Changed/ }).click();
     await page.locator('.cm-content').nth(1).fill('{"a":2}');
     await page.locator('[data-action="process"]:visible').first().click();
     await expect

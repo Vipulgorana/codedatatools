@@ -29,7 +29,7 @@ import { TEMPLATE_READY, contentProblems } from './readiness';
 export const HOME_COPY = {
   title: 'Free Online Developer Tools',
   description:
-    'Format, check and convert JSON, XML, YAML and SQL, shrink images, decode Base64 and JWTs. Free, no account, and the work is done in your browser.',
+    'Format, check and convert JSON, XML and SQL, open CSV in Excel, shrink images, decode Base64 and JWTs. Free, no account, and the work is done in your browser.',
 } as const;
 
 export function homePage(): PageSeo {
