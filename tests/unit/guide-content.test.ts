@@ -1027,7 +1027,7 @@ describe('csv-excel-leading-zeros', () => {
 
   it('keeps every code of the order line as text in Excel', async () => {
     const body = await guide('csv-excel-leading-zeros');
-    const rows = [...body.matchAll(/^\| [^|`]+ \| `(\d+)` \| [^|]+ \| (\d+) \|$/gm)];
+    const rows = [...body.matchAll(/^\| [^|`]+ \| `(\d+)` \| [^|]+ \| `(\d+)` \|$/gm)];
     expect(rows).toHaveLength(5);
     for (const [, inFile, inWorkbook] of rows) expect(inWorkbook).toBe(inFile);
     const codes = rows.map((row) => row[1] ?? '');

@@ -37,11 +37,11 @@ Product and order files have the same problem, and it is easy to miss. On 1 Janu
 
 | Column | In the file | Opened as a CSV | From CSV to Excel |
 | --- | --- | --- | --- |
-| SKU | `00417` | 417 | 00417 |
-| UPC barcode, 12 digits | `036000291452` | 36000291452 | 036000291452 |
-| EAN barcode, 13 digits | `8901234567894` | 8901234567894 | 8901234567894 |
-| Tracking number | `784512369854` | 784512369854 | 784512369854 |
-| Order ID | `7203685477580712345` | 7.20368547758071E+018 | 7203685477580712345 |
+| SKU | `00417` | `417` | `00417` |
+| UPC barcode, 12 digits | `036000291452` | `36000291452` | `036000291452` |
+| EAN barcode, 13 digits | `8901234567894` | `8901234567894` | `8901234567894` |
+| Tracking number | `784512369854` | `784512369854` | `784512369854` |
+| Order ID | `7203685477580712345` | `7.20368547758071E+018` | `7203685477580712345` |
 
 The UPC barcode lost its first digit, so it no longer matches the one on the product. The EAN barcode and the tracking number came through in LibreOffice. Excel is less kind to them: it [shows numbers with 12 or more digits](https://support.microsoft.com/en-us/office/available-number-formats-in-excel-0afe8f52-97db-41f1-b972-4b46e9f1e8d2) in the short form, such as `8.90123E+12`. The digits are still in the cell, but a CSV file saved from Excel [gets the values as they are displayed](https://support.microsoft.com/en-us/excel/excel-formatting-and-features-that-are-not-transferred-to-other-file-formats). An upload to a shop then contains `8.90123E+12` instead of the barcode.
 
