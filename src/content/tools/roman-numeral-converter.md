@@ -21,7 +21,7 @@ examples:
     input: 'IIII'
     note: 'Many clocks write IIII. It is read as 4 and the usual spelling IV is pointed out.'
 options:
-  - name: 'Number or Roman numeral'
+  - name: 'Number and Roman numeral'
     description: 'One field for both. Small letters are accepted.'
 errorReference:
   - code: ROMAN_EMPTY_INPUT

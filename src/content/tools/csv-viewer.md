@@ -9,7 +9,7 @@ definition: "A CSV file is plain text, which is hard to read when rows are long.
 steps:
   - "Open a file or paste the text."
   - "Select a column name to sort by it. Select it again to reverse."
-  - "Type in the filter box to keep matching rows."
+  - "Type in the filter box to keep matching rows. Download CSV saves the rows shown."
 examples:
   - title: "Comma separated"
     input: "id,name\n007,Ada"

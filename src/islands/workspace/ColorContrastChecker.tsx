@@ -80,10 +80,7 @@ function Preview({ values, set }: { values: FormValues; set: (patch: FormValues)
 export function ColorContrastChecker({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Check contrast',
-    processIcon: 'contrast',
     resultHeading: 'Contrast',
-    downloadName: 'contrast.json',
     fields: [
       {
         type: 'text',
@@ -120,12 +117,6 @@ export function ColorContrastChecker({ name }: { name: string; sample: string; s
           })),
         ],
         ...(note && { info: note }),
-        jsonPayload: {
-          text: data.text,
-          background: data.background,
-          ratio: Number(data.ratioText),
-          levels: Object.fromEntries(data.levels.map((l) => [l.id, l.pass])),
-        },
       };
     },
   };

@@ -4,10 +4,7 @@ import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorks
 export function DataSizeConverter({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert',
-    processIcon: 'swap_horiz',
     resultHeading: 'The same size in other units',
-    downloadName: 'size.json',
     fields: [
       {
         type: 'text',
@@ -25,9 +22,19 @@ export function DataSizeConverter({ name }: { name: string; sample: string; slug
         choices: UNITS.map((u) => ({ value: u.id, label: `${u.name} (${u.id})` })),
       },
       {
+        type: 'select',
+        id: 'target',
+        label: 'Convert to',
+        default: 'GiB',
+        choices: UNITS.map((u) => ({
+          value: u.id,
+          label: `${u.name} (${u.id})${u.id === 'GiB' ? ', as Windows shows it' : ''}`,
+        })),
+      },
+      {
         type: 'number',
         id: 'speed',
-        label: 'Connection speed (Mbit/s)',
+        label: 'Your internet speed (Mbit/s)',
         default: 100,
         min: 1,
         max: 100_000,
@@ -44,6 +51,7 @@ export function DataSizeConverter({ name }: { name: string; sample: string; slug
       if (!result.ok)
         return { ok: false, message: result.diagnostics[0]?.message ?? 'Enter a size.' };
       const { rows, time } = result.data as DataSizeData;
+      const target = rows.find((row) => row.id === values['target']) ?? rows[0];
       return {
         ok: true,
         rows: [
@@ -54,7 +62,10 @@ export function DataSizeConverter({ name }: { name: string; sample: string; slug
             value: time,
           },
         ],
-        jsonPayload: { sizes: Object.fromEntries(rows.map((r) => [r.id, r.value])), time },
+        hero: {
+          ...(target && { row: target.id }),
+          sentence: `${String(values['value'])} ${String(values['unit'])} is this many ${String(values['target'])}.`,
+        },
       };
     },
   };

@@ -8,7 +8,7 @@ showExampleSizes: false
 definition: "Programs often send a PDF inside JSON or an e-mail as Base64 text. This tool turns that text back into the file.\n\nIt checks that the result begins like a PDF, so you find out at once if the text holds something else."
 steps:
   - "Paste the Base64 text."
-  - "Check the version and size shown."
+  - "Check the pages shown, and the version and size."
   - "Download the PDF."
 examples:
   - title: "The start of a PDF"

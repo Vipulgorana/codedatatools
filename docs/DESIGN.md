@@ -249,6 +249,8 @@ Replaces the Options disclosure of §5.6 and §5.7. The mockups do not show this
 - **Outlines** of buttons and fields use `border-input`, also for `neutral` buttons and the common values.
 - **Homepage:** six tools per category with "Show all", PDF and images first, "Your tools" for returning visitors, the privacy strip with three steps to check it.
 
+**Answer first [founder 2027-01-01, ADR-127].** Form tools show the answer large beside the fields. Text-to-document tools show the text and the result side by side. At 1366 × 637 the main value or picture is in view.
+
 ### 5.6b Compared documents [founder-approved 2026-12-24, ADR-068]
 - After **Compare** the result takes the place of the editors. **Edit** brings them back.
 - Every kind of difference has a sign, a row color and a filter: `−` only in left (error), `+` only in right (success), `T` type changed (primary), `~` value changed (warning). The changed part of a line has a stronger mark, underlined in forced colors.

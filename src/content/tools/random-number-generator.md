@@ -9,7 +9,7 @@ definition: "This tool picks whole numbers between two ends that you set, and ev
 steps:
   - "Set the smallest and the largest number."
   - "Say how many numbers you want, and whether they may repeat."
-  - "Select Generate for a new draw."
+  - "Select Pick again for a new draw."
 examples:
   - title: "One die"
     input: "1 to 6"

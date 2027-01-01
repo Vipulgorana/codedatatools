@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useGivenText } from './hooks';
 import { engine, type MarkdownData } from '../../engines/markdown-render';
 import { buttonClass } from '../../components/ui/variants';
+import { DocCard, paneTextClass } from './DocCard';
 import { Icon } from './Icon';
 import { ChooseButton } from './ImageInput';
 import { MarkdownPreview } from './MarkdownPreview';
@@ -30,49 +31,76 @@ export function MarkdownToPdf({ name }: { name: string; sample: string; slug: st
       data-workspace
       data-status={data && text.trim() ? 'success' : 'empty'}
     >
-      <label className="flex flex-col gap-xs text-label-md text-on-surface-secondary">
-        Markdown
-        <textarea
-          value={text}
-          rows={10}
-          spellCheck={false}
-          className="resize-y rounded-base border border-border-input bg-surface px-md py-xs font-mono text-body-sm text-on-surface"
-          onChange={(e) => setText(e.target.value)}
-        />
-      </label>
-      <div className="flex flex-wrap gap-sm">
-        <button
-          type="button"
-          className={buttonClass('primary', 'md')}
-          disabled={!data || !text.trim()}
-          onClick={() => window.print()}
-        >
-          <Icon name="print" size={18} />
-          Save as PDF
-        </button>
-        <ChooseButton
-          label="Open .md file"
-          multiple={false}
-          accept=".md,.markdown,.txt,text/markdown,text/plain"
-          onFiles={(files) => void files[0]?.text().then(setText)}
-        />
-      </div>
-      <p className="text-body-sm text-on-surface-secondary">
-        In the print window, choose “Save as PDF” as the printer.
-      </p>
-      {!result.ok && (
-        <Message tone="error" role="alert" title={result.diagnostics[0]?.message ?? ''} />
-      )}
-      {data && (
-        <div
-          data-print-area
-          role="region"
-          aria-label="Page preview"
-          className="rounded-md border border-border bg-surface p-lg"
-        >
-          <MarkdownPreview data={data} />
-        </div>
-      )}
+      <DocCard
+        actions={
+          <>
+            <button
+              type="button"
+              className={buttonClass('primary', 'sm')}
+              disabled={!data || !text.trim()}
+              onClick={() => window.print()}
+            >
+              <Icon name="print" size={16} />
+              Save as PDF
+            </button>
+            <ChooseButton
+              label="Open .md file"
+              isAgain
+              multiple={false}
+              accept=".md,.markdown,.txt,text/markdown,text/plain"
+              onFiles={(files) => void files[0]?.text().then(setText)}
+            />
+            <button
+              type="button"
+              className={buttonClass('neutral', 'sm')}
+              onClick={() => setText(SAMPLE)}
+            >
+              <Icon name="description" size={16} />
+              Try a sample
+            </button>
+            <button
+              type="button"
+              className={buttonClass('danger', 'sm')}
+              onClick={() => setText('')}
+            >
+              Clear
+            </button>
+          </>
+        }
+        leftTitle="Markdown"
+        left={
+          <textarea
+            aria-label="Markdown"
+            value={text}
+            rows={10}
+            spellCheck={false}
+            className={paneTextClass}
+            onChange={(e) => setText(e.target.value)}
+          />
+        }
+        rightTitle="What the PDF looks like"
+        right={
+          <>
+            {!result.ok && (
+              <Message tone="error" role="alert" title={result.diagnostics[0]?.message ?? ''} />
+            )}
+            {data && (
+              <div
+                data-print-area
+                role="region"
+                aria-label="Page preview"
+                // Focusable so the keyboard can scroll it (WCAG 2.1.1).
+                // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+                tabIndex={0}
+                className="min-h-0 flex-1 overflow-auto rounded-base border border-border bg-surface p-lg"
+              >
+                <MarkdownPreview data={data} />
+              </div>
+            )}
+          </>
+        }
+        status="In the print window, choose “Save as PDF” as the printer."
+      />
       <WorkspaceFooter dataHandlingHref="#limits-and-resource-protection" />
     </section>
   );

@@ -4,10 +4,7 @@ import { FormConvertWorkspace, type FormConvertConfig } from './FormConvertWorks
 export function PxToRem({ name }: { name: string; sample: string; slug: string }) {
   const config: FormConvertConfig = {
     toolName: name,
-    processLabel: 'Convert',
-    processIcon: 'swap_horiz',
     resultHeading: 'The same size in other units',
-    downloadName: 'sizes.json',
     fields: [
       {
         type: 'text',
