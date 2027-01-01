@@ -165,7 +165,11 @@ test.describe('a result counts', () => {
     await expect(page.getByText('Copied the output to the clipboard.').first()).toBeAttached();
     expect(await results(page)).toEqual([]);
 
-    await page.locator('.cm-content').first().fill('{"marker":"CANARY"}');
+    // Typed over the sample with real keys. `fill` selects through the page and inserts at once, which
+    // on a phone can reach the editor before it has seen the selection and leave part of the sample.
+    await page.locator('.cm-content').first().click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('{"marker":"CANARY"}');
     await page.locator('[data-action="process"]:visible').first().click();
     await expect(page.locator('[data-workspace]')).toHaveAttribute('data-status', 'success');
     await copy.click();
