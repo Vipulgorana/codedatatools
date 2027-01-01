@@ -1359,3 +1359,14 @@ D4 and M6 use manual processing on first use. Persist only explicit auto-process
 **Consequences.** Data saved as JSON from these tools needs Copy all instead. CSV downloads from the two viewers put an apostrophe before a cell a spreadsheet would run as a formula. Supersedes the layouts these tools had under ADR-124 only; its other rules stay.
 
 **Follow-up, 2027-01-01.** Mermaid zoom, Enlarge, Copy picture, Sample and Clear, and the paper size of Markdown to PDF (an `@page` rule in a constructed style sheet, which the content policy allows; Safari keeps its own choice) were on the drawn screens and came after the first release. The phone title rule of the first release did not work, because `Button` dropped attributes on links; it does now.
+
+## ADR-128 Help new visitors finish a job — Accepted (founder, 2027-01-01: "Appove all 5", after screens)
+**Context.** A review found the site strong for people who know which tool they need and weak for new visitors. On the live site "fix broken json" and "sign a document" found nothing, an error never named the tool that repairs it, the next tools were hidden in a menu, and on a phone the Compare button of JSON Diff left the screen at the second editor.
+**Decision.**
+1. Search knows everyday words for a job (`src/search/tasks.ts`). A conversion asked in one direction does not put the other direction first. With nothing typed and no history it offers common jobs; with no match it offers groups of tools.
+2. Under an error in a JSON tool, "Repair it" appears when JSON Repair can repair the text. CSV, XML or YAML in a JSON tool is named, with the tools that take it. The text goes along in memory (ADR-073).
+3. A result shows up to three next tools under it; the menu keeps the full list.
+4. The homepage headline is "Free Online Tools for PDF, Images, Data and Code", with one line on sign-up and files, a hint in the search field and a small photo beside "New here?".
+5. JSON Diff on a phone shows Original or Changed, one at a time. The differences take the place of the other controls.
+**Alternatives.** A row of links under the search field (removed by the founder in ADR-112), a privacy slogan or badge, usage counts and a tour.
+**Consequences.** Changes the H1 of the homepage and its description; the title and addresses stay. The repair code loads only after an error.

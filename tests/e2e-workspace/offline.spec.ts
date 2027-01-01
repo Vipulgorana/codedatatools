@@ -45,7 +45,7 @@ test('a used tool works again without a connection', async ({ page, context }) =
     await expect(workspace(page)).toHaveAttribute('data-status', 'success', { timeout: 20_000 });
   }
   await page.goto('/');
-  await expect(heading(page, 'Free Online Developer Tools')).toBeVisible();
+  await expect(heading(page, 'Free Online Tools for PDF, Images, Data and Code')).toBeVisible();
 });
 
 test('a page that was never opened names the tools that were', async ({ page, context }) => {

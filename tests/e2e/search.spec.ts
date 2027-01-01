@@ -18,7 +18,7 @@ test.describe('command palette — production catalogue', () => {
     const dialog = page.getByRole('dialog', { name: 'Search tools' });
     await expect(dialog).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Search tools' })).toBeFocused();
-    await expect(dialog.locator('[data-palette-message]')).toBeVisible();
+    await expect(dialog.getByText('Common jobs')).toBeVisible();
     await page.getByRole('combobox', { name: 'Search tools' }).fill('json');
     await expect(dialog.locator('[role="option"]').first()).toContainText('JSON');
     await expect(dialog.locator('[data-option-tool="json-minifier"]')).toBeVisible();
@@ -40,7 +40,7 @@ test.describe('command palette — production catalogue', () => {
       'JSON Minifier',
     );
     await page.locator('#cdt-search input[type="search"]').fill('html minifier');
-    await expect(page.locator('[data-palette-message]')).toContainText('No tools match');
+    await expect(page.locator('[data-palette-message]')).toContainText('We have no tool for');
   });
 
   test('a misspelled name lists the closest matches', async ({ page }) => {

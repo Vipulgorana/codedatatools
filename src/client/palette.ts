@@ -26,6 +26,16 @@ export interface PaletteOffer {
 const TOOL_LIMIT = 8;
 const CATEGORY_LIMIT = 3;
 
+/** Offered when nothing matches, in this order. */
+const GROUP_CHIPS = [
+  ['pdf-tools', 'PDF'],
+  ['image-tools', 'Images'],
+  ['video-tools', 'Video'],
+  ['csv-tools', 'Excel and CSV'],
+  ['text-tools', 'Text'],
+  ['json-tools', 'JSON'],
+] as const;
+
 interface State {
   dialog: HTMLDialogElement;
   input: HTMLInputElement;
@@ -123,6 +133,36 @@ function message(text: string): HTMLElement {
     'p',
     { class: 'px-sm py-lg text-body-sm text-on-surface-secondary', 'data-palette-message': true },
     text,
+  );
+}
+
+/** A job in plain words, which opens the tool that does it. */
+function jobOption(t: IndexTool, label: string, idx: SearchIndex): HTMLAnchorElement {
+  return el(
+    'a',
+    { href: t.path, role: 'option', class: 'cdt-option', 'data-option-tool': t.id },
+    el(
+      'span',
+      { class: 'flex min-w-0 items-center gap-md' },
+      iconNode(idx.icons[t.icon], idx.iconViewBox),
+      el('span', { class: 'text-title-md' }, label),
+    ),
+    el('span', { class: 'shrink-0 text-body-sm text-on-surface-muted max-sm:hidden' }, t.name),
+  );
+}
+
+/** Where to look when no tool matches: the largest groups and the directory. */
+function groupChips(idx: SearchIndex): HTMLElement {
+  const chip = (href: string, label: string) =>
+    el('a', { href, role: 'option', class: 'cdt-option cdt-option-chip' }, label);
+  return el(
+    'div',
+    { role: 'group', 'aria-label': 'Groups of tools', class: 'flex flex-wrap gap-sm px-sm pb-md' },
+    ...GROUP_CHIPS.flatMap(([id, label]) => {
+      const found = idx.categories.find((c) => c.id === id && c.count > 0);
+      return found ? [chip(found.path, label)] : [];
+    }),
+    chip('/tools', 'All tools'),
   );
 }
 
@@ -265,7 +305,12 @@ function render(): void {
         ),
       );
     const resultCount = tools.length + cats.length;
-    if (!resultCount) list.append(message(`No tools match “${query.trim()}”.`));
+    if (!resultCount) {
+      list.append(
+        message(`We have no tool for “${query.trim()}”. Try other words, or pick a group.`),
+      );
+      groups.push(groupChips(index));
+    }
     status.textContent = resultCount
       ? `${resultCount} result${resultCount === 1 ? '' : 's'}`
       : 'No results';
@@ -286,6 +331,15 @@ function render(): void {
     if (mode !== 'recent' && favorites.length) {
       groups.push(group('Favorites', 'pal-g-favs', favorites));
       clear.append(clearButton('Clear favorites', () => clearFavorites(storage())));
+    }
+    // A first visit has no history to show, so common jobs stand there instead.
+    if (!groups.length && mode === 'all') {
+      const isPhone = window.matchMedia('(max-width: 639px)').matches;
+      const jobs = index.jobs.flatMap((job) => {
+        const t = byId.get(job.id);
+        return t && !(job.wideOnly && isPhone) ? [jobOption(t, job.label, index)] : [];
+      });
+      if (jobs.length) groups.push(group('Common jobs', 'pal-g-jobs', jobs));
     }
     if (!groups.length) {
       const empty =
