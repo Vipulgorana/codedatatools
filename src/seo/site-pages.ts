@@ -27,9 +27,9 @@ import { breadcrumbList } from './jsonld';
 import { TEMPLATE_READY, contentProblems } from './readiness';
 
 export const HOME_COPY = {
-  title: 'Free Online Developer Tools',
+  title: 'Free PDF, Image, Excel and JSON Tools',
   description:
-    'Format, check and convert JSON, XML and SQL, open CSV in Excel, shrink images, decode Base64 and JWTs. Free, no account, and the work is done in your browser.',
+    'Free online tools for PDF, images, Excel, CSV, JSON and code. No sign-up, and your files stay on your device.',
 } as const;
 
 export function homePage(): PageSeo {
